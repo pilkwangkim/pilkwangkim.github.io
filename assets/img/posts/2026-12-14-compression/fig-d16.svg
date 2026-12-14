@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="508" viewBox="0 0 460 254" role="img" aria-labelledby="title desc">
+<title id="title">Opposite the gradient</title>
+<desc id="desc">With target C and natural logs, the negative logit gradient raises C and lowers all other scores.</desc>
+<rect x="0" y="0" width="460" height="254" rx="0" fill="#fbfbfa"/>
+<text x="20" y="32" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Lower score</text>
+<text x="440" y="32" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Higher score</text>
+<text x="203" y="32" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#222c34">y − q</text>
+<path d="M203 49 V234" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="24.0" y="52.0" width="34" height="34" rx="1" fill="#233e54"/>
+<text x="41" y="76" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">A</text>
+<path d="M203 69 L118.6 69 m7.0 5.0 L118.6 69 l7.0 -5.0" stroke="#233e54" stroke-width="3.4" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="106.6" y="76" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#233e54">−0.4</text>
+<rect x="24.0" y="100.0" width="34" height="34" rx="1" fill="#4c697f"/>
+<text x="41" y="124" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">B</text>
+<path d="M203 117 L139.7 117 m7.0 5.0 L139.7 117 l7.0 -5.0" stroke="#4c697f" stroke-width="3.4" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="127.69999999999999" y="124" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4c697f">−0.3</text>
+<rect x="24.0" y="148.0" width="34" height="34" rx="1" fill="#895638"/>
+<text x="41" y="172" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">C</text>
+<path d="M203 165 L371.8 165 m-7.0 -5.0 L371.8 165 l-7.0 5.0" stroke="#895638" stroke-width="3.4" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="383.8" y="172" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">+0.8</text>
+<rect x="24.0" y="196.0" width="34" height="34" rx="1" fill="#514e55"/>
+<text x="41" y="220" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">D</text>
+<path d="M203 213 L181.9 213 m7.0 5.0 L181.9 213 l7.0 -5.0" stroke="#514e55" stroke-width="3.4" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="169.9" y="220" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#514e55">−0.1</text>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="472" viewBox="0 0 460 236" role="img" aria-labelledby="title desc">
+<title id="title">The single-bit repeat flag</title>
+<desc id="desc">A 1 introduces a literal line. A 0 repeats the previous line. A platform change forces the full line to be sent again.</desc>
+<rect x="0" y="0" width="460" height="236" rx="0" fill="#fbfbfa"/>
+<text x="20" y="32" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#4c697f">1 + line</text>
+<text x="118" y="32" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#4d5b67">913 bits</text>
+<text x="242" y="32" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="600" fill="#233e54">0</text>
+<text x="268" y="32" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#4d5b67">Repeat last line</text>
+<path d="M18 47H442" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="78" y="77" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">First</text>
+<text x="184" y="77" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Second</text>
+<text x="291" y="77" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Third</text>
+<text x="403" y="77" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Bits</text>
+<rect x="17" y="94" width="122" height="42" rx="1" fill="#e1e9ef"/>
+<rect x="17" y="94" width="30" height="42" rx="1" fill="#4c697f"/>
+<text x="32" y="123" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" fill="#fbfbfa">1</text>
+<text x="93" y="122" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#4c697f">Plat. 8</text>
+<circle cx="184" cy="115" r="20" fill="#233e54"/>
+<text x="184" y="123" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="24" font-weight="600" fill="#fbfbfa">0</text>
+<circle cx="291" cy="115" r="20" fill="#233e54"/>
+<text x="291" y="123" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="24" font-weight="600" fill="#fbfbfa">0</text>
+<text x="443" y="123" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#222c34">915</text>
+<text x="151" y="122" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#4d5b67">+</text>
+<text x="217" y="122" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#4d5b67">+</text>
+<text x="365" y="122" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#4d5b67">=</text>
+<rect x="17" y="166" width="122" height="42" rx="1" fill="#e1e9ef"/>
+<rect x="17" y="166" width="30" height="42" rx="1" fill="#4c697f"/>
+<text x="32" y="195" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" fill="#fbfbfa">1</text>
+<text x="93" y="194" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#4c697f">Plat. 8</text>
+<circle cx="184" cy="187" r="20" fill="#233e54"/>
+<text x="184" y="195" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="24" font-weight="600" fill="#fbfbfa">0</text>
+<rect x="230" y="166" width="122" height="42" rx="1" fill="#e1e9ef"/>
+<rect x="230" y="166" width="30" height="42" rx="1" fill="#4c697f"/>
+<text x="245" y="195" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" fill="#fbfbfa">1</text>
+<text x="306" y="194" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#895638">Plat. 9</text>
+<text x="443" y="195" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#222c34">1,827</text>
+<text x="151" y="194" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#4d5b67">+</text>
+<text x="217" y="194" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#4d5b67">+</text>
+<text x="365" y="194" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#4d5b67">=</text>
+</svg>

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="475" viewBox="0 0 540 475" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Which edit gets a timing check?</title>
+<rect x="0.6" y="0.6" width="538.8" height="473.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">44</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">CONTROLLED EXPERIMENT</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Which edit gets a timing check?</text>
+<rect x="16" y="86" width="508" height="373" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="270" y="118" text-anchor="middle" fill="#142e45" font-size="19" font-weight="610">Same circuit and candidate edits</text>
+<circle cx="221" cy="151" r="16" fill="#eaf1fd" stroke="#275bb2" stroke-width="1.4"/>
+<text x="221" y="157" text-anchor="middle" fill="#275bb2" font-size="17" font-weight="635">A</text>
+<path d="M221 167L221 184" stroke="#275bb2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="270" cy="151" r="16" fill="#eaf1fd" stroke="#275bb2" stroke-width="1.4"/>
+<text x="270" y="157" text-anchor="middle" fill="#275bb2" font-size="17" font-weight="635">B</text>
+<path d="M270 167L270 184" stroke="#275bb2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="319" cy="151" r="16" fill="#eaf1fd" stroke="#275bb2" stroke-width="1.4"/>
+<text x="319" y="157" text-anchor="middle" fill="#275bb2" font-size="17" font-weight="635">C</text>
+<path d="M319 167L319 184" stroke="#275bb2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M110 184L430 184" stroke="#275bb2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M110 184L110.0 198.5" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M110 206L106.09 197.5L113.91 197.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<text x="110" y="233" text-anchor="middle" fill="#275bb2" font-size="19" font-weight="650">Fixed</text>
+<text x="110" y="259" text-anchor="middle" fill="#52677b" font-size="17" font-weight="560">Static rule</text>
+<path d="M110 274L110.0 286.5" stroke="#007964" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M110 294L106.09 285.5L113.91 285.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<circle cx="66" cy="319" r="11" fill="#e2f4ee" stroke="#007964" stroke-width="1.5"/>
+<path d="M61 319l3.5 3.5 7-8" stroke="#007964" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="126" y="325" text-anchor="middle" fill="#007964" font-size="18" font-weight="620">Verify</text>
+<path d="M110 345L110 362" stroke="#007964" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M190 216L190 339" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M270 184L270.0 198.5" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M270 206L266.09 197.5L273.91 197.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<text x="270" y="233" text-anchor="middle" fill="#275bb2" font-size="19" font-weight="650">Adaptive</text>
+<text x="270" y="259" text-anchor="middle" fill="#52677b" font-size="17" font-weight="560">Use feedback</text>
+<path d="M270 274L270.0 286.5" stroke="#007964" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M270 294L266.09 285.5L273.91 285.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<circle cx="226" cy="319" r="11" fill="#e2f4ee" stroke="#007964" stroke-width="1.5"/>
+<path d="M221 319l3.5 3.5 7-8" stroke="#007964" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="286" y="325" text-anchor="middle" fill="#007964" font-size="18" font-weight="620">Verify</text>
+<path d="M270 345L270 362" stroke="#007964" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M350 216L350 339" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M430 184L430.0 198.5" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M430 206L426.09 197.5L433.91 197.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<text x="430" y="233" text-anchor="middle" fill="#275bb2" font-size="19" font-weight="650">Learned</text>
+<text x="430" y="259" text-anchor="middle" fill="#52677b" font-size="17" font-weight="560">Model score</text>
+<path d="M430 274L430.0 286.5" stroke="#007964" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M430 294L426.09 285.5L433.91 285.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<circle cx="386" cy="319" r="11" fill="#e2f4ee" stroke="#007964" stroke-width="1.5"/>
+<path d="M381 319l3.5 3.5 7-8" stroke="#007964" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="446" y="325" text-anchor="middle" fill="#007964" font-size="18" font-weight="620">Verify</text>
+<path d="M430 345L430 362" stroke="#007964" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M110 362L430 362" stroke="#007964" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M270 362L270.0 375.5" stroke="#007964" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M270 383L266.09 374.5L273.91 374.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<text x="270" y="409" text-anchor="middle" fill="#007964" font-size="19" font-weight="650">Compare at equal verification budgets</text>
+<text x="270" y="437" text-anchor="middle" fill="#52677b" font-size="17" font-weight="560">Score change  ·  Rejections  ·  Elapsed time</text>
+</svg>

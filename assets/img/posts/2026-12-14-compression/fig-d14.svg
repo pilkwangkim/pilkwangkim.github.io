@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="556" viewBox="0 0 460 278" role="img" aria-labelledby="title desc">
+<title id="title">A single row of masked attention</title>
+<desc id="desc">At the B input the first three positions remain visible. Masking the last score gives it a weight of zero.</desc>
+<rect x="0" y="0" width="460" height="278" rx="0" fill="#fbfbfa"/>
+<text x="18" y="30" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Example attention row at B</text>
+<text x="18" y="77" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Input</text>
+<text x="18" y="131" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Score</text>
+<text x="18" y="185" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Masked</text>
+<text x="18" y="239" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Weight</text>
+<rect x="128" y="52" width="74" height="36" rx="1" fill="#e1e9ef"/>
+<text x="165.0" y="76.46000000000001" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">Start</text>
+<text x="165" y="131" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#222c34">0</text>
+<text x="165" y="185" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">0</text>
+<text x="165" y="239" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#233e54">25%</text>
+<path d="M133 255 L165.0 255" stroke="#233e54" stroke-width="6.8" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="206" y="52" width="74" height="36" rx="1" fill="#e1e9ef"/>
+<text x="243.0" y="76.46000000000001" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">A</text>
+<text x="243" y="131" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#222c34">ln 2</text>
+<text x="243" y="185" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">ln 2</text>
+<text x="243" y="239" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#233e54">50%</text>
+<path d="M211 255 L275.0 255" stroke="#233e54" stroke-width="6.8" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="284" y="52" width="74" height="36" rx="1" fill="#4c697f"/>
+<text x="321.0" y="76.46000000000001" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#fbfbfa">B</text>
+<text x="321" y="131" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#222c34">0</text>
+<text x="321" y="185" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">0</text>
+<text x="321" y="239" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#233e54">25%</text>
+<path d="M289 255 L321.0 255" stroke="#233e54" stroke-width="6.8" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="362" y="52" width="74" height="36" rx="1" fill="#edf0f2"/>
+<text x="399.0" y="76.46000000000001" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">A</text>
+<text x="399" y="131" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#222c34">ln 4</text>
+<path d="M372 124 h54" stroke="#514e55" stroke-width="2.04" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="399" y="185" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#514e55">−∞</text>
+<text x="399" y="239" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#514e55">0%</text>
+<path d="M358 47 L358 264" stroke="#514e55" stroke-width="1.19" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<path d="M18 203 L441 203" stroke="#c5cdd2" stroke-width="1.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+</svg>

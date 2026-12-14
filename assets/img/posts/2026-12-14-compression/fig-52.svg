@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="508" viewBox="0 0 460 254" role="img" aria-labelledby="title desc">
+<title id="title">A fair choice becomes certain</title>
+<desc id="desc">In an alternating sequence, either letter is equally likely. Once A is observed, only B can follow.</desc>
+<rect x="0" y="0" width="460" height="254" rx="0" fill="#fbfbfa"/>
+<text x="116" y="33" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#222c34">No context</text>
+<rect x="90" y="51" width="52" height="39" rx="1" fill="#edf0f2"/>
+<text x="116.0" y="77.98" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="500" fill="#222c34">?</text>
+<path d="M116 90 L67 144" stroke="#233e54" stroke-width="2.55" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="42" y="144" width="50" height="37" rx="1" fill="#233e54"/>
+<text x="67.0" y="169.98" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="500" fill="#fbfbfa">A</text>
+<text x="67" y="208" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">50%</text>
+<path d="M116 90 L165 144" stroke="#4c697f" stroke-width="2.55" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="140" y="144" width="50" height="37" rx="1" fill="#4c697f"/>
+<text x="165.0" y="169.98" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="500" fill="#fbfbfa">B</text>
+<text x="165" y="208" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">50%</text>
+<text x="116" y="239" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#222c34">1 bit</text>
+<text x="344" y="33" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#222c34">After A</text>
+<rect x="318" y="51" width="52" height="39" rx="1" fill="#d0dce4"/>
+<text x="344.0" y="77.98" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="500" fill="#233e54">A</text>
+<path d="M344 90 L295 144" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<rect x="270" y="144" width="50" height="37" rx="1" fill="#edf0f2"/>
+<text x="295.0" y="169.98" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="500" fill="#4d5b67">A</text>
+<text x="295" y="208" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">0%</text>
+<path d="M344 90 L393 144" stroke="#4c697f" stroke-width="2.55" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="368" y="144" width="50" height="37" rx="1" fill="#4c697f"/>
+<text x="393.0" y="169.98" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="500" fill="#fbfbfa">B</text>
+<text x="393" y="208" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">100%</text>
+<text x="344" y="239" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#233e54">0 bits</text>
+<path d="M230 20 L230 229" stroke="#c5cdd2" stroke-width="1.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+</svg>

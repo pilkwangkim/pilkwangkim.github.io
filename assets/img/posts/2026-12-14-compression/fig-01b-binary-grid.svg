@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="740" viewBox="0 0 460 370" role="img" aria-labelledby="title desc">
+<title id="title">Which binary cell fits inside ABAC?</title>
+<desc id="desc">The band spans 0.1936 to 0.2032. A six-bit cell is too wide. The seven-bit cell 0011001 starts at 25/128 and ends at 26/128, just below the right edge of the band.</desc>
+<rect x="0" y="0" width="460" height="370" rx="0" fill="#fbfbfa"/>
+<rect x="103.2032" y="48" width="127.79520000000001" height="196" rx="0" fill="#e1e9ef"/>
+<path d="M103.2032 103 V48 H230.9984 V103" stroke="#4c697f" stroke-width="1.4449999999999998" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M103.2032 150 V197 M230.9984 150 V197" stroke="#4c697f" stroke-width="1.4449999999999998" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="167.1008" y="36" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="600" fill="#4c697f">ABAC</text>
+<text x="97.2032" y="55" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4c697f">0.1936</text>
+<text x="236.9984" y="55" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4c697f">0.2032</text>
+<text x="22" y="90" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#222c34">6 bits</text>
+<path d="M22.0 103 H230.0 v47 H22.0 Z" stroke="#4d5b67" stroke-width="1.275" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="126.0" y="134" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="400" fill="#222c34">001100</text>
+<path d="M230.0 103 H438.0 v47 H230.0 Z" stroke="#4d5b67" stroke-width="1.275" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="334.0" y="134" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="400" fill="#222c34">001101</text>
+<text x="438" y="90" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4d5b67">No cell fits</text>
+<text x="22" y="184" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#222c34">7 bits</text>
+<path d="M22.0 197 H126.0 v47 H22.0 Z" stroke="#4d5b67" stroke-width="1.275" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="74.0" y="228" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="400" fill="#222c34">0011000</text>
+<rect x="126.0" y="197" width="104" height="47" rx="0" fill="#233e54"/>
+<path d="M126.0 197 H230.0 v47 H126.0 Z" stroke="#4d5b67" stroke-width="1.275" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="178.0" y="228" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#fbfbfa">0011001</text>
+<path d="M230.0 197 H334.0 v47 H230.0 Z" stroke="#4d5b67" stroke-width="1.275" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="282.0" y="228" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="400" fill="#222c34">0011010</text>
+<path d="M334.0 197 H438.0 v47 H334.0 Z" stroke="#4d5b67" stroke-width="1.275" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="386.0" y="228" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="400" fill="#222c34">0011011</text>
+<text x="438" y="184" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#233e54">One cell fits</text>
+<path d="M126.0 244 v10" stroke="#233e54" stroke-width="2.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="126.0" y="278" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#233e54">25/128</text>
+<path d="M230.0 244 v10" stroke="#233e54" stroke-width="2.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="230.0" y="278" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#233e54">26/128</text>
+<path d="M22 293 H438" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="22" y="323" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4d5b67">Left edge</text>
+<text x="22" y="354" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4d5b67">Right edge</text>
+<text x="438" y="323" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#222c34">0.1936 &lt; 0.1953125</text>
+<text x="438" y="354" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#222c34">0.203125 &lt; 0.2032</text>
+</svg>

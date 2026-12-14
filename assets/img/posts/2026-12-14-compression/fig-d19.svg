@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="470" viewBox="0 0 460 235" role="img" aria-labelledby="title desc">
+<title id="title">Which tokens count toward loss?</title>
+<desc id="desc">The prompt stays in context in both cases. In reply-only training, only targets from the answer are scored.</desc>
+<rect x="0" y="0" width="460" height="235" rx="0" fill="#fbfbfa"/>
+<text x="157" y="35" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#4d5b67">Question</text>
+<text x="368" y="35" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#233e54">Reply</text>
+<path d="M293 16 V92 M293 138 V184" stroke="#c5cdd2" stroke-width="1.275" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<rect x="22" y="52" width="30" height="35" rx="1" fill="#4c697f"/>
+<rect x="56" y="52" width="30" height="35" rx="1" fill="#4c697f"/>
+<rect x="90" y="52" width="30" height="35" rx="1" fill="#4c697f"/>
+<rect x="124" y="52" width="30" height="35" rx="1" fill="#4c697f"/>
+<rect x="158" y="52" width="30" height="35" rx="1" fill="#4c697f"/>
+<rect x="192" y="52" width="30" height="35" rx="1" fill="#4c697f"/>
+<rect x="226" y="52" width="30" height="35" rx="1" fill="#4c697f"/>
+<rect x="260" y="52" width="30" height="35" rx="1" fill="#4c697f"/>
+<rect x="302" y="52" width="30" height="35" rx="1" fill="#233e54"/>
+<rect x="336" y="52" width="30" height="35" rx="1" fill="#233e54"/>
+<rect x="370" y="52" width="30" height="35" rx="1" fill="#233e54"/>
+<rect x="404" y="52" width="30" height="35" rx="1" fill="#233e54"/>
+<path d="M22 94 v6 H434 v-6" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="228.0" y="126" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">Whole conversation</text>
+<rect x="22" y="140" width="30" height="35" rx="1" fill="#edf0f2"/>
+<rect x="56" y="140" width="30" height="35" rx="1" fill="#edf0f2"/>
+<rect x="90" y="140" width="30" height="35" rx="1" fill="#edf0f2"/>
+<rect x="124" y="140" width="30" height="35" rx="1" fill="#edf0f2"/>
+<rect x="158" y="140" width="30" height="35" rx="1" fill="#edf0f2"/>
+<rect x="192" y="140" width="30" height="35" rx="1" fill="#edf0f2"/>
+<rect x="226" y="140" width="30" height="35" rx="1" fill="#edf0f2"/>
+<rect x="260" y="140" width="30" height="35" rx="1" fill="#edf0f2"/>
+<rect x="302" y="140" width="30" height="35" rx="1" fill="#233e54"/>
+<rect x="336" y="140" width="30" height="35" rx="1" fill="#233e54"/>
+<rect x="370" y="140" width="30" height="35" rx="1" fill="#233e54"/>
+<rect x="404" y="140" width="30" height="35" rx="1" fill="#233e54"/>
+<path d="M302 182 v6 H434 v-6" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="368.0" y="214" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">Reply only</text>
+</svg>

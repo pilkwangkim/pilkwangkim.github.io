@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="540" viewBox="0 0 460 270" role="img" aria-labelledby="title desc">
+<title id="title">Two ways to identify the same second symbol</title>
+<desc id="desc">With A already known, both sides use the interval from 0 to 0.4. The sender picks B and the receiver locates 0.2 inside B.</desc>
+<rect x="0" y="0" width="460" height="270" rx="0" fill="#fbfbfa"/>
+<text x="21" y="32" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Sender reads B</text>
+<text x="438" y="32" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#4d5b67">After A</text>
+<rect x="26" y="50" width="163.2" height="37" rx="0" fill="#d0dce4"/>
+<rect x="189.2" y="50" width="122.4" height="37" rx="0" fill="#4c697f"/>
+<path d="M189.2 50 L189.2 87" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="311.6" y="50" width="81.6" height="37" rx="0" fill="#efe4d8"/>
+<path d="M311.6 50 L311.6 87" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="393.20000000000005" y="50" width="40.8" height="37" rx="0" fill="#e3e0e2"/>
+<path d="M393.20000000000005 50 L393.20000000000005 87" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="107.60000000000001" y="76" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#233e54">A</text>
+<text x="256.52" y="76" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#fbfbfa">B</text>
+<text x="352.40000000000003" y="76" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#895638">C</text>
+<text x="413.59999999999997" y="76" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#514e55">D</text>
+<path d="M26.0 87 L26.0 93" stroke="#4d5b67" stroke-width="1.105" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="26.0" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#4d5b67">0</text>
+<path d="M189.2 87 L189.2 93" stroke="#4d5b67" stroke-width="1.105" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="189.2" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#4d5b67">0.16</text>
+<path d="M311.6 87 L311.6 93" stroke="#4d5b67" stroke-width="1.105" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="311.6" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#4d5b67">0.28</text>
+<path d="M434.0 87 L434.0 93" stroke="#4d5b67" stroke-width="1.105" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="434.0" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#4d5b67">0.4</text>
+<text x="21" y="158" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Receiver locates 0.2</text>
+<text x="438" y="158" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#4d5b67">After A</text>
+<rect x="26" y="176" width="163.2" height="37" rx="0" fill="#d0dce4"/>
+<rect x="189.2" y="176" width="122.4" height="37" rx="0" fill="#e1e9ef"/>
+<path d="M189.2 176 L189.2 213" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="311.6" y="176" width="81.6" height="37" rx="0" fill="#efe4d8"/>
+<path d="M311.6 176 L311.6 213" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="393.20000000000005" y="176" width="40.8" height="37" rx="0" fill="#e3e0e2"/>
+<path d="M393.20000000000005 176 L393.20000000000005 213" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="107.60000000000001" y="202" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#233e54">A</text>
+<text x="256.52" y="202" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#4c697f">B</text>
+<text x="352.40000000000003" y="202" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#895638">C</text>
+<text x="413.59999999999997" y="202" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#514e55">D</text>
+<path d="M26.0 213 L26.0 219" stroke="#4d5b67" stroke-width="1.105" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="26.0" y="242" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#4d5b67">0</text>
+<path d="M189.2 213 L189.2 219" stroke="#4d5b67" stroke-width="1.105" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="189.2" y="242" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#4d5b67">0.16</text>
+<path d="M311.6 213 L311.6 219" stroke="#4d5b67" stroke-width="1.105" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="311.6" y="242" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#4d5b67">0.28</text>
+<path d="M434.0 213 L434.0 219" stroke="#4d5b67" stroke-width="1.105" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="434.0" y="242" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#4d5b67">0.4</text>
+<path d="M230.0 171 V220" stroke="#895638" stroke-width="2.21" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="230.0" cy="195" r="6" fill="#895638"/>
+<text x="230.0" y="253" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">0.2</text>
+</svg>

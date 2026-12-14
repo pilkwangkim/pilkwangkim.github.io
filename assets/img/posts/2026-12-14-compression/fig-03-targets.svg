@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="760" viewBox="0 0 460 380" role="img" aria-labelledby="title desc">
+<title id="title">Four next-token predictions</title>
+<desc id="desc">Each row can see the starting marker and earlier tokens only. The four target tokens are A, B, A and C. Add their bit costs and divide by four.</desc>
+<rect x="0" y="0" width="460" height="380" rx="0" fill="#fbfbfa"/>
+<text x="115" y="38" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#222c34">Visible prefix</text>
+<text x="267" y="38" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#222c34">Next</text>
+<text x="375" y="38" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#222c34">Bits</text>
+<path d="M18 56 H442" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="18" y="71" width="64" height="44" rx="1" fill="#c5cdd2"/>
+<text x="50.0" y="100" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">start</text>
+<rect x="87" y="71" width="37" height="44" rx="1" fill="#edf0f2"/>
+<rect x="129" y="71" width="37" height="44" rx="1" fill="#edf0f2"/>
+<rect x="171" y="71" width="37" height="44" rx="1" fill="#edf0f2"/>
+<path d="M216 93 H237 M231 87 L237 93 L231 99" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="247" y="71" width="40" height="44" rx="1" fill="#233e54"/>
+<text x="267" y="101" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" fill="#fbfbfa">A</text>
+<text x="375" y="100" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#222c34">−log₂ q₁(A)</text>
+<rect x="18" y="126" width="64" height="44" rx="1" fill="#c5cdd2"/>
+<text x="50.0" y="155" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">start</text>
+<rect x="87" y="126" width="37" height="44" rx="1" fill="#d0dce4"/>
+<text x="105.5" y="155" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#233e54">A</text>
+<rect x="129" y="126" width="37" height="44" rx="1" fill="#edf0f2"/>
+<rect x="171" y="126" width="37" height="44" rx="1" fill="#edf0f2"/>
+<path d="M216 148 H237 M231 142 L237 148 L231 154" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="247" y="126" width="40" height="44" rx="1" fill="#4c697f"/>
+<text x="267" y="156" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" fill="#fbfbfa">B</text>
+<text x="375" y="155" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#222c34">−log₂ q₂(B)</text>
+<rect x="18" y="181" width="64" height="44" rx="1" fill="#c5cdd2"/>
+<text x="50.0" y="210" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">start</text>
+<rect x="87" y="181" width="37" height="44" rx="1" fill="#d0dce4"/>
+<text x="105.5" y="210" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#233e54">A</text>
+<rect x="129" y="181" width="37" height="44" rx="1" fill="#e1e9ef"/>
+<text x="147.5" y="210" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#4c697f">B</text>
+<rect x="171" y="181" width="37" height="44" rx="1" fill="#edf0f2"/>
+<path d="M216 203 H237 M231 197 L237 203 L231 209" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="247" y="181" width="40" height="44" rx="1" fill="#233e54"/>
+<text x="267" y="211" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" fill="#fbfbfa">A</text>
+<text x="375" y="210" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#222c34">−log₂ q₃(A)</text>
+<rect x="18" y="236" width="64" height="44" rx="1" fill="#c5cdd2"/>
+<text x="50.0" y="265" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">start</text>
+<rect x="87" y="236" width="37" height="44" rx="1" fill="#d0dce4"/>
+<text x="105.5" y="265" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#233e54">A</text>
+<rect x="129" y="236" width="37" height="44" rx="1" fill="#e1e9ef"/>
+<text x="147.5" y="265" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#4c697f">B</text>
+<rect x="171" y="236" width="37" height="44" rx="1" fill="#d0dce4"/>
+<text x="189.5" y="265" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#233e54">A</text>
+<path d="M216 258 H237 M231 252 L237 258 L231 264" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="247" y="236" width="40" height="44" rx="1" fill="#895638"/>
+<text x="267" y="266" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" fill="#fbfbfa">C</text>
+<text x="375" y="265" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="400" fill="#222c34">−log₂ q₄(C)</text>
+<path d="M18 296 H442" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="18" y="313" width="20" height="20" rx="1" fill="#edf0f2"/>
+<text x="48" y="330" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#4d5b67">Future input hidden</text>
+<text x="18" y="363" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="500" fill="#222c34">Mean loss = total bits / 4</text>
+</svg>

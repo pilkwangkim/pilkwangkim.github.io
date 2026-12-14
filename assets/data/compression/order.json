@@ -1,0 +1,141 @@
+{
+  "model": "Qwen/Qwen3.5-0.8B",
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "start_id": 248044,
+  "config": {
+    "python": "3.13.5",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "torch": "2.10.0",
+    "transformers": "5.5.4",
+    "device": "cpu",
+    "threads": 1,
+    "model_class": "Qwen3_5ForCausalLM",
+    "dtype": "float32",
+    "attention": "eager",
+    "vocabulary": 248320,
+    "normalization": "float64 log-softmax over the full vocabulary",
+    "chat_template": false
+  },
+  "cases": [
+    {
+      "order": "old_then_current",
+      "old": "8",
+      "current": "9",
+      "prefix": "변경 전 K742 열차의 출발 승강장은 8번이었습니다. 현재 K742 열차의 출발 승강장은 9번입니다.\nK742 열차의 현재 출발 승강장은 ",
+      "prefix_tokens": 50,
+      "digit_ids": {
+        "8": 23,
+        "9": 24
+      },
+      "probabilities": {
+        "8": 0.16183829698987978,
+        "9": 0.43992210185634834
+      },
+      "bits": {
+        "8": 2.62737505115128,
+        "9": 1.1846800102623163
+      },
+      "old_minus_current_bits": 1.4426950408889636
+    },
+    {
+      "order": "current_then_old",
+      "old": "8",
+      "current": "9",
+      "prefix": "현재 K742 열차의 출발 승강장은 9번입니다. 변경 전 K742 열차의 출발 승강장은 8번이었습니다.\nK742 열차의 현재 출발 승강장은 ",
+      "prefix_tokens": 49,
+      "digit_ids": {
+        "8": 23,
+        "9": 24
+      },
+      "probabilities": {
+        "8": 0.23520544361833956,
+        "9": 0.5642285277026059
+      },
+      "bits": {
+        "8": 2.0880066444481984,
+        "9": 0.8256484836703554
+      },
+      "old_minus_current_bits": 1.262358160777843
+    },
+    {
+      "order": "old_then_current",
+      "old": "9",
+      "current": "8",
+      "prefix": "변경 전 K742 열차의 출발 승강장은 9번이었습니다. 현재 K742 열차의 출발 승강장은 8번입니다.\nK742 열차의 현재 출발 승강장은 ",
+      "prefix_tokens": 50,
+      "digit_ids": {
+        "8": 23,
+        "9": 24
+      },
+      "probabilities": {
+        "8": 0.6605695423313738,
+        "9": 0.18925634253767898
+      },
+      "bits": {
+        "8": 0.5982176437932788,
+        "9": 2.401586444904483
+      },
+      "old_minus_current_bits": 1.8033688011112043
+    },
+    {
+      "order": "current_then_old",
+      "old": "9",
+      "current": "8",
+      "prefix": "현재 K742 열차의 출발 승강장은 8번입니다. 변경 전 K742 열차의 출발 승강장은 9번이었습니다.\nK742 열차의 현재 출발 승강장은 ",
+      "prefix_tokens": 49,
+      "digit_ids": {
+        "8": 23,
+        "9": 24
+      },
+      "probabilities": {
+        "8": 0.43368064653959953,
+        "9": 0.26304060865026474
+      },
+      "bits": {
+        "8": 1.205295032051437,
+        "9": 1.9266425524959188
+      },
+      "old_minus_current_bits": 0.7213475204444817
+    },
+    {
+      "order": "from_to",
+      "old": "8",
+      "current": "9",
+      "prefix": "K742 열차의 출발 승강장이 8번에서 9번으로 변경되었습니다.\nK742 열차의 현재 출발 승강장은 ",
+      "prefix_tokens": 36,
+      "digit_ids": {
+        "8": 23,
+        "9": 24
+      },
+      "probabilities": {
+        "8": 0.7229675169530464,
+        "9": 0.16131585783984592
+      },
+      "bits": {
+        "8": 0.46799726677531395,
+        "9": 2.632039828108759
+      },
+      "old_minus_current_bits": -2.1640425613334453
+    },
+    {
+      "order": "from_to",
+      "old": "9",
+      "current": "8",
+      "prefix": "K742 열차의 출발 승강장이 9번에서 8번으로 변경되었습니다.\nK742 열차의 현재 출발 승강장은 ",
+      "prefix_tokens": 36,
+      "digit_ids": {
+        "8": 23,
+        "9": 24
+      },
+      "probabilities": {
+        "8": 0.16630180464178776,
+        "9": 0.7453129802405962
+      },
+      "bits": {
+        "8": 2.588124270617975,
+        "9": 0.42408170928452976
+      },
+      "old_minus_current_bits": -2.164042561333445
+    }
+  ]
+}

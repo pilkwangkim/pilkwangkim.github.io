@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="465" viewBox="0 0 540 465" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Same AND, different arrival</title>
+<rect x="0.6" y="0.6" width="538.8" height="463.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">11</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">LOGIC</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Same AND, different arrival</text>
+<text x="79" y="112" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">Arrival</text>
+<text x="270" y="112" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">Pin delay</text>
+<text x="455" y="112" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">Output</text>
+<rect x="18" y="126" width="504" height="155" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="37" y="155" text-anchor="start" fill="#142e45" font-size="19" font-weight="700">Late input on A</text>
+<path d="M206 165 h109 a39 39 0 0 1 0 78 h-109 Z" stroke="#142e45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#f5f8fa"/>
+<path d="M216 204L340 204" stroke="#cddae2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M110 223 H122 C154 223 163 223 195 223 H206" stroke="#275bb2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="96" y="229" text-anchor="end" fill="#275bb2" font-size="20" font-weight="600">70 ps</text>
+<text x="224" y="229" text-anchor="start" fill="#275bb2" font-size="19" font-weight="700">B</text>
+<text x="322" y="229" text-anchor="end" fill="#142e45" font-size="19" font-weight="500">10 ps</text>
+<path d="M110 185 H122 C154 185 163 185 195 185 H206" stroke="#007964" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="96" y="191" text-anchor="end" fill="#007964" font-size="20" font-weight="600">90 ps</text>
+<text x="224" y="191" text-anchor="start" fill="#007964" font-size="19" font-weight="700">A</text>
+<text x="322" y="191" text-anchor="end" fill="#142e45" font-size="19" font-weight="500">18 ps</text>
+<path d="M354 204L391.2 204.0" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M399 204L390.2 208.048L390.2 199.952Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#142e45"/>
+<text x="455" y="211" text-anchor="middle" fill="#007964" font-size="23" font-weight="700">108 ps</text>
+<text x="270" y="269" text-anchor="middle" fill="#52677b" font-size="18" font-weight="500">max(90 + 18, 70 + 10)</text>
+<rect x="18" y="292" width="504" height="155" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="37" y="321" text-anchor="start" fill="#142e45" font-size="19" font-weight="700">Late input on B</text>
+<path d="M206 331 h109 a39 39 0 0 1 0 78 h-109 Z" stroke="#142e45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#f5f8fa"/>
+<path d="M216 370L340 370" stroke="#cddae2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M110 389 H122 C154 389 163 351 195 351 H206" stroke="#275bb2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="96" y="395" text-anchor="end" fill="#275bb2" font-size="20" font-weight="600">70 ps</text>
+<text x="224" y="357" text-anchor="start" fill="#275bb2" font-size="19" font-weight="700">A</text>
+<text x="322" y="357" text-anchor="end" fill="#142e45" font-size="19" font-weight="500">18 ps</text>
+<path d="M122 351 C154 351 163 389 195 389" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M110 351 H122 C154 351 163 389 195 389 H206" stroke="#007964" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="96" y="357" text-anchor="end" fill="#007964" font-size="20" font-weight="600">90 ps</text>
+<text x="224" y="395" text-anchor="start" fill="#007964" font-size="19" font-weight="700">B</text>
+<text x="322" y="395" text-anchor="end" fill="#142e45" font-size="19" font-weight="500">10 ps</text>
+<path d="M354 370L391.2 370.0" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M399 370L390.2 374.048L390.2 365.952Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#142e45"/>
+<text x="455" y="377" text-anchor="middle" fill="#007964" font-size="23" font-weight="700">100 ps</text>
+<text x="270" y="435" text-anchor="middle" fill="#52677b" font-size="18" font-weight="500">max(70 + 18, 90 + 10)</text>
+</svg>

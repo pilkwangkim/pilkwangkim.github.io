@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="516" viewBox="0 0 460 258" role="img" aria-labelledby="title desc">
+<title id="title">A common prefix leaves two possible endings</title>
+<desc id="desc">AB occupies 0.45 of the original interval. Its 90 to 10 split leaves 0.405 for ABA and 0.045 for ABB.</desc>
+<rect x="0" y="0" width="460" height="258" rx="0" fill="#fbfbfa"/>
+<text x="22" y="29" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Full interval</text>
+<text x="438" y="29" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">P(AB) = 0.45</text>
+<rect x="22" y="46" width="416" height="33" rx="0" fill="#edf0f2"/>
+<rect x="42.8" y="46" width="187.2" height="33" rx="0" fill="#222c34"/>
+<text x="136.4" y="69" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#fbfbfa">AB</text>
+<path d="M42.8 79 H230.0 L438 124 H22 Z" stroke="#edf0f2" stroke-width="1" fill="#edf0f2" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M42.8 79 L22 124" stroke="#4d5b67" stroke-width="1.36" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M230.0 79 L438 124" stroke="#4d5b67" stroke-width="1.36" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="22" y="124" width="374.4" height="33" rx="0" fill="#233e54"/>
+<text x="209.2" y="147" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#fbfbfa">A</text>
+<path d="M209.2 157 v7 L114 181 v8" stroke="#233e54" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="114" y="212" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#233e54">90% after AB</text>
+<text x="114" y="242" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">P(ABA) = 0.405</text>
+<rect x="396.40000000000003" y="124" width="41.6" height="33" rx="0" fill="#4c697f"/>
+<text x="417.20000000000005" y="147" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#fbfbfa">B</text>
+<path d="M417.20000000000005 157 v7 L338 181 v8" stroke="#4c697f" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="338" y="212" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4c697f">10% after AB</text>
+<text x="338" y="242" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">P(ABB) = 0.045</text>
+</svg>

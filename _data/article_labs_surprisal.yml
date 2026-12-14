@@ -1,0 +1,20 @@
+surprisal-tokens:
+  bundle: surprisal
+  stylesheet: /assets/css/article-labs-surprisal.css
+  data: [/assets/data/compression/trace.json]
+  title:
+    en: "How many bits does the same token cost on each reading?"
+    ko: "같은 token도 반복할수록 더 짧게 보낼 수 있을까요?"
+  note:
+    en: "Qwen3.5-0.8B read three consecutive copies of each announcement, each ending in a line break. Each bar shows −log₂ p for one token given the actual preceding text, before converting probabilities to integer counts. The scale changes with the selected token. At the first platform number, 9 is scored after the same prefix as 8. The totals use the original 8 throughout."
+    ko: "줄바꿈으로 끝나는 안내문을 Qwen3.5-0.8B에 세 번 연달아 입력했습니다. 모델이 앞부분을 읽고 선택한 위치의 token에 매긴 확률이 p입니다. 막대의 길이는 확률을 정수 눈금으로 바꾸기 전에 구한 −log₂ p입니다. token을 바꾸면 그래프의 눈금도 달라집니다. 첫 번째 승강장 번호에서는 앞부분을 그대로 둔 채 8과 9를 비교합니다. 각 줄의 합계는 원문대로 8을 넣어 계산했습니다."
+surprisal-order:
+  bundle: surprisal
+  stylesheet: /assets/css/article-labs-surprisal.css
+  data: [/assets/data/compression/order.json]
+  title:
+    en: "Which platform does the wording favour?"
+    ko: "안내 문구를 바꾸면 모델은 몇 번 승강장을 고를까요?"
+  note:
+    en: "Qwen3.5-0.8B read the Korean text up to the blank. These six recorded predictions use all 248,320 vocabulary entries. Only 8 and 9 are shown, so their probabilities needn’t sum to 100%. Each cost is −log₂ p. A positive difference means the current number costs fewer bits."
+    ko: "여섯 가지 한국어 안내문을 각각 빈칸 직전까지 Qwen3.5-0.8B에 입력했습니다. 모델이 248,320개 후보에 매긴 확률 중 8과 9의 확률만 표시하므로 둘을 더해도 100%가 되지 않을 수 있습니다. 각 번호의 부호 길이는 −log₂ p입니다. 이전 번호의 길이에서 현재 번호의 길이를 뺀 값이 양수이면 현재 번호를 더 짧게 보낼 수 있습니다."

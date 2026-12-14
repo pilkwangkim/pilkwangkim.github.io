@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="324" viewBox="0 0 540 324" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>One net can feed two paths</title>
+<rect x="0.6" y="0.6" width="538.8" height="322.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">03</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">CONNECTIVITY</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">One net can feed two paths</text>
+<rect x="16" y="86" width="508" height="222" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<rect x="38" y="166" width="78" height="65" rx="3" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<path d="M38 203l10 8-10 8" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="77" y="155" text-anchor="middle" fill="#142e45" font-size="18" font-weight="630">Launch</text>
+<text x="54" y="192" text-anchor="middle" fill="#142e45" font-size="17" font-weight="550">D</text>
+<text x="100" y="192" text-anchor="middle" fill="#142e45" font-size="17" font-weight="550">Q</text>
+<rect x="422" y="116" width="78" height="65" rx="3" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<path d="M422 153l10 8-10 8" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="461" y="105" text-anchor="middle" fill="#142e45" font-size="18" font-weight="630">F</text>
+<text x="438" y="142" text-anchor="middle" fill="#142e45" font-size="17" font-weight="550">D</text>
+<text x="484" y="142" text-anchor="middle" fill="#142e45" font-size="17" font-weight="550">Q</text>
+<rect x="422" y="225" width="78" height="65" rx="3" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<path d="M422 262l10 8-10 8" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="461" y="214" text-anchor="middle" fill="#142e45" font-size="18" font-weight="630">G</text>
+<text x="438" y="251" text-anchor="middle" fill="#142e45" font-size="17" font-weight="550">D</text>
+<text x="484" y="251" text-anchor="middle" fill="#142e45" font-size="17" font-weight="550">Q</text>
+<path d="M116 186H202 M202 136V245" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M202 136L413.5 136.0" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M422 136L412.5 140.37L412.5 131.63Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<path d="M202 245L287.5 245.0" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M296 245L286.5 249.37L286.5 240.63Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<circle cx="202" cy="186" r="5" fill="#007964" stroke="none" stroke-width="1.5"/>
+<path d="M296 225l40 20-40 20Z" stroke="#007964" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#e2f4ee"/>
+<text x="312" y="214" text-anchor="middle" fill="#007964" font-size="18" font-weight="650">U</text>
+<path d="M336 245L413.5 245.0" stroke="#a85a13" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M422 245L412.5 249.37L412.5 240.63Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#a85a13"/>
+<text x="159" y="171" text-anchor="middle" fill="#007964" font-size="19" font-weight="640">n1</text>
+<text x="378" y="231" text-anchor="middle" fill="#a85a13" font-size="19" font-weight="640">n2</text>
+<text x="282" y="231" text-anchor="middle" fill="#52677b" font-size="16" font-weight="500">A</text>
+<text x="350" y="231" text-anchor="middle" fill="#52677b" font-size="16" font-weight="500">Y</text>
+<text x="39" y="266" text-anchor="start" fill="#007964" font-size="18" font-weight="630">1 driver</text>
+<text x="39" y="289" text-anchor="start" fill="#52677b" font-size="17" font-weight="500">2 loads on n1</text>
+</svg>

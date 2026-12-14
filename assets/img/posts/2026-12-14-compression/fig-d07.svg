@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="504" viewBox="0 0 460 252" role="img" aria-labelledby="title desc">
+<title id="title">The bits after 001101</title>
+<desc id="desc">Zero padding selects a point inside the band. A one followed by zeros falls outside.</desc>
+<rect x="0" y="0" width="460" height="252" rx="0" fill="#fbfbfa"/>
+<text x="22" y="32" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Final interval for ABAC</text>
+<rect x="22" y="78" width="158.7912524850894" height="109" rx="0" fill="#e1e9ef"/>
+<path d="M22 185 V78 H180.7912524850894 V185" stroke="#4c697f" stroke-width="1.36" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="22.0" y="67" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#4c697f">0.1936</text>
+<text x="180.7912524850894" y="67" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#4c697f">0.2032</text>
+<path d="M22 109 L438 109" stroke="#222c34" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M438 101 L438 117" stroke="#222c34" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M179.55069582504976 109 V133 L111 161 V185" stroke="#233e54" stroke-width="2.04" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="179.55069582504976" cy="109" r="8" fill="#fbfbfa"/>
+<circle cx="179.55069582504976" cy="109" r="6" fill="#233e54"/>
+<text x="111" y="209" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="500" fill="#233e54">001101 000…</text>
+<text x="111" y="237" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#222c34">0.203125</text>
+<path d="M308.77534791252486 109 V133 L344 161 V185" stroke="#514e55" stroke-width="2.04" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="308.77534791252486" cy="109" r="8" fill="#fbfbfa"/>
+<circle cx="308.77534791252486" cy="109" r="6" fill="#514e55"/>
+<text x="344" y="209" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="500" fill="#514e55">001101 100…</text>
+<text x="344" y="237" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#222c34">0.2109375</text>
+</svg>

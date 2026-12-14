@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="345" viewBox="0 0 540 345" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>How much is a 50 ps gain worth?</title>
+<rect x="0.6" y="0.6" width="538.8" height="343.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">23</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">SETUP  /  NORMALIZATION</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">How much is a 50 ps gain worth?</text>
+<rect x="16" y="86" width="508" height="242" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="34" y="117" text-anchor="start" fill="#142e45" font-size="18" font-weight="620">Setup WNS (ps)</text>
+<text x="503" y="117" text-anchor="end" fill="#142e45" font-size="18" font-weight="620">Relative gain</text>
+<text x="40" y="158" text-anchor="start" fill="#142e45" font-size="18" font-weight="500">−200 → −150</text>
+<rect x="272.4" y="172" width="57.60000000000002" height="16" rx="1" fill="#cddae2" stroke="none" stroke-width="1.5"/>
+<rect x="272.4" y="172" width="14.399999999999999" height="16" rx="1" fill="#007964" stroke="none" stroke-width="1.5"/>
+<text x="501" y="171" text-anchor="end" fill="#007964" font-size="24" font-weight="670">+0.25</text>
+<text x="501" y="196" text-anchor="end" fill="#52677b" font-size="17" font-weight="500">50 / 200</text>
+<text x="40" y="241" text-anchor="start" fill="#142e45" font-size="18" font-weight="500">−1,000 → −950</text>
+<rect x="42.0" y="255" width="288.0" height="16" rx="1" fill="#cddae2" stroke="none" stroke-width="1.5"/>
+<rect x="42.0" y="255" width="14.399999999999999" height="16" rx="1" fill="#007964" stroke="none" stroke-width="1.5"/>
+<text x="501" y="254" text-anchor="end" fill="#007964" font-size="24" font-weight="670">+0.05</text>
+<text x="501" y="279" text-anchor="end" fill="#52677b" font-size="17" font-weight="500">50 / 1,000</text>
+<path d="M330 134L330 287" stroke="#142e45" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="330" y="311" text-anchor="middle" fill="#52677b" font-size="17" font-weight="600">0</text>
+<rect x="41" y="296" width="14" height="14" rx="1" fill="#007964" stroke="none" stroke-width="1.5"/>
+<text x="66" y="309" text-anchor="start" fill="#007964" font-size="17" font-weight="570">50 ps recovered</text>
+</svg>

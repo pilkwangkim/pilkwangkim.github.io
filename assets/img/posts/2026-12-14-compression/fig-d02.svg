@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="576" viewBox="0 0 460 288" role="img" aria-labelledby="title desc">
+<title id="title">Huffman merges from the bottom up</title>
+<desc id="desc">Merge C and D into one quarter, then combine with B for one half. The last merge adds A, giving a total of one.</desc>
+<rect x="0" y="0" width="460" height="288" rx="0" fill="#fbfbfa"/>
+<rect x="27" y="210" width="70" height="65" rx="1" fill="#d0dce4"/>
+<text x="62" y="235" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="600" fill="#233e54">A</text>
+<text x="62" y="265" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#233e54">1/2</text>
+<rect x="152" y="210" width="70" height="65" rx="1" fill="#e1e9ef"/>
+<text x="187" y="235" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="600" fill="#4c697f">B</text>
+<text x="187" y="265" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4c697f">1/4</text>
+<rect x="262" y="210" width="70" height="65" rx="1" fill="#efe4d8"/>
+<text x="297" y="235" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="600" fill="#895638">C</text>
+<text x="297" y="265" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#895638">1/8</text>
+<rect x="366" y="210" width="70" height="65" rx="1" fill="#e3e0e2"/>
+<text x="401" y="235" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="600" fill="#514e55">D</text>
+<text x="401" y="265" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#514e55">1/8</text>
+<path d="M297 210 V167 H349" stroke="#4d5b67" stroke-width="2.04" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M401 210 V167 H349" stroke="#4d5b67" stroke-width="2.04" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="317" y="149" width="64" height="36" rx="1" fill="#222c34"/>
+<text x="349" y="174" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#fbfbfa">1/4</text>
+<path d="M187 210 V103 H268" stroke="#4d5b67" stroke-width="2.04" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M349 149 V103 H268" stroke="#4d5b67" stroke-width="2.04" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="236" y="85" width="64" height="36" rx="1" fill="#222c34"/>
+<text x="268" y="110" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#fbfbfa">1/2</text>
+<path d="M62 210 V39 H165" stroke="#4d5b67" stroke-width="2.04" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M268 85 V39 H165" stroke="#4d5b67" stroke-width="2.04" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="133" y="21" width="64" height="36" rx="1" fill="#222c34"/>
+<text x="165" y="46" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#fbfbfa">1</text>
+<text x="445" y="45" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#222c34">Merge upward</text>
+<path d="M433 154 V76 m-6 7 l6 -7 6 7" stroke="#233e54" stroke-width="2.55" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="526" viewBox="0 0 460 263" role="img" aria-labelledby="title desc">
+<title id="title">A sequence accumulates surprisal</title>
+<desc id="desc">Each rise adds the cost of the next observed target. The last rise is the cost of C after ABA.</desc>
+<rect x="0" y="0" width="460" height="263" rx="0" fill="#fbfbfa"/>
+<text x="18" y="31" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">Cumulative bits</text>
+<rect x="53" y="177.27372572270332" width="95" height="31.72627427729668" rx="0" fill="#d0dce4"/>
+<path d="M53 209 V177.27372572270332 H148" stroke="#233e54" stroke-width="2.55" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="100.5" y="167.27372572270332" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#233e54">1.322</text>
+<text x="100.5" y="238" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#233e54">A</text>
+<rect x="148" y="135.58655146271437" width="95" height="73.41344853728563" rx="0" fill="#e1e9ef"/>
+<path d="M148 177.27372572270332 V135.58655146271437 H243" stroke="#4c697f" stroke-width="2.55" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="195.5" y="125.58655146271437" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4c697f">3.059</text>
+<text x="195.5" y="238" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4c697f">B</text>
+<rect x="243" y="103.86027718541767" width="95" height="105.13972281458233" rx="0" fill="#d0dce4"/>
+<path d="M243 135.58655146271437 V103.86027718541767 H338" stroke="#233e54" stroke-width="2.55" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="290.5" y="93.86027718541767" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#233e54">4.381</text>
+<text x="290.5" y="238" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#233e54">A</text>
+<rect x="338" y="48.134002908120976" width="95" height="160.86599709187902" rx="0" fill="#efe4d8"/>
+<path d="M338 103.86027718541767 V48.134002908120976 H433" stroke="#895638" stroke-width="2.55" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="385.5" y="38.134002908120976" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">6.703</text>
+<text x="385.5" y="238" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#895638">C</text>
+<path d="M22 209 H435" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="19" y="199" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#4d5b67">0</text>
+</svg>

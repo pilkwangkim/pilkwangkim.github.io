@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="520" viewBox="0 0 460 260" role="img" aria-labelledby="title desc">
+<title id="title">How the first 9 changes the second</title>
+<desc id="desc">The cost of each token on the changed third line. The two nines occur at positions 8 and 26.</desc>
+<rect x="0" y="0" width="460" height="260" rx="0" fill="#fbfbfa"/>
+<text x="20" y="30" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">Bits per token</text>
+<text x="440" y="30" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#4d5b67">Line 3</text>
+<path d="M49 211.0 H439" stroke="#c5cdd2" stroke-width="1.0499999999999998" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="40" y="217.0" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">0</text>
+<path d="M49 165.0 H439" stroke="#c5cdd2" stroke-width="1.0499999999999998" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="40" y="171.0" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">4</text>
+<path d="M49 119.0 H439" stroke="#c5cdd2" stroke-width="1.0499999999999998" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="40" y="125.0" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">8</text>
+<path d="M49 73.0 H439" stroke="#c5cdd2" stroke-width="1.0499999999999998" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="40" y="79.0" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">12</text>
+<rect x="50.0" y="206.60113144122948" width="8" height="4.398868558770516" rx="0" fill="#4d5b67"/>
+<rect x="61.5" y="210.94297368641713" width="8" height="0.057026313582866806" rx="0" fill="#4d5b67"/>
+<rect x="73.0" y="210.98443767490147" width="8" height="0.015562325098528618" rx="0" fill="#4d5b67"/>
+<rect x="84.5" y="210.95094667685552" width="8" height="0.04905332314447719" rx="0" fill="#4d5b67"/>
+<rect x="96.0" y="210.7901920513218" width="8" height="0.20980794867818986" rx="0" fill="#4d5b67"/>
+<rect x="107.5" y="208.43207498928047" width="8" height="2.5679250107195344" rx="0" fill="#4d5b67"/>
+<rect x="119.0" y="210.94387296080782" width="8" height="0.05612703919217665" rx="0" fill="#4d5b67"/>
+<rect x="130.5" y="69.95451524648618" width="8" height="141.04548475351382" rx="0" fill="#895638"/>
+<circle cx="134.5" cy="69.95451524648618" r="5" fill="#895638"/>
+<rect x="118.5" y="220.0" width="32" height="30" rx="1" fill="#895638"/>
+<text x="134.5" y="242" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">9</text>
+<text x="149.5" y="60.95451524648618" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">First 9   12.265 bits</text>
+<rect x="142.0" y="207.27727528413033" width="8" height="3.722724715869674" rx="0" fill="#4d5b67"/>
+<rect x="153.5" y="210.62273377651184" width="8" height="0.37726622348816363" rx="0" fill="#4d5b67"/>
+<rect x="165.0" y="210.91593599127492" width="8" height="0.08406400872507902" rx="0" fill="#4d5b67"/>
+<rect x="176.5" y="209.4634140063096" width="8" height="1.5365859936904087" rx="0" fill="#4d5b67"/>
+<rect x="188.0" y="210.50503777216022" width="8" height="0.4949622278397783" rx="0" fill="#4d5b67"/>
+<rect x="199.5" y="210.74414424121647" width="8" height="0.2558557587835253" rx="0" fill="#4d5b67"/>
+<rect x="211.0" y="210.87276269355732" width="8" height="0.12723730644268016" rx="0" fill="#4d5b67"/>
+<rect x="222.5" y="209.66908698114977" width="8" height="1.3309130188502252" rx="0" fill="#4d5b67"/>
+<rect x="234.0" y="210.97261937457392" width="8" height="0.02738062542607622" rx="0" fill="#4d5b67"/>
+<rect x="245.5" y="210.99587890591823" width="8" height="0.004121094081767751" rx="0" fill="#4d5b67"/>
+<rect x="257.0" y="210.9810747527729" width="8" height="0.018925247227087993" rx="0" fill="#4d5b67"/>
+<rect x="268.5" y="210.78243331255416" width="8" height="0.21756668744583862" rx="0" fill="#4d5b67"/>
+<rect x="280.0" y="210.5228168411653" width="8" height="0.4771831588346913" rx="0" fill="#4d5b67"/>
+<rect x="291.5" y="210.6762082442498" width="8" height="0.32379175575019303" rx="0" fill="#4d5b67"/>
+<rect x="303.0" y="210.96900467445903" width="8" height="0.030995325540970953" rx="0" fill="#4d5b67"/>
+<rect x="314.5" y="210.9194517358996" width="8" height="0.0805482641004005" rx="0" fill="#4d5b67"/>
+<rect x="326.0" y="210.9062829061489" width="8" height="0.09371709385109739" rx="0" fill="#4d5b67"/>
+<rect x="337.5" y="208.7496504754214" width="8" height="2.25034952457861" rx="0" fill="#233e54"/>
+<circle cx="341.5" cy="208.7496504754214" r="5" fill="#233e54"/>
+<rect x="325.5" y="220.0" width="32" height="30" rx="1" fill="#233e54"/>
+<text x="341.5" y="242" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">9</text>
+<text x="328.5" y="152" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#233e54">Next 9   0.196 bits</text>
+<path d="M341.5 162 L341.5 196.7496504754214 m5.0 -7.0 L341.5 196.7496504754214 l-5.0 -7.0" stroke="#233e54" stroke-width="2.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="349.0" y="210.42087017811969" width="8" height="0.5791298218803149" rx="0" fill="#4d5b67"/>
+<rect x="360.5" y="210.97151020488405" width="8" height="0.02848979511594507" rx="0" fill="#4d5b67"/>
+<rect x="372.0" y="210.94667884774472" width="8" height="0.053321152255279" rx="0" fill="#4d5b67"/>
+<rect x="383.5" y="203.3329538204567" width="8" height="7.667046179543291" rx="0" fill="#4d5b67"/>
+<rect x="395.0" y="210.8927984642997" width="8" height="0.10720153570031243" rx="0" fill="#4d5b67"/>
+<rect x="406.5" y="210.96567899582266" width="8" height="0.034321004177343184" rx="0" fill="#4d5b67"/>
+<rect x="418.0" y="210.96577384716582" width="8" height="0.0342261528341794" rx="0" fill="#4d5b67"/>
+<rect x="429.5" y="209.60171227386144" width="8" height="1.3982877261385624" rx="0" fill="#4d5b67"/>
+</svg>

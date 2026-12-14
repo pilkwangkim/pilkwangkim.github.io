@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="582" viewBox="0 0 460 291" role="img" aria-labelledby="title desc">
+<title id="title">Two packets, byte by byte</title>
+<desc id="desc">Each narrow rectangle holds eight bits. Both packets have a four-byte header followed by a bit address and zero padding.</desc>
+<rect x="0" y="0" width="460" height="291" rx="0" fill="#fbfbfa"/>
+<text x="22" y="70" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">8 repeated</text>
+<text x="437" y="70" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#222c34">31 bytes</text>
+<rect x="22.0" y="83" width="11" height="36" rx="0" fill="#9baebc"/>
+<rect x="34.6" y="83" width="11" height="36" rx="0" fill="#9baebc"/>
+<rect x="47.2" y="83" width="11" height="36" rx="0" fill="#9baebc"/>
+<rect x="59.8" y="83" width="11" height="36" rx="0" fill="#9baebc"/>
+<rect x="72.4" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="85.0" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="97.6" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="110.2" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="122.8" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="135.39999999999998" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="148.0" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="160.6" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="173.2" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="185.79999999999998" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="198.4" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="211.0" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="223.6" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="236.2" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="248.79999999999998" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="261.4" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="274.0" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="286.59999999999997" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="299.2" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="311.8" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="324.4" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="337.0" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="349.59999999999997" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="362.2" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="374.8" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="387.4" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="400.0" y="83" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="408.25" y="83" width="2.75" height="36" rx="0" fill="#895638"/>
+<text x="22" y="145" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#4d5b67">214 address bits  +  2 zeros</text>
+<path d="M316 138 L406.0 124 m-7.6853503140935295 -3.8646333008013167 L406.0 124 l-6.148280251274823 6.016531388747505" stroke="#895638" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="22" y="186" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">8 changed to 9</text>
+<text x="437" y="186" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#222c34">33 bytes</text>
+<rect x="22.0" y="199" width="11" height="36" rx="0" fill="#9baebc"/>
+<rect x="34.6" y="199" width="11" height="36" rx="0" fill="#9baebc"/>
+<rect x="47.2" y="199" width="11" height="36" rx="0" fill="#9baebc"/>
+<rect x="59.8" y="199" width="11" height="36" rx="0" fill="#9baebc"/>
+<rect x="72.4" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="85.0" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="97.6" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="110.2" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="122.8" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="135.39999999999998" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="148.0" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="160.6" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="173.2" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="185.79999999999998" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="198.4" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="211.0" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="223.6" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="236.2" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="248.79999999999998" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="261.4" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="274.0" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="286.59999999999997" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="299.2" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="311.8" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="324.4" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="337.0" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="349.59999999999997" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="362.2" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="374.8" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="387.4" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="400.0" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="412.59999999999997" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="425.2" y="199" width="11" height="36" rx="0" fill="#233e54"/>
+<rect x="429.325" y="199" width="6.875" height="36" rx="0" fill="#895638"/>
+<text x="22" y="261" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#4d5b67">227 address bits  +  5 zeros</text>
+<path d="M316 254 L431.2 240 m-7.552074992061165 -4.119000280927929 L431.2 240 l-6.3456732361408505 5.807962739216369" stroke="#895638" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="22" y="16" width="17" height="17" rx="1" fill="#9baebc"/>
+<text x="46" y="31" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#222c34">Header</text>
+<rect x="162" y="16" width="17" height="17" rx="1" fill="#233e54"/>
+<text x="186" y="31" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#222c34">Address</text>
+<rect x="305" y="16" width="17" height="17" rx="1" fill="#895638"/>
+<text x="329" y="31" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#222c34">Padding</text>
+</svg>

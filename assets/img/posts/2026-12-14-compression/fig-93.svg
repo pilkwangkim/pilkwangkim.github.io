@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="590" viewBox="0 0 460 295" role="img" aria-labelledby="title desc">
+<title id="title">Platform change for K742</title>
+<desc id="desc">From the old platform 8, follow the marked route across the concourse to platform 9 for K742.</desc>
+<rect x="0" y="0" width="460" height="295" rx="0" fill="#fbfbfa"/>
+<text x="18" y="39" text-anchor="start" font-family="Georgia, Times New Roman, serif" font-size="29" font-weight="400" fill="#222c34">Platform change</text>
+<text x="442" y="37" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="24" font-weight="600" fill="#233e54">K742</text>
+<path d="M18 56 H442" stroke="#233e54" stroke-width="1.9549999999999998" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M18 74 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M18 86 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M18 98 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M18 110 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M18 122 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M18 134 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M18 146 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M18 158 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M18 170 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M18 182 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M18 194 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M18 206 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M18 218 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M18 230 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M24 72 v166 M40 72 v166" stroke="#4d5b67" stroke-width="1.2325" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M414 74 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M414 86 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M414 98 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M414 110 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M414 122 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M414 134 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M414 146 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M414 158 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M414 170 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M414 182 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M414 194 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M414 206 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M414 218 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M414 230 h28" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M420 72 v166 M436 72 v166" stroke="#4d5b67" stroke-width="1.2325" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M57 72 H182 V168 H278 V72 H403 V238 H57 Z" stroke="#c5cdd2" stroke-width="1.125" fill="#edf0f2" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M65 75 V235" stroke="#4d5b67" stroke-width="1.105" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<path d="M395 75 V235" stroke="#4d5b67" stroke-width="1.105" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<text x="120" y="126" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="48" font-weight="400" fill="#4d5b67">8</text>
+<text x="120" y="276" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4d5b67">Previous</text>
+<text x="340" y="126" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="48" font-weight="400" fill="#895638">9</text>
+<text x="340" y="276" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#895638">Current</text>
+<text x="230" y="210" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">Concourse</text>
+<path d="M120 154 V180 L143 203 H171 M289 203 H317 L340 180 V155" stroke="#233e54" stroke-width="3.23" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M171 203 L181 203 m-7.0 -5.0 L181 203 l-7.0 5.0" stroke="#233e54" stroke-width="2.55" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M331 172 L340 163 L349 172" stroke="#233e54" stroke-width="2.55" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="120" cy="148" r="9" fill="#233e54"/>
+<circle cx="120" cy="148" r="5.5" fill="#fbfbfa"/>
+<circle cx="340" cy="148" r="9" fill="#895638"/>
+</svg>

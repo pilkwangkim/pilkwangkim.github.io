@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="436" viewBox="0 0 540 436" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Which edits can share a batch?</title>
+<rect x="0.6" y="0.6" width="538.8" height="434.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">39</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">CONFLICT GRAPH</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Which edits can share a batch?</text>
+<rect x="18" y="88" width="504" height="160" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<rect x="39" y="151" width="56" height="57" rx="3" fill="#fff" stroke="#142e45" stroke-width="1.8"/>
+<path d="M39 182l9 8-9 8" stroke="#275bb2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="67" y="142" text-anchor="middle" fill="#142e45" font-size="18" font-weight="700">L</text>
+<text x="80" y="174" text-anchor="middle" fill="#142e45" font-size="18" font-weight="600">Q</text>
+<path d="M95 168L140.2 168.0" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M148 168L139.2 172.048L139.2 163.952Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#142e45"/>
+<path d="M200 168L254 168" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M254 168 V128" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M254 128L300.2 128.0" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M308 128L299.2 132.048L299.2 123.952Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#142e45"/>
+<path d="M360 128L426 128" stroke="#007964" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M438 111H496V145H438L426 128Z" stroke="#007964" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="#fff"/>
+<text x="463" y="134" text-anchor="middle" fill="#007964" font-size="18" font-weight="600">D1</text>
+<rect x="308" y="110" width="52" height="36" rx="4" fill="#fff" stroke="#007964" stroke-width="1.8"/>
+<text x="334" y="134" text-anchor="middle" fill="#007964" font-size="19" font-weight="700">A</text>
+<path d="M254 168 V208" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M254 208L300.2 208.0" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M308 208L299.2 212.048L299.2 203.952Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#142e45"/>
+<path d="M360 208L426 208" stroke="#007964" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M438 191H496V225H438L426 208Z" stroke="#007964" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="#fff"/>
+<text x="463" y="214" text-anchor="middle" fill="#007964" font-size="18" font-weight="600">D2</text>
+<rect x="308" y="190" width="52" height="36" rx="4" fill="#fff" stroke="#007964" stroke-width="1.8"/>
+<text x="334" y="214" text-anchor="middle" fill="#007964" font-size="19" font-weight="700">C</text>
+<circle cx="254" cy="168" r="4.5" fill="#142e45" stroke="none" stroke-width="1.5"/>
+<rect x="148" y="150" width="52" height="36" rx="4" fill="#f5f8fa" stroke="#52677b" stroke-width="1.8"/>
+<text x="174" y="174" text-anchor="middle" fill="#52677b" font-size="19" font-weight="700">B</text>
+<text x="270" y="282" text-anchor="middle" fill="#142e45" font-size="19" font-weight="600">An edge marks a shared endpoint</text>
+<path d="M92 342L448 342" stroke="#52677b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="181" y="329" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">D1</text>
+<text x="359" y="329" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">D2</text>
+<circle cx="92" cy="342" r="24" fill="#007964" stroke="#007964" stroke-width="2"/>
+<text x="92" y="349" text-anchor="middle" fill="#fff" font-size="21" font-weight="700">A</text>
+<circle cx="270" cy="342" r="24" fill="#fff" stroke="#52677b" stroke-width="2"/>
+<text x="270" y="349" text-anchor="middle" fill="#52677b" font-size="21" font-weight="700">B</text>
+<circle cx="448" cy="342" r="24" fill="#007964" stroke="#007964" stroke-width="2"/>
+<text x="448" y="349" text-anchor="middle" fill="#fff" font-size="21" font-weight="700">C</text>
+<path d="M28 386L512 386" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="270" y="415" text-anchor="middle" fill="#007964" font-size="20" font-weight="600">Try A and C together. Verify both.</text>
+</svg>

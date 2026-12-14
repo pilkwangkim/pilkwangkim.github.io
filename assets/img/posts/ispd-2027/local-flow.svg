@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="439" viewBox="0 0 540 439" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>One directory, two views</title>
+<rect x="0.6" y="0.6" width="538.8" height="437.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">31</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">WORKSPACE</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">One directory, two views</text>
+<rect x="16" y="86" width="508" height="337" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="35" y="117" text-anchor="start" fill="#52677b" font-size="17" font-weight="500">Host</text>
+<text x="356" y="117" text-anchor="start" fill="#52677b" font-size="17" font-weight="500">Container</text>
+<text x="35" y="150" text-anchor="start" fill="#007964" font-size="21" font-weight="650">ispd27-work/</text>
+<text x="356" y="150" text-anchor="start" fill="#275bb2" font-size="21" font-weight="650">/work/</text>
+<path d="M191 142L324.25 142.0" stroke="#275bb2" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M332 142L323.25 146.025L323.25 137.975Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<text x="262" y="133" text-anchor="middle" fill="#52677b" font-size="16" font-weight="560">mount</text>
+<path d="M49 167V348" stroke="#cddae2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M49 181q0 11 11 11h11" stroke="#cddae2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M82 179h13l7 7v19h-20Z M95 179v7h7" stroke="#007964" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="#fff"/>
+<path d="M87 192h10m-10 5h8" stroke="#007964" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="117" y="198" text-anchor="start" fill="#142e45" font-size="17" font-weight="570">inspect_reference.py</text>
+<text x="317" y="198" text-anchor="start" fill="#52677b" font-size="17" font-weight="500">Read public CSVs</text>
+<path d="M117 218L503 218" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M49 233q0 11 11 11h11" stroke="#cddae2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M77 234h10l4 4h15v17h-29Z" stroke="#275bb2" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="#eaf1fd"/>
+<path d="M77 241L106 241" stroke="#275bb2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="117" y="250" text-anchor="start" fill="#142e45" font-size="17" font-weight="570">ISPD27-Contest/</text>
+<text x="317" y="250" text-anchor="start" fill="#52677b" font-size="17" font-weight="500">Inputs + evaluator</text>
+<path d="M117 270L503 270" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M49 285q0 11 11 11h11" stroke="#cddae2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M77 286h10l4 4h15v17h-29Z" stroke="#275bb2" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="#eaf1fd"/>
+<path d="M77 293L106 293" stroke="#275bb2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="117" y="302" text-anchor="start" fill="#142e45" font-size="17" font-weight="570">solution/</text>
+<text x="317" y="302" text-anchor="start" fill="#52677b" font-size="17" font-weight="500">setup.sh + run.sh</text>
+<path d="M117 322L503 322" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M49 337q0 11 11 11h11" stroke="#cddae2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M77 338h10l4 4h15v17h-29Z" stroke="#275bb2" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="#eaf1fd"/>
+<path d="M77 345L106 345" stroke="#275bb2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="117" y="354" text-anchor="start" fill="#142e45" font-size="17" font-weight="570">runs/session.*/</text>
+<text x="317" y="354" text-anchor="start" fill="#52677b" font-size="17" font-weight="500">New results</text>
+<path d="M92 363v20q0 8 8 8h9" stroke="#cddae2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="117" y="397" text-anchor="start" fill="#275bb2" font-size="17" font-weight="500">input/summary.csv  ·  input/final_timing/</text>
+</svg>

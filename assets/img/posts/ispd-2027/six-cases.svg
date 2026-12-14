@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="439" viewBox="0 0 540 439" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>How much hold penalty remains?</title>
+<rect x="0.6" y="0.6" width="538.8" height="437.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">30</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">PUBLIC RESULTS</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">How much hold penalty remains?</text>
+<rect x="16" y="89" width="508" height="334" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="34" y="118" text-anchor="start" fill="#142e45" font-size="18" font-weight="620">Case</text>
+<text x="168" y="118" text-anchor="start" fill="#142e45" font-size="18" font-weight="620">H(R) as a share of H(B)</text>
+<path d="M168 140L168 386" stroke="#cddae2" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="168" y="408" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">0%</text>
+<path d="M228 140L228 386" stroke="#cddae2" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="228" y="408" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">5%</text>
+<path d="M288 140L288 386" stroke="#cddae2" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="288" y="408" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">10%</text>
+<path d="M348 140L348 386" stroke="#cddae2" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="348" y="408" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">15%</text>
+<path d="M408 140L408 386" stroke="#cddae2" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="408" y="408" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">20%</text>
+<text x="34" y="163" text-anchor="start" fill="#142e45" font-size="18" font-weight="500">AES</text>
+<circle cx="168.0" cy="157" r="6.6" fill="#007964" stroke="#fff" stroke-width="1.2"/>
+<text x="503" y="163" text-anchor="end" fill="#007964" font-size="18" font-weight="620">0.00%</text>
+<text x="34" y="205" text-anchor="start" fill="#142e45" font-size="18" font-weight="500">AES scan</text>
+<path d="M34 220L503 220" stroke="#cddae2" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M168 199L363.05396705169477 199" stroke="#275bb2" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="363.05396705169477" cy="199" r="6.6" fill="#275bb2" stroke="#fff" stroke-width="1.2"/>
+<text x="503" y="205" text-anchor="end" fill="#275bb2" font-size="18" font-weight="620">16.25%</text>
+<text x="34" y="247" text-anchor="start" fill="#142e45" font-size="18" font-weight="500">JPEG</text>
+<circle cx="168.0" cy="241" r="6.6" fill="#007964" stroke="#fff" stroke-width="1.2"/>
+<text x="503" y="247" text-anchor="end" fill="#007964" font-size="18" font-weight="620">0.00%</text>
+<text x="34" y="289" text-anchor="start" fill="#142e45" font-size="18" font-weight="500">JPEG scan</text>
+<path d="M34 304L503 304" stroke="#cddae2" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M168 283L184.2310972647424 283" stroke="#275bb2" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="184.2310972647424" cy="283" r="6.6" fill="#275bb2" stroke="#fff" stroke-width="1.2"/>
+<text x="503" y="289" text-anchor="end" fill="#275bb2" font-size="18" font-weight="620">1.35%</text>
+<text x="34" y="331" text-anchor="start" fill="#142e45" font-size="18" font-weight="500">Nyuzi</text>
+<path d="M34 346L503 346" stroke="#cddae2" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M168 325L200.94690998580586 325" stroke="#275bb2" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="200.94690998580586" cy="325" r="6.6" fill="#275bb2" stroke="#fff" stroke-width="1.2"/>
+<text x="503" y="331" text-anchor="end" fill="#275bb2" font-size="18" font-weight="620">2.75%</text>
+<text x="34" y="373" text-anchor="start" fill="#142e45" font-size="18" font-weight="500">Coral NPU</text>
+<path d="M168 367L174.0284154971427 367" stroke="#275bb2" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="174.0284154971427" cy="367" r="6.6" fill="#275bb2" stroke="#fff" stroke-width="1.2"/>
+<text x="503" y="373" text-anchor="end" fill="#275bb2" font-size="18" font-weight="620">0.50%</text>
+</svg>

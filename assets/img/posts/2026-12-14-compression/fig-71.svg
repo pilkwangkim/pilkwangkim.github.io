@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="484" viewBox="0 0 460 242" role="img" aria-labelledby="title desc">
+<title id="title">A bit saved on the final C</title>
+<desc id="desc">The first three segments are unchanged. Doubling the probability of C shortens its ideal code by one bit.</desc>
+<rect x="0" y="0" width="460" height="242" rx="0" fill="#fbfbfa"/>
+<text x="24" y="34" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">P(C after ABA) = 0.2</text>
+<text x="436" y="34" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#895638">6.703 bits</text>
+<rect x="24" y="47" width="76.99375759835436" height="38" rx="1" fill="#233e54"/>
+<text x="62.49687879917718" y="73" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#fbfbfa">A</text>
+<rect x="101.99375759835436" y="47" width="101.48097005580617" height="38" rx="1" fill="#4c697f"/>
+<text x="152.73424262625744" y="73" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#fbfbfa">B</text>
+<rect x="204.47472765416052" y="47" width="76.99375759835436" height="38" rx="1" fill="#233e54"/>
+<text x="242.9716064533377" y="73" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#fbfbfa">A</text>
+<rect x="282.4684852525149" y="47" width="135.99375759835436" height="38" rx="1" fill="#895638"/>
+<text x="350.46536405169206" y="73" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#fbfbfa">C</text>
+<text x="24" y="118" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">P(C after ABA) = 0.4</text>
+<text x="436" y="118" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#895638">5.703 bits</text>
+<rect x="24" y="131" width="76.99375759835436" height="38" rx="1" fill="#233e54"/>
+<text x="62.49687879917718" y="157" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#fbfbfa">A</text>
+<rect x="101.99375759835436" y="131" width="101.48097005580617" height="38" rx="1" fill="#4c697f"/>
+<text x="152.73424262625744" y="157" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#fbfbfa">B</text>
+<rect x="204.47472765416052" y="131" width="76.99375759835436" height="38" rx="1" fill="#233e54"/>
+<text x="242.9716064533377" y="157" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#fbfbfa">A</text>
+<rect x="282.4684852525149" y="131" width="76.99375759835436" height="38" rx="1" fill="#895638"/>
+<text x="320.96536405169206" y="157" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#fbfbfa">C</text>
+<rect x="360.46224285086925" y="131" width="58" height="38" rx="0" fill="#efe4d8"/>
+<path d="M360.46224285086925 177 v6 H419.46224285086925 v-6" stroke="#895638" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="389.96224285086925" y="211" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">1 bit</text>
+<text x="24" y="211" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Mean drops by 0.25 bits/token</text>
+</svg>

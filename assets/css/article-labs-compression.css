@@ -1,0 +1,267 @@
+/* Match the two coding labs and two prediction labs to the printed diagrams. */
+.article-lab:is(.cp-lab, .st-lab) {
+  --al-blue: #233e54;
+  --al-gold: #895638;
+  --al-red: #8b4236;
+  --al-muted: #526e82;
+  --al-line: #c5cdd2;
+  --text-muted-color: #4d5b67;
+  --lab-ink: #222c34;
+  --lab-paper: #fbfbfa;
+  --lab-wash: #edf0f2;
+  background: var(--lab-paper);
+  color: var(--lab-ink);
+  border-radius: 2px;
+  border-top-color: var(--al-blue);
+  box-shadow: inset 0 1px var(--al-blue);
+  font-variant-numeric: tabular-nums;
+}
+html[data-bs-theme='dark'] .article-lab:is(.cp-lab, .st-lab) {
+  --al-blue: #b3cbdd;
+  --al-gold: #dab090;
+  --al-red: #eeaf9f;
+  --al-muted: #a7b7c3;
+  --al-line: #48545e;
+  --text-muted-color: #b5c0ca;
+  --lab-ink: #e0e6eb;
+  --lab-paper: #20262b;
+  --lab-wash: #2c363e;
+}
+.article-lab:is(.cp-lab, .st-lab) :is(.al-header h3, .al-metrics dd) {
+  color: var(--al-blue);
+}
+.article-lab:is(.cp-lab, .st-lab) :is(button, select, input:not([type=range])) {
+  border-radius: 2px;
+}
+.article-lab:is(.cp-lab, .st-lab) button:enabled:hover {
+  background: var(--lab-wash);
+}
+.cp-lab {
+  --cp-light: var(--lab-wash);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.cp-lab .al-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+.cp-lab .al-button { font-size: .75rem; padding: .3rem .25rem; }
+.cp-lab .al-button[aria-pressed=true], .cp-interval .al-button:nth-of-type(2) {
+  border-color: var(--al-blue);
+  background: var(--cp-light);
+  font-weight: 650;
+}
+.cp-lab .al-button:disabled { opacity: .5; cursor: default; }
+.cp-lab .al-status { font-size: .76rem; }
+.cp-lab .al-metrics dt { font-size: .72rem; }
+.cp-lab .al-metrics dd { font-size: .85rem; }
+.cp-lab .al-control-label { gap: .1rem; }
+.cp-cost .al-control input[type=range] { margin-top: .2rem; }
+.cp-cost .al-control input[type=range]:focus-visible { outline-offset: 0; }
+.cp-lab .al-control input[type=text] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 1.9rem;
+  margin: .2rem 0 0;
+  padding: .25rem .35rem;
+  font: inherit;
+  font-size: .8rem;
+  color: inherit;
+  text-transform: uppercase;
+  background: var(--main-bg, #fff);
+  border: 1px solid var(--al-line);
+}
+.cp-lab .al-control input[aria-invalid=true] { border-color: var(--al-red); }
+.cp-lab .al-view { gap: .5rem; }
+.cp-lab .cp-choice {
+  padding: .4rem .45rem;
+  font-size: .8rem;
+  text-align: center;
+  background: var(--cp-light);
+  box-shadow: inset 2px 0 var(--al-muted);
+}
+.cp-cost .al-axis-heading, .cp-cost .al-axis-caption { font-size: .74rem; }
+.cp-cost .al-chart text { font-size: 21px; }
+.cp-cost .al-chart circle { r: 6; stroke: var(--lab-paper); stroke-width: 1.5; }
+.content .article-lab.cp-cost table.cp-table {
+  display: table;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: .78rem;
+}
+.content .cp-cost table.cp-table :is(th, td) {
+  padding: .22rem .16rem;
+  vertical-align: middle;
+  border: none;
+  border-bottom: 1px solid var(--al-line);
+  white-space: normal;
+  text-align: right;
+}
+.content .cp-cost table.cp-table :is(th, td):first-child { text-align: left; }
+.content .cp-cost table.cp-table td { white-space: nowrap; }
+.content .cp-cost table.cp-table tbody td:last-child { background: var(--cp-light); font-weight: 650; }
+
+.cp-interval .al-controls > button:nth-of-type(3) { grid-column: 1 / -1; }
+.cp-interval .cp-prefix, .cp-interval .cp-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .24rem;
+  justify-content: center;
+  align-items: center;
+}
+.cp-interval .cp-progress span {
+  min-width: 1.55rem;
+  padding: .18rem;
+  text-align: center;
+  border: 1px solid var(--al-line);
+}
+.cp-interval .cp-done { background: var(--cp-light); }
+.cp-interval .cp-progress .cp-active {
+  font-weight: 700;
+  border-color: var(--al-blue);
+  background: var(--al-blue);
+  color: var(--lab-paper);
+}
+.cp-interval .cp-numbers, .cp-interval .cp-detail { text-align: center; font-size: .8rem; }
+.cp-interval .cp-rail {
+  display: grid;
+  position: relative;
+  grid-template-columns: 4fr 3fr 2fr 1fr;
+  margin: .25rem .4rem;
+}
+.cp-interval .cp-rail span {
+  color: inherit;
+  text-align: center;
+  padding: .35rem 0;
+  background: var(--cp-light);
+  border: 1px solid var(--al-line);
+}
+.cp-interval .cp-rail span:nth-child(even) { background: color-mix(in srgb, var(--al-muted) 17%, transparent); }
+.cp-interval .cp-rail span.cp-selected {
+  background: var(--al-blue);
+  color: var(--lab-paper);
+  font-weight: 750;
+}
+.cp-interval .cp-pin {
+  position: absolute;
+  top: -.46rem;
+  width: .7rem;
+  height: .7rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: var(--al-gold);
+  clip-path: polygon(0 0,100% 0,50% 100%);
+}
+.cp-interval .cp-zoom {
+  font-size: .82rem;
+  text-align: center;
+  font-weight: 600;
+}
+.cp-interval .cp-prefix {
+  border-top: 1px solid var(--al-line);
+  padding-top: .6rem;
+  gap: .2rem .75rem;
+  font-size: .78rem;
+}
+.cp-cost .cp-sample {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .1rem .75rem;
+  font-size: .74rem;
+  text-align: center;
+}
+.cp-lab .cp-bits { font: 600 .85rem/1.3 ui-monospace, monospace; color: var(--al-blue); }
+
+@container articlelab (min-width: 520px) {
+  .cp-lab .al-body { grid-template-columns: 178px minmax(0,1fr); }
+  .cp-lab .al-control { grid-column: 1 / -1; }
+}
+@container articlelab (max-width: 519.98px) {
+  .cp-lab .al-controls { align-items: end; }
+  .cp-lab .al-metrics { gap: .25rem .6rem; }
+  .cp-cost .al-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cp-interval .al-metrics { grid-template-columns: .6fr 1fr 1fr; }
+  .cp-lab .al-metrics > div { display: flex; flex-direction: column; justify-content: space-between; }
+  .cp-interval .al-controls > button:nth-of-type(3), .cp-interval .al-share { grid-column: auto; }
+  .cp-interval .al-share:has(input:not([hidden])) { grid-column: 1 / -1; }
+}
+@container articlelab (max-width: 370px) {
+  .cp-cost .al-chart text { font-size: 24px; }
+  .cp-cost .al-chart { max-width: calc(100% - .55rem); margin-inline: auto; }
+  .content .article-lab.cp-cost table.cp-table { font-size: .7rem; }
+  .content .cp-cost table.cp-table :is(th, td) { padding: .24rem .1rem; }
+  .cp-cost .al-controls { gap: .3rem; }
+  .cp-lab .al-control-label, .cp-lab .al-metrics dt { font-size: .7rem; }
+}
+
+/* Keep the article's short numerical comparisons readable on narrow screens. */
+@media (max-width: 575px) {
+  .content .table-wrapper table.compression-table {
+    width: 100%;
+    font-size: .84rem;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+  .content .table-wrapper table.compression-table :is(th, td) {
+    white-space: normal;
+    word-break: keep-all;
+    padding: .46rem .24rem;
+  }
+}
+
+/* The same 460-unit diagrams are read inline and in optional derivations. */
+article .content p:has(> a.img-link[href*="2026-12-14-compression/fig-"]) {
+  margin: 1.45rem auto 1.7rem;
+  width: 100%;
+  max-width: 33rem;
+  break-inside: avoid;
+}
+article .content p > a.img-link[href*="2026-12-14-compression/fig-"] {
+  display: block;
+  width: 100%;
+  margin: 0;
+}
+article .content p > a.img-link[href*="2026-12-14-compression/fig-"] > img {
+  width: 100%;
+  height: auto;
+}
+article .content p > a.img-link[href*="2026-12-14-compression/fig-"] + em {
+  display: block;
+  max-width: 100%;
+  margin: .55rem auto 0;
+  font-style: normal;
+  font-size: .89rem;
+  line-height: 1.55;
+  text-align: start;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+article:lang(ko) .content p > a.img-link[href*="2026-12-14-compression/fig-"] + em {
+  word-break: keep-all;
+}
+
+@media (max-width: 360px) {
+  article .content details .highlighter-rouge .highlight pre,
+  article .content details .highlighter-rouge .highlight code,
+  article .content details .highlighter-rouge .highlight .rouge-table {
+    font-size: .78rem;
+  }
+}
+
+/* The two questions and the English subtitle share one heading in both editions. */
+article > header h1[data-toc-skip],
+article > header .post-desc {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+article > header h1[data-toc-skip] {
+  text-wrap: balance;
+}
+@media (max-width: 560px) {
+  article > header h1[data-toc-skip] {
+    font-size: clamp(1.38rem, 6.4vw, 1.9rem);
+    line-height: 1.38;
+  }
+}

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="484" viewBox="0 0 540 484" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Which side of the limit is safe?</title>
+<rect x="0.6" y="0.6" width="538.8" height="482.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">07</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">SOURCE CLOCK TIME</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Which side of the limit is safe?</text>
+<rect x="18" y="91" width="504" height="180" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="35" y="121" text-anchor="start" fill="#142e45" font-size="22" font-weight="700">Setup</text>
+<text x="503" y="121" text-anchor="end" fill="#007964" font-size="21" font-weight="700">900 − 870 = +30 ps</text>
+<rect x="40" y="186" width="238" height="22" rx="2" fill="#e2f4ee" stroke="none" stroke-width="1.5"/>
+<path d="M40 197L500 197" stroke="#cddae2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M278 197L48.0 197.0" stroke="#007964" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M40 197L49.0 192.86L49.0 201.14Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<path d="M158 197L278 197" stroke="#007964" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M278 180L278 214" stroke="#142e45" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="158" cy="197" r="7" fill="#007964" stroke="#fff" stroke-width="2"/>
+<path d="M422 208 H438 v-22 h16" stroke="#275bb2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M278 225L438 225" stroke="#275bb2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M278 220L278 230" stroke="#275bb2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M438 220L438 230" stroke="#275bb2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="358.0" y="253" text-anchor="middle" fill="#275bb2" font-size="18" font-weight="600">40 ps</text>
+<text x="144" y="248" text-anchor="middle" fill="#007964" font-size="18" font-weight="600">Earlier</text>
+<text x="158" y="149" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">Arrival</text>
+<text x="158" y="172" text-anchor="middle" fill="#007964" font-size="20" font-weight="700">870</text>
+<text x="278" y="149" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">Limit</text>
+<text x="278" y="172" text-anchor="middle" fill="#142e45" font-size="20" font-weight="700">900</text>
+<text x="438" y="149" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">Edge</text>
+<text x="438" y="172" text-anchor="middle" fill="#275bb2" font-size="20" font-weight="700">940</text>
+<rect x="18" y="286" width="504" height="180" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="35" y="316" text-anchor="start" fill="#142e45" font-size="22" font-weight="700">Hold</text>
+<text x="503" y="316" text-anchor="end" fill="#bd432d" font-size="21" font-weight="700">165 − 175 = −10 ps</text>
+<rect x="278" y="381" width="222" height="22" rx="2" fill="#e2f4ee" stroke="none" stroke-width="1.5"/>
+<rect x="238" y="381" width="40" height="22" rx="0" fill="#fcece6" stroke="none" stroke-width="1.5"/>
+<path d="M40 392L500 392" stroke="#cddae2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M278 392L492.0 392.0" stroke="#007964" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M500 392L491.0 396.14L491.0 387.86Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<path d="M238 392L278 392" stroke="#bd432d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M278 375L278 409" stroke="#142e45" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="238" cy="392" r="7" fill="#bd432d" stroke="#fff" stroke-width="2"/>
+<path d="M122 403 H138 v-22 h16" stroke="#275bb2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M138 420L278 420" stroke="#275bb2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M138 415L138 425" stroke="#275bb2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M278 415L278 425" stroke="#275bb2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="208.0" y="448" text-anchor="middle" fill="#275bb2" font-size="18" font-weight="600">35 ps</text>
+<text x="403" y="443" text-anchor="middle" fill="#007964" font-size="18" font-weight="600">Later</text>
+<text x="216" y="344" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">Arrival</text>
+<text x="216" y="367" text-anchor="middle" fill="#bd432d" font-size="20" font-weight="700">165</text>
+<text x="304" y="344" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">Limit</text>
+<text x="304" y="367" text-anchor="middle" fill="#142e45" font-size="20" font-weight="700">175</text>
+<text x="138" y="344" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">Edge</text>
+<text x="138" y="367" text-anchor="middle" fill="#275bb2" font-size="20" font-weight="700">140</text>
+<path d="M216 373 h11.0 L238 380" stroke="#bd432d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M304 373 h-13.0 L278 380" stroke="#142e45" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

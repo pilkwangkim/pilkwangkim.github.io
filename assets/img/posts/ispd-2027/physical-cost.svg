@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="367" viewBox="0 0 540 367" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Moving cells and routing wires</title>
+<rect x="0.6" y="0.6" width="538.8" height="365.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">26</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">PHYSICAL PENALTIES</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Moving cells and routing wires</text>
+<rect x="16" y="86" width="508" height="123" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="35" y="115" text-anchor="start" fill="#142e45" font-size="19" font-weight="620">Displacement</text>
+<text x="501" y="115" text-anchor="end" fill="#007964" font-size="19" font-weight="645">2 µm</text>
+<rect x="40" y="145" width="29" height="39" rx="0" fill="#f5f8fa" stroke="#cddae2" stroke-width="1"/>
+<rect x="69" y="145" width="29" height="39" rx="0" fill="#f5f8fa" stroke="#cddae2" stroke-width="1"/>
+<rect x="98" y="145" width="29" height="39" rx="0" fill="#f5f8fa" stroke="#cddae2" stroke-width="1"/>
+<rect x="127" y="145" width="29" height="39" rx="0" fill="#f5f8fa" stroke="#cddae2" stroke-width="1"/>
+<rect x="156" y="145" width="29" height="39" rx="0" fill="#f5f8fa" stroke="#cddae2" stroke-width="1"/>
+<rect x="185" y="145" width="29" height="39" rx="0" fill="#f5f8fa" stroke="#cddae2" stroke-width="1"/>
+<rect x="214" y="145" width="29" height="39" rx="0" fill="#f5f8fa" stroke="#cddae2" stroke-width="1"/>
+<rect x="243" y="145" width="29" height="39" rx="0" fill="#f5f8fa" stroke="#cddae2" stroke-width="1"/>
+<rect x="272" y="145" width="29" height="39" rx="0" fill="#f5f8fa" stroke="#cddae2" stroke-width="1"/>
+<rect x="301" y="145" width="29" height="39" rx="0" fill="#f5f8fa" stroke="#cddae2" stroke-width="1"/>
+<rect x="40" y="145" width="58" height="39" rx="1" fill="#fff" stroke="#52677b" stroke-width="1.55"/>
+<rect x="272" y="145" width="58" height="39" rx="1" fill="#e2f4ee" stroke="#007964" stroke-width="1.7"/>
+<text x="69" y="171" text-anchor="middle" fill="#52677b" font-size="19" font-weight="600">U</text>
+<text x="301" y="171" text-anchor="middle" fill="#007964" font-size="19" font-weight="600">U</text>
+<path d="M98 165L262.9 165.0" stroke="#007964" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M271 165L261.9 169.186L261.9 160.814Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<text x="502" y="156" text-anchor="end" fill="#142e45" font-size="18" font-weight="500">Δx = 2 µm</text>
+<text x="502" y="183" text-anchor="end" fill="#52677b" font-size="18" font-weight="500">Δy = 0 µm</text>
+<rect x="16" y="217" width="508" height="134" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="35" y="245" text-anchor="start" fill="#142e45" font-size="19" font-weight="620">Routing overflow</text>
+<text x="501" y="245" text-anchor="end" fill="#bd432d" font-size="19" font-weight="660">4 − 3 = 1</text>
+<rect x="75" y="261" width="199" height="55" rx="2" fill="#eaf1fd" stroke="none" stroke-width="1.5"/>
+<path d="M45 271L307 271" stroke="#275bb2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="43" cy="271" r="3.9" fill="#fff" stroke="#275bb2" stroke-width="1.7"/>
+<circle cx="309" cy="271" r="3.9" fill="#fff" stroke="#275bb2" stroke-width="1.7"/>
+<path d="M45 288L307 288" stroke="#275bb2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="43" cy="288" r="3.9" fill="#fff" stroke="#275bb2" stroke-width="1.7"/>
+<circle cx="309" cy="288" r="3.9" fill="#fff" stroke="#275bb2" stroke-width="1.7"/>
+<path d="M45 305L307 305" stroke="#275bb2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="43" cy="305" r="3.9" fill="#fff" stroke="#275bb2" stroke-width="1.7"/>
+<circle cx="309" cy="305" r="3.9" fill="#fff" stroke="#275bb2" stroke-width="1.7"/>
+<path d="M45 322L307 322" stroke="#bd432d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="43" cy="322" r="3.9" fill="#fff" stroke="#bd432d" stroke-width="1.7"/>
+<circle cx="309" cy="322" r="3.9" fill="#fff" stroke="#bd432d" stroke-width="1.7"/>
+<path d="M326 262h8v52h-8" stroke="#275bb2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="501" y="294" text-anchor="end" fill="#275bb2" font-size="18" font-weight="575">3 tracks</text>
+<text x="501" y="328" text-anchor="end" fill="#bd432d" font-size="18" font-weight="615">1 extra wire</text>
+</svg>

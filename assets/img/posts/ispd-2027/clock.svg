@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="356" viewBox="0 0 540 356" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Two registers, one clock source</title>
+<rect x="0.6" y="0.6" width="538.8" height="354.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">06</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">PROPAGATED CLOCKS</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Two registers, one clock source</text>
+<rect x="16" y="86" width="508" height="254" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<rect x="51" y="123" width="78" height="65" rx="3" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<path d="M51 160l10 8-10 8" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="90" y="112" text-anchor="middle" fill="#142e45" font-size="18" font-weight="630">Launch</text>
+<text x="67" y="149" text-anchor="middle" fill="#142e45" font-size="17" font-weight="550">D</text>
+<text x="113" y="149" text-anchor="middle" fill="#142e45" font-size="17" font-weight="550">Q</text>
+<text x="85" y="174" text-anchor="middle" fill="#275bb2" font-size="16" font-weight="580">CK</text>
+<rect x="428" y="123" width="78" height="65" rx="3" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<path d="M428 160l10 8-10 8" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="467" y="112" text-anchor="middle" fill="#142e45" font-size="18" font-weight="630">Capture</text>
+<text x="444" y="149" text-anchor="middle" fill="#142e45" font-size="17" font-weight="550">D</text>
+<text x="490" y="149" text-anchor="middle" fill="#142e45" font-size="17" font-weight="550">Q</text>
+<text x="462" y="174" text-anchor="middle" fill="#275bb2" font-size="16" font-weight="580">CK</text>
+<path d="M129 143H196" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="196" y="121" width="146" height="44" rx="4" fill="#e2f4ee" stroke="#007964" stroke-width="1.8"/>
+<text x="269" y="149" text-anchor="middle" fill="#007964" font-size="18" font-weight="615">Logic + RC</text>
+<path d="M342 143L419.5 143.0" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M428 143L418.5 147.37L418.5 138.63Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<path d="M32 168V234H270" stroke="#275bb2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M32 168L42.9 168.0" stroke="#275bb2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M51 168L41.9 172.186L41.9 163.814Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<text x="127" y="221" text-anchor="middle" fill="#275bb2" font-size="18" font-weight="620">L = 100 ps</text>
+<path d="M401 168V234H270" stroke="#275bb2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M401 168L419.9 168.0" stroke="#275bb2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M428 168L418.9 172.186L418.9 163.814Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<text x="346" y="221" text-anchor="middle" fill="#275bb2" font-size="18" font-weight="620">C = 140 ps</text>
+<path d="M270 234L270 271" stroke="#275bb2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="270" cy="234" r="5" fill="#275bb2" stroke="none" stroke-width="1.5"/>
+<circle cx="270" cy="271" r="4" fill="#fff" stroke="#275bb2" stroke-width="2"/>
+<text x="286" y="276" text-anchor="start" fill="#275bb2" font-size="17" font-weight="560">Clock source</text>
+<path d="M184 276h9v-16h18v16h18v-16h16" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M34 294L506 294" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="35" y="323" text-anchor="start" fill="#52677b" font-size="18" font-weight="500">Clock skew</text>
+<text x="504" y="323" text-anchor="end" fill="#142e45" font-size="20" font-weight="660">s = C − L = +40 ps</text>
+</svg>

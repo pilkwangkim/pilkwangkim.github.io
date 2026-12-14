@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="436" viewBox="0 0 540 436" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>What can a 0.010 gain buy?</title>
+<rect x="0.6" y="0.6" width="538.8" height="434.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">42</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">AES  /  TIME BUDGET</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">What can a 0.010 gain buy?</text>
+<rect x="16" y="89" width="508" height="331" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="35" y="119" text-anchor="start" fill="#142e45" font-size="18" font-weight="620">Net score change</text>
+<rect x="111" y="149" width="370" height="118" rx="0" fill="#e2f4ee" stroke="none" stroke-width="1.5"/>
+<rect x="111" y="267" width="370" height="83" rx="0" fill="#fcece6" stroke="none" stroke-width="1.5"/>
+<path d="M111 149.0L481 149.0" stroke="#cddae2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="98" y="155.0" text-anchor="end" fill="#52677b" font-size="17" font-weight="500">+0.010</text>
+<path d="M111 208.0L481 208.0" stroke="#cddae2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="98" y="214.0" text-anchor="end" fill="#52677b" font-size="17" font-weight="500">+0.005</text>
+<path d="M111 267.0L481 267.0" stroke="#142e45" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="98" y="273.0" text-anchor="end" fill="#52677b" font-size="17" font-weight="500">0</text>
+<path d="M111 326.0L481 326.0" stroke="#cddae2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="98" y="332.0" text-anchor="end" fill="#52677b" font-size="17" font-weight="500">−0.005</text>
+<path d="M111.0 149L111.0 350" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="111.0" y="372" text-anchor="middle" fill="#52677b" font-size="17" font-weight="600">0</text>
+<path d="M203.5 149L203.5 350" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="203.5" y="372" text-anchor="middle" fill="#52677b" font-size="17" font-weight="600">5</text>
+<path d="M296.0 149L296.0 350" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="296.0" y="372" text-anchor="middle" fill="#52677b" font-size="17" font-weight="600">10</text>
+<path d="M388.5 149L388.5 350" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="388.5" y="372" text-anchor="middle" fill="#52677b" font-size="17" font-weight="600">15</text>
+<path d="M481.0 149L481.0 350" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="481.0" y="372" text-anchor="middle" fill="#52677b" font-size="17" font-weight="600">20</text>
+<path d="M111.0 149.0L343.5581395348837 267.0" stroke="#007964" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M343.5581395348837 267.0L481.0 336.738" stroke="#bd432d" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="111.0" cy="149.0" r="6.4" fill="#007964" stroke="#fff" stroke-width="1.6"/>
+<circle cx="343.5581395348837" cy="267.0" r="6.4" fill="#142e45" stroke="#fff" stroke-width="1.6"/>
+<circle cx="388.5" cy="289.8035" r="6.4" fill="#bd432d" stroke="#fff" stroke-width="1.6"/>
+<path d="M343.5581395348837 204L343.5581395348837 257" stroke="#142e45" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 4"/>
+<path d="M388.5 296.8035L388.5 350" stroke="#bd432d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="3 3"/>
+<text x="343.5581395348837" y="191" text-anchor="middle" fill="#142e45" font-size="20" font-weight="700">≈12.6 s</text>
+<text x="374" y="315" text-anchor="end" fill="#bd432d" font-size="17" font-weight="620">−0.0019</text>
+<text x="293" y="400" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">Extra seconds on both timers</text>
+</svg>

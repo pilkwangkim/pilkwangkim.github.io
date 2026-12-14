@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="457" viewBox="0 0 540 457" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Which path sets the limit?</title>
+<rect x="0.6" y="0.6" width="538.8" height="455.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">37</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">RECONVERGENCE</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Which path sets the limit?</text>
+<rect x="18" y="88" width="504" height="145" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<rect x="39" y="143" width="56" height="57" rx="3" fill="#fff" stroke="#142e45" stroke-width="1.8"/>
+<path d="M39 174l9 8-9 8" stroke="#275bb2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="67" y="134" text-anchor="middle" fill="#142e45" font-size="18" font-weight="700">L</text>
+<text x="80" y="166" text-anchor="middle" fill="#142e45" font-size="18" font-weight="600">Q</text>
+<rect x="444" y="143" width="56" height="57" rx="3" fill="#fff" stroke="#142e45" stroke-width="1.8"/>
+<path d="M444 174l9 8-9 8" stroke="#275bb2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="472" y="134" text-anchor="middle" fill="#142e45" font-size="18" font-weight="700">R</text>
+<text x="459" y="166" text-anchor="middle" fill="#142e45" font-size="18" font-weight="600">D</text>
+<path d="M95 160L130 160" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M130 160 V127 H168" stroke="#275bb2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="168" y="108" width="107" height="38" rx="4" fill="#fff" stroke="#275bb2" stroke-width="1.8"/>
+<text x="221.5" y="133" text-anchor="middle" fill="#275bb2" font-size="19" font-weight="600">A   −5 ps</text>
+<path d="M275 127 H316 V146" stroke="#275bb2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M316 146L343.0 146.0" stroke="#275bb2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M351 146L342.0 150.14L342.0 141.86Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<path d="M130 160 V193 H168" stroke="#007964" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="168" y="174" width="107" height="38" rx="4" fill="#fff" stroke="#007964" stroke-width="1.8"/>
+<text x="221.5" y="199" text-anchor="middle" fill="#007964" font-size="19" font-weight="600">B</text>
+<path d="M275 193 H316 V174" stroke="#007964" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M316 174L343.0 174.0" stroke="#007964" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M351 174L342.0 178.14L342.0 169.86Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<circle cx="130" cy="160" r="4.5" fill="#142e45" stroke="none" stroke-width="1.5"/>
+<rect x="351" y="131" width="52" height="58" rx="4" fill="#f5f8fa" stroke="#142e45" stroke-width="1.8"/>
+<text x="377" y="167" text-anchor="middle" fill="#142e45" font-size="20" font-weight="600">G</text>
+<path d="M403 160L436.2 160.0" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M444 160L435.2 164.048L435.2 155.952Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#142e45"/>
+<text x="28" y="264" text-anchor="start" fill="#52677b" font-size="18" font-weight="500">Setup slack</text>
+<text x="186" y="264" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">Before</text>
+<path d="M186 279L186 396" stroke="#cddae2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="354" y="264" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">After</text>
+<path d="M354 279L354 396" stroke="#cddae2" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M186 390L354 285" stroke="#275bb2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="186" cy="390" r="6" fill="#275bb2" stroke="#275bb2" stroke-width="2.3"/>
+<text x="163" y="396" text-anchor="end" fill="#275bb2" font-size="18" font-weight="700">A    −40 ps</text>
+<circle cx="354" cy="285" r="6" fill="#fff" stroke="#275bb2" stroke-width="2.3"/>
+<text x="377" y="291" text-anchor="start" fill="#275bb2" font-size="18" font-weight="500">A    −35 ps</text>
+<path d="M186 369L354 369" stroke="#007964" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="186" cy="369" r="6" fill="#fff" stroke="#007964" stroke-width="2.3"/>
+<text x="163" y="375" text-anchor="end" fill="#007964" font-size="18" font-weight="500">B    −39 ps</text>
+<circle cx="354" cy="369" r="6" fill="#007964" stroke="#007964" stroke-width="2.3"/>
+<text x="377" y="375" text-anchor="start" fill="#007964" font-size="18" font-weight="700">B    −39 ps</text>
+<path d="M28 406L512 406" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="270" y="437" text-anchor="middle" fill="#142e45" font-size="20" font-weight="600">Path A gains 5 ps. WNS gains 1 ps.</text>
+</svg>

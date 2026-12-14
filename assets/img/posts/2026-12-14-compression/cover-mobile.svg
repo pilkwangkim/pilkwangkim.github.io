@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1320" viewBox="0 0 960 1320" role="img" aria-labelledby="title desc">
+<title id="title">Same message, fewer bits</title>
+<desc id="desc">The same eight symbols, ABACABAD, take 16 bits with fixed pairs and 14 with a Huffman code. A occurs four times and needs only one bit each time. The mean length equals the entropy, 1.75 bits per symbol.</desc>
+<rect x="0" y="0" width="960" height="1320" rx="0" fill="#fbfbfa"/>
+<text x="48" y="107" text-anchor="start" font-family="Georgia, Times New Roman, serif" font-size="71" font-weight="400" fill="#222c34">Same message, fewer bits</text>
+<path d="M48 144 H912" stroke="#233e54" stroke-width="3" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="48" y="217" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="49" font-weight="600" fill="#233e54">A</text>
+<path d="M98 183 v40" stroke="#c5cdd2" stroke-width="2.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="118" y="217" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="46" font-weight="400" fill="#4d5b67">50% → 1 bit</text>
+<text x="504" y="217" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="49" font-weight="600" fill="#4c697f">B</text>
+<path d="M554 183 v40" stroke="#c5cdd2" stroke-width="2.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="574" y="217" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="46" font-weight="400" fill="#4d5b67">25% → 2 bits</text>
+<text x="48" y="299" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="49" font-weight="600" fill="#895638">C</text>
+<path d="M98 265 v40" stroke="#c5cdd2" stroke-width="2.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="118" y="299" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="46" font-weight="400" fill="#4d5b67">12.5% → 3 bits</text>
+<text x="504" y="299" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="49" font-weight="600" fill="#514e55">D</text>
+<path d="M554 265 v40" stroke="#c5cdd2" stroke-width="2.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="574" y="299" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="46" font-weight="400" fill="#4d5b67">12.5% → 3 bits</text>
+<path d="M48 350 H912" stroke="#c5cdd2" stroke-width="2.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M48 599 H156 L102 796 H48 Z" stroke="none" stroke-width="0" fill="#edf0f2" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M48 599 L48 796" stroke="#c5cdd2" stroke-width="2" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M156 599 L102 796" stroke="#c5cdd2" stroke-width="2" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M264 599 H372 L264 796 H210 Z" stroke="none" stroke-width="0" fill="#edf0f2" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M264 599 L210 796" stroke="#c5cdd2" stroke-width="2" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M372 599 L264 796" stroke="#c5cdd2" stroke-width="2" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M480 599 H588 L480 796 H426 Z" stroke="none" stroke-width="0" fill="#edf0f2" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M480 599 L426 796" stroke="#c5cdd2" stroke-width="2" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M588 599 L480 796" stroke="#c5cdd2" stroke-width="2" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M696 599 H804 L642 796 H588 Z" stroke="none" stroke-width="0" fill="#edf0f2" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M696 599 L588 796" stroke="#c5cdd2" stroke-width="2" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M804 599 L642 796" stroke="#c5cdd2" stroke-width="2" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M912 599 L804 796" stroke="#4c697f" stroke-width="2.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="48" y="419" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="50" font-weight="500" fill="#222c34">Fixed-length code</text>
+<text x="912" y="419" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="57" font-weight="500" fill="#233e54">16 bits</text>
+<text x="102.0" y="490" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="53" font-weight="500" fill="#222c34">A</text>
+<path d="M48 515 H156 v84 H48 Z" stroke="#4c697f" stroke-width="2.6" fill="#fbfbfa" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="75.0" y="575.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="400" fill="#222c34">0</text>
+<path d="M102 528 V586" stroke="#c5cdd2" stroke-width="1.9" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="129.0" y="575.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="400" fill="#222c34">0</text>
+<text x="210.0" y="490" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="53" font-weight="500" fill="#222c34">B</text>
+<path d="M156 515 H264 v84 H156 Z" stroke="#4c697f" stroke-width="2.6" fill="#fbfbfa" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="183.0" y="575.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="400" fill="#222c34">0</text>
+<path d="M210 528 V586" stroke="#c5cdd2" stroke-width="1.9" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="237.0" y="575.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="400" fill="#222c34">1</text>
+<text x="318.0" y="490" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="53" font-weight="500" fill="#222c34">A</text>
+<path d="M264 515 H372 v84 H264 Z" stroke="#4c697f" stroke-width="2.6" fill="#fbfbfa" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="291.0" y="575.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="400" fill="#222c34">0</text>
+<path d="M318 528 V586" stroke="#c5cdd2" stroke-width="1.9" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="345.0" y="575.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="400" fill="#222c34">0</text>
+<text x="426.0" y="490" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="53" font-weight="500" fill="#222c34">C</text>
+<path d="M372 515 H480 v84 H372 Z" stroke="#4c697f" stroke-width="2.6" fill="#fbfbfa" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="399.0" y="575.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="400" fill="#222c34">1</text>
+<path d="M426 528 V586" stroke="#c5cdd2" stroke-width="1.9" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="453.0" y="575.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="400" fill="#222c34">0</text>
+<text x="534.0" y="490" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="53" font-weight="500" fill="#222c34">A</text>
+<path d="M480 515 H588 v84 H480 Z" stroke="#4c697f" stroke-width="2.6" fill="#fbfbfa" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="507.0" y="575.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="400" fill="#222c34">0</text>
+<path d="M534 528 V586" stroke="#c5cdd2" stroke-width="1.9" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="561.0" y="575.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="400" fill="#222c34">0</text>
+<text x="642.0" y="490" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="53" font-weight="500" fill="#222c34">B</text>
+<path d="M588 515 H696 v84 H588 Z" stroke="#4c697f" stroke-width="2.6" fill="#fbfbfa" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="615.0" y="575.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="400" fill="#222c34">0</text>
+<path d="M642 528 V586" stroke="#c5cdd2" stroke-width="1.9" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="669.0" y="575.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="400" fill="#222c34">1</text>
+<text x="750.0" y="490" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="53" font-weight="500" fill="#222c34">A</text>
+<path d="M696 515 H804 v84 H696 Z" stroke="#4c697f" stroke-width="2.6" fill="#fbfbfa" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="723.0" y="575.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="400" fill="#222c34">0</text>
+<path d="M750 528 V586" stroke="#c5cdd2" stroke-width="1.9" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="777.0" y="575.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="400" fill="#222c34">0</text>
+<text x="858.0" y="490" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="53" font-weight="500" fill="#222c34">D</text>
+<path d="M804 515 H912 v84 H804 Z" stroke="#4c697f" stroke-width="2.6" fill="#fbfbfa" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="831.0" y="575.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="400" fill="#222c34">1</text>
+<path d="M858 528 V586" stroke="#c5cdd2" stroke-width="1.9" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="885.0" y="575.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="400" fill="#222c34">1</text>
+<text x="48" y="1037" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="50" font-weight="500" fill="#222c34">Huffman code</text>
+<text x="912" y="1037" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="57" font-weight="500" fill="#233e54">14 bits</text>
+<text x="75.0" y="945" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="53" font-weight="500" fill="#222c34">A</text>
+<rect x="50" y="796" width="50" height="84" rx="0" fill="#233e54"/>
+<text x="75.0" y="856.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="600" fill="#fbfbfa">0</text>
+<text x="156.0" y="945" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="53" font-weight="500" fill="#222c34">B</text>
+<rect x="104" y="796" width="104" height="84" rx="0" fill="#233e54"/>
+<text x="129.0" y="856.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="600" fill="#fbfbfa">1</text>
+<path d="M156 809 V867" stroke="#4c697f" stroke-width="1.9" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="183.0" y="856.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="600" fill="#fbfbfa">0</text>
+<text x="237.0" y="945" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="53" font-weight="500" fill="#222c34">A</text>
+<rect x="212" y="796" width="50" height="84" rx="0" fill="#233e54"/>
+<text x="237.0" y="856.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="600" fill="#fbfbfa">0</text>
+<text x="345.0" y="945" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="53" font-weight="500" fill="#222c34">C</text>
+<rect x="266" y="796" width="158" height="84" rx="0" fill="#233e54"/>
+<text x="291.0" y="856.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="600" fill="#fbfbfa">1</text>
+<path d="M318 809 V867" stroke="#4c697f" stroke-width="1.9" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="345.0" y="856.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="600" fill="#fbfbfa">1</text>
+<path d="M372 809 V867" stroke="#4c697f" stroke-width="1.9" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="399.0" y="856.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="600" fill="#fbfbfa">0</text>
+<text x="453.0" y="945" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="53" font-weight="500" fill="#222c34">A</text>
+<rect x="428" y="796" width="50" height="84" rx="0" fill="#233e54"/>
+<text x="453.0" y="856.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="600" fill="#fbfbfa">0</text>
+<text x="534.0" y="945" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="53" font-weight="500" fill="#222c34">B</text>
+<rect x="482" y="796" width="104" height="84" rx="0" fill="#233e54"/>
+<text x="507.0" y="856.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="600" fill="#fbfbfa">1</text>
+<path d="M534 809 V867" stroke="#4c697f" stroke-width="1.9" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="561.0" y="856.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="600" fill="#fbfbfa">0</text>
+<text x="615.0" y="945" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="53" font-weight="500" fill="#222c34">A</text>
+<rect x="590" y="796" width="50" height="84" rx="0" fill="#233e54"/>
+<text x="615.0" y="856.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="600" fill="#fbfbfa">0</text>
+<text x="723.0" y="945" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="53" font-weight="500" fill="#222c34">D</text>
+<rect x="644" y="796" width="158" height="84" rx="0" fill="#233e54"/>
+<text x="669.0" y="856.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="600" fill="#fbfbfa">1</text>
+<path d="M696 809 V867" stroke="#4c697f" stroke-width="1.9" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="723.0" y="856.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="600" fill="#fbfbfa">1</text>
+<path d="M750 809 V867" stroke="#4c697f" stroke-width="1.9" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="777.0" y="856.0" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="51" font-weight="600" fill="#fbfbfa">1</text>
+<path d="M912 599 V880 H809" stroke="#895638" stroke-width="2.3" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<text x="858.0" y="855.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="49" font-weight="500" fill="#895638">−2</text>
+<path d="M48 1073 H912" stroke="#233e54" stroke-width="2.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="48" y="1167" text-anchor="start" font-family="Georgia, Times New Roman, serif" font-size="56" font-weight="400" fill="#222c34">Shannon entropy</text>
+<text x="48" y="1270" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="60" font-weight="500" fill="#233e54">14 ÷ 8 = 1.75 bits/symbol</text>
+</svg>

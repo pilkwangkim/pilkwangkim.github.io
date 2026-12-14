@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="422" viewBox="0 0 540 422" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Two timers for one submission</title>
+<rect x="0.6" y="0.6" width="538.8" height="420.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">36</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">EVALUATION</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Two timers for one submission</text>
+<rect x="16" y="86" width="508" height="320" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<circle cx="48" cy="114" r="11" fill="#fff" stroke="#275bb2" stroke-width="1.8"/>
+<path d="M48 108v6l5 3" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="70" y="120" text-anchor="start" fill="#142e45" font-size="18" font-weight="620">run_submission.py</text>
+<text x="502" y="120" text-anchor="end" fill="#275bb2" font-size="18" font-weight="620">Flow time</text>
+<path d="M37 151v-10H503v10" stroke="#275bb2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="37" y="162" width="157" height="68" rx="3" fill="#e2f4ee" stroke="none" stroke-width="1.5"/>
+<text x="115.5" y="189" text-anchor="middle" fill="#007964" font-size="18" font-weight="650">run.sh</text>
+<text x="115.5" y="214" text-anchor="middle" fill="#142e45" font-size="17" font-weight="560">Tool time</text>
+<rect x="197" y="162" width="306" height="68" rx="3" fill="#eaf1fd" stroke="none" stroke-width="1.5"/>
+<text x="350.0" y="189" text-anchor="middle" fill="#275bb2" font-size="18" font-weight="650">Evaluate DEF + Verilog</text>
+<text x="350.0" y="214" text-anchor="middle" fill="#142e45" font-size="17" font-weight="560">Legality  ·  routing  ·  STA</text>
+<path d="M350 231L350.0 245.5" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M350 253L346.09 244.5L353.91 244.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<text x="126" y="276" text-anchor="middle" fill="#52677b" font-size="17" font-weight="560">baseline.csv</text>
+<text x="126" y="301" text-anchor="middle" fill="#52677b" font-size="17" font-weight="560">resizer.csv</text>
+<text x="350" y="276" text-anchor="middle" fill="#275bb2" font-size="17" font-weight="560">summary.csv</text>
+<text x="350" y="301" text-anchor="middle" fill="#275bb2" font-size="17" font-weight="560">runtimes.json</text>
+<path d="M126 313v15H350v-15" stroke="#142e45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M126 328L126.0 342.5" stroke="#142e45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M126 350L122.09 341.5L129.91 341.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#142e45"/>
+<text x="126" y="378" text-anchor="middle" fill="#142e45" font-size="19" font-weight="650">score.py</text>
+<path d="M184 372L252.25 372.0" stroke="#007964" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M260 372L251.25 376.025L251.25 367.975Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<path d="M283 358h13l7 7v19h-20Z M296 358v7h7" stroke="#007964" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="#fff"/>
+<path d="M288 371h10m-10 5h8" stroke="#007964" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="320" y="378" text-anchor="start" fill="#007964" font-size="19" font-weight="650">score.json</text>
+</svg>

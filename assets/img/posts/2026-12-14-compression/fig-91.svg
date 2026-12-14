@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="490" viewBox="0 0 460 245" role="img" aria-labelledby="title desc">
+<title id="title">Swap the statements, keep platform 9 current</title>
+<desc id="desc">The model gives 9 more probability than 8 under both orders. Other tokens account for the unassigned mass.</desc>
+<rect x="0" y="0" width="460" height="245" rx="0" fill="#fbfbfa"/>
+<rect x="22" y="17" width="17" height="17" rx="1" fill="#895638"/>
+<text x="46" y="32" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#222c34">8 (old)</text>
+<rect x="143" y="17" width="17" height="17" rx="1" fill="#233e54"/>
+<text x="167" y="32" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#222c34">9 (current)</text>
+<rect x="297" y="17" width="17" height="17" rx="1" fill="#c5cdd2"/>
+<text x="321" y="32" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#222c34">Other tokens</text>
+<text x="21" y="75" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Old → current</text>
+<rect x="20" y="89" width="66.9720847357495" height="41" rx="1" fill="#895638"/>
+<text x="53.98604236787475" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">16.2%</text>
+<rect x="87.9720847357495" y="89" width="183.7672827796663" height="41" rx="1" fill="#233e54"/>
+<text x="180.35572612558263" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">44.0%</text>
+<rect x="272.7393675154158" y="89" width="166.26063248458422" height="41" rx="1" fill="#c5cdd2"/>
+<text x="356.3696837577079" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#222c34">39.8%</text>
+<text x="21" y="168" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Current → old</text>
+<rect x="20" y="182" width="97.78628631970261" height="41" rx="1" fill="#895638"/>
+<text x="69.3931431598513" y="209" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">23.5%</text>
+<rect x="118.78628631970261" y="182" width="235.97598163509448" height="41" rx="1" fill="#233e54"/>
+<text x="237.27427713724984" y="209" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">56.4%</text>
+<rect x="355.7622679547971" y="182" width="83.23773204520293" height="41" rx="1" fill="#c5cdd2"/>
+<text x="397.8811339773986" y="209" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#222c34">20.1%</text>
+</svg>

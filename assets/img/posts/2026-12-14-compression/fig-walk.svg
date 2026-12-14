@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="664" viewBox="0 0 460 332" role="img" aria-labelledby="title desc">
+<title id="title">Decode the point 0.2</title>
+<desc id="desc">A point at 0.2 is halfway through A. Its successive relative positions select B, A and C.</desc>
+<rect x="0" y="0" width="460" height="332" rx="0" fill="#fbfbfa"/>
+<text x="53" y="32" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Point</text>
+<text x="223" y="32" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Local ruler</text>
+<text x="407" y="32" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Read</text>
+<text x="53" y="82" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="500" fill="#222c34">0.2</text>
+<rect x="101" y="62" width="98.0" height="29" rx="0" fill="#233e54"/>
+<rect x="199.0" y="62" width="73.5" height="29" rx="0" fill="#e1e9ef"/>
+<path d="M199.0 62 L199.0 91" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="272.5" y="62" width="49.0" height="29" rx="0" fill="#efe4d8"/>
+<path d="M272.5 62 L272.5 91" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="321.5" y="62" width="24.5" height="29" rx="0" fill="#e3e0e2"/>
+<path d="M321.5 62 L321.5 91" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M150.0 50 L150.0 78" stroke="#222c34" stroke-width="2.04" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="150.0" cy="50" r="5" fill="#222c34"/>
+<circle cx="150.0" cy="77" r="5" fill="#fbfbfa"/>
+<circle cx="150.0" cy="77" r="2.5" fill="#222c34"/>
+<text x="150.0" y="110" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#233e54">A</text>
+<text x="235.75" y="110" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#4c697f">B</text>
+<text x="297.0" y="110" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#895638">C</text>
+<text x="333.75" y="110" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#514e55">D</text>
+<path d="M354 77 H374 m-7 -6 l7 6 -7 6" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="385" y="58" width="43" height="38" rx="1" fill="#233e54"/>
+<text x="406.5" y="84.14" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#fbfbfa">A</text>
+<text x="53" y="153" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="500" fill="#222c34">0.5</text>
+<rect x="101" y="133" width="98.0" height="29" rx="0" fill="#d0dce4"/>
+<rect x="199.0" y="133" width="73.5" height="29" rx="0" fill="#4c697f"/>
+<path d="M199.0 133 L199.0 162" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="272.5" y="133" width="49.0" height="29" rx="0" fill="#efe4d8"/>
+<path d="M272.5 133 L272.5 162" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="321.5" y="133" width="24.5" height="29" rx="0" fill="#e3e0e2"/>
+<path d="M321.5 133 L321.5 162" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M223.5 121 L223.5 149" stroke="#222c34" stroke-width="2.04" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="223.5" cy="121" r="5" fill="#222c34"/>
+<circle cx="223.5" cy="148" r="5" fill="#fbfbfa"/>
+<circle cx="223.5" cy="148" r="2.5" fill="#222c34"/>
+<text x="150.0" y="181" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#233e54">A</text>
+<text x="235.75" y="181" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#4c697f">B</text>
+<text x="297.0" y="181" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#895638">C</text>
+<text x="333.75" y="181" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#514e55">D</text>
+<path d="M354 148 H374 m-7 -6 l7 6 -7 6" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="385" y="129" width="43" height="38" rx="1" fill="#4c697f"/>
+<text x="406.5" y="155.14" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#fbfbfa">B</text>
+<text x="53" y="224" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="500" fill="#222c34">1/3</text>
+<rect x="101" y="204" width="98.0" height="29" rx="0" fill="#233e54"/>
+<rect x="199.0" y="204" width="73.5" height="29" rx="0" fill="#e1e9ef"/>
+<path d="M199.0 204 L199.0 233" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="272.5" y="204" width="49.0" height="29" rx="0" fill="#efe4d8"/>
+<path d="M272.5 204 L272.5 233" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="321.5" y="204" width="24.5" height="29" rx="0" fill="#e3e0e2"/>
+<path d="M321.5 204 L321.5 233" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M182.66666666666666 192 L182.66666666666666 220" stroke="#222c34" stroke-width="2.04" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="182.66666666666666" cy="192" r="5" fill="#222c34"/>
+<circle cx="182.66666666666666" cy="219" r="5" fill="#fbfbfa"/>
+<circle cx="182.66666666666666" cy="219" r="2.5" fill="#222c34"/>
+<text x="150.0" y="252" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#233e54">A</text>
+<text x="235.75" y="252" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#4c697f">B</text>
+<text x="297.0" y="252" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#895638">C</text>
+<text x="333.75" y="252" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#514e55">D</text>
+<path d="M354 219 H374 m-7 -6 l7 6 -7 6" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="385" y="200" width="43" height="38" rx="1" fill="#233e54"/>
+<text x="406.5" y="226.14" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#fbfbfa">A</text>
+<text x="53" y="295" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="500" fill="#222c34">5/6</text>
+<rect x="101" y="275" width="98.0" height="29" rx="0" fill="#d0dce4"/>
+<rect x="199.0" y="275" width="73.5" height="29" rx="0" fill="#e1e9ef"/>
+<path d="M199.0 275 L199.0 304" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="272.5" y="275" width="49.0" height="29" rx="0" fill="#895638"/>
+<path d="M272.5 275 L272.5 304" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="321.5" y="275" width="24.5" height="29" rx="0" fill="#e3e0e2"/>
+<path d="M321.5 275 L321.5 304" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M305.1666666666667 263 L305.1666666666667 291" stroke="#222c34" stroke-width="2.04" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="305.1666666666667" cy="263" r="5" fill="#222c34"/>
+<circle cx="305.1666666666667" cy="290" r="5" fill="#fbfbfa"/>
+<circle cx="305.1666666666667" cy="290" r="2.5" fill="#222c34"/>
+<text x="150.0" y="323" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#233e54">A</text>
+<text x="235.75" y="323" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#4c697f">B</text>
+<text x="297.0" y="323" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#895638">C</text>
+<text x="333.75" y="323" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#514e55">D</text>
+<path d="M354 290 H374 m-7 -6 l7 6 -7 6" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="385" y="271" width="43" height="38" rx="1" fill="#895638"/>
+<text x="406.5" y="297.14" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#fbfbfa">C</text>
+</svg>

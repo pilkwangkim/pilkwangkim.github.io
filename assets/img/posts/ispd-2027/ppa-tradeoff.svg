@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="602" viewBox="0 0 540 602" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>How much delay should the buffer add?</title>
+<rect x="0.6" y="0.6" width="538.8" height="600.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">17</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">PPA  /  T = 800 ps</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">How much delay should the buffer add?</text>
+<rect x="16" y="86" width="508" height="253" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="32" y="116" text-anchor="start" fill="#142e45" font-size="18" font-weight="620">Slack (ps)</text>
+<path d="M251 110L273 110" stroke="#275bb2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="262" cy="110" r="5" fill="#275bb2" stroke="#fff" stroke-width="1"/>
+<text x="281" y="116" text-anchor="start" fill="#275bb2" font-size="17" font-weight="620">Setup</text>
+<path d="M391 110L413 110" stroke="#007964" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="402" cy="110" r="5" fill="#007964" stroke="#fff" stroke-width="1"/>
+<text x="421" y="116" text-anchor="start" fill="#007964" font-size="17" font-weight="620">Hold</text>
+<rect x="159.15" y="156" width="80.85" height="169" rx="0" fill="#fcece6" stroke="none" stroke-width="1.5"/>
+<path d="M166.5 156L166.5 325" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="166.5" y="147" text-anchor="middle" fill="#52677b" font-size="16" font-weight="600">−10</text>
+<path d="M240.0 156L240.0 325" stroke="#52677b" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="240.0" y="147" text-anchor="middle" fill="#52677b" font-size="16" font-weight="600">0</text>
+<path d="M313.5 156L313.5 325" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="313.5" y="147" text-anchor="middle" fill="#52677b" font-size="16" font-weight="600">10</text>
+<path d="M387.0 156L387.0 325" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="387.0" y="147" text-anchor="middle" fill="#52677b" font-size="16" font-weight="600">20</text>
+<path d="M460.5 156L460.5 325" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="460.5" y="147" text-anchor="middle" fill="#52677b" font-size="16" font-weight="600">30</text>
+<rect x="16" y="348" width="508" height="237" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="32" y="380" text-anchor="start" fill="#142e45" font-size="18" font-weight="620">Buffer</text>
+<text x="153" y="380" text-anchor="start" fill="#142e45" font-size="18" font-weight="620">Net loads (fF)</text>
+<text x="368" y="380" text-anchor="middle" fill="#142e45" font-size="17" font-weight="600">Total</text>
+<text x="455" y="380" text-anchor="middle" fill="#142e45" font-size="18" font-weight="600">Sites</text>
+<text x="32" y="189" text-anchor="start" fill="#142e45" font-size="17" font-weight="590">No buffer</text>
+<path d="M240 172L460.5 172" stroke="#275bb2" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="460.5" cy="172" r="5.4" fill="#275bb2" stroke="#fff" stroke-width="1.2"/>
+<text x="470.5" y="178" text-anchor="start" fill="#275bb2" font-size="17" font-weight="625">+30</text>
+<path d="M240 194L166.5 194" stroke="#007964" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="166.5" cy="194" r="5.4" fill="#007964" stroke="#fff" stroke-width="1.2"/>
+<text x="156.5" y="200" text-anchor="end" fill="#bd432d" font-size="17" font-weight="625">−10</text>
+<text x="32" y="420" text-anchor="start" fill="#142e45" font-size="17" font-weight="590">No buffer</text>
+<rect x="142" y="401" width="157.5" height="26" rx="1" fill="#275bb2" stroke="none" stroke-width="1.5"/>
+<text x="220.75" y="420" text-anchor="middle" fill="#fff" font-size="17" font-weight="630">25</text>
+<text x="378" y="420" text-anchor="end" fill="#142e45" font-size="17" font-weight="640">25</text>
+<rect x="411" y="404" width="19" height="20" rx="1" fill="#f5f8fa" stroke="#cddae2" stroke-width="1"/>
+<rect x="434" y="404" width="19" height="20" rx="1" fill="#f5f8fa" stroke="#cddae2" stroke-width="1"/>
+<rect x="457" y="404" width="19" height="20" rx="1" fill="#f5f8fa" stroke="#cddae2" stroke-width="1"/>
+<rect x="480" y="404" width="19" height="20" rx="1" fill="#f5f8fa" stroke="#cddae2" stroke-width="1"/>
+<text x="32" y="245" text-anchor="start" fill="#142e45" font-size="17" font-weight="590">Small</text>
+<path d="M240 228L313.5 228" stroke="#275bb2" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="313.5" cy="228" r="5.4" fill="#275bb2" stroke="#fff" stroke-width="1.2"/>
+<text x="323.5" y="234" text-anchor="start" fill="#275bb2" font-size="17" font-weight="625">+10</text>
+<path d="M240 250L313.5 250" stroke="#007964" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="313.5" cy="250" r="5.4" fill="#007964" stroke="#fff" stroke-width="1.2"/>
+<text x="323.5" y="256" text-anchor="start" fill="#007964" font-size="17" font-weight="625">+10</text>
+<text x="32" y="470" text-anchor="start" fill="#142e45" font-size="17" font-weight="590">Small</text>
+<rect x="142" y="451" width="88.2" height="26" rx="1" fill="#275bb2" stroke="none" stroke-width="1.5"/>
+<text x="186.1" y="470" text-anchor="middle" fill="#fff" font-size="17" font-weight="630">14</text>
+<rect x="230.2" y="451" width="88.2" height="26" rx="1" fill="#007964" stroke="none" stroke-width="1.5"/>
+<text x="274.3" y="470" text-anchor="middle" fill="#fff" font-size="17" font-weight="630">14</text>
+<text x="378" y="470" text-anchor="end" fill="#142e45" font-size="17" font-weight="640">28</text>
+<rect x="411" y="454" width="19" height="20" rx="1" fill="#a85a13" stroke="#a85a13" stroke-width="1"/>
+<rect x="434" y="454" width="19" height="20" rx="1" fill="#a85a13" stroke="#a85a13" stroke-width="1"/>
+<rect x="457" y="454" width="19" height="20" rx="1" fill="#f5f8fa" stroke="#cddae2" stroke-width="1"/>
+<rect x="480" y="454" width="19" height="20" rx="1" fill="#f5f8fa" stroke="#cddae2" stroke-width="1"/>
+<text x="32" y="301" text-anchor="start" fill="#142e45" font-size="17" font-weight="590">Stronger</text>
+<path d="M240 284L401.7 284" stroke="#275bb2" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="401.7" cy="284" r="5.4" fill="#275bb2" stroke="#fff" stroke-width="1.2"/>
+<text x="411.7" y="290" text-anchor="start" fill="#275bb2" font-size="17" font-weight="625">+22</text>
+<path d="M240 306L225.3 306" stroke="#007964" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="225.3" cy="306" r="5.4" fill="#007964" stroke="#fff" stroke-width="1.2"/>
+<text x="215.3" y="312" text-anchor="end" fill="#bd432d" font-size="17" font-weight="625">−2</text>
+<text x="32" y="520" text-anchor="start" fill="#142e45" font-size="17" font-weight="590">Stronger</text>
+<rect x="142" y="501" width="100.8" height="26" rx="1" fill="#275bb2" stroke="none" stroke-width="1.5"/>
+<text x="192.4" y="520" text-anchor="middle" fill="#fff" font-size="17" font-weight="630">16</text>
+<rect x="242.8" y="501" width="88.2" height="26" rx="1" fill="#007964" stroke="none" stroke-width="1.5"/>
+<text x="286.90000000000003" y="520" text-anchor="middle" fill="#fff" font-size="17" font-weight="630">14</text>
+<text x="378" y="520" text-anchor="end" fill="#142e45" font-size="17" font-weight="640">30</text>
+<rect x="411" y="504" width="19" height="20" rx="1" fill="#a85a13" stroke="#a85a13" stroke-width="1"/>
+<rect x="434" y="504" width="19" height="20" rx="1" fill="#a85a13" stroke="#a85a13" stroke-width="1"/>
+<rect x="457" y="504" width="19" height="20" rx="1" fill="#a85a13" stroke="#a85a13" stroke-width="1"/>
+<rect x="480" y="504" width="19" height="20" rx="1" fill="#a85a13" stroke="#a85a13" stroke-width="1"/>
+<path d="M32 542L507 542" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="38" y="557" width="14" height="14" rx="1" fill="#275bb2" stroke="none" stroke-width="1.5"/>
+<text x="60" y="570" text-anchor="start" fill="#142e45" font-size="16" font-weight="500">Original net</text>
+<rect x="203" y="557" width="14" height="14" rx="1" fill="#007964" stroke="none" stroke-width="1.5"/>
+<text x="225" y="570" text-anchor="start" fill="#142e45" font-size="16" font-weight="500">New net</text>
+<rect x="360" y="557" width="14" height="14" rx="1" fill="#a85a13" stroke="none" stroke-width="1.5"/>
+<text x="382" y="570" text-anchor="start" fill="#142e45" font-size="16" font-weight="500">Added sites</text>
+</svg>

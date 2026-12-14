@@ -1,0 +1,9 @@
+ispd-timing-window:
+  bundle: ispd
+  stylesheet: /assets/css/article-labs-ispd.css
+  title:
+    en: "How much delay can we add?"
+    ko: "지연을 얼마나 더할 수 있을까?"
+  note:
+    en: "Take the launch edge as 0 ps. Skew s is the capture clock arrival minus the launch clock arrival. With clock period T, the data must arrive by T + s − 40 ps for setup and no earlier than s + 35 ps for hold. Assume that the same extra delay b shifts the latest and earliest arrivals from 770 and 65 ps to 770 + b and 65 + b ps. Shading marks allowed times. Zero slack passes."
+    ko: "Launch register에 clock edge가 도착한 순간을 0 ps로 잡으면 capture register에 같은 edge가 도착하는 시각은 s ps입니다. 이 차이가 clock skew입니다. 데이터는 가장 이르면 65 ps, 가장 늦으면 770 ps에 도착합니다. 추가 지연 b는 두 도착 시각을 똑같이 늦춥니다. Clock 주기가 T일 때 setup을 만족하려면 T + s − 40 ps까지 새 값이 도착해야 하고, hold를 만족하려면 s + 35 ps까지 이전 값을 유지해야 합니다. 색을 칠한 구간이 허용 범위입니다. Slack이 0 ps여도 해당 검사를 통과합니다."

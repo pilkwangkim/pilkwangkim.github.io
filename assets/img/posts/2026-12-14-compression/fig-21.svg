@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="478" viewBox="0 0 460 239" role="img" aria-labelledby="title desc">
+<title id="title">Three decisions identify a cancellation</title>
+<desc id="desc">After each no answer the shaded probability mass falls by half, from all eight units to four, two and one.</desc>
+<rect x="0" y="0" width="460" height="239" rx="0" fill="#fbfbfa"/>
+<text x="19" y="76" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">All</text>
+<rect x="132" y="53" width="29" height="32" rx="1" fill="#233e54"/>
+<text x="146.5" y="76" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#fbfbfa">A</text>
+<rect x="163" y="53" width="29" height="32" rx="1" fill="#233e54"/>
+<text x="177.5" y="76" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#fbfbfa">A</text>
+<rect x="194" y="53" width="29" height="32" rx="1" fill="#233e54"/>
+<text x="208.5" y="76" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#fbfbfa">A</text>
+<rect x="225" y="53" width="29" height="32" rx="1" fill="#233e54"/>
+<text x="239.5" y="76" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#fbfbfa">A</text>
+<rect x="256" y="53" width="29" height="32" rx="1" fill="#4c697f"/>
+<text x="270.5" y="76" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#fbfbfa">B</text>
+<rect x="287" y="53" width="29" height="32" rx="1" fill="#4c697f"/>
+<text x="301.5" y="76" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#fbfbfa">B</text>
+<rect x="318" y="53" width="29" height="32" rx="1" fill="#895638"/>
+<text x="332.5" y="76" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#fbfbfa">C</text>
+<rect x="349" y="53" width="29" height="32" rx="1" fill="#514e55"/>
+<text x="363.5" y="76" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#fbfbfa">D</text>
+<text x="442" y="77" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#222c34">1</text>
+<text x="19" y="118" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">Not A</text>
+<rect x="132" y="95" width="29" height="32" rx="1" fill="#edf0f2"/>
+<rect x="163" y="95" width="29" height="32" rx="1" fill="#edf0f2"/>
+<rect x="194" y="95" width="29" height="32" rx="1" fill="#edf0f2"/>
+<rect x="225" y="95" width="29" height="32" rx="1" fill="#edf0f2"/>
+<rect x="256" y="95" width="29" height="32" rx="1" fill="#4c697f"/>
+<text x="270.5" y="118" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#fbfbfa">B</text>
+<rect x="287" y="95" width="29" height="32" rx="1" fill="#4c697f"/>
+<text x="301.5" y="118" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#fbfbfa">B</text>
+<rect x="318" y="95" width="29" height="32" rx="1" fill="#895638"/>
+<text x="332.5" y="118" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#fbfbfa">C</text>
+<rect x="349" y="95" width="29" height="32" rx="1" fill="#514e55"/>
+<text x="363.5" y="118" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#fbfbfa">D</text>
+<text x="442" y="119" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#222c34">1/2</text>
+<text x="19" y="160" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">C or D</text>
+<rect x="132" y="137" width="29" height="32" rx="1" fill="#edf0f2"/>
+<rect x="163" y="137" width="29" height="32" rx="1" fill="#edf0f2"/>
+<rect x="194" y="137" width="29" height="32" rx="1" fill="#edf0f2"/>
+<rect x="225" y="137" width="29" height="32" rx="1" fill="#edf0f2"/>
+<rect x="256" y="137" width="29" height="32" rx="1" fill="#edf0f2"/>
+<rect x="287" y="137" width="29" height="32" rx="1" fill="#edf0f2"/>
+<rect x="318" y="137" width="29" height="32" rx="1" fill="#895638"/>
+<text x="332.5" y="160" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#fbfbfa">C</text>
+<rect x="349" y="137" width="29" height="32" rx="1" fill="#514e55"/>
+<text x="363.5" y="160" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#fbfbfa">D</text>
+<text x="442" y="161" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#222c34">1/4</text>
+<text x="19" y="202" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">D only</text>
+<rect x="132" y="179" width="29" height="32" rx="1" fill="#edf0f2"/>
+<rect x="163" y="179" width="29" height="32" rx="1" fill="#edf0f2"/>
+<rect x="194" y="179" width="29" height="32" rx="1" fill="#edf0f2"/>
+<rect x="225" y="179" width="29" height="32" rx="1" fill="#edf0f2"/>
+<rect x="256" y="179" width="29" height="32" rx="1" fill="#edf0f2"/>
+<rect x="287" y="179" width="29" height="32" rx="1" fill="#edf0f2"/>
+<rect x="318" y="179" width="29" height="32" rx="1" fill="#edf0f2"/>
+<rect x="349" y="179" width="29" height="32" rx="1" fill="#514e55"/>
+<text x="363.5" y="202" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="600" fill="#fbfbfa">D</text>
+<text x="442" y="203" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#222c34">1/8</text>
+<text x="19" y="30" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4d5b67">Possible outcomes</text>
+<text x="442" y="30" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4d5b67">Probability</text>
+</svg>

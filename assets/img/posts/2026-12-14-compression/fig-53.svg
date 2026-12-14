@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="484" viewBox="0 0 460 242" role="img" aria-labelledby="title desc">
+<title id="title">Two ways to fill a blank</title>
+<desc id="desc">A familiar ending supplies the missing letter. The train number lets us find an earlier platform notice.</desc>
+<rect x="0" y="0" width="460" height="242" rx="0" fill="#fbfbfa"/>
+<text x="22" y="33" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#222c34">Familiar spelling or ending</text>
+<rect x="22" y="54" width="105" height="40" rx="1" fill="#edf0f2"/>
+<text x="74.5" y="81.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#222c34">platfor</text>
+<path d="M134 74 H162 m-7 -6 l7 6 -7 6" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="170" y="54" width="40" height="40" rx="1" fill="#233e54"/>
+<text x="190.0" y="81.48" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#fbfbfa">m</text>
+<rect x="248" y="54" width="106" height="40" rx="1" fill="#edf0f2"/>
+<text x="301.0" y="81.14" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#222c34">출발합니</text>
+<path d="M361 74 H390 m-7 -6 l7 6 -7 6" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="398" y="54" width="40" height="40" rx="1" fill="#233e54"/>
+<text x="418.0" y="81.14" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#fbfbfa">다</text>
+<path d="M22 119 L438 119" stroke="#c5cdd2" stroke-width="1.0499999999999998" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="22" y="153" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#222c34">Earlier notice for the same train</text>
+<rect x="22" y="173" width="97" height="44" rx="1" fill="#222c34"/>
+<text x="70.5" y="202.48" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#fbfbfa">K742</text>
+<rect x="132" y="173" width="167" height="44" rx="1" fill="#e1e9ef"/>
+<text x="215.5" y="202.14" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#4c697f">Platform 8</text>
+<path d="M312 195 H371 m-7 -6 l7 6 -7 6" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="383" y="173" width="55" height="44" rx="1" fill="#4c697f"/>
+<text x="410.5" y="203.16" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="24" font-weight="500" fill="#fbfbfa">8</text>
+</svg>

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="534" viewBox="0 0 460 267" role="img" aria-labelledby="title desc">
+<title id="title">Reserving one slot per candidate</title>
+<desc id="desc">A toy ruler with sixteen slots. Reserving one slot for each of four candidates preserves even the rarest token.</desc>
+<rect x="0" y="0" width="460" height="267" rx="0" fill="#fbfbfa"/>
+<text x="22" y="32" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Toy ruler</text>
+<text x="437" y="32" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">A 60%    B 30%    C 1%    D 9%</text>
+<text x="22" y="80" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">Round cumulative counts down</text>
+<rect x="22" y="93" width="24" height="32" rx="1" fill="#233e54"/>
+<text x="34" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">A</text>
+<rect x="48" y="93" width="24" height="32" rx="1" fill="#233e54"/>
+<text x="60" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">A</text>
+<rect x="74" y="93" width="24" height="32" rx="1" fill="#233e54"/>
+<text x="86" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">A</text>
+<rect x="100" y="93" width="24" height="32" rx="1" fill="#233e54"/>
+<text x="112" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">A</text>
+<rect x="126" y="93" width="24" height="32" rx="1" fill="#233e54"/>
+<text x="138" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">A</text>
+<rect x="152" y="93" width="24" height="32" rx="1" fill="#233e54"/>
+<text x="164" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">A</text>
+<rect x="178" y="93" width="24" height="32" rx="1" fill="#233e54"/>
+<text x="190" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">A</text>
+<rect x="204" y="93" width="24" height="32" rx="1" fill="#233e54"/>
+<text x="216" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">A</text>
+<rect x="230" y="93" width="24" height="32" rx="1" fill="#233e54"/>
+<text x="242" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">A</text>
+<rect x="256" y="93" width="24" height="32" rx="1" fill="#4c697f"/>
+<text x="268" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">B</text>
+<rect x="282" y="93" width="24" height="32" rx="1" fill="#4c697f"/>
+<text x="294" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">B</text>
+<rect x="308" y="93" width="24" height="32" rx="1" fill="#4c697f"/>
+<text x="320" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">B</text>
+<rect x="334" y="93" width="24" height="32" rx="1" fill="#4c697f"/>
+<text x="346" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">B</text>
+<rect x="360" y="93" width="24" height="32" rx="1" fill="#4c697f"/>
+<text x="372" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">B</text>
+<rect x="386" y="93" width="24" height="32" rx="1" fill="#514e55"/>
+<text x="398" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">D</text>
+<rect x="412" y="93" width="24" height="32" rx="1" fill="#514e55"/>
+<text x="424" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">D</text>
+<text x="436" y="150" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">No slot for C</text>
+<text x="22" y="183" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">Reserve one slot for each ID</text>
+<rect x="22" y="196" width="24" height="32" rx="1" fill="#233e54"/>
+<text x="34" y="219" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">A</text>
+<rect x="48" y="196" width="24" height="32" rx="1" fill="#233e54"/>
+<text x="60" y="219" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">A</text>
+<rect x="74" y="196" width="24" height="32" rx="1" fill="#233e54"/>
+<text x="86" y="219" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">A</text>
+<rect x="100" y="196" width="24" height="32" rx="1" fill="#233e54"/>
+<text x="112" y="219" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">A</text>
+<rect x="126" y="196" width="24" height="32" rx="1" fill="#233e54"/>
+<text x="138" y="219" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">A</text>
+<rect x="152" y="196" width="24" height="32" rx="1" fill="#233e54"/>
+<text x="164" y="219" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">A</text>
+<rect x="178" y="196" width="24" height="32" rx="1" fill="#233e54"/>
+<text x="190" y="219" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">A</text>
+<rect x="204" y="196" width="24" height="32" rx="1" fill="#233e54"/>
+<text x="216" y="219" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">A</text>
+<rect x="230" y="196" width="24" height="32" rx="1" fill="#4c697f"/>
+<text x="242" y="219" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">B</text>
+<rect x="256" y="196" width="24" height="32" rx="1" fill="#4c697f"/>
+<text x="268" y="219" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">B</text>
+<rect x="282" y="196" width="24" height="32" rx="1" fill="#4c697f"/>
+<text x="294" y="219" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">B</text>
+<rect x="308" y="196" width="24" height="32" rx="1" fill="#4c697f"/>
+<text x="320" y="219" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">B</text>
+<rect x="334" y="196" width="24" height="32" rx="1" fill="#895638"/>
+<text x="346" y="219" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">C</text>
+<rect x="360" y="196" width="24" height="32" rx="1" fill="#514e55"/>
+<text x="372" y="219" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">D</text>
+<rect x="386" y="196" width="24" height="32" rx="1" fill="#514e55"/>
+<text x="398" y="219" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">D</text>
+<rect x="412" y="196" width="24" height="32" rx="1" fill="#514e55"/>
+<text x="424" y="219" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">D</text>
+<text x="436" y="253" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">One slot for C</text>
+</svg>

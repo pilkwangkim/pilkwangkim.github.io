@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="422" viewBox="0 0 460 211" role="img" aria-labelledby="title desc">
+<title id="title">Cross-entropy includes the cost of mismatch</title>
+<desc id="desc">Under P the average is 1.75 bits. Using Q adds a quarter of a bit per train.</desc>
+<rect x="0" y="0" width="460" height="211" rx="0" fill="#fbfbfa"/>
+<text x="20" y="33" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#222c34">Matched code</text>
+<text x="441" y="33" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#233e54">1.75 bits</text>
+<rect x="20" y="46" width="367.5" height="36" rx="1" fill="#233e54"/>
+<text x="32" y="71" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#fbfbfa">Entropy</text>
+<path d="M387.5 87 V98 M387.5 126 V135" stroke="#895638" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<text x="20" y="120" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#222c34">Yesterday’s code</text>
+<text x="441" y="120" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#222c34">2 bits</text>
+<rect x="20" y="135" width="367.5" height="36" rx="1" fill="#233e54"/>
+<rect x="388.5" y="135" width="51.5" height="36" rx="1" fill="#895638"/>
+<text x="32" y="160" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#fbfbfa">Entropy</text>
+<text x="414" y="160" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#fbfbfa">KL</text>
+<text x="440" y="198" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">Extra per train = 0.25 bits</text>
+</svg>

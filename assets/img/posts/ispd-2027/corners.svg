@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="348" viewBox="0 0 540 348" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>One circuit, three clock periods</title>
+<rect x="0.6" y="0.6" width="538.8" height="346.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">20</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">MCMM  /  AES</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">One circuit, three clock periods</text>
+<rect x="16" y="86" width="508" height="246" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="35" y="135" text-anchor="start" fill="#142e45" font-size="19" font-weight="655">BC</text>
+<text x="35" y="160" text-anchor="start" fill="#52677b" font-size="17" font-weight="500">Fast</text>
+<rect x="153" y="131" width="91.76" height="24" rx="0" fill="#eaf1fd" stroke="none" stroke-width="1.5"/>
+<path d="M128 155L504 155" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M128 155H153v-24h91.76v24h91.76v-24h24" stroke="#275bb2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M153 107L153 161" stroke="#52677b" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="2 4"/>
+<circle cx="153" cy="131" r="3.3" fill="#275bb2" stroke="none" stroke-width="1.5"/>
+<path d="M336.52 107L336.52 161" stroke="#52677b" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="2 4"/>
+<circle cx="336.52" cy="131" r="3.3" fill="#275bb2" stroke="none" stroke-width="1.5"/>
+<path d="M198.76 113L159.95 113.0" stroke="#52677b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M153 113L160.95 109.343L160.95 116.657Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#52677b"/>
+<path d="M290.76 113L329.57 113.0" stroke="#52677b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M336.52 113L328.57 116.657L328.57 109.343Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#52677b"/>
+<text x="244.76" y="119" text-anchor="middle" fill="#275bb2" font-size="19" font-weight="630">248 ps</text>
+<path d="M33 171L505 171" stroke="#cddae2" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="35" y="211" text-anchor="start" fill="#142e45" font-size="19" font-weight="655">TC</text>
+<text x="35" y="236" text-anchor="start" fill="#52677b" font-size="17" font-weight="500">Typical</text>
+<rect x="153" y="207" width="113.96" height="24" rx="0" fill="#eaf1fd" stroke="none" stroke-width="1.5"/>
+<path d="M128 231L504 231" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M128 231H153v-24h113.96v24h113.96v-24h24" stroke="#275bb2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M153 183L153 237" stroke="#52677b" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="2 4"/>
+<circle cx="153" cy="207" r="3.3" fill="#275bb2" stroke="none" stroke-width="1.5"/>
+<path d="M380.91999999999996 183L380.91999999999996 237" stroke="#52677b" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="2 4"/>
+<circle cx="380.91999999999996" cy="207" r="3.3" fill="#275bb2" stroke="none" stroke-width="1.5"/>
+<path d="M220.95999999999998 189L159.95 189.0" stroke="#52677b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M153 189L160.95 185.343L160.95 192.657Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#52677b"/>
+<path d="M312.96 189L373.96999999999997 189.0" stroke="#52677b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M380.91999999999996 189L372.96999999999997 192.657L372.96999999999997 185.343Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#52677b"/>
+<text x="266.96" y="195" text-anchor="middle" fill="#275bb2" font-size="19" font-weight="630">308 ps</text>
+<path d="M33 247L505 247" stroke="#cddae2" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="35" y="287" text-anchor="start" fill="#142e45" font-size="19" font-weight="655">WC</text>
+<text x="35" y="312" text-anchor="start" fill="#52677b" font-size="17" font-weight="500">Slow</text>
+<rect x="153" y="283" width="158.73" height="24" rx="0" fill="#eaf1fd" stroke="none" stroke-width="1.5"/>
+<path d="M128 307L504 307" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M128 307H153v-24h158.73v24h158.73v-24h24" stroke="#275bb2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M153 259L153 313" stroke="#52677b" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="2 4"/>
+<circle cx="153" cy="283" r="3.3" fill="#275bb2" stroke="none" stroke-width="1.5"/>
+<path d="M470.46 259L470.46 313" stroke="#52677b" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="2 4"/>
+<circle cx="470.46" cy="283" r="3.3" fill="#275bb2" stroke="none" stroke-width="1.5"/>
+<path d="M265.73 265L159.95 265.0" stroke="#52677b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M153 265L160.95 261.343L160.95 268.657Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#52677b"/>
+<path d="M357.73 265L463.51 265.0" stroke="#52677b" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M470.46 265L462.51 268.657L462.51 261.343Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#52677b"/>
+<text x="311.73" y="271" text-anchor="middle" fill="#275bb2" font-size="19" font-weight="630">429 ps</text>
+</svg>

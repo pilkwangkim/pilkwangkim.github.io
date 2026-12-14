@@ -5,5 +5,8 @@
   title: Physics, Mathematics & Algorithms
   description: Concepts, derivations, and computational methods in physics, mathematics, and algorithms.
 
+- id: electrical-engineering
+  title: Electrical and Electronics Engineering
+
 - id: essays
   title: Essays

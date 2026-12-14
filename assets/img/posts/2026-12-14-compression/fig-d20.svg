@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="450" viewBox="0 0 460 225" role="img" aria-labelledby="title desc">
+<title id="title">Halving the probability adds a bit</title>
+<desc id="desc">Each tick is one halving of the original probability. By the thirteenth tick, the ratio is 4096 to one.</desc>
+<rect x="0" y="0" width="460" height="225" rx="0" fill="#fbfbfa"/>
+<text x="19" y="32" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Probability relative to 8</text>
+<path d="M35 109 h390" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M35 102 v14" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="35" y="87" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">1</text>
+<path d="M65 102 v14" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M95 102 v14" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M125 102 v14" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M155 102 v14" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="155" y="87" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">1/16</text>
+<path d="M185 102 v14" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M215 102 v14" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M245 102 v14" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M275 102 v14" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="275" y="87" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">1/256</text>
+<path d="M305 102 v14" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M335 102 v14" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M365 102 v14" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M395 102 v14" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="395" y="87" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">1/4,096</text>
+<path d="M425 102 v14" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="35" cy="109" r="6" fill="#233e54"/>
+<text x="35" y="147" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#233e54">8</text>
+<circle cx="402.88723542668566" cy="109" r="6" fill="#895638"/>
+<text x="402.88723542668566" y="147" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#895638">9</text>
+<path d="M35 158 v6 H402.88723542668566 v-6" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="230" y="202" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#895638">1/4,915 as likely    ·    +12.263 bits</text>
+</svg>

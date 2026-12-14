@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="484" viewBox="0 0 540 484" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>One faster gate, two timing checks</title>
+<rect x="0.6" y="0.6" width="538.8" height="482.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">34</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">THRESHOLD VOLTAGE</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">One faster gate, two timing checks</text>
+<rect x="18" y="88" width="504" height="185" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<rect x="39" y="144" width="56" height="57" rx="3" fill="#fff" stroke="#142e45" stroke-width="1.8"/>
+<path d="M39 175l9 8-9 8" stroke="#275bb2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="67" y="135" text-anchor="middle" fill="#142e45" font-size="18" font-weight="700">L</text>
+<text x="80" y="167" text-anchor="middle" fill="#142e45" font-size="18" font-weight="600">Q</text>
+<path d="M95 161L143 161" stroke="#142e45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="120" y="151" text-anchor="start" fill="#52677b" font-size="17" font-weight="500">A</text>
+<text x="82" y="231" text-anchor="end" fill="#52677b" font-size="17" font-weight="500">B = 1</text>
+<path d="M91 225H115V193H143" stroke="#142e45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M143 145 H177 A32 32 0 0 1 177 209 H143 Z" stroke="#275bb2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="#f5f8fa"/>
+<text x="173" y="184" text-anchor="middle" fill="#275bb2" font-size="21" font-weight="700">U</text>
+<circle cx="216" cy="177" r="7" fill="#fff" stroke="#275bb2" stroke-width="2.3"/>
+<path d="M223 177L263 177" stroke="#275bb2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="231" y="166" text-anchor="start" fill="#275bb2" font-size="17" font-weight="500">Y</text>
+<text x="177" y="244" text-anchor="middle" fill="#275bb2" font-size="18" font-weight="600">RVT → LVT</text>
+<path d="M263 177V134H309" stroke="#007964" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="444" y="117" width="56" height="57" rx="3" fill="#fff" stroke="#142e45" stroke-width="1.8"/>
+<path d="M444 148l9 8-9 8" stroke="#275bb2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="472" y="108" text-anchor="middle" fill="#007964" font-size="18" font-weight="700">S</text>
+<text x="459" y="140" text-anchor="middle" fill="#007964" font-size="18" font-weight="600">D</text>
+<path d="M309 134L435.9 134.0" stroke="#007964" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M444 134L434.9 138.186L434.9 129.814Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<path d="M263 177V222H309" stroke="#bd432d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="444" y="205" width="56" height="57" rx="3" fill="#fff" stroke="#142e45" stroke-width="1.8"/>
+<path d="M444 236l9 8-9 8" stroke="#275bb2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="472" y="196" text-anchor="middle" fill="#bd432d" font-size="18" font-weight="700">H</text>
+<text x="459" y="228" text-anchor="middle" fill="#bd432d" font-size="18" font-weight="600">D</text>
+<path d="M309 222L435.9 222.0" stroke="#bd432d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M444 222L434.9 226.186L434.9 217.814Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#bd432d"/>
+<circle cx="263" cy="177" r="4.5" fill="#275bb2" stroke="none" stroke-width="1.5"/>
+<rect x="308" y="115" width="85" height="38" rx="4" fill="#fff" stroke="#007964" stroke-width="1.8"/>
+<text x="350" y="140" text-anchor="middle" fill="#007964" font-size="18" font-weight="600">Logic</text>
+<text x="350" y="210" text-anchor="middle" fill="#bd432d" font-size="17" font-weight="600">Short path</text>
+<text x="29" y="322" text-anchor="start" fill="#142e45" font-size="19" font-weight="700">Setup at S</text>
+<text x="29" y="348" text-anchor="start" fill="#007964" font-size="18" font-weight="600">More slack</text>
+<path d="M153 320L500.7 320.0" stroke="#cddae2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M508 320L499.7 323.818L499.7 316.182Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#cddae2"/>
+<path d="M458 320L277 320" stroke="#007964" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M458 309L458 331" stroke="#142e45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="363" cy="320" r="6.5" fill="#fff" stroke="#142e45" stroke-width="2.2"/>
+<circle cx="277" cy="320" r="7.5" fill="#007964" stroke="#fff" stroke-width="1.6"/>
+<path d="M363 302L284.4 302.0" stroke="#007964" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M277 302L285.4 298.136L285.4 305.864Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<text x="458" y="353" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">Required</text>
+<text x="363" y="353" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">Old</text>
+<text x="277" y="353" text-anchor="middle" fill="#007964" font-size="17" font-weight="600">Earlier</text>
+<text x="29" y="415" text-anchor="start" fill="#142e45" font-size="19" font-weight="700">Hold at H</text>
+<text x="29" y="441" text-anchor="start" fill="#bd432d" font-size="18" font-weight="600">Less slack</text>
+<path d="M153 413L500.7 413.0" stroke="#cddae2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M508 413L499.7 416.818L499.7 409.182Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#cddae2"/>
+<path d="M193 413L277 413" stroke="#bd432d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M193 402L193 424" stroke="#142e45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="363" cy="413" r="6.5" fill="#fff" stroke="#142e45" stroke-width="2.2"/>
+<circle cx="277" cy="413" r="7.5" fill="#bd432d" stroke="#fff" stroke-width="1.6"/>
+<path d="M363 395L284.4 395.0" stroke="#bd432d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M277 395L285.4 391.136L285.4 398.864Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#bd432d"/>
+<text x="193" y="446" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">Required</text>
+<text x="363" y="446" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">Old</text>
+<text x="277" y="446" text-anchor="middle" fill="#bd432d" font-size="17" font-weight="600">Earlier</text>
+<path d="M28 371L512 371" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

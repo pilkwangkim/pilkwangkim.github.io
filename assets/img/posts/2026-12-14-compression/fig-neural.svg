@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="740" viewBox="0 0 460 370" role="img" aria-labelledby="title desc">
+<title id="title">A decoder with four output candidates</title>
+<desc id="desc">Each token ID selects an embedding. Causal layers mix visible positions. A projection of the last hidden state gives four logits, which softmax converts to probabilities.</desc>
+<rect x="0" y="0" width="460" height="370" rx="0" fill="#fbfbfa"/>
+<text x="18" y="35" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">Token IDs</text>
+<text x="18" y="103" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">Embeddings</text>
+<text x="18" y="256" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">Logits</text>
+<text x="18" y="321" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">Softmax</text>
+<text x="18" y="152" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">Causal</text>
+<text x="18" y="179" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">blocks</text>
+<text x="18" y="218" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#4d5b67">Projection</text>
+<rect x="168" y="14" width="52" height="32" rx="1" fill="#edf0f2"/>
+<text x="194.0" y="36.8" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">i₁</text>
+<path d="M194 50 V69 m-6 -7 l6 7 6 -7" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="167" y="77" width="12" height="32" rx="1" fill="#d0dce4"/>
+<rect x="181" y="77" width="12" height="32" rx="1" fill="#233e54"/>
+<rect x="195" y="77" width="12" height="32" rx="1" fill="#233e54"/>
+<rect x="209" y="77" width="12" height="32" rx="1" fill="#d0dce4"/>
+<path d="M194 115 V131 m-6 -7 l6 7 6 -7" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="165" y="148" width="58" height="38" rx="1" fill="#c5cdd2"/>
+<rect x="165" y="143" width="58" height="38" rx="1" fill="#4d5b67"/>
+<rect x="165" y="138" width="58" height="38" rx="1" fill="#222c34"/>
+<rect x="171" y="148" width="10" height="18" rx="1" fill="#d0dce4"/>
+<rect x="183" y="148" width="10" height="18" rx="1" fill="#4d5b67"/>
+<rect x="195" y="148" width="10" height="18" rx="1" fill="#4d5b67"/>
+<rect x="207" y="148" width="10" height="18" rx="1" fill="#4d5b67"/>
+<rect x="238" y="14" width="52" height="32" rx="1" fill="#edf0f2"/>
+<text x="264.0" y="36.8" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">i₂</text>
+<path d="M264 50 V69 m-6 -7 l6 7 6 -7" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="237" y="77" width="12" height="32" rx="1" fill="#4c697f"/>
+<rect x="251" y="77" width="12" height="32" rx="1" fill="#4c697f"/>
+<rect x="265" y="77" width="12" height="32" rx="1" fill="#e1e9ef"/>
+<rect x="279" y="77" width="12" height="32" rx="1" fill="#4c697f"/>
+<path d="M264 115 V131 m-6 -7 l6 7 6 -7" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="235" y="148" width="58" height="38" rx="1" fill="#c5cdd2"/>
+<rect x="235" y="143" width="58" height="38" rx="1" fill="#4d5b67"/>
+<rect x="235" y="138" width="58" height="38" rx="1" fill="#222c34"/>
+<rect x="241" y="148" width="10" height="18" rx="1" fill="#d0dce4"/>
+<rect x="253" y="148" width="10" height="18" rx="1" fill="#e1e9ef"/>
+<rect x="265" y="148" width="10" height="18" rx="1" fill="#4d5b67"/>
+<rect x="277" y="148" width="10" height="18" rx="1" fill="#4d5b67"/>
+<rect x="308" y="14" width="52" height="32" rx="1" fill="#edf0f2"/>
+<text x="334.0" y="36.8" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">i₃</text>
+<path d="M334 50 V69 m-6 -7 l6 7 6 -7" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="307" y="77" width="12" height="32" rx="1" fill="#895638"/>
+<rect x="321" y="77" width="12" height="32" rx="1" fill="#efe4d8"/>
+<rect x="335" y="77" width="12" height="32" rx="1" fill="#895638"/>
+<rect x="349" y="77" width="12" height="32" rx="1" fill="#895638"/>
+<path d="M334 115 V131 m-6 -7 l6 7 6 -7" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="305" y="148" width="58" height="38" rx="1" fill="#c5cdd2"/>
+<rect x="305" y="143" width="58" height="38" rx="1" fill="#4d5b67"/>
+<rect x="305" y="138" width="58" height="38" rx="1" fill="#222c34"/>
+<rect x="311" y="148" width="10" height="18" rx="1" fill="#d0dce4"/>
+<rect x="323" y="148" width="10" height="18" rx="1" fill="#e1e9ef"/>
+<rect x="335" y="148" width="10" height="18" rx="1" fill="#efe4d8"/>
+<rect x="347" y="148" width="10" height="18" rx="1" fill="#4d5b67"/>
+<rect x="378" y="14" width="52" height="32" rx="1" fill="#edf0f2"/>
+<text x="404.0" y="36.8" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">i₄</text>
+<path d="M404 50 V69 m-6 -7 l6 7 6 -7" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="377" y="77" width="12" height="32" rx="1" fill="#e3e0e2"/>
+<rect x="391" y="77" width="12" height="32" rx="1" fill="#514e55"/>
+<rect x="405" y="77" width="12" height="32" rx="1" fill="#514e55"/>
+<rect x="419" y="77" width="12" height="32" rx="1" fill="#e3e0e2"/>
+<path d="M404 115 V131 m-6 -7 l6 7 6 -7" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="375" y="148" width="58" height="38" rx="1" fill="#c5cdd2"/>
+<rect x="375" y="143" width="58" height="38" rx="1" fill="#4d5b67"/>
+<rect x="375" y="138" width="58" height="38" rx="1" fill="#222c34"/>
+<rect x="381" y="148" width="10" height="18" rx="1" fill="#d0dce4"/>
+<rect x="393" y="148" width="10" height="18" rx="1" fill="#e1e9ef"/>
+<rect x="405" y="148" width="10" height="18" rx="1" fill="#efe4d8"/>
+<rect x="417" y="148" width="10" height="18" rx="1" fill="#e3e0e2"/>
+<path d="M404 186 L404 198" stroke="#222c34" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M194 198 L404 198" stroke="#222c34" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M194 272 L404 272" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M194 198 V225 m-6 -7 l6 7 6 -7" stroke="#222c34" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="194" y="256" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">ln 4</text>
+<path d="M194 272 V285 m-6 -7 l6 7 6 -7" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M194 263 L194 272" stroke="#4d5b67" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="194" y="356" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#233e54">A</text>
+<rect x="167" y="293" width="54" height="39" rx="1" fill="#d0dce4"/>
+<text x="194" y="319" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#233e54">0.4</text>
+<path d="M264 198 V225 m-6 -7 l6 7 6 -7" stroke="#222c34" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="264" y="256" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">ln 3</text>
+<path d="M264 272 V285 m-6 -7 l6 7 6 -7" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M264 263 L264 272" stroke="#4d5b67" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="264" y="356" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4c697f">B</text>
+<rect x="237" y="293" width="54" height="39" rx="1" fill="#e1e9ef"/>
+<text x="264" y="319" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4c697f">0.3</text>
+<path d="M334 198 V225 m-6 -7 l6 7 6 -7" stroke="#222c34" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="334" y="256" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">ln 2</text>
+<path d="M334 272 V285 m-6 -7 l6 7 6 -7" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M334 263 L334 272" stroke="#4d5b67" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="334" y="356" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">C</text>
+<rect x="307" y="293" width="54" height="39" rx="1" fill="#efe4d8"/>
+<text x="334" y="319" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#895638">0.2</text>
+<path d="M404 198 V225 m-6 -7 l6 7 6 -7" stroke="#222c34" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="404" y="256" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">0</text>
+<path d="M404 272 V285 m-6 -7 l6 7 6 -7" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M404 263 L404 272" stroke="#4d5b67" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="404" y="356" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#514e55">D</text>
+<rect x="377" y="293" width="54" height="39" rx="1" fill="#e3e0e2"/>
+<text x="404" y="319" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#514e55">0.1</text>
+</svg>

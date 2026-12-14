@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="526" viewBox="0 0 460 263" role="img" aria-labelledby="title desc">
+<title id="title">How many slots fit at depth three?</title>
+<desc id="desc">A one-bit codeword occupies four slots, a two-bit codeword two and a three-bit codeword one. The two sets of lengths need eight and nine slots.</desc>
+<rect x="0" y="0" width="460" height="263" rx="0" fill="#fbfbfa"/>
+<text x="20" y="32" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Lengths 1, 2, 3, 3</text>
+<text x="439" y="32" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#233e54">8 slots</text>
+<rect x="23" y="47" width="182" height="33" rx="1" fill="#233e54"/>
+<text x="114.0" y="71" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">A</text>
+<rect x="23" y="83" width="44" height="22" rx="1" fill="#d0dce4"/>
+<rect x="69" y="83" width="44" height="22" rx="1" fill="#d0dce4"/>
+<rect x="115" y="83" width="44" height="22" rx="1" fill="#d0dce4"/>
+<rect x="161" y="83" width="44" height="22" rx="1" fill="#d0dce4"/>
+<rect x="207" y="47" width="90" height="33" rx="1" fill="#4c697f"/>
+<text x="252.0" y="71" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">B</text>
+<rect x="207" y="83" width="44" height="22" rx="1" fill="#e1e9ef"/>
+<rect x="253" y="83" width="44" height="22" rx="1" fill="#e1e9ef"/>
+<rect x="299" y="47" width="44" height="33" rx="1" fill="#895638"/>
+<text x="321.0" y="71" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">C</text>
+<rect x="299" y="83" width="44" height="22" rx="1" fill="#efe4d8"/>
+<rect x="345" y="47" width="44" height="33" rx="1" fill="#514e55"/>
+<text x="367.0" y="71" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">D</text>
+<rect x="345" y="83" width="44" height="22" rx="1" fill="#e3e0e2"/>
+<path d="M390 44v68" stroke="#222c34" stroke-width="1.9549999999999998" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<text x="20" y="142" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Lengths 1, 2, 2, 3</text>
+<text x="439" y="142" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#514e55">9 slots</text>
+<rect x="23" y="157" width="182" height="33" rx="1" fill="#233e54"/>
+<text x="114.0" y="181" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">A</text>
+<rect x="23" y="193" width="44" height="22" rx="1" fill="#d0dce4"/>
+<rect x="69" y="193" width="44" height="22" rx="1" fill="#d0dce4"/>
+<rect x="115" y="193" width="44" height="22" rx="1" fill="#d0dce4"/>
+<rect x="161" y="193" width="44" height="22" rx="1" fill="#d0dce4"/>
+<rect x="207" y="157" width="90" height="33" rx="1" fill="#4c697f"/>
+<text x="252.0" y="181" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">B</text>
+<rect x="207" y="193" width="44" height="22" rx="1" fill="#e1e9ef"/>
+<rect x="253" y="193" width="44" height="22" rx="1" fill="#e1e9ef"/>
+<rect x="299" y="157" width="90" height="33" rx="1" fill="#895638"/>
+<text x="344.0" y="181" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">C</text>
+<rect x="299" y="193" width="44" height="22" rx="1" fill="#efe4d8"/>
+<rect x="345" y="193" width="44" height="22" rx="1" fill="#efe4d8"/>
+<rect x="391" y="157" width="44" height="33" rx="1" fill="#514e55"/>
+<text x="413.0" y="181" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">D</text>
+<rect x="391" y="193" width="44" height="22" rx="1" fill="#e3e0e2"/>
+<path d="M390 154v68" stroke="#222c34" stroke-width="1.9549999999999998" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<path d="M22 224v7h368v-7" stroke="#4d5b67" stroke-width="1.4449999999999998" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="206" y="254" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">8 available slots</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="574" viewBox="0 0 460 287" role="img" aria-labelledby="title desc">
+<title id="title">Two uses for the same distribution</title>
+<desc id="desc">Given ABA, the source can specify C with a position in its interval. A greedy generator instead selects A.</desc>
+<rect x="0" y="0" width="460" height="287" rx="0" fill="#fbfbfa"/>
+<text x="21" y="34" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#222c34">After ABA</text>
+<text x="439" y="34" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#4d5b67">Same probabilities</text>
+<text x="104.0" y="74" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#233e54">0.4</text>
+<rect x="20" y="85" width="166.0" height="47" rx="1" fill="#233e54"/>
+<text x="104.0" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#fbfbfa">A</text>
+<text x="251.0" y="74" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4c697f">0.3</text>
+<rect x="188.0" y="85" width="124.0" height="47" rx="1" fill="#4c697f"/>
+<text x="251.0" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#fbfbfa">B</text>
+<text x="356.0" y="74" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">0.2</text>
+<rect x="314.0" y="85" width="82.0" height="47" rx="1" fill="#895638"/>
+<text x="356.0" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#fbfbfa">C</text>
+<text x="419.0" y="74" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#514e55">0.1</text>
+<rect x="398.0" y="85" width="40.0" height="47" rx="1" fill="#514e55"/>
+<text x="419.0" y="116" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#fbfbfa">D</text>
+<path d="M104.0 151 L104.0 173 m5.0 -7.0 L104.0 173 l-5.0 -7.0" stroke="#233e54" stroke-width="2.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="85.0" y="178.0" width="38" height="36" rx="1" fill="#233e54"/>
+<text x="104.0" y="203" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">A</text>
+<text x="104.0" y="240" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Generate</text>
+<text x="104.0" y="267" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">Largest interval</text>
+<circle cx="363.1640625" cy="126" r="4" fill="#fbfbfa"/>
+<path d="M363.1640625 132 V150" stroke="#895638" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M363.1640625 151 L363.1640625 173 m5.0 -7.0 L363.1640625 173 l-5.0 -7.0" stroke="#895638" stroke-width="2.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="344.1640625" y="178.0" width="38" height="36" rx="1" fill="#895638"/>
+<text x="363.1640625" y="203" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">C</text>
+<text x="363.1640625" y="240" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Decode</text>
+<text x="363.1640625" y="267" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">Point from sender</text>
+</svg>

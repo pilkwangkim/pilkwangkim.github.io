@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="496" viewBox="0 0 460 248" role="img" aria-labelledby="title desc">
+<title id="title">Divide the 15 pairs by their first letter</title>
+<desc id="desc">The next letters are split four to four after A, three to four after B and seven to eight overall.</desc>
+<rect x="0" y="0" width="460" height="248" rx="0" fill="#fbfbfa"/>
+<text x="18" y="31" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Context</text>
+<text x="126" y="31" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Next letter</text>
+<text x="441" y="31" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Bits</text>
+<text x="18" y="73" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">All pairs</text>
+<rect x="124" y="48" width="106.33333333333333" height="38" rx="1" fill="#233e54"/>
+<text x="177.16666666666666" y="73.46000000000001" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#fbfbfa">7 × A</text>
+<rect x="231.33333333333331" y="48" width="121.66666666666667" height="38" rx="1" fill="#4c697f"/>
+<text x="292.16666666666663" y="73.46000000000001" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#fbfbfa">8 × B</text>
+<text x="441" y="73" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="500" fill="#222c34">0.997</text>
+<text x="18" y="133" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">After A</text>
+<rect x="124" y="108" width="114.0" height="38" rx="1" fill="#233e54"/>
+<text x="181.0" y="133.46" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#fbfbfa">4 × A</text>
+<rect x="239.0" y="108" width="114.0" height="38" rx="1" fill="#4c697f"/>
+<text x="296.0" y="133.46" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#fbfbfa">4 × B</text>
+<text x="441" y="133" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="500" fill="#222c34">1.000</text>
+<text x="18" y="193" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">After B</text>
+<rect x="124" y="168" width="97.57142857142857" height="38" rx="1" fill="#233e54"/>
+<text x="172.78571428571428" y="193.46" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#fbfbfa">3 × A</text>
+<rect x="222.57142857142856" y="168" width="130.42857142857142" height="38" rx="1" fill="#4c697f"/>
+<text x="287.7857142857143" y="193.46" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#fbfbfa">4 × B</text>
+<text x="441" y="193" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="500" fill="#222c34">0.985</text>
+</svg>

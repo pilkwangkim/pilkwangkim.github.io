@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="490" viewBox="0 0 540 490" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Read one row at a time</title>
+<rect x="0.6" y="0.6" width="538.8" height="488.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">33</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">SETUP  /  WORKED EXAMPLE</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Read one row at a time</text>
+<rect x="16" y="86" width="508" height="131" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<rect x="39" y="121" width="78" height="65" rx="3" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<path d="M39 158l10 8-10 8" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="78" y="110" text-anchor="middle" fill="#142e45" font-size="18" font-weight="630">L</text>
+<text x="55" y="147" text-anchor="middle" fill="#142e45" font-size="17" font-weight="550">D</text>
+<text x="101" y="147" text-anchor="middle" fill="#142e45" font-size="17" font-weight="550">Q</text>
+<rect x="423" y="121" width="78" height="65" rx="3" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<path d="M423 158l10 8-10 8" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="462" y="110" text-anchor="middle" fill="#142e45" font-size="18" font-weight="630">R</text>
+<text x="439" y="147" text-anchor="middle" fill="#142e45" font-size="17" font-weight="550">D</text>
+<text x="485" y="147" text-anchor="middle" fill="#142e45" font-size="17" font-weight="550">Q</text>
+<path d="M250 121l40 20-40 20Z" stroke="#007964" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#e2f4ee"/>
+<text x="266" y="110" text-anchor="middle" fill="#007964" font-size="18" font-weight="650">U</text>
+<path d="M117 141L241.8 141.0" stroke="#275bb2" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M250 141L240.8 145.232L240.8 136.768Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<path d="M290 141L414.8 141.0" stroke="#275bb2" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M423 141L413.8 145.232L413.8 136.768Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<text x="234" y="130" text-anchor="middle" fill="#007964" font-size="16" font-weight="500">A</text>
+<text x="305" y="130" text-anchor="middle" fill="#007964" font-size="16" font-weight="500">Y</text>
+<text x="182" y="190" text-anchor="middle" fill="#275bb2" font-size="18" font-weight="620">+110</text>
+<text x="268" y="190" text-anchor="middle" fill="#007964" font-size="18" font-weight="620">+320</text>
+<text x="356" y="190" text-anchor="middle" fill="#275bb2" font-size="18" font-weight="620">+260</text>
+<rect x="16" y="225" width="508" height="249" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="39" y="252" text-anchor="start" fill="#52677b" font-size="17" font-weight="590">Pin</text>
+<text x="134" y="252" text-anchor="start" fill="#52677b" font-size="17" font-weight="590">Segment</text>
+<text x="347" y="252" text-anchor="end" fill="#52677b" font-size="17" font-weight="590">Incr (ps)</text>
+<text x="495" y="252" text-anchor="end" fill="#52677b" font-size="17" font-weight="590">Path (ps)</text>
+<path d="M35 265L505 265" stroke="#cddae2" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="39" y="289" text-anchor="start" fill="#142e45" font-size="18" font-weight="560">L/CK</text>
+<text x="134" y="289" text-anchor="start" fill="#52677b" font-size="18" font-weight="500">Clock</text>
+<text x="347" y="289" text-anchor="end" fill="#52677b" font-size="18" font-weight="590">—</text>
+<text x="495" y="289" text-anchor="end" fill="#142e45" font-size="18" font-weight="520">100</text>
+<text x="39" y="319" text-anchor="start" fill="#142e45" font-size="18" font-weight="560">L/Q</text>
+<text x="134" y="319" text-anchor="start" fill="#007964" font-size="18" font-weight="500">CK to Q</text>
+<text x="347" y="319" text-anchor="end" fill="#007964" font-size="18" font-weight="590">+80</text>
+<text x="495" y="319" text-anchor="end" fill="#142e45" font-size="18" font-weight="520">180</text>
+<text x="39" y="349" text-anchor="start" fill="#142e45" font-size="18" font-weight="560">U/A</text>
+<text x="134" y="349" text-anchor="start" fill="#275bb2" font-size="18" font-weight="500">Wire</text>
+<text x="347" y="349" text-anchor="end" fill="#275bb2" font-size="18" font-weight="590">+110</text>
+<text x="495" y="349" text-anchor="end" fill="#142e45" font-size="18" font-weight="520">290</text>
+<text x="39" y="379" text-anchor="start" fill="#142e45" font-size="18" font-weight="560">U/Y</text>
+<text x="134" y="379" text-anchor="start" fill="#007964" font-size="18" font-weight="500">Gate</text>
+<text x="347" y="379" text-anchor="end" fill="#007964" font-size="18" font-weight="590">+320</text>
+<text x="495" y="379" text-anchor="end" fill="#142e45" font-size="18" font-weight="520">610</text>
+<text x="39" y="409" text-anchor="start" fill="#142e45" font-size="18" font-weight="560">R/D</text>
+<text x="134" y="409" text-anchor="start" fill="#275bb2" font-size="18" font-weight="500">Wire</text>
+<text x="347" y="409" text-anchor="end" fill="#275bb2" font-size="18" font-weight="590">+260</text>
+<text x="495" y="409" text-anchor="end" fill="#142e45" font-size="18" font-weight="650">870</text>
+<rect x="28" y="425" width="484" height="39" rx="3" fill="#e2f4ee" stroke="none" stroke-width="1.5"/>
+<text x="40" y="451" text-anchor="start" fill="#007964" font-size="18" font-weight="620">Setup slack</text>
+<text x="495" y="451" text-anchor="end" fill="#007964" font-size="19" font-weight="670">900 − 870 = +30 ps</text>
+</svg>

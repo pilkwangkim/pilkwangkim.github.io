@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="369" viewBox="0 0 540 369" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>How seven violations cost zero</title>
+<rect x="0.6" y="0.6" width="538.8" height="367.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">28</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">AES  /  BC HOLD</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">How seven violations cost zero</text>
+<rect x="16" y="86" width="508" height="265" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="35" y="116" text-anchor="start" fill="#142e45" font-size="18" font-weight="620">Deficit as a share of tolerance</text>
+<text x="32" y="180" text-anchor="start" fill="#142e45" font-size="17" font-weight="630">WNS</text>
+<text x="146" y="164" text-anchor="end" fill="#52677b" font-size="16" font-weight="500">Input</text>
+<rect x="159" y="151" width="250.8" height="14" rx="1" fill="#f5f8fa" stroke="none" stroke-width="1.5"/>
+<rect x="159" y="151" width="245.09892000000002" height="14" rx="0" fill="#bd432d" stroke="none" stroke-width="1.5"/>
+<text x="505" y="164" text-anchor="end" fill="#bd432d" font-size="17" font-weight="640">185.68%</text>
+<text x="146" y="198" text-anchor="end" fill="#52677b" font-size="16" font-weight="500">Ref.</text>
+<rect x="159" y="185" width="250.8" height="14" rx="1" fill="#f5f8fa" stroke="none" stroke-width="1.5"/>
+<rect x="159" y="185" width="10.226040000000001" height="14" rx="0" fill="#007964" stroke="none" stroke-width="1.5"/>
+<path d="M169.22604 185L169.22604 199" stroke="#007964" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="505" y="198" text-anchor="end" fill="#007964" font-size="17" font-weight="640">7.75%</text>
+<text x="32" y="273" text-anchor="start" fill="#142e45" font-size="17" font-weight="630">TNS</text>
+<text x="146" y="257" text-anchor="end" fill="#52677b" font-size="16" font-weight="500">Input</text>
+<rect x="159" y="244" width="250.8" height="14" rx="1" fill="#f5f8fa" stroke="none" stroke-width="1.5"/>
+<rect x="159" y="244" width="182.12647199999998" height="14" rx="0" fill="#bd432d" stroke="none" stroke-width="1.5"/>
+<text x="505" y="257" text-anchor="end" fill="#bd432d" font-size="17" font-weight="640">137.97%</text>
+<text x="146" y="291" text-anchor="end" fill="#52677b" font-size="16" font-weight="500">Ref.</text>
+<rect x="159" y="278" width="250.8" height="14" rx="1" fill="#f5f8fa" stroke="none" stroke-width="1.5"/>
+<rect x="159" y="278" width="0.36775199999999997" height="14" rx="0" fill="#007964" stroke="none" stroke-width="1.5"/>
+<path d="M159.367752 278L159.367752 292" stroke="#007964" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="505" y="291" text-anchor="end" fill="#007964" font-size="17" font-weight="640">0.28%</text>
+<path d="M34 221L505 221" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M291.0 133L291.0 151" stroke="#142e45" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 4"/>
+<path d="M291.0 165L291.0 244" stroke="#142e45" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 4"/>
+<path d="M291.0 258L291.0 307" stroke="#142e45" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 4"/>
+<path d="M291.0 151L291.0 165" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 4"/>
+<path d="M291.0 244L291.0 258" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 4"/>
+<text x="291.0" y="332" text-anchor="middle" fill="#52677b" font-size="17" font-weight="600">100%  ·  penalty threshold</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="518" viewBox="0 0 460 259" role="img" aria-labelledby="title desc">
+<title id="title">Sharing the rounding overhead</title>
+<desc id="desc">Three equally likely symbols have entropy log2(3). Per-symbol overhead drops from about 0.082 bits to 0.015 and then to 0.005 in these examples.</desc>
+<rect x="0" y="0" width="460" height="259" rx="0" fill="#fbfbfa"/>
+<text x="20" y="32" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Block</text>
+<text x="132" y="32" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Above entropy</text>
+<text x="441" y="32" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Bits each</text>
+<path d="M113 49V195" stroke="#222c34" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="83" y="79" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#222c34">1</text>
+<rect x="114" y="59" width="200.17520656650112" height="26" rx="1" fill="#4c697f"/>
+<text x="441" y="79" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#4c697f">1.667</text>
+<text x="83" y="128" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#222c34">10</text>
+<rect x="114" y="108" width="36.84187323316783" height="26" rx="1" fill="#4c697f"/>
+<text x="441" y="128" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#4c697f">1.600</text>
+<text x="83" y="177" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#222c34">100</text>
+<rect x="114" y="157" width="12.34187323316781" height="26" rx="1" fill="#4c697f"/>
+<text x="441" y="177" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#4c697f">1.590</text>
+<path d="M20 204H440" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="230" y="240" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#222c34">H = log₂ 3 ≈ 1.585 bits</text>
+</svg>

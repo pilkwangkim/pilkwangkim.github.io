@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="462" viewBox="0 0 460 231" role="img" aria-labelledby="title desc">
+<title id="title">Same perplexity, different predictions</title>
+<desc id="desc">Two target costs of one and three bits have the same mean as two costs of two bits.</desc>
+<rect x="0" y="0" width="460" height="231" rx="0" fill="#fbfbfa"/>
+<text x="76.25" y="35" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#233e54">p = 1/2</text>
+<rect x="25" y="46" width="100.5" height="36" rx="1" fill="#233e54"/>
+<text x="76.25" y="71" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#fbfbfa">1 bit</text>
+<text x="281.25" y="35" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4c697f">p = 1/8</text>
+<rect x="127.5" y="46" width="305.5" height="36" rx="1" fill="#4c697f"/>
+<text x="281.25" y="71" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#fbfbfa">3 bits</text>
+<text x="127.5" y="114" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#233e54">p = 1/4</text>
+<rect x="25" y="125" width="203.0" height="36" rx="1" fill="#233e54"/>
+<text x="127.5" y="150" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#fbfbfa">2 bits</text>
+<text x="332.5" y="114" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4c697f">p = 1/4</text>
+<rect x="230.0" y="125" width="203.0" height="36" rx="1" fill="#4c697f"/>
+<text x="332.5" y="150" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#fbfbfa">2 bits</text>
+<text x="230" y="205" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Mean = 2 bits/token    ·    Perplexity = 4</text>
+</svg>

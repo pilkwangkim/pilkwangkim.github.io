@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="572" viewBox="0 0 460 286" role="img" aria-labelledby="title desc">
+<title id="title">The preferred answer switches with the wording</title>
+<desc id="desc">The horizontal axis shows old minus current code length. The one-sentence version favors the old platform in both directions.</desc>
+<rect x="0" y="0" width="460" height="286" rx="0" fill="#fbfbfa"/>
+<text x="21" y="32" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">Old more likely</text>
+<text x="439" y="32" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#233e54">Current more likely</text>
+<path d="M108 48 V218" stroke="#c5cdd2" stroke-width="1.0499999999999998" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<text x="108" y="243" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">−2</text>
+<path d="M184 48 V218" stroke="#c5cdd2" stroke-width="1.0499999999999998" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<text x="184" y="243" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">−1</text>
+<path d="M260 48 V218" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="260" y="243" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">0</text>
+<path d="M336 48 V218" stroke="#c5cdd2" stroke-width="1.0499999999999998" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<text x="336" y="243" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">+1</text>
+<path d="M412 48 V218" stroke="#c5cdd2" stroke-width="1.0499999999999998" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<text x="412" y="243" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">+2</text>
+<text x="20" y="98" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#222c34">8 → 9</text>
+<path d="M95.53276533865815 81 H369.64482310756125" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="369.64482310756125" cy="81" r="7" fill="#233e54"/>
+<path d="M95.53276533865815 103 H355.93922021911607" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="355.93922021911607" cy="103" r="7" fill="#233e54"/>
+<circle cx="355.93922021911607" cy="103" r="4" fill="#fbfbfa"/>
+<path d="M95.53276533865815 81 v22" stroke="#895638" stroke-width="2.55" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="95.53276533865815" cy="92" r="7" fill="#895638"/>
+<text x="20" y="178" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#222c34">9 → 8</text>
+<path d="M95.53276533865818 161 H397.0560288844515" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="397.0560288844515" cy="161" r="7" fill="#233e54"/>
+<path d="M95.53276533865818 183 H314.8224115537806" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="314.8224115537806" cy="183" r="7" fill="#233e54"/>
+<circle cx="314.8224115537806" cy="183" r="4" fill="#fbfbfa"/>
+<path d="M95.53276533865818 161 v22" stroke="#895638" stroke-width="2.55" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="95.53276533865818" cy="172" r="7" fill="#895638"/>
+<text x="230" y="274" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#222c34">Old − current (bits)</text>
+</svg>

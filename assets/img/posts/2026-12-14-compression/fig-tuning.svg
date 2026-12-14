@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="536" viewBox="0 0 460 268" role="img" aria-labelledby="title desc">
+<title id="title">Two learning signals for one prefix</title>
+<desc id="desc">Next-token training uses the digit in the text. Preference training compares two continuations of the same prompt.</desc>
+<rect x="0" y="0" width="460" height="268" rx="0" fill="#fbfbfa"/>
+<rect x="19" y="16" width="422" height="44" rx="1" fill="#222c34"/>
+<text x="230" y="45" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#fbfbfa">Train K742 leaves from platform …</text>
+<path d="M230 61 V76 M104 76 H334" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M104 76 L104 96 m5.0 -7.0 L104 96 l-5.0 -7.0" stroke="#4d5b67" stroke-width="2.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="104" y="122" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Next token</text>
+<path d="M334 76 L334 96 m5.0 -7.0 L334 96 l-5.0 -7.0" stroke="#4d5b67" stroke-width="2.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="334" y="122" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Two replies</text>
+<path d="M209 105 V247" stroke="#c5cdd2" stroke-width="1.275" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="70.5" y="142.5" width="67" height="63" rx="1" fill="#4c697f"/>
+<text x="104" y="181" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">9</text>
+<text x="104" y="244" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4c697f">Recorded target</text>
+<rect x="223" y="135" width="217" height="35" rx="1" fill="#edf0f2"/>
+<text x="331" y="159" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#222c34">9.</text>
+<rect x="223" y="177" width="217" height="36" rx="1" fill="#d0dce4"/>
+<text x="315" y="202" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#233e54">9. It moved from 8.</text>
+<path d="M409 195 l6 6 l13 -15" stroke="#233e54" stroke-width="2.55" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="331" y="244" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#233e54">Reader’s choice</text>
+</svg>

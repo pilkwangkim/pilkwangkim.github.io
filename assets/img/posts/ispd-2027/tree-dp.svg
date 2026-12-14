@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="538" viewBox="0 0 540 538" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Work back from the two loads</title>
+<rect x="0.6" y="0.6" width="538.8" height="536.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">40</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">BUFFER PLACEMENT</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Work back from the two loads</text>
+<rect x="18" y="88" width="504" height="156" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<rect x="36" y="148" width="80" height="38" rx="4" fill="#fff" stroke="#142e45" stroke-width="1.8"/>
+<text x="76" y="173" text-anchor="middle" fill="#142e45" font-size="18" font-weight="600">Driver</text>
+<path d="M116 167L151 167" stroke="#142e45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M151 143 L197 167 L151 191 Z" stroke="#275bb2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="#f5f8fa"/>
+<text x="170" y="126" text-anchor="middle" fill="#275bb2" font-size="17" font-weight="600">Optional buffer</text>
+<text x="170" y="220" text-anchor="middle" fill="#275bb2" font-size="18" font-weight="600">1 fF input, 12 ps delay</text>
+<path d="M197 167L331 167" stroke="#142e45" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="264" y="152" text-anchor="middle" fill="#142e45" font-size="18" font-weight="600">1 kΩ, 2 fF</text>
+<path d="M331 167L331 127" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M331 127L379.2 127.0" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M387 127L378.2 131.048L378.2 122.952Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#142e45"/>
+<rect x="388" y="109" width="111" height="36" rx="4" fill="#fff" stroke="#007964" stroke-width="1.7"/>
+<text x="443" y="133" text-anchor="middle" fill="#007964" font-size="19" font-weight="600">(2, 100)</text>
+<path d="M331 167L331 207" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M331 207L379.2 207.0" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M387 207L378.2 211.048L378.2 202.952Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#142e45"/>
+<rect x="388" y="189" width="111" height="36" rx="4" fill="#fff" stroke="#007964" stroke-width="1.7"/>
+<text x="443" y="213" text-anchor="middle" fill="#007964" font-size="19" font-weight="600">(3, 90)</text>
+<circle cx="331" cy="167" r="4.5" fill="#142e45" stroke="none" stroke-width="1.5"/>
+<text x="31" y="273" text-anchor="start" fill="#52677b" font-size="17" font-weight="600">Step</text>
+<text x="247" y="273" text-anchor="middle" fill="#52677b" font-size="17" font-weight="600">C (fF), Q (ps)</text>
+<text x="502" y="273" text-anchor="end" fill="#52677b" font-size="17" font-weight="600">Result</text>
+<path d="M28 284L512 284" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="31" y="311" text-anchor="start" fill="#142e45" font-size="19" font-weight="600">Fork</text>
+<text x="247" y="311" text-anchor="middle" fill="#142e45" font-size="18" font-weight="500">2 + 3, min(100, 90)</text>
+<text x="502" y="311" text-anchor="end" fill="#007964" font-size="19" font-weight="600">(5, 90)</text>
+<text x="31" y="347" text-anchor="start" fill="#142e45" font-size="19" font-weight="600">Wire</text>
+<text x="247" y="347" text-anchor="middle" fill="#142e45" font-size="18" font-weight="500">5 + 2, 90 − 1 × (5 + 1)</text>
+<text x="502" y="347" text-anchor="end" fill="#007964" font-size="19" font-weight="600">(7, 84)</text>
+<text x="31" y="383" text-anchor="start" fill="#275bb2" font-size="19" font-weight="600">Buffer</text>
+<text x="247" y="383" text-anchor="middle" fill="#142e45" font-size="18" font-weight="500">1, 84 − 12</text>
+<text x="502" y="383" text-anchor="end" fill="#007964" font-size="19" font-weight="600">(1, 72)</text>
+<rect x="18" y="402" width="504" height="117" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="36" y="432" text-anchor="start" fill="#142e45" font-size="19" font-weight="650">Driver input deadline</text>
+<text x="502" y="432" text-anchor="end" fill="#52677b" font-size="18" font-weight="500">3 ps per fF</text>
+<path d="M36 444L502 444" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="36" y="472" text-anchor="start" fill="#142e45" font-size="19" font-weight="600">No buffer</text>
+<text x="285" y="472" text-anchor="middle" fill="#142e45" font-size="19" font-weight="500">84 − 3 × 7</text>
+<text x="391" y="472" text-anchor="middle" fill="#52677b" font-size="19" font-weight="500">=</text>
+<text x="502" y="472" text-anchor="end" fill="#142e45" font-size="20" font-weight="700">63 ps</text>
+<text x="36" y="503" text-anchor="start" fill="#007964" font-size="19" font-weight="600">With buffer</text>
+<text x="285" y="503" text-anchor="middle" fill="#007964" font-size="19" font-weight="500">72 − 3 × 1</text>
+<text x="391" y="503" text-anchor="middle" fill="#52677b" font-size="19" font-weight="500">=</text>
+<text x="502" y="503" text-anchor="end" fill="#007964" font-size="20" font-weight="700">69 ps</text>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="442" viewBox="0 0 540 442" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Count inversions on each branch</title>
+<rect x="0.6" y="0.6" width="538.8" height="440.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">18</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">LOGIC PRESERVATION</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Count inversions on each branch</text>
+<rect x="16" y="88" width="508" height="163" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="34" y="117" text-anchor="start" fill="#142e45" font-size="18" font-weight="615">One inverter before the fork</text>
+<text x="505" y="117" text-anchor="end" fill="#bd432d" font-size="17" font-weight="630">Mismatch</text>
+<text x="52" y="188" text-anchor="middle" fill="#142e45" font-size="20" font-weight="600">X</text>
+<path d="M70 182L202 182" stroke="#142e45" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M102 165l34 17-34 17Z" stroke="#142e45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#f5f8fa"/>
+<circle cx="142" cy="182" r="5.5" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<path d="M202 217v-65H339" stroke="#142e45" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="202" cy="182" r="4.5" fill="#142e45" stroke="none" stroke-width="1.5"/>
+<path d="M245 135l34 17-34 17Z" stroke="#142e45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#f5f8fa"/>
+<circle cx="285" cy="152" r="5.5" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<path d="M339 152L374.05 152.0" stroke="#007964" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M382 152L373.05 156.117L373.05 147.883Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<text x="397" y="158" text-anchor="start" fill="#142e45" font-size="18" font-weight="570">F/D</text>
+<text x="447" y="158" text-anchor="start" fill="#007964" font-size="18" font-weight="650">= X</text>
+<path d="M202 217L374.05 217.0" stroke="#bd432d" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M382 217L373.05 221.117L373.05 212.883Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#bd432d"/>
+<text x="397" y="223" text-anchor="start" fill="#142e45" font-size="18" font-weight="570">G/A</text>
+<text x="447" y="223" text-anchor="start" fill="#bd432d" font-size="18" font-weight="650">= ¬X</text>
+<rect x="16" y="262" width="508" height="163" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="34" y="291" text-anchor="start" fill="#142e45" font-size="18" font-weight="615">Both inverters after the fork</text>
+<text x="505" y="291" text-anchor="end" fill="#007964" font-size="17" font-weight="630">Match</text>
+<text x="52" y="362" text-anchor="middle" fill="#142e45" font-size="20" font-weight="600">X</text>
+<path d="M70 356L113 356" stroke="#142e45" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M113 391v-65H339" stroke="#142e45" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="113" cy="356" r="4.5" fill="#142e45" stroke="none" stroke-width="1.5"/>
+<path d="M149 309l34 17-34 17Z" stroke="#142e45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#f5f8fa"/>
+<circle cx="189" cy="326" r="5.5" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<path d="M245 309l34 17-34 17Z" stroke="#142e45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#f5f8fa"/>
+<circle cx="285" cy="326" r="5.5" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<path d="M339 326L374.05 326.0" stroke="#007964" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M382 326L373.05 330.117L373.05 321.883Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<text x="397" y="332" text-anchor="start" fill="#142e45" font-size="18" font-weight="570">F/D</text>
+<text x="447" y="332" text-anchor="start" fill="#007964" font-size="18" font-weight="650">= X</text>
+<path d="M113 391L374.05 391.0" stroke="#007964" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M382 391L373.05 395.117L373.05 386.883Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<text x="397" y="397" text-anchor="start" fill="#142e45" font-size="18" font-weight="570">G/A</text>
+<text x="447" y="397" text-anchor="start" fill="#007964" font-size="18" font-weight="650">= X</text>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="604" viewBox="0 0 460 302" role="img" aria-labelledby="title desc">
+<title id="title">Zooming into ABAC</title>
+<desc id="desc">Each dark section expands to fill the next row. The final C selects 0.1936 to 0.2032.</desc>
+<rect x="0" y="0" width="460" height="302" rx="0" fill="#fbfbfa"/>
+<path d="M129 58 H253 L439 93 H129 Z" stroke="#d0dce4" stroke-width="1" fill="#d0dce4" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M129 58 L129 93" stroke="#233e54" stroke-width="1.19" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M253 58 L439 93" stroke="#233e54" stroke-width="1.19" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="129" y="18" width="124.0" height="40" rx="0" fill="#233e54"/>
+<text x="191.0" y="45.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#fbfbfa">A</text>
+<rect x="253.0" y="18" width="93.0" height="40" rx="0" fill="#e1e9ef"/>
+<path d="M253.0 18 L253.0 58" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="299.5" y="45.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4c697f">B</text>
+<rect x="346.0" y="18" width="62.0" height="40" rx="0" fill="#efe4d8"/>
+<path d="M346.0 18 L346.0 58" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="377.0" y="45.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#895638">C</text>
+<rect x="408.0" y="18" width="31.0" height="40" rx="0" fill="#e3e0e2"/>
+<path d="M408.0 18 L408.0 58" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="423.5" y="45.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#514e55">D</text>
+<text x="14" y="30" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="500" fill="#233e54">A</text>
+<text x="14" y="56" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#222c34">W = 0.4</text>
+<path d="M253 133 H346 L439 168 H129 Z" stroke="#e1e9ef" stroke-width="1" fill="#e1e9ef" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M253 133 L129 168" stroke="#4c697f" stroke-width="1.19" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M346 133 L439 168" stroke="#4c697f" stroke-width="1.19" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="129" y="93" width="124.0" height="40" rx="0" fill="#d0dce4"/>
+<text x="191.0" y="120.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#233e54">A</text>
+<rect x="253.0" y="93" width="93.0" height="40" rx="0" fill="#4c697f"/>
+<path d="M253.0 93 L253.0 133" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="299.5" y="120.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#fbfbfa">B</text>
+<rect x="346.0" y="93" width="62.0" height="40" rx="0" fill="#efe4d8"/>
+<path d="M346.0 93 L346.0 133" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="377.0" y="120.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#895638">C</text>
+<rect x="408.0" y="93" width="31.0" height="40" rx="0" fill="#e3e0e2"/>
+<path d="M408.0 93 L408.0 133" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="423.5" y="120.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#514e55">D</text>
+<text x="14" y="105" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="500" fill="#4c697f">AB</text>
+<text x="14" y="131" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#222c34">W = 0.12</text>
+<path d="M129 208 H253 L439 243 H129 Z" stroke="#d0dce4" stroke-width="1" fill="#d0dce4" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M129 208 L129 243" stroke="#233e54" stroke-width="1.19" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M253 208 L439 243" stroke="#233e54" stroke-width="1.19" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="129" y="168" width="124.0" height="40" rx="0" fill="#233e54"/>
+<text x="191.0" y="195.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#fbfbfa">A</text>
+<rect x="253.0" y="168" width="93.0" height="40" rx="0" fill="#e1e9ef"/>
+<path d="M253.0 168 L253.0 208" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="299.5" y="195.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4c697f">B</text>
+<rect x="346.0" y="168" width="62.0" height="40" rx="0" fill="#efe4d8"/>
+<path d="M346.0 168 L346.0 208" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="377.0" y="195.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#895638">C</text>
+<rect x="408.0" y="168" width="31.0" height="40" rx="0" fill="#e3e0e2"/>
+<path d="M408.0 168 L408.0 208" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="423.5" y="195.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#514e55">D</text>
+<text x="14" y="180" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="500" fill="#233e54">ABA</text>
+<text x="14" y="206" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#222c34">W = 0.048</text>
+<rect x="129" y="243" width="124.0" height="40" rx="0" fill="#d0dce4"/>
+<text x="191.0" y="270.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#233e54">A</text>
+<rect x="253.0" y="243" width="93.0" height="40" rx="0" fill="#e1e9ef"/>
+<path d="M253.0 243 L253.0 283" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="299.5" y="270.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4c697f">B</text>
+<rect x="346.0" y="243" width="62.0" height="40" rx="0" fill="#895638"/>
+<path d="M346.0 243 L346.0 283" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="377.0" y="270.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#fbfbfa">C</text>
+<rect x="408.0" y="243" width="31.0" height="40" rx="0" fill="#e3e0e2"/>
+<path d="M408.0 243 L408.0 283" stroke="#fbfbfa" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="423.5" y="270.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#514e55">D</text>
+<text x="14" y="255" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="500" fill="#895638">ABAC</text>
+<text x="14" y="281" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#222c34">W = 0.0096</text>
+</svg>

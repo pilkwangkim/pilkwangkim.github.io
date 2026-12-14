@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="528" viewBox="0 0 460 264" role="img" aria-labelledby="title desc">
+<title id="title">Change in bit count for ABACABAD</title>
+<desc id="desc">Four As save four bits. B costs the same. One C and one D add one bit each.</desc>
+<rect x="0" y="0" width="460" height="264" rx="0" fill="#fbfbfa"/>
+<text x="22" y="32" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Symbol</text>
+<text x="198" y="32" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Bits saved</text>
+<text x="385" y="32" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Extra bits</text>
+<path d="M303 44 V210" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="22" y="71" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#233e54">A × 4</text>
+<rect x="261" y="48" width="40" height="32" rx="1" fill="#d0dce4"/>
+<text x="281" y="71" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#233e54">−1</text>
+<rect x="217" y="48" width="40" height="32" rx="1" fill="#d0dce4"/>
+<text x="237" y="71" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#233e54">−1</text>
+<rect x="173" y="48" width="40" height="32" rx="1" fill="#d0dce4"/>
+<text x="193" y="71" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#233e54">−1</text>
+<rect x="129" y="48" width="40" height="32" rx="1" fill="#d0dce4"/>
+<text x="149" y="71" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#233e54">−1</text>
+<text x="22" y="113" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#4c697f">B × 2</text>
+<circle cx="303" cy="106" r="10" fill="#4c697f"/>
+<text x="328" y="113" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4c697f">0</text>
+<text x="22" y="155" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#895638">C × 1</text>
+<rect x="305" y="132" width="40" height="32" rx="1" fill="#efe4d8"/>
+<text x="325" y="155" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#895638">+1</text>
+<text x="22" y="197" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#514e55">D × 1</text>
+<rect x="305" y="174" width="40" height="32" rx="1" fill="#e3e0e2"/>
+<text x="325" y="197" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#514e55">+1</text>
+<path d="M20 220H440" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="230" y="250" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#222c34">16 − 4 + 1 + 1 = 14 bits</text>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="462" viewBox="0 0 540 462" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Add the arc delay before comparing</title>
+<rect x="0.6" y="0.6" width="538.8" height="460.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">08</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">STATIC TIMING</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Add the arc delay before comparing</text>
+<rect x="18" y="92" width="504" height="223" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="36" y="123" text-anchor="start" fill="#142e45" font-size="19" font-weight="600">Arrival at Q = 0 ps</text>
+<text x="501" y="123" text-anchor="end" fill="#52677b" font-size="18" font-weight="500">Fixed delays (ps)</text>
+<rect x="227" y="139" width="267" height="159" rx="8" fill="#f5f8fa" stroke="#cddae2" stroke-width="1.5"/>
+<text x="346" y="225" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">Gate</text>
+<path d="M85 219 H119 V177 H199 M119 219 V261 H199" stroke="#275bb2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="119" cy="219" r="4.5" fill="#275bb2" stroke="none" stroke-width="1.5"/>
+<path d="M198 177L227.9 177.0" stroke="#275bb2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M236 177L226.9 181.186L226.9 172.814Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<text x="169" y="165" text-anchor="middle" fill="#275bb2" font-size="19" font-weight="600">+20</text>
+<path d="M281 177L412.7635697582535 210.59971028835463" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M421 212.7L410.71478196041386 214.5871115171531L412.8743739697998 206.11812324505135Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<text x="349" y="172" text-anchor="middle" fill="#007964" font-size="20" font-weight="600">+40</text>
+<circle cx="259" cy="177" r="22" fill="#fff" stroke="#007964" stroke-width="2"/>
+<text x="259" y="184" text-anchor="middle" fill="#007964" font-size="20" font-weight="700">A</text>
+<path d="M198 261L227.9 261.0" stroke="#275bb2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M236 261L226.9 265.186L226.9 256.814Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<text x="169" y="249" text-anchor="middle" fill="#275bb2" font-size="19" font-weight="600">+35</text>
+<path d="M281 261L412.7635697582535 227.40028971164537" stroke="#a85a13" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M421 225.3L412.8743739697998 231.88187675494865L410.71478196041386 223.4128884828469Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#a85a13"/>
+<text x="349" y="279" text-anchor="middle" fill="#a85a13" font-size="20" font-weight="600">+10</text>
+<circle cx="259" cy="261" r="22" fill="#fff" stroke="#a85a13" stroke-width="2"/>
+<text x="259" y="268" text-anchor="middle" fill="#a85a13" font-size="20" font-weight="700">B</text>
+<circle cx="61" cy="219" r="24" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<text x="61" y="226" text-anchor="middle" fill="#142e45" font-size="20" font-weight="700">Q</text>
+<circle cx="445" cy="219" r="24" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<text x="445" y="226" text-anchor="middle" fill="#142e45" font-size="20" font-weight="700">Y</text>
+<text x="33" y="363" text-anchor="start" fill="#142e45" font-size="19" font-weight="600">Via A</text>
+<text x="111" y="353" text-anchor="start" fill="#142e45" font-size="19" font-weight="600">20 + 40 = 60 ps</text>
+<text x="502" y="363" text-anchor="end" fill="#007964" font-size="18" font-weight="600">Latest</text>
+<rect x="111" y="365" width="285" height="10" rx="2" fill="#cddae2" stroke="none" stroke-width="1.5"/>
+<rect x="111" y="365" width="94.0" height="10" rx="2" fill="#275bb2" stroke="none" stroke-width="1.5"/>
+<rect x="207.0" y="365" width="189.0" height="10" rx="2" fill="#007964" stroke="none" stroke-width="1.5"/>
+<text x="33" y="424" text-anchor="start" fill="#142e45" font-size="19" font-weight="600">Via B</text>
+<text x="111" y="414" text-anchor="start" fill="#142e45" font-size="19" font-weight="600">35 + 10 = 45 ps</text>
+<text x="502" y="424" text-anchor="end" fill="#a85a13" font-size="18" font-weight="600">Earliest</text>
+<rect x="111" y="426" width="285" height="10" rx="2" fill="#cddae2" stroke="none" stroke-width="1.5"/>
+<rect x="111" y="426" width="165.25" height="10" rx="2" fill="#275bb2" stroke="none" stroke-width="1.5"/>
+<rect x="278.25" y="426" width="46.5" height="10" rx="2" fill="#a85a13" stroke="none" stroke-width="1.5"/>
+</svg>

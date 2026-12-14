@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="660" viewBox="0 0 460 330" role="img" aria-labelledby="title desc">
+<title id="title">Bits for three Korean announcements</title>
+<desc id="desc">A single change adds 912 bits to the repeat-flag stream. It adds 16 bits to the packet made using a shared language model.</desc>
+<rect x="0" y="0" width="460" height="330" rx="0" fill="#fbfbfa"/>
+<rect x="19" y="14" width="19" height="19" rx="1" fill="#233e54"/>
+<text x="48" y="31" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#222c34">8 · 8 · 8</text>
+<rect x="165" y="14" width="19" height="19" rx="1" fill="#895638"/>
+<text x="194" y="31" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#222c34">8 · 8 · 9</text>
+<text x="439" y="31" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#4d5b67">bits</text>
+<path d="M19 46 H441" stroke="#c5cdd2" stroke-width="1" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="19" y="72" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Original UTF-8</text>
+<text x="441" y="72" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">+0</text>
+<rect x="19" y="82" width="328" height="16" rx="1" fill="#edf0f2"/>
+<rect x="19" y="82" width="328.0" height="16" rx="1" fill="#233e54"/>
+<text x="441" y="97" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="500" fill="#233e54">2,736</text>
+<rect x="19" y="105" width="328" height="16" rx="1" fill="#edf0f2"/>
+<rect x="19" y="105" width="328.0" height="16" rx="1" fill="#895638"/>
+<text x="441" y="120" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="500" fill="#895638">2,736</text>
+<path d="M19 138 H441" stroke="#c5cdd2" stroke-width="1" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="19" y="164" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Repeat flag</text>
+<text x="441" y="164" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">+912</text>
+<rect x="19" y="174" width="328" height="16" rx="1" fill="#edf0f2"/>
+<rect x="19" y="174" width="109.69298245614036" height="16" rx="1" fill="#233e54"/>
+<text x="441" y="189" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="500" fill="#233e54">915</text>
+<rect x="19" y="197" width="328" height="16" rx="1" fill="#edf0f2"/>
+<rect x="19" y="197" width="219.02631578947367" height="16" rx="1" fill="#895638"/>
+<text x="441" y="212" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="500" fill="#895638">1,827</text>
+<path d="M19 230 H441" stroke="#c5cdd2" stroke-width="1" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="19" y="256" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Model + coder</text>
+<text x="441" y="256" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">+16</text>
+<rect x="19" y="266" width="328" height="16" rx="1" fill="#edf0f2"/>
+<rect x="19" y="266" width="29.730994152046783" height="16" rx="1" fill="#233e54"/>
+<text x="441" y="281" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="500" fill="#233e54">248</text>
+<rect x="19" y="289" width="328" height="16" rx="1" fill="#edf0f2"/>
+<rect x="19" y="289" width="31.649122807017545" height="16" rx="1" fill="#895638"/>
+<text x="441" y="304" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="500" fill="#895638">264</text>
+</svg>

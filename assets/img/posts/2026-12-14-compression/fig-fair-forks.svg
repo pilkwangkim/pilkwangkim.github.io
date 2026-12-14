@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="656" viewBox="0 0 460 328" role="img" aria-labelledby="title desc">
+<title id="title">Predicting the next bit</title>
+<desc id="desc">With today&#x27;s traffic, yesterday&#x27;s code starts with 1 three times in four. In today&#x27;s code the two branches are equally likely after every unfinished prefix.</desc>
+<rect x="0" y="0" width="460" height="328" rx="0" fill="#fbfbfa"/>
+<rect x="137" y="14" width="16" height="16" rx="0" fill="#d0dce4"/>
+<text x="161" y="29" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#222c34">Next bit 0</text>
+<rect x="300" y="14" width="16" height="16" rx="0" fill="#233e54"/>
+<text x="324" y="29" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#222c34">Next bit 1</text>
+<text x="15" y="65" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#222c34">Yesterday’s code</text>
+<path d="M197 58 H445" stroke="#c5cdd2" stroke-width="1.0499999999999998" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="15" y="167" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#222c34">Today’s code</text>
+<path d="M197 160 H445" stroke="#c5cdd2" stroke-width="1.0499999999999998" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="15" y="104" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#222c34">Start</text>
+<rect x="134" y="78" width="77.0" height="39" rx="0" fill="#d0dce4"/>
+<text x="173.0" y="104" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#222c34">B  25%</text>
+<rect x="212.0" y="78" width="233.0" height="39" rx="0" fill="#233e54"/>
+<text x="329.0" y="104" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">ACD  75%</text>
+<text x="15" y="206" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#222c34">Start</text>
+<rect x="134" y="180" width="155.0" height="39" rx="0" fill="#d0dce4"/>
+<text x="212.0" y="206" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#222c34">A  50%</text>
+<rect x="290.0" y="180" width="155.0" height="39" rx="0" fill="#233e54"/>
+<text x="368.0" y="206" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">BCD  50%</text>
+<text x="15" y="251" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#222c34">After 1</text>
+<rect x="134" y="225" width="155.0" height="39" rx="0" fill="#d0dce4"/>
+<text x="212.0" y="251" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#222c34">B  50%</text>
+<rect x="290.0" y="225" width="155.0" height="39" rx="0" fill="#233e54"/>
+<text x="368.0" y="251" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">CD  50%</text>
+<text x="15" y="296" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#222c34">After 11</text>
+<rect x="134" y="270" width="155.0" height="39" rx="0" fill="#d0dce4"/>
+<text x="212.0" y="296" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#222c34">C  50%</text>
+<rect x="290.0" y="270" width="155.0" height="39" rx="0" fill="#233e54"/>
+<text x="368.0" y="296" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#fbfbfa">D  50%</text>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="438" viewBox="0 0 540 438" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>One driver, two loads</title>
+<rect x="0.6" y="0.6" width="538.8" height="436.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">15</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">DATA NET</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">One driver, two loads</text>
+<rect x="16" y="86" width="508" height="162" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="34" y="116" text-anchor="start" fill="#52677b" font-size="18" font-weight="650">Before</text>
+<text x="504" y="116" text-anchor="end" fill="#52677b" font-size="17" font-weight="500">Both loads on n₁</text>
+<rect x="38" y="160" width="80" height="40" rx="3" fill="#f5f8fa" stroke="#142e45" stroke-width="1.75"/>
+<text x="78" y="186" text-anchor="middle" fill="#142e45" font-size="19" font-weight="580">U/Y</text>
+<path d="M118 180L195 180" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M195 149L195 211" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="195" cy="180" r="5" fill="#007964" stroke="none" stroke-width="1.5"/>
+<text x="154" y="167" text-anchor="middle" fill="#007964" font-size="18" font-weight="650">n₁</text>
+<rect x="420" y="128" width="80" height="42" rx="3" fill="#fff" stroke="#007964" stroke-width="1.8"/>
+<text x="460" y="155" text-anchor="middle" fill="#007964" font-size="18" font-weight="620">F/D</text>
+<path d="M195 149L411.5 149.0" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M420 149L410.5 153.37L410.5 144.63Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<rect x="420" y="190" width="80" height="42" rx="3" fill="#fff" stroke="#007964" stroke-width="1.8"/>
+<text x="460" y="217" text-anchor="middle" fill="#007964" font-size="18" font-weight="620">G/A</text>
+<path d="M195 211L411.5 211.0" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M420 211L410.5 215.37L410.5 206.63Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<rect x="16" y="258" width="508" height="162" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="34" y="288" text-anchor="start" fill="#007964" font-size="18" font-weight="650">After</text>
+<text x="504" y="288" text-anchor="end" fill="#52677b" font-size="17" font-weight="500">Buffer only F/D</text>
+<rect x="38" y="332" width="80" height="40" rx="3" fill="#f5f8fa" stroke="#142e45" stroke-width="1.75"/>
+<text x="78" y="358" text-anchor="middle" fill="#142e45" font-size="19" font-weight="580">U/Y</text>
+<path d="M118 352L195 352" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M195 321L195 383" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="195" cy="352" r="5" fill="#007964" stroke="none" stroke-width="1.5"/>
+<text x="154" y="339" text-anchor="middle" fill="#007964" font-size="18" font-weight="650">n₁</text>
+<rect x="420" y="300" width="80" height="42" rx="3" fill="#eaf1fd" stroke="#275bb2" stroke-width="1.8"/>
+<text x="460" y="327" text-anchor="middle" fill="#275bb2" font-size="18" font-weight="620">F/D</text>
+<path d="M195 321L276 321" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M276 302l37 19-37 19Z" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#eaf1fd"/>
+<text x="291" y="361" text-anchor="middle" fill="#275bb2" font-size="16" font-weight="630">BUF</text>
+<text x="364" y="308" text-anchor="middle" fill="#275bb2" font-size="18" font-weight="650">n₂</text>
+<path d="M313 321L411.5 321.0" stroke="#275bb2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M420 321L410.5 325.37L410.5 316.63Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<rect x="420" y="362" width="80" height="42" rx="3" fill="#fff" stroke="#007964" stroke-width="1.8"/>
+<text x="460" y="389" text-anchor="middle" fill="#007964" font-size="18" font-weight="620">G/A</text>
+<path d="M195 383L411.5 383.0" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M420 383L410.5 387.37L410.5 378.63Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+</svg>

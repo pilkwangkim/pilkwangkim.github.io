@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="576" viewBox="0 0 460 288" role="img" aria-labelledby="title desc">
+<title id="title">Cross-entropy as area</title>
+<desc id="desc">Widths are observed frequencies. Heights are lengths computed from yesterday’s probability table. The mean is 2 bits.</desc>
+<rect x="0" y="0" width="460" height="288" rx="0" fill="#fbfbfa"/>
+<text x="19" y="32" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4d5b67">Bits from Q</text>
+<text x="440" y="32" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#222c34">Mean = 2 bits</text>
+<path d="M45 201 H439" stroke="#c5cdd2" stroke-width="1.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="28" y="208" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#4d5b67">0</text>
+<path d="M45 153 H439" stroke="#c5cdd2" stroke-width="1.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="28" y="160" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#4d5b67">1</text>
+<path d="M45 105 H439" stroke="#c5cdd2" stroke-width="1.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="28" y="112" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#4d5b67">2</text>
+<path d="M45 57 H439" stroke="#c5cdd2" stroke-width="1.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="28" y="64" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#4d5b67">3</text>
+<rect x="46" y="105" width="194.0" height="96" rx="1" fill="#233e54"/>
+<text x="143.0" y="137" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" fill="#fbfbfa">A</text>
+<text x="143.0" y="228" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#233e54">1/2</text>
+<rect x="242.0" y="153" width="96.0" height="48" rx="1" fill="#4c697f"/>
+<text x="290.0" y="185" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" fill="#fbfbfa">B</text>
+<text x="290.0" y="228" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4c697f">1/4</text>
+<rect x="340.0" y="57" width="47.0" height="144" rx="1" fill="#895638"/>
+<text x="363.5" y="89" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" fill="#fbfbfa">C</text>
+<text x="363.5" y="228" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">1/8</text>
+<rect x="389.0" y="57" width="47.0" height="144" rx="1" fill="#514e55"/>
+<text x="412.5" y="89" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" fill="#fbfbfa">D</text>
+<text x="412.5" y="228" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#514e55">1/8</text>
+<text x="241" y="268" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4d5b67">Width = frequency under P</text>
+</svg>

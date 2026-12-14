@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="531" viewBox="0 0 540 531" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Which edit wins on both metrics?</title>
+<rect x="0.6" y="0.6" width="538.8" height="529.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">38</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">ENDPOINT SLACK</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Which edit wins on both metrics?</text>
+<text x="90.0" y="108" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">−40</text>
+<text x="162.0" y="108" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">−30</text>
+<text x="234.0" y="108" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">−20</text>
+<text x="306.0" y="108" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">−10</text>
+<text x="378.0" y="108" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">0</text>
+<text x="494" y="108" text-anchor="end" fill="#52677b" font-size="17" font-weight="500">ps</text>
+<rect x="18" y="121" width="504" height="392" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="37" y="149" text-anchor="start" fill="#142e45" font-size="19" font-weight="700">Original</text>
+<text x="359" y="149" text-anchor="end" fill="#142e45" font-size="18" font-weight="600">WNS  −40</text>
+<text x="494" y="149" text-anchor="end" fill="#142e45" font-size="18" font-weight="600">TNS  −83</text>
+<path d="M90.0 161L90.0 236" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M162.0 161L162.0 236" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M234.0 161L234.0 236" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M306.0 161L306.0 236" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M378.0 161L378.0 236" stroke="#52677b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="52" y="179" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">A</text>
+<path d="M378 173L90.0 173" stroke="#bd432d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="90.0" cy="173" r="6.5" fill="#bd432d" stroke="#fff" stroke-width="1.4"/>
+<text x="494" y="179" text-anchor="end" fill="#bd432d" font-size="18" font-weight="700">−40</text>
+<text x="52" y="205" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">B</text>
+<path d="M378 199L104.39999999999998 199" stroke="#275bb2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="104.39999999999998" cy="199" r="6.5" fill="#275bb2" stroke="#fff" stroke-width="1.4"/>
+<text x="494" y="205" text-anchor="end" fill="#275bb2" font-size="18" font-weight="700">−38</text>
+<text x="52" y="231" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">C</text>
+<path d="M378 225L342.0 225" stroke="#275bb2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="342.0" cy="225" r="6.5" fill="#275bb2" stroke="#fff" stroke-width="1.4"/>
+<text x="494" y="231" text-anchor="end" fill="#275bb2" font-size="18" font-weight="700">−5</text>
+<path d="M30 251L510 251" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="37" y="279" text-anchor="start" fill="#142e45" font-size="19" font-weight="700">20 ps at A</text>
+<text x="359" y="279" text-anchor="end" fill="#007964" font-size="18" font-weight="600">ΔWNS  +2</text>
+<text x="494" y="279" text-anchor="end" fill="#007964" font-size="18" font-weight="600">ΔTNS  +20</text>
+<path d="M90.0 291L90.0 366" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M162.0 291L162.0 366" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M234.0 291L234.0 366" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M306.0 291L306.0 366" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M378.0 291L378.0 366" stroke="#52677b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="52" y="309" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">A</text>
+<path d="M378 303L234.0 303" stroke="#275bb2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="234.0" cy="303" r="6.5" fill="#275bb2" stroke="#fff" stroke-width="1.4"/>
+<text x="494" y="309" text-anchor="end" fill="#275bb2" font-size="18" font-weight="700">−20</text>
+<text x="52" y="335" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">B</text>
+<path d="M378 329L104.39999999999998 329" stroke="#bd432d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="104.39999999999998" cy="329" r="6.5" fill="#bd432d" stroke="#fff" stroke-width="1.4"/>
+<text x="494" y="335" text-anchor="end" fill="#bd432d" font-size="18" font-weight="700">−38</text>
+<text x="52" y="361" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">C</text>
+<path d="M378 355L342.0 355" stroke="#275bb2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="342.0" cy="355" r="6.5" fill="#275bb2" stroke="#fff" stroke-width="1.4"/>
+<text x="494" y="361" text-anchor="end" fill="#275bb2" font-size="18" font-weight="700">−5</text>
+<path d="M30 381L510 381" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="37" y="409" text-anchor="start" fill="#142e45" font-size="19" font-weight="700">8 ps at each</text>
+<text x="359" y="409" text-anchor="end" fill="#007964" font-size="18" font-weight="600">ΔWNS  +8</text>
+<text x="494" y="409" text-anchor="end" fill="#007964" font-size="18" font-weight="600">ΔTNS  +21</text>
+<path d="M90.0 421L90.0 496" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M162.0 421L162.0 496" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M234.0 421L234.0 496" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M306.0 421L306.0 496" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M378.0 421L378.0 496" stroke="#52677b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="52" y="439" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">A</text>
+<path d="M378 433L147.6 433" stroke="#bd432d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="147.6" cy="433" r="6.5" fill="#bd432d" stroke="#fff" stroke-width="1.4"/>
+<text x="494" y="439" text-anchor="end" fill="#bd432d" font-size="18" font-weight="700">−32</text>
+<text x="52" y="465" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">B</text>
+<path d="M378 459L162.0 459" stroke="#275bb2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="162.0" cy="459" r="6.5" fill="#275bb2" stroke="#fff" stroke-width="1.4"/>
+<text x="494" y="465" text-anchor="end" fill="#275bb2" font-size="18" font-weight="700">−30</text>
+<text x="52" y="491" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">C</text>
+<path d="M378 485L399.6 485" stroke="#007964" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="399.6" cy="485" r="6.5" fill="#007964" stroke="#fff" stroke-width="1.4"/>
+<text x="494" y="491" text-anchor="end" fill="#007964" font-size="18" font-weight="700">+3</text>
+</svg>

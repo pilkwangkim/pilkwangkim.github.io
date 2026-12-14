@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="590" viewBox="0 0 460 295" role="img" aria-labelledby="title desc">
+<title id="title">A shortfall outweighs an equal surplus</title>
+<desc id="desc">At a probability ratio of one, the logarithm is zero. The mean of the logs at one half and one and a half lies below zero.</desc>
+<rect x="0" y="0" width="460" height="295" rx="0" fill="#fbfbfa"/>
+<text x="20" y="31" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Bits saved</text>
+<text x="439" y="31" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4c697f">log₂ (Q / P)</text>
+<path d="M50 47V236 M50 138H433" stroke="#4d5b67" stroke-width="1.36" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="33" y="145" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#4d5b67">0</text>
+<path d="M95.55 232.46 L97.94 229.86 L100.33 227.32 L102.72 224.83 L105.11 222.39 L107.50 220.00 L109.89 217.66 L112.28 215.36 L114.67 213.11 L117.06 210.90 L119.45 208.72 L121.84 206.59 L124.23 204.50 L126.62 202.44 L129.01 200.42 L131.40 198.43 L133.79 196.48 L136.18 194.55 L138.57 192.66 L140.96 190.80 L143.35 188.96 L145.74 187.16 L148.13 185.38 L150.52 183.62 L152.91 181.90 L155.30 180.20 L157.69 178.52 L160.08 176.86 L162.47 175.23 L164.86 173.62 L167.25 172.03 L169.64 170.47 L172.03 168.92 L174.42 167.39 L176.81 165.89 L179.20 164.40 L181.59 162.93 L183.98 161.48 L186.37 160.04 L188.76 158.63 L191.15 157.23 L193.54 155.84 L195.93 154.47 L198.32 153.12 L200.71 151.79 L203.10 150.46 L205.49 149.16 L207.88 147.86 L210.27 146.59 L212.66 145.32 L215.05 144.07 L217.44 142.83 L219.83 141.60 L222.22 140.39 L224.61 139.19 L227.00 138.00 L229.39 136.82 L231.78 135.66 L234.17 134.50 L236.56 133.36 L238.95 132.23 L241.34 131.11 L243.73 130.00 L246.12 128.90 L248.51 127.81 L250.90 126.72 L253.29 125.65 L255.68 124.59 L258.07 123.54 L260.46 122.50 L262.85 121.47 L265.24 120.44 L267.63 119.43 L270.02 118.42 L272.41 117.42 L274.80 116.43 L277.19 115.45 L279.58 114.48 L281.97 113.51 L284.36 112.55 L286.75 111.60 L289.14 110.66 L291.53 109.72 L293.92 108.80 L296.31 107.88 L298.70 106.96 L301.09 106.06 L303.48 105.16 L305.87 104.26 L308.26 103.38 L310.65 102.50 L313.04 101.62 L315.43 100.76 L317.82 99.90 L320.21 99.04 L322.60 98.20 L324.99 97.35 L327.38 96.52 L329.77 95.69 L332.16 94.86 L334.55 94.04 L336.94 93.23 L339.33 92.42 L341.72 91.62 L344.11 90.82 L346.50 90.03 L348.89 89.25 L351.28 88.47 L353.67 87.69 L356.06 86.92 L358.45 86.15 L360.84 85.39 L363.23 84.64 L365.62 83.89 L368.01 83.14 L370.40 82.40 L372.79 81.66 L375.18 80.93 L377.57 80.20 L379.96 79.48 L382.35 78.76 L384.74 78.04 L387.13 77.33 L389.52 76.63 L391.91 75.92 L394.30 75.23 L396.69 74.53 L399.08 73.84 L401.47 73.16 L403.86 72.47 L406.25 71.80 L408.64 71.12 L411.03 70.45 L413.42 69.79 L415.81 69.12 L418.20 68.46 L420.59 67.81 L422.98 67.16 L425.37 66.51" stroke="#4c697f" stroke-width="2.55" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M107.5 220.0L346.5 90.03307494086519" stroke="#895638" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<path d="M107.5 220.0 V237" stroke="#c5cdd2" stroke-width="1" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<circle cx="107.5" cy="220.0" r="5.5" fill="#4c697f"/>
+<text x="107.5" y="257" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">0.5</text>
+<path d="M227 138.0 V237" stroke="#c5cdd2" stroke-width="1" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<circle cx="227" cy="138.0" r="5.5" fill="#4c697f"/>
+<text x="227" y="257" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">1</text>
+<path d="M346.5 90.03307494086519 V237" stroke="#c5cdd2" stroke-width="1" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<circle cx="346.5" cy="90.03307494086519" r="5.5" fill="#4c697f"/>
+<text x="346.5" y="257" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">1.5</text>
+<circle cx="227" cy="155.01653747043258" r="5.5" fill="#895638"/>
+<path d="M227 155.01653747043258l26 29h8" stroke="#895638" stroke-width="1.4449999999999998" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="266" y="172" width="143" height="23" rx="0" fill="#fbfbfa"/>
+<text x="270" y="190" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">Mean −0.208</text>
+<text x="328" y="68" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4c697f">+0.585</text>
+<text x="123" y="226" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4c697f">−1</text>
+<text x="227" y="284" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">Probability ratio, Q / P</text>
+</svg>

@@ -1,0 +1,53 @@
+{
+  "model": "Qwen/Qwen3.5-0.8B",
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "counts": 16777216,
+  "packets": {
+    "original": {
+      "bytes": 31,
+      "verified": true,
+      "step": 76,
+      "prefix": "K742 열차는 8번 승강장에서 출발합니다. K742 열차 이용객은 8번 승강장으로 와 주세요.\nK742 열차는 8번 승강장에서 출발합니다. K742 열차 이용객은 8번 승강장으로 와 주세요.\nK742 열차는 ",
+      "tick": 3960549,
+      "selected_id": 23,
+      "most_likely_id": 23,
+      "candidates": {
+        "8": {
+          "id": 23,
+          "probability": 0.9986721790650237,
+          "left": 18459,
+          "right": 16525409
+        },
+        "9": {
+          "id": 24,
+          "probability": 0.00020319819945066651,
+          "left": 16525409,
+          "right": 16528769
+        }
+      }
+    },
+    "changed": {
+      "bytes": 33,
+      "verified": true,
+      "step": 76,
+      "prefix": "K742 열차는 8번 승강장에서 출발합니다. K742 열차 이용객은 8번 승강장으로 와 주세요.\nK742 열차는 8번 승강장에서 출발합니다. K742 열차 이용객은 8번 승강장으로 와 주세요.\nK742 열차는 ",
+      "tick": 16526724,
+      "selected_id": 24,
+      "most_likely_id": 23,
+      "candidates": {
+        "8": {
+          "id": 23,
+          "probability": 0.9986721790650237,
+          "left": 18459,
+          "right": 16525409
+        },
+        "9": {
+          "id": 24,
+          "probability": 0.00020319819945066651,
+          "left": 16525409,
+          "right": 16528769
+        }
+      }
+    }
+  }
+}

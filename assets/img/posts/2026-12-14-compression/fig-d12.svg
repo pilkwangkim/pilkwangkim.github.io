@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="492" viewBox="0 0 460 246" role="img" aria-labelledby="title desc">
+<title id="title">Whole-file size differences after adding X</title>
+<desc id="desc">Each source line compresses to 47 bytes. With X the files measure 56, 70 and 82 bytes.</desc>
+<rect x="0" y="0" width="460" height="246" rx="0" fill="#fbfbfa"/>
+<text x="139.005" y="32" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">First line alone</text>
+<text x="311" y="32" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4c697f">Increase</text>
+<text x="412" y="32" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">Total</text>
+<text x="18" y="78" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">A</text>
+<rect x="49" y="53" width="180.01" height="36" rx="1" fill="#edf0f2"/>
+<text x="139.005" y="77.8" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">47</text>
+<rect x="229.01" y="53" width="34.47" height="36" rx="1" fill="#4c697f"/>
+<text x="271.48" y="78" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#4c697f">+9</text>
+<text x="412" y="78" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#222c34">56</text>
+<text x="18" y="130" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">B</text>
+<rect x="49" y="105" width="180.01" height="36" rx="1" fill="#edf0f2"/>
+<text x="139.005" y="129.8" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">47</text>
+<rect x="229.01" y="105" width="88.09" height="36" rx="1" fill="#4c697f"/>
+<text x="273.055" y="130" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#fbfbfa">+23</text>
+<text x="412" y="130" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#222c34">70</text>
+<text x="18" y="182" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">C</text>
+<rect x="49" y="157" width="180.01" height="36" rx="1" fill="#edf0f2"/>
+<text x="139.005" y="181.8" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">47</text>
+<rect x="229.01" y="157" width="134.05" height="36" rx="1" fill="#4c697f"/>
+<text x="296.03499999999997" y="182" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#fbfbfa">+35</text>
+<text x="412" y="182" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#222c34">82</text>
+<path d="M229.01 46 L229.01 202" stroke="#4d5b67" stroke-width="1.19" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<text x="230" y="228" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Compressed size in bytes</text>
+</svg>

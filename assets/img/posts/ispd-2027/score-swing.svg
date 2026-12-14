@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="377" viewBox="0 0 540 377" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>A 2 ps change reverses the decision</title>
+<rect x="0.6" y="0.6" width="538.8" height="375.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">27</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">AES  /  EXAMPLE</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">A 2 ps change reverses the decision</text>
+<rect x="16" y="86" width="508" height="275" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="36" y="115" text-anchor="start" fill="#52677b" font-size="17" font-weight="500">Change in score</text>
+<text x="504" y="115" text-anchor="end" fill="#52677b" font-size="17" font-weight="500">Points</text>
+<text x="37" y="149" text-anchor="start" fill="#142e45" font-size="17" font-weight="550">Before time cost</text>
+<text x="503" y="149" text-anchor="end" fill="#007964" font-size="19" font-weight="655">+0.0190</text>
+<rect x="38" y="162" width="464" height="15" rx="2" fill="#f5f8fa" stroke="none" stroke-width="1.5"/>
+<rect x="275" y="162" width="183.35" height="15" rx="1" fill="#007964" stroke="none" stroke-width="1.5"/>
+<text x="37" y="219" text-anchor="start" fill="#142e45" font-size="17" font-weight="550">Add 10 seconds</text>
+<text x="503" y="219" text-anchor="end" fill="#007964" font-size="19" font-weight="655">+0.0110</text>
+<rect x="38" y="232" width="464" height="15" rx="2" fill="#f5f8fa" stroke="none" stroke-width="1.5"/>
+<rect x="275" y="232" width="106.536" height="15" rx="1" fill="#007964" stroke="none" stroke-width="1.5"/>
+<text x="37" y="289" text-anchor="start" fill="#142e45" font-size="17" font-weight="550">Hold WNS falls to −11 ps</text>
+<text x="503" y="289" text-anchor="end" fill="#bd432d" font-size="19" font-weight="655">−0.0223</text>
+<rect x="38" y="302" width="464" height="15" rx="2" fill="#f5f8fa" stroke="none" stroke-width="1.5"/>
+<rect x="59.9015" y="302" width="215.0985" height="15" rx="1" fill="#bd432d" stroke="none" stroke-width="1.5"/>
+<path d="M275 128L275 325" stroke="#52677b" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 4"/>
+<text x="275" y="346" text-anchor="middle" fill="#142e45" font-size="17" font-weight="600">0</text>
+<text x="38" y="346" text-anchor="start" fill="#bd432d" font-size="16" font-weight="500">Loss</text>
+<text x="502" y="346" text-anchor="end" fill="#007964" font-size="16" font-weight="500">Gain</text>
+</svg>

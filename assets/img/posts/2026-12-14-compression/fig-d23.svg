@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="568" viewBox="0 0 460 284" role="img" aria-labelledby="title desc">
+<title id="title">One hypothetical model installation</title>
+<desc id="desc">At 79 saved bytes per file, cumulative savings reach a one-billion-byte setup cost after about 12.66 million files.</desc>
+<rect x="0" y="0" width="460" height="284" rx="0" fill="#fbfbfa"/>
+<text x="18" y="27" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">Bytes saved (billions)</text>
+<path d="M55 219 H431" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="43" y="225" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">0</text>
+<path d="M55 155.0 H431" stroke="#c5cdd2" stroke-width="1.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="43" y="161.0" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">0.5</text>
+<path d="M55 91 H431" stroke="#895638" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<text x="43" y="97" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">1</text>
+<path d="M55 219 L431.0 57.208" stroke="#233e54" stroke-width="2.975" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M352.46835443037975 91 V219" stroke="#233e54" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<circle cx="352.46835443037975" cy="91" r="6" fill="#233e54"/>
+<text x="65" y="77" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">Setup cost</text>
+<text x="336.46835443037975" y="59" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#233e54">12.66 M</text>
+<text x="328" y="184" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#233e54">+79 bytes/file</text>
+<text x="55.0" y="245" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">0</text>
+<text x="149.0" y="245" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">4</text>
+<text x="243.0" y="245" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">8</text>
+<text x="337.0" y="245" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">12</text>
+<text x="431.0" y="245" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">16</text>
+<text x="239" y="273" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#222c34">Files sent (millions)</text>
+</svg>

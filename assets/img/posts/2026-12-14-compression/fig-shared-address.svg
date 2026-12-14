@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="682" viewBox="0 0 460 341" role="img" aria-labelledby="title desc">
+<title id="title">The two addresses agree for 210 bits</title>
+<desc id="desc">After removing headers and padding, the first difference is at bit 211. The address for the repeated announcement ends at bit 214 and the other at bit 227.</desc>
+<rect x="0" y="0" width="460" height="341" rx="0" fill="#fbfbfa"/>
+<text x="16" y="30" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#222c34">Address only</text>
+<text x="444" y="30" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#233e54">210 shared bits</text>
+<text x="16" y="71" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#222c34">31 B</text>
+<rect x="88" y="52" width="260.8810572687225" height="25" rx="0" fill="#233e54"/>
+<rect x="348.8810572687225" y="52" width="4.969162995594714" height="25" rx="0" fill="#895638"/>
+<text x="444" y="71" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="500" fill="#222c34">214</text>
+<text x="16" y="111" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#222c34">33 B</text>
+<rect x="88" y="92" width="260.8810572687225" height="25" rx="0" fill="#233e54"/>
+<rect x="348.8810572687225" y="92" width="21.118942731277535" height="25" rx="0" fill="#895638"/>
+<text x="444" y="111" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="500" fill="#222c34">227</text>
+<path d="M348.8810572687225 42 V127" stroke="#895638" stroke-width="1.36" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<path d="M16 140 H444" stroke="#c5cdd2" stroke-width="1.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="16" y="169" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">Last part of each address</text>
+<text x="97" y="203" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="500" fill="#4d5b67">206</text>
+<text x="177" y="203" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="500" fill="#895638">211</text>
+<text x="225" y="203" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="500" fill="#4d5b67">214</text>
+<text x="433" y="203" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="500" fill="#4d5b67">227</text>
+<text x="16" y="239" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#222c34">8 · 8 · 8</text>
+<rect x="89.5" y="215" width="15" height="34" rx="0" fill="#d0dce4"/>
+<text x="97" y="238" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#233e54">0</text>
+<rect x="105.5" y="215" width="15" height="34" rx="0" fill="#d0dce4"/>
+<text x="113" y="238" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#233e54">1</text>
+<rect x="121.5" y="215" width="15" height="34" rx="0" fill="#d0dce4"/>
+<text x="129" y="238" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#233e54">0</text>
+<rect x="137.5" y="215" width="15" height="34" rx="0" fill="#d0dce4"/>
+<text x="145" y="238" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#233e54">0</text>
+<rect x="153.5" y="215" width="15" height="34" rx="0" fill="#d0dce4"/>
+<text x="161" y="238" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#233e54">0</text>
+<rect x="169.5" y="215" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="177" y="238" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">0</text>
+<rect x="185.5" y="215" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="193" y="238" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">1</text>
+<rect x="201.5" y="215" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="209" y="238" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">1</text>
+<rect x="217.5" y="215" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="225" y="238" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">0</text>
+<text x="16" y="286" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#222c34">8 · 8 · 9</text>
+<rect x="89.5" y="262" width="15" height="34" rx="0" fill="#d0dce4"/>
+<text x="97" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#233e54">0</text>
+<rect x="105.5" y="262" width="15" height="34" rx="0" fill="#d0dce4"/>
+<text x="113" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#233e54">1</text>
+<rect x="121.5" y="262" width="15" height="34" rx="0" fill="#d0dce4"/>
+<text x="129" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#233e54">0</text>
+<rect x="137.5" y="262" width="15" height="34" rx="0" fill="#d0dce4"/>
+<text x="145" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#233e54">0</text>
+<rect x="153.5" y="262" width="15" height="34" rx="0" fill="#d0dce4"/>
+<text x="161" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#233e54">0</text>
+<rect x="169.5" y="262" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="177" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">1</text>
+<rect x="185.5" y="262" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="193" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">0</text>
+<rect x="201.5" y="262" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="209" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">0</text>
+<rect x="217.5" y="262" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="225" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">0</text>
+<rect x="233.5" y="262" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="241" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">1</text>
+<rect x="249.5" y="262" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="257" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">1</text>
+<rect x="265.5" y="262" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="273" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">0</text>
+<rect x="281.5" y="262" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="289" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">0</text>
+<rect x="297.5" y="262" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="305" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">1</text>
+<rect x="313.5" y="262" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="321" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">1</text>
+<rect x="329.5" y="262" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="337" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">0</text>
+<rect x="345.5" y="262" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="353" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">0</text>
+<rect x="361.5" y="262" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="369" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">1</text>
+<rect x="377.5" y="262" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="385" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">1</text>
+<rect x="393.5" y="262" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="401" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">0</text>
+<rect x="409.5" y="262" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="417" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">1</text>
+<rect x="425.5" y="262" width="15" height="34" rx="0" fill="#efe4d8"/>
+<text x="433" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">0</text>
+<path d="M169 210 h16 v91 h-16 Z" stroke="#895638" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="444" y="326" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">First difference at bit 211</text>
+</svg>

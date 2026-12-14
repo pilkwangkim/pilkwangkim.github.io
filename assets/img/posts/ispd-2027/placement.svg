@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="414" viewBox="0 0 540 414" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>One netlist, one physical layout</title>
+<rect x="0.6" y="0.6" width="538.8" height="412.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">02</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">PHYSICAL DESIGN</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">One netlist, one physical layout</text>
+<rect x="16" y="86" width="508" height="312" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="34" y="115" text-anchor="start" fill="#007964" font-size="18" font-weight="650">Logic synthesis</text>
+<text x="505" y="115" text-anchor="end" fill="#52677b" font-size="17" font-weight="500">Connectivity</text>
+<rect x="40" y="155" width="78" height="65" rx="3" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<path d="M40 192l10 8-10 8" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="79" y="144" text-anchor="middle" fill="#142e45" font-size="18" font-weight="630">U1</text>
+<text x="56" y="181" text-anchor="middle" fill="#142e45" font-size="17" font-weight="550">D</text>
+<text x="102" y="181" text-anchor="middle" fill="#142e45" font-size="17" font-weight="550">Q</text>
+<rect x="422" y="155" width="78" height="65" rx="3" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<path d="M422 192l10 8-10 8" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="461" y="144" text-anchor="middle" fill="#142e45" font-size="18" font-weight="630">U3</text>
+<text x="438" y="181" text-anchor="middle" fill="#142e45" font-size="17" font-weight="550">D</text>
+<text x="484" y="181" text-anchor="middle" fill="#142e45" font-size="17" font-weight="550">Q</text>
+<path d="M250 155l40 20-40 20Z" stroke="#007964" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#e2f4ee"/>
+<text x="266" y="144" text-anchor="middle" fill="#007964" font-size="18" font-weight="650">U2</text>
+<path d="M118 175L241.9 175.0" stroke="#007964" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M250 175L240.9 179.186L240.9 170.814Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<text x="184.0" y="162" text-anchor="middle" fill="#007964" font-size="17" font-weight="500">n1</text>
+<path d="M290 175L413.9 175.0" stroke="#007964" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M422 175L412.9 179.186L412.9 170.814Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<text x="356.0" y="162" text-anchor="middle" fill="#007964" font-size="17" font-weight="500">n2</text>
+<path d="M34 235L506 235" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="34" y="264" text-anchor="start" fill="#007964" font-size="18" font-weight="650">Placement</text>
+<text x="506" y="264" text-anchor="end" fill="#275bb2" font-size="18" font-weight="650">Clock tree</text>
+<rect x="38" y="283" width="464" height="54" rx="0" fill="#f5f8fa" stroke="#cddae2" stroke-width="1.2"/>
+<path d="M67 283L67 337" stroke="#cddae2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M96 283L96 337" stroke="#cddae2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M125 283L125 337" stroke="#cddae2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M154 283L154 337" stroke="#cddae2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M183 283L183 337" stroke="#cddae2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M212 283L212 337" stroke="#cddae2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M241 283L241 337" stroke="#cddae2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M270 283L270 337" stroke="#cddae2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M299 283L299 337" stroke="#cddae2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M328 283L328 337" stroke="#cddae2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M357 283L357 337" stroke="#cddae2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M386 283L386 337" stroke="#cddae2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M415 283L415 337" stroke="#cddae2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M444 283L444 337" stroke="#cddae2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M473 283L473 337" stroke="#cddae2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="38" y="283" width="87" height="54" rx="1" fill="#e2f4ee" stroke="#007964" stroke-width="1.7"/>
+<text x="81.5" y="316" text-anchor="middle" fill="#007964" font-size="18" font-weight="650">U1</text>
+<rect x="241" y="283" width="58" height="54" rx="1" fill="#e2f4ee" stroke="#007964" stroke-width="1.7"/>
+<text x="270.0" y="316" text-anchor="middle" fill="#007964" font-size="18" font-weight="650">U2</text>
+<rect x="415" y="283" width="87" height="54" rx="1" fill="#e2f4ee" stroke="#007964" stroke-width="1.7"/>
+<text x="458.5" y="316" text-anchor="middle" fill="#007964" font-size="18" font-weight="650">U3</text>
+<rect x="126" y="305" width="114" height="10" rx="0" fill="#f5f8fa" stroke="none" stroke-width="1.5"/>
+<path d="M125 310L232.9 310.0" stroke="#007964" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M241 310L231.9 314.186L231.9 305.814Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<rect x="300" y="305" width="114" height="10" rx="0" fill="#f5f8fa" stroke="none" stroke-width="1.5"/>
+<path d="M299 310L406.9 310.0" stroke="#007964" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M415 310L405.9 314.186L405.9 305.814Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<path d="M81.5 337V362H458.5V337 M270 362V385" stroke="#275bb2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="77.5" y="332" width="8" height="9" rx="1" fill="#275bb2" stroke="#fff" stroke-width="1"/>
+<rect x="454.5" y="332" width="8" height="9" rx="1" fill="#275bb2" stroke="#fff" stroke-width="1"/>
+<circle cx="270" cy="362" r="4.5" fill="#275bb2" stroke="none" stroke-width="1.5"/>
+<circle cx="270" cy="384" r="4" fill="#fff" stroke="#275bb2" stroke-width="2"/>
+<text x="285" y="389" text-anchor="start" fill="#275bb2" font-size="16" font-weight="640">CLK</text>
+</svg>

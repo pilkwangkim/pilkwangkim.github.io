@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="484" viewBox="0 0 460 242" role="img" aria-labelledby="title desc">
+<title id="title">A grid fine enough to guarantee a fit</title>
+<desc id="desc">At most one cell is lost at the left edge. A cell of half the interval width or less always fits.</desc>
+<rect x="0" y="0" width="460" height="242" rx="0" fill="#fbfbfa"/>
+<path d="M90 46 v-9 H328 v9" stroke="#222c34" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="209.0" y="27" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Width W</text>
+<rect x="90" y="45" width="238" height="179" rx="0" fill="#e1e9ef"/>
+<path d="M90 52 L90 223" stroke="#4c697f" stroke-width="1.275" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M328 52 L328 223" stroke="#4c697f" stroke-width="1.275" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="209.0" y="72" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">Coarse grid</text>
+<path d="M77 82 L77 118" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M257 82 L257 118" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M437 82 L437 118" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M20 82 L440 82" stroke="#4d5b67" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M20 118 L440 118" stroke="#4d5b67" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="209.0" y="162" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">Half the cell width</text>
+<path d="M77 172 L77 208" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="167" y="172" width="90" height="36" rx="0" fill="#233e54"/>
+<text x="212.0" y="197" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#fbfbfa">Fits</text>
+<path d="M167 172 L167 208" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M257 172 L257 208" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M347 172 L347 208" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M437 172 L437 208" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M20 172 L440 172" stroke="#4d5b67" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M20 208 L440 208" stroke="#4d5b67" stroke-width="1.53" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+</svg>

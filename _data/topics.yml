@@ -88,6 +88,11 @@
   title: Algebra
   description: Groups, rings, fields, and polynomial equations, with exact examples and interactive explorations.
   tag: algebra
+- id: dtco
+  group: electrical-engineering
+  title: DTCO
+  description: Design–technology co-optimization connects device and standard cell choices to chip timing, power, and area.
+  tag: dtco
 - id: essays
   group: essays
   title: Essays

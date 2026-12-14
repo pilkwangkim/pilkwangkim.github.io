@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="496" viewBox="0 0 460 248" role="img" aria-labelledby="title desc">
+<title id="title">The first four bytes and the last byte</title>
+<desc id="desc">The first two big-endian pairs count tokens and address bits. The final byte ends with two padding zeros.</desc>
+<rect x="0" y="0" width="460" height="248" rx="0" fill="#fbfbfa"/>
+<rect x="26.5" y="19.0" width="85" height="42" rx="1" fill="#4c697f"/>
+<text x="69" y="47" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">00</text>
+<rect x="122.5" y="19.0" width="85" height="42" rx="1" fill="#4c697f"/>
+<text x="165" y="47" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">66</text>
+<rect x="252.5" y="19.0" width="85" height="42" rx="1" fill="#233e54"/>
+<text x="295" y="47" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">00</text>
+<rect x="348.5" y="19.0" width="85" height="42" rx="1" fill="#233e54"/>
+<text x="391" y="47" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">D6</text>
+<path d="M27 70 v6 H207 v-6" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="117" y="105" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">102 tokens</text>
+<path d="M253 70 v6 H433 v-6" stroke="#4d5b67" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="343" y="105" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">214 address bits</text>
+<path d="M20 125 H440" stroke="#c5cdd2" stroke-width="1" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="23" y="177" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#222c34">0x18</text>
+<rect x="88.0" y="151.0" width="40" height="36" rx="1" fill="#233e54"/>
+<text x="108" y="176" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">0</text>
+<rect x="132.0" y="151.0" width="40" height="36" rx="1" fill="#233e54"/>
+<text x="152" y="176" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">0</text>
+<rect x="176.0" y="151.0" width="40" height="36" rx="1" fill="#233e54"/>
+<text x="196" y="176" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">0</text>
+<rect x="220.0" y="151.0" width="40" height="36" rx="1" fill="#233e54"/>
+<text x="240" y="176" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">1</text>
+<rect x="264.0" y="151.0" width="40" height="36" rx="1" fill="#233e54"/>
+<text x="284" y="176" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">1</text>
+<rect x="308.0" y="151.0" width="40" height="36" rx="1" fill="#233e54"/>
+<text x="328" y="176" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">0</text>
+<rect x="352.0" y="151.0" width="40" height="36" rx="1" fill="#895638"/>
+<text x="372" y="176" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">0</text>
+<rect x="396.0" y="151.0" width="40" height="36" rx="1" fill="#895638"/>
+<text x="416" y="176" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">0</text>
+<path d="M89 194 v6 H347 v-6" stroke="#233e54" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<path d="M353 194 v6 H436 v-6" stroke="#895638" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="218" y="229" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#233e54">Last 6 address bits</text>
+<text x="395" y="229" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="500" fill="#895638">Pad</text>
+</svg>

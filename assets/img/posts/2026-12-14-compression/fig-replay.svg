@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="704" viewBox="0 0 460 352" role="img" aria-labelledby="title desc">
+<title id="title">Decoding token 76</title>
+<desc id="desc">The 31-byte stream selects tick 3,960,549 inside 8. The 33-byte stream selects tick 16,526,724 inside 9. The intervals are identical in the two runs.</desc>
+<rect x="0" y="0" width="460" height="352" rx="0" fill="#fbfbfa"/>
+<text x="23" y="30" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#222c34">Token 76</text>
+<text x="437" y="30" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#4d5b67">16,777,216 slots</text>
+<rect x="23" y="89" width="414" height="42" rx="0" fill="#c5cdd2"/>
+<rect x="23.4555002450943" y="89" width="407.3308289051056" height="42" rx="0" fill="#233e54"/>
+<rect x="430.7863291501999" y="89" width="0.08291244506835938" height="42" rx="0" fill="#895638"/>
+<text x="233" y="117" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#fbfbfa">8</text>
+<path d="M120.73178613185883 103 V72" stroke="#222c34" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="120.73178613185883" cy="109" r="6" fill="#fbfbfa"/>
+<text x="120.73178613185883" y="65" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#233e54">31 B  ·  3,960,549</text>
+<text x="23" y="154" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#4d5b67">0</text>
+<path d="M430.7863291501999 85 v-14 h-45" stroke="#895638" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="378.7863291501999" y="77" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#895638">9</text>
+<path d="M430.7863291501999 133 L23 216 M430.86924159526825 133 L437 216" stroke="#4d5b67" stroke-width="1.105" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<text x="23" y="183" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">Zoom in on 9</text>
+<rect x="23" y="218" width="414" height="42" rx="0" fill="#efe4d8"/>
+<text x="425" y="246" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">3,360 slots</text>
+<path d="M185.02678571428572 241 V312" stroke="#895638" stroke-width="2.04" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="185.02678571428572" cy="239" r="6" fill="#895638"/>
+<path d="M23 213 V265" stroke="#895638" stroke-width="2.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="23" y="289" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="400" fill="#222c34">16,525,409</text>
+<path d="M437 213 V265" stroke="#895638" stroke-width="2.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="437" y="289" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="400" fill="#222c34">16,528,769</text>
+<text x="185.02678571428572" y="335" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#895638">33 B  ·  16,526,724</text>
+</svg>

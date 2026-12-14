@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="532" viewBox="0 0 540 532" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Charging current and leakage</title>
+<rect x="0.6" y="0.6" width="538.8" height="530.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">16</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">POWER</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Charging current and leakage</text>
+<rect x="18" y="91" width="246" height="423" rx="6" fill="#fff" stroke="#cddae2" stroke-width="1"/>
+<text x="38" y="126" text-anchor="start" fill="#007964" font-size="22" font-weight="650">Switching</text>
+<text x="38" y="153" text-anchor="start" fill="#52677b" font-size="18" font-weight="500">Output rises</text>
+<path d="M55 191L101 191" stroke="#142e45" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="117" y="196" fill="#142e45" font-size="21" font-weight="500">V<tspan font-size="15" dy="5">DD</tspan></text>
+<path d="M78 191L78 325" stroke="#142e45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M78 217L78 250" stroke="#142e45" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="78" cy="217" r="4.2" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<circle cx="78" cy="250" r="4.2" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<text x="105" y="240" text-anchor="start" fill="#142e45" font-size="18" font-weight="500">Pull-up on</text>
+<path d="M78 287 H200 V341" stroke="#142e45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="78" cy="287" r="4" fill="#142e45" stroke="none" stroke-width="1.5"/>
+<path d="M184 341L216 341" stroke="#142e45" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M184 348L216 348" stroke="#142e45" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M200 348L200 400" stroke="#142e45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="223" y="351" text-anchor="start" fill="#142e45" font-size="19" font-weight="600">C</text>
+<path d="M189 400L211 400" stroke="#142e45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M192.85 404L207.15 404" stroke="#142e45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M196.7 408L203.3 408" stroke="#142e45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M67 400L89 400" stroke="#142e45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M70.85 404L85.15 404" stroke="#142e45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M74.7 408L81.3 408" stroke="#142e45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M78 370L102 328" stroke="#142e45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M78 370L78 400" stroke="#142e45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="78" cy="325" r="4.2" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<circle cx="78" cy="370" r="4.2" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<text x="139" y="353" text-anchor="middle" fill="#52677b" font-size="18" font-weight="500">Off</text>
+<path d="M90 205 V262 Q90 275 103 275 H200 Q212 275 212 287" stroke="#007964" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M212 287L212.0 325.7" stroke="#007964" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M212 334L207.722 324.7L216.278 324.7Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<path d="M36 428L246 428" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="141" y="456" text-anchor="middle" fill="#52677b" font-size="18" font-weight="500">Switching power</text>
+<text x="141" y="488" fill="#007964" text-anchor="middle" font-size="23" font-weight="600">≈ α C V<tspan dy="5" font-size="16">DD</tspan><tspan dy="-14" font-size="16">2</tspan><tspan dy="9"> f</tspan></text>
+<rect x="276" y="91" width="246" height="423" rx="6" fill="#fff" stroke="#cddae2" stroke-width="1"/>
+<text x="296" y="126" text-anchor="start" fill="#a85a13" font-size="22" font-weight="650">Leakage</text>
+<text x="296" y="153" text-anchor="start" fill="#52677b" font-size="18" font-weight="500">Output stays high</text>
+<path d="M313 191L359 191" stroke="#142e45" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="375" y="196" fill="#142e45" font-size="21" font-weight="500">V<tspan font-size="15" dy="5">DD</tspan></text>
+<path d="M336 191L336 325" stroke="#142e45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M336 217L336 250" stroke="#142e45" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="336" cy="217" r="4.2" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<circle cx="336" cy="250" r="4.2" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<text x="363" y="240" text-anchor="start" fill="#142e45" font-size="18" font-weight="500">Pull-up on</text>
+<path d="M336 287 H458 V341" stroke="#142e45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="336" cy="287" r="4" fill="#142e45" stroke="none" stroke-width="1.5"/>
+<path d="M442 341L474 341" stroke="#142e45" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M442 348L474 348" stroke="#142e45" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M458 348L458 400" stroke="#142e45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="481" y="351" text-anchor="start" fill="#142e45" font-size="19" font-weight="600">C</text>
+<path d="M447 400L469 400" stroke="#142e45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M450.85 404L465.15 404" stroke="#142e45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M454.7 408L461.3 408" stroke="#142e45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M325 400L347 400" stroke="#142e45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M328.85 404L343.15 404" stroke="#142e45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M332.7 408L339.3 408" stroke="#142e45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M336 325 l-8 4 16 8 -16 8 16 8 -16 8 8 4 V400" stroke="#142e45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="393" y="341" text-anchor="middle" fill="#a85a13" font-size="18" font-weight="600">Leak</text>
+<text x="393" y="364" text-anchor="middle" fill="#a85a13" font-size="18" font-weight="600">path</text>
+<path d="M321 207L321.0 380.7" stroke="#a85a13" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M321 389L316.722 379.7L325.278 379.7Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#a85a13"/>
+<path d="M294 428L504 428" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="399" y="456" text-anchor="middle" fill="#52677b" font-size="18" font-weight="500">Leakage power</text>
+<text x="399" y="488" fill="#a85a13" text-anchor="middle" font-size="23" font-weight="600">≈ V<tspan dy="5" font-size="16">DD</tspan><tspan dy="-5"> × I</tspan><tspan dy="5" font-size="16">leak</tspan></text>
+</svg>

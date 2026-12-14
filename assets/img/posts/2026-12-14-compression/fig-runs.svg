@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="488" viewBox="0 0 460 244" role="img" aria-labelledby="title desc">
+<title id="title">Four common symbols and four rare ones</title>
+<desc id="desc">AAAA takes six zeros and DDDD takes fourteen ones. The first interval is 256 times as wide.</desc>
+<rect x="0" y="0" width="460" height="244" rx="0" fill="#fbfbfa"/>
+<text x="21" y="33" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="600" fill="#233e54">AAAA</text>
+<text x="101" y="33" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Width 0.0256</text>
+<text x="439" y="33" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">6 bits</text>
+<rect x="21" y="45" width="28" height="38" rx="1" fill="#233e54"/>
+<text x="35.0" y="71.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">0</text>
+<rect x="51" y="45" width="28" height="38" rx="1" fill="#233e54"/>
+<text x="65.0" y="71.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">0</text>
+<rect x="81" y="45" width="28" height="38" rx="1" fill="#233e54"/>
+<text x="95.0" y="71.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">0</text>
+<rect x="111" y="45" width="28" height="38" rx="1" fill="#233e54"/>
+<text x="125.0" y="71.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">0</text>
+<rect x="141" y="45" width="28" height="38" rx="1" fill="#233e54"/>
+<text x="155.0" y="71.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">0</text>
+<rect x="171" y="45" width="28" height="38" rx="1" fill="#233e54"/>
+<text x="185.0" y="71.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">0</text>
+<text x="21" y="127" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="600" fill="#514e55">DDDD</text>
+<text x="101" y="127" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Width 0.0001</text>
+<text x="439" y="127" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">14 bits</text>
+<rect x="21" y="139" width="28" height="38" rx="1" fill="#514e55"/>
+<text x="35.0" y="165.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">1</text>
+<rect x="51" y="139" width="28" height="38" rx="1" fill="#514e55"/>
+<text x="65.0" y="165.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">1</text>
+<rect x="81" y="139" width="28" height="38" rx="1" fill="#514e55"/>
+<text x="95.0" y="165.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">1</text>
+<rect x="111" y="139" width="28" height="38" rx="1" fill="#514e55"/>
+<text x="125.0" y="165.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">1</text>
+<rect x="141" y="139" width="28" height="38" rx="1" fill="#514e55"/>
+<text x="155.0" y="165.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">1</text>
+<rect x="171" y="139" width="28" height="38" rx="1" fill="#514e55"/>
+<text x="185.0" y="165.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">1</text>
+<rect x="201" y="139" width="28" height="38" rx="1" fill="#514e55"/>
+<text x="215.0" y="165.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">1</text>
+<rect x="231" y="139" width="28" height="38" rx="1" fill="#514e55"/>
+<text x="245.0" y="165.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">1</text>
+<rect x="261" y="139" width="28" height="38" rx="1" fill="#514e55"/>
+<text x="275.0" y="165.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">1</text>
+<rect x="291" y="139" width="28" height="38" rx="1" fill="#514e55"/>
+<text x="305.0" y="165.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">1</text>
+<rect x="321" y="139" width="28" height="38" rx="1" fill="#514e55"/>
+<text x="335.0" y="165.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">1</text>
+<rect x="351" y="139" width="28" height="38" rx="1" fill="#514e55"/>
+<text x="365.0" y="165.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">1</text>
+<rect x="381" y="139" width="28" height="38" rx="1" fill="#514e55"/>
+<text x="395.0" y="165.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">1</text>
+<rect x="411" y="139" width="28" height="38" rx="1" fill="#514e55"/>
+<text x="425.0" y="165.14" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="500" fill="#fbfbfa">1</text>
+<path d="M201 57 v12 H439 v-12" stroke="#514e55" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="320" y="57" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#514e55">8 extra bits</text>
+<path d="M21 195 L439 195" stroke="#c5cdd2" stroke-width="1.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="230" y="226" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="500" fill="#222c34">0.0256 ÷ 0.0001 = 256 = 2⁸</text>
+</svg>

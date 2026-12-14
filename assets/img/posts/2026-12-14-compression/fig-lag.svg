@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="456" viewBox="0 0 460 228" role="img" aria-labelledby="title desc">
+<title id="title">Flip the letter two places back</title>
+<desc id="desc">The first eight letters of AABBAABB repeat the same rule on the odd and even positions.</desc>
+<rect x="0" y="0" width="460" height="228" rx="0" fill="#fbfbfa"/>
+<text x="230" y="33" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#222c34">Two positions apart</text>
+<rect x="17" y="91" width="44" height="40" rx="1" fill="#d0dce4"/>
+<text x="39.0" y="118.48" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#233e54">A</text>
+<rect x="71" y="91" width="44" height="40" rx="1" fill="#d0dce4"/>
+<text x="93.0" y="118.48" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#233e54">A</text>
+<rect x="125" y="91" width="44" height="40" rx="1" fill="#e1e9ef"/>
+<text x="147.0" y="118.48" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#4c697f">B</text>
+<path d="M48 84 C54 43 132 43 138 84 m-7 -8 l7 8 5 -8" stroke="#4c697f" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="48" cy="84" r="3.1" fill="#4c697f"/>
+<rect x="179" y="91" width="44" height="40" rx="1" fill="#e1e9ef"/>
+<text x="201.0" y="118.48" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#4c697f">B</text>
+<path d="M102 138 C108 179 186 179 192 138 m-7 8 l7 -8 5 8" stroke="#4c697f" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="102" cy="138" r="3.1" fill="#4c697f"/>
+<rect x="233" y="91" width="44" height="40" rx="1" fill="#d0dce4"/>
+<text x="255.0" y="118.48" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#233e54">A</text>
+<path d="M156 84 C162 43 240 43 246 84 m-7 -8 l7 8 5 -8" stroke="#233e54" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="156" cy="84" r="3.1" fill="#233e54"/>
+<rect x="287" y="91" width="44" height="40" rx="1" fill="#d0dce4"/>
+<text x="309.0" y="118.48" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#233e54">A</text>
+<path d="M210 138 C216 179 294 179 300 138 m-7 8 l7 -8 5 8" stroke="#233e54" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="210" cy="138" r="3.1" fill="#233e54"/>
+<rect x="341" y="91" width="44" height="40" rx="1" fill="#e1e9ef"/>
+<text x="363.0" y="118.48" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#4c697f">B</text>
+<path d="M264 84 C270 43 348 43 354 84 m-7 -8 l7 8 5 -8" stroke="#4c697f" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="264" cy="84" r="3.1" fill="#4c697f"/>
+<rect x="395" y="91" width="44" height="40" rx="1" fill="#e1e9ef"/>
+<text x="417.0" y="118.48" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#4c697f">B</text>
+<path d="M318 138 C324 179 402 179 408 138 m-7 8 l7 -8 5 8" stroke="#4c697f" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<circle cx="318" cy="138" r="3.1" fill="#4c697f"/>
+<text x="83" y="210" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#233e54">A</text>
+<path d="M105 203 H162 m-7 -6 l7 6 -7 6" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="184" y="210" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#4c697f">B</text>
+<text x="266" y="210" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#4c697f">B</text>
+<path d="M288 203 H345 m-7 -6 l7 6 -7 6" stroke="#4d5b67" stroke-width="1.87" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<text x="367" y="210" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#233e54">A</text>
+</svg>

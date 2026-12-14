@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="588" viewBox="0 0 460 294" role="img" aria-labelledby="title desc">
+<title id="title">Ten As in two bits</title>
+<desc id="desc">Each A keeps 90 percent of the interval. A quarter still fits after ten As.</desc>
+<rect x="0" y="0" width="460" height="294" rx="0" fill="#fbfbfa"/>
+<text x="20" y="30" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Run</text>
+<text x="94" y="30" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Remaining interval</text>
+<text x="440" y="30" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4d5b67">Width</text>
+<text x="20" y="68" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">1 × A</text>
+<rect x="94" y="46" width="255" height="30" rx="1" fill="#edf0f2"/>
+<rect x="94" y="46" width="229.5" height="30" rx="1" fill="#233e54"/>
+<text x="440" y="68" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="500" fill="#222c34">0.900</text>
+<text x="20" y="111" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">2 × A</text>
+<rect x="94" y="89" width="255" height="30" rx="1" fill="#edf0f2"/>
+<rect x="94" y="89" width="206.55" height="30" rx="1" fill="#233e54"/>
+<text x="440" y="111" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="500" fill="#222c34">0.810</text>
+<text x="20" y="154" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">5 × A</text>
+<rect x="94" y="132" width="255" height="30" rx="1" fill="#edf0f2"/>
+<rect x="94" y="132" width="150.57495000000003" height="30" rx="1" fill="#233e54"/>
+<text x="440" y="154" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="500" fill="#222c34">0.590</text>
+<text x="20" y="197" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#222c34">10 × A</text>
+<rect x="94" y="175" width="255" height="30" rx="1" fill="#edf0f2"/>
+<rect x="94" y="175" width="88.91300222550002" height="30" rx="1" fill="#233e54"/>
+<text x="440" y="197" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="500" fill="#222c34">0.349</text>
+<path d="M157.75 174 L157.75 214" stroke="#fbfbfa" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
+<path d="M157.75 207 L157.75 217" stroke="#233e54" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
+<rect x="94.0" y="217" width="62.75" height="34" rx="1" fill="#4c697f"/>
+<text x="125.375" y="240.8" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="500" fill="#fbfbfa">00</text>
+<rect x="157.75" y="217" width="62.75" height="34" rx="1" fill="#e1e9ef"/>
+<text x="189.125" y="240.8" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="500" fill="#222c34">01</text>
+<rect x="221.5" y="217" width="62.75" height="34" rx="1" fill="#e1e9ef"/>
+<text x="252.875" y="240.8" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="500" fill="#222c34">10</text>
+<rect x="285.25" y="217" width="62.75" height="34" rx="1" fill="#e1e9ef"/>
+<text x="316.625" y="240.8" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="500" fill="#222c34">11</text>
+<text x="94.0" y="278" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#4d5b67">0</text>
+<text x="157.75" y="278" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#4d5b67">¼</text>
+<text x="221.5" y="278" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#4d5b67">½</text>
+<text x="285.25" y="278" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#4d5b67">¾</text>
+<text x="349.0" y="278" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#4d5b67">1</text>
+</svg>

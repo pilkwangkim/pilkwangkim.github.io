@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="470" viewBox="0 0 540 470" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Who chooses the edit?</title>
+<rect x="0.6" y="0.6" width="538.8" height="468.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">04</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">OPENROAD</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Who chooses the edit?</text>
+<rect x="16" y="86" width="508" height="368" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<path d="M36 106h10l4 4h15v17h-29Z" stroke="#275bb2" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="#eaf1fd"/>
+<path d="M36 113L65 113" stroke="#275bb2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="82" y="123" text-anchor="start" fill="#142e45" font-size="18" font-weight="560">Placed circuit, libraries and constraints</text>
+<path d="M50 136L50.0 153.5" stroke="#007964" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M50 161L46.09 152.5L53.91 152.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<rect x="32" y="165" width="186" height="128" rx="4" fill="#e2f4ee" stroke="none" stroke-width="1.5"/>
+<rect x="319" y="165" width="189" height="128" rx="4" fill="#eaf1fd" stroke="none" stroke-width="1.5"/>
+<text x="46" y="192" text-anchor="start" fill="#007964" font-size="19" font-weight="680">Your optimizer</text>
+<text x="333" y="192" text-anchor="start" fill="#275bb2" font-size="19" font-weight="680">OpenROAD</text>
+<text x="46" y="222" text-anchor="start" fill="#142e45" font-size="17" font-weight="500">Try a change</text>
+<text x="333" y="222" text-anchor="start" fill="#142e45" font-size="17" font-weight="500">OpenDB</text>
+<text x="46" y="249" text-anchor="start" fill="#142e45" font-size="17" font-weight="500">Check timing</text>
+<text x="333" y="249" text-anchor="start" fill="#142e45" font-size="17" font-weight="500">Routing and RC</text>
+<text x="46" y="276" text-anchor="start" fill="#142e45" font-size="17" font-weight="500">Keep or undo</text>
+<text x="333" y="276" text-anchor="start" fill="#142e45" font-size="17" font-weight="500">OpenSTA</text>
+<path d="M221 208L308.25 208.0" stroke="#275bb2" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M316 208L307.25 212.025L307.25 203.975Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<path d="M316 250L228.75 250.0" stroke="#007964" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M221 250L229.75 245.975L229.75 254.025Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<text x="268" y="197" text-anchor="middle" fill="#275bb2" font-size="16" font-weight="560">Query</text>
+<text x="268" y="273" text-anchor="middle" fill="#007964" font-size="16" font-weight="560">Result</text>
+<path d="M50 295L50.0 309.5" stroke="#007964" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M50 317L46.09 308.5L53.91 308.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<path d="M40 327h13l7 7v19h-20Z M53 327v7h7" stroke="#007964" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="#fff"/>
+<path d="M45 340h10m-10 5h8" stroke="#007964" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="75" y="347" text-anchor="start" fill="#007964" font-size="18" font-weight="650">DEF</text>
+<path d="M151 327h13l7 7v19h-20Z M164 327v7h7" stroke="#007964" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="#fff"/>
+<path d="M156 340h10m-10 5h8" stroke="#007964" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="186" y="347" text-anchor="start" fill="#007964" font-size="18" font-weight="650">Verilog</text>
+<text x="499" y="347" text-anchor="end" fill="#52677b" font-size="17" font-weight="500">One saved design</text>
+<path d="M50 361L50.0 380.5" stroke="#007964" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M50 388L46.09 379.5L53.91 379.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<path d="M76 375L503 375" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="50" cy="413" r="11" fill="#e2f4ee" stroke="#007964" stroke-width="1.5"/>
+<path d="M45 413l3.5 3.5 7-8" stroke="#007964" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="75" y="419" text-anchor="start" fill="#142e45" font-size="19" font-weight="650">Contest scripts</text>
+<text x="499" y="419" text-anchor="end" fill="#52677b" font-size="17" font-weight="500">Validate, measure, score</text>
+</svg>
