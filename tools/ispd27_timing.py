@@ -34,16 +34,18 @@ def _clock(f, x1, x2, y, level, label, source):
 
 
 def _intro():
-    f = Fig("intro-edge", 472, "HOLD TIMING", "The old bit must last until 75 ps")
-    for x, label in [(63, "Launch"), (389, "Capture")]:
+    f = Fig("intro-edge", 510, "HOLD TIMING", "The right input changes 10 ps too soon")
+    for x, label in [(74, "Left"), (378, "Right")]:
         f.text(x + 44, 105, label, 19, INK, "middle", 600)
         _register(f, x, 136, 88)
-    f.arrow(151, 136, 389, 136, TEAL, 3)
-    f.text(270, 121, "Data   0 → 1", 19, TEAL, "middle", 600)
-    _clock(f, 63, 389, 136, 192, "Clock", 270)
+    f.text(27, 142, "1", 19, TEAL, "middle", 600)
+    f.arrow(41, 136, 74, 136, TEAL, 3)
+    f.arrow(162, 136, 378, 136, TEAL, 3)
+    f.text(270, 123, "0 → 1", 19, TEAL, "middle", 600)
+    _clock(f, 74, 378, 136, 192, "Clock", 270)
 
     # The red strip is the part of the full hold window lost to early data.
-    f.rect(18, 216, 504, 239)
+    f.rect(18, 216, 504, 277)
     launch, capture, arrival, limit = [170 + 4 * t for t in (0, 40, 65, 75)]
     f.rect(capture, 284, limit - capture, 100, SKY, r=0)
     f.rect(arrival, 284, limit - arrival, 100, ROSE, r=0)
@@ -60,9 +62,9 @@ def _intro():
         f.line(x, top, x, 384, c, 1.5, "3 4")
         f.text(x, 406, str(t), 18, c, "middle", 600)
     for y, name, x, color in [
-        (247, "Launch CK", launch, BLUE),
-        (307, "Capture CK", capture, BLUE),
-        (357, "Input D", arrival, TEAL),
+        (247, "Left CK", launch, BLUE),
+        (307, "Right CK", capture, BLUE),
+        (357, "Right D", arrival, TEAL),
     ]:
         f.text(34, y + 6, name, 18, INK, weight=600)
         _edge(f, 143, x, 501, y, color)
@@ -71,8 +73,12 @@ def _intro():
     _measure(f, capture, limit, 282)
     f.text(236, 355, "Old bit   0", 18, TEAL, "middle", 600)
     f.text(489, 371, "1", 18, TEAL, "middle", 600)
+    _measure(f, capture, arrival, 428, TEAL)
     _measure(f, arrival, limit, 428, RED)
-    f.text(412, 435, "10 ps too early", 21, RED, "end", 700)
+    f.path("M380 428 V448 H275", TEAL, 1.6)
+    f.path("M450 428 V474 H275", RED, 1.6)
+    f.text(258, 454, "0 held for 25 ps", 19, TEAL, "end", 600)
+    f.text(258, 480, "10 ps short", 19, RED, "end", 700)
     f.save()
 
 

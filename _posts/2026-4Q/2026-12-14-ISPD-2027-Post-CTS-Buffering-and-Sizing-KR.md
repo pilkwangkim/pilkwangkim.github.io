@@ -1,6 +1,6 @@
 ---
-title: "ISPD 2027 대회 가이드 — 여러 동작 조건에서 Setup과 Hold 맞추기"
-description: "데이터가 너무 늦게 도착하면 setup을, 너무 일찍 도착하면 hold를 위반합니다. 참가자는 clock tree를 그대로 두고 buffer의 위치와 gate의 크기를 조절해 두 종류의 위반을 줄이는 프로그램을 만듭니다. 공개 AES 회로로 타이밍과 전력, 실행 시간이 점수에 어떻게 반영되는지 계산해 봅니다."
+title: "ISPD 2027: 칩 설계를 위한 신호 타이밍 최적화"
+description: "데이터가 너무 늦게 도착하면 setup을, 너무 일찍 도착하면 hold를 위반합니다. ISPD 2027 참가자는 clock tree를 그대로 두고 buffer 배치와 gate 크기를 조절해 두 종류의 위반을 최소화하는 프로그램을 만듭니다. 공개 AES 회로를 예로 들어 타이밍을 개선하면서 전력과 실행 시간까지 고려해야 하는 이유를 점수로 계산해 봅니다."
 date: 2026-12-12 09:00:00 +0900
 categories: [Engineering, VLSI]
 tags: [dtco, physical-design, ispd-2027, buffering, eda, gate-sizing, openroad, optimization, static-timing-analysis]
@@ -21,6 +21,8 @@ translation_key: ispd-2027-post-cts-buffering-and-sizing
 ---
 
 <style>
+article .content :is(h2,h3)[id]{scroll-margin-top:4.5rem}
+article .content :is(#hold-limits,#design-costs,#vt-step,#rank-edits,#compare-methods){scroll-margin-top:9rem}
 .ispd-plot{max-width:576px;margin:1.8rem auto 2rem;scroll-margin-top:4.5rem}
 @media(min-width:769px){
 .gslide-image img[src*="/assets/img/posts/ispd-2027/"][src$=".svg"]{width:min(88vw,900px);height:auto;max-height:94vh;object-fit:contain}
@@ -38,41 +40,66 @@ article .content table.ispd-slacks:not(.rouge-table) :is(th,td):first-child{whit
 article .content details.ispd-proof{padding:.6rem .7rem}
 article .content mjx-container[display="true"]{font-size:min(104%,4.6vw)!important}
 }
+@media(max-width:575.98px){
+article.technical-article .content .table-wrapper table:is(.ispd-hold,.ispd-contributions){width:100%;min-width:0;font-size:.84rem;font-variant-numeric:tabular-nums}
+article.technical-article .content .table-wrapper table:is(.ispd-hold,.ispd-contributions) :is(th,td){padding:.52rem .27rem;white-space:nowrap}
+}
+@media(max-width:415px){
+article.technical-article .content .table-wrapper table.ispd-contributions{font-size:clamp(.73rem,3.6vw,.84rem)}
+article.technical-article .content .table-wrapper table.ispd-contributions :is(th,td){padding:.45rem .11rem}
+}
 </style>
 
-회로에 **0**이 저장돼 있습니다. 다음 순간에 이 자리에 **1**을 쓰면서, 원래 있던 **0**은 옆 칸으로 옮기려고 합니다. 두 칸에 동시에 신호를 보내도 0을 제대로 옮길 수 있을까요?
+칩 안에서 신호가 너무 늦게 도착하면 다음 계산을 제때 시작할 수 없습니다. 반대로 **다음 값이 너무 빨리 도착하면 지금 값을 제대로 저장하지 못할 수 있습니다.** 이때는 신호를 일부러 늦추는 편이 낫습니다.
 
-한 칸에 1비트를 저장하는 회로를 **flip-flop**이라고 합니다. 그림 1에서 왼쪽은 보내는 쪽(Launch), 오른쪽은 받는 쪽(Capture)입니다. 여기서는 세 단자(pin)만 보면 됩니다.
+**Flip-flop**은 0이나 1을 저장하는 1비트 회로입니다. 두 개를 나란히 놓고 왼쪽의 출력 **Q**를 오른쪽의 입력 **D**에 연결합니다. 각 flip-flop에서 D는 새로 들어오는 값이고 Q는 현재 저장된 값입니다. **D가 바뀌어도 Q가 곧바로 따라 바뀌지는 않습니다.**
 
-- **D**로 저장할 값이 들어옵니다.
-- **CK**로는 값을 읽을 때를 알려 주는 주기적인 신호인 **clock**이 들어옵니다. 여기서는 clock이 0에서 1로 바뀌는 순간(**상승 edge**)에 D를 읽습니다.
-- **Q**에는 저장된 값이 나옵니다. D를 읽은 뒤 Q가 새 값으로 바뀌기까지는 시간이 조금 걸립니다.
+두 flip-flop에 **clock**이라는 신호를 보냅니다. 그림 1의 **CK**가 이 신호를 받는 단자입니다. 이 회로에서는 clock이 0에서 1로 바뀌는 **상승 edge**마다 두 flip-flop이 각자 D에 들어온 값을 읽습니다. 그 값은 잠시 뒤 Q에 나타납니다.
 
-왼쪽 Q를 오른쪽 D에 연결합니다. 이번 edge에서 왼쪽이 1을 읽을 때 오른쪽은 아직 0을 읽어야 합니다. 오른쪽에서 1을 읽을 차례는 **다음 edge**입니다. 문제는 같은 clock 신호도 두 곳에 도착하는 시각이 다르다는 겁니다.
+왼쪽과 오른쪽에 모두 0이 저장된 상태에서 왼쪽 D에 1을 넣고 그대로 둡니다. 저장된 값을 **왼쪽 Q, 오른쪽 Q 순서**로 쓰면 처음 상태는 `00`입니다. 이 회로가 해야 할 일은 **상승 edge마다 1을 오른쪽으로 한 칸씩 옮기는 것**입니다.
 
-<figure class="ispd-plot">
-<img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/intro-edge.svg" alt="두 flip-flop에 같은 clock이 들어간다. 수신 쪽 D가 hold 구간이 끝나는 75 ps보다 이른 65 ps에 바뀐다." width="540" height="472">
-<figcaption>그림 1. 두 번째 flip-flop의 clock 파형(Capture CK)에서 상승 edge를 찾고 그 아래 D 파형을 보세요. 40&nbsp;ps부터 75&nbsp;ps까지 이전 값이 유지돼야 합니다. 빨간 구간이 부족한 10&nbsp;ps를 나타냅니다.</figcaption>
+- **첫 번째 edge 뒤에는 `10`이 돼야 합니다.** 왼쪽은 1을 읽습니다. 그 1이 왼쪽 Q에 나타나 배선을 거쳐 오른쪽 D까지 가려면 시간이 걸립니다. 그동안 오른쪽은 왼쪽에서 온 이전 값 0을 읽어야 합니다.
+- **두 번째 edge 뒤에는 `11`이 돼야 합니다.** 이제 오른쪽 D에도 1이 도착했습니다. 왼쪽 D는 여전히 1이므로 양쪽 모두 1을 읽습니다.
+
+따라서 정상적인 순서는 **`00` → `10` → `11`**입니다. 문제는 첫 번째 edge에서 오른쪽이 0을 제대로 저장할 수 있느냐입니다.
+
+상승 edge는 값을 읽는 기준 시각입니다. 실제로는 flip-flop 내부에 값이 자리 잡는 데 시간이 걸려 **edge 직전과 직후에도 잠시 입력이 그대로여야 합니다.** 그림 1에서는 오른쪽에 clock이 도착한 뒤 35 ps 동안 0이 유지돼야 하는데, 25 ps 만에 1로 바뀝니다. 1 ps(picosecond)는 1조 분의 1초입니다.
+
+<figure class="ispd-plot" id="first-edge">
+<img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/intro-edge.svg" alt="왼쪽 D에는 1이 들어온다. 오른쪽 clock이 40 ps에 상승한 뒤 오른쪽 입력 D가 65 ps에 0에서 1로 바뀐다. 0을 유지해야 할 75 ps까지 10 ps가 부족하다." width="540" height="510">
+<figcaption>그림 1. 첫 번째 상승 edge를 따라갑니다. 파란색 두 줄은 왼쪽과 오른쪽의 clock입니다. 초록색은 오른쪽으로 들어오는 값(Right D)입니다. 오른쪽에 실제로 저장된 값(Q)은 이 그림에 나오지 않습니다.</figcaption>
 </figure>
 
-왼쪽에 clock이 도착한 순간을 0 ps로 잡겠습니다. 1 ps(picosecond)는 1조 분의 1초입니다. 오른쪽에는 같은 edge가 40 ps에 도착합니다. 이때부터 35 ps 동안은 D가 그대로여야 0을 안정적으로 읽을 수 있습니다. 그런데 **40 + 35 = 75 ps**까지 버텨야 할 0이 65 ps에 1로 바뀌었습니다. 입력이 10 ps 일찍 바뀐 겁니다. 이렇게 이전 값을 충분히 오래 유지하지 못하면 **hold 위반**입니다.
+- **0 ps**에 왼쪽이 1을 읽습니다. 이 값이 왼쪽 Q에 나타나 배선을 거쳐 오른쪽 D까지 가는 데 65 ps가 걸립니다.
+- **40 ps**에 같은 edge가 오른쪽에 도착합니다. Clock도 배선을 거치므로 양쪽에 도착하는 시각이 다를 수 있습니다. 이때 D는 0입니다. 이후에도 35 ps 동안, 즉 **40 + 35 = 75 ps까지** 0을 유지해야 합니다. 이 35 ps가 **hold time**입니다.
+- **65 ps**에 오른쪽 D가 1로 바뀝니다. 0이 유지된 시간은 65 − 40 = 25 ps입니다. 필요한 35 ps보다 10 ps 짧으므로 **hold 위반**입니다.
 
-Clock 주파수를 낮추면 *다음* edge가 늦게 옵니다. 이번 edge의 도착 시각 차이는 여전히 40 ps입니다. 여기서는 입력과 똑같은 값을 조금 뒤에 내보내는 **buffer**를 데이터 경로에 넣으면 어떨까요? 새 값의 도착을 늦추면 0을 읽을 시간을 벌 수 있습니다. 다만 너무 늦추면 다음 edge가 오기 전에 1을 준비하지 못합니다. 이것이 **setup 위반**입니다.
+**그럼 오른쪽에 1이 저장됐을까요?** 그림만으로는 알 수 없습니다. 65 ps에 1로 바뀐 것은 오른쪽 **입력 D**입니다. 오른쪽 **출력 Q**는 정상적으로 0을 유지할 수도 있습니다. 다만 [안정적으로 저장하는 데 필요한 시간][ff-timing]이 모자라므로 첫 번째 edge 뒤의 상태가 `10`이라고 보장할 수 없습니다.
 
-[ISPD 2027 대회][contest]의 과제는 칩 전체를 놓고 **어디에서 지연을 줄이고, 어디에 더할지 결정하는 프로그램**을 만드는 것입니다. 주최 측은 참가자 프로그램을 비공개 설계 여덟 개에 실행해 timing과 전력, 배치·배선 변화, 실행 시간을 채점합니다.
+Clock 주파수를 낮추면 **다음** edge가 늦게 옵니다. 이번 edge에서 부족한 10 ps는 그대로입니다. 대신 데이터 경로에 **buffer**를 하나 넣어 봅시다. Buffer는 입력과 같은 값을 잠시 뒤에 내보냅니다. 새 값이 20 ps 늦게 도착하면 오른쪽 D가 바뀌는 시각은 65 + 20 = **85 ps**입니다. 75 ps를 지나고도 10 ps가 더 남습니다.
 
-> **위반이 남아 있는데 왜 감점은 없을까요?** 공개된 암호화 회로 AES를 가장 빠른 조건에서 검사하면 195곳에서 데이터가 너무 일찍 바뀝니다. 주최 측이 최적화한 회로에도 일곱 곳이 남았습니다. 그런데 12월 채점 기준으로 이 일곱 곳의 **hold 감점은 0점**입니다. [공개 데이터로 계산해 보기](#public-data)
+반대로 다음 edge가 오기 **전**에는 새 값이 미리 도착해 있어야 합니다. 이때 필요한 최소 시간이 **setup time**입니다. 신호를 지나치게 늦춰 이 시간을 확보하지 못하면 **setup 위반**입니다. [3절 실습](#timing)의 예에서는 가장 느릴 때 마감까지 30 ps가 남습니다. 따라서 hold에 필요한 10 ps는 더하되 30 ps를 넘길 수는 없습니다.
+
+[ISPD 2027 대회][contest]에서는 **어느 신호를 얼마나 앞당기거나 늦출지** 결정하는 프로그램을 만듭니다. 주최 측은 이 프로그램을 비공개 설계 여덟 개에 실행해 timing과 전력, 배치·배선 변화, 실행 시간을 함께 채점합니다. 이때 회로가 시간 조건을 만족하는지와 대회에서 몇 점을 얻는지는 별도로 따져야 합니다.
+
+> **주최 측이 최적화한 AES 암호화 회로는 가장 빠른 조건(BC)에서 일곱 곳이 hold를 위반합니다. 그런데 왜 hold 감점은 0점일까요?**
+>
+> **가장 큰 위반 폭과 일곱 곳의 위반 폭 합계가 모두 [채점 허용치][config] 이내이기 때문입니다.** [주최 측 측정값][aesr]을 보면 최댓값은 **0.7747 ps**로 10 ps보다 작고, 합계는 **2.786 ps**로 1,000 ps보다 작습니다. [12월 잠정 채점식][scorer]은 각각의 초과분만큼만 점수를 깎습니다. [7절](#public-data)에서 원본의 195곳과 비교하고 나머지 두 동작 조건도 계산해 봅니다.
 {: .prompt-tip }
 
-**회로 이해하기** · [OpenROAD](#openroad) · [Timing 실습](#timing) · [허용되는 변경](#moves) · [PPA](#ppa) · [채점식](#score)
+**회로와 타이밍** · [1절 OpenROAD](#openroad) · [2절 clock 모형](#2-ideal-clock에서-실제-clock-tree로) · [3절 실습](#timing) · [4절 회로 변경](#moves)과 [PPA](#ppa) · [5절 동작 조건](#scenes)
 
-**직접 해 보기** · [Python 예제](#examples) · [AES 실행](#run) · [보고서 읽기와 첫 최적화](#optimizer) · [제출](#delivery)
+**채점과 실험** · [6절 채점식](#score) · [7절 AES 계산](#public-data) · [8절 Python 예제](#examples)와 [실행 환경](#run) · [9절 보고서 읽기](#optimizer)
+
+**최적화와 제출** · [10절 후보 선택](#rank-edits) · [11절 비교 실험](#compare-methods) · [12절 제출](#delivery)
 
 ## 1. 어떤 설계를 받아 무엇을 돌려줄까?
 
-[International Symposium on Physical Design][symposium]은 논리 회로를 실제 칩으로 구현하는 방법을 다루는 학술대회입니다. 예를 들어 두 수를 더해 결과를 저장하는 회로를 생각해 봅시다. 여러 비트를 한꺼번에 저장하려면 앞에서 본 flip-flop을 나란히 두면 됩니다. 이런 저장 장치를 **register**라고 합니다. 한 비트만 다룰 때는 flip-flop 하나를 가리켜 register라고도 합니다.
+참가자는 **부품의 위치와 clock을 전달할 경로가 이미 정해진 설계**를 받습니다. 참가자가 만든 프로그램은 데이터 경로를 수정한 뒤 **어떤 부품을 어떻게 연결했는지**와 **각 부품을 어디에 놓았는지**를 두 파일에 담아 돌려줍니다. 그림 1에서 1이 도착하기까지 걸린 65 ps도 부품의 종류와 배선 길이에 따라 달라집니다.
 
-회로의 동작을 RTL(register-transfer level)로 기술할 때는 어느 register에 덧셈 결과를 저장할지만 정해도 됩니다. 실제 칩을 만들려면 자리올림을 어떤 논리 소자(**gate**)로 계산할지, 각 소자를 어디에 놓을지, 각 비트에 clock이 언제 도달할지도 정해야 합니다. 이 선택에 따라 같은 덧셈을 얼마나 빨리 반복할 수 있는지가 달라집니다.
+[International Symposium on Physical Design(ISPD)][symposium]은 논리 회로를 실제 칩으로 구현하는 방법을 다루는 학술대회입니다. 그림 1처럼 한 비트를 저장할 때는 flip-flop 하나면 충분합니다. 여러 비트를 한꺼번에 저장할 때는 flip-flop을 여러 개 묶어 **register**를 만듭니다. 한 비트짜리 register는 flip-flop 하나입니다.
+
+그림 1의 동작을 **RTL(register-transfer level)**로 기술할 때는 ‘clock이 한 번 뛸 때마다 왼쪽 register에 있던 값을 오른쪽으로 옮긴다’고 정할 수 있습니다. 칩에 구현할 때는 그 값을 어떤 논리 소자(**gate**)와 배선을 거쳐 전달할지, 두 register를 어디에 놓을지까지 정해야 합니다. 같은 `00` → `10` → `11`을 의도해도 실제로 0을 읽을 시간이 충분한지는 이 선택에 따라 달라집니다.
 
 UC San Diego ABKGroup의 Yiting Liu가 이끄는 2027년 대회의 정식 명칭은 **MCMM Post-CTS Buffering and Sizing**입니다. 참가자가 받는 설계는 이미 다음 세 단계를 거쳤습니다.
 
@@ -85,10 +112,12 @@ UC San Diego ABKGroup의 Yiting Liu가 이끄는 2027년 대회의 정식 명칭
 <figcaption>그림 2. 위쪽 회로도에서 U2가 신호를 보내는 곳은 U3입니다. 아래쪽 배치도에서는 U2와 U3가 얼마나 떨어져 있는지도 알 수 있습니다. 파란 선은 clock 배선입니다.</figcaption>
 </figure>
 
-그림 2의 U1, U2, U3는 각각 instance의 이름입니다. 회로를 따라갈 때는 `U1/Q`처럼 **어느 부품의 어느 pin인지** 표시합니다. U1의 출력 Q에서 출발해 보겠습니다.
+그림 2의 U1, U2, U3는 각각 instance의 이름입니다. `U1/Q`는 U1의 출력 단자(pin) Q를 뜻합니다. 여기서 출발한 신호는 **n1 → 삼각형으로 그린 buffer U2 → n2**를 거쳐 `U3/D`에 도착합니다.
 
 - 같은 신호를 주고받도록 연결된 pin들의 집합이 **net**입니다. 신호를 내보내는 출력 pin이 **driver**, 신호를 받는 입력 pin 하나하나가 **load**입니다. 한 출력에 연결된 load의 개수를 **fanout**이라고 합니다.
 - Cell 안에서 입력의 변화가 출력으로 어떻게 전달되는지 나타내는 관계가 **timing arc**입니다. 신호가 배선과 cell을 따라 목적지까지 가는 길이 **path**입니다.
+
+그림 3에서는 buffer 앞에서 배선을 갈라 F에도 신호를 보냅니다. n1에 직접 연결된 입력은 `F/D`와 buffer의 `U/A`이므로 **fanout은 2**입니다. `G/D`로 가는 신호는 U를 지나 새 net인 n2를 따라갑니다.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/net-path.svg" alt="Q에서 나온 n1은 F의 D와 buffer U의 입력으로 갈라진다. U의 출력은 별도 net인 n2를 거쳐 G의 D로 간다." width="540" height="324">
@@ -100,11 +129,11 @@ UC San Diego ABKGroup의 Yiting Liu가 이끄는 2027년 대회의 정식 명칭
 ### OpenROAD는 어디에 쓰일까?
 {: #openroad }
 
-[**OpenROAD**][road]는 회로의 부품을 배치하고 배선을 연결한 뒤 신호가 제때 도착하는지 분석할 수 있는 오픈소스 프로그램입니다. 그림 3에서 U를 교체하려는 참가자가 이 도구를 어떻게 쓸 수 있는지 보겠습니다.
+[**OpenROAD**][road]는 칩에 부품을 배치하고 배선을 연결한 뒤 신호가 제때 도착하는지 분석하는 오픈소스 프로그램입니다. 그림 3에서 U를 바꿀 때도 이 도구로 교체 전후의 F와 G를 함께 검사할 수 있습니다.
 
-1. **U는 어디에 있고 무엇과 연결돼 있을까?** [OpenDB][odb]는 설계를 메모리에 저장합니다. 여기서 U의 위치와 종류, n1에 함께 연결된 F의 입력을 찾을 수 있습니다.
-2. **새 배선은 신호를 얼마나 늦출까?** 대략적인 배선 경로를 정하는 **global routing**을 거치면 배선의 저항(R)과 정전용량(C)을 추정할 수 있습니다. 이 두 값은 전압이 바뀌는 데 걸리는 시간에 영향을 줍니다.
-3. **F와 G 모두 제때 값을 읽을 수 있을까?** [OpenSTA][sta]는 각 cell의 지연 정보와 배선 RC, clock 주기 등의 제약을 이용해 신호가 가장 이르거나 늦게 도착할 시각을 계산합니다. 입력 비트를 하나씩 바꿔 가며 시뮬레이션하지 않고 경로의 지연을 따지는 이 방법을 **static timing analysis(STA)**라고 합니다.
+1. **연결을 확인합니다.** 설계를 메모리에 보관하는 [OpenDB][odb]에서 U의 위치와 종류를 읽고, U와 함께 n1에 연결된 F의 입력을 찾습니다.
+2. **배선의 전기적 특성을 추정합니다.** 먼저 **global routing**으로 대략적인 배선 경로를 정합니다. 배선이 어디를 얼마나 길게 지나가는지 알면 전압이 바뀌는 데 영향을 주는 저항(R)과 정전용량(C)을 추정할 수 있습니다.
+3. **F와 G에서 각각 setup과 hold를 검사합니다.** [OpenSTA][sta]는 cell의 지연 정보와 배선 RC를 이용해 신호가 가장 이르거나 늦게 도착할 시각을 계산하고, clock 주기 등 설계 조건에 비춰 여유 시간을 구합니다. 입력 비트를 하나씩 바꿔 가며 시뮬레이션하지 않고 경로를 따라 시간을 계산하는 방법을 **static timing analysis(STA)**라고 합니다.
 
 <figure class="ispd-plot" id="toolchain">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/toolchain.svg" alt="참가자 프로그램이 OpenROAD로 변경 효과를 확인하고 채택 여부를 결정한다. 대회 평가기는 저장된 DEF와 Verilog를 읽는다." width="540" height="470">
@@ -157,6 +186,8 @@ DFF G (.CK(clk), .D(n2),  .Q(qg));
 
 </details>
 
+U를 바꾸면 데이터가 도착하는 시각은 달라집니다. 하지만 참가자는 F와 G에 clock을 보내는 회로를 바꿀 수 없습니다. 그림 1의 데이터 경로를 그대로 두고 clock 도착 시각만 달리 계산해 보면 이 제약이 왜 중요한지 알 수 있습니다.
+
 ## 2. Ideal clock에서 실제 clock tree로
 
 처음 예제에서 두 flip-flop에 clock이 동시에 도착한다고 가정해 봅시다. D는 35 ps까지만 0을 유지하면 됩니다. 새 값이 65 ps에 도착하니 **30 ps 여유**가 있습니다. 이제 받는 쪽 clock만 40 ps 늦춰 봅시다. D가 75 ps까지 버텨야 하므로 이번에는 **10 ps가 부족**합니다. 데이터 경로는 그대로인데 검사 결과가 뒤집혔습니다.
@@ -183,21 +214,25 @@ DFF G (.CK(clk), .D(n2),  .Q(qg));
 
 </details>
 
-그렇다면 보내는 쪽과 받는 쪽의 clock 도착 시각을 모두 알 때, 데이터는 언제부터 언제까지 도착해야 할까요?
-
 ## 3. 데이터가 너무 일찍 또는 너무 늦게 도착하면 어떻게 될까?
 {: #timing }
 
-이번에는 그림 6처럼 clock 신호가 **출발한 순간**을 0으로 잡겠습니다. 같은 edge가 데이터를 보내는 **launch register**에는 L = 100 ps에, 데이터를 받는 **capture register**에는 C = 140 ps에 도착합니다. 두 시각의 차이가 **clock skew**입니다. 여기서는 s = C − L = +40 ps입니다. 부호가 양수이면 받는 쪽에 clock이 늦게 도착합니다. **Propagated clock** 모형에서는 clock tree를 이루는 cell과 배선을 따라 각 register에 clock이 도착하는 시각을 계산합니다.
+그림 1의 첫 번째 edge에서 오른쪽 D는 **75 ps까지** 0을 유지해야 했습니다. 연속한 상승 edge 사이의 시간인 **clock 주기**를 800 ps로 두면, 오른쪽에 다음 edge가 도착하는 시각은 40 + 800 = 840 ps입니다. Setup time이 40 ps라면 그보다 40 ps 앞선 **840 − 40 = 800 ps까지** 1이 도착해야 합니다.
+
+따라서 오른쪽 D가 0에서 1로 바뀌어도 되는 구간은 **75~800 ps**입니다. 이보다 일찍 바뀌면 이번에 저장할 0이, 늦게 바뀌면 다음에 저장할 1이 문제가 됩니다. 가장 빨리 전달될 때 65 ps가 걸리고 가장 느릴 때 770 ps가 걸린다고 가정하면, 65 ps는 구간 밖이고 770 ps는 안에 있습니다.
+
+실제 timing 보고서는 clock이 출발한 시각부터 표시하기도 합니다. 그림 6에서는 두 register 사이의 논리 소자와 배선을 **Logic + RC**로 묶어 표시하고, 시간의 기준을 왼쪽 register에서 clock의 출발점으로 옮겼습니다. Clock이 왼쪽에 도착하기까지 100 ps가 걸리므로, **모든 시각에 100 ps를 더하면** 같은 허용 구간이 **175~900 ps**가 됩니다. 데이터가 이동하는 데 걸리는 시간은 그대로입니다.
+
+데이터를 보내는 **launch register**에 clock이 도착하는 시각은 L = 100 ps, 데이터를 받는 **capture register**에는 C = 140 ps입니다. 이 차이가 **clock skew**입니다. 여기서는 s = C − L = +40 ps로, 양수이면 받는 쪽에 clock이 늦게 도착합니다. **Propagated clock** 모형에서는 clock tree의 cell과 배선을 따라 각 register까지 걸리는 시간을 계산합니다.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/clock.svg" alt="Clock이 launch pin에 100 ps, capture pin에 140 ps에 도착한다. Q와 D 사이에는 논리 회로와 배선의 RC가 있다." width="540" height="356">
 <figcaption>그림 6. 파란 선은 같은 clock edge가 두 register에 도달하는 경로이고 초록색 선은 데이터 경로입니다. 수신 쪽에 clock이 40&nbsp;ps 늦게 도착하면 setup 여유가 40&nbsp;ps 늘고 hold 여유는 그만큼 줄어듭니다.</figcaption>
 </figure>
 
-받는 쪽 register는 이번 edge에서 **원래 값**을 읽고, 다음 edge에서 **새 값**을 읽어야 합니다. 그렇다면 D의 값이 언제부터 바뀌어도 될까요? 이른 쪽 경계를 확인하는 게 **hold** 검사입니다. 반대로 늦어도 언제까지 새 값이 도착해야 할까요? 이쪽은 **setup** 검사입니다. 각 검사에서 남는 시간을 **slack**이라고 합니다. 음수면 그만큼 시간이 부족합니다.
+각 경계까지 남은 시간을 **slack**이라고 합니다. 도착 시각이 허용 구간 안에 있으면 slack은 0 이상이고, 경계를 벗어나면 부족한 시간만큼 음수가 됩니다.
 
-보내는 쪽 register에 clock이 도착한 뒤 출력 Q가 바뀌기까지도 시간이 걸립니다. 이 시간(**clock-to-Q**)에 Q에서 D까지 거치는 gate와 배선의 지연을 더해 봅시다. 이 예에서 새 값이 D에 도착하기까지는 짧게는 65 ps, 길게는 770 ps가 걸립니다. 가장 빠를 때 hold를, 가장 느릴 때 setup을 검사합니다.
+데이터 경로에서는 먼저 왼쪽 register가 clock을 받은 뒤 Q가 바뀔 때까지의 시간(**clock-to-Q**)을 셉니다. 여기에 Q에서 D까지 거치는 gate와 배선의 지연을 더한 값이 앞서 가정한 65 ps 또는 770 ps입니다. 65 ps는 가장 이른 도착이 문제인 hold 검사에, 770 ps는 가장 늦은 도착이 문제인 setup 검사에 씁니다.
 
 주기 T가 800 ps라면 받는 쪽에 clock edge가 140 ps와 940 ps에 도착합니다. 첫 edge가 **지난 뒤** 35 ps 동안은 D의 원래 값이 유지돼야 합니다. 다음 edge가 **오기 전** 40 ps 동안은 이미 새 값이 들어와 있어야 합니다. 여기서는 setup에 필요한 시간과 skew가 우연히 40 ps로 같습니다.
 
@@ -208,14 +243,16 @@ DFF G (.CK(clk), .D(n2),  .Q(qg));
 {: .ispd-slacks }
 
 <figure class="ispd-plot" id="ispd-slack-window">
-<img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/slack-window.svg" alt="Setup 경로는 900 ps보다 이른 870 ps에, hold 경로는 175 ps보다 이른 165 ps에 도착한다." width="540" height="484">
-<figcaption>그림 7. 두 신호 모두 경계 시각보다 일찍 도착했는데 setup만 통과합니다. 초록색으로 표시한 쪽이 각 검사를 통과하는 범위입니다. 시간의 기준은 clock이 출발한 순간입니다.</figcaption>
+<img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/slack-window.svg" alt="같은 경로에서 가장 늦은 도착은 870 ps로 setup 조건을 만족하지만, 가장 이른 도착은 165 ps로 hold 기한인 175 ps보다 10 ps 이르다." width="540" height="484">
+<figcaption>그림 7. 같은 데이터가 가장 늦게 도착할 때(870 ps)는 900 ps 마감까지 30 ps가 남습니다. 가장 일찍 도착할 때(165 ps)는 175 ps보다 10 ps 빨라 hold를 위반합니다. 초록색은 각 검사를 통과하는 구간입니다.</figcaption>
 </figure>
 
-Hold 행의 두 시각에서 각각 100 ps를 빼면 처음 예제로 돌아옵니다. D가 75 ps까지 원래 값을 유지해야 하는데 65 ps에 바뀔 수 있어 10 ps가 모자랍니다. 아래 실습에서도 보내는 쪽 register에 clock이 도착한 순간을 0으로 잡습니다.
+**Setup에는 30 ps가 남고 hold에는 10 ps가 모자랍니다.** Hold 행의 두 시각에서 100 ps씩 빼면 그림 1과 같은 결과입니다. 75 ps까지 0을 유지해야 하는데 65 ps에 1이 도착했습니다. 아래 실습에서도 그림 1처럼 왼쪽에 clock이 도착한 순간부터 시간을 잽니다.
 
 <details class="ispd-proof" markdown="1">
 <summary>Setup과 hold에서 빼는 순서가 반대인 이유</summary>
+
+Setup에서는 마감 시각보다 일찍 도착할수록, hold에서는 원래 값을 유지해야 하는 시각보다 늦게 도착할수록 여유가 큽니다. 그래서 빼는 순서가 반대입니다.
 
 D에 새 값이 도착하는 시각(**arrival time**)을 A, 각 검사에서 기준이 되는 시각(**required time**)을 R이라고 하겠습니다. 출발 시각 L에 최소 지연 *d*<sub>min</sub> 또는 최대 지연 *d*<sub>max</sub>를 더하면 A가 됩니다. Setup과 hold에 필요한 시간 *U*<sub>s</sub>와 *U*<sub>h</sub>에는 각각 cell 라이브러리의 요구 시간과 설계 제약에 명시된 clock uncertainty가 포함됩니다. 두 검사에서 L과 C는 같다고 가정합니다.
 
@@ -228,7 +265,7 @@ R_h&=C+U_h.
 \end{aligned}
 $$
 
-Setup에서는 마감 시각보다 일찍 도착할수록, hold에서는 원래 값을 유지해야 하는 시각보다 늦게 도착할수록 여유가 큽니다. 그래서 빼는 순서가 반대입니다. 두 식에 s = C − L을 대입하면 받는 쪽에 clock이 늦게 도착할수록 setup 여유는 늘고 hold 여유는 줄어드는 이유가 보입니다.
+아래 두 식에 s = C − L을 대입하면 받는 쪽에 clock이 늦게 도착할수록 setup 여유는 늘고 hold 여유는 줄어드는 이유가 보입니다.
 
 $$
 \begin{aligned}
@@ -252,7 +289,23 @@ Hold를 맞추려면 적어도 10 ps를 더해야 합니다. Setup까지 맞추�
 
 {% include interactive/article-lab.html id="ispd-timing-window" %}
 
-이번에는 **해가 없을 때**를 눌러 보세요. Skew는 그대로인데 주기가 770 ps로 짧아집니다. Setup 쪽에서는 지연을 1 ps도 더할 수 없고, hold 쪽에서는 여전히 10 ps 이상 더해야 합니다. 두 조건을 동시에 만족하는 b는 없습니다.
+**해가 없을 때**를 누르면 주기가 770 ps, 추가 지연이 10 ps로 바뀝니다. Hold는 정확히 0 ps로 통과하지만 setup은 −10 ps입니다. 지연을 줄여 setup을 고치면 바로 hold가 깨집니다.
+
+**두 slack의 합**을 계산하면 그 이유가 보입니다. 주기 T와 skew s를 바꿀 수 있도록 앞의 계산을 다시 써 봅시다. Setup slack을 S<sub>s</sub>, hold slack을 S<sub>h</sub>라고 하겠습니다. 단위는 모두 ps입니다.
+
+$$
+\begin{aligned}
+S_s&=T+s-40-(770+b),\\
+S_h&=65+b-s-35,\\
+S_s+S_h&=T-780.
+\end{aligned}
+$$
+
+지연 b를 늘리면 setup 여유가 줄어든 만큼 hold 여유가 늘어납니다. Skew s를 늘리면 반대로 움직입니다. 두 식을 더하면 b와 s가 사라집니다. 두 slack이 모두 0 이상이려면 합도 0 이상이어야 하므로 주기는 적어도 (770 − 65) + 40 + 35 = **780 ps**여야 합니다.
+
+주기가 780 ps라면 두 slack의 합이 0이므로 둘 다 정확히 0이어야 합니다. Hold 식에 0을 대입하면 **b = s − 30**입니다. 실습에서는 지연을 더할 수만 있으므로 skew가 30 ps 이상일 때만 이 주기를 달성할 수 있습니다. 예를 들어 skew가 0이면 지연을 전혀 더하지 않아도 setup을 만족하려면 770 + 40 = **810 ps**가 필요합니다.
+
+Skew를 40 ps로 두고 주기만 바꿔 보세요. **800 ps**에서는 20 ps의 여유를 양쪽에 나눠 쓸 수 있습니다. **780 ps**에서는 b = 10 ps일 때만 둘 다 정확히 0이 됩니다. **770 ps**에서는 합이 −10 ps라 두 조건을 동시에 만족시킬 수 없습니다. 실습에서는 원리를 확인하려고 주기와 skew를 조절했지만, 대회에서는 주어진 clock과 제약을 유지한 채 데이터 경로를 바꿔야 합니다.
 
 <details class="ispd-proof" markdown="1">
 <summary>Python 실습 · 지연을 얼마나 더하면 두 검사를 모두 통과할까?</summary>
@@ -278,11 +331,11 @@ for b in (0, 8, 10, 20, 30):
 30 0 20 True
 ```
 
-4절에서는 8 ps와 20 ps에 해당하는 두 줄을 보고 buffer를 고릅니다.
+8 ps를 더하면 hold가 여전히 2 ps 부족합니다. 20 ps를 더하면 양쪽 모두 10 ps씩 남습니다. [4절](#ppa)에서는 이 차이로 두 buffer 중 하나를 고릅니다.
 
 </details>
 
-실제 회로에서는 hold를 위반한 짧은 경로와 setup 여유가 가장 작은 긴 경로가 중간에 갈라질 수도 있습니다. 이때는 두 경로에 더하는 지연을 달리할 수 있습니다. 분기점 뒤에서 짧은 쪽에만 buffer를 넣고 긴 쪽은 원래 driver에 연결해 두는 겁니다.
+주기 770 ps에서 해가 없었던 이유는 가장 이른 도착과 가장 늦은 도착을 같은 만큼 늦췄기 때문입니다. 실제 회로에서 hold를 위반하는 짧은 경로와 setup을 간신히 맞추는 긴 경로가 중간에 갈라진다면, 분기점 뒤에서 짧은 쪽에만 buffer를 넣을 수 있습니다. 그러려면 먼저 어떤 경로가 각 검사의 결과를 결정하는지 찾아야 합니다.
 
 <details class="ispd-proof" markdown="1">
 <summary>Skew 하나로 설명하기 어려운 경우</summary>
@@ -295,7 +348,7 @@ Generated clock이나 multicycle 예외가 있으면 기준 edge가 달라질 �
 
 ### 경로 하나에서 timing graph로
 
-어느 경로가 가장 느린지는 어떻게 찾을까요? [Static timing analysis(STA)][sta]에서는 입력값을 하나하나 바꿔 가며 시뮬레이션하지 않고 신호가 전달될 수 있는 경로를 따라 시간을 계산합니다. 그림 8에서 A는 20 ps에, B는 35 ps에 바뀝니다. 그러면 Y가 가장 늦게 바뀌는 쪽은 어디일까요? **각 입력에서 Y까지 걸리는 시간을 더한 뒤에** 비교해야 합니다. A를 거치면 20 + 40 = 60 ps, B를 거치면 35 + 10 = 45 ps입니다. 먼저 도착한 A 쪽이 오히려 더 늦습니다.
+[STA][sta]는 각 입력까지 걸린 시간에 그 입력에서 출력까지의 지연을 더해 경로를 비교합니다. 그림 8에서 A는 20 ps에, B는 35 ps에 바뀝니다. **출력 Y를 가장 늦게 바꿀 수 있는 쪽은 먼저 도착한 A입니다.** A에서 Y까지는 40 ps가 더 걸려 20 + 40 = 60 ps가 됩니다. B 쪽은 10 ps만 더 걸려 35 + 10 = 45 ps에 도착합니다.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/timing-graph.svg" alt="Q에서 Y까지 A를 거치면 20과 40 ps, B를 거치면 35와 10 ps의 지연이 더해진다." width="540" height="462">
@@ -321,6 +374,8 @@ Arrival time은 신호가 흐르는 방향으로, required time은 반대 방향
 경로가 끝나고 timing을 검사하는 지점이 **endpoint**입니다. 앞에서 본 D가 한 예입니다. 여러 경로가 같은 D에 도달하면 그중 가장 작은 slack을 고릅니다. Corner와 mode를 하나씩 짝지은 조합을 **scene**이라고 합니다. 각 scene에서 setup과 hold를 따로 집계합니다.
 
 **Worst negative slack(WNS)**은 모든 endpoint 중 가장 작은 음의 slack입니다. **Total negative slack(TNS)**은 음의 slack을 endpoint당 한 번씩 더한 값입니다. 위반이 없으면 둘 다 0입니다.
+
+[주최 측의 AES 참조 설계][aesr]에서 가장 빠른 조건(BC)만 보면, 앞서 본 일곱 곳의 hold **WNS는 −0.7747 ps**, **TNS는 −2.786 ps**입니다. 부족한 시간을 양수로 표시한 도입부와 달리 보고서에서는 두 값에 음수 부호가 붙습니다. [7절의 계산](#public-data)에서 이 부호를 그대로 씁니다.
 
 네 endpoint의 setup slack이 [−80, −50, −10, +20] ps라면 WNS는 −80 ps이고 TNS는 −80 − 50 − 10 = −140 ps입니다. 마지막에 남는 20 ps로 다른 곳의 부족분을 메울 수 없으므로 +20은 더하지 않습니다.
 
@@ -350,6 +405,8 @@ $$
 ## 4. 회로에서 무엇을 바꿀 수 있을까?
 {: #moves }
 
+그림 9에서 A를 40 ps 앞당기면 setup이 좋아졌습니다. 같은 변경이 가장 이른 도착 시각도 앞당긴다면 hold 여유는 줄어듭니다. 그래서 먼저 **어떤 경로를 얼마나 앞당기거나 늦출지** 정한 다음, 그 효과를 낼 수 있는 부품을 고릅니다.
+
 한쪽 분기만 늦추고 싶을 때는 같은 값을 내보내는 buffer를 넣을 수 있습니다. 값을 뒤집는 inverter를 쓴다면 각 수신단에 원래 값이 전달되도록 해야 합니다. [대회 규정][rules]은 이런 data path의 repeater 변경과 gate sizing, 동등한 입력 pin 교환을 허용합니다. Sizing으로는 transistor가 켜지는 문턱전압을 바꾸거나 출력의 구동력을 바꿀 수 있습니다.
 
 | 변경 | 기대 효과 | 바로 확인할 항목 |
@@ -372,6 +429,8 @@ $$
 </figure>
 
 ### Buffer를 하나 더 거치는데도 신호가 빨라지는 이유
+
+긴 배선을 buffer로 나누면 원래 driver는 앞쪽 배선만 충전하고 나머지는 buffer가 맡습니다. **배선에서 아낀 시간이 buffer 자체와 부하 변화로 늘어난 시간보다 크면** 신호가 더 빨리 도착합니다.
 
 Driver는 배선과 각 수신 pin에 전하를 공급합니다. 배선과 수신 pin들의 정전용량을 더하면 driver가 감당할 **부하** C<sub>L</sub>를 대략 알 수 있습니다. 단위로는 펨토패럿(fF)을 많이 씁니다. 수신 pin의 개수가 **fanout**입니다. Fanout이 같아도 한쪽 배선이 훨씬 길면 부하는 크게 달라질 수 있습니다.
 
@@ -398,7 +457,7 @@ $$
 
 배선이 길어지면 저항과 정전용량이 함께 커집니다. 균일한 배선을 가정하면 길이가 두 배가 될 때 배선 자체의 지연은 네 배로 늘어납니다. 반대로 한가운데 buffer를 넣어 뒷부분을 따로 구동하면 앞뒤 두 구간의 지연은 각각 원래의 1/4로 줄어듭니다.
 
-배선에서 줄어든 지연이 buffer 자체의 지연과 부하 변화로 생긴 추가 지연보다 크면, 신호가 cell 하나를 더 거쳐도 목적지에 더 빨리 도착합니다.
+따라서 그림 13에서는 배선 자체의 지연이 1/4 + 1/4 = 1/2로 줄어듭니다. 원래 배선 지연이 60 ps라면 30 ps를 아낍니다. Buffer와 부하 변화로 20 ps가 더 걸려도 도착 시각은 10 ps 앞당겨집니다.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/wire-rc.svg" alt="균일한 배선에 buffer가 없을 때, 중앙에 있을 때, 길이의 4분의 1 지점에 있을 때의 분포 RC 회로다." width="540" height="536">
@@ -408,14 +467,18 @@ $$
 <details class="ispd-proof" markdown="1">
 <summary>Elmore delay · 배선 한가운데에 자리가 없다면?</summary>
 
+길이의 1/4 지점에만 자리가 있다면 원래 배선 지연의 **5/8**이 남습니다. 가운데에 놓을 때의 **1/2**보다는 크지만 배선에서 3/8을 아낄 수 있습니다.
+
 길이가 ℓ인 균일한 배선에서 단위 길이당 저항을 r, 정전용량을 c라고 합시다. RC 지연을 근사하는 **Elmore delay**에서 배선 자체의 기여분은 r c ℓ² / 2입니다. 한가운데 buffer를 넣어 길이가 절반인 두 구간을 따로 구동하면 각 구간의 기여분은 r c ℓ² / 8, 합계는 **r c ℓ² / 4**로 줄어듭니다. 가운데가 막혀 있어 전체 길이의 1/4 지점에만 넣을 수 있다면 두 구간의 길이는 ℓ/4와 3ℓ/4가 됩니다. 각각의 길이를 식에 넣어 더하면 **5 r c ℓ² / 16**입니다.
 
-원래 배선 지연을 1로 놓고 보면 (1/4)² + (3/4)² = 5/8이 남습니다. 가운데에 놓았을 때는 (1/2)² + (1/2)² = 1/2만 남습니다.
+위치만 비교할 때는 각 구간이 전체 길이에서 차지하는 비율을 제곱해 더해도 됩니다. (1/4)² + (3/4)² = 5/8이고, (1/2)² + (1/2)² = 1/2입니다.
 
 </details>
 
 <details class="ispd-proof" markdown="1">
 <summary>실습 · ASAP7의 NAND gate 하나를 바꾸면 몇 ps 빨라질까?</summary>
+
+입력 slew를 15 ps, 부하를 4.32 fF로 고정하면 문턱전압을 낮춘 뒤 출력이 **느린 조건에서는 약 5.34 ps, 빠른 조건에서는 약 2.12 ps** 일찍 바뀝니다. 같은 교체라도 setup에서 얻는 시간과 hold에서 잃는 시간이 다를 수 있습니다.
 
 [동등한 cell 목록][cell-groups]에서 `NAND2x2_ASAP7_75t_R`과 `NAND2x2_ASAP7_75t_L`을 찾아봅시다. 둘 다 입력이 두 개인 NAND이고 공칭 drive strength도 같습니다. 이름이 `_R`로 끝나는 쪽은 regular threshold voltage(RVT), `_L`로 끝나는 쪽은 low threshold voltage(LVT)입니다. NAND는 두 입력이 모두 1일 때만 0을 출력합니다. 따라서 B를 1로 고정하고 A를 1에서 0으로 내리면 출력 Y가 0에서 1로 올라갑니다. 이때 A에서 Y까지의 지연은 `related_pin`이 A인 timing arc의 **cell_rise**에서 읽습니다. 같은 arc의 `rise_transition`은 출력 Y의 상승 slew입니다.
 
@@ -435,16 +498,20 @@ $$
 
 </details>
 
-3절에서 제안한 대로 한쪽 가지에만 buffer를 넣어 봅시다. 이번에는 F가 신호를 너무 일찍 받는 flip-flop이고, G는 다른 경로에 있는 논리 gate입니다. 그림 15에서 U/Y는 instance U의 출력 pin Y입니다. 이 출력이 F의 입력 D(F/D)와 G의 입력 A(G/A)를 함께 구동합니다. F/D에서는 hold를 위반하고, G/A를 지나는 경로에는 setup 여유가 거의 없다고 합시다. F/D 쪽에만 buffer를 넣으면 G/A의 연결은 그대로입니다. 그렇다면 G/A에 신호가 도착하는 시각도 그대로일까요?
+[3절](#timing)에서 제안한 대로 한쪽 가지만 늦춰 봅시다. 그림 15는 그림 3과 다른 회로입니다. 이번에는 U가 신호를 보내는 cell이고, F는 flip-flop, G는 논리 gate입니다. U의 출력 `U/Y`가 F의 입력 `F/D`와 G의 입력 `G/A`를 함께 구동합니다. F/D는 hold를 위반하고, G/A를 지나는 경로는 setup 여유가 거의 없습니다.
+
+F/D 쪽에만 buffer를 넣으면 **G/A로 가는 연결은 그대로여도 신호가 더 일찍 도착할 수 있습니다.** 두 가지를 함께 구동하던 U의 부하가 줄기 때문입니다.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/branch.svg" alt="변경 전에는 U가 F와 G를 한 net으로 구동합니다. 변경 후에는 buffer 출력이 새 net으로 F에 연결되고 G는 U에 남습니다." width="540" height="438">
 <figcaption>그림 15. U/Y와 G/A의 연결은 그대로 두고 F/D만 buffer 뒤로 옮겼습니다. G를 구동하는 cell은 같지만 n₁의 부하가 달라져 G에 신호가 도착하는 시각도 바뀔 수 있습니다.</figcaption>
 </figure>
 
-연결은 그대로여도 U가 보는 부하는 달라집니다. 원래는 배선 15 fF, F 입력 8 fF, G 입력 2 fF를 합쳐 25 fF였다고 합시다. 이제 U가 구동하는 net에는 배선 9 fF, G 입력 2 fF, buffer 입력 3 fF만 남아 부하가 14 fF로 줄어듭니다. U의 출력이 더 빨리 바뀌면 G/A에도 신호가 일찍 도착합니다. 그러면 F의 hold를 고치려다 G/A를 지나는 경로에 새 hold 위반이 생길 수 있습니다.
+처음에 U가 감당하던 부하는 배선 15 fF, F 입력 8 fF, G 입력 2 fF를 합쳐 25 fF입니다. 변경 후에는 배선 9 fF, G 입력 2 fF, buffer 입력 3 fF만 남아 14 fF가 됩니다. G/A에 신호가 일찍 도착하면 그쪽의 setup에는 도움이 되지만, G를 지나 값을 저장하는 곳에서 새 hold 위반이 생길 수 있습니다.
 
-그렇다면 U의 부하가 줄어든 만큼 전력도 줄까요? 새로 넣은 buffer 역시 자기 쪽 배선을 충전해야 합니다. 얼마나 자주, 얼마나 많은 전하를 옮기느냐에 따라 **switching power**가 달라집니다. 신호가 바뀌지 않을 때도 전류가 조금씩 흘러 **leakage power**가 발생합니다.
+U의 부하가 줄었으니 전력도 줄까요? **오히려 이 두 net을 충전하는 데 드는 전력은 12% 늘어납니다.** 새 buffer가 자기 쪽 배선 6 fF와 F의 입력 8 fF를 맡기 때문입니다. 두 출력이 충전하는 부하는 14 + 6 + 8 = 28 fF입니다. 전압과 초당 충전 횟수가 같으면 이 **switching power**는 부하에 비례하므로 증가율은 **28 / 25 − 1 = 12%**입니다.
+
+칩 전체의 전력은 이 두 net만으로 계산할 수 없습니다. 다른 net도 충전해야 하고, cell 내부의 transistor가 켜지고 꺼질 때도 전력이 듭니다. 신호가 바뀌지 않을 때조차 조금씩 흐르는 전류로 인해 **leakage power**가 발생합니다.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/cell-power.svg" alt="출력이 상승할 때 VDD가 부하를 충전하고, 출력이 1로 유지될 때도 작은 전류가 접지로 흐를 수 있다." width="540" height="532">
@@ -468,7 +535,11 @@ $$
 ### PPA 관점에서 보면 어떤 buffer를 골라야 할까?
 {: #ppa }
 
-그림 15에서 F/D 쪽에 넣을 buffer를 고를 차례입니다. 구동력이 큰 buffer를 써서 신호가 더 빨리 도착하면 칩도 더 빨라질까요? **PPA(Power, Performance, Area)**에서 성능을 따질 때는 이 경로가 clock 주기를 결정하는지부터 봐야 합니다.
+그림 15의 F/D에는 **작은 buffer가 적합합니다.** [3절 실습](#timing)의 처음 조건인 주기 800 ps(1.25 GHz), skew 40 ps로 돌아가면 추가로 필요한 지연은 10~30 ps입니다. 배선과 부하 변화까지 포함해 작은 buffer는 20 ps, 구동력이 큰 buffer는 8 ps를 더한다고 가정합시다. 이 범위에 드는 것은 작은 쪽뿐입니다.
+
+이 선택을 전력, 성능, 면적이라는 세 기준으로 비교해 봅시다. 이 세 가지를 묶어 **PPA(Power, Performance, Area)**라고 합니다.
+
+이때 한 경로에 신호가 더 빨리 도착한다고 칩의 동작 속도까지 올라가지는 않습니다. 그 경로가 clock 주기를 제한하고 있어야 속도를 높일 여지가 생깁니다.
 
 같은 회로가 한 cycle에 처리하는 일이 일정하다면 clock 주기 T를 줄일수록 초당 처리량이 늘어납니다. 다만 전압과 부하, cycle당 신호 전환 횟수가 같다면 주파수를 높인 만큼 switching power도 커집니다. 같은 clock을 쓰는 경로 중 setup을 맞추기 가장 어려운 경로가 주기를 얼마나 줄일 수 있는지 결정합니다. 주기를 늘리면 다음 edge만 늦어집니다. 이번 edge는 그대로라 hold 위반은 남습니다.
 
@@ -488,7 +559,7 @@ $$
 
 </details>
 
-F로 가는 경로에 3절의 숫자를 대입해 보죠. 목표 주기가 800 ps(1.25 GHz)일 때 setup에는 30 ps의 여유가 있지만 hold는 10 ps가 부족합니다. 배선과 부하 변화까지 고려했을 때 작은 buffer를 넣으면 신호가 20 ps, 구동력이 큰 buffer를 넣으면 8 ps 늦게 도착한다고 가정합니다. 실습처럼 각 후보에서 가장 이른 신호와 가장 늦은 신호에 같은 지연을 더합니다.
+그림 17에서는 앞서 계산한 setup slack +30 ps, hold slack −10 ps에서 출발합니다. 실습과 마찬가지로 각 buffer가 가장 빠른 도착과 가장 늦은 도착을 같은 만큼 늦춘다고 가정합니다.
 
 <figure class="ispd-plot" id="ispd-ppa-tradeoff">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/ppa-tradeoff.svg" alt="작은 buffer는 setup과 hold 여유가 각각 10 ps이고 두 칸을 차지한다. 구동력이 큰 buffer는 네 칸을 쓰고 setup 여유는 22 ps지만 hold는 2 ps 부족하다. 두 net의 부하 합은 각각 28 fF와 30 fF다." width="540" height="602">
@@ -496,7 +567,7 @@ F로 가는 경로에 3절의 숫자를 대입해 보죠. 목표 주기가 800 p
 </figure>
 
 - **Performance** · 작은 buffer를 쓰면 setup과 hold에 각각 10 ps가 남습니다. 구동력이 큰 쪽은 setup 여유가 30 − 8 = 22 ps지만 hold는 2 ps 부족합니다. 이 경로에서는 setup 여유 30 ps 중 20 ps를 써서 hold를 맞추는 편이 낫습니다.
-- **Power** · 작은 buffer를 넣으면 앞단이 보는 부하는 25 fF에서 14 fF로 줄지만, buffer도 새 net의 배선 6 fF와 F의 입력 8 fF를 구동합니다. 두 net의 부하를 합치면 14 + 6 + 8 = 28 fF입니다. 전압이 일정하고 두 net에서 신호가 원래와 같은 빈도로 바뀐다면 이 구간의 switching power는 **28 / 25 − 1 = 12%**만큼 늘어납니다. 구동력이 큰 buffer의 입력 정전용량이 3 fF 대신 5 fF라면 부하 합계는 30 fF입니다. 설계 전체의 전력을 비교할 때는 cell 내부 전력과 leakage도 포함해야 합니다.
+- **Power** · 작은 buffer를 쓸 때 두 net의 부하 합계는 앞서 구한 28 fF입니다. 구동력이 큰 buffer의 입력 정전용량이 3 fF 대신 5 fF라면 합계가 30 fF가 됩니다. 전압과 전환 빈도가 같을 때 원래 25 fF에 비해 작은 쪽은 12%, 큰 쪽은 20% 더 많은 switching power를 씁니다.
 - **Area** · 높이가 같은 두 buffer가 한 행에서 각각 두 칸과 네 칸을 차지한다고 가정했습니다. Die 크기는 고정돼 있으므로 큰 쪽을 쓰면 주변에 남는 자리가 두 칸 줄어듭니다. 빈자리가 부족하면 이웃 cell을 옮겨야 하고, 배선 길이가 달라져 다른 경로의 timing까지 바뀔 수 있습니다.
 
 Setup 여유가 충분하다면 전력과 면적을 줄일 기회도 생깁니다. 작은 cell로 교체하면 면적과 앞단 부하를 줄일 수 있고, 크기는 같고 VT가 더 높은 cell을 쓰면 leakage를 낮출 수 있습니다. 그림 15에서 F/D만 바꿔도 G/A를 확인해야 했듯이, 교체한 cell을 지나는 경로와 그 앞단 driver를 공유하는 다른 경로까지 다시 검사해야 합니다.
@@ -523,7 +594,7 @@ Setup 여유가 충분하다면 전력과 면적을 줄일 기회도 생깁니�
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/legal-site.svg" alt="세 칸짜리 buffer가 둘째 행에서는 U4와 겹치지만 셋째 행 4~6번 자리에는 들어간다. 고정된 clock cell과 배치 금지 영역도 표시했다." width="540" height="514">
-<figcaption>그림 19. 같은 행에서 빈 site가 몇 칸 연속으로 있는지 셉니다. 셋째 행처럼 자리가 충분해도 cell을 놓기 전에 행의 방향과 전원선 위치를 확인해야 합니다.</figcaption>
+<figcaption>그림 19. 이 배치 예에서는 폭이 세 site인 buffer를 씁니다. 둘째 행에서는 U4와 겹치지만 셋째 행에는 연속해서 세 칸이 비어 있습니다. 행의 방향과 전원선 위치도 확인해야 합니다.</figcaption>
 </figure>
 
 <details class="ispd-proof" markdown="1">
@@ -535,12 +606,16 @@ Setup 여유가 충분하다면 전력과 면적을 줄일 기회도 생깁니�
 
 **어느 cell을 어떻게 바꿀지는 참가자가 직접 구현한 알고리즘으로 결정해야 합니다.** 주최 측은 OpenROAD의 OpenDB, OpenSTA, global routing, 기생 성분 추정, 배치를 정리하는 detailed placement 등의 [사용을 허용합니다][clarify]. 주최 측이 참조 설계를 만들 때 쓰는 **Resizer**의 최적화 기능은 참가자가 호출할 수 없습니다. Tcl, Python binding, C++ wrapper 등 어떤 경로로든 `repair_design`과 `repair_timing`을 포함한 최적화 기능을 직접 또는 간접으로 호출하면 안 됩니다. 원본을 그대로 돌려주거나 설계별 정답을 저장해 뒀다가 재생하는 방식도 허용되지 않습니다.
 
+그림 17의 작은 buffer를 넣을 두 칸을 찾고 연결까지 확인했다고 합시다. 이제 온도나 전압이 바뀌어도 그 자리에 같은 buffer를 써도 되는지 따져야 합니다.
+
 ## 5. 하나의 회로를 세 가지 또는 여섯 가지 조건에서 검사하는 이유
 {: #scenes }
 
-그림 15처럼 F/D 쪽에만 buffer를 넣었다고 합시다. Cell이 더 빨리 동작하는 조건에서도 hold를 만족할까요? 공정 특성, 공급 전압, 온도(PVT)의 조합을 **corner**라고 합니다. 칩의 동작 방식인 **mode**에 따라 어떤 clock과 경로를 쓸지가 달라집니다. Corner 하나와 mode 하나를 짝지은 것이 **scene**입니다. 평가기는 같은 DEF와 Verilog netlist를 두고 scene을 바꿔 가며 timing을 검사합니다.
+[그림 17](#ispd-ppa-tradeoff)의 작은 buffer를 넣었을 때 F/D에는 hold 여유가 10 ps 남았습니다. 이 값은 동작 조건에 따라 달라집니다. 가령 clock 도착 시각과 hold에 필요한 시간이 그대로인데 새 데이터만 12 ps 일찍 도착하면 10 − 12 = **−2 ps**로 다시 위반이 생깁니다.
 
-[라이브러리 목록][libraries]에서 **BC**(best case), **TC**(typical case), **WC**(worst case)는 각각 빠른 조건, 전형적인 조건, 느린 조건에 해당합니다. BC의 ‘best’는 cell이 빠르다는 뜻입니다. Setup에는 유리해도 hold를 맞추기는 오히려 가장 까다로울 수 있습니다. Corner마다 목표 clock 주기도 달라지므로 각 scene에서 setup과 hold를 모두 확인합니다.
+공정 특성, 공급 전압, 온도(PVT)의 조합을 **corner**라고 합니다. 칩의 동작 방식인 **mode**에 따라 어떤 clock과 경로를 쓸지가 달라집니다. Corner 하나와 mode 하나를 짝지으면 **scene**이 됩니다. 평소처럼 회로를 쓰는 functional mode에서는 세 corner를 검사하므로 scene이 세 개입니다. Scan 설계에서는 같은 세 corner에서 시험용 mode까지 검사하므로 scene이 여섯 개가 됩니다. 평가기는 모든 scene에 같은 DEF와 Verilog netlist를 씁니다.
+
+[라이브러리 목록][libraries]에서 빠른 **BC**(best case)는 파일명에 `FF`가 붙은 파일을, 보통인 **TC**(typical case)는 `TT`를, 느린 **WC**(worst case)는 `SS`를 씁니다. 4절의 NAND 예제에서 같은 교체로 2.12 ps를 단축한 쪽이 BC, 5.34 ps를 단축한 쪽이 WC입니다. BC의 ‘best’는 cell이 빠르다는 뜻입니다. 오히려 hold는 맞추기 어려울 수 있습니다. 목표 clock 주기도 corner마다 다르므로 각 scene에서 setup과 hold를 모두 검사합니다.
 
 [공개 설계 여섯 개][bench]는 모두 [ASAP7][asap7]의 7.5-track standard cell을 씁니다. ASAP7은 7 nm 공정을 가정해 회로를 설계하고 분석할 수 있도록 만든 연구용 설계 자료 모음입니다. 7.5-track은 배선 중심선 사이의 간격을 단위로 나타낸 cell 높이입니다. [대회 설명서 5절][rules]에서 가져온 instance 수는 설계에 배치한 cell의 개수이고, utilization은 배치 공간에서 cell이 차지하는 비율입니다. 마지막 열의 clock 주기는 BC / TC / WC 순서입니다.
 
@@ -564,7 +639,7 @@ Setup 여유가 충분하다면 전력과 면적을 줄일 기회도 생깁니�
 
 ### Scan에서 달라지는 것
 
-칩 깊숙한 곳에 있는 register에 시험용 데이터를 써넣고 결과를 읽어 내려면 어떻게 해야 할까요? **Scan**을 쓰면 여러 register를 긴 사슬처럼 연결해 clock에 맞춰 비트를 한 칸씩 옮길 수 있습니다. Multiplexer가 평소에 쓰는 입력 D와 직렬로 들어오는 scan 입력 SI 중 하나를 고릅니다. Functional mode에서는 신호가 gate 수십 개를 거칠 수도 있지만, shift mode에서는 이웃 register로 곧장 넘어갈 수 있습니다. 데이터가 이렇게 빨리 도착하면 작은 clock skew에도 hold 여유가 사라질 수 있습니다.
+시험용 mode에서는 칩 안쪽의 register에도 시험 데이터를 써넣고 결과를 읽어야 합니다. **Scan**은 여러 register를 사슬처럼 연결해 clock에 맞춰 비트를 한 칸씩 옮기는 방식입니다. Multiplexer가 평소에 쓰는 입력 D와 직렬로 들어오는 scan 입력 SI 중 하나를 고릅니다. Functional mode에서는 신호가 gate 수십 개를 거칠 수도 있지만, shift mode에서는 이웃 register로 곧장 넘어갈 수 있습니다. 데이터가 이렇게 빨리 도착하면 작은 clock skew에도 hold 여유가 사라질 수 있습니다.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/scan-chain.svg" alt="Scan multiplexer가 조합 논리를 거친 D 입력과 앞 register에서 바로 오는 SI 입력 중 하나를 선택한다." width="540" height="538">
@@ -608,7 +683,11 @@ Timing 예외는 mode별로 확인합니다. Nyuzi와 Coral NPU에서는 입력 
 ## 6. 1 ps를 개선하면 몇 점을 얻을까?
 {: #score }
 
-Setup을 1 ps 개선했을 때 얻는 점수는 원본에서 얼마나 늦었느냐에 달려 있습니다. Hold라면 먼저 허용치를 넘었는지부터 봐야 합니다. [채점 코드][scorer]와 [설정 파일][config]에서 항목마다 어떤 기준을 쓰는지 확인할 수 있습니다.
+한 scene에서 hold WNS가 −12 ps에서 −11 ps로 좋아지면 **약 0.03333점**을 얻습니다. −9 ps에서 −8 ps로 바뀌었다면 같은 1 ps라도 **0점**입니다.
+
+두 경우의 차이는 10 ps 허용치를 넘었는지에 있습니다. 첫 번째는 초과분이 2 ps에서 1 ps로 줄었습니다. 그 차이를 허용치 10 ps로 나누고, scene이 세 개인 설계의 가중치 1/3을 곱하면 (1 / 10) × (1 / 3) ≈ 0.03333점입니다. 여기서는 분모의 작은 보정값을 생략했습니다. 두 번째는 변경 전후 모두 초과분이 0입니다. 이 계산은 **WNS 항만** 비교한 것입니다.
+
+Setup WNS는 원본에서 부족했던 시간 중 얼마를 만회했는지가 중요합니다. 원본이 −200 ps라면 1 ps를 만회했을 때 1 / 200에 scene 가중치 1/3을 곱해 약 **0.00167점**을 얻습니다. [채점 코드][scorer]와 [설정 파일][config]을 보면 항목마다 비교 기준이 다릅니다.
 
 | 항목 | 비교 기준 |
 |---|---|
@@ -630,7 +709,7 @@ $$
 
 ### Setup과 전력
 
-같은 scene에서 변경 전후의 setup WNS를 비교해 봅시다. 음수 부호를 그대로 두고 시간을 ns로 맞춥니다. 1 ns(나노초)는 1,000 ps이므로 −50 ps는 −0.05 ns입니다. 위반이 없으면 0을 씁니다. **원래 부족하던 시간의 몇 퍼센트를 만회했을까요?**
+같은 scene에서 변경 전후의 setup WNS를 비교해 봅시다. 음수 부호를 그대로 두고 시간을 ns로 맞춥니다. 1 ns(나노초)는 1,000 ps이므로 −50 ps는 −0.05 ns입니다. 위반이 없으면 0을 씁니다. 이번에는 두 설계에서 똑같이 50 ps를 만회해 봅시다.
 
 - −0.20 ns에서 −0.15 ns로 개선한 경우, 부족했던 200 ps 중 50 ps를 만회했습니다. Scene 가중치를 곱하기 전에 약 0.25점을 얻습니다.
 - −1.00 ns에서 −0.95 ns로 개선할 때는 1,000 ps 중 50 ps를 만회했으므로 약 0.05점을 얻습니다.
@@ -641,6 +720,8 @@ Setup TNS도 같은 식으로 계산한 뒤 두 점수를 더합니다. 각 func
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/normalization.svg" alt="같은 50 ps를 회복해도 원래 부족한 시간이 200 ps이면 4분의 1, 1,000 ps이면 20분의 1에 해당한다." width="540" height="345">
 <figcaption>그림 23. 초록색 구간의 길이는 같습니다. 분모가 되는 원래 위반 폭이 달라서 가중치를 곱하기 전의 개선율은 위쪽이 아래쪽의 약 다섯 배입니다.</figcaption>
 </figure>
+
+[평가기][power-metrics]는 칩 전체의 **switching power와 cell 내부 전력을 더한 값**을 `dynamic_power_w`에 기록합니다. 따라서 [4절](#ppa)에서 두 net의 switching power가 12% 늘었다고 해서 이 칸에 12%를 적용할 수는 없습니다.
 
 전력은 적게 쓸수록 점수가 높습니다. Dynamic power와 leakage power는 각각 원본보다 얼마나 줄었는지 비율을 구합니다. 두 항목의 계수는 각각 0.05입니다. 둘 중 하나를 모든 functional scene에서 10% 줄이면 0.05 × 0.10 = 0.005점을 얻습니다.
 
@@ -676,18 +757,21 @@ $$
 
 이 대회에서는 주어진 clock 주기에서 setup WNS와 TNS를 얼마나 개선했는지로 성능을 평가합니다. [그림 17](#ispd-ppa-tradeoff)에서 작은 buffer를 구동력이 더 큰 것으로 바꾸면 F/D의 setup slack이 +10 ps에서 +22 ps로 늘어납니다. 두 값 모두 0 이상이므로 다른 endpoint에 변화가 없다면 여유가 12 ps 늘어도 **setup 점수 차이는 0점**입니다.
 
-평가기는 면적을 `summary.csv`에 기록하지만 현행 채점식에는 면적 자체에 대한 가중치가 없습니다. 다만 더 큰 cell을 놓으려고 이웃 cell을 옮기거나 배선 용량을 초과하면 D나 O에서 점수를 잃을 수 있습니다. 그렇다면 F/D에서 hold가 2 ps 부족해진 탓에 몇 점을 잃을까요?
+평가기는 면적을 `summary.csv`에 기록하지만 현행 채점식에는 면적 자체에 대한 가중치가 없습니다. 다만 더 큰 cell을 놓으려고 이웃 cell을 옮기거나 배선 용량을 초과하면 D나 O에서 점수를 잃을 수 있습니다.
 
 ### Hold는 두 허용치를 따로 적용한다
 
-F/D의 −2 ps가 그 scene에서 가장 작은 hold slack이라면 hold WNS 감점은 **0점**입니다. [앞의 실습](#timing)에서 처음 본 −10 ps도 채점 허용치인 10 ps에 정확히 걸려 WNS 감점이 없습니다. 두 경우 모두 timing 검사에서는 위반입니다. TNS 감점을 알려면 나머지 endpoint의 위반 폭까지 더해야 합니다.
+구동력이 큰 buffer를 쓰면 F/D에서 hold가 2 ps 부족합니다. 이 scene에서 이곳만 위반했다면 **hold 감점은 0점**입니다. 채점기는 scene마다 가장 큰 위반 폭(WNS의 절댓값)이 **10 ps**를 넘는지, 위반 폭의 합(TNS의 절댓값)이 **1 ns = 1,000 ps**를 넘는지 따로 봅니다. 이 예에서는 두 값이 모두 2 ps입니다.
+{: #hold-limits }
+
+[3절 실습](#timing)의 초기값 −10 ps도 WNS 허용치에 정확히 걸려 WNS 감점은 없습니다. 다른 endpoint에도 위반이 있다면 그만큼 TNS가 더 나빠지므로 두 항목을 모두 확인해야 합니다.
 
 이번에는 scene이 세 개인 설계에서 한 scene의 hold WNS가 −0.012 ns, hold TNS가 −0.60 ns라고 합시다. 두 항목에서 잃는 점수를 따로 계산합니다.
 
 - **WNS**를 보면 가장 큰 위반 폭은 0.012 ns입니다. 허용치 0.010 ns를 빼면 0.002 ns가 남습니다. 이 초과분을 허용치에 0.000001 ns를 더한 값으로 나누면 0.002 / 0.010001 ≈ 0.200점입니다. Scene 가중치 1/3을 곱하면 약 0.06666점을 잃습니다.
 - **TNS**는 위반 폭을 모두 합쳐도 0.60 ns입니다. 허용치 1 ns를 넘지 않아 감점은 0점입니다.
 
-WNS를 −0.009 ns로 개선하면 WNS 감점이 사라집니다. −0.002 ns까지 더 개선해도 WNS 점수는 그대로입니다. TNS에서만 감점을 받는 경우도 있습니다. 200개 endpoint의 hold slack이 모두 −6 ps라면 WNS는 허용치 안에 있지만 TNS는 200 × (−6 ps) = −1.2 ns입니다.
+WNS를 −0.009 ns로 개선하면 WNS 감점이 사라집니다. −0.002 ns까지 더 개선해도 WNS 점수는 그대로입니다. TNS에서만 감점을 받는 경우도 있습니다. 200개 endpoint의 hold slack이 모두 −6 ps라면 WNS는 허용치 안에 있지만 TNS는 200 × (−6 ps) = −1.2 ns입니다. 이때는 TNS만 허용치를 0.2 ns 넘으므로 가중치 1/3을 적용하면 약 0.2 / 3 = **0.06667점**을 잃습니다.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/cost.svg" alt="Hold WNS의 크기가 10 ps까지는 감점이 0이고 이후에는 직선으로 증가합니다. 12 ps에서 가중치를 곱하기 전 감점은 약 0.2점입니다." width="540" height="424">
@@ -767,11 +851,11 @@ $$
 ### 경로가 빨라졌는데도 점수가 떨어지는 이유
 {: id="경로를-단축하고도-점수가-떨어지는-경우" }
 
-AES에서 적법한 두 후보를 비교해 봅시다. 한쪽이 setup에서 0.024점을 더 얻었지만 전력에서 0.003점을 잃고 ERC 감점도 0.002점 늘었다고 가정합니다. 나머지 조건이 같다면 **ΔQ₀ = 0.024 − 0.003 − 0.002 = +0.019점**입니다.
+경로 하나를 빠르게 만들다가 hold 허용치를 넘으면 setup에서 얻은 점수보다 더 많이 잃을 수 있습니다. AES에서 적법한 두 후보를 비교해 봅시다. 한쪽이 setup에서 0.024점을 더 얻었지만 전력에서 0.003점을 잃고 ERC 감점도 0.002점 늘었다고 가정합니다. 나머지 조건이 같다면 **ΔQ₀ = 0.024 − 0.003 − 0.002 = +0.019점**입니다.
 
 이번에는 이 후보에서 참가자 프로그램만 10초 더 걸리고 검증과 평가에 걸리는 시간은 같다고 합시다. 프로그램 실행 시간(tool time)을 포함하는 전체 시간(flow time)도 10초 늘어납니다. 두 항의 계수는 각각 0.05입니다. [AES 기준 시간][times]을 대입하면 0.05 × (10 / 83.357 + 10 / 255.5233) ≈ 0.00796점을 잃습니다. 그래도 총점은 **약 0.0110점** 앞섭니다.
 
-그런데 이 변경으로 한 corner에서 hold WNS가 −9 ps에서 −11 ps로 나빠졌다면 어떨까요? TNS는 여전히 허용치 안에 있습니다. 늘어난 2 ps 중 허용치를 넘긴 부분은 1 ps뿐이지만, 이 때문에 0.001 / 0.010001 / 3 ≈ 0.03333점을 잃습니다. 총점 차이는 **−0.0223점**으로 뒤집힙니다. 한 endpoint의 변화만으로도 두 후보의 순위가 뒤바뀔 수 있습니다.
+같은 변경으로 한 corner에서 hold WNS까지 −9 ps에서 −11 ps로 나빠졌다고 합시다. TNS는 여전히 허용치 안에 있습니다. 늘어난 2 ps 중 허용치를 넘긴 부분은 1 ps뿐이지만, 이 때문에 0.001 / 0.010001 / 3 ≈ 0.03333점을 잃습니다. 총점 차이는 **−0.0223점**으로 뒤집힙니다. 한 endpoint의 변화만으로도 두 후보의 순위가 뒤바뀔 수 있습니다.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/score-swing.svg" alt="예시 점수 차이가 +0.0190점에서 시간 비용을 반영하면 +0.0110점, hold까지 반영하면 −0.0223점으로 바뀐다." width="540" height="377">
@@ -781,17 +865,20 @@ AES에서 적법한 두 후보를 비교해 봅시다. 한쪽이 setup에서 0.0
 ## 7. 공개 AES 설계로 점수 계산하기
 {: #public-data }
 
-AES 참조 설계에는 hold 위반이 일곱 곳 남아 있는데 왜 감점은 0점일까요? [원본 `baseline.csv`][aesb]와 [주최 측 Resizer 결과 `resizer.csv`][aesr]에서 **BC 행**을 찾습니다. Hold 항목에서 위반한 endpoint 수와 WNS, TNS를 읽습니다. 아래 표에서는 WNS를 ps로 표시하고 두 시간을 반올림했습니다. 마지막 두 행은 이 측정값으로 계산한 감점입니다.
+[6절의 예](#score)에서는 한 곳에서 hold 허용치를 1 ps 넘긴 탓에 순위가 바뀌었습니다. 반면 **공개 AES 참조 설계는 BC에서 일곱 곳이 hold를 위반해도 감점이 0점**입니다. 가장 큰 위반 폭은 0.7747 ps로 10 ps보다 작고, 일곱 곳을 모두 더해도 2.786 ps로 1,000 ps에 한참 못 미칩니다. [6절의 두 허용치](#hold-limits)를 모두 지킨 셈입니다.
 
-| BC hold 항목 | 원본 | 참조 |
+[원본 `baseline.csv`][aesb]와 [주최 측 Resizer 결과 `resizer.csv`][aesr]의 **BC 행**을 나란히 놓으면 차이가 보입니다. 아래 표의 첫 세 행은 보고서에서 가져왔습니다. WNS는 ps로 환산하고 WNS와 TNS 모두 반올림했습니다. 마지막 두 행은 반올림 전의 값으로 계산한 감점에 BC 가중치 1/3을 곱한 결과입니다.
+
+| BC hold | 원본 | 참조 |
 |---|---:|---:|
-| 위반 endpoint 수 | 195 | 7 |
+| 위반 지점 수 | 195 | 7 |
 | WNS (ps) | −18.5681 | −0.7747 |
 | TNS (ns) | −1.379746 | −0.002786 |
-| Scene 가중치 적용 후 WNS 감점 | 0.285576 | 0 |
-| Scene 가중치 적용 후 TNS 감점 | 0.126582 | 0 |
+| WNS 감점 | 0.285576 | 0 |
+| TNS 감점 | 0.126582 | 0 |
+{: .ispd-hold }
 
-참조 설계는 일곱 곳의 위반 폭을 합쳐도 약 2.8 ps이고 가장 큰 위반 폭도 1 ps 미만입니다. 두 값 모두 허용치 안에 듭니다. 반면 원본은 **두 허용치를 모두 넘습니다**. 원본 보고서에 나온 값을 반올림하지 않고 마지막 두 행을 계산해 봅시다.
+원본은 두 허용치를 모두 넘어 **BC에서만 0.412158점**을 잃습니다. 가장 큰 위반 한 곳으로 WNS 감점 0.285576점이 정해집니다. 195곳의 위반 폭을 모두 더하면 TNS 감점은 0.126582점입니다.
 
 1. WNS의 단위를 ns로 맞춥니다. 1 ns = 1,000 ps이므로 −18.56813 ps는 −0.01856813 ns입니다. TNS는 이미 ns 단위입니다.
 2. 위반 폭에서 각 허용치를 뺍니다. WNS는 0.00856813 ns, TNS는 0.37974643 ns만큼 허용치를 넘었습니다.
@@ -842,7 +929,14 @@ BC total         0.412158 pt
 
 </details>
 
-이번에는 **WC 행의 setup 항목**을 봅시다. WNS는 −0.444280 ns에서 −0.261485 ns로 개선됐습니다. 부족했던 0.444280 ns 중 0.182795 ns를 만회했으므로 가중치 1/3을 적용하면 약 0.13715점을 얻습니다. TNS는 −65.486745 ns에서 −42.256623 ns로 개선돼 0.11824점을 더 얻습니다. WC에서 얻은 setup 점수는 약 0.25539점입니다. BC와 TC도 같은 식으로 계산해 더하면 0.61574점이 됩니다.
+**다른 두 corner에서도 hold 감점은 0점입니다.** [원본][aesb]과 [참조 설계][aesr]의 TC와 WC 행에서도 같은 계산을 할 수 있습니다.
+
+- **TC**에서는 위반 지점이 109곳에서 95곳으로 줄었습니다. 참조 설계에서 가장 큰 위반 폭은 5.0452 ps, 합계는 200.604 ps입니다.
+- **WC**에서는 47곳에서 44곳으로 줄었습니다. 가장 큰 위반 폭은 3.8536 ps, 합계는 65.934 ps입니다.
+
+세 corner 모두 최댓값은 10 ps, 합계는 1,000 ps를 넘지 않습니다. 같은 pin이 여러 corner에서 위반할 수 있으므로 7 + 95 + 44를 서로 다른 위반 지점의 수로 볼 수는 없습니다. Hold 감점이 0인 참조 설계에서는 이제 setup에서 얻은 점수가 전력에서 잃은 점수보다 얼마나 큰지가 중요합니다.
+
+먼저 두 파일의 **WC 행에서 setup 항목**을 읽습니다. WNS는 −0.444280 ns에서 −0.261485 ns로 개선됐습니다. 부족했던 0.444280 ns 중 0.182795 ns를 만회했으므로 가중치 1/3을 적용하면 약 0.13715점을 얻습니다. TNS는 −65.486745 ns에서 −42.256623 ns로 개선돼 0.11824점을 더 얻습니다. WC에서 얻은 setup 점수는 약 0.25539점입니다. BC와 TC도 같은 식으로 계산해 더하면 0.61574점이 됩니다.
 
 전력에서는 오히려 손해를 봅니다. BC에서 dynamic power는 0.250 W에서 0.307 W로 약 23%, leakage power는 24.3 µW에서 46.9 µW로 약 93% 늘었습니다. 가중치를 적용하면 각각 약 0.00380점과 0.01550점을 잃습니다. W 단위로 보면 leakage power의 증가량은 훨씬 작지만 원본의 거의 두 배로 불어났기 때문에 감점은 더 큽니다.
 
@@ -853,9 +947,28 @@ BC total         0.412158 pt
 <figcaption>그림 29. 공개 참조 설계를 후보 X로 넣으면 Q₀는 0.591343점입니다. Hold 위반 폭은 허용치 이내이고 overflow는 0이며, 이동 거리는 비교 기준과 같습니다. ERC 감점이 음수여서 이 항에서는 점수를 얻습니다.</figcaption>
 </figure>
 
-앞에서 계산한 0.412158점은 왜 그림에 없을까요? 그림 29는 hold 감점이 0인 **참조 설계의 점수**를 보여 줍니다. 0.412158점은 **원본 설계가 잃은 점수**이므로 두 설계의 차이를 구할 때 나타납니다.
+WC에서 원래 slew 한도를 넘었던 pin 79개는 참조 설계에서 모두 한도를 지켰습니다. 초과량 합계가 약 1,565.054 ps에서 0으로 줄면서 ERC 항에서 약 0.0333점을 더 얻습니다. 따라서 **참조 설계의 시간 제외 점수**는 0.5580 + 0.0333 ≈ **0.5913점**입니다. 여기에 원본의 hold 감점 0.412158점을 더하면 원본과 비교할 때 같은 이득을 두 번 세게 됩니다.
 
-원본은 자기 자신과 비교하므로 setup, 전력, ERC의 변화량이 모두 0입니다. Overflow도 없습니다. Cell을 하나도 옮기지 않은 원본은 참조 설계보다 평균 이동 거리가 짧아 D가 음수입니다. 점수를 계산할 때 D를 빼면 약 0.049993점을 얻습니다.
+원본은 자기 자신과 비교하므로 setup, 전력, ERC의 변화가 모두 0입니다. Overflow도 없습니다. 다만 평균 이동 거리를 비교할 때는 기준이 참조 설계입니다. 원본은 cell을 옮기지 않았으므로 참조 설계보다 이동 거리가 짧습니다. 이때 D는 음수가 되고, 점수에서 D를 빼면 약 0.049993점을 얻습니다.
+
+<details class="ispd-proof" markdown="1">
+<summary>CSV의 원래 값으로 0.591343점과 0.049993점 검산하기</summary>
+
+[채점식][scorer]에 두 CSV의 값을 넣고 scene 가중치까지 곱한 결과입니다. 각 열은 총점에 더할 값입니다. 마지막 열은 감점 E를 빼는 항입니다. WC에서는 E가 음수이므로 점수를 얻습니다.
+
+| Corner | Setup | 전력 | −E |
+|---|---:|---:|---:|
+| BC | +0.149153 | −0.019301 | 0 |
+| TC | +0.211192 | −0.019088 | 0 |
+| WC | +0.255391 | −0.019337 | +0.033333 |
+| 합계 | +0.615736 | −0.057726 | +0.033333 |
+{: .ispd-contributions }
+
+세 열의 합은 0.615736 − 0.057726 + 0.033333 ≈ **0.591343점**입니다. 참조 설계에서는 H, D, O가 모두 0입니다.
+
+원본의 평균 이동 거리는 0 µm, 참조 설계의 `average_displacement_um`은 약 0.00724798 µm입니다. 따라서 원본의 이동 거리 항은 −D(B) = 0.05 × 0.00724798 / (0.00724798 + 0.000001) ≈ **0.049993점**입니다.
+
+</details>
 
 - 원본 점수 Q₀(B) ≈ 0.049993 − 0.412158 = **−0.362165점**
 - 원본과 참조 설계의 차이 Q₀(R) − Q₀(B) ≈ 0.591343 − (−0.362165) = **0.953508점**
@@ -865,7 +978,10 @@ BC total         0.412158 pt
 ### 설계에 따라 달라지는 병목
 {: id="여섯-설계의-병목이-서로-다르다" }
 
-[주최 측이 제공한 결과][references]로 나머지 설계도 같은 방식으로 계산할 수 있습니다. H(B)와 H(R)은 각각 원본과 참조 설계의 hold 감점입니다. G(R)은 참조 설계의 scene별 setup 점수에 가중치를 곱해 더한 값입니다.
+AES 원본에서는 WNS 항이 hold 감점의 **0.285576 / 0.412158 ≈ 69.3%**를 차지합니다. 그렇다고 한 곳만 고쳐서 이 점수를 모두 되찾을 수 있는 것은 아닙니다. 다른 곳이 새로 WNS를 결정할 수 있기 때문입니다. JPEG에서는 여러 곳에 쌓인 작은 위반이, scan 설계에서는 시험용 mode의 위반이 더 큰 문제입니다.
+
+[주최 측 공개 결과][references]에서 H(B)와 H(R)은 각각 원본과 참조 설계의 hold 감점이고, G(R)은 참조 설계의 scene별 setup 점수에 가중치를 곱해 더한 값입니다.
+{: #design-costs }
 
 Q₀(R)은 실행 시간을 제외한 참조 설계의 점수입니다. 표를 계산할 때만 두 실행 시간에 각각의 기준값을 대입해 시간 항을 0으로 두었습니다. 마지막 열은 도구 시간과 전체 시간이 모두 1초씩 늘어날 때 잃는 점수입니다.
 
@@ -883,16 +999,19 @@ Q₀(R)은 실행 시간을 제외한 참조 설계의 점수입니다. 표를 �
 <figcaption>그림 30. 각 설계에서 참조 결과의 hold 감점을 원본의 hold 감점으로 나눴습니다. Coral NPU는 원본 감점의 약 0.5%만 남았는데도 그 값이 약 1.88점에 이릅니다.</figcaption>
 </figure>
 
-설계마다 어떤 실험부터 해 볼지 표를 보고 판단할 수 있습니다. AES에서는 다른 값이 그대로라면 hold 감점을 없애 0.4122점을 되찾을 수 있습니다. 반면 AES scan은 참조 설계에서도 hold로 0.8584점을 잃습니다. 이제 각 설계가 어디서 점수를 잃는지 살펴봅시다.
+AES에서 다른 값이 그대로라면 원본의 hold 감점을 없애 0.4122점을 되찾을 수 있습니다. 반면 AES scan은 참조 설계에서도 hold로 0.8584점을 잃습니다. 감점이 큰 항목을 찾았다면 그 안에서 어느 경로가 얼마를 차지하는지 확인합니다.
 
-1. **AES와 JPEG에서 WNS와 TNS의 비중을 비교합니다.** AES에서는 BC의 WNS 항이 전체 hold 감점의 절반 이상을 차지합니다. JPEG는 BC에서 가장 큰 위반 폭이 약 10.215 ps로 허용치에 가깝지만, 위반 폭을 합하면 약 5.162 ns에 이릅니다. 가장 심한 한 곳만 고쳐서는 감점 대부분이 남습니다.
+1. **AES와 JPEG에서 WNS와 TNS의 비중을 비교합니다.** AES에서는 가장 나쁜 곳과 그다음으로 나쁜 곳의 slack 차이부터 확인합니다. JPEG는 BC에서 가장 큰 위반 폭이 약 10.215 ps로 허용치에 가깝지만, 위반 폭을 합하면 약 5.162 ns에 이릅니다. 가장 심한 한 곳만 고쳐서는 감점 대부분이 남습니다.
 2. **Scan 설계에서는 어떤 mode에서 왜 감점됐는지 확인합니다.** AES와 JPEG의 scan 설계에서는 원본 hold 감점 전부가 test scene 세 곳에서 생깁니다. JPEG scan은 BC test에서만 약 8.797점을 잃습니다. Functional mode에서 setup을 개선해도 scan 경로의 hold 문제는 그대로 남을 수 있습니다.
 3. **대형 설계에 필요한 메모리를 추정합니다.** Coral NPU의 BC hold TNS는 약 −814 ns입니다. 허용치가 1 ns라서 원본보다 수백 점을 개선해도 Q₀가 음수일 수 있습니다. 모든 경로를 한꺼번에 메모리에 올리기 전에 endpoint를 순서대로 읽어 유망한 후보만 남기는 방법부터 시험해 볼 만합니다.
 
 ## 8. 평가 환경을 준비하고 직접 실행하기
 {: #run }
 
-어디까지 직접 확인하고 싶은지에 따라 준비물이 달라집니다.
+[7절](#public-data)의 점수는 공개된 보고서와 Python만으로 검산할 수 있습니다. AES에서 hold를 위반한 195곳 중 어느 경로를 고칠지 정하려면 각 경로의 상세 보고서가 필요합니다. Docker에서 평가기를 실행하면 이 보고서가 생깁니다.
+
+- **숫자만 확인하려면** Python 예제 네 가지를 실행하세요. 여섯 설계의 점수를 모두 검산하려면 Git으로 공개 자료를 받은 뒤 아래의 ‘여섯 행 검산하기’를 펼치세요.
+- **보고서를 직접 만들려면** 공개 저장소를 받은 뒤 AES 원본을 평가하세요. Git과 Docker를 설치하지 않고도 [9절의 경로 보고서 읽기](#path-ledger)는 연습할 수 있습니다.
 
 ### Python만으로 예제 네 가지 실행하기
 {: #examples }
@@ -905,7 +1024,7 @@ python3 worked_examples.py
 
 첫 실습에서 `20 10 10 True`가 나오는지 보세요. [3절](#timing)에서 지연을 20 ps 더했더니 setup과 hold에 10 ps씩 남아 두 검사 모두 통과했다는 뜻입니다. 이어서 AES의 hold 감점을 계산하고, 경로 하나의 지연을 더한 뒤 두 가지 회로 변경안을 비교합니다. 이 중 AES 감점 계산에만 공개 실측값을 씁니다.
 
-**공개된 여섯 설계의 시간 외 점수**를 검산하려면 아래에서 Git으로 파일을 받아 Python으로 확인하면 됩니다. **회로를 다시 분석해 보고서를 만들려면** Docker 단계까지 진행합니다. 두 도구를 설치하지 않고도 [경로 보고서 읽기](#path-ledger)는 연습할 수 있습니다.
+이 예제는 AES 원본의 BC hold 감점 약 **0.412158점**을 계산할 때 필요한 숫자를 코드에서 읽습니다. 주최 측 CSV에서 직접 값을 읽어 나머지 다섯 설계까지 계산하려면 공개 저장소가 필요합니다.
 
 ### 공개 저장소 내려받기
 
@@ -936,6 +1055,8 @@ mkdir solution runs
 ```
 
 첫 행을 7절 표와 대조해 봅니다. AES의 `input-H`는 0.4122, `ref-Q0`는 0.5913이어야 합니다. 상세 출력에는 Q₀(B)와 원본 대비 참조 설계의 점수 차이 Q₀(R) − Q₀(B)도 나옵니다.
+
+출력에서 `ERC`는 점수에서 뺄 감점 E입니다. AES의 `ERC`가 −0.0333으로 표시되면 [7절 표](#public-data)에서 총점에 더한 −E가 +0.0333이라는 뜻입니다.
 
 이 스크립트는 방금 받은 저장소의 `evaluator/score.py`에서 `read_summary`와 `calculate`를 불러옵니다. 공개 파일은 그대로 두고 메모리에서 원본과 참조 설계의 점수를 같은 기준으로 계산합니다. 여기까지는 채점식을 검산한 셈입니다. 참가자 프로그램의 실제 점수를 구하려면 실행 시간까지 측정해야 합니다.
 
@@ -974,13 +1095,16 @@ df -i /work /tmp
 
 ```bash
 root=$(mktemp -d /work/runs/session.XXXXXX)
+printf 'Session directory: %s\n' "$root"
 bash evaluator/eval.sh aes "$root/input"
 head -4 "$root/input/summary.csv"
 ```
 
 평가에 성공하면 열 이름에 이어 functional scene별로 한 행씩, 총 세 행이 나옵니다. Corner 이름으로 행을 맞춰 [주최 측 CSV][aesb]와 비교합니다. WNS와 TNS는 부호까지 대조하고 위반이 발생한 endpoint 수도 확인합니다. Clock 주기는 `$root/input/final_timing/clocks.tsv`에서 볼 수 있습니다. Slack 단위는 endpoint 보고서에서 ps, 요약 CSV에서 ns입니다. 여기서는 평가 환경을 점검하기 위해 원본을 그대로 실행했습니다. 실제 제출물은 설계를 변경해야 합니다.
 
-9절에서도 같은 컨테이너 셸을 사용합니다. `root` 변수에는 방금 만든 작업 디렉터리 경로가 들어 있습니다. 평가할 때마다 이 디렉터리 아래에 새 출력 경로를 지정합니다.
+BC 행에서 원본의 hold 위반 195곳을 확인했다면 같은 셸에서 [9절](#optimizer)의 명령을 이어서 실행하세요. `root`는 방금 출력한 작업 디렉터리입니다. 나중에 컨테이너를 다시 열었다면 같은 폴더를 `/work`에 연결하고 `root=/work/runs/session.XXXXXX`에서 `XXXXXX`를 실제로 출력된 여섯 글자로 바꾸세요.
+
+여기서 실행한 `eval.sh`는 설계 파일을 검사합니다. CSV의 `runtime_s` 한 칸으로 총점을 구할 수는 없습니다. 최적화 프로그램의 실행 시간과 검증까지 포함한 전체 시간은 [9.3절의 실행기](#timed-run)로 따로 잽니다.
 
 <details class="ispd-proof" markdown="1">
 <summary>입력 파일 이름이 .gz로 끝난다면?</summary>
@@ -992,13 +1116,13 @@ AES와 JPEG의 functional 입력은 이미 압축이 풀려 있습니다. 압축
 ## 9. AES timing 보고서를 읽고 첫 번째 cell 고르기
 {: #optimizer }
 
-[8절에서 평가한 AES 원본](#run)의 보고서 두 종류를 열어 봅시다. Endpoint 표로는 몇 곳에서 얼마나 위반했는지 알 수 있고, 경로 보고서로는 신호가 어떤 gate와 배선을 거쳐 그곳까지 왔는지 추적할 수 있습니다. 먼저 [7절](#public-data)에서 본 BC hold 위반 195곳과 WNS, TNS를 직접 구해 봅시다.
+[8절의 AES 원본 평가](#run)에서 나온 표와 보고서는 쓰임이 다릅니다. **Endpoint 표**로는 [7절](#public-data)의 BC hold 위반 195곳과 WNS, TNS를 검산합니다. **경로 보고서**로는 각 신호가 어떤 gate와 배선을 거쳐 도착했는지 추적합니다. 전체 위반 수만 알아서는 어느 cell을 바꿀지 정할 수 없기 때문입니다.
 
 ### 9.1 위반 195곳을 확인하고 경로 하나를 따라가기
 
 [최종 timing 보고서][tcl] 중 `endpoints.tsv`에는 각 endpoint에서 보고된 최악의 slack이 scene과 검사 종류별로 기록돼 있습니다. 1열이 `BC`이고 2열이 `hold`인 행을 고릅니다. 5열에서 음수의 개수를 세면 위반이 발생한 endpoint 수를 알 수 있습니다. 이 값들의 최솟값이 WNS, 합이 TNS입니다. WNS와 TNS를 1,000으로 나누면 ps에서 CSV와 같은 ns 단위로 바뀝니다.
 
-아래에서 `awk`는 표를 한 줄씩 읽습니다. `-F '\t'`는 탭을 기준으로 열을 나누라는 뜻입니다. 작은따옴표 안의 `$5`는 다섯 번째 열입니다. `head`로 열 이름부터 확인해 보세요.
+아래 `awk` 명령은 탭으로 나눈 표를 한 줄씩 읽습니다. `$3`은 도착점(endpoint), `$4`는 출발점(startpoint), `$5`는 slack입니다. 전체를 집계하면서 slack이 가장 작은 두 행도 남깁니다. 첫 번째 지점을 고쳤을 때 두 번째 지점이 새로 WNS를 결정할 수 있기 때문입니다.
 
 ```bash
 timing="$root/input/final_timing"
@@ -1006,13 +1130,27 @@ cat "$timing/clocks.tsv"
 head -n 3 "$timing/endpoints.tsv"
 awk -F '\t' '
   $1 == "BC" && $2 == "hold" && $5 < 0 {
-    n++; total += $5
-    if ($5 < worst) worst = $5
+    v = $5 + 0
+    total += v
+    n++
+    if (n == 1 || v < worst) {
+      second = worst
+      row2 = row1
+      worst = v
+      row1 = $0
+    } else if (n == 2 || v < second) {
+      second = v
+      row2 = $0
+    }
   }
-  END { printf "%d endpoints, WNS %.6f ns, TNS %.6f ns\n", n, worst/1000, total/1000 }
+  END {
+    printf "%d endpoints, WNS %.6f ns, TNS %.6f ns\n", n, worst/1000, total/1000
+    if (n >= 1) print row1
+    if (n >= 2) print row2
+  }
 ' "$timing/endpoints.tsv"
-head -n 70 "$timing/WC_max_paths.rpt"
 head -n 70 "$timing/BC_min_paths.rpt"
+head -n 70 "$timing/WC_max_paths.rpt"
 ```
 
 [주최 측이 공개한 AES 원본 결과][aesb]는 **위반 195곳, WNS 약 −0.018568 ns, TNS 약 −1.379746 ns**입니다. 위 명령으로 구한 값과 비교해 보세요. 평가기는 WNS와 TNS를 timing engine에서 직접 가져옵니다. Endpoint 목록을 만들 때는 그룹당 경로를 최대 100만 개까지 조회하므로 대형 설계에서 합계가 다르면 먼저 목록이 잘렸는지 확인합니다.
@@ -1022,16 +1160,28 @@ head -n 70 "$timing/BC_min_paths.rpt"
 <figcaption>그림 32. 왼쪽은 최솟값을 구해 WNS를, 오른쪽은 합을 구해 TNS를 계산합니다. 각 행의 수치를 반올림하지 않고 계산한 뒤 단위를 ns로 바꿔 평가기 결과와 대조합니다.</figcaption>
 </figure>
 
-[OpenSTA][sta]가 만든 `WC_max_paths.rpt`에는 setup 검사에 쓰는 늦은 경로가, `BC_min_paths.rpt`에는 hold 검사에 쓰는 이른 경로가 나옵니다. 70줄 안에 경로가 다 나오지 않으면 파일을 열어 보세요. 출발점(startpoint)과 도착점(endpoint), 두 지점에서 어떤 clock edge를 기준으로 삼는지부터 찾습니다.
+가장 나쁜 행의 slack은 약 **−18.5681 ps**입니다. Clock 도착 시각과 hold 요구 시간이 그대로라고 가정하면, 이 경로에 얼마나 지연을 더해야 하는지는 목표에 따라 달라집니다.
 
-**한 줄씩 어떻게 읽을까요?** [그림 7](#ispd-slack-window)의 데이터 지연 770 ps를 네 구간으로 나눠 보겠습니다. 아래 숫자는 설명을 위해 정한 예시이고 단위는 ps입니다. 실제 보고서에서는 먼저 단위와 열 이름을 확인하세요.
+- **이 경로의 hold 위반을 없애려면** 가장 이른 도착을 약 18.5681 ps 늦춰 slack을 0까지 올려야 합니다.
+- **이 경로를 10 ps 허용치에 맞추려면** 약 18.5681 − 10 = **8.5681 ps**만 늦추면 됩니다. 이때 slack은 −10 ps이므로 위반 자체는 남습니다. 두 번째 행의 slack도 −10 ps보다 작다면 그 지점 때문에 WNS 감점도 남습니다. TNS 감점은 나머지 위반까지 합산해야 알 수 있습니다.
+
+이제 두 [OpenSTA][sta] 보고서를 열어 실제로 바꿀 수 있는 구간을 찾습니다.
+
+- **`BC_min_paths.rpt`**에는 빠른 조건에서 데이터가 일찍 도착하는 경로가 나옵니다. 방금 센 195곳 중 하나를 골라 **어디에 지연을 더할지** 살펴볼 때 씁니다.
+- **`WC_max_paths.rpt`**에는 느린 조건에서 데이터가 늦게 도착하는 경로가 나옵니다. [9.2절](#vt-step)에서 **어디의 지연을 줄일지** 고를 때 씁니다.
+
+`BC_min_paths.rpt`에서 `Endpoint:`와 `Startpoint:`를 찾아 방금 출력한 첫 행의 3·4열과 대조하세요. 보고서 맨 앞에는 register 이름만 나오기도 하므로 경로 안의 pin 이름과 마지막 slack까지 확인합니다. 첫 70줄에서 경로가 끊기면 파일을 더 읽으세요. [평가기][tcl]는 상세 보고서에 그룹당 최대 20개 경로를 요청합니다. 동점이거나 목록이 잘렸다면 다른 경로가 보일 수 있습니다.
+
+**데이터 지연**을 구할 때는 보내는 register의 clock-to-Q부터 받는 쪽 D까지 각 구간에 걸린 시간(`Incr`)만 더합니다. **도착 시각**을 구할 때는 여기에 보내는 쪽 clock의 도착 시각을 한 번 더합니다. 받는 쪽 clock과 setup·hold 요구 시간은 required time을 계산할 때 씁니다.
+
+같은 방법으로 늦은 경로도 읽을 수 있습니다. [그림 7](#ispd-slack-window)의 setup 예제로 돌아가 보겠습니다. 여기서 **770 ps는 데이터 지연**이고, 출발 시각 100 ps를 포함한 **870 ps가 도착 시각**입니다. 그림 33의 `Path` 열은 누적값이므로 전부 더하면 앞 구간을 여러 번 세게 됩니다.
 
 <figure class="ispd-plot" id="path-ledger">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/path-ledger.svg" alt="L에 clock이 100 ps에 도착한다. 신호가 L/Q, U/A, U/Y, R/D에 도착한 시각은 차례로 180, 290, 610, 870 ps다." width="540" height="490">
 <figcaption>그림 33. 파란색 배선 두 구간에서 각각 110&nbsp;ps와 260&nbsp;ps, 초록색 gate에서 320&nbsp;ps가 걸립니다. 보낸 쪽의 clock 입력에서 Q까지 걸린 80&nbsp;ps를 더하면 데이터 지연 770&nbsp;ps가 됩니다.</figcaption>
 </figure>
 
-`Incr`는 이번 구간에서 늘어난 시간이고 `Path`는 그 지점까지의 누적 도착 시각입니다. U의 입력 `U/A`까지 290 ps가 걸렸습니다. 같은 cell의 출력 `U/Y`로 넘어가는 데 320 ps가 더 걸려 610 ps가 됩니다. 다음 cell의 `R/D`까지는 배선에서 260 ps가 더 걸립니다. `Path` 열을 전부 더하면 앞 구간을 여러 번 세게 됩니다.
+예를 들어 U의 입력 `U/A`에 신호가 도착한 시각은 290 ps입니다. 같은 cell의 출력 `U/Y`로 넘어가는 데 320 ps가 걸립니다. 따라서 이 행의 `Incr`는 320 ps, `Path`는 290 + 320 = 610 ps입니다. 다음 cell의 `R/D`까지는 배선에서 260 ps가 더 걸립니다.
 
 $$
 \begin{aligned}
@@ -1091,25 +1241,34 @@ Scan 설계에서는 목록에 `BC_test TC_test WC_test`도 넣습니다. 각 en
 3. 배선에서 지연이 크게 늘어난 구간은 driver와 수신 pin을 찾고 전체 fanout과 부하를 확인합니다. Cell에서 크게 늘었다면 입력 신호의 전환 시간과 출력 부하를 함께 봅니다.
 4. 보고서 끝의 arrival time과 required time으로 slack을 다시 계산합니다. 가장 이른 도착과 가장 늦은 도착을 결정하는 입력이 corner마다 달라질 수 있으므로 다른 corner에서도 같은 절차를 반복합니다.
 
-경로를 읽는 연습에는 10개면 충분합니다. TNS를 구하거나 새 위반을 세려면 전체 endpoint 결과가 필요합니다. 상위 몇 개만 뽑은 보고서나 위반 경로만 모은 목록에 없다는 이유로 slack 값을 정할 수는 없습니다.
+이 명령은 그룹마다 최대 열 경로를, endpoint마다 최대 한 경로를 출력합니다. [10절](#rank-edits)처럼 **같은 D에 도착하는 두 번째 경로**까지 비교하려면 `-endpoint_path_count`를 2 이상으로 늘리고 `-group_path_count`도 충분히 크게 잡습니다. 짧은 목록은 경로를 읽는 데 유용하지만, TNS와 새 위반 수를 계산하려면 전체 endpoint 결과가 필요합니다.
 
 </details>
 
 ### 9.2 Cell 하나의 threshold voltage 바꿔 보기
 
-방금 읽은 WC setup 경로에서 조합 논리 cell을 찾습니다. Site와 크기는 그대로 두고 VT가 더 낮고 빠른 cell로 교체할 수 있는지 확인합니다. 이렇게 하면 buffer를 놓을 자리를 새로 찾지 않고도 VT만 바꾼 효과를 볼 수 있습니다. 이 경로에서 지연을 가장 많이 줄일 것으로 예상되는 후보부터 하나씩 시험합니다. 동점이면 instance의 전체 이름순으로 고릅니다.
+지금까지는 주최 측 도구로 원본을 분석했습니다. **어느 cell을 무엇으로 바꾸고, 그 결과를 남길지는 참가자가 직접 구현합니다.** 앞서 실행한 Python 예제는 계산만 하므로 `solution` 디렉터리는 아직 비어 있습니다.
+{: #vt-step }
 
-첫 실험에서는 채택 기준을 보수적으로 잡아 봅시다. 검증을 통과하고 전체 setup 점수가 올라야 합니다. 어느 scene에서도 hold 감점이나 전기적 제약 위반이 늘어서는 안 됩니다.
+첫 실험에서는 WC에서 너무 늦게 도착하는 신호를 앞당겨 봅시다. 이때 BC의 짧은 경로도 같은 cell을 거친다면 그쪽 신호까지 빨라집니다. 그래서 방금 확인한 BC hold 보고서를 교체 전후로 비교해야 합니다.
+
+실제 `WC_max_paths.rpt`에서 setup slack이 음수인 경로를 하나 골라 조합 논리 cell을 찾습니다. 같은 자리에 들어가는 낮은 VT의 cell로 교체하면 새 buffer를 놓을 자리를 찾지 않고도 지연을 줄여 볼 수 있습니다. 이 경로에서 예상 단축 시간이 큰 후보부터 하나씩 시험합니다. 동점이면 instance의 전체 이름순으로 고릅니다.
+
+예를 들어 [4절](#moves)의 NAND 교체로 WC의 지연은 5.34 ps, BC의 지연은 2.12 ps 줄어든다고 합시다. 다른 구간의 지연이 그대로일 때, 원래 WC setup slack이 −4 ps인 경로는 **−4 + 5.34 = +1.34 ps**가 됩니다. 같은 NAND를 지나는 다른 경로의 BC hold slack이 +1 ps였다면 **1 − 2.12 = −1.12 ps**입니다. Setup 한 곳을 고치면서 hold 위반을 새로 만든 셈입니다.
+
+여기서 새로 생긴 위반 수와 hold 감점을 따로 기록해야 하는 이유가 드러납니다. −1.12 ps 하나만으로 WNS 허용치를 넘지는 않지만 TNS에는 포함됩니다. 그림 34처럼 H에 처음부터 여유가 충분했다면 같은 교체로도 위반이 생기지 않습니다.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/vt-trial.svg" alt="NAND 하나가 S까지의 긴 경로와 H까지의 짧은 경로를 함께 구동한다. 더 빠른 cell로 바꾸면 두 경로 모두 도착이 앞당겨진다." width="540" height="484">
-<figcaption>그림 34. 빈 원에서 채운 원으로 도착 시각이 어떻게 바뀌는지 따라가 보세요. 이 예에서는 같은 gate를 거치는 S의 setup 여유가 늘고 H의 hold 여유가 줄어듭니다.</figcaption>
+<figcaption>그림 34. 같은 gate U를 바꾸면 두 경로의 신호가 모두 일찍 도착합니다. S의 setup 여유는 늘고 H의 hold 여유는 줄어듭니다. 이 그림에서는 H의 여유가 충분해 교체 후에도 hold를 통과합니다.</figcaption>
 </figure>
+
+경로 두 개의 계산만으로는 교체 여부를 정할 수 없습니다. 첫 실험에서는 **적법성 검사를 통과하고 전체 setup 점수가 오르며, 어느 scene에서도 hold 감점과 전기적 제약 위반이 늘지 않는 경우**만 다음 검증 대상으로 남깁니다.
 
 1. **교체할 수 있는 후보를 모읍니다.** 보호 대상과 사용이 금지된 cell을 제외합니다. 첫 실험에서는 기능과 pin 구성, site와 크기가 모두 같은 경우만 남깁니다. 후보마다 라이브러리를 읽고 교체가 허용된 그룹에 속하는지 확인합니다.
 2. **주변에 미칠 효과를 추정합니다.** 측정한 입력 slew와 출력 부하를 기준으로 교체 전후의 timing table을 보간합니다. 앞단 driver가 보는 부하가 얼마나 바뀔지도 추정합니다. 신호가 전달되는 모든 분기에서 hold 여유가 줄어들 수 있는 곳을 찾습니다.
 3. **한 번에 하나씩 바꿔 봅니다.** 설계 사본에서 instance 하나를 바꿉니다. 필요한 기생 성분을 갱신하고 모든 scene에서 timing을 다시 계산합니다. 최악의 경로나 corner가 바뀌었는지 살핍니다. 후보를 기각했다면 다음 후보를 시험하기 전에 기준 설계와 지표가 그대로인지 확인합니다.
-4. **저장한 설계를 다시 검증합니다.** 후보의 DEF와 Verilog를 함께 내보냅니다. 로컬 실험에서는 9.3절의 평가기로 배치와 논리 기능을 검사하고 다시 배선한 뒤, 변경 전과 같은 조건에서 모든 scene을 평가합니다. 공식 평가기는 [최종 timing 검사][refresh] 때 새 프로세스에서 SPEF(Standard Parasitic Exchange Format)에 담긴 배선의 기생 성분을 다시 읽습니다.
+4. **저장한 설계를 다시 검증합니다.** 후보의 DEF와 Verilog를 함께 내보냅니다. 로컬 실험에서는 [9.3절의 평가기](#timed-run)로 배치와 논리 기능을 검사하고 다시 배선한 뒤, 변경 전과 같은 조건에서 모든 scene을 평가합니다. 공식 평가기는 [최종 timing 검사][refresh] 때 새 프로세스에서 SPEF(Standard Parasitic Exchange Format)에 담긴 배선의 기생 성분을 다시 읽습니다.
 5. **검증을 통과한 상태를 보관합니다.** 두 파일과 해시를 한 디렉터리에 넣고 검증을 통과한 뒤에만 그 디렉터리를 새 checkpoint로 지정합니다. 다음 변경이 실패하면 직전 checkpoint에서 두 파일을 함께 복원합니다. 통과한 변경본이 하나도 없으면 그 실행은 실패로 기록합니다.
 
 <figure class="ispd-plot">
@@ -1117,7 +1276,11 @@ Scan 설계에서는 목록에 `BC_test TC_test WC_test`도 넣습니다. 각 en
 <figcaption>그림 35. 시간이 부족하거나 검사에 실패하면 A의 두 파일과 해시를 그대로 씁니다. B를 저장한 뒤 다시 읽어 검증까지 마쳐야 두 파일을 함께 교체합니다.</figcaption>
 </figure>
 
-후보를 고르는 규칙과 실제로 회로를 바꿔 timing을 계산하는 코드를 분리해 둡니다. 그러면 세 가지를 따로 판단할 수 있습니다. 바꿀 cell을 잘 골랐을까요? 다시 배선한 뒤에도 예측했던 만큼 지연이 줄었을까요? 검증에 쓴 시간을 감안해도 점수가 올랐을까요?
+후보를 고르는 규칙과 실제로 회로를 바꾸고 timing을 계산하는 코드를 분리하면, 점수가 예상과 다를 때 원인을 찾기 쉽습니다.
+
+- **예측이 빗나갔는지** 보려면 같은 경로의 예상 지연과 재배선 후 실측 지연을 비교합니다.
+- **다른 cell을 골라야 했는지** 보려면 [10절](#rank-edits)처럼 영향을 받은 모든 endpoint를 기준으로 후보들의 순위를 다시 매깁니다.
+- **시간을 더 쓴 보람이 있는지** 보려면 [9.3절](#timed-run)에서 잰 시간으로 총점을 계산합니다. [11절](#compare-methods)에서는 AES에서 0.010점을 얻을 때 추가로 쓸 수 있는 시간이 왜 약 12.6초인지 따져 봅니다.
 
 <details class="ispd-proof" markdown="1">
 <summary>탐색 루프와 반드시 확인할 세 가지 조건</summary>
@@ -1153,7 +1316,7 @@ return best if best exists else failure
 ### 9.3 출력 파일 검증과 실행 시간 측정
 {: #timed-run }
 
-아직 `solution`이 비어 있다면 보고서를 읽는 실습은 여기까지입니다. 다음 단계에는 따로 검증할 설계 파일 한 쌍이나 직접 만든 최적화 프로그램이 필요합니다. 어떤 cell부터 고를지 고민 중이라면 [두 경로를 비교하는 예제](#choose-edit)로 바로 넘어가도 됩니다.
+이미 수정한 DEF와 Verilog가 있으면 아래 접힌 예제만으로도 검증할 수 있습니다. 최적화기까지 준비됐다면 그다음 명령으로 실행 시간과 총점을 함께 구합니다. 아직 `solution`이 비어 있다면 [10절의 두 경로 비교](#choose-edit)부터 읽으세요. 그 예제는 프로그램 없이도 계산할 수 있습니다.
 
 <details class="ispd-proof" markdown="1">
 <summary>실행 시간을 재지 않고 저장해 둔 두 파일만 검증하기</summary>
@@ -1168,7 +1331,7 @@ bash evaluator/eval.sh aes "$root/recheck" \
 
 </details>
 
-**최적화기의 실행 시간까지 재려면** 먼저 `/work/solution`에 프로그램을 넣고 `setup.sh`를 한 번 실행합니다. [실행기][launcher]는 설치를 대신하지 않습니다. 환경 변수를 설정하고 참가자가 지정한 명령 뒤에 다음 네 인자를 붙입니다.
+최적화기의 실행 시간까지 재려면 직접 작성한 프로그램과 `setup.sh`, `run.sh`를 `/work/solution`에 넣습니다. 컨테이너 안에서 `(cd /work/solution && bash setup.sh)`로 한 번 설치하세요. 괄호 안에서만 작업 디렉터리가 바뀝니다. [실행기][launcher]는 설치가 끝난 뒤 환경 변수를 설정하고, 지정한 실행 명령에 다음 네 인자를 붙입니다.
 
 ```text
 run.sh <input_dir> <platform_dir> <output_dir> <top_module>
@@ -1211,13 +1374,16 @@ python3 evaluator/score.py \
   --candidate "$run/evaluation/summary.csv" \
   --reference "$ref/resizer.csv" \
   --runtimes "$run/evaluation/runtimes.json" \
-  --output "$run/evaluation/score.json"
+  --output "$run/evaluation/score.json" &&
+python3 -m json.tool "$run/evaluation/score.json"
 ```
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/launcher.svg" alt="Flow time에는 도구 실행과 이후 평가가 모두 들어간다. 채점 스크립트가 참조 파일과 측정 결과, 시간 기록을 읽는다." width="540" height="422">
 <figcaption>그림 36. 초록색 구간은 최적화 프로그램이 끝날 때까지입니다. Flow time에는 그 뒤의 검증과 평가 시간도 들어갑니다. 마지막에 score.py를 따로 실행해 참조 파일과 측정 결과를 함께 읽습니다.</figcaption>
 </figure>
+
+마지막 명령이 출력한 `score`가 시간까지 반영한 총점입니다. [6절](#score)에서처럼 총점이 떨어진 이유를 찾을 때는 먼저 `components`에서 setup과 전력을 합친 `ppa`, hold 감점과 실행 시간 항을 비교합니다. `scenarios`를 펼치면 어느 조건에서 차이가 났는지 알 수 있습니다.
 
 실험 디렉터리에서 `tool.log`와 `evaluation.log`를 읽고, `evaluation/` 아래에서 `legality.json`, `summary.csv`, `final_timing/`, `runtimes.json`과 최종 `score.json`을 확인합니다. 검증된 파일은 그대로 보관합니다. [채점 명령][eval]이 실패했을 때 참조 경로만 틀렸거나 같은 이름의 점수 파일이 이미 있다면 경로나 파일명을 고치고 `score.py`만 다시 실행합니다. 검증한 파일이 바뀌었거나 시간 기록이 없다면 새 디렉터리에서 도구 실행부터 다시 측정합니다.
 
@@ -1238,12 +1404,15 @@ python3 evaluator/score.py \
 
 ## 10. 다음에 바꿀 cell은 어떻게 고를까?
 
+허용된 변경 중에서 영향을 받는 모든 endpoint를 따져 봤을 때 점수가 가장 많이 오를 후보부터 시험합니다. 한 경로를 크게 단축해도 회로 전체에서는 얻는 게 적을 수 있습니다.
+{: #rank-edits }
+
 ### 경로를 5 ps 줄였는데 WNS는 왜 1 ps만 좋아질까?
 {: id="한-경로가-빨라져도-wns가-그대로인-이유" }
 
-9.2절에서는 한 경로에서 지연을 가장 많이 줄일 수 있는 cell부터 골랐습니다. 경로 A에 있는 NAND gate의 VT를 바꿔 실제로 그 arc의 지연이 5 ps 줄었다고 합시다. Setup WNS도 5 ps 좋아질까요?
+9.2절에서는 한 경로에서 지연을 가장 많이 줄일 수 있는 cell부터 골랐습니다. 그림 37에서 경로 A에 있는 NAND gate의 VT를 바꿔 지연을 5 ps 줄여 봅시다. 가장 늦게 도착하는 경로가 A에서 B로 바뀌기 때문에 setup WNS는 **1 ps만 좋아집니다**.
 
-그림 37에서 같은 register로 들어오는 두 경로를 보겠습니다. 교체 전에는 A의 slack이 −40 ps, B의 slack이 −39 ps입니다. **두 경로가 모두** setup 조건을 만족해야 하므로 둘 중 작은 값인 −40 ps가 기준이 됩니다. 교체 후 A의 slack이 −35 ps가 되면 이제 B의 −39 ps가 가장 작습니다. 여기서 A만 5 ps 더 단축해도 WNS는 그대로입니다.
+A와 B는 같은 register의 D로 들어오고 두 경로의 마감 시각은 같습니다. 다른 모든 경로의 slack은 −39 ps보다 크다고 가정합니다. 교체 전에는 A가 −40 ps, B가 −39 ps이므로 A가 WNS를 결정합니다. 교체 후에는 A가 −35 ps로 좋아져 B의 −39 ps가 가장 작습니다. 여기서 A만 5 ps 더 단축해도 WNS는 그대로입니다.
 
 보고서에서 이런 변화를 찾으려면 변경 전에 slack이 가장 작은 경로(critical path)를 기록해 둡니다. Scene, clock edge, 신호의 상승·하강과 함께 **거쳐 가는 pin과 arc를 순서대로** 적습니다. 출발점과 도착점이 같은 두 경로도 중간에 갈라질 수 있기 때문입니다. 교체 후에는 이 경로와 새로 찾은 최악 경로를 나란히 봅니다. A에서조차 5 ps만큼 이득이 나지 않았다면 경로를 따라가며 slew, 부하, 배선, clock 도착 시각이 어떻게 달라졌는지 확인합니다.
 
@@ -1299,11 +1468,11 @@ for gains in ([20, 0, 0], [8, 8, 8]):
 [-32, -30, 3] ΔWNS 8 ΔTNS 21
 ```
 
-`base`의 가운데 값을 −38에서 −15로 바꿔 보세요. 첫 번째 방법을 적용한 뒤에도 −20 ps가 가장 작은 slack이므로 WNS가 20 ps만큼 온전히 좋아집니다. TNS는 여전히 두 번째 방법이 더 많이 개선합니다. 이제 6절의 식에 가중치와 원본 지표를 넣어 두 방법이 각각 몇 점을 얻는지 비교할 수 있습니다.
+`base`의 가운데 값을 −38에서 −15로 바꿔 보세요. 첫 번째 방법을 적용한 뒤에도 −20 ps가 가장 작은 slack이므로 WNS가 20 ps만큼 온전히 좋아집니다. 두 번째 방법이 TNS에서 1 ps 앞서지만 이번에는 **첫 번째 방법의 setup 점수가 더 높습니다.** 원본의 WNS와 TNS는 각각 −40 ps와 −60 ps입니다. [6절의 식](#score)에서 작은 보정값을 생략하고 이 scene의 가중치 1/3을 곱하면 첫 번째는 (20/40 + 20/60) / 3 ≈ **0.278점**, 두 번째는 (8/40 + 21/60) / 3 ≈ **0.183점**입니다.
 
 </details>
 
-여러 곳을 한꺼번에 바꿔도 각각의 이득을 더한 만큼 점수가 오를까요? 두 후보가 각각 같은 endpoint의 위반 5 ps를 해소할 수 있다면, **둘을 함께 적용해도** 그곳에서 얻는 TNS 개선은 최대 5 ps입니다. 두 변경이 같은 뒷단 gate의 slew에 영향을 줄 수도 있습니다. 그 gate에서 지연을 결정하는 입력이 달라지기도 합니다.
+한꺼번에 여러 곳을 바꿀 때 각 후보의 예상 이득을 단순히 더하면 같은 위반을 두 번 셀 수 있습니다. 두 후보가 각각 같은 endpoint의 위반 5 ps를 해소할 수 있다면 **둘을 함께 적용해도** 그곳에서 얻는 TNS 개선은 최대 5 ps입니다. 두 변경이 같은 뒷단 gate의 slew에 영향을 주거나 그 gate의 지연을 결정하는 입력을 바꿀 수도 있습니다.
 
 이럴 때 **conflict graph**를 그리면 함께 시험할 후보를 고르기 쉽습니다. 후보마다 점을 하나씩 찍습니다. 같은 instance를 고치거나 같은 net을 나누는 후보끼리 선을 잇습니다. 같은 배치 위치를 쓰거나 같은 critical endpoint에 영향을 줄 때도 연결합니다. 예상 이득이 큰 후보 중 서로 선으로 이어지지 않은 것들을 골라 **묶음 전체를 적용한 결과를 다시 측정합니다**. 서로 무관해 보이는 gate도 배선 자원을 두고 경쟁할 수 있기 때문입니다.
 
@@ -1314,7 +1483,7 @@ for gains in ([20, 0, 0], [8, 8, 8]):
 
 Hold를 고칠 때도 같은 계산으로 어디에 지연을 더할지 가늠할 수 있습니다. Scene마다 위반 폭이 가장 큰 두 곳과 전체 위반 폭의 합을 살펴봅니다. AES처럼 WNS 감점이 큰 설계에서 최악의 두 곳이 비슷하게 나쁘다면 두 곳을 모두 고쳐야 WNS가 눈에 띄게 좋아질 수 있습니다. JPEG처럼 TNS 감점이 큰 설계에서는 작은 위반을 여러 곳에서 줄이는 편이 유리할 수 있습니다.
 
-지연은 얼마나 더하면 좋을까요? 데이터가 3 ps 일찍 도착하는 곳에 buffer로 16 ps의 지연을 더해도 그곳에서 만회할 수 있는 hold TNS는 최대 3 ps입니다. 가장 늦은 도착 시각도 16 ps 밀린다면 setup 여유는 16 ps가 고스란히 줄어듭니다.
+Hold slack이 −3 ps인 곳에서는 다른 조건이 같다면 가장 이른 도착 시각을 **3 ps만 늦춰도** hold slack이 0이 됩니다. 3 ps 대신 buffer로 16 ps를 늦춰도 그곳에서 만회하는 hold TNS는 3 ps뿐입니다. 가장 늦은 도착 시각도 16 ps 밀린다면 setup 여유는 16 ps가 고스란히 줄어듭니다.
 
 <details class="ispd-proof" markdown="1">
 <summary>동적 계획법으로 buffer를 놓을 위치를 직접 계산해 보기</summary>
@@ -1356,42 +1525,47 @@ Hold까지 고려하면 이 기준으로 후보를 버리기 어렵습니다. �
 
 ### 어느 시점에 전체 평가를 돌려야 할까?
 
-후보마다 전체 평가를 돌리면 cell 몇 개만 시험하고 시간이 다 갈 수도 있습니다. 빠른 추정으로 후보를 추리되, 유망한 후보를 놓치지 않았는지 어떻게 확인할 수 있을까요?
+새 규칙을 채택하기 전이나 빠른 필터가 유망한 후보를 놓치는지 확인할 때 전체 평가를 돌립니다. 탐색 중에 후보마다 전체 평가를 돌리면 cell 몇 개만 시험하고 시간이 다 갈 수 있습니다.
 
 순위가 높은 후보와 채택 기준에 걸쳐 있는 후보를 고르고, 탈락한 후보 중에서도 일부를 무작위로 뽑습니다. 이렇게 뽑은 **표본 전부**를 아래 네 단계로 평가해 봅니다. 필터에서 탈락한 후보도 끝까지 평가해야 어떤 기회를 놓쳤는지 알 수 있습니다.
 
-| 평가 단계 | 알 수 있는 것 | 놓치기 쉬운 것 |
+| 평가 단계 | 확인할 값 | 놓치기 쉬운 것 |
 |---|---|---|
-| 저장한 경로와 library 조회 | 시도할 가치가 있는가? | 새로 드러나는 critical path |
-| 근사 RC로 timing graph 갱신 | 다른 어느 endpoint가 영향을 받는가? | 실제 배선과 legality |
-| 변경본을 다시 읽고 모든 scene의 timing과 배치·배선 검사 | 파일로 내보낸 뒤에도 예측한 효과가 남는가? | 공식 평가 절차와의 차이 |
-| 깨끗한 환경에서 공식 스크립트 실행 | 도구 전체를 돌려도 이 설계의 점수가 오르는가? | 비공개 설계와 최종 평가 장비 |
+| 저장한 경로와 library 조회 | 경로 지연의 예상 변화량 | 새로 드러나는 critical path |
+| 근사 RC로 timing graph 갱신 | 다른 endpoint의 slack 변화량 | 실제 배선과 legality |
+| 변경본을 다시 읽고 모든 scene의 timing과 배치·배선 검사 | 저장한 설계를 다시 읽고 배선한 뒤에도 남은 이득 | 공식 평가 절차와의 차이 |
+| 깨끗한 환경에서 공식 스크립트 실행 | 실행 시간까지 반영한 총점 변화 | 비공개 설계와 최종 평가 장비 |
 
-표본 전체를 정밀하게 평가했을 때 상위 10개에 든 후보 중 8개를 빠른 필터가 남겼다면, 이 표본의 **top-10 recall**은 80%입니다. 놓친 두 후보 중 더 좋은 쪽을 선택했다면 몇 점을 얻었을까요? 이득을 예상했는데 실제로는 손해가 난 경우는 얼마나 될까요? 예상 점수와 실제 점수의 상관계수가 높아도 이 두 질문의 답에 따라 어떤 필터를 쓸지 달라질 수 있습니다.
+그림 41에서 빠른 필터는 1위 후보를 남겼지만 2위와 7위를 놓쳤습니다. 전체 평가에서 상위 10개에 든 후보 중 8개를 남겼으므로 이 표본의 **top-10 recall은 80%**입니다.
+
+순위만으로는 놓친 후보의 점수나 이득을 예상했다가 실제로 손해를 본 비율을 알 수 없습니다. 탈락한 후보 중 가장 좋은 결과는 2위 후보의 실측 점수 변화량으로 확인합니다. 예측이 빗나간 비율은 이득을 예상하고 평가한 후보 중 실제로 점수가 떨어진 후보의 비율로 계산합니다. 예측값과 실측값의 상관계수가 높아도 두 지표를 따로 확인해야 합니다.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/top-recall.svg" alt="전체 평가에서 상위 10위에 든 후보 중 빠른 필터가 2위와 7위를 놓치고 여덟 개를 남겼다." width="540" height="356">
 <figcaption>그림 41. 표본을 정밀 평가 결과순으로 놓고 빠른 필터가 무엇을 남겼는지 표시했습니다. 상위 10개 중 2위와 7위를 놓쳤으므로 top-10 recall은 80%입니다. 빠진 두 후보에서 필터가 놓친 공통점을 찾아봅니다.</figcaption>
 </figure>
 
+필터가 좋은 후보를 여럿 남겼더라도 그 후보를 실제로 몇 개나 검증하고 적용할 수 있는지는 별개의 문제입니다. 후보를 고르는 능력과 정해진 시간 안에 얻는 점수를 따로 비교해 봅시다.
+
 ## 11. 변경 개수를 맞출까, 실행 시간을 맞출까?
 {: id="11-같은-개수로-비교할까-같은-시간으로-비교할까" }
 
-어떤 규칙은 1분 동안 바꿀 만한 cell을 20개 찾고, 다른 규칙은 50개를 찾았다고 합시다. 두 번째 규칙이 점수를 더 많이 올렸다면 더 좋은 cell을 골라서일까요, 더 많이 바꿔서일까요? 같은 원본에서 출발해 두 방법으로 각각 **처음 20개를 바꾼 결과**를 비교하면 어느 쪽이 더 잘 골랐는지 알 수 있습니다. 실제로 제출할 도구를 고를 때는 양쪽 모두 1분을 다 쓰게 해 봅니다.
+**후보를 잘 고르는지 보려면 실제 변경 개수를 맞추고, 제출할 도구를 고르려면 실행 시간을 맞춥니다.** 가령 1분 동안 한 규칙은 cell 20개를, 다른 규칙은 50개를 바꿨다고 합시다. 두 번째 규칙의 점수가 더 높아도 더 잘 골랐는지, 더 많이 바꾼 덕인지 그 결과만으로는 모릅니다. 같은 원본에서 출발해 먼저 **각각 20개를 바꾼 결과**를 비교한 뒤, 양쪽 모두 1분을 다 썼을 때의 결과도 비교합니다.
+{: #compare-methods }
 
 최적화기가 매번 적법한 파일을 출력한다면 저는 다음 순서로 실험해 보겠습니다. 실험마다 대조군을 정하고 한 가지만 바꿉니다. 어떤 결과가 나오면 아이디어를 접을지도 미리 정해 둡니다.
 
 | 실험 | 고정할 것 | 바꿀 것 | 판단 근거 |
 |---|---|---|---|
-| 1. Setup이 좋아진 이유 찾기 | 같은 원본 gate, 변경 한 건 | Threshold voltage를 낮추는 방법과 drive strength를 키우는 방법 | 앞단의 부하 변화와 hold까지 반영해도 이득이 남는가? |
-| 2. 후보 선택 기준 비교 | 변경 종류와 실제 변경 개수 | 최악 경로부터 고르는 방법과 여러 endpoint의 예상 이득으로 순위를 매기는 방법 | 전력과 hold로 잃은 점수를 빼고도 setup 개선으로 얻은 점수가 남는가? |
-| 3. Hold 복구 | Setup을 최적화한 직후의 회로와 시간 한도 | Net 전체에 buffer를 넣는 방법과 그림 15처럼 한쪽에만 넣는 방법 | Hold 감점 H가 얼마나 줄었는가? Setup 변화, ΔQ₀, 새 ERC 위반과 overflow도 확인합니다. |
-| 4. 갱신 주기 | 변경 개수 상한과 실행 시간 한도 | 처음 정한 순위를 유지하거나, 몇 개씩 묶어서 바꿀 때마다 또는 한 개를 바꿀 때마다 순위 갱신 | Timing 갱신에 든 시간을 감안해도 총점이 오르는가? |
-| 5. 일반화 | 모든 설정과 중단 규칙 | 개발에 쓰지 않은 회로 계열과 scan mode에서 실행 | 모두 적법하게 끝나고 다른 설계에서도 개선의 원인을 설명할 수 있는가? |
+| 1. Setup이 좋아진 이유 찾기 | 같은 원본 gate, 변경 한 건 | Threshold voltage를 낮추는 방법과 drive strength를 키우는 방법 | 앞단의 부하 변화와 hold를 반영한 뒤 남은 이득 |
+| 2. 후보 선택 기준 비교 | 변경 종류와 실제 변경 개수 | 최악 경로부터 고르는 방법과 여러 endpoint의 예상 이득으로 순위를 매기는 방법 | Setup에서 얻은 점수에서 전력과 hold로 잃은 점수를 뺀 값 |
+| 3. Hold 복구 | Setup을 최적화한 직후의 회로와 시간 한도 | Net 전체에 buffer를 넣는 방법과 그림 15처럼 한쪽에만 넣는 방법 | Hold 감점 H의 감소량, setup 변화, ΔQ₀, 새 ERC 위반과 overflow |
+| 4. 갱신 주기 | 변경 개수 상한과 실행 시간 한도 | 처음 정한 순위를 유지하거나, 몇 개씩 묶어서 바꿀 때마다 또는 한 개를 바꿀 때마다 순위 갱신 | Timing 갱신에 든 시간까지 반영한 총점 변화 |
+| 5. 일반화 | 모든 설정과 중단 규칙 | 개발에 쓰지 않은 회로 계열과 scan mode에서 실행 | 모든 설계에서의 적법성 검증 결과와 낯선 설계에서도 같은 변경으로 얻은 이득 |
 
 후보를 고르는 능력을 비교할 때는 최종 출력에 실제로 반영한 변경만 셉니다. 한쪽에서 후보가 모자랐다면 몇 개가 부족했는지 기록하고, 양쪽 모두 적용할 수 있는 개수로 비교합니다. 같은 시간 안에 얼마나 개선할 수 있는지 볼 때는 최종 검증과 파일 출력에 드는 시간도 포함합니다. 두 실험에서 서로 다른 방법이 이길 수도 있습니다.
 
-실행 시간은 점수에도 직접 영향을 줍니다. AES에서 timing을 한 번 더 계산한 덕분에 시간 비용을 빼기 전의 점수 Q₀가 0.010점 올랐다고 합시다. 도구 실행 시간과 전체 실행 시간이 똑같이 늘어난다면 7절 표의 초당 비용으로 계산한 손익분기점은 0.010 / 0.0007955 ≈ **12.6초**입니다. 15초가 더 걸렸다면 총점 변화는 0.010 − 15 × 0.0007955 ≈ **−0.0019점**입니다. 배선 시간까지 달라졌다면 두 시간의 실측 차이를 각각 채점식에 넣어야 합니다.
+실행 시간은 점수에도 직접 영향을 줍니다. AES에서 timing을 한 번 더 계산한 덕분에 시간 비용을 빼기 전의 점수 Q₀가 0.010점 올랐다고 합시다. 도구 실행 시간과 전체 실행 시간이 똑같이 늘어난다면 [7절 표의 초당 비용](#design-costs)으로 계산한 손익분기점은 0.010 / 0.0007955 ≈ **12.6초**입니다. 15초가 더 걸렸다면 총점 변화는 0.010 − 15 × 0.0007955 ≈ **−0.0019점**입니다. 배선 시간까지 달라졌다면 두 시간의 실측 차이를 각각 채점식에 넣어야 합니다.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/runtime.svg" alt="시간을 빼고 0.010점을 얻은 경우 추가 시간이 약 12.6초이면 손익이 같아지고 15초이면 약 0.0019점을 잃는다." width="540" height="436">
@@ -1408,7 +1582,7 @@ AES에서 두 실험을 다 이긴 규칙도 낯선 회로에서는 고전할 �
 </figure>
 
 <details class="ispd-proof" markdown="1">
-<summary>실패한 실행까지 포함해 매번 무엇을 남길까?</summary>
+<summary>실패한 실행까지 포함해 매번 남길 기록</summary>
 
 | 구분 | 다음 실험에 필요한 기록 |
 |---|---|
@@ -1429,13 +1603,15 @@ AES에서 두 실험을 다 이긴 규칙도 낯선 회로에서는 고전할 �
 
 ### 앞으로는 어떤 문제가 중요해질까?
 
-주최 측은 [대회 설명서][rules]에서 setup TNS 개선을 핵심 목표로 제시했습니다. 세부 가중치는 Alpha 이후에 정할 예정입니다. [점수 합산 방식에 관한 논의][weights]에서 다루는 문제도 남아 있습니다. 설계별 점수 여덟 개로 최종 순위를 어떻게 정할까요? 가중치를 곱하기 전의 측정값을 보관해 두면 출력이 그대로일 때는 가중치가 바뀌어도 최적화기를 다시 실행하지 않고 점수를 계산할 수 있습니다.
+주최 측은 [대회 설명서][rules]에서 setup TNS 개선을 핵심 목표로 제시했습니다. 저는 탐색이 진행될수록 **timing을 다시 계산해 더 나은 후보를 고르는 이득이 그 시간 비용을 감당할 만큼 큰지**가 중요해질 것으로 봅니다.
 
-**제 예상으로는** 초반에 감점이 가장 큰 위반을 찾아 고치는 것만으로도 점수가 크게 오를 수 있습니다. 그다음부터는 한 곳을 바꿀 때 다른 endpoint의 slack이 어떻게 달라질지 예측하는 능력이 중요해집니다. 그림 37처럼 최악 경로가 바뀌면 처음에 매긴 순위가 금세 쓸모없어질 수 있습니다. 이런 변화가 가끔 일어나는 설계라면 처음 정한 순위를 끝까지 쓰거나 매번 갱신하는 것보다 몇 개씩 묶어서 고친 뒤 timing을 다시 계산하는 편이 유리할 수 있습니다. 4번 실험에서 이 예상을 확인할 수 있습니다. Critical path가 거의 바뀌지 않는다면 자주 갱신해도 시간만 들 것입니다.
+세부 가중치는 Alpha 이후에 정할 예정입니다. 2026년 12월 14일 기준으로 설계별 점수 여덟 개를 최종 순위에 어떻게 반영할지는 [공개 논의][weights]에서 아직 결론이 나지 않았습니다. 가중치를 곱하기 전의 측정값을 보관해 두면 출력이 그대로일 때는 가중치가 바뀌어도 최적화기를 다시 실행하지 않고 점수를 계산할 수 있습니다.
 
-[LEGO-Size][lego]는 gate sizing을, [BUFFALO][buffalo]는 buffering을 다룹니다. 이 대회에서 학습 모델을 쓴다면 허용된 후보 중 어느 것부터 정밀한 timing 분석을 해 볼지 예측하는 문제로 시작해 볼 만합니다. 매번 **상태(state)**로 변경 전 경로의 slack과 부하를, **행동(action)**으로 어느 cell을 무엇으로 바꿨는지를, **보상(reward)**으로 실제 점수 변화를 기록합니다. 기각한 시도와 소요 시간도 남깁니다.
+**제 예상으로는** 초반에 감점이 가장 큰 위반을 찾아 고치는 것만으로도 점수가 크게 오를 수 있습니다. 그다음부터는 한 곳을 바꿀 때 다른 endpoint의 slack이 어떻게 달라질지 예측하는 능력이 중요해집니다. 그림 37처럼 최악 경로가 바뀌면 처음에 매긴 순위가 금세 쓸모없어질 수 있습니다. 이런 변화가 가끔 일어나는 설계라면 처음 정한 순위를 끝까지 쓰거나 매번 갱신하는 것보다 몇 개씩 묶어서 고친 뒤 timing을 다시 계산하는 편이 유리할 수 있습니다. [11절 표](#compare-methods)의 4번 실험에서 이 예상을 확인할 수 있습니다. Critical path가 거의 바뀌지 않는다면 자주 갱신해도 시간만 들 것입니다.
 
-처음 정한 순위대로 고르는 고정 규칙, slack이 바뀌면 순위도 갱신하는 적응형 규칙, 후보에 순위를 매기도록 학습한 모델을 비교해 봅시다. 세 방법에 같은 후보 목록을 주고 검증에 쓸 시간을 맞춥니다.
+[LEGO-Size][lego]는 gate sizing을, [BUFFALO][buffalo]는 buffering을 다룹니다. 이 대회에서 학습 모델을 쓴다면 허용된 후보 중 어느 것부터 정밀한 timing 분석을 해 볼지 예측하는 문제로 시작해 볼 만합니다. 매번 **상태(state)**로 변경 전 경로의 slack과 부하를, **행동(action)**으로 어느 cell을 무엇으로 바꿨는지를, **보상(reward)**으로 실제 점수 변화를 기록합니다. 기각한 시도와 소요 시간도 남깁니다. 실측 점수가 없는 후보는 해당 칸을 비워 둡니다. 측정에 실패한 시도와 실제로 0점을 얻은 시도를 구분해야 하기 때문입니다.
+
+처음 정한 순위대로 고르는 고정 규칙, slack이 바뀌면 순위도 갱신하는 적응형 규칙, 후보에 순위를 매기도록 학습한 모델을 비교해 봅시다. 같은 후보 목록에서 각 규칙이 1순위로 고른 변경을 검증합니다. 그림 44에서 세 규칙이 같은 후보를 고르면 회로에 적용한 효과도 같습니다. 이때는 후보를 고르는 데 쓴 시간이 총점 차이를 만듭니다. 서로 다른 후보를 고르면 검증 시간을 똑같이 주고 실제로 얻은 점수를 비교합니다.
 
 GPU를 쓸지 정하기 전에 어느 단계에서 시간이 많이 드는지부터 측정합니다. 모델을 불러오고 입력 특징을 계산하고 데이터를 GPU로 옮겨 추론하는 시간까지 셉니다. 전체 100초 중 90%인 90초가 배선에 들어간다고 합시다. 배선 시간이 그대로라면 나머지 10초를 모두 없애도 속도는 100/90 ≈ **1.11배**가 한계입니다.
 
@@ -1482,17 +1658,19 @@ GPU를 쓸지 정하기 전에 어느 단계에서 시간이 많이 드는지부
 
 ### 첫 번째 clock edge로 돌아가서
 
-[앞의 실험](#timing)에서 주기를 800 ps, skew를 40 ps로 놓고 데이터 경로에 20 ps의 지연을 더해 봅시다. 여기서 skew를 50 ps로 키우면 어느 쪽 slack이 0이 될까요? 슬라이더를 움직이기 전에 먼저 예상해 보세요. Skew가 5 ps 더 커졌을 때 clock 주기를 바꿔서 문제를 해결할 수 있을까요?
+[그림 1](#first-edge)의 오른쪽 flip-flop은 이번에 0을, 다음에 1을 저장해야 했습니다. 그래서 1을 일부러 늦췄습니다. 추가 지연을 20 ps로 정한 이유도 이제 두 숫자로 설명할 수 있습니다. 가장 빠른 1은 75 ps보다 10 ps 늦은 **85 ps**에, 가장 느린 1은 800 ps보다 10 ps 이른 **790 ps**에 도착합니다.
+
+[앞의 실습](#timing)에서 주기를 800 ps, skew를 40 ps로 놓고 데이터 경로에 20 ps의 지연을 더하면 setup과 hold에 10 ps씩 여유가 생깁니다. Skew를 50 ps로 키우면 **hold slack이 0**이 되고 setup slack은 +20 ps로 늘어납니다. 55 ps에서는 hold slack이 −5 ps로 떨어집니다. 주기를 늘리면 다음 clock edge만 늦어지므로 이번 edge에서 생긴 hold 위반은 그대로입니다. 데이터 지연을 5 ps 더 늘리면 hold slack이 0으로 돌아오고 setup에는 20 ps가 남습니다.
 
 <details class="ispd-proof" markdown="1">
-<summary>정답을 확인하고 한 번 더 고쳐 보기</summary>
+<summary>Skew가 50 ps와 55 ps일 때 직접 계산해 보기</summary>
 
 s = 50 ps일 때 데이터 경로의 최대 지연은 770 + 20 = 790 ps, 최소 지연은 65 + 20 = 85 ps입니다. 3절의 두 식에 대입해 봅시다.
 
 - Setup slack = 800 + 50 − 40 − 790 = **20 ps**.
 - Hold slack = 85 − 50 − 35 = **0 ps**.
 
-s = 55 ps가 되면 hold가 5 ps 부족합니다. 주기 T를 바꾸면 **다음** clock edge의 시점이 달라집니다. 이 모형에서 hold는 현재 edge를 기준으로 검사하므로 주기를 늘려도 해결되지 않습니다. T = 800 ps를 유지하고 추가 지연을 20 ps에서 25 ps로 늘려 봅시다. Hold slack은 정확히 0이 되고 setup은 여전히 20 ps가 남습니다.
+s = 55 ps일 때 hold slack은 85 − 55 − 35 = −5 ps입니다. 추가 지연을 20 ps에서 25 ps로 늘리면 hold slack은 (65 + 25) − 55 − 35 = **0 ps**, setup slack은 800 + 55 − 40 − (770 + 25) = **20 ps**입니다.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/skew-recap.svg" alt="추가 지연을 20 ps로 두고 skew를 40 ps에서 55 ps로 늘리면 setup slack은 10 ps에서 25 ps로 커지고 hold slack은 10 ps에서 −5 ps로 줄어든다." width="540" height="421">
@@ -1501,8 +1679,14 @@ s = 55 ps가 되면 hold가 5 ps 부족합니다. 주기 T를 바꾸면 **다음
 
 </details>
 
-실습에서는 skew를 바꿔 봤지만 대회에서는 clock tree가 고정돼 있습니다. 우리가 고를 수 있는 건 데이터 경로 중 어디에 지연을 더할지입니다. 그림 15로 돌아가 봅시다. F/D로 가는 쪽에만 buffer를 넣어 hold에 부족한 10 ps를 채울 수 있을까요? G/A를 거치는 긴 경로는 여전히 setup 조건을 만족할까요? 두 갈래를 구동하던 driver의 부하가 바뀌면서 G/A 쪽 신호가 너무 일찍 도착해 hold를 위반하지는 않을까요? 수정한 DEF와 Verilog를 다시 읽어 세 조건을 확인합니다. 실제 점수까지 올랐다면 그 변경을 채택할 수 있습니다.
+이제 [그림 17](#ispd-ppa-tradeoff)의 원래 조건인 **주기 800 ps, skew 40 ps**로 돌아갑시다. F/D의 두 시간 조건을 모두 맞추려면 작은 buffer를 고릅니다. 신호를 20 ps 늦추면 hold slack은 −10 ps에서 +10 ps로, setup slack은 +30 ps에서 +10 ps로 바뀝니다. 구동력이 큰 buffer는 8 ps만 늦추므로 hold가 여전히 2 ps 부족합니다.
 
+**이제 대회 점수도 오를까요?** 이 scene에서 F/D만 hold를 위반했고 다른 경로와 다른 scene의 결과가 모두 그대로라면 **timing으로 얻는 점수는 0점입니다.** 원래의 −10 ps도 [WNS 허용치](#hold-limits) 안에 있었고, 위반이 한 곳뿐이면 TNS도 −10 ps라 합계 허용치에 못 미칩니다. Setup 역시 변경 전후 모두 여유가 있습니다. 칩 전체의 dynamic power만 늘었다면 오히려 총점은 떨어집니다.
+
+실제 회로에서는 F/D에 넣은 buffer가 G/A를 구동하는 쪽의 부하까지 바꿉니다. 변경한 DEF와 Verilog를 다시 읽고 모든 scene에서 두 갈래를 함께 검사해야 하는 이유입니다. [AES에서 195곳이 7곳으로 줄었을 때](#public-data)는 원래 두 허용치를 모두 넘어서 BC hold에서 0.412158점을 되찾았습니다. 결국 buffer 하나를 고를 때도 **그 신호에 필요한 지연은 경로에서 계산하고, 변경을 남길지는 칩 전체의 점수로 판단합니다.**
+
+[power-metrics]: https://github.com/ABKGroup/ISPD27-Contest/blob/d8c5a39b0ca15f7b7cd516db3e1ab536946695d0/evaluator/internal/metrics.py#L98-L103
+[ff-timing]: https://cdrdv2-public.intel.com/653636/an042.pdf#page=1
 [contest]: https://github.com/ABKGroup/ISPD27-Contest
 [symposium]: https://ispd.cc/ispd2027/
 [y12]: https://www.ispd.cc/contests/12/ispd2012_contest.html

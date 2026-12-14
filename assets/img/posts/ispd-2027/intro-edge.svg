@@ -1,31 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="540" height="472" viewBox="0 0 540 472" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
-<title>The old bit must last until 75 ps</title>
-<rect x="0.6" y="0.6" width="538.8" height="470.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="510" viewBox="0 0 540 510" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>The right input changes 10 ps too soon</title>
+<rect x="0.6" y="0.6" width="538.8" height="508.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
 <text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">01</text>
 <path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">HOLD TIMING</text>
-<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">The old bit must last until 75 ps</text>
-<text x="107" y="105" text-anchor="middle" fill="#142e45" font-size="19" font-weight="600">Launch</text>
-<rect x="63" y="115" width="88" height="67" rx="4" fill="#fff" stroke="#142e45" stroke-width="2"/>
-<path d="M63 155 l10 8 -10 8" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="80" y="169" text-anchor="start" fill="#275bb2" font-size="17" font-weight="600">CK</text>
-<text x="80" y="142" text-anchor="middle" fill="#142e45" font-size="18" font-weight="600">D</text>
-<text x="134" y="142" text-anchor="middle" fill="#142e45" font-size="18" font-weight="600">Q</text>
-<text x="433" y="105" text-anchor="middle" fill="#142e45" font-size="19" font-weight="600">Capture</text>
-<rect x="389" y="115" width="88" height="67" rx="4" fill="#fff" stroke="#142e45" stroke-width="2"/>
-<path d="M389 155 l10 8 -10 8" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="406" y="169" text-anchor="start" fill="#275bb2" font-size="17" font-weight="600">CK</text>
-<text x="406" y="142" text-anchor="middle" fill="#142e45" font-size="18" font-weight="600">D</text>
-<text x="460" y="142" text-anchor="middle" fill="#142e45" font-size="18" font-weight="600">Q</text>
-<path d="M151 136L380.5 136.0" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<path d="M389 136L379.5 140.37L379.5 131.63Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
-<text x="270" y="121" text-anchor="middle" fill="#007964" font-size="19" font-weight="600">Data   0 → 1</text>
-<path d="M270 192 H45 V163 H63" stroke="#275bb2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<path d="M270 192 H371 V163 H389" stroke="#275bb2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">The right input changes 10 ps too soon</text>
+<text x="118" y="105" text-anchor="middle" fill="#142e45" font-size="19" font-weight="600">Left</text>
+<rect x="74" y="115" width="88" height="67" rx="4" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<path d="M74 155 l10 8 -10 8" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="91" y="169" text-anchor="start" fill="#275bb2" font-size="17" font-weight="600">CK</text>
+<text x="91" y="142" text-anchor="middle" fill="#142e45" font-size="18" font-weight="600">D</text>
+<text x="145" y="142" text-anchor="middle" fill="#142e45" font-size="18" font-weight="600">Q</text>
+<text x="422" y="105" text-anchor="middle" fill="#142e45" font-size="19" font-weight="600">Right</text>
+<rect x="378" y="115" width="88" height="67" rx="4" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<path d="M378 155 l10 8 -10 8" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="395" y="169" text-anchor="start" fill="#275bb2" font-size="17" font-weight="600">CK</text>
+<text x="395" y="142" text-anchor="middle" fill="#142e45" font-size="18" font-weight="600">D</text>
+<text x="449" y="142" text-anchor="middle" fill="#142e45" font-size="18" font-weight="600">Q</text>
+<text x="27" y="142" text-anchor="middle" fill="#007964" font-size="19" font-weight="600">1</text>
+<path d="M41 136L65.5 136.0" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M74 136L64.5 140.37L64.5 131.63Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<path d="M162 136L369.5 136.0" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M378 136L368.5 140.37L368.5 131.63Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<text x="270" y="123" text-anchor="middle" fill="#007964" font-size="19" font-weight="600">0 → 1</text>
+<path d="M270 192 H56 V163 H74" stroke="#275bb2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M270 192 H360 V163 H378" stroke="#275bb2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <circle cx="270" cy="192" r="4" fill="#275bb2" stroke="none" stroke-width="1.5"/>
 <path d="M270 192L270 202" stroke="#275bb2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <text x="270" y="182" text-anchor="middle" fill="#275bb2" font-size="17" font-weight="600">Clock</text>
-<rect x="18" y="216" width="504" height="239" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<rect x="18" y="216" width="504" height="277" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
 <rect x="330" y="284" width="140" height="100" rx="0" fill="#eaf1fd" stroke="none" stroke-width="1.5"/>
 <rect x="430" y="284" width="40" height="100" rx="0" fill="#fcece6" stroke="none" stroke-width="1.5"/>
 <path d="M430 294L440 284" stroke="#edb6aa" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
@@ -49,11 +52,11 @@
 <text x="430" y="406" text-anchor="middle" fill="#bd432d" font-size="18" font-weight="600">65</text>
 <path d="M470 284L470 384" stroke="#bd432d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="3 4"/>
 <text x="470" y="406" text-anchor="middle" fill="#bd432d" font-size="18" font-weight="600">75</text>
-<text x="34" y="253" text-anchor="start" fill="#142e45" font-size="18" font-weight="600">Launch CK</text>
+<text x="34" y="253" text-anchor="start" fill="#142e45" font-size="18" font-weight="600">Left CK</text>
 <path d="M143 258 H170 v-22 H501" stroke="#275bb2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="34" y="313" text-anchor="start" fill="#142e45" font-size="18" font-weight="600">Capture CK</text>
+<text x="34" y="313" text-anchor="start" fill="#142e45" font-size="18" font-weight="600">Right CK</text>
 <path d="M143 318 H330 v-22 H501" stroke="#275bb2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="34" y="363" text-anchor="start" fill="#142e45" font-size="18" font-weight="600">Input D</text>
+<text x="34" y="363" text-anchor="start" fill="#142e45" font-size="18" font-weight="600">Right D</text>
 <path d="M143 368 H430 v-22 H501" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <text x="34" y="406" text-anchor="start" fill="#52677b" font-size="18" font-weight="500">Time (ps)</text>
 <text x="400" y="273" text-anchor="middle" fill="#275bb2" font-size="18" font-weight="600">35 ps hold</text>
@@ -62,8 +65,14 @@
 <path d="M470 277L470 287" stroke="#275bb2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <text x="236" y="355" text-anchor="middle" fill="#007964" font-size="18" font-weight="600">Old bit   0</text>
 <text x="489" y="371" text-anchor="middle" fill="#007964" font-size="18" font-weight="600">1</text>
+<path d="M330 428L430 428" stroke="#007964" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M330 423L330 433" stroke="#007964" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M430 423L430 433" stroke="#007964" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <path d="M430 428L470 428" stroke="#bd432d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <path d="M430 423L430 433" stroke="#bd432d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <path d="M470 423L470 433" stroke="#bd432d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="412" y="435" text-anchor="end" fill="#bd432d" font-size="21" font-weight="700">10 ps too early</text>
+<path d="M380 428 V448 H275" stroke="#007964" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M450 428 V474 H275" stroke="#bd432d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="258" y="454" text-anchor="end" fill="#007964" font-size="19" font-weight="600">0 held for 25 ps</text>
+<text x="258" y="480" text-anchor="end" fill="#bd432d" font-size="19" font-weight="700">10 ps short</text>
 </svg>
