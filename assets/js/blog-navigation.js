@@ -34,6 +34,26 @@
   desktop.addEventListener('change', syncSidebar);
   syncSidebar();
 
+  // Keep bookmarks to renamed Korean sections working without putting the old
+  // wording back into the article, table of contents, or search index.
+  if (root.lang === 'ko') {
+    const renamedSections = new Map([
+      ['11-보조-center-모델의-역할을-좁히다', '11-보조-center-모델의-적용-범위'],
+      ['51-답들이-좁혀-준-범위', '51-다음-실험에서-위치를-보정하기로-한-이유'],
+      ['63-코드-그래프로-탐색-범위-좁히기', '63-코드-그래프로-관련-함수-찾기'],
+      ['질량으로-구조-후보를-좁힌다', '질량으로-구조-후보-추리기'],
+      ['41-기록을-한-글자-읽을-때마다-눈금자를-좁힙니다', '41-기호를-읽을-때마다-구간의-폭-줄이기']
+    ]);
+    function followOldSectionLink() {
+      let id;
+      try { id = decodeURIComponent(location.hash.slice(1)); } catch (_) { return; }
+      const target = renamedSections.get(id);
+      if (target && document.getElementById(target)) location.replace('#' + target);
+    }
+    window.addEventListener('hashchange', followOldSectionLink);
+    followOldSectionLink();
+  }
+
   const controls = [...document.querySelectorAll('[data-language-controls]')];
   if (!controls.length) return;
   root.dataset.navigationReady = 'true';

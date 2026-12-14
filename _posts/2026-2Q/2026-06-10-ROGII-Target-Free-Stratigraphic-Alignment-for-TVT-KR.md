@@ -363,7 +363,7 @@ MD -> TVT
 | PF | 불확실성을 순차적으로 들고 가야 할 때 | likelihood가 길게 약하거나 noisy할 때 |
 | Formation estimate | 공간적으로 일관된 dipping surface가 있을 때 | 시추공별 local offset이 지배적일 때 |
 
-GR 곡선만으로 TVT가 하나로 결정되지는 않습니다. 다만 가능한 TVT path의 범위를 좁혀줍니다. 최종 path는 geometry, 앞부분 calibration, formation position, smoothness와 얼마나 일관적인지를 종합해서 결정합니다.
+GR 곡선만으로 TVT가 하나로 결정되지는 않습니다. 그래도 GR 곡선을 비교하면 가능한 TVT path를 추릴 수 있습니다. 최종 path는 geometry, 앞부분 calibration, formation position, smoothness와 얼마나 일관적인지를 종합해서 결정합니다.
 
 후속 working note에서 가장 크게 정정된 부분도 여기입니다. GR은 바코드처럼 작동할 수 있지만, **가장 낮은 GR cost를 주는 위치가 곧 정답 TVT depth는 아닙니다.** 반복되는 lithology motif 때문에 서로 다른 TVT depth가 비슷한 GR cost를 가질 수 있습니다. 따라서 GR 대비는 하나의 hard match가 아니라 competing minima와 confidence를 가진 likelihood landscape로 읽는 편이 더 안전합니다.
 
@@ -986,7 +986,7 @@ tree model은 물리적 경로를 대체하지 않습니다. PF가 체계적으�
 | GBDT correction | GroupKFold validation 아래에서 예측 가능한 PF bias를 보정합니다. |
 | Guarded fills | missing 또는 unstable feature가 극단적인 correction을 만들지 못하게 합니다. |
 
-TVT를 직접 예측하면 well-level offset이나 row-position effect를 쉽게 학습하게 됩니다. 반면 PF residual을 예측하면 질문이 좁아집니다.
+TVT를 직접 예측하면 well-level offset이나 row-position effect를 쉽게 학습하게 됩니다. PF residual을 예측할 때는 PF 경로가 어떤 조건에서 빗나가는지에 집중할 수 있습니다.
 
 ```text
 물리적으로 그럴듯한 PF 경로가 주어졌을 때,

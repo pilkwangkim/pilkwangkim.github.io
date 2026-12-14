@@ -91,13 +91,13 @@ Hung et al.은 doping이 부족한 source/drain extension에 생기는 secondary
 
 Pourghaderi et al.은 **electrostatic potential을 같게 맞춘 뒤** transmission을 비교해 mode mismatch의 영향을 살펴봅니다. **공개 초록**에 따르면 **nominal overlap junction**에서는 transmission에 미치는 영향이 매우 작습니다. 확인한 자료가 초록에 한정되므로 이 결과도 초록에 명시된 비교 조건 안에서 해석해야 합니다. 모든 doping profile이나 junction 설계에서 constriction 효과가 사라진다는 근거로 확대할 수는 없습니다. [공개 초록](https://www.researchgate.net/publication/403634150_On_effectiveness_of_constriction_barrier_in_nanotransistors)
 
-어떤 성능을 비교하느냐에 따라서도 결론이 달라집니다. Pech와 Schulz(2025)는 time-dependent coupled-mode density-matrix 계산법을 제시하고 NEGF 결과와 비교합니다. Ballistic 조건의 예제에서 channel을 좁힌 소자와 균일한 channel을 가진 소자는 steady-state 전류가 다릅니다. 하지만 operating point를 맞추면 amplifier의 거동은 비슷합니다. 이 RF 결과가 뒷받침하는 범위는 해당 operating point와 amplifier 지표의 비교이며, 모든 geometry 효과가 작다는 뜻은 아닙니다. [Pech and Schulz](https://pubs.aip.org/jap/article/138/12/125705/3364353/Coupled-mode-effects-in-the-stationary-and)
+어떤 성능을 비교하느냐에 따라서도 결론이 달라집니다. Pech와 Schulz(2025)는 time-dependent coupled-mode density-matrix 계산법을 제시하고 NEGF 결과와 비교합니다. Ballistic 조건에서 channel 폭을 일부 구간에서만 줄인 소자는 폭이 일정한 소자와 steady-state 전류가 다릅니다. 하지만 operating point를 맞추면 amplifier의 거동은 비슷합니다. 이 RF 결과가 뒷받침하는 범위는 해당 operating point와 amplifier 지표의 비교이며, 모든 geometry 효과가 작다는 뜻은 아닙니다. [Pech and Schulz](https://pubs.aip.org/jap/article/138/12/125705/3364353/Coupled-mode-effects-in-the-stationary-and)
 
 Hung et al.의 2026년 p-type nanosheet 연구는 부족한 extension doping, stress relaxation, inner-spacer interface trap이 injection에 미치는 영향을 함께 다룹니다. 연구 대상 소자가 injection-limited regime에 들어가면 이 효과들의 영향이 더 커집니다. 특정 소자에서 여러 mechanism이 결합한 결과이므로, 모든 전류 손실을 coherent geometric reflection만으로 설명할 수는 없습니다. [저자 소속 기관의 설명](https://www.globaltcad.com/performance-degradation-mechanisms-in-p-type-nanosheet-fets-role-of-source-draindoping-stress-and-inner-spacer-interface-traps/)
 
 ## 비교 조건에 따라 답할 수 있는 질문
 
-연구마다 어떤 조건을 고정하고 무엇을 바꿨는지 확인하면 전류가 달라진 원인을 어디까지 좁힐 수 있는지 알 수 있습니다.
+연구마다 어떤 조건을 고정하고 무엇을 바꿨는지 살펴보면 전류 차이를 설명할 수 있는 요인을 가려낼 수 있습니다.
 
 | 비교 | 맞추거나 명시할 조건 | 비교로 확인할 수 있는 것 |
 |:--|:--|:--|

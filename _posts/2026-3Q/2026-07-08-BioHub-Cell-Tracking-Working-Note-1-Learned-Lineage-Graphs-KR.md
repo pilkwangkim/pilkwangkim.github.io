@@ -1067,7 +1067,6 @@ Temporal UNet이 놓친 frame에서 Center도 같은 세포를 놓칠 수 있습
 ---
 
 ## 11. 보조 Center 모델의 적용 범위
-{: id="11-보조-center-모델의-역할을-좁히다" }
 
 조건부 확인에서는 UNET400 graph가 이미 제안한 **거리상 애매한 한 frame 공백**에만 Center의 거부권을 줬습니다. 공개 notebook [Biohub Cell Tracking: Blend Preprocessings](https://www.kaggle.com/code/pilkwang/biohub-cell-tracking-blend-preprocessings)에서 이어진 실험입니다.
 
@@ -1101,7 +1100,7 @@ $$
 애매한 시간 기하 + Center 양성 근거 > 시간 기하 단독
 ```
 
-실제 세포도 어두우면 Center 점수가 낮을 수 있습니다. 반대로 운동 경로만으로 판단하기 어려운 곳에서는 높은 Center 점수가 추가 근거가 될 수 있습니다. 이런 이유로 모델이 관여하는 범위를 좁혔습니다.
+실제 세포도 어두우면 Center 점수가 낮을 수 있습니다. 반대로 운동 경로만으로 판단하기 어려운 곳에서는 높은 Center 점수가 추가 근거가 될 수 있습니다. 그래서 이런 공백을 확인할 때만 Center 점수를 참고했습니다.
 
 <details markdown="1">
 <summary>코드: 거리 조건부 Center 확인</summary>

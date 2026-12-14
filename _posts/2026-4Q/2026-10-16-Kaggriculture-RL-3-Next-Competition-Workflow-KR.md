@@ -181,7 +181,7 @@ print("submission 10:", points, "/", len(mine),
 
 처음에는 운영 방식이 일관된 강한 버전 하나나 소수로 시작하는 편이 문제를 찾기 쉽습니다. 교사가 봤던 observation에서 행동을 맞히는지 검사하고, 모델을 직접 플레이시켜 끝까지 운영하는지도 확인합니다. 그 뒤 부족한 전략을 가르칠 교사를 추가합니다. observation에 전략을 구별할 정보가 충분하다면 한 모델이 여러 운영을 배울 수 있습니다. 문제는 구별할 단서가 없는 상태에 서로 다른 정답을 주고 있지는 않느냐는 것입니다.
 
-[70위의 replay BC·교사 선택 글](https://www.kaggle.com/competitions/kaggriculture/writeups/70th-place-solution-replay-bc-and-teacher-select)은 넓은 자료에서 출발한 뒤 강하고 호환되는 교사 계열로 좁히는 과정을 설명합니다. 교사의 유명세와 데이터 양보다 **우리 표현과 실행기로 끝까지 배울 수 있는 운영인지**가 중요합니다.
+[70위의 replay BC·교사 선택 글](https://www.kaggle.com/competitions/kaggriculture/writeups/70th-place-solution-replay-bc-and-teacher-select)에서는 다양한 replay를 모은 뒤 성능이 좋고 학습 방식과도 잘 맞는 교사 계열을 골라낸 과정을 설명합니다. 교사의 유명세와 데이터 양보다 **우리 표현과 실행기로 끝까지 배울 수 있는 운영인지**가 중요합니다.
 
 ### Observation–action의 시간 정렬
 

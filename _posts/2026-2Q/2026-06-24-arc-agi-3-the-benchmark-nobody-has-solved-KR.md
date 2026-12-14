@@ -870,7 +870,7 @@ Kaggle leaderboard가 여전히 2% 아래인데 public notebook과 연구 보고
 
 **(f) Public-game source 기반 BFS / FORGE 계열.** 2026년 6월 하순의 고득점 public notebook에서 두드러졌던 역사적 계열입니다. Public game source로 game class를 직접 실행하고, 실제로 효과가 있는 action을 찾은 뒤 BFS/A\*/beam search로 solution path를 탐색합니다. 여기에 hidden field나 transient field를 hash에 넣거나 빼면서 state 구분을 더 정교하게 만듭니다.
 
-*장점:* public game에서는 매우 강합니다. 어떤 action이 실제로 frame을 바꾸는지 미리 scan하고, click 좌표도 `_get_valid_actions()` 같은 내부 helper를 통해 좁힐 수 있으면 search가 훨씬 쉬워집니다.  
+*장점:* public game에서는 매우 강합니다. 어떤 action이 실제로 frame을 바꾸는지 미리 scan하고, `_get_valid_actions()` 같은 내부 helper로 클릭할 좌표까지 추릴 수 있으면 search가 훨씬 쉬워집니다.<br>
 *한계:* 이 방식은 public source와 내부 구현에 기대는 부분이 많습니다. hidden/private game에서도 같은 방식의 source introspection이 가능하다고 가정하면 위험합니다. 따라서 이런 notebook은 "final solution"이라기보다, 어떤 search 장치가 도움이 되는지 배우는 참고 자료로 보는 편이 안전합니다.
 
 초심자에게 더 중요한 교훈은 "이 중 하나를 복사하라"가 아닙니다. 각 접근이 무엇을 가르쳐 주고, 어디서 실패하는지를 보는 것입니다.

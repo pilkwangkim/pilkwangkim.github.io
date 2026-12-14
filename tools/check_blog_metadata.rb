@@ -35,7 +35,12 @@ read_yaml = lambda do |path|
 end
 
 posts = Dir.glob(File.join(source, '_posts', '**', '*.{md,markdown,html}')).sort.map do |path|
-  raw = File.binread(path)
+  raw = File.read(path, encoding: 'UTF-8')
+  raw.each_line.with_index(1) do |line, number|
+    next unless line.match?(/좁[히힌힐힘힙혀혔]/)
+
+    errors << "#{path}:#{number}: '좁히다' 대신 문맥에 맞는 표현을 쓰세요 (docs/writing.md)."
+  end
   parts = raw.split(/^---\s*$\n?/, 3)
   if parts.length != 3 || !parts.first.empty?
     errors << "Missing front matter: #{path}"
