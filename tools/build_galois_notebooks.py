@@ -102,10 +102,10 @@ def read_article(lang):
 def article_cells(lang, article, questions):
     is_ko = lang == "ko"
     note = (
-        "예제 code cell을 위에서부터 차례로 실행하면 된다. 그림 10개는 notebook 안에 포함돼 있다. "
-        "핵심 계산에는 Python standard library만 사용한다. 별도로 표시한 symbolic 계산에는 SymPy가 필요하다. "
-        "Interactive 조작은 각 절의 블로그 링크에서 할 수 있다. Coding exercise의 starter는 직접 완성한 뒤 "
-        "주석 처리된 테스트 호출을 실행해 보자. Reference solution은 다른 이름으로 정의하므로 Run All을 해도 starter가 바뀌지 않는다."
+        "예제 code cell을 위에서부터 차례로 실행하세요. 그림 10개는 notebook에 포함돼 있습니다. "
+        "핵심 계산에는 Python standard library만 사용합니다. 별도로 표시한 symbolic 계산에는 SymPy가 필요합니다. "
+        "각 절의 링크를 열면 블로그에서 직접 실습할 수 있습니다. Coding exercise의 starter는 직접 완성한 뒤 "
+        "테스트 호출의 주석을 해제하고 실행해 보세요. Reference solution은 이름이 달라 Run All을 실행해도 starter가 바뀌지 않습니다."
         if is_ko else
         "Run the example code cells in order. All ten figures are embedded. Core calculations use "
         "Python's standard library; the separately labelled symbolic check requires SymPy. "

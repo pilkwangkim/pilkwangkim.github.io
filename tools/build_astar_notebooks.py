@@ -132,9 +132,9 @@ def exercise_markdown(data: dict, language: str, attachments: dict,
     code = exercise_code(data)
     if language == "ko":
         instruction = ("아래 함수의 TODO_PRIORITY, TODO_RELAXATION, TODO_GOAL_CHECK를 채운 뒤 "
-                       "다음 cell을 실행하자. Stats에는 expansion과 heap pop 횟수 등을 기록한다. "
-                       "TODO가 남아 있으면 테스트가 FAIL로 표시되는 것이 정상이다. "
-                       "코드 전체를 직접 수정할 수 있으며, reference solution은 마지막 별도 cell에 있다.")
+                       "다음 cell을 실행하세요. Stats에는 expansion과 heap pop 횟수 등을 기록합니다. "
+                       "TODO가 남아 있으면 테스트 결과가 FAIL로 표시됩니다. "
+                       "코드 전체를 직접 수정할 수 있습니다. Reference solution은 마지막 cell에 따로 있습니다.")
         reference_label = "Reference solution — 먼저 직접 풀어 본 뒤 확인"
     else:
         instruction = ("Fill TODO_PRIORITY, TODO_RELAXATION and TODO_GOAL_CHECK, then run the next cell. "

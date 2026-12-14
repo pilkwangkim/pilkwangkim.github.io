@@ -55,8 +55,8 @@ def notebook_cells(language, *, render_figures=True):
                   f"({SITE}/posts/{ROUTE}{suffix}/#lab-{m[1]})\n", body)
     body = body.replace('<details markdown="1">', "").replace("</details>", "")
     body = re.sub(r"<summary>(.*?)</summary>", r"\n**\1**\n", body)
-    note = ("Python 3.9+와 NumPy가 필요하다. Cell을 위에서부터 실행하면 된다. 그림은 notebook에 들어 있으며, "
-            "browser interactive example은 글의 해당 위치로 연결된다. 연습문제 starter와 reference solution의 함수 이름은 다르다."
+    note = ("Python 3.9+와 NumPy가 필요합니다. Cell을 위에서부터 실행하세요. 그림은 notebook에 포함돼 있습니다. "
+            "Interactive example 링크를 열면 블로그에서 직접 실습할 수 있습니다. 연습문제 starter와 reference solution은 함수 이름이 다릅니다."
             if language == "ko" else
             "Requires Python 3.9+ and NumPy. Run cells in order. Figures are embedded; browser labs link to the article. "
             "The exercise starter and reference solution have different names, so Run All does not overwrite your answer.")

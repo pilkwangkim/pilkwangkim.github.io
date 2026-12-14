@@ -50,7 +50,7 @@ one action: move a cell, plant, water, harvest, fertilize, feed, care, build a c
 dig out a weed, or pick up / drop inventory at the shed. On top of that you may queue up to ten
 market orders per turn: buy seeds and animals at fixed prices, sell produce at a floating price,
 buy back wheat or fertilizer, hire another hand, or unlock another $5\times5$ quadrant of land for
-\$1k / \$2k / \$4k. After 720 turns, **whoever has more money in the bank wins.** Unsold
+\\$1k / \\$2k / \\$4k. After 720 turns, **whoever has more money in the bank wins.** Unsold
 inventory counts for nothing.
 
 The daily rhythm matters more than any single action. Workers spawn at the shed each morning and
@@ -84,7 +84,7 @@ animals) yield on a schedule for as long as you keep servicing them.
 
 Care compounds. For one-time crops, watering during the second half of the growth window adds one
 extra unit per day — two if fertilized — so a well-serviced melon tile is not a 1-unit tile but a
-6-unit, \$1,000-gross tile. Animals bank a +2 yield bonus for every day they are both fed *and*
+6-unit, \\$1,000-gross tile. Animals bank a +2 yield bonus for every day they are both fed *and*
 cared for, paid out at the next production tick. Skimping on service doesn't just risk losses; it
 quietly halves your yield curve.
 
@@ -124,10 +124,10 @@ per side of the curve*, and this asymmetry is where the strategy lives:
 | Melon | 250 | **sq** | crashes hardest |
 
 A staple like wheat barely notices a glut. A premium product goes off a cliff: in the frontier
-game I dissect in Part IV, a 42-unit melon dump walks the price from \$276 down to \$232 inside
+game I dissect in Part IV, a 42-unit melon dump walks the price from \\$276 down to \\$232 inside
 nine turns, and the two players' combined milk sales — 459 units into a thin, steep curve — realize
 barely half of base price. In one of my own instrumented games the wool price spent **nineteen
-consecutive turns pinned at \$1**, because combined sales ran roughly five times deeper than the
+consecutive turns pinned at \\$1**, because combined sales ran roughly five times deeper than the
 order book.
 
 Three more mechanics complete the market picture:
@@ -139,7 +139,7 @@ Three more mechanics complete the market picture:
   which becomes an important plot point later.
 - **The town props everything up.** An NPC town consumes a little of every product on a schedule
   — and its appetite roughly doubles by day 10 and quadruples by day 20 as shops unlock. Wheat
-  drifts from \$25 into the mid-\$50s over a season largely on town demand alone. Every seller in
+  drifts from \\$25 into the mid-\\$50s over a season largely on town demand alone. Every seller in
   the game is, in effect, front-running the town's growing hunger.
 
 ### 4. Two farms, one market
@@ -422,30 +422,30 @@ outcome can be attributed.
 
 The two seats ran near-identical programs — 494 of 720 turns byte-identical, the same lineage on
 both sides of the board. Both rode the same wheat carry-trade: buy roughly a thousand units of
-wheat across the season while town demand walks the price from \$25 to \$56, sell ~880 units back
+wheat across the season while town demand walks the price from \\$25 to \\$56, sell ~880 units back
 at an average 1.8× base. Both dumped melon in the same window. Both drowned the milk market
 together — 459 combined units realizing barely half of base price, the one shared inefficiency of
 the whole frontier program, and a note-to-self for a future edge.
 
-The margin was a dead heat, within \$270, through day 28. **Day 29 alone decided the game,
-+\$7,256.** The winner had replanted 29 wheat tiles on day 26 — \$320 of seed — harvested 99 units
+The margin was a dead heat, within \\$270, through day 28. **Day 29 alone decided the game,
++\\$7,256.** The winner had replanted 29 wheat tiles on day 26 — \\$320 of seed — harvested 99 units
 on days 28–29, fed its herd from its own harvest, and sold the surplus into the season-end price
-peak at ~\$56. The loser, its farm empty, bought \$8,612 of feed wheat at \$53–56 over the same
-days. Final banks: \$112,154 versus \$105,168. Same program, one extra late decision, entire game.
+peak at ~\\$56. The loser, its farm empty, bought \\$8,612 of feed wheat at \\$53–56 over the same
+days. Final banks: \\$112,154 versus \\$105,168. Same program, one extra late decision, entire game.
 
 ### 14. The gap ledger
 
 Generalizing from one game to the whole archive: I built an additive revenue account —
 per-product units sold × realized prices, minus every cost line — and reconciled it against the
 engine's money conservation *to the dollar* (attribution residual under 1% of bank) for all 781
-winning seats versus my own live games. The gap came out at about **\$13,400 per seat**, and it
+winning seats versus my own live games. The gap came out at about **\\$13,400 per seat**, and it
 decomposes cleanly:
 
 | Line | Share | What it actually is |
 |---|---:|---|
 | Wheat cycle | **51%** | They *grow* their feed — 66 wheat plantings across the season, including a day-25/26 replant wave sold at the late peak. I was *net-buying* 200+ units of feed and churning ~1,000 units of pointless buy/sell late-game |
 | Strawberry volume | 16% | They hold 40 strawberry tiles from day 15; I plateau at 33. Pure production — my sale timing was already right |
-| Hired-labor waste | 14% | My 13th hand costs \$233/day while my workers idle 17.9% of turns; winners run 12 hands at 5.1% idle |
+| Hired-labor waste | 14% | My 13th hand costs \\$233/day while my workers idle 17.9% of turns; winners run 12 hands at 5.1% idle |
 | Melon cadence | ~13% | They roll melon sales through the mid-game and replant a few tiles; I dump in two bursts |
 
 Equally useful were the **non-levers** the account ruled out: wool price realization (identical to
@@ -541,7 +541,7 @@ Current state, in one screen:
 
 - a structured economic policy, public and documented, holding the top third;
 - the frontier decoded: one clone lineage, its program fitted parameter-by-parameter, its
-  \$13,400 gap decomposed into four fixable lines and a list of proven non-levers;
+  \\$13,400 gap decomposed into four fixable lines and a list of proven non-levers;
 - one validated, provably-safe adaptive edge live on the ladder — plus a deliberately
   "wrong-by-my-own-benchmarks" market-pressure variant running beside it as a live A/B, because
   the ladder's opponent pool is not my local panel, and I want the disagreement measured rather

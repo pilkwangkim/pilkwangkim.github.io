@@ -62,8 +62,8 @@ def cells_for(lang):
     # optional material as labelled subsections, rather than losing code in folds.
     text = text.replace('<details markdown="1">', "").replace("</details>", "")
     text = re.sub(r"<summary>(.*?)</summary>", r"\n**\1**\n", text)
-    note = ("예제는 위에서부터 차례로 실행하면 된다. Python standard library만 사용하고, 그림 네 개도 notebook에 들어 있다. "
-            "Coding exercise의 starter와 reference solution은 함수 이름이 달라서 Run All을 실행해도 작성 중인 풀이를 덮어쓰지 않는다."
+    note = ("예제를 위에서부터 차례로 실행하세요. Python standard library만 사용하고, 그림 네 개도 notebook에 들어 있습니다. "
+            "Coding exercise의 starter와 reference solution은 함수 이름이 달라서 Run All을 실행해도 작성 중인 풀이를 덮어쓰지 않습니다."
             if lang == "ko" else
             "Run cells in order. The examples use only Python's standard library, and all four figures are embedded. "
             "The exercise starter and reference solution use different names, so Run All does not overwrite your answer.")

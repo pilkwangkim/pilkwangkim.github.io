@@ -1,5 +1,5 @@
 ---
-title: "ROGII: Target-Free 지층 대비로 TVT 복원하기 — 데이터 누수 통제 설계"
+title: "ROGII: Target-Free 지층 대비와 data leakage를 막는 TVT 복원 설계"
 date: 2026-06-10 21:00:00 +0900
 categories: [AI, Kaggle]
 tags: [kaggle, rogii, ensemble, geosteering, leakage-control, stratigraphy, target-free-alignment, tvt]
@@ -13,42 +13,43 @@ series: rogii
 series_order: 1
 image:
   path: /assets/img/posts/2026-06-04-rogii-target-free-tvt-alignment/fig-13.png
-  alt: "수평정의 감마선 패턴을 수직 기준정과 대비해 숨겨진 TVT 좌표를 추정하는 과정."
+  alt: "수평정과 수직 기준정의 gamma-ray log를 대조해 관측하지 못한 구간의 TVT 좌표를 추정하는 과정"
   hide_caption: true
   fit: contain
   width: 1672
   height: 941
 ---
 
-# ROGII: Target-Free 지층 대비로 TVT 복원하기 — 데이터 누수 통제 설계
+# ROGII: Target-Free 지층 대비와 data leakage를 막는 TVT 복원 설계
+{: id="rogii-target-free-지층-대비로-tvt-복원하기--데이터-누수-통제-설계" }
 
 대회 링크:  
 [ROGII Wellbore Geology Prediction](https://www.kaggle.com/competitions/rogii-wellbore-geology-prediction)
 
-Kaggle 노트북:  
+Kaggle notebook<br>
 [ROGII EDA: Target-Free Alignment for TVT](https://www.kaggle.com/code/pilkwang/rogii-eda-target-free-alignment-for-tvt)
 
 업데이트, 2026-07-03:  
-이 글은 Series 1로서 ROGII를 **target-free stratigraphic alignment** 문제로 재해석하는 데 초점을 두었다. 이후 후속 노트와 공개 토론을 거치며 몇 가지 중요한 정정이 생겼다. 가장 낮은 GR matching cost가 반드시 올바른 TVT depth를 뜻하지는 않으며, GR은 정답 라벨이 아니라 competing minima를 가진 likelihood landscape로 읽어야 한다.
+1편의 출발점은 ROGII를 **target-free stratigraphic alignment** 문제로 푸는 것입니다. 이후 실험과 공개 토론을 통해 GR matching cost가 가장 낮은 곳이 실제 TVT depth와 다를 수 있음을 확인했습니다. GR 곡선은 여러 지점에서 비슷하게 맞으므로, 최솟값 하나로 깊이를 정하기보다 여러 후보가 경쟁하는 likelihood landscape로 해석해야 합니다.
 
-또한 datum recovery 이후 shape/slope가 중요한 modeling frontier로 남는 것은 맞지만, recoverable MSE mass 기준으로는 residual datum miss가 여전히 더 큰 몫을 차지한다. 이 후속 정리는 Series 2에 따로 정리했다: [ROGII Working Note (2편): Target-Free TVT Geosteering의 오차 해부](https://pilkwangkim.github.io/posts/ROGII-Working-Note-2-Target-Free-TVT-Geosteering-KR/).
+Datum을 맞춘 뒤에는 shape와 slope를 더 정확히 추정해야 합니다. 다만 줄일 수 있는 MSE에서 가장 큰 몫은 여전히 residual datum miss가 차지합니다. Series 2에서 두 오차를 분리해 비교했습니다. [ROGII Working Note (2편): Target-Free TVT Geosteering의 오차 해부](https://pilkwangkim.github.io/posts/ROGII-Working-Note-2-Target-Free-TVT-Geosteering-KR/)
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-04-rogii-target-free-tvt-alignment/fig-01.png" alt="ROGII leakage-aware stratigraphic alignment cover" width="88%">
 </p>
 
-이 문제에서 예측해야 하는 값은 수평정(horizontal well)의 숨겨진 후반 구간에 있는 `TVT`, 즉 true vertical thickness입니다. 각 테스트 시추공은 앞부분 일부 구간에 대해서만 `TVT_input`이 주어집니다. 그 뒤로 길게 이어지는 구간의 TVT는 `MD`, `X/Y/Z`, `GR` 같은 관측값만으로 복원해야 합니다.
+수평정(horizontal well)의 후반 구간에서 예측할 값은 `TVT`, 즉 true vertical thickness입니다. 각 test well에는 앞부분의 일부 구간에만 `TVT_input`이 주어집니다. 나머지 구간의 TVT는 `MD`, `X/Y/Z`, `GR` 같은 관측값으로 복원해야 합니다.
 
-겉으로 보면 한 컬럼을 맞히는 회귀 문제처럼 보이지만, 실제로는 조금 다릅니다. 각 행은 독립적인 표본이 아니라 시추공을 따라 지나가는 궤적상의 한 지점입니다. `MD`는 드릴이 실제로 지나간 경로 길이이고, `X/Y/Z`는 그 지점의 공간 좌표입니다. 수평정은 옆으로 수천 피트씩 이동해도 수직 위치는 상대적으로 천천히 변할 수 있습니다. 그래서 `TVT`는 단순히 “얼마나 깊은가”가 아니라, 시추공이 지층 안에서 어느 위치를 지나고 있는지를 나타내는 좌표에 가깝습니다.
+예측할 열은 하나지만 각 행은 시추공의 궤적을 따라 측정한 점이라 서로 독립적이지 않습니다. `MD`는 드릴이 이동한 거리이고, `X/Y/Z`는 해당 지점의 공간 좌표입니다. 수평정에서는 옆으로 수천 피트를 이동해도 수직 위치는 거의 변하지 않을 수 있습니다. 이때 `TVT`는 지표면에서 잰 깊이보다는 시추공이 지층의 어느 위치를 지나고 있는지를 나타내는 좌표에 가깝습니다.
 
-먼저 용어를 간단히 정리해 보겠습니다.
+각 좌표와 관측값의 의미는 다음과 같습니다.
 
 | 용어 | 의미 |
 |---|---|
 | `MD` | measured depth입니다. 시추공을 따라 잰 거리라서 계속 증가합니다. |
 | `X/Y/Z` | 시추공의 공간 좌표입니다. 이 중 `Z`가 수직 위치를 담고 있습니다. |
 | `TVD` | true vertical depth입니다. 경로 길이가 아니라 수직 방향 깊이입니다. |
-| `TVT` | true vertical thickness입니다. 지층 안에서의 상대적 위치를 표현하는 좌표로 볼 수 있습니다. |
+| `TVT` | true vertical thickness입니다. 지층 안의 상대적 위치를 표현하는 좌표로 볼 수 있습니다. |
 | `GR` | gamma-ray log입니다. 암상과 셰일 함량 변화에 반응하는 경우가 많습니다. |
 | Typewell | `TVT -> GR` 관계를 알고 있는 기준 수직정입니다. |
 | Horizontal well | 앞부분 TVT만 알려져 있고 후반 구간 TVT를 복원해야 하는 대상 수평정입니다. |
@@ -68,7 +69,7 @@ goal:
 
 한 행씩 따로 예측하는 문제라기보다는, 알려진 앞부분에서 시작해 숨겨진 후반 구간의 TVT 곡선을 이어 붙이는 문제입니다. 이 곡선은 시추공의 궤적, GR 패턴, 기준 typewell, 주변 지층 구조를 함께 보아야 합니다.
 
-핵심 과제는 데이터 누수를 막는 것입니다. 사용할 수 있는 정보와 절대 보면 안 되는 정보가 분명히 나뉩니다.
+핵심 과제는 data leakage를 막는 것입니다. 사용할 수 있는 정보와 절대 보면 안 되는 정보가 분명히 나뉩니다.
 
 ```text
 Known at prediction time:
@@ -81,7 +82,7 @@ Useful but dangerous:
 same-well train/test overlap, formation tops, full-tail covariate paths, OOF artifacts
 ```
 
-이 문제의 핵심 원칙은 딱 하나입니다.
+예측에 쓸 수 있는 정보의 경계는 분명합니다.
 
 ```text
 Use every target-free geological signal,
@@ -207,7 +208,8 @@ $$
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-04-rogii-target-free-tvt-alignment/fig-09.png" alt="Residual target around the last-known TVT anchor" width="90%">
 </p>
 
-## **2. 데이터 누수의 경계**
+## **2. data leakage의 경계**
+{: id="2-데이터-누수의-경계" }
 
 정보 경계는 크게 두 가지 관점으로 나눌 수 있습니다.
 
@@ -216,7 +218,7 @@ $$
 | Strict drilling-time | 앞부분 `TVT_input`, 현재 행의 geometry, trailing window, 앞부분 기반 GR 보정 | 미래 행, centered window, tail length, tail TVT |
 | Offline batch | test에 제공된 전체 `MD/X/Y/Z/GR`, 후보 경로, tail geometry | tail TVT, target-derived summary, test에서 직접 관측할 수 없는 train-only formation top |
 
-offline mode가 곧바로 데이터 누수라는 뜻은 아닙니다. Kaggle test 파일에는 전체 시추 궤적과 전체 GR sequence가 이미 들어 있습니다. 따라서 미래 행의 `GR`이나 `X/Y/Z`를 쓰는 것은 가능합니다. 문제는 그 정보가 숨겨진 TVT label을 거쳐 만들어진 값이면 안 된다는 점입니다.
+offline mode가 곧바로 data leakage라는 뜻은 아닙니다. Kaggle test 파일에는 전체 시추 궤적과 전체 GR sequence가 이미 들어 있습니다. 따라서 미래 행의 `GR`이나 `X/Y/Z`를 쓰는 것은 가능합니다. 문제는 그 정보가 숨겨진 TVT label을 거쳐 만들어진 값이면 안 된다는 점입니다.
 
 ```text
 Future covariates are allowed only if they are available in the test file
@@ -253,7 +255,7 @@ predict held-out hidden tails
 score only hidden-tail TVT
 ```
 
-held-out well에 해당 well의 true tail label, true formation top, target-derived summary를 넘겨주는 순간, 검증은 일반화 평가가 아니라 암기 테스트가 됩니다.
+held-out well에 해당 well의 true tail label, true formation top, target-derived summary를 넘겨주는 순간, 검증은 일반화 평가가 아니라 암기 test가 됩니다.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-04-rogii-target-free-tvt-alignment/fig-06.png" alt="Unsafe leakage boundary versus fold-aware target-free features" width="92%">
@@ -276,8 +278,8 @@ held-out well에 해당 well의 true tail label, true formation top, target-deri
 
 | 질문 | 진단 |
 |---|---|
-| test-file 정보 경계 안에서 합법적인가? | test에 제공된 covariate와 앞부분 정보만 쓰는가? |
-| private split shift에도 견고한가? | 같은 well 겹침을 끄고도 작동하는가? |
+| test-file 정보 경계 안에서 합법적인가요? | test에 제공된 covariate와 앞부분 정보만 쓰나요? |
+| private split shift에도 견고한가요? | 같은 well 겹침을 끄고도 작동하나요? |
 
 공개 점수에 맞춘 겹침 활용 경로는 규칙상 허용될 수 있지만, 같은 겹침이 private에서 사라지면 쉽게 무너질 수 있습니다. 반대로 비공개 일반화용 경로는 public overlap에 덜 특화되지만, 처음 보는 시추공에서 얼마나 버티는지를 더 잘 보여줍니다. 두 경로를 분리해 보아야 점수의 의미를 해석할 수 있습니다.
 
@@ -324,7 +326,8 @@ same-well off:
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-04-rogii-target-free-tvt-alignment/fig-08.png" alt="Same-well physical contact estimate" width="88%">
 </p>
 
-## **3. 감마선 로그를 지층의 바코드로 보기**
+## **3. gamma-ray log를 지층의 바코드로 보기**
+{: id="3-감마선-로그를-지층의-바코드로-보기" }
 
 Gamma ray는 단순한 숫자 컬럼이 아닙니다. horizontal well과 typewell을 이어주는 핵심 관측 신호입니다. Gamma log는 borehole 주변의 자연 방사능을 측정합니다. 많은 퇴적 환경에서 shale-rich interval과 깨끗한 sand 또는 carbonate interval은 서로 다른 gamma response를 보입니다. 그래서 GR 곡선은 지층의 반복 가능한 패턴, 일종의 바코드처럼 작동할 수 있습니다.
 
@@ -386,9 +389,9 @@ $$
 \operatorname{std}(r_i)
 $$
 
-이 값은 시추공별 관측 noise 추정치가 됩니다. 앞부분 correlation이 약하거나 residual scale이 크면 typewell matching을 덜 믿어야 합니다.
+이 값은 시추공별 관측 noise 추정치입니다. 앞부분 correlation이 약하거나 residual scale이 크면 typewell matching을 덜 믿어야 합니다.
 
-또한 GR 값의 scale이나 baseline이 시추공마다 조금씩 다를 수 있습니다. 이때 known prefix만으로 affine calibration을 fit할 수 있습니다.
+또한 GR 값의 scale이나 baseline이 시추공마다 조금씩 다를 수 있습니다. 이때 known prefix만으로 affine calibration의 계수를 추정할 수 있습니다.
 
 $$
 GR^{calibrated}_i
@@ -396,9 +399,9 @@ GR^{calibrated}_i
 a_w GR_i + c_w
 $$
 
-이 calibration은 알려진 앞부분에서만 학습하고, 숨겨진 후반 구간에는 그대로 적용합니다. 후반 구간 TVT label로 `a_w`, `c_w`를 조정하면 그때부터는 데이터 누수입니다.
+이 calibration은 알려진 앞부분에서만 학습하고, 숨겨진 후반 구간에는 그대로 적용합니다. 후반 구간 TVT label로 `a_w`, `c_w`를 조정하면 그때부터는 data leakage입니다.
 
-테스트 시추공 세 개는 서로 다른 reliability regime을 보여줍니다.
+test well 세 개는 서로 다른 reliability regime을 보여줍니다.
 
 | Test Well | Hidden Rows | Hidden Z Span | Hidden GR Missing Rate | Prefix Typewell GR Corr | Selector Variant |
 |---|---:|---:|---:|---:|---|
@@ -678,7 +681,7 @@ curve-level diagnostic, dense surface estimate, nearby-well spatial signal, repr
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-04-rogii-target-free-tvt-alignment/fig-27.png" alt="Representative well overview" width="90%">
 </p>
 
-최종 변수 파이프라인은 EDA 해석과 데이터 누수 정책을 함께 묶어 둡니다.
+최종 변수 pipeline은 EDA 해석과 data leakage 정책을 함께 묶어 둡니다.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-04-rogii-target-free-tvt-alignment/fig-28.png" alt="EDA-driven feature engineering pipeline" width="92%">
@@ -775,13 +778,13 @@ fold 안에서도 최종 추론과 같은 구조를 유지해야 합니다.
 
 | Evidence | 답하는 질문 |
 |---|---|
-| Strict GroupKFold | 앞부분과 현재/과거 정보만으로 작동하는가? |
-| Offline target-free GroupKFold | 숨겨진 TVT 없이 전체 covariate path가 얼마나 도움이 되는가? |
-| Public same-well enabled submission | public leaderboard에서 관측 가능한 same-well overlap이 얼마나 도움이 되는가? |
+| Strict GroupKFold | 앞부분과 현재/과거 정보만으로 작동하나요? |
+| Offline target-free GroupKFold | 숨겨진 TVT 없이 전체 covariate path가 얼마나 도움이 되나요? |
+| Public same-well enabled submission | public leaderboard에서 관측 가능한 same-well overlap이 얼마나 도움이 되나요? |
 
 ## **8. PF, Beam, DTW와 선택 모드**
 
-예측기는 하나의 경로가 아니라 여러 후보 경로의 집합입니다.
+predictor는 하나의 경로가 아니라 여러 후보 경로의 집합입니다.
 
 | 후보 경로 | 의미 |
 |---|---|
@@ -910,10 +913,10 @@ registry audit는 feature family와 policy를 계속 확인하게 해줍니다.
 
 | 계열 | Profiles | 핵심 질문 |
 |---|---|---|
-| PF selector | `fast_pf_selector`, `fast_pf_selector_128` | residual model 없이 target-free path selector가 얼마나 강한가? |
-| Model package | `model_package_only` | learned package가 test inference를 단독으로 재현할 수 있는가? |
-| PF residual | `pf_residual_gbdt_exact`, `pf_residual_gbdt` | GBDT가 systematic PF bias를 얼마나 제거하는가? |
-| Full stack plus correction | `full_stack_*` | 여러 target-free estimator와 sidecar correction이 base를 얼마나 안전하게 움직이는가? |
+| PF selector | `fast_pf_selector`, `fast_pf_selector_128` | residual model 없이 target-free path selector가 얼마나 강한가요? |
+| Model package | `model_package_only` | learned package가 test inference를 단독으로 재현할 수 있나요? |
+| PF residual | `pf_residual_gbdt_exact`, `pf_residual_gbdt` | GBDT가 systematic PF bias를 얼마나 제거하나요? |
+| Full stack plus correction | `full_stack_*` | 여러 target-free estimator와 sidecar correction이 base를 얼마나 안전하게 움직이나요? |
 
 gated correction은 estimator 사이의 disagreement가 클 때 correction을 줄입니다.
 
@@ -1024,7 +1027,7 @@ unusual formation offset
 same-well branch unavailable
 ```
 
-feature policy table은 데이터 누수 통제의 핵심입니다.
+feature policy table은 data leakage 통제의 핵심입니다.
 
 ```python
 feature_policies = {
@@ -1040,11 +1043,12 @@ feature_policies = {
 
 각 feature family에 policy label을 붙이면, 좋은 점수가 strict evidence, offline target-free evidence, public-aggressive evidence 중 어디에서 왔는지 해석할 수 있습니다.
 
-## **11. OOF 산출물과 모델 패키지 추론**
+## **11. OOF artifact와 모델 패키지 추론**
+{: id="11-oof-산출물과-모델-패키지-추론" }
 
 OOF prediction은 검증 증거입니다. 그 자체가 완전한 제출 엔진은 아닙니다.
 
-OOF 산출물이 답하는 질문은 이렇습니다.
+OOF artifact가 답하는 질문은 이렇습니다.
 
 ```text
 held-out training well에서 추정기가 어떻게 동작했는가?
@@ -1275,9 +1279,9 @@ same-well branch:
 | 원칙 | 결과 |
 |---|---|
 | last known TVT에서 residual을 예측합니다 | flat well에서 anchor가 강하게 유지됩니다. |
-| `TVT + Z`를 formation-relative coordinate로 봅니다 | geometry와 formation surface가 물리적 의미를 갖습니다. |
+| `TVT + Z`를 formation-relative coordinate로 봅니다 | geometry와 formation surface가 물리적 의미가 있습니다. |
 | GR을 바코드처럼 다룹니다 | typewell 대비가 target-free trajectory estimator가 됩니다. |
-| strict, offline, public-aggressive feature를 분리합니다 | 데이터 누수 risk가 계속 보입니다. |
+| strict, offline, public-aggressive feature를 분리합니다 | data leakage risk가 계속 보입니다. |
 | row가 아니라 well 단위로 검증합니다 | same-well autocorrelation이 CV를 부풀리지 않습니다. |
 | disagreement를 uncertainty로 사용합니다 | PF, beam, hold, formation, sidecar estimate를 gate할 수 있습니다. |
 | OOF evidence만 믿지 않고 inference package를 만듭니다 | test prediction이 covariate에서 재현 가능해야 합니다. |
@@ -1293,4 +1297,4 @@ prefix anchor
 + geological post-processing
 ```
 
-하나의 feature가 전체 문제를 해결하지 않습니다. 지질 해석, 데이터 누수 통제, 제출 형식 검증이 처음부터 끝까지 함께 맞물려야 예측이 일관성을 유지합니다.
+하나의 feature가 전체 문제를 해결하지 않습니다. 지질 해석, data leakage 통제, 제출 형식 검증이 처음부터 끝까지 함께 맞물려야 예측이 일관성을 유지합니다.

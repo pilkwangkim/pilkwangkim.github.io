@@ -104,10 +104,10 @@ def article_cells(lang, content):
     title = json.loads(re.search(r'^title: (".*")$', raw, re.M).group(1))
     text = raw.split("---", 2)[2].lstrip()
     notebook_note = (
-        "Python 3의 standard library만 있으면 실행할 수 있다. 그림도 notebook 안에 포함돼 있다. "
-        "예제 cell을 위에서부터 차례로 실행하면 된다. 마지막 coding exercise의 starter에는 "
-        "일부러 오류를 넣었다. 세 TODO를 모두 확인하고 잘못된 선택을 고친 뒤 테스트를 다시 실행해 보자. "
-        "모든 테스트를 통과하는 reference solution은 별도 cell에 있다."
+        "Python 3의 standard library만 있으면 실행할 수 있습니다. 그림도 notebook에 포함돼 있습니다. "
+        "예제 cell을 위에서부터 차례로 실행하세요. 마지막 coding exercise의 starter에는 "
+        "일부러 오류를 넣었습니다. 세 TODO를 모두 확인하고 잘못된 선택을 고친 뒤 테스트를 다시 실행해 보세요. "
+        "모든 테스트를 통과하는 reference solution은 별도 cell에 있습니다."
         if lang == "ko" else
         "Python 3 standard library only; all figures are embedded. Run the example cells "
         "in order. The final coding starter runs but deliberately fails some cases; "
@@ -145,11 +145,11 @@ def article_cells(lang, content):
                              for i, question in enumerate(content["quiz"]))
         if lab_id == "sorting-code":
             instruction = (
-                "아래 starter에는 세 가지 선택을 확인하는 TODO가 있으며, 일부는 일부러 틀리게 해 두었다. "
-                "그대로 실행하면 일부 테스트에서 실패한다. TODO 1–3을 모두 확인하고 잘못된 선택을 고친 뒤 테스트 cell을 다시 실행해 보자. "
-                "Counter와 iteration 제한은 이미 들어 있다. 원래 list를 직접 정렬하고 같은 list를 "
-                "반환해야 한다. 테스트마다 실행 결과와 정답, 실패 이유를 확인할 수 있다. "
-                "정답 코드는 별도의 reference solution cell에 있다."
+                "아래 starter의 TODO 세 곳에는 일부러 잘못 고른 항목이 있습니다. "
+                "그대로 실행하면 일부 테스트가 실패합니다. TODO 1–3을 모두 확인하고 잘못된 선택을 고친 뒤 테스트 cell을 다시 실행해 보세요. "
+                "Counter와 iteration 제한은 이미 설정돼 있습니다. 원래 list를 직접 정렬하고 같은 list를 "
+                "반환해야 합니다. 테스트마다 실행 결과와 정답, 실패 이유를 확인할 수 있습니다. "
+                "정답 코드는 별도의 reference solution cell에 있습니다."
                 if lang == "ko" else
                 "The starter is runnable, but some of its three decisions are wrong. "
                 "Edit TODOs 1–3, then rerun the test cell. Counters and a finite iteration "

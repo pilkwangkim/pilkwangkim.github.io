@@ -74,8 +74,8 @@ def check_notebook_markdown(notebook, article, language):
                   lambda match: f"\n[{lab_label}]({SITE}/posts/Drude-Model-From-Scratch{suffix}/#lab-{match[1]})\n", body)
     body = body.replace('<details markdown="1">', "").replace("</details>", "")
     body = re.sub(r"<summary>(.*?)</summary>", r"\n**\1**\n", body)
-    introduction = ("Python 3.9+와 NumPy가 필요하다. Cell을 위에서부터 실행하면 된다. 그림은 notebook에 포함되어 있고, "
-                    "interactive example 링크는 글의 해당 예제로 연결된다. 연습문제 starter는 reference solution과 이름이 다르다."
+    introduction = ("Python 3.9+와 NumPy가 필요합니다. Cell을 위에서부터 실행하세요. 그림은 notebook에 포함돼 있습니다. "
+                    "Interactive example 링크를 열면 블로그에서 직접 실습할 수 있습니다. 연습문제 starter와 reference solution은 함수 이름이 다릅니다."
                     if language == "ko" else
                     "Requires Python 3.9+ and NumPy. Run cells in order. Figures are embedded; interactive links open the article labs. "
                     "The coding-exercise starter and reference solution have different names.")

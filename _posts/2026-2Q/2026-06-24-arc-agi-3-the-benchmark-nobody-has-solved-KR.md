@@ -1,5 +1,5 @@
 ---
-title: "ARC-AGI-3: 아직 아무도 풀지 못한 벤치마크 (KR)"
+title: "ARC-AGI-3: 아직 아무도 풀지 못한 benchmark"
 date: 2026-06-24 21:00:00 +0900
 categories: [AI, Kaggle]
 tags: [arc-agi-3, agi, ai-agents, arc-agi, benchmark, reinforcement-learning, world-models]
@@ -22,16 +22,17 @@ image:
 
 <link rel="stylesheet" href="{{ site.baseurl }}/assets/css/arc-agi-3.css?v=20260625-3">
 
-# ARC-AGI-3: 아직 아무도 풀지 못한 벤치마크
+# ARC-AGI-3: 아직 아무도 풀지 못한 benchmark
+{: id="arc-agi-3-아직-아무도-풀지-못한-벤치마크" }
 
-> **업데이트 메모 (2026-07-23).** 이 글은 6월 24일에 처음 썼고, Milestone #1 결과가 나온 뒤 내용을 크게 고쳤습니다. 이번 개정에서는 Kaggle CLI, ARC Prize 공식 발표, 공개된 상위권 코드, 최신 논문을 서로 대조했습니다. 대회는 아직 진행 중이므로 아래 리더보드 숫자는 영구적인 기록이 아니라 해당 날짜에 확인한 값으로 읽어야 합니다.
+> **2026-07-23 기준.** 6월 24일 첫 기록 이후 Milestone #1 결과가 나왔습니다. Kaggle CLI와 ARC Prize 공식 발표, 상위권의 공개 코드, 관련 논문을 대조했습니다. 대회가 진행 중이어서 leaderboard 순위와 점수에는 각각 확인한 날짜를 표시했습니다.
 >
-> **업데이트 메모 (2026-08-04).** 직접 제출을 반복하고 대회에 동봉된 채점 엔진 소스를 뜯어본 뒤, 채점 수식 두 곳을 정정했습니다. 첫째, 1.15 cap은 비율이 아니라 **제곱한 값**에 적용됩니다. 둘째, 이전 판에 있던 "human baseline의 5배를 넘기면 0점" 컷오프는 **현행 채점기에 존재하지 않습니다**. 완료한 레벨은 $(h/a)^2$로 연속 감쇠할 뿐입니다. 그 밖에 8월 4일 기준 리더보드 상위는 1.86 / 1.69 / 1.64로 이동했고, 100위 컷은 1.24에서 1.29로 올라왔습니다. 이 사이에 실제로 겪은 시행착오와 전략 재배치는 후속 글인 2편에 정리했습니다.
+> **업데이트 메모 (2026-08-04).** 직접 제출을 반복하고 대회에 동봉된 채점 엔진 소스를 뜯어본 뒤, 채점 수식 두 곳을 정정했습니다. 첫째, 1.15 cap은 비율이 아니라 **제곱한 값**에 적용됩니다. 둘째, 이전 판에 있던 "human baseline의 5배를 넘기면 0점" cutoff는 **현행 채점기에 존재하지 않습니다**. 완료한 레벨은 $(h/a)^2$로 연속 감쇠할 뿐입니다. 그 밖에 8월 4일 기준 leaderboard 상위는 1.86 / 1.69 / 1.64로 이동했고, 100위 컷은 1.24에서 1.29로 올라왔습니다. 이 사이에 겪은 시행착오와 전략의 변화는 2편에 정리했습니다.
 
-대회 링크:  
+대회<br>
 [ARC Prize 2026 - ARC-AGI-3](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3)
 
-공식 벤치마크 페이지:  
+공식 benchmark 페이지:<br>
 [ARC Prize 2026 - ARC-AGI-3 Competition](https://arcprize.org/competitions/2026/arc-agi-3)
 
 기술 보고서:  
@@ -39,25 +40,17 @@ image:
 
 <figure class="arc-agi-figure arc-agi-hero">
   <img src="{{ site.baseurl }}/assets/img/arc-agi-3/arc-agi-3-banner.jpg" alt="작은 grid game 환경들이 모인 배경 위에 ARC-AGI-3 제목이 적힌 배너 이미지">
-  <figcaption>ARC-AGI-3는 ARC 계열 벤치마크를 정적인 grid 변환 문제에서, 설명서 없는 interactive game 환경으로 옮겨 놓은 대회입니다.</figcaption>
+  <figcaption>ARC-AGI-3는 ARC 계열 benchmark를 정적인 grid 변환 문제에서, 설명서 없는 interactive game 환경으로 옮겨 놓은 대회입니다.</figcaption>
 </figure>
 
-> **한 문단 요약.** ARC-AGI-3는 "reasoning"을 정답으로 출력하는 능력이 아니라, 실제 환경 안에서 *행동으로 증명하는 능력*을 묻습니다. 에이전트는 설명서 없는 낯선 2D grid 게임에 들어가고, 얼마나 적은 시행착오로 규칙을 배워 이기는지로 평가됩니다. Milestone #1 이후에는 한 가지 사실이 분명해졌습니다. Open-weight LLM을 Kaggle notebook 안에서 직접 실행하는 방식은 허용되며, 실제로 Tufa Labs가 이 접근법으로 우승했습니다. 그런데도 7월 23일 Kaggle 최고 점수는 여전히 **1.86%**에 불과했습니다. 반면 훨씬 큰 frontier model은 공개 게임에서 두 자릿수, 일부 자가보고는 90%대까지 올라갔습니다. 이제 이 벤치마크는 낯선 세계를 행동으로 배우는 능력뿐 아니라, 인터넷이 차단된 9시간짜리 실행 환경에서 처음 보는 게임까지 일반화하는 능력을 함께 드러내고 있습니다.
+> **한 문단 요약.** ARC-AGI-3는 "reasoning"을 정답으로 출력하는 능력이 아니라, 실제 환경 안에서 *행동으로 증명하는 능력*을 묻습니다. agent는 설명서 없는 낯선 2D grid 게임에 들어가고, 얼마나 적은 시행착오로 규칙을 배워 이기는지로 평가됩니다. Milestone #1 이후에는 한 가지 사실이 분명해졌습니다. Open-weight LLM을 Kaggle notebook 안에서 직접 실행하는 방식은 허용되며, 실제로 Tufa Labs가 이 접근법으로 우승했습니다. 그런데도 7월 23일 Kaggle 최고 점수는 여전히 **1.86%**에 불과했습니다. 반면 훨씬 큰 frontier model은 공개 게임에서 두 자릿수, 일부 자가보고는 90%대까지 올라갔습니다. 이제 이 benchmark는 낯선 세계를 행동으로 배우는 능력뿐 아니라, 인터넷이 차단된 9시간짜리 실행 환경에서 처음 보는 게임까지 일반화하는 능력을 함께 드러내고 있습니다.
 
-## 왜 이 글을 쓰는가
+## ARC-AGI-3 점수를 비교할 때 필요한 조건
+{: id="왜-이-글을-쓰는가" }
 
-저는 ARC-AGI-3를 꽤 진지하게 들여다보고 있습니다. 그리고 보통 글을 쓰면서 생각을 정리합니다. 이 글은 대회가 실제로 무엇인지, 점수가 어떻게 계산되는지, 리더보드 숫자를 왜 조심해서 읽어야 하는지, 현재 방법들이 어디에서 막히는지, 그리고 제가 어떤 방향으로 접근할지를 가능한 한 정확하게 정리하려는 시도입니다.
+**ARC-AGI-3 점수를 비교하려면 평가 조건부터 맞춰야 합니다.** Kaggle hidden score, ARC Prize의 public/semi-private 평가 결과, public game에서 여러 설정을 시험해 얻은 점수는 서로 다른 조건에서 나온 값입니다. 과거의 scoring rule이나 지금은 막힌 public-source exploit도 기록에 영향을 줬습니다. 어떤 game set에서 언제 측정했는지, compute budget과 retry rule은 무엇이었는지 함께 확인해야 합니다.
 
-이 글에서 점수보다 먼저 강조하고 싶은 원칙이 있습니다. **ARC-AGI-3 점수는 평가 맥락과 함께 적어야 합니다.** Kaggle hidden score, ARC Prize의 public/semi-private 평가, public game에서 여러 설정을 시도한 연구 결과는 같은 측정값이 아닙니다. 오래된 scoring rule과 이미 막힌 public-source exploit의 영향도 남아 있습니다. 어떤 game set을 썼는지, compute budget과 retry rule은 무엇이었는지, 언제 측정했는지가 빠지면 숫자만으로는 제대로 비교할 수 없습니다.
-
-이 글의 목표는 여섯 가지입니다.
-
-1. ARC-AGI-1, ARC-AGI-2, ARC-AGI-3가 각각 어떤 문제였고, 왜 이런 순서로 발전했는지 설명합니다.
-2. ARC Prize Foundation과 Kaggle 대회가 어떤 맥락에서 운영되는지 설명합니다.
-3. ARC-AGI-3의 클리어 기준, 채점 기준, RHAE 수식, human baseline의 의미를 초심자도 이해할 수 있게 풉니다.
-4. StochasticGoose, Blind Squirrel, FORGE/BFS 계열처럼 이미 시도된 전략들이 무엇을 배웠고 어디서 막혔는지 정리합니다.
-5. 실제로 참여하려는 사람이 어떤 배경 지식을 공부하고, 어떤 코드부터 작성해야 하는지 작업 순서로 제안합니다.
-6. toy example, local validation, 실패 진단 예시처럼 손에 잡히는 사례를 넣습니다.
+ARC-AGI-1과 ARC-AGI-2에서는 주어진 예시에서 변환 규칙을 찾아야 했습니다. ARC-AGI-3에서는 규칙을 알아내기 위해 어떤 행동을 해 볼지부터 정해야 합니다. 같은 게임을 끝내더라도 human baseline에 비해 얼마나 많은 행동을 썼느냐에 따라 RHAE 점수가 달라집니다. StochasticGoose, Blind Squirrel, FORGE/BFS 계열의 결과를 비교할 때도 이 차이가 중요합니다.
 
 ### 처음 읽는 사람을 위한 안내도
 
@@ -67,18 +60,19 @@ image:
 |---|---|
 | **ARC** | 색이 칠해진 작은 grid를 사용하는 reasoning benchmark 계열입니다. 자연어 상식 문제라기보다, 보드 위의 규칙을 추론하는 문제에 가깝습니다. |
 | **AGI** | 여기서는 거창한 선언이 아닙니다. "새로운 기술을 얼마나 효율적으로 습득하는가"를 측정하려는 좁은 의미로 쓰입니다. |
-| **Task / game / environment** | 저마다 숨은 규칙을 가진 작은 세계입니다. 에이전트는 grid를 보고 action을 선택합니다. |
+| **Task / game / environment** | 저마다 숨은 규칙을 가진 작은 세계입니다. agent는 grid를 보고 action을 선택합니다. |
 | **Level** | 한 game을 구성하는 단계입니다. 보통 뒤쪽 level로 갈수록 앞에서 배운 mechanic이 조합됩니다. |
 | **Agent** | 제출하는 프로그램입니다. 현재 frame을 보고 다음 action을 고릅니다. |
 | **Action** | 위/아래/왼쪽/오른쪽 이동, interact, 좌표 클릭, undo, reset 같은 환경 입력입니다. |
-| **World model** | "이 action을 하면 무엇이 바뀌는가"에 대한 에이전트 내부의 모델입니다. |
+| **World model** | "이 action을 하면 무엇이 바뀌는가"에 대한 agent 내부의 모델입니다. |
 | **Generalization** | 공개된 25개 게임을 외우는 것이 아니라, 처음 보는 hidden game에서도 잘하는 능력입니다. |
 | **Human baseline** | 같은 game을 처음 본 사람이 몇 action으로 level을 깼는지에 대한 기준값입니다. ARC-AGI-3 점수는 이 기준과 비교됩니다. |
-| **Scorecard / replay** | 에이전트가 어떤 game에서 어떤 action을 했고, 어떤 score를 받았는지 기록한 실행 결과입니다. |
+| **Scorecard / replay** | agent가 어떤 game에서 어떤 action을 했고, 어떤 score를 받았는지 기록한 실행 결과입니다. |
 
-가장 쉬운 비유는 이렇습니다. 설명서 없는 퍼즐 게임을 처음 열었다고 해봅시다. 키를 눌러 보고, 무엇이 움직이는지 보고, 규칙을 추측하고, 목표를 짐작한 뒤, 적은 행동 수로 클리어합니다. ARC-AGI-3는 AI에게 바로 그 일을 시킵니다.
+가장 쉬운 비유는 이렇습니다. 설명서 없는 퍼즐 게임을 처음 열었다고 해 보겠습니다. 키를 눌러 보고, 무엇이 움직이는지 보고, 규칙을 추측하고, 목표를 짐작한 뒤, 적은 행동 수로 클리어합니다. ARC-AGI-3는 AI에게 바로 그 일을 시킵니다.
 
-### 어떤 배경 지식이 필요한가
+### 필요한 배경지식
+{: id="어떤-배경-지식이-필요한가" }
 
 처음부터 RL 논문을 잔뜩 읽고 시작할 필요는 없습니다. 오히려 게임 frame 하나도 제대로 저장하지 않은 상태에서 deep RL부터 붙잡으면 진행이 더 느려질 가능성이 큽니다. ARC-AGI-3는 연구 난도가 높은 문제이지만, 첫걸음은 꽤 구체적입니다.
 
@@ -88,8 +82,8 @@ image:
 |---|---|---|
 | Python | starter kit가 Python 중심입니다. | 파일 하나를 수정하고, 명령을 실행하고, 에러 메시지를 읽을 수 있으면 됩니다. |
 | 배열과 grid | observation이 2D integer grid입니다. | 두 grid를 비교해서 어떤 cell이 바뀌었는지 찾을 수 있으면 됩니다. |
-| Search | 에이전트는 여러 action sequence를 직접 시도해야 합니다. | BFS, 깊이 제한 search, visited-state set 정도면 시작할 수 있습니다. |
-| Logging | 상호작용형 에이전트를 디버깅할 때는 최종 점수만 봐서는 거의 아무것도 알 수 없습니다. | frame, action, state hash, action을 고른 이유를 저장해야 합니다. |
+| Search | agent는 여러 action sequence를 직접 시도해야 합니다. | BFS, 깊이 제한 search, visited-state set 정도면 시작할 수 있습니다. |
+| Logging | 상호작용형 agent를 디버깅할 때는 최종 점수만 봐서는 거의 아무것도 알 수 없습니다. | frame, action, state hash, action을 고른 이유를 저장해야 합니다. |
 | 기본 ML 용어 | CNN, value model, world model 같은 말이 자주 나옵니다. | 모델이 무엇을 예측하려는지만 이해해도 충분합니다. |
 | Kaggle code competition | 제출 파일은 Kaggle이 실행하는 notebook입니다. | 평가 중 인터넷이 차단되고, 코드가 자체 완결적이어야 한다는 점을 알아야 합니다. |
 
@@ -102,11 +96,11 @@ image:
 
 초심자에게는 이 태도가 가장 중요합니다.
 
-> 각 game을 처음 보는 작은 기계처럼 다룬다.
+> 각 game을 처음 보는 작은 기계처럼 다룹니다.
 
-에이전트가 처음 해야 할 일은 영리한 척하는 것이 아닙니다. 실험하고, 무엇이 바뀌었는지 기록하고, 이미 쓸모없다고 확인한 action은 반복하지 않고, 다음 실험을 조금 더 낫게 만드는 것입니다.
+agent가 처음 해야 할 일은 영리한 척하는 것이 아닙니다. 실험하고, 무엇이 바뀌었는지 기록하고, 이미 쓸모없다고 확인한 action은 반복하지 않고, 다음 실험을 조금 더 낫게 만드는 것입니다.
 
-이 벤치마크가 교육적으로 좋은 이유도 여기에 있습니다. 디버깅을 잘할 때 거치는 과정을 그대로 요구하기 때문입니다.
+이 benchmark가 교육적으로 좋은 이유도 여기에 있습니다. 디버깅을 잘할 때 거치는 과정을 그대로 요구하기 때문입니다.
 
 ```text
 주의 깊게 관찰한다
@@ -116,15 +110,16 @@ image:
 다음 개입을 고른다
 ```
 
-이 루프를 만들 수 있다면, hand-written heuristic만으로도 이미 ARC-AGI-3 에이전트의 뼈대를 만든 셈입니다.
+이 루프를 만들 수 있다면, hand-written heuristic만으로도 이미 ARC-AGI-3 agent의 뼈대를 만든 셈입니다.
 
-## 1. 계보: 정적인 puzzle에서 행동하는 game으로
+## 1. 계보: 정적인 퍼즐에서 행동을 선택하는 게임으로
+{: id="1-계보-정적인-puzzle에서-행동하는-game으로" }
 
 ARC-AGI, 즉 *Abstraction and Reasoning Corpus*는 François Chollet이 제안한 intelligence 측정 방식에서 출발합니다. 핵심은 이미 가진 skill의 크기가 아니라 **skill-acquisition efficiency**입니다. 말하자면 "처음 보는 문제에서 얼마나 적은 정보와 시도로 새 기술을 배워내는가"입니다.
 
 이 대회의 뿌리는 2019년 Chollet의 논문 *On the Measure of Intelligence*입니다. 여기서 중요한 관점은 "AI가 이미 훈련된 지식을 얼마나 많이 저장했는가"가 아닙니다. 오히려 다음 질문에 가깝습니다.
 
-> 낯선 문제를 만났을 때, 시스템은 얼마나 적은 경험으로 새 규칙을 배워 쓸 수 있는가?
+> 낯선 문제를 만났을 때, 시스템은 얼마나 적은 경험으로 새 규칙을 배워 쓸 수 있나요?
 
 이 관점에서는 benchmark가 단순 지식 시험이면 안 됩니다. 인터넷에 있는 사실을 많이 외운 모델이 이기면, 그것은 general intelligence라기보다 memorization일 수 있습니다. 그래서 ARC 계열은 자연어 trivia나 상식 문제 대신, 작은 grid 안에서 새 규칙을 추론하게 만듭니다. 사람에게는 비교적 자연스럽지만, 훈련 분포 바깥의 문제를 다루지 못하는 모델에게는 어렵습니다.
 
@@ -133,11 +128,11 @@ ARC Prize Foundation은 이 benchmark를 open competition 형태로 운영하면
 - **측정**: frontier model이 정말 새로운 문제에 적응하는지 확인합니다.
 - **유도**: 단순 leaderboard 경쟁이 아니라 open-source solution과 paper를 통해 연구 방향을 공개적으로 축적합니다.
 
-Kaggle은 여기서 실행 플랫폼 역할을 합니다. 참가자는 코드를 제출하고, Kaggle은 인터넷이 차단된 환경에서 에이전트를 실행합니다. 즉, 이 대회는 "좋은 prompt를 만들어 hosted LLM을 잘 부르는 능력"이 아니라, **스스로 실행되는 에이전트를 만드는 능력**을 봅니다.
+Kaggle은 여기서 실행 플랫폼 역할을 합니다. 참가자는 코드를 제출하고, Kaggle은 인터넷이 차단된 환경에서 agent를 실행합니다. 즉, 이 대회는 "좋은 prompt를 만들어 hosted LLM을 잘 부르는 능력"이 아니라, **스스로 실행되는 agent를 만드는 능력**을 봅니다.
 
 - **ARC-AGI-1 (2019)** — 정적(static)입니다. 몇 개의 input→output grid 예시를 보고 변환 규칙을 추론한 뒤, 빠진 output grid를 만듭니다.
 - **ARC-AGI-2 (2025)** — 여전히 정적이지만 더 어렵고 조합적입니다. 여러 규칙이 함께 작동하고, 문맥에 따라 규칙이 달라집니다.
-- **ARC-AGI-3 (2026)** — interactive입니다. 이제 output grid 하나를 맞히는 문제가 아닙니다. 에이전트가 직접 환경을 탐색하고, 규칙을 배우고, 목표를 추론하고, action sequence를 계획해야 합니다.
+- **ARC-AGI-3 (2026)** — interactive입니다. 이제 output grid 하나를 맞히는 문제가 아닙니다. agent가 직접 환경을 탐색하고, 규칙을 배우고, 목표를 추론하고, action sequence를 계획해야 합니다.
 
 세 버전의 차이를 숫자까지 포함해서 보면 이렇습니다. 단, 아래 점수들은 서로 다른 평가 맥락에서 나온 값이라 정밀한 사과 대 사과 비교는 아닙니다. 여기서 봐야 할 것은 방향성입니다.
 
@@ -150,11 +145,11 @@ Kaggle은 여기서 실행 플랫폼 역할을 합니다. 참가자는 코드를
 | Scoring | task accuracy, 대체로 solved/not solved | accuracy에 cost-per-task reporting이 함께 중요해짐 | Relative Human Action Efficiency. 사람 대비 action efficiency가 핵심 |
 | Dataset scale | 400 public train, 400 public eval, 100 semi-private, 100 private | 1,000 public train, 120 public eval, 120 semi-private, 120 private | 25개 public demo environment, 55개 semi-private, 55개 fully private. 각 environment 안에 여러 level이 있음 |
 
-ARC-AGI-3의 점수는 평가 맥락을 함께 읽어야 합니다. **12.58%는 preview competition의 hidden game 3개**, 1.21%는 Kaggle의 offline hidden evaluation, 13.33% / 7.78%는 ARC Prize가 별도로 수행한 public / semi-private 평가에서 나온 값입니다. 서로 연관된 능력을 재지만 game set, compute budget, submission rule이 다르므로 같은 리더보드의 숫자처럼 직접 비교해서는 안 됩니다.
+ARC-AGI-3의 점수는 평가 맥락을 함께 읽어야 합니다. **12.58%는 preview competition의 hidden game 3개**, 1.21%는 Kaggle의 offline hidden evaluation, 13.33% / 7.78%는 ARC Prize가 별도로 수행한 public / semi-private 평가에서 나온 값입니다. 서로 연관된 능력을 재지만 game set, compute budget, submission rule이 다르므로 같은 leaderboard의 숫자처럼 직접 비교해서는 안 됩니다.
 
 전환의 핵심은 이것입니다.
 
-> 지능을 "고정된 데이터셋에서 패턴을 맞히는 능력"이 아니라, "낯선 환경에서 적응적으로 행동하는 능력"으로 본다.
+> 지능을 "고정된 dataset에서 패턴을 맞히는 능력"이 아니라, "낯선 환경에서 적응적으로 행동하는 능력"으로 봅니다.
 
 이 전환 때문에 현재 시스템들이 급격하게 무너집니다.
 
@@ -179,16 +174,17 @@ action 2:  버튼을 누름
 frame 2:   파란 문이 사라짐
 ```
 
-이제 에이전트는 직접 상호작용하면서 배워야 합니다. 이동이 가능하다는 것, 버튼이 어떤 효과를 낸다는 것, 문이 무언가를 막고 있었다는 것, 어쩌면 최종 목표가 문 뒤에 있다는 것까지 추론해야 합니다. "output grid를 완성하라"보다 훨씬 더 까다로운 문제 설정입니다.
+이제 agent는 직접 상호작용하면서 배워야 합니다. 이동이 가능하다는 것, 버튼이 어떤 효과를 낸다는 것, 문이 무언가를 막고 있었다는 것, 어쩌면 최종 목표가 문 뒤에 있다는 것까지 추론해야 합니다. "output grid를 완성하라"보다 훨씬 더 까다로운 문제 설정입니다.
 
-## 2. 실제로 무엇을 측정하는가
+## 2. 평가 대상
+{: id="2-실제로-무엇을-측정하는가" }
 
 공식 설명에서 ARC-AGI-3는 agentic intelligence를 네 가지 능력으로 나눕니다.
 
 1. **Exploration** — 정보가 그냥 주어지지 않습니다. 행동해서 알아내야 합니다.
 2. **Modeling** — 관측한 frame을 바탕으로 world model을 만들어야 합니다. 즉, 다음 상태를 예측할 수 있어야 합니다.
 3. **Goal-setting** — 목표가 자연어로 주어지지 않습니다. 무엇을 향해 가야 하는지 스스로 추론해야 합니다.
-4. **Planning & execution** — 추론한 목표까지 가는 action sequence를 계획하고, 중간 피드백에 따라 수정해야 합니다.
+4. **Planning & execution** — 추론한 목표까지 가는 action sequence를 계획하고, 중간 feedback에 따라 수정해야 합니다.
 
 이 네 가지는 추상적인 슬로건이 아닙니다. 각각 매우 구체적인 실패 모드와 연결됩니다.
 
@@ -199,7 +195,7 @@ frame 2:   파란 문이 사라짐
 | Goal-setting | board가 암시하는 winning condition을 추론합니다. | mechanic 일부를 이해해도 어디로 가야 할지 모릅니다. |
 | Planning & execution | 목표까지 짧은 action sequence를 고릅니다. | 사실을 알아도 solution path로 바꾸지 못합니다. |
 
-많은 AI benchmark는 사실상 마지막 줄만 묻습니다. 답을 맞히는가? ARC-AGI-3는 그 앞의 과정까지 함께 묻습니다.
+많은 AI benchmark는 사실상 마지막 줄만 묻습니다. 답을 맞히나요? ARC-AGI-3는 그 앞의 과정까지 함께 묻습니다.
 
 ```text
 행동한다 → 관측한다 → 모델을 수정한다 → 다시 행동한다
@@ -207,7 +203,8 @@ frame 2:   파란 문이 사라짐
 
 그리고 점수는 이 순환을 얼마나 효율적으로 수행하는지로 계산됩니다.
 
-## 3. 게임은 어떻게 생겼는가
+## 3. 게임의 구성
+{: id="3-게임은-어떻게-생겼는가" }
 
 환경은 일부러 단순하게 만들어져 있습니다. 어려워야 하는 부분은 interface 조작이 아니라 reasoning이기 때문입니다.
 
@@ -224,7 +221,7 @@ frame 2:   파란 문이 사라짐
 
 <figure class="arc-agi-figure arc-agi-frame">
   <img src="{{ site.baseurl }}/assets/img/arc-agi-3/arc-agi-3-game-frame.png" alt="색이 다른 object, player block, 진행 막대가 보이는 ARC-AGI-3 스타일 pixel-art game frame">
-  <figcaption>실제 game frame을 보면 문제가 훨씬 덜 추상적으로 보입니다. 에이전트는 색이 칠해진 cell들을 보지만, 무엇이 player이고 어느 object가 유용하며 목표가 무엇인지는 알 수 없습니다.</figcaption>
+  <figcaption>실제 game frame을 보면 문제가 훨씬 덜 추상적으로 보입니다. agent는 색이 칠해진 cell들을 보지만, 무엇이 player이고 어느 object가 유용하며 목표가 무엇인지는 알 수 없습니다.</figcaption>
 </figure>
 
 ```text
@@ -235,21 +232,22 @@ frame 2:   파란 문이 사라짐
 0 0 0 0 0
 ```
 
-여기서 숫자가 크다고 더 많은 양을 뜻하는 것은 아닙니다. 색이나 object type에 가깝습니다. 하지만 에이전트는 `1`이 player인지, `3`이 door인지, `4`가 button인지 알지 못합니다. action을 해보고 frame이 어떻게 바뀌는지를 보면서 의미를 배워야 합니다.
+여기서 숫자가 크다고 더 많은 양을 뜻하는 것은 아닙니다. 색이나 object type에 가깝습니다. 하지만 agent는 `1`이 player인지, `3`이 door인지, `4`가 button인지 알지 못합니다. action을 해보고 frame이 어떻게 바뀌는지를 보면서 의미를 배워야 합니다.
 
 한 턴의 흐름은 이렇습니다.
 
 | 단계 | 일어나는 일 |
 |---|---|
 | 1 | 환경이 가장 최근 frame을 보냅니다. grid, metadata, available actions, state가 포함됩니다. |
-| 2 | 에이전트가 memory를 갱신합니다. 이전 frame과 무엇이 달라졌는지 확인합니다. |
-| 3 | 에이전트가 action 하나를 고릅니다. 예를 들어 `ACTION1` 또는 좌표가 붙은 `ACTION6`입니다. |
+| 2 | agent가 memory를 갱신합니다. 이전 frame과 무엇이 달라졌는지 확인합니다. |
+| 3 | agent가 action 하나를 고릅니다. 예를 들어 `ACTION1` 또는 좌표가 붙은 `ACTION6`입니다. |
 | 4 | 환경이 action을 적용하고 새 frame을 돌려줍니다. |
 | 5 | level을 클리어하거나, game over가 되거나, action budget이 끝날 때까지 반복합니다. |
 
 어려운 점은 action 이름이 game마다 구체적으로 설명되지 않는다는 것입니다. `ACTION5`는 어떤 game에서는 "줍기"일 수 있고, 다른 game에서는 "회전"일 수 있습니다. `ACTION6`은 좌표 클릭이지만, 어느 좌표가 의미 있는지는 알려주지 않습니다. 그래서 처음 해야 할 일은 puzzle solution을 찾는 것이 아니라 **control discovery**, 즉 조작법을 알아내는 일입니다.
 
-### 프로그래머가 실제로 받는 것은 무엇인가
+### 프로그램에 전달되는 입력
+{: id="프로그래머가-실제로-받는-것은-무엇인가" }
 
 여기서부터 ARC-AGI-3는 일반적인 ML 문제와 완전히 달라집니다. 보통의 prediction 문제라면 이렇게 생각할 수 있습니다.
 
@@ -257,7 +255,7 @@ frame 2:   파란 문이 사라짐
 answer = model(question)
 ```
 
-하지만 ARC-AGI-3에서는 이런 식이 아닙니다. 에이전트는 환경을 반복해서 호출하고, 돌아온 bundle을 해석하고, action 하나를 고릅니다. 그리고 그 action의 비용을 바로 치릅니다. API 형태로 단순화하면 대략 이런 루프입니다.
+하지만 ARC-AGI-3에서는 이런 식이 아닙니다. agent는 환경을 반복해서 호출하고, 돌아온 bundle을 해석하고, action 하나를 고릅니다. 그리고 그 action의 비용을 바로 치릅니다. API 형태로 단순화하면 대략 이런 루프입니다.
 
 ```python
 # game을 시작하거나 reset한다.
@@ -313,9 +311,9 @@ while bundle["state"] == "NOT_FINISHED":
 | `action_input` | 방금 반환된 frame을 만든 action | 그 action이 전략적으로 좋았는지 |
 | local action counter | 지금까지 몇 action을 썼는지 | 보통 `remaining_turns_to_good_score` 같은 친절한 값은 없습니다. 직접 세거나 framework wrapper에서 읽어야 합니다. |
 
-이 마지막 줄이 초반에 은근히 막막합니다. 환경은 `state`와 progress 값은 주지만, "좋은 점수를 받으려면 앞으로 몇 턴 남았습니다" 같은 친절한 신호는 주지 않습니다. action budget을 관리하려면 에이전트가 직접 action 호출 횟수를 세고, level이 바뀐 시점과 reset 시점을 기록하고, 완료한 level당 action 수를 따로 계산해야 합니다.
+이 마지막 줄이 초반에 은근히 막막합니다. 환경은 `state`와 progress 값은 주지만, "좋은 점수를 받으려면 앞으로 몇 턴 남았습니다" 같은 친절한 신호는 주지 않습니다. action budget을 관리하려면 agent가 직접 action 호출 횟수를 세고, level이 바뀐 시점과 reset 시점을 기록하고, 완료한 level당 action 수를 따로 계산해야 합니다.
 
-처음 디버깅할 때의 느낌은 대략 이렇습니다. 에이전트가 `ACTION6`을 `(12, 34)`에 보냈습니다. 그런데 다음 bundle을 보니 `frame`도 그대로이고, `levels_completed`도 그대로이고, `state`도 여전히 `NOT_FINISHED`입니다. 그럼 무엇을 배운 걸까요?
+처음 디버깅할 때의 느낌은 대략 이렇습니다. agent가 `ACTION6`을 `(12, 34)`에 보냈습니다. 그런데 다음 bundle을 보니 `frame`도 그대로이고, `levels_completed`도 그대로이고, `state`도 여전히 `NOT_FINISHED`입니다. 그럼 무엇을 배운 걸까요?
 
 ```python
 def update_memory(memory, prev, action, nxt):
@@ -373,9 +371,10 @@ training_example = {
 }
 ```
 
-CNN은 `P(frame changes | grid, action)` 또는 `P(progress | grid, action)` 같은 값을 배울 수 있습니다. 이건 꽤 유용합니다. 에이전트가 명백한 no-op에 action budget을 덜 낭비하게 만들기 때문입니다. 하지만 이것만으로 game을 푸는 것은 아닙니다. 탐색 낭비를 조금 줄인 것에 가깝습니다.
+CNN은 `P(frame changes | grid, action)` 또는 `P(progress | grid, action)` 같은 값을 배울 수 있습니다. 이건 꽤 유용합니다. agent가 명백한 no-op에 action budget을 덜 낭비하게 만들기 때문입니다. 하지만 이것만으로 game을 푸는 것은 아닙니다. 탐색 낭비를 조금 줄인 것에 가깝습니다.
 
-### 왜 그냥 torch나 LLM에 넣으면 잘 안 되는가
+### torch나 LLM에 입력을 그대로 넘길 때의 한계
+{: id="왜-그냥-torch나-llm에-넣으면-잘-안-되는가" }
 
 처음에는 이런 생각을 하기 쉽습니다.
 
@@ -395,13 +394,13 @@ action = llm(prompt)
 
 | 단순한 생각 | 실제로 막히는 이유 |
 |---|---|
-| 25개 public game에서 CNN policy를 학습한다 | hidden game은 다릅니다. public mechanic을 외우면 "여기서 먹힌 행동"은 배우지만, "다음 낯선 game에서 무엇을 실험해야 하는지"는 잘 못 배웁니다. |
-| RL을 처음부터 돌린다 | reward가 sparse하고 action이 비쌉니다. 실패한 탐색 action도 RHAE를 깎고, Kaggle runtime은 유한합니다. hidden game마다 수백만 step을 쓰는 blank-slate RL은 현실적이지 않습니다. |
-| next frame prediction을 학습한다 | transition data가 충분해야 의미가 있습니다. 초반에는 어떤 action이 transition을 만드는지도 모릅니다. |
-| GPT나 Claude 같은 hosted API를 호출한다 | Kaggle evaluation에서는 인터넷이 차단되므로 요청 자체가 provider에 도달하지 않습니다. |
-| Local LLM에게 다음 action만 묻는다 | 합법적이고 실제 성과도 나왔지만, prompt 하나만으로는 부족합니다. compact observation, persistent memory, tool, legal-action 검사, 그리고 가설을 실제 transition으로 검증하는 절차가 필요합니다. |
-| image classification처럼 푼다 | label이 "cat/dog"처럼 고정되어 있지 않습니다. 목표는 unknown rule 아래에서 action sequence를 찾는 것입니다. |
-| brute force로 action sequence를 많이 시도한다 | scorer는 모든 action을 봅니다. 사람이 20 action으로 깬 level을 500 action으로 겨우 깨면, 점수는 거의 남지 않을 수 있습니다. |
+| 25개 public game에서 CNN policy를 학습합니다 | hidden game은 다릅니다. public mechanic을 외우면 "여기서 먹힌 행동"은 배우지만, "다음 낯선 game에서 무엇을 실험해야 하는지"는 잘 못 배웁니다. |
+| RL을 처음부터 돌립니다 | reward가 sparse하고 action이 비쌉니다. 실패한 탐색 action도 RHAE를 깎고, Kaggle runtime은 유한합니다. hidden game마다 수백만 step을 쓰는 blank-slate RL은 현실적이지 않습니다. |
+| next frame prediction을 학습합니다 | transition data가 충분해야 의미가 있습니다. 초반에는 어떤 action이 transition을 만드는지도 모릅니다. |
+| GPT나 Claude 같은 hosted API를 호출합니다 | Kaggle evaluation에서는 인터넷이 차단되므로 요청 자체가 provider에 도달하지 않습니다. |
+| Local LLM에게 다음 action만 묻습니다 | 합법적이고 실제 성과도 나왔지만, prompt 하나만으로는 부족합니다. compact observation, persistent memory, tool, legal-action 검사, 그리고 가설을 실제 transition으로 검증하는 절차가 필요합니다. |
+| image classification으로 접근 | label이 "cat/dog"처럼 고정되어 있지 않습니다. 목표는 unknown rule 아래에서 action sequence를 찾는 것입니다. |
+| brute force로 action sequence를 많이 시도합니다 | scorer는 모든 action을 봅니다. 사람이 20 action으로 깬 level을 500 action으로 겨우 깨면, 점수는 거의 남지 않을 수 있습니다. |
 
 그러니 실전적인 결론은 "neural net을 쓰지 말자"도 아니고, "LLM은 쓸모없다"도 아닙니다. 핵심은 model에게 **지금 가진 데이터로 학습 가능한 작은 역할**을 맡겨야 한다는 것입니다.
 
@@ -426,17 +425,18 @@ progress가 바뀌었나?
 
 ARC-AGI-3가 강제로 만들게 하는 것은 바로 이 작은 loop입니다. 너무 평범해 보이지만, 이 loop가 없으면 비싼 model도 배울 자료가 없습니다.
 
-### 클리어 기준: 무엇을 하면 "깼다"고 보는가
+### 레벨 완료 조건
+{: id="클리어-기준-무엇을-하면-깼다고-보는가" }
 
-ARC-AGI-3에서 에이전트는 각 game의 level을 순서대로 진행합니다. 환경은 내부적으로 대략 세 가지 상태를 가집니다.
+ARC-AGI-3에서 agent는 각 game의 level을 순서대로 진행합니다. 환경은 내부적으로 대략 세 가지 상태를 가집니다.
 
 | State | 의미 |
 |---|---|
-| `NOT_FINISHED` | 아직 level이 진행 중입니다. 에이전트가 다음 action을 골라야 합니다. |
+| `NOT_FINISHED` | 아직 level이 진행 중입니다. agent가 다음 action을 골라야 합니다. |
 | `WIN` | 현재 level의 objective를 만족했습니다. 이 level은 완료로 기록됩니다. |
 | `GAME_OVER` | action budget이 끝났거나, game이 실패 상태에 들어갔습니다. 보통 `RESET`만 의미 있는 action입니다. |
 
-초심자가 헷갈리기 쉬운 지점은 이것입니다. ARC-AGI-3의 objective는 자연어로 주어지지 않습니다. 환경은 "초록 버튼을 눌러 파란 문을 열고 빨간 block을 목표 지점에 놓으세요"라고 말해주지 않습니다. 에이전트는 frame 변화와 score/state 변화만 보고 어떤 조건이 `WIN`으로 이어지는지 추론해야 합니다.
+초심자가 헷갈리기 쉬운 지점은 이것입니다. ARC-AGI-3의 objective는 자연어로 주어지지 않습니다. 환경은 "초록 버튼을 눌러 파란 문을 열고 빨간 block을 목표 지점에 놓으세요"라고 말해주지 않습니다. agent는 frame 변화와 score/state 변화만 보고 어떤 조건이 `WIN`으로 이어지는지 추론해야 합니다.
 
 따라서 "클리어"에는 두 층이 있습니다.
 
@@ -450,7 +450,7 @@ ARC-AGI-3에서 에이전트는 각 game의 level을 순서대로 진행합니�
 이 대회에서 반드시 이해해야 할 것은 public/private split입니다.
 
 - **25 public games** — 소스 코드를 볼 수 있고, 훈련·디버깅에 쓸 수 있습니다.
-- **110 hidden games** — 참가자도 에이전트도 볼 수 없습니다. 이 중 55개가 public leaderboard 쪽, 55개가 최종 private leaderboard 쪽입니다.
+- **110 hidden games** — 참가자도 agent도 볼 수 없습니다. 이 중 55개가 public leaderboard 쪽, 55개가 최종 private leaderboard 쪽입니다.
 
 즉, Kaggle에서 "public leaderboard"라고 부르는 점수도 참가자가 미리 본 public game에서 계산되는 것이 아닙니다. leaderboard는 여전히 hidden game에서 계산됩니다. 그래서 public game level을 꽤 많이 풀었는데도 competition score가 **0.00**일 수 있습니다.
 
@@ -460,7 +460,7 @@ ARC-AGI-3에서 에이전트는 각 game의 level을 순서대로 진행합니�
 | Semi-private hidden games | 55 | 아니오 | 대회 진행 중 public leaderboard와 scorecard reporting에 쓰입니다. |
 | Fully private hidden games | 55 | 아니오 | competition 종료 후 최종 순위를 결정하는 holdout입니다. |
 
-이 구조 때문에 public game에서 잘 동작하는 에이전트와 leaderboard에서 점수가 나는 에이전트가 전혀 다를 수 있습니다. public game은 "연습장"에 가깝고, leaderboard는 "처음 보는 환경에서도 같은 원리를 적용할 수 있는가"를 묻는 장치입니다.
+이 구조 때문에 public game에서 잘 동작하는 agent와 leaderboard에서 점수가 나는 agent가 전혀 다를 수 있습니다. public game은 "연습장"에 가깝고, leaderboard는 "처음 보는 환경에서도 같은 원리를 적용할 수 있는가"를 묻는 장치입니다.
 
 ### starter kit로 실제로 하는 일
 
@@ -483,7 +483,7 @@ make status
 agent/my_agent.py
 ```
 
-여기에 에이전트의 행동 선택 규칙을 구현합니다. 나머지는 game을 로드하고, loop를 돌리고, notebook을 패키징하고, Kaggle에 제출하기 위한 기반 코드입니다. 이 구분이 중요합니다. 제출 준비 코드와 에이전트의 핵심 로직을 혼동하면 초반 시간을 많이 쓰게 됩니다.
+여기에 agent의 행동 선택 규칙을 구현합니다. 나머지는 game을 로드하고, loop를 돌리고, notebook을 패키징하고, Kaggle에 제출하기 위한 기반 코드입니다. 이 구분이 중요합니다. 제출 준비 코드와 agent의 핵심 로직을 혼동하면 초반 시간을 많이 쓰게 됩니다.
 
 처음에는 작업 모드를 세 가지로 나눠서 생각하는 것이 좋습니다.
 
@@ -495,19 +495,20 @@ agent/my_agent.py
 
 공식 docs도 local/offline 실행을 개발용으로 권장합니다. Kaggle submission을 쓰기 전에 local harness가 최소한 다음 질문에 답할 수 있어야 합니다.
 
-- 에이전트가 어떤 game을 시도했는가?
-- 어떤 level을 완료했는가?
-- 각 level에서 action을 몇 개 썼는가?
-- frame을 실제로 바꾼 action은 얼마나 되는가?
-- 같은 state를 얼마나 반복했는가?
-- click을 했다면 어디를 클릭했고, 왜 그 좌표를 골랐는가?
-- 개발용 public game과 holdout public game에서 행동이 어떻게 달라졌는가?
+- agent가 어떤 game을 시도했나요?
+- 어떤 level을 완료했나요?
+- 각 level에서 action을 몇 개 썼나요?
+- frame을 실제로 바꾼 action은 얼마나 되나요?
+- 같은 state를 얼마나 반복했나요?
+- click을 했다면 어디를 클릭했고, 왜 그 좌표를 골랐나요?
+- 개발용 public game과 holdout public game에서 행동이 어떻게 달라졌나요?
 
 이 질문들에 답하지 못하면 leaderboard 점수만으로는 거의 배울 수 없습니다. 실패했다는 사실은 알려주지만, 왜 실패했는지는 알려주지 않기 때문입니다.
 
-### 에이전트가 기억해야 하는 것
+### agent가 기억해야 하는 것
+{: id="에이전트가-기억해야-하는-것" }
 
-무작위 에이전트보다 한 단계 나아가려면 가장 먼저 필요한 것은 neural network가 아니라 memory입니다. ARC-AGI-3는 의미 없는 action 반복에 매우 불리한 점수를 줍니다. 그래서 초반 에이전트도 최소한 다음을 기록해야 합니다.
+무작위 agent보다 한 단계 나아가려면 가장 먼저 필요한 것은 neural network가 아니라 memory입니다. ARC-AGI-3는 의미 없는 action 반복에 매우 불리한 점수를 줍니다. 그래서 초반 agent도 최소한 다음을 기록해야 합니다.
 
 | 기억할 것 | 예시 | 왜 도움이 되는가 |
 |---|---|---|
@@ -527,7 +528,7 @@ def grid_changed(prev_grid, next_grid):
 
 실제 코드에서는 array comparison을 제대로 써야 하고, metadata를 어디까지 포함할지도 신중히 정해야 합니다. 하지만 아이디어는 단순합니다. 이 state에서 `ACTION1`을 했는데 같은 state가 나왔다면, 같은 state에서 `ACTION1`을 계속 고르지 않도록 막는 것입니다.
 
-이건 사소해 보이지만 무작위 에이전트가 action budget을 날리는 가장 큰 이유 중 하나를 줄여 줍니다. random exploration은 "무언가를 배웠다"와 "벽에 또 부딪혔다"를 구분하지 못합니다.
+이건 사소해 보이지만 무작위 agent가 action budget을 날리는 가장 큰 이유 중 하나를 줄여 줍니다. random exploration은 "무언가를 배웠다"와 "벽에 또 부딪혔다"를 구분하지 못합니다.
 
 ## 4. Scoring: RHAE
 
@@ -537,27 +538,27 @@ $$
 s_\ell \;=\; \min\!\left(\left(\frac{h_\ell}{a_\ell}\right)^{2},\; 1.15\right)
 $$
 
-여기서 $h_\ell$은 human baseline action count이고, $a_\ell$은 에이전트가 그 level을 클리어하는 데 쓴 action 수입니다.
+여기서 $h_\ell$은 human baseline action count이고, $a_\ell$은 agent가 그 level을 클리어하는 데 쓴 action 수입니다.
 
 human baseline은 대충 정한 숫자가 아닙니다. 공식 scoring methodology는 처음 보는 human player들의 action count를 기준으로 삼습니다. 평균이 아니라 upper median 계열의 기준을 쓰는 이유는, 한 명의 운 좋은 speedrun이나 한 명의 극단적으로 느린 run에 benchmark가 흔들리지 않게 하려는 것입니다. 즉, 이 기준은 "이론상 최단 경로"가 아니라 **처음 본 사람이 능숙하게 풀었을 때의 현실적인 효율**에 가깝습니다.
 
 중요한 설계 선택이 세 가지 있습니다.
 
-- **제곱합니다.** 에이전트가 사람보다 2배 느리면 ratio는 0.5지만, score는 $0.5^2 = 0.25$입니다. 절반이 아니라 25%만 인정됩니다.
-- **1.15 cap이 있습니다.** cap은 비율이 아니라 **제곱한 값**에 적용됩니다. 사람이 10 action에 푼 level을 에이전트가 2 action에 exploit처럼 풀어도, 그 level의 점수는 1.15에서 잘립니다.
-- **컷오프는 없습니다.** 이 글의 이전 판에는 "$5h$를 넘기면 0점"이라는 컷오프 규칙이 있었는데, 대회에 동봉된 채점 엔진(v0.9.8)을 직접 확인해 보니 그런 규칙은 없습니다. 완료하지 못한 level이 0점일 뿐, 완료한 level은 아무리 느려도 $(h/a)^2$로 연속 감쇠합니다. $5h$면 4%, $10h$면 1%입니다.
+- **제곱합니다.** agent가 사람보다 2배 느리면 ratio는 0.5지만, score는 $0.5^2 = 0.25$입니다. 절반이 아니라 25%만 인정됩니다.
+- **1.15 cap이 있습니다.** cap은 비율이 아니라 **제곱한 값**에 적용됩니다. 사람이 10 action에 푼 level을 agent가 2 action에 exploit처럼 풀어도, 그 level의 점수는 1.15에서 잘립니다.
+- **cutoff는 없습니다.** 이 글의 이전 판에는 "$5h$를 넘기면 0점"이라는 cutoff 규칙이 있었는데, 대회에 동봉된 채점 엔진(v0.9.8)을 직접 확인해 보니 그런 규칙은 없습니다. 완료하지 못한 level이 0점일 뿐, 완료한 level은 아무리 느려도 $(h/a)^2$로 연속 감쇠합니다. $5h$면 4%, $10h$면 1%입니다.
 
 이 설계는 꽤 의도적입니다.
 
 | 설계 | 왜 필요한가 |
 |---|---|
-| Completion을 봅니다. | level을 실제로 끝내지 못한 에이전트가 높은 점수를 받으면 안 됩니다. |
+| Completion을 봅니다. | level을 실제로 끝내지 못한 agent가 높은 점수를 받으면 안 됩니다. |
 | Efficiency를 봅니다. | random search로 언젠가 맞히는 것은 인간 수준의 skill acquisition이 아닙니다. |
 | 제곱합니다. | 사람보다 조금 느린 것과 10배 느린 것을 강하게 구분합니다. |
 | 1.15 cap을 둡니다. | 한 level에서 exploit성 초고속 solve가 전체 평균을 왜곡하지 못하게 합니다. |
 | 뒤 level에 더 큰 weight를 둡니다. | 앞 level은 tutorial에 가깝고, 뒤 level은 mechanic 조합과 transfer를 묻기 때문입니다. |
 
-game score는 level index로 가중한 평균입니다. 뒤 level일수록 더 중요하게 계산됩니다. 한 game에 $n$개 level이 있고, 에이전트가 앞에서부터 $k$개 level을 순서대로 클리어했다면:
+game score는 level index로 가중한 평균입니다. 뒤 level일수록 더 중요하게 계산됩니다. 한 game에 $n$개 level이 있고, agent가 앞에서부터 $k$개 level을 순서대로 클리어했다면:
 
 $$
 S_g
@@ -570,7 +571,7 @@ S_g
 S \;=\; \frac{1}{G}\sum_{g=1}^{G} S_g .
 $$
 
-첫 번째 항은 environment cap입니다. 앞 level 몇 개를 아주 빠르게 풀었다고 해도, 뒤 level을 못 푼 에이전트가 높은 game score를 받지 못하게 막는 장치입니다.
+첫 번째 항은 environment cap입니다. 앞 level 몇 개를 아주 빠르게 풀었다고 해도, 뒤 level을 못 푼 agent가 높은 game score를 받지 못하게 막는 장치입니다.
 
 Python으로 쓰면 대략 이런 모양입니다.
 
@@ -602,14 +603,14 @@ def rhae_score(games):
 
 | 단계 | 무엇을 계산하나 | 왜 중요한가 |
 |---|---|---|
-| Level score | 사람이 쓴 action 수 `h`와 에이전트가 쓴 action 수 `a`를 비교해 `min((h / a)^2, 1.15)`를 계산합니다. 완료하지 못한 level은 0점입니다. | "깼다"만으로는 부족하고, 사람에 비해 얼마나 효율적으로 깼는지를 반영합니다. |
-| Game score | 뒤쪽 level일수록 더 큰 weight를 주어 level score를 평균냅니다. | 쉬운 앞부분만 풀고 멈추는 에이전트가 과대평가되지 않도록 합니다. |
+| Level score | 사람이 쓴 action 수 `h`와 agent가 쓴 action 수 `a`를 비교해 `min((h / a)^2, 1.15)`를 계산합니다. 완료하지 못한 level은 0점입니다. | "깼다"만으로는 부족하고, 사람에 비해 얼마나 효율적으로 깼는지를 반영합니다. |
+| Game score | 뒤쪽 level일수록 더 큰 weight를 주어 level score를 평균냅니다. | 쉬운 앞부분만 풀고 멈추는 agent가 과대평가되지 않도록 합니다. |
 | Completion cap | sequential하게 완료한 level까지만 점수 상한을 인정합니다. | 초반을 건너뛰고 운 좋게 뒤쪽 일부만 맞히는 shortcut을 막습니다. |
-| Benchmark score | hidden game들의 game score를 평균내고 0-100% scale로 보고합니다. | 특정 environment 하나에 overfit한 에이전트보다 넓게 일반화하는 에이전트를 높게 봅니다. |
+| Benchmark score | hidden game들의 game score를 평균내고 0-100% scale로 보고합니다. | 특정 environment 하나에 overfit한 agent보다 넓게 일반화하는 agent를 높게 봅니다. |
 
 ### 숫자로 보는 예시
 
-human baseline이 10 action인 level이 있다고 해봅시다.
+human baseline이 10 action인 level이 있다고 해 보겠습니다.
 
 | Agent action 수 | Ratio $h/a$ | 제곱 후 score | 의미 |
 |---:|---:|---:|---|
@@ -617,15 +618,15 @@ human baseline이 10 action인 level이 있다고 해봅시다.
 | 10 | 1.00 | 1.00 | 사람과 같은 효율입니다. |
 | 20 | 0.50 | 0.25 | 2배 느리면 25%만 인정됩니다. |
 | 50 | 0.20 | 0.04 | 5배 느리면 4%만 인정됩니다. |
-| 100 | 0.10 | 0.01 | 컷오프는 없지만, 여기까지 오면 사실상 0에 가깝습니다. |
+| 100 | 0.10 | 0.01 | cutoff는 없지만, 여기까지 오면 사실상 0에 가깝습니다. |
 
 여기서 직관이 한 번 꺾입니다.
 
 > **풀었다고 충분하지 않습니다.**
 
-랜덤 탐색으로 언젠가 클리어하는 에이전트는 level을 "완료"했을 수 있습니다. 하지만 사람이 10 action에 푼 것을 50 action에 풀면 4%만 인정됩니다. 이 대회가 묻는 것은 "결국 이겼나"가 아니라 "처음 본 문제를 얼마나 효율적으로 배웠나"입니다.
+랜덤 탐색으로 언젠가 클리어하는 agent는 level을 "완료"했을 수 있습니다. 하지만 사람이 10 action에 푼 것을 50 action에 풀면 4%만 인정됩니다. 이 대회가 묻는 것은 "결국 이겼나"가 아니라 "처음 본 문제를 얼마나 효율적으로 배웠나"입니다.
 
-game cap도 중요합니다. 5-level game에서 에이전트가 level 1과 2만 완벽하게 풀었다고 해봅시다. 그러면 최대 game score는:
+game cap도 중요합니다. 5-level game에서 agent가 level 1과 2만 완벽하게 풀었다고 해 보겠습니다. 그러면 최대 game score는:
 
 $$
 \frac{1 + 2}{1 + 2 + 3 + 4 + 5}
@@ -639,11 +640,12 @@ $$
 
 {% include interactive/article-lab.html id="arc-rhae" %}
 
-### RHAE가 개발 방식을 어떻게 바꾸는가
+### RHAE가 개발 방식을 어떻게 바꾸나요?
+{: id="rhae가-개발-방식을-어떻게-바꾸는가" }
 
-RHAE 때문에 ARC-AGI-3는 일반적인 win/loss game benchmark와 다르게 접근해야 합니다. local run에서 "level completed"가 찍혔다고 바로 좋은 에이전트가 아닙니다. 얼마나 비싼 completion이었는지를 같이 봐야 합니다.
+RHAE 때문에 ARC-AGI-3는 일반적인 win/loss game benchmark와 다르게 접근해야 합니다. local run에서 "level completed"가 찍혔다고 바로 좋은 agent가 아닙니다. 얼마나 비싼 completion이었는지를 같이 봐야 합니다.
 
-human baseline이 20 action인 level을 두 에이전트가 모두 풀었다고 해봅시다.
+human baseline이 20 action인 level을 두 agent가 모두 풀었다고 해 보겠습니다.
 
 | Agent | 사용한 action 수 | Level score | 해석 |
 |---|---:|---:|---|
@@ -661,7 +663,7 @@ completion count만 보면 A와 B는 같아 보입니다. RHAE에서는 전혀 �
 - **first score-changing action step**
 - **late-level reach rate**
 
-마지막 metric도 중요합니다. game score는 뒤 level에 더 큰 weight를 둡니다. level 1을 반복해서 잘하는 것과 level 3, 4까지 도달하는 것은 다른 신호입니다. 실전에서는 public tutorial level 하나를 과하게 최적화한 에이전트보다, 초반 score는 낮아도 여러 game에서 더 깊은 level까지 가는 에이전트가 더 흥미로울 수 있습니다.
+마지막 metric도 중요합니다. game score는 뒤 level에 더 큰 weight를 둡니다. level 1을 반복해서 잘하는 것과 level 3, 4까지 도달하는 것은 다른 신호입니다. 실전에서는 public tutorial level 하나를 과하게 최적화한 agent보다, 초반 score는 낮아도 여러 game에서 더 깊은 level까지 가는 agent가 더 흥미로울 수 있습니다.
 
 ### 작은 local validation protocol
 
@@ -703,7 +705,7 @@ holdout:
   repeated_state_rate: 0.44
 ```
 
-이건 leaderboard에 올릴 만한 에이전트는 아닙니다. 하지만 디버깅 가능한 에이전트입니다. development game에서 배운 public game 전용 prior가 holdout으로 옮겨가지 않았고, holdout 실패의 주된 원인이 no-op과 loop라는 점을 보여줍니다. 단순한 `score = 0.00`보다 훨씬 쓸모 있는 신호입니다.
+이건 leaderboard에 올릴 만한 agent는 아닙니다. 하지만 디버깅 가능한 agent입니다. development game에서 배운 public game 전용 prior가 holdout으로 옮겨가지 않았고, holdout 실패의 주된 원인이 no-op과 loop라는 점을 보여줍니다. 단순한 `score = 0.00`보다 훨씬 쓸모 있는 신호입니다.
 
 candidate를 비교할 때도 단일 metric 하나만 보지 않는 편이 좋습니다. 초반 local objective는 이런 식으로 잡을 수 있습니다.
 
@@ -717,7 +719,7 @@ J_{\text{local}}
 - 0.10 \cdot \text{repeat\_state\_rate}.
 $$
 
-이 수식이 정답이라는 뜻은 아닙니다. 중요한 것은 어떤 에이전트를 고를 때 "많이 풀었나"만 보지 말고, "효율적으로 풀었나", "뒤 level까지 갔나", "action을 낭비하지 않았나"를 같이 보자는 것입니다. 나중에는 game별, level별로 weight를 다르게 줄 수 있지만, 처음에는 이런 단순한 composite score만으로도 후보 비교가 훨씬 안정됩니다.
+이 수식이 정답이라는 뜻은 아닙니다. 중요한 것은 어떤 agent를 고를 때 "많이 풀었나"만 보지 말고, "효율적으로 풀었나", "뒤 level까지 갔나", "action을 낭비하지 않았나"를 같이 보자는 것입니다. 나중에는 game별, level별로 weight를 다르게 줄 수 있지만, 처음에는 이런 단순한 composite score만으로도 후보 비교가 훨씬 안정됩니다.
 
 ## 5. 대회 구조: 규칙, 상금, 마감
 
@@ -743,14 +745,15 @@ Kaggle code competition이 처음이라면 핵심 차이는 이것입니다.
 |---|---|
 | 보통 prediction CSV를 제출합니다. | 코드를 제출하고 Kaggle이 실행합니다. |
 | test data는 고정된 row입니다. | evaluation은 interactive game loop입니다. |
-| 모델은 offline에서 학습하고 숫자만 출력해도 됩니다. | 에이전트가 반복적으로 행동하고 피드백을 받아야 합니다. |
+| 모델은 offline에서 학습하고 숫자만 출력해도 됩니다. | agent가 반복적으로 행동하고 feedback을 받아야 합니다. |
 | internet은 보통 training 이후 중요하지 않습니다. | 인터넷이 차단되어 hosted API를 쓸 수 없습니다. |
 
-즉, 외부 LLM API를 감싼 harness는 연구용으로는 흥미로울 수 있지만, Kaggle final submission으로는 그대로 쓸 수 없습니다. 제출용 에이전트에는 필요한 구성요소가 모두 포함되어 있어야 합니다. 예를 들면 rule, heuristic, 작은 model, learned prior, search procedure, local memory 같은 것들입니다.
+즉, 외부 LLM API를 감싼 harness는 연구용으로는 흥미로울 수 있지만, Kaggle final submission으로는 그대로 쓸 수 없습니다. 제출용 agent에는 필요한 구성요소가 모두 포함되어 있어야 합니다. 예를 들면 rule, heuristic, 작은 model, learned prior, search procedure, local memory 같은 것들입니다.
 
 ## 6. 현재 상황: 겉치레를 걷어내고 보면
 
-### Milestone #1이 기준점을 바꾸었다
+### Milestone #1 이후 달라진 기준
+{: id="milestone-1이-기준점을-바꾸었다" }
 
 6월 30일에 마감된 첫 milestone에서는 전체 대회 환경에서 실제 성과를 인정받은 방법이 처음 공개됐습니다.
 
@@ -762,7 +765,7 @@ Kaggle code competition이 처음이라면 핵심 차이는 이것입니다.
 
 Duck의 공식 milestone 점수는 **1.21%**였습니다. 이 시스템은 model을 policy network로 쓰기보다, 실시간으로 환경을 조사하며 코드를 쓰는 agent로 활용합니다. 매 단계의 observation을 Python 변수로 만들고, model이 추론한 뒤 helper function을 호출하거나 분석 코드를 실행합니다. 이어서 action을 하나 내고 그 결과를 다시 관찰합니다. 상황에 따라 rendered image, raw ASCII grid, segmentation 결과 중 적합한 표현을 골라 봅니다. Context가 가득 차면 오래된 interaction부터 제거해 긴 playthrough를 이어 갑니다.
 
-기법의 출처는 정확히 구분할 필요가 있습니다. 작고 색이 드문 물체를 먼저 누르는 NumPy `salient click` 규칙과, 여러 번 눌러도 변화가 없던 물체를 다시 누르지 않게 하는 `dead-signature`는 **Duck이 아니라 2위 Reki**의 기법입니다. Reki와 forge는 공식 GPT-OSS template에서 출발해 base model을 Gemma로 바꿨습니다. 상위 3개 시스템 가운데 에이전트가 직접 탐색 코드를 작성하는 것은 Duck뿐입니다.
+기법의 출처는 정확히 구분할 필요가 있습니다. 작고 색이 드문 물체를 먼저 누르는 NumPy `salient click` 규칙과, 여러 번 눌러도 변화가 없던 물체를 다시 누르지 않게 하는 `dead-signature`는 **Duck이 아니라 2위 Reki**의 기법입니다. Reki와 forge는 공식 GPT-OSS template에서 출발해 base model을 Gemma로 바꿨습니다. 상위 3개 시스템 가운데 agent가 직접 탐색 코드를 작성하는 것은 Duck뿐입니다.
 
 팀 구성의 변화도 흥미롭지만 과장해서는 안 됩니다. Duck은 스스로를 StochasticGoose의 후속작이라고 설명하고, StochasticGoose를 만든 Dries Smit도 Duck 팀에 합류했습니다. 이는 full competition의 Kaggle 실행 조건에서는 per-level CNN과 sparse RL에만 의존하는 것보다 local LLM harness가 더 유망했다는 강한 실전 신호입니다. 그렇다고 action prior나 RL 자체가 쓸모없다는 뜻은 아닙니다. 더 강한 harness 안에서 여전히 중요한 부품이 될 수 있습니다.
 
@@ -783,21 +786,22 @@ Public game에서 보고된 급격한 상승도 신중하게 읽어야 합니다
 
 이제 남는 결론은 "CNN이 LLM보다 낫다"도, "LLM은 Kaggle에 낼 수 없다"도 아닙니다. **상호작용 기록을 working model로 바꾸고, 그 model의 예측을 실제 transition으로 검증한 뒤, 검증을 통과한 지식 위에서 계획하는 과정**이 필요합니다. 어떤 표현 방식과 base model이 이 과정을 가장 효율적으로 수행하는지는 아직 열린 문제입니다.
 
-### 왜 현재 시스템이 어려워하는가
+### 왜 현재 시스템이 어려워하나요?
+{: id="왜-현재-시스템이-어려워하는가" }
 
 Frontier LLM은 language로 표현되는 문제와 training distribution 안에 있는 지식에 강합니다. ARC-AGI-3는 이 두 편안함을 모두 제거합니다.
 
 | 일반 LLM benchmark | ARC-AGI-3 |
 |---|---|
 | 문제 지시가 자연어로 주어집니다. | 목표가 주어지지 않습니다. |
-| 모델은 한 번 답합니다. | 에이전트는 수십~수백 번 행동해야 합니다. |
+| 모델은 한 번 답합니다. | agent는 수십~수백 번 행동해야 합니다. |
 | 입력은 주로 symbolic text입니다. | 입력은 변화하는 grid world입니다. |
 | memorized pattern에 어느 정도 기댈 수 있습니다. | private game은 처음 보는 환경이고 public demo와 다르게 설계됩니다. |
 | 중간의 틀린 생각은 비용이 없습니다. | 잘못된 action은 action budget을 소모합니다. |
 
-마지막 줄이 특히 가혹합니다. 일반 benchmark에서는 중간 reasoning이 틀려도 최종 답만 맞으면 됩니다. ARC-AGI-3에서는 틀린 exploratory move도 action입니다. 그리고 action은 점수 계산에서 가장 중요한 비용 단위입니다. 에이전트는 배우기 위해 action을 써야 하지만, 너무 많이 쓰면 점수가 무너집니다.
+마지막 줄이 특히 가혹합니다. 일반 benchmark에서는 중간 reasoning이 틀려도 최종 답만 맞으면 됩니다. ARC-AGI-3에서는 틀린 exploratory move도 action입니다. 그리고 action은 점수 계산에서 가장 중요한 비용 단위입니다. agent는 배우기 위해 action을 써야 하지만, 너무 많이 쓰면 점수가 무너집니다.
 
-예를 들어 사람이 12 action에 푼 level을 에이전트가 120 action에 풀었다면:
+예를 들어 사람이 12 action에 푼 level을 agent가 120 action에 풀었다면:
 
 $$
 \left(\frac{12}{120}\right)^2 = 0.01.
@@ -805,7 +809,8 @@ $$
 
 그 level에서 인정되는 점수는 1%뿐입니다. brute-force로 이긴 것도 점수 관점에서는 실패와 크게 다르지 않을 수 있습니다.
 
-### 왜 leaderboard에는 설명이 필요한가
+### 왜 leaderboard에는 설명이 필요한가요?
+{: id="왜-leaderboard에는-설명이-필요한가" }
 
 Kaggle leaderboard가 여전히 2% 아래인데 public notebook과 연구 보고에는 훨씬 높은 점수가 나오는 이유는 크게 세 가지입니다.
 
@@ -815,15 +820,16 @@ Kaggle leaderboard가 여전히 2% 아래인데 public notebook과 연구 보고
 
 따라서 public notebook score만 기준점으로 삼는 것은 위험합니다. 중요한 것은 **같은 원리가 unseen game에서도 살아남는지, 실제 action을 얼마나 쓰는지, Kaggle runtime 안에서 끝나는지**입니다.
 
-## 7. 접근법들: 각각 무엇을 배우고 어디서 막히는가
+## 7. 접근법들: 각각 무엇을 배우고 어디서 막히나요?
+{: id="7-접근법들-각각-무엇을-배우고-어디서-막히는가" }
 
 먼저 용어를 번역해 둡니다.
 
 | 용어 | 여기서의 의미 |
 |---|---|
 | **CNN** | image/grid의 local spatial pattern을 잘 보는 neural network입니다. |
-| **Sparse reward** | 보상이 드물게 주어지는 상황입니다. 보통 level을 클리어하거나 milestone에 도달했을 때만 의미 있는 피드백이 생깁니다. |
-| **State graph** | 에이전트가 본 frame들을 node로, action을 edge로 만든 graph입니다. |
+| **Sparse reward** | 보상이 드물게 주어지는 상황입니다. 보통 level을 클리어하거나 milestone에 도달했을 때만 의미 있는 feedback이 생깁니다. |
+| **State graph** | agent가 본 frame들을 node로, action을 edge로 만든 graph입니다. |
 | **Value model** | 어떤 state/action이 성공에 가까운지 추정하는 model입니다. |
 | **World model** | 환경이 어떻게 작동하는지 명시적으로 나타낸 working model입니다. Learned simulator일 수도 있고, state graph나 "state S에서 action A를 하면 무엇이 일어나는가"를 예측하는 Python code일 수도 있습니다. |
 | **Intrinsic exploration** | 외부 reward만이 아니라 novelty, uncertainty, information gain으로 탐색하는 방식입니다. |
@@ -838,7 +844,7 @@ Kaggle leaderboard가 여전히 2% 아래인데 public notebook과 연구 보고
 
 *장점:* sample-efficient하고 self-contained입니다. 지금도 action prior나 no-op filter로 쓸 가치가 있습니다.
 
-*한계:* 이것만으로 완성된 에이전트를 만들기는 어렵습니다. 화면을 바꾸는 action이 왜 목표에 도움이 되는지는 설명하지 못하며, preview의 성과도 full benchmark로 이어지지 않았습니다.
+*한계:* 이것만으로 완성된 agent를 만들기는 어렵습니다. 화면을 바꾸는 action이 왜 목표에 도움이 되는지는 설명하지 못하며, preview의 성과도 full benchmark로 이어지지 않았습니다.
 
 **(b) State graph + value model (Blind Squirrel / just-explore).** 이미 본 state를 graph로 만들고, loop나 no-op action을 줄입니다. 점수가 좋아지는 path를 발견하면 그 path를 거꾸로 labeling해서 value model을 학습할 수 있습니다.  
 *장점:* 방문한 상태에 대해서는 해석 가능하고, loop를 피하는 데 도움이 됩니다.  
@@ -920,9 +926,10 @@ Public example은 여전히 정답지가 아닙니다. 다만 이제는 실패 �
 
 처음 시작하는 사람에게 바로 "world model을 만들자"고 말하면 너무 큽니다. 저는 세 번의 구체적인 구현 패스로 나누겠습니다.
 
-#### Pass 1: 무작위 에이전트의 낭비 줄이기
+#### Pass 1: 무작위 agent의 낭비 줄이기
+{: id="pass-1-무작위-에이전트의-낭비-줄이기" }
 
-먼저 가능한 action만 고르는 무작위 에이전트에서 시작합니다. 그다음 가장 분명한 낭비를 제거합니다.
+먼저 가능한 action만 고르는 무작위 agent에서 시작합니다. 그다음 가장 분명한 낭비를 제거합니다.
 
 - available action 안에서만 sampling합니다.
 - 같은 state에서 이미 no-op으로 확인된 action은 다시 고르지 않습니다.
@@ -930,7 +937,7 @@ Public example은 여전히 정답지가 아닙니다. 다만 이제는 실패 �
 - coordinate click은 전체 pixel에서 균등 무작위로 찍지 말고, object처럼 보이는 cell 근처에서 고릅니다.
 - reset은 state가 막혔거나 game over일 때만 씁니다.
 
-목표는 똑똑한 에이전트를 만드는 것이 아닙니다. 무작위 탐색이 쓸 만한 데이터를 남기게 만드는 것입니다.
+목표는 똑똑한 agent를 만드는 것이 아닙니다. 무작위 탐색이 쓸 만한 데이터를 남기게 만드는 것입니다.
 
 click action의 후보 좌표도 처음에는 아주 단순하게 만들 수 있습니다.
 
@@ -969,7 +976,7 @@ def candidate_clicks(grid):
 | centroid | 같은 색 object의 중심점 | 큰 object를 한 번에 대표하는 좌표입니다. |
 | sparse grid | 일정 간격으로 찍은 보조 좌표 | object detector가 틀렸을 때 최소한의 탐색을 보장합니다. |
 
-초반 에이전트는 이 후보들을 모두 만들고, no-op 결과를 보면서 점점 줄여가면 됩니다.
+초반 agent는 이 후보들을 모두 만들고, no-op 결과를 보면서 점점 줄여가면 됩니다.
 
 #### Pass 2: state graph 만들기
 
@@ -983,11 +990,11 @@ state_hash --ACTION6(x=12,y=7)--> next_state_hash
 
 그러면 이런 질문을 할 수 있습니다.
 
-- 이 state에서 아무 변화도 만들지 않는 action은 무엇인가?
-- 어떤 action이 아직 보지 못한 state로 이어지는가?
-- 어떤 action이 score나 game state를 바꾸는가?
-- 어떤 state를 계속 반복 방문하고 있는가?
-- 에이전트가 graph를 넓히고 있는가, 아니면 같은 부분 안에서 돌고 있는가?
+- 이 state에서 아무 변화도 만들지 않는 action은 무엇인가요?
+- 어떤 action이 아직 보지 못한 state로 이어지나요?
+- 어떤 action이 score나 game state를 바꾸나요?
+- 어떤 state를 계속 반복 방문하고 있나요?
+- agent가 graph를 넓히고 있는가, 아니면 같은 부분 안에서 돌고 있나요?
 
 state graph는 첫 번째 세계 지도입니다. 아직 learned model은 아니지만, raw experience를 구조화된 데이터로 바꿔 줍니다. 이게 있어야 그 다음 learning도 의미가 생깁니다.
 
@@ -1031,11 +1038,11 @@ score = (
 )
 ```
 
-이것이 AGI는 아닙니다. 하지만 최소한 일관된 에이전트입니다. 행동하고, 관측하고, 기억하고, 배운 것에 따라 다음 행동을 바꿉니다. 여기까지 와야 neural action prior나 learned transition model을 붙일 자리가 생깁니다.
+이것이 AGI는 아닙니다. 하지만 최소한 일관된 agent입니다. 행동하고, 관측하고, 기억하고, 배운 것에 따라 다음 행동을 바꿉니다. 여기까지 와야 neural action prior나 learned transition model을 붙일 자리가 생깁니다.
 
 ### 초반에 꼭 진단해야 할 실패 모드
 
-대부분의 에이전트는 지루한 방식으로 실패합니다. 다행히 지루한 실패는 측정하기 쉽습니다.
+대부분의 agent는 지루한 방식으로 실패합니다. 다행히 지루한 실패는 측정하기 쉽습니다.
 
 | 증상 | 가능한 원인 | 첫 번째 수정 |
 |---|---|---|
@@ -1055,7 +1062,7 @@ score = (
 
 - **`env.make()`를 여러 번 호출하면 위험할 수 있습니다.** 특히 parallelization 과정에서 process마다 scorecard를 열면 점수가 0이 되는 식의 문제가 생길 수 있습니다. main thread에서 한 번만 여는 방식을 지키는 것이 중요합니다.
 - **`MAX_ACTIONS = ∞` 같은 설정은 위험합니다.** recording이 커져 Kaggle storage quota를 터뜨릴 수 있습니다. logic error가 아니라 storage failure로 실패할 수 있습니다.
-- **에이전트가 human baseline을 볼 수 있는가?** `environment_info.baseline_actions` 같은 정보가 test game에서 의도적으로 노출되는지, 실제로 활용할 수 있는지는 2026년 6월 기준으로 조심스럽게 다뤄야 합니다. 확정된 사실처럼 쓰면 안 됩니다.
+- **agent가 human baseline을 볼 수 있나요?** `environment_info.baseline_actions` 같은 정보가 test game에서 의도적으로 노출되는지, 실제로 활용할 수 있는지는 2026년 6월 기준으로 조심스럽게 다뤄야 합니다. 확정된 사실처럼 쓰면 안 됩니다.
 - **코드 공개를 둘러싼 딜레마는 실제로 벌어졌습니다.** Duck이 공개된 뒤 복제본과 가벼운 변형이 leaderboard에 빠르게 늘었습니다. 주최 측도 Milestone #2에 가장 빨리 진입하는 방법으로 공개 template이나 submission을 복사해 수정하라고 안내합니다. 전체 baseline이 빠르게 좋아진다는 장점은 있지만, 점수만으로는 새로운 방법을 만든 팀과 공개 harness의 prompt를 바꾼 팀을 구분하기 어려워졌습니다.
 - **variance가 있습니다.** 같은 코드도 run-to-run 점수가 달라질 수 있습니다. 특히 낮은 점수대에서는 작은 차이가 순위를 크게 흔듭니다.
 
@@ -1073,11 +1080,12 @@ score = (
 
 초심자가 가장 많이 하는 실수는 Kaggle submission을 local debugger처럼 쓰는 것입니다. 이 대회에서는 반대로 해야 합니다. local/offline에서 수백 번 망하고, 그 망한 이유를 log로 설명할 수 있을 때만 Kaggle submission을 써야 합니다.
 
-## 9. 나라면 어떻게 접근할 것인가
+## 9. 나라면 어떻게 접근할 것인가요?
+{: id="9-나라면-어떻게-접근할-것인가" }
 
 제 접근은 이렇습니다.
 
-1. **Kaggle submission만으로 실험하지 않습니다.** 25개 public game을 offline에서 실행하고 전체 trace를 저장합니다. 일부 game은 holdout으로 두어 가장 노골적인 public overfit부터 걸러냅니다. Public holdout이 진짜 hidden set은 아니지만 25개 전체를 동시에 튜닝하는 것보다는 낫습니다.
+1. **Kaggle submission만으로 실험하지 않습니다.** 25개 public game을 offline에서 실행하고 전체 trace를 저장합니다. 일부 game은 holdout으로 두어 가장 노골적인 public overfit부터 걸러냅니다. Public holdout이 진짜 hidden set은 아니지만 25개 전체를 동시에 tuning하는 것보다는 낫습니다.
 2. **현재 공개 baseline부터 재현합니다.** 공식 GPT-OSS notebook과 Duck을 먼저 실행하고, Reki식 structured controller와 기존 graph-search/action-prior baseline을 같은 local protocol에서 비교합니다.
 3. **RHAE뿐 아니라 Kaggle 실행 가능성도 측정합니다.** Model load time, token throughput, tool-call latency, peak memory, game당 action 수, 전체 예상 runtime을 기록합니다. Public game을 잘 풀어도 hidden suite를 9시간 안에 처리하지 못하면 대회 baseline이 아닙니다.
 4. **확정된 사실과 가설을 분리합니다.** 실제로 관찰한 transition은 deterministic cache에 저장합니다. 아직 확실하지 않은 규칙, goal, object 역할은 지지 증거와 반례를 함께 가진 hypothesis ledger에 둡니다.
@@ -1156,7 +1164,7 @@ def choose_action(self, frames, latest_frame):
 | 1 | 모든 frame/action/result를 replay log로 저장 | 보지 못하는 것은 개선할 수 없습니다. |
 | 2 | no-op action detector | 아무 변화 없는 action 반복을 줄입니다. |
 | 3 | visited-state cache | 같은 state를 빙빙 도는 것을 막습니다. |
-| 4 | simple state graph | 에이전트가 발견한 세계 지도를 만듭니다. |
+| 4 | simple state graph | agent가 발견한 세계 지도를 만듭니다. |
 | 5 | action prior | 비슷한 state에서 frame을 바꾼 action을 우선합니다. |
 | 6 | local goal guess | 도달, 정렬, 제거, 색 matching 같은 후보 goal을 추적합니다. |
 | 7 | short-horizon planning | 몇 step 앞을 state graph나 model 위에서 탐색합니다. |
@@ -1245,11 +1253,11 @@ LLM은 exact memory가 끝나는 지점에서 일해야 합니다. Object에 의
 
 | Variant | 확인할 질문 |
 |---|---|
-| Duck baseline | 공개 harness를 그대로 실행했을 때 어디까지 가는가? |
-| + exact transition cache | 같은 state와 action을 반복하는 낭비가 줄어드는가? |
-| + shortest-path replay | 이미 찾은 trajectory를 더 적은 action으로 재현하는가? |
-| + prediction verification | 틀린 규칙이 뒤 계획을 계속 오염시키지 않고 제거되는가? |
-| + disagreement probe | 더 적은 탐색 action으로 중요한 mechanic을 찾는가? |
+| Duck baseline | 공개 harness를 그대로 실행했을 때 어디까지 가나요? |
+| + exact transition cache | 같은 state와 action을 반복하는 낭비가 줄어드나요? |
+| + shortest-path replay | 이미 찾은 trajectory를 더 적은 action으로 재현하나요? |
+| + prediction verification | 틀린 규칙이 뒤 계획을 계속 오염시키지 않고 제거되나요? |
+| + disagreement probe | 더 적은 탐색 action으로 중요한 mechanic을 찾나요? |
 
 `edge_reuse_rate`, `transition_conflict_rate`, `replay_actions_saved`, `invalid_action_rate`, `tokens_per_action`, wall-clock time, 완료한 level 수, RHAE를 함께 기록해야 합니다. 이런 측정이 없으면 복잡한 harness가 실제로 더 잘 푸는 것인지, 단지 compute를 더 쓰는 것인지 구분하기 어렵습니다.
 
@@ -1257,7 +1265,7 @@ LLM은 exact memory가 끝나는 지점에서 일해야 합니다. Object에 의
 
 저라면 초반에는 다음을 피하겠습니다.
 
-- **leaderboard 제출 결과로 직접 튜닝하지 않습니다.** 피드백이 너무 느리고 드뭅니다.
+- **leaderboard 제출 결과로 직접 tuning하지 않습니다.** feedback이 너무 느리고 드뭅니다.
 - **public game mechanic을 코드에 박아 넣지 않습니다.** 로컬에서는 좋아 보여도 hidden game에서는 무너집니다.
 - **깨끗한 log 없이 비싼 neural model부터 붙이지 않습니다.** 그러면 model이 왜 실패하는지 보이지 않습니다.
 - **completion count만 최적화하지 않습니다.** RHAE에서는 느린 win이 거의 쓸모없을 수 있습니다.
@@ -1310,11 +1318,11 @@ Milestone #1 결과를 보고 이 글의 이전 결론 하나를 분명히 정�
 
 현재 제가 가장 가능성 있게 보는 조합은 **local LLM harness + exact transition memory + 검증 가능한 executable hypothesis + disagreement-driven exploration + shortest-path replay**입니다. Learned action prior나 neural transition model도 이 구조 안에 들어갈 수 있습니다. 다만 환경에서 이미 정확히 확인한 사실까지 neural model의 불완전한 기억에 맡길 이유는 없습니다.
 
-7월 23일 기준 Kaggle leaderboard는 여전히 2% 아래인데, 공개 game은 더 큰 model과 더 많은 compute를 사용해 훨씬 높은 비율로 풀리고 있습니다. 이 간격은 변명해야 할 이상 현상이 아니라 이 대회의 연구 문제 그 자체입니다. 제한된 action과 compute 안에서, 처음 보는 세계를 상대로 과학자처럼 가설을 세우고 검증하는 과정을 어떻게 self-contained agent 안에 압축할 것인가?
+7월 23일 기준 Kaggle leaderboard는 여전히 2% 아래인데, 공개 game은 더 큰 model과 더 많은 compute를 사용해 훨씬 높은 비율로 풀리고 있습니다. 이 간격은 변명해야 할 이상 현상이 아니라 이 대회의 연구 문제 그 자체입니다. 제한된 action과 compute 안에서, 처음 보는 세계를 상대로 과학자처럼 가설을 세우고 검증하는 과정을 어떻게 self-contained agent 안에 압축할 것인가요?
 
 이 대회의 질문은 "어떤 trick이 지금 leaderboard를 조금 올리는가"가 아닙니다. 더 근본적으로는:
 
-> 처음 보는 작은 세계 안에서, 시스템이 어떻게 실험하고, 기억하고, 모델을 만들고, 목표를 세우고, 계획하는가?
+> 처음 보는 작은 세계 안에서, 시스템이 어떻게 실험하고, 기억하고, 모델을 만들고, 목표를 세우고, 계획하나요?
 
 그 질문이 좋아서 이 문제를 붙잡고 있습니다. 구축 과정도 계속 정리해 볼 생각입니다.
 

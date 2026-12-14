@@ -1,5 +1,5 @@
 ---
-title: "S6E5 Driver's High: Driver 피처의 잔여 신호 — OOF Ladder 검증"
+title: "S6E5 Driver's High: 경기 상황을 반영한 뒤에도 Driver가 예측에 도움이 될까요?"
 date: 2026-05-03 21:00:00 +0900
 categories: [AI, Kaggle]
 tags: [kaggle, playground-series, cross-validation, feature-engineering, formula1, roc-auc]
@@ -11,26 +11,25 @@ interactive_labs: [predictive]
 translation_key: playground-s6e5-driver-features
 image:
   path: /assets/img/technical-covers/playground-s6e5-driver-features/cover.webp
-  alt: "주행 상태와 드라이버 범주의 표본 수 피처를 같은 OOF 조건에서 비교하는 트리 모델 구성."
+  alt: "경기 상황과 Driver별 표본 수를 feature로 썼을 때 tree 모델의 성능을 같은 OOF 조건에서 비교하는 절차"
   hide_caption: true
 ---
 
-# S6E5 Driver's High: Driver 피처의 잔여 신호 — OOF Ladder 검증
+# S6E5 Driver's High: Driver feature의 효과를 분리하는 OOF 실험
+{: id="s6e5-drivers-high-driver-피처의-잔여-신호--oof-ladder-검증" }
 
-Kaggle 노트북 링크:  
+Kaggle notebook<br>
 [S6E5 Driver's High: Driver Feature Engineering](https://www.kaggle.com/code/pilkwang/s6e5-driver-s-high-driver-feature-eng)
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-05-03-s6e5-drivers-high/cover.png" alt="S6E5 Driver's High cover" width="80%">
 </p>
 
-이 노트북의 질문은 좁고 명확합니다.
+**Race state, tyre state, compound, stint를 모두 알고 있을 때 `Driver`까지 알면 다음 lap의 pit stop을 더 잘 예측할 수 있을까요?**
 
-> **race state, tyre state, compound, stint 정보를 이미 넣은 뒤에도 `Driver`에는 따로 측정 가능한 신호가 남아 있는가?**
+같은 상황에서도 운전자마다 다른 전략을 택한다면 `Driver`가 유용할 수 있습니다. 다만 `Driver`는 범주 수가 많은 high-cardinality categorical feature입니다. 모델이 다른 경기에도 통하는 패턴을 배우지 못한 채 운전자별 기록만 외울 위험이 있습니다. 이를 category memorization이라고 합니다.
 
-Pit stop 예측에서 `Driver`는 매력적인 변수입니다. 실제 전략을 수행하는 주체처럼 보이기 때문입니다. 하지만 통계적으로는 위험한 변수이기도 합니다. Driver는 고카디널리티 categorical feature이고, 잘못 쓰면 재사용 가능한 신호가 아니라 category memorization을 학습할 수 있습니다.
-
-따라서 Driver feature engineering은 하나의 큰 feature를 추가하는 일이 아니라, 위험도가 다른 표현을 차례대로 검증하는 과정입니다.
+그래서 `Driver`를 여러 방식으로 표현하고, 각 표현을 추가했을 때 예측이 얼마나 나아지는지 같은 조건에서 차례로 비교했습니다.
 
 $$
 \Delta_{\text{AUC}}(B)
@@ -40,11 +39,11 @@ $$
 \operatorname{AUC}\!\left(\hat p_{\text{counterfactual}}^{\text{oof}}, y\right)
 $$
 
-여기서 \(B\)는 후보 feature block입니다. 중요한 건 단순히 AUC가 오르는지 보는 게 아니라, 같은 OOF protocol 아래에서 올바른 counterfactual보다 좋아지는지입니다.
+여기서 \(B\)는 추가할 feature 묶음입니다. 같은 OOF protocol에서 다른 조건은 그대로 두고, 이 묶음을 넣은 모델과 뺀 모델의 AUC를 비교합니다.
 
 ## **1. 모델링 질문**
 
-Target은 다음 lap에 pit stop을 하는지 여부입니다.
+예측 대상은 다음 lap에서 pit stop을 하는지입니다.
 
 $$
 y_i =
@@ -60,7 +59,7 @@ $$
 \hat p_i = P(y_i = 1 \mid x_i)
 $$
 
-평가 지표는 ROC-AUC입니다. AUC는 양성 row가 음성 row보다 더 높은 점수를 받을 확률로 해석할 수 있습니다.
+평가 지표는 ROC-AUC입니다. Positive와 negative를 하나씩 뽑았을 때 모델이 positive에 더 높은 점수를 줄 확률로 해석할 수 있습니다.
 
 $$
 \operatorname{AUC}
@@ -69,21 +68,21 @@ P(\hat p^+ > \hat p^-)
 + \frac{1}{2}P(\hat p^+ = \hat p^-)
 $$
 
-따라서 Driver의 가치는 어떤 row의 확률을 조금 바꾸는 데 있지 않습니다. 양성 row와 음성 row의 **상대적 순위**를 더 잘 만들 수 있는지가 핵심입니다.
+따라서 Driver 정보를 추가하면 pit stop을 한 사례와 하지 않은 사례의 **상대적 순위**가 더 정확해지는지 확인해야 합니다.
 
 | 층 | 역할 | 통계적 위험 |
 |---|---|---|
 | **Race-state foundation** | lap, progress, stint, tyre age, degradation | race state가 약하면 underfit이 생깁니다. |
 | **Compound and tyre pressure** | compound별 기대 수명 대비 tyre age | compound 효과를 raw ID처럼만 쓰면 scale이 어긋납니다. |
-| **Driver representation** | string structure, frequency, target prior, interaction | 고카디널리티 누수 또는 memorization |
-| **OOF protocol** | 같은 split, 한 번에 하나의 block만 변경 | validation row가 자기 target을 encode하면 false lift가 생깁니다. |
-| **Stack / residual layer** | Driver 신호를 더 강한 artifact와 비교 | 실제 gain이 model family나 original data에서 왔는데 Driver에 과대 부여할 수 있습니다. |
+| **Driver representation** | string structure, frequency, target prior, interaction | high-cardinality leakage 또는 memorization |
+| **OOF protocol** | 같은 split에서 한 번에 한 묶음만 변경 | 검증할 행의 target이 encoding에 섞이면 성능이 부풀려짐 |
+| **Stack / residual layer** | 더 강한 모델의 예측에 Driver 정보를 추가해 비교 | 모델 계열이나 원본 데이터의 효과를 Driver의 효과로 오인할 위험 |
 
-핵심 설계는 `Driver`를 하나의 feature로 통째로 넣지 않는 것입니다. 대신 안전한 표현부터 위험한 표현까지 ladder 형태로 분리합니다.
+`Driver`를 통째로 넣지 않고 data leakage 위험이 낮은 표현부터 한 단계씩 추가해 비교합니다.
 
 ## **2. Driver Inventory**
 
-먼저 Driver가 현실의 작은 category인지, 아니면 synthetic high-cardinality category인지 확인합니다.
+먼저 Driver 열에 실제 운전자를 나타내는 몇 가지 코드만 있는지, 아니면 인위적으로 만든 ID가 많이 들어 있는지 확인합니다.
 
 | Dataset | Rows | Unique Drivers | `D...` Code Rate | 3-Letter Rate |
 |---|---:|---:|---:|---:|
@@ -91,7 +90,7 @@ $$
 | Test | 188,165 | 801 | 59.34% | 40.66% |
 | Original | 101,371 | 31 | 0.00% | 100.00% |
 
-Train/test에는 `D###` 형태의 synthetic ID가 많고, original data는 3-letter driver code로 구성되어 있습니다. 이 차이는 중요합니다. 같은 `Driver` 컬럼이라도 두 데이터 소스의 의미가 완전히 같지 않기 때문입니다.
+Train과 test에는 `D###` 형식의 합성 ID가 많지만 원본 데이터는 운전자 이름을 나타내는 3글자 코드를 씁니다. 같은 `Driver` 열이라도 데이터 출처에 따라 의미가 달라지는 셈입니다.
 
 Driver signal은 다음처럼 나눠 볼 수 있습니다.
 
@@ -99,7 +98,7 @@ Driver signal은 다음처럼 나눠 볼 수 있습니다.
 |---|---|---|
 | **String structure** | `D###`인지 3-letter code인지, numeric ID bin | 낮음 |
 | **Original vocabulary flag** | original data에 등장한 Driver인지 | 낮음에서 중간 |
-| **Frequency/support** | Driver/Race context 뒤에 있는 row 수 | 낮음 |
+| **Frequency/support** | 같은 Driver나 Race 조건을 관측한 횟수 | 낮음 |
 | **Target encoding** | category별 smoothed pit-stop prior | fold-safe가 아니면 높음 |
 | **Interaction target encoding** | Driver-Compound, Race-Stint, Compound-Stint prior | variance가 더 큼 |
 
@@ -113,7 +112,7 @@ Support distribution도 함께 봐야 합니다.
 | `>= 250 rows` | 411 | 419,501 | 95.53% |
 | `>= 500 rows` | 337 | 392,580 | 89.40% |
 
-대부분의 row는 충분한 support를 가진 driver에 속합니다. 그래서 frequency feature는 통계적으로 의미가 있습니다. 다만 long tail도 충분히 크기 때문에, raw one-hot identity는 여전히 overfit하기 쉽습니다.
+대부분의 행은 관측 수가 충분한 Driver에 속하므로 등장 빈도를 feature로 쓸 만합니다. 반면 몇 번만 등장하는 Driver도 많아 개별 ID를 그대로 one-hot encoding하면 overfitting이 생기기 쉽습니다.
 
 <details markdown="1">
 <summary>코드: 데이터 로딩과 Driver inventory</summary>
@@ -158,7 +157,7 @@ driver_inventory = pd.DataFrame({
 
 ## **3. Race-State Foundation**
 
-Driver를 측정하기 전에 non-Driver baseline이 충분히 강해야 합니다. 그렇지 않으면 모델은 race state가 설명해야 할 변동을 Driver에게 잘못 부여할 수 있습니다.
+Driver의 효과를 따로 측정하려면 먼저 Driver를 제외한 baseline에서 경기 상황을 충분히 반영해야 합니다. 그렇지 않으면 경기 상황에 따른 변화를 운전자 간 차이로 해석할 수 있습니다.
 
 먼저 race length를 추정합니다.
 
@@ -176,7 +175,7 @@ R_i = 1 - \text{RaceProgress}_i,
 \frac{\text{TyreLife}_i}{\widehat L_i}
 $$
 
-Compound별 tyre pressure는 compound 기대 수명 대비 tyre age로 표현합니다.
+여기서 tyre pressure는 타이어 교체가 얼마나 임박했는지 나타내는 지표입니다. Compound마다 예상 수명이 다르므로 tyre age를 해당 compound의 예상 수명으로 나눠 계산합니다.
 
 $$
 u_i =
@@ -293,11 +292,11 @@ $$
 \mathbb{1}\{n(\text{Driver}) < 50\}
 $$
 
-이 feature는 “많이 등장한 driver가 더 좋다”는 뜻이 아닙니다. 해당 category estimate가 얼마나 많은 support 위에 있는지를 모델에게 알려주는 역할입니다.
+이 값은 누가 더 뛰어난 운전자인지 알려 주지 않습니다. 해당 Driver에 대한 추정이 얼마나 많은 관측에 근거하는지 나타냅니다.
 
 ### **4.3 Context Normalization**
 
-Race-relative z-score는 row를 자기 주변 context와 비교합니다.
+Race-relative z-score는 같은 조건에서 관측한 값들과 비교해 해당 행이 평균에서 얼마나 떨어져 있는지 나타냅니다.
 
 $$
 z_{i,g,v}
@@ -305,7 +304,7 @@ z_{i,g,v}
 \frac{x_{i,v} - \mu_{g(i),v}}{\sigma_{g(i),v} + \epsilon}
 $$
 
-여기서 \(g(i)\)는 `Race`, `Race_Compound`, `Race_Lap`, `Compound` 등이 될 수 있습니다. Pit timing은 절대값만으로 결정되지 않습니다. 어떤 race/lap에서는 오래된 tyre가 평범할 수 있고, 다른 context에서는 곧바로 pit pressure가 될 수 있습니다.
+여기서 \(g(i)\)는 `Race`, `Race_Compound`, `Race_Lap`, `Compound` 등으로 정할 수 있습니다. 같은 tyre age라도 어떤 경기나 lap에서는 흔한 값이고, 다른 경기에서는 곧 pit stop을 해야 할 만큼 큰 값일 수 있습니다.
 
 ### **4.4 Target Encoding**
 
@@ -318,7 +317,7 @@ $$
 {\sum_{i:g_i=c} w_i + \alpha}
 $$
 
-Smoothing parameter \(\alpha\)는 global mean으로 shrink하는 힘입니다. `Driver_Compound`처럼 support가 얇은 interaction에서는 큰 \(\alpha\)가 필요합니다.
+Smoothing parameter \(\alpha\)는 범주별 추정치를 전체 평균 쪽으로 얼마나 당길지 결정합니다. `Driver_Compound`처럼 관측이 드문 조합에는 더 큰 \(\alpha\)가 필요합니다.
 
 <details markdown="1">
 <summary>코드: Driver structure, count map, target encoding</summary>
@@ -378,7 +377,7 @@ def fit_target_maps(fit_df, columns, target, weight=None, alpha=80):
 
 ## **5. Fold-Safe Validation**
 
-가장 중요한 구현 조건은 모든 fitted transformation을 fold 안에서만 학습하는 것입니다.
+학습 데이터에서 값을 추정하는 모든 변환은 fold마다 따로 학습해야 합니다.
 
 Fold \(k\)에 대해:
 
@@ -396,7 +395,7 @@ T_k = \operatorname{fit}(\mathcal{D}_{-k}),
 X_k^{\text{valid}} = T_k(\mathcal{D}_k)
 $$
 
-Target encoding은 training side에도 inner OOF encoding이 필요합니다. 그렇지 않으면 한 row가 자기 자신의 target을 encode할 수 있습니다.
+Target encoding을 할 때는 학습 데이터 안에서도 inner OOF를 사용합니다. 그렇지 않으면 한 행의 target이 그 행의 feature에 그대로 반영될 수 있습니다.
 
 $$
 \hat z_i =
@@ -453,9 +452,9 @@ Driver ladder는 세 갈래로 나뉩니다.
 
 | Branch | 질문 | Counterfactual |
 |---|---|---|
-| **Raw identity ladder** | Driver one-hot이 직접 도움이 되는가? | Driver 없는 race-state foundation |
-| **Compressed ladder** | raw OHE 없이도 Driver 신호가 살아남는가? | 같은 foundation에 Driver 표현을 하나씩 추가 |
-| **Interaction branch** | Driver/compound/stint prior가 안정적인가? | B04 target-encoding parent |
+| **Raw identity ladder** | Driver one-hot이 직접 도움이 되나요? | Driver 없는 race-state foundation |
+| **Compressed ladder** | raw OHE 없이도 Driver 신호가 살아남나요? | 같은 foundation에 Driver 표현을 하나씩 추가 |
+| **Interaction branch** | Driver/compound/stint prior가 안정적인가요? | B04 target-encoding parent |
 
 ### **6.1 Raw Driver OHE**
 
@@ -464,7 +463,7 @@ Driver ladder는 세 갈래로 나뉩니다.
 | `A00_no_driver` | Race-state foundation without raw Driver ID | 0.946243 | 0.000000 |
 | `A01_driver_ohe` | Add raw Driver one-hot identity | 0.945964 | -0.000279 |
 
-Raw Driver identity는 이 saved CV run에서 개선을 만들지 못했습니다. 이 음수 결과는 중요합니다. 고카디널리티 ID를 그대로 믿으면 variance나 memorization을 키울 수 있기 때문입니다.
+이번 CV에서는 Driver ID를 그대로 넣어도 AUC가 오르지 않았습니다. 범주가 많은 ID를 그대로 쓰면 모델이 개별 기록을 외우거나 예측의 분산이 커질 수 있습니다.
 
 ### **6.2 Compressed Driver Signal**
 
@@ -476,13 +475,13 @@ Raw Driver identity는 이 saved CV run에서 개선을 만들지 못했습니�
 | `B03_driver_frequency` | Driver/Race frequency features | **0.946818** | **+0.000575** | best compressed step |
 | `B04_driver_te` | inner-OOF Driver/Race target encoding | 0.946670 | +0.000427 | below previous |
 
-가장 좋은 saved Driver representation은 다음과 같습니다.
+저장한 실험 결과에서 AUC가 가장 높았던 Driver 표현은 다음과 같습니다.
 
 $$
 \texttt{B03\_driver\_frequency}
 $$
 
-개선폭은 작지만 방향은 안정적입니다.
+개선 폭은 작지만 방향은 일관됐습니다.
 
 $$
 \Delta_{\text{AUC}}
@@ -509,18 +508,18 @@ Interaction TE는 `B04_driver_te` parent를 넘지 못했습니다.
 | `B07_race_stint_te` | `B04_driver_te` | -0.000143 | reject |
 | `B08_compound_stint_te` | `B04_driver_te` | -0.000125 | reject |
 
-Sparse interaction에서 흔히 나오는 실패입니다. 조건부 prior 자체는 그럴듯하지만, support가 얇아지면서 variance penalty가 더 커집니다.
+여러 범주를 조합하면 그 조합에 해당하는 행 수가 빠르게 줄어듭니다. 조건을 세분한 이득보다 추정치의 분산이 커지는 영향이 더 컸습니다.
 
 ## **7. Score-Oriented Candidate Stack**
 
-Driver ladder 이후에는 public-stack style preprocessing이 현재 Driver-frequency selection을 넘는지 확인합니다.
+다음으로 공개 stack에서 사용한 전처리를 적용하면 Driver의 등장 빈도만 추가했을 때보다 성능이 더 좋아지는지 확인했습니다.
 
 | Candidate | Feature Count | OOF AUC | Delta vs Current Best |
 |---|---:|---:|---:|
 | `S05_stack_core_preprocessing` | 35 | 0.944899 | -0.0019 |
 | `S06_stack_domain_preprocessing` | 111 | 0.946050 | -0.0008 |
 
-Domain matrix는 core matrix보다 낫지만, 이 local LGBM run에서는 `B03_driver_frequency`를 넘지 못했습니다. Sequence/group feature가 나쁘다는 뜻은 아닙니다. 이 feature들은 lightweight ladder보다 XGB/Cat/LGBM heavy stack과 더 잘 맞는 신호일 수 있습니다.
+이번 local LGBM 실험에서 domain matrix는 core matrix보다 나았지만 `B03_driver_frequency`를 넘지는 못했습니다. Sequence와 group feature의 효과는 XGB, CatBoost, LGBM을 결합한 더 큰 stack에서 달라질 수 있습니다.
 
 Score gap을 보면 Driver의 위치가 더 명확해집니다.
 
@@ -533,13 +532,13 @@ Score gap을 보면 Driver의 위치가 더 명확해집니다.
 | XGB Optuna + original | 0.959940 | +0.013122 | leaderboard-scale gap |
 | XGB + CatBoost ensemble | 0.960760 | +0.013942 | leaderboard-scale gap |
 
-따라서 Driver는 primary axis라기보다 auxiliary signal에 가깝습니다. 더 큰 점수 이동은 model family, original data usage, ensemble structure에서 나옵니다.
+Driver 정보만 추가했을 때보다 모델 계열, 원본 데이터 활용 방식, ensemble 구성을 바꿨을 때 점수 차이가 더 컸습니다.
 
 ## **8. Driver As A Residual Correction**
 
-두 번째 가설은 조금 더 섬세합니다.
+모델의 예측이 나온 뒤에도 Driver 정보를 활용할 수 있을까요?
 
-> Driver는 main feature로는 약해도, post-model calibration bias로는 쓸 수 있을지 모른다.
+> 기본 모델에서 Driver의 영향이 작더라도 운전자별로 반복되는 예측 오차를 보정하는 데는 유용할 수 있습니다.
 
 Residual layer는 logit space에서 작동합니다. Base prediction \(\hat p_i\)에 대해:
 
@@ -583,7 +582,7 @@ $$
 
 \(\lambda\)는 OOF AUC로 선택합니다.
 
-Saved local residual table은 다음과 같습니다.
+저장해 둔 local 실험에서 residual 보정의 효과는 다음과 같았습니다.
 
 | Experiment | Groups | Lambda | OOF AUC | Delta vs Base | Decision |
 |---|---|---:|---:|---:|---|
@@ -598,7 +597,7 @@ $$
 \Delta_{\text{AUC}} \ge 0.0003
 $$
 
-Local residual gain은 이 기준보다 훨씬 작습니다. 따라서 final candidate가 아니라 watchlist signal로 남습니다.
+Local 실험의 개선 폭은 이 기준에 크게 못 미쳤습니다. 후속 실험 후보로만 남기고 최종 예측에는 반영하지 않았습니다.
 
 ## **9. Heavy-Stack Overlay**
 
@@ -652,18 +651,18 @@ $$
 0.953409
 $$
 
-까지 올라갔지만, promotion threshold를 넘을 만큼 충분하지는 않았습니다. 그래서 final blend는 모든 weight를 heavy-stack artifact에 둡니다.
+까지 올랐지만, 채택 기준에는 미치지 못했습니다. 따라서 최종 blend에는 heavy-stack artifact의 예측만 사용했습니다.
 
 | Model | Blend Weight |
 |---|---:|
 | `B03_driver_frequency` | 0.000 |
 | `H00_heavy_stack_artifact` | 1.000 |
 
-이 결과는 유용합니다. Driver frequency는 local signal로는 유효하지만, 더 강한 full-row stack prediction이 들어오면 Driver residual이 artifact base를 대체할 만큼 독립적인 개선을 만들지는 못한다는 뜻입니다.
+Driver의 등장 빈도는 local 모델에는 도움이 됐습니다. 하지만 모든 행의 예측을 갖춘 더 강한 stack에 Driver별 residual 보정을 더했을 때는 독립적인 이득이 충분하지 않았습니다.
 
 ## **10. Final Submission Logic**
 
-최종 파일은 표준 probability submission입니다. Row count, ID alignment, probability bounds, missing value를 확인합니다.
+최종 제출 파일에는 확률을 저장합니다. 행 수와 ID 순서가 제출 양식과 일치하는지, 확률이 범위 안에 있는지, 결측값이 없는지 확인합니다.
 
 $$
 0 \le \hat p_i \le 1
@@ -702,7 +701,7 @@ submission_summary = pd.DataFrame({
 
 ## **11. 결론**
 
-결론은 “Driver가 중요하다” 또는 “Driver가 중요하지 않다”처럼 단순하지 않습니다. 더 정확한 해석은 다음과 같습니다.
+Driver 정보를 어떻게 표현하고 어느 모델에 추가했는지에 따라 결과가 달랐습니다.
 
 | Claim | Evidence | Decision |
 |---|---|---|
@@ -716,11 +715,11 @@ submission_summary = pd.DataFrame({
 
 ### **11.1 통계적 의미**
 
-이 결과를 driver skill에 대한 causal claim으로 읽으면 안 됩니다. 특정 driver가 pit strategy를 본질적으로 더 잘한다는 걸 증명한 게 아닙니다.
+이 결과로 운전자의 실력과 pit 전략 사이의 인과관계를 판단할 수는 없습니다.
 
-더 좁은 결론은 다음과 같습니다.
+관측한 차이는 모델의 예측 성능에 관한 것입니다.
 
-> Race-state, tyre-state, compound, stint, degradation feature가 이미 들어간 뒤에도, Driver-derived support와 frequency variable에는 작은 OOF ranking signal이 남아 있다.
+> 경기 상황, tyre 상태, compound, stint, 성능 저하를 이미 반영한 뒤에도 Driver별 관측 수와 등장 빈도를 추가하자 OOF에서 예측 순위가 조금 더 정확해졌습니다.
 
 관련 marginal effect는 다음과 같습니다.
 
@@ -744,9 +743,9 @@ $$
 
 따라서 조심스러운 통계적 해석은 다음과 같습니다.
 
-> **Driver frequency는 controlled OOF protocol 아래에서 작지만 측정 가능한 marginal predictive utility를 갖는다.**
+> **조건을 같게 맞춘 OOF 실험에서 Driver의 등장 빈도를 추가하면 예측 성능이 소폭 개선됐습니다.**
 
-이건 raw Driver identity가 유용하다는 말과 다릅니다. Raw one-hot Driver identity는 오히려 나쁜 방향으로 움직였습니다.
+Driver ID 자체를 one-hot encoding했을 때는 오히려 AUC가 낮아졌습니다.
 
 $$
 \Delta_{\text{raw Driver OHE}}
@@ -756,9 +755,9 @@ $$
 -0.000279
 $$
 
-이 음수 결과가 중요합니다. 고카디널리티 Driver ID는 불안정한 category effect를 외우거나 variance를 키울 수 있습니다. 반면 support count와 frequency log처럼 variance가 낮은 summary는 더 robust합니다.
+범주가 많은 ID는 모델이 불안정한 차이를 외우거나 예측의 분산을 키울 수 있습니다. 반면 관측 횟수와 그 로그값은 변동 폭이 작아 더 안정적입니다.
 
-즉 살아남은 Driver signal은 직접적인 identity effect라기보다, **support-size / reliability proxy**에 가깝습니다.
+즉 Driver의 효과는 운전자 개인의 고유한 특성보다는 **관측 수와 추정치의 신뢰도**에 가까웠습니다.
 
 $$
 \text{Driver} \not\Rightarrow \text{skill claim}
@@ -766,7 +765,7 @@ $$
 \text{Driver frequency} \Rightarrow \text{category support and generator-context signal}
 $$
 
-Residual correction 결과는 해석의 두 번째 부분을 줍니다. 더 강한 stack artifact를 base로 쓰면 Driver residual correction은 promotion threshold를 넘지 못합니다.
+더 강한 stack의 예측을 기준으로 삼으면 Driver별 residual 보정의 개선 폭은 채택 기준에 미치지 못합니다.
 
 $$
 \operatorname{AUC}_{\text{corrected}}
@@ -776,9 +775,9 @@ $$
 0.0003
 $$
 
-이는 작은 Driver signal이 강한 stack 안에 이미 흡수되었거나, post-stack correction으로 독립적으로 살아남기에는 너무 약하다는 뜻입니다.
+Driver의 신호가 이미 stack에 반영됐거나, stack이 놓친 부분만 따로 보정하기에는 그 신호가 너무 약했을 수 있습니다.
 
-따라서 Driver는 primary modeling axis가 아니라 **low-amplitude auxiliary feature**로 보는 게 맞습니다.
+따라서 Driver는 **예측을 조금 보완하는 feature**로 쓰는 편이 타당합니다.
 
 전체 통계 구조는 다음과 같습니다.
 
@@ -794,7 +793,7 @@ $$
 \text{heavy-stack comparison}
 $$
 
-중요한 건 counterfactual discipline입니다. Driver 아이디어는 매번 다음 질문에 답해야 합니다.
+Driver의 효과를 판단하려면 매번 비교 대상을 명확히 정해야 합니다.
 
 $$
 \operatorname{AUC}_{\text{candidate}}
@@ -813,6 +812,6 @@ $$
 0.0003
 $$
 
-그래서 최종 해석은 보수적입니다.
+**최종 판단**
 
-> **Driver frequency는 작지만 측정 가능한 신호로 남습니다. 하지만 stronger stack artifact를 base로 둔 뒤에는 Driver residual correction이 아직 promote될 만큼 강하지 않습니다.**
+> **Driver의 등장 빈도에는 작지만 측정할 수 있는 신호가 남았습니다. 더 강한 stack에 Driver별 residual 보정을 추가한 결과는 채택 기준을 넘지 못했습니다.**

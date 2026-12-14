@@ -1,5 +1,5 @@
 ---
-title: "Maze Crawler: 먼저 살아남기 — 구조적 Rule-Based 베이스라인"
+title: "Maze Crawler: 로봇의 생존을 우선하는 rule-based baseline"
 date: 2026-05-17 21:00:00 +0900
 categories: [AI, Kaggle]
 tags: [kaggle, maze-crawler, game-ai, pathfinding, rule-based-agent, simulation]
@@ -18,34 +18,35 @@ image:
 interactive_labs: [games]
 ---
 
-# Maze Crawler: 먼저 살아남기 — 구조적 Rule-Based 베이스라인
+# Maze Crawler: 로봇의 생존을 우선하는 rule-based baseline
+{: id="maze-crawler-먼저-살아남기--구조적-rule-based-베이스라인" }
 
-대회 링크:  
+대회<br>
 [Maze Crawler](https://www.kaggle.com/competitions/maze-crawler)
 
-Kaggle 노트북 링크:  
+Kaggle notebook<br>
 [Maze Crawler: Structure Baseline](https://www.kaggle.com/code/pilkwang/maze-crawler-structure-baseline)
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-05-17-maze-crawler-structure-baseline/cover.png" alt="Maze Crawler structure baseline cover" width="90%">
 </p>
 
-Maze Crawler는 겉으로 보면 격자 게임입니다. 하지만 에이전트를 설계할 때는 단순한 격자 이동 문제라기보다, **부분 관측 환경에서 작은 로봇 무리를 끝까지 살려 올리는 운영 문제**로 보는 편이 훨씬 정확합니다.
+Maze Crawler에서는 맵의 일부만 보입니다. 이 **부분 관측 환경**에서 로봇 무리를 끝까지 살려 북쪽으로 이동시키는 것이 agent의 과제입니다.
 
-핵심은 매 턴 그럴듯한 한 수를 고르는 것이 아닙니다. 남쪽에서 올라오는 손실 경계선을 피하면서 factory를 북쪽으로 이동시키고, 제한된 시야 안에서 자원을 발견하고, scout/worker/miner/factory의 행동이 서로 방해하지 않도록 관리해야 합니다.
+남쪽에서 경계선이 올라오는 동안 factory를 북쪽으로 옮기고 시야에 들어온 자원도 수집해야 합니다. 길이 좁을 때는 scout, worker, miner, factory가 서로의 이동을 막지 않도록 순서를 정해야 하지요.
 
-이 베이스라인의 중심 규칙은 다음과 같습니다.
+Baseline의 우선순위는 간단합니다.
 
 $$
 \textbf{먼저 살아남고, 그다음 에너지를 회수하며, 불필요한 실수로 유닛을 잃지 않는다.}
 $$
 
-이 규칙이 전체 구조를 설명합니다. 구현은 “북쪽으로 가기”, “crystal 먹기” 같은 개별 휴리스틱을 모아놓은 형태가 아닙니다. 아래처럼 역할을 나눠 계획기를 구성합니다.
+이 우선순위를 지키기 위해 planner가 맡을 일을 다음과 같이 나눴습니다.
 
 | 층 | 책임 |
 |---|---|
 | 규칙/물리 처리 | 이동, 벽, cooldown, upkeep, scroll timing, 충돌 위험을 규칙으로 고정합니다. |
-| 월드 모델 | 벽, 광산, node, robot history, 보이는 자원, fog 속 기억을 유지합니다. |
+| world model | 벽, 광산, node, robot history, 보이는 자원, fog 속 기억을 유지합니다. |
 | 경로 탐색 | 검증된 지도 정보 위에서 제한된 BFS로 목표를 첫 행동으로 바꿉니다. |
 | 전략층 | factory tempo, worker corridor support, scout ferry, 선택적 mine hook을 결정합니다. |
 | 안전 계획 | 행동을 정규화하고, 다음 칸을 예약하고, 강제 vacate와 불법 행동을 막습니다. |
@@ -57,11 +58,11 @@ $$
 규칙 -> 기억 -> 경로 후보 -> 전략 의도 -> 안전 장치 -> action dict
 ```
 
-전략은 바꿔도 됩니다. 하지만 규칙 처리부는 재미없을 정도로 결정론적이어야 하고, 게임 규칙과 정확히 맞아야 합니다. 이 둘을 섞으면 튜닝은 빨라 보이지만, 나중에 어떤 변경이 점수를 바꿨는지 추적하기 어려워집니다.
+전략을 바꿔도 같은 상황에 적용되는 게임 규칙은 항상 같아야 합니다. 규칙을 처리하는 코드와 전략을 정하는 코드를 분리해 두면 어떤 변경 때문에 점수가 달라졌는지 추적하기 쉽습니다.
 
 ## **1. 게임을 한 장으로 보기**
 
-Maze Crawler는 **스크롤되는 생존 레이스에 경제 요소가 붙은 게임**으로 보는 것이 좋습니다. Factory는 계속 북쪽으로 올라가야 하고, 남쪽 경계는 계속 따라옵니다. 에너지는 중요하지만, 그 에너지가 사라지기 전에 로봇이 쓸 수 있는 에너지로 돌아와야만 실제 가치가 됩니다.
+Maze Crawler에서는 남쪽 경계가 계속 올라옵니다. Factory는 이 경계를 피해 북쪽으로 이동하면서 에너지도 확보해야 합니다. 아무리 많은 에너지를 모아도 경계에 휩쓸리기 전에 다른 로봇이 쓸 수 있는 곳으로 옮기지 못하면 소용이 없습니다.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-05-17-maze-crawler-structure-baseline/fig-01-map-memory.png" alt="Maze Crawler unit roles: factory, scout, worker, and miner" width="88%">
@@ -74,30 +75,31 @@ Maze Crawler는 **스크롤되는 생존 레이스에 경제 요소가 붙은 �
 | Scout | 정찰과 운반 | crystal을 빠르게 찾지만, 들고 있는 에너지는 안전하게 회수해야 합니다. |
 | Miner | 투자 유닛 | 높은 가치를 만들 수 있지만, mine energy가 회수되기 전에는 점수가 아닙니다. |
 
-두 개의 큰 loop가 있습니다.
+따라서 매 턴 두 가지를 확인합니다.
 
 | Loop | 핵심 질문 | 흔한 실패 |
 |---|---|---|
-| 생존 루프 | Factory가 scroll boundary 위에서 충분한 margin을 유지할 수 있는가? | build, side-step, idle이 너무 많아 북쪽 진행이 늦어집니다. |
-| 에너지 루프 | 모은 에너지가 사라지기 전에 로봇이 쓸 수 있는 에너지로 돌아오는가? | scout가 에너지를 들고 죽거나, mine energy가 회수되지 못합니다. |
+| 생존 루프 | Factory가 scroll boundary 위에서 충분한 margin을 유지할 수 있나요? | build, side-step, idle이 너무 많아 북쪽 진행이 늦어집니다. |
+| 에너지 루프 | 모은 에너지가 사라지기 전에 로봇에게 전달되나요? | scout가 에너지를 회수하기 전에 사라지거나, mine energy가 회수되지 못합니다. |
 
-가장 먼저 봐야 할 상태값은 factory margin입니다.
+먼저 factory와 남쪽 경계 사이에 몇 줄의 여유가 있는지 계산합니다. 이 값을 factory margin이라고 부르겠습니다.
 
 $$
 m_t = \operatorname{row}(\text{factory}_t) - \operatorname{southBound}_t
 $$
 
-\(m_t\)가 작아지면 거의 모든 욕심을 낮춰야 합니다. 여전히 자원은 먹을 수 있지만, factory route floor를 약하게 만드는 행동은 뒤로 미뤄야 합니다.
+\(m_t\)가 작아지면 factory가 북쪽으로 빠져나갈 경로부터 확보합니다. 자원을 계속 모으더라도 이 경로를 막거나 이동을 늦추는 행동은 미뤄야 합니다.
 
-## **2. Greedy 에이전트가 깨지는 이유**
+## **2. Greedy agent가 깨지는 이유**
+{: id="2-greedy-에이전트가-깨지는-이유" }
 
-간단한 greedy 베이스라인은 유혹적입니다.
+가장 간단한 greedy baseline부터 생각해 보겠습니다.
 
 ```text
 북쪽으로 이동하고, 가까운 crystal을 먹고, 에너지가 되면 build한다.
 ```
 
-이 정도만으로도 겉보기에는 그럴듯한 행동을 만들 수 있습니다. 하지만 규칙의 부작용이 쌓이는 순간 쉽게 깨집니다. 문제는 greedy 선택이 항상 나쁘다는 것이 아닙니다. 문제는 greedy 선택이 tempo, 에너지 회수 가능성, 충돌 비용을 거의 계산하지 않는다는 점입니다.
+이 방식으로도 당장은 그럴듯하게 움직입니다. 하지만 눈앞의 이득만 따지면 북쪽으로 이동할 시간을 얼마나 잃는지, 에너지를 회수할 수 있는지, 다른 로봇의 길을 막지는 않는지 놓치기 쉽습니다.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-05-17-maze-crawler-structure-baseline/fig-02-greedy-vs-survival.png" alt="Greedy play versus survival-first play in Maze Crawler" width="88%">
@@ -118,22 +120,23 @@ $$
 \textbf{규칙의 부작용을 계산한 뒤에만 유용한 행동을 한다.}
 $$
 
-그래서 이 베이스라인에는 기본 봇보다 검증 코드가 많이 들어갑니다. 이런 환경에서 많은 손실은 멋진 전술을 못 봐서가 아니라, 불법 이동, 오래된 memory, friendly blocker, factory turn 낭비에서 나옵니다.
+그래서 이 baseline은 기본 봇보다 행동을 검증하는 데 더 많은 코드를 씁니다. 실제로는 허용되지 않는 이동을 시도하거나, 오래된 지도 정보를 믿거나, 아군 로봇이 길을 막거나, factory가 이동할 턴을 낭비하면서 자주 손해를 봅니다.
 
-## **3. 모듈 지도**
+## **3. module 지도**
+{: id="3-모듈-지도" }
 
-구현은 `main.py` 하나로 제출 가능한 에이전트 형태입니다. 코드는 길지만, 구조는 비교적 단순합니다.
+구현은 `main.py` 하나로 제출 가능한 agent 형태입니다. 코드는 길지만, 구조는 비교적 단순합니다.
 
-| 모듈 | 핵심 질문 | 존재 이유 |
+| module | 핵심 질문 | 존재 이유 |
 |---|---|---|
-| 공통 정의 | 모든 층이 공유할 기본 어휘는 무엇인가? | unit type, wall bit, direction, action name, profile 파라미터, dataclass를 정리합니다. |
-| 규칙/물리 처리 | 게임 엔진은 무엇을 허용하는가? | 이동, 벽, cooldown, scroll timing, combat danger, upkeep affordability를 다룹니다. |
-| 월드 모델 | fog가 가린 뒤에도 무엇을 알고 있는가? | map memory, resource, mine, visible robot, assignment를 유지합니다. |
-| 경로와 목표 | 어떤 유용한 목표가 도달 가능한가? | 제한된 BFS, factory route probe, frontier, crystal, unload cell, wall job을 만듭니다. |
-| 전략과 안전 계획 | 각 robot은 어떤 합법 행동을 해야 하는가? | factory floor, worker vanguard, scout ferry, mine hook, reservation, normalization을 담당합니다. |
-| 진입점 | Kaggle은 에이전트를 어떻게 호출하는가? | `compute_actions(...)`, `agent(obs, config)`, player별 state storage를 제공합니다. |
+| 공통 정의 | 모든 층이 공유할 기본 어휘는 무엇인가요? | unit type, wall bit, direction, action name, profile parameter, dataclass를 정리합니다. |
+| 규칙/물리 처리 | 게임 엔진은 무엇을 허용하나요? | 이동, 벽, cooldown, scroll timing, combat danger, upkeep affordability를 다룹니다. |
+| world model | fog가 가린 뒤에도 무엇을 알고 있나요? | map memory, resource, mine, visible robot, assignment를 유지합니다. |
+| 경로와 목표 | 어떤 유용한 목표가 도달 가능한가요? | 제한된 BFS, factory route probe, frontier, crystal, unload cell, wall job을 만듭니다. |
+| 전략과 안전 계획 | 각 robot은 어떤 합법 행동을 해야 하나요? | factory floor, worker vanguard, scout ferry, mine hook, reservation, normalization을 담당합니다. |
+| 진입점 | Kaggle은 agent를 어떻게 호출하나요? | `compute_actions(...)`, `agent(obs, config)`, player별 state storage를 제공합니다. |
 
-핵심은 **보드에 대해 참인 사실**과 **현재 정책이 선호하는 행동**을 분리하는 것입니다. 이 분리가 있어야 튜닝이 덜 위험해집니다. Scout 기준값을 바꾸는 일이 벽 판정을 건드리면 안 되고, worker 행동을 바꾸는 일이 scroll 추론을 바꾸면 안 됩니다.
+**보드에서 확인한 사실**과 **policy가 선호하는 행동**을 분리합니다. 그래야 scout의 기준값을 바꿔도 벽 판정은 그대로이고, worker의 행동을 바꿔도 경계의 이동 속도를 추정하는 방식은 달라지지 않습니다.
 
 <details markdown="1">
 <summary>코드: 공유 dataclass</summary>
@@ -205,7 +208,7 @@ Maze Crawler에서 먼저 고정해야 할 규칙은 다음과 같습니다.
 | 전투 순위 | enemy cell에서 턴을 끝내면 robot이 파괴될 수 있습니다. |
 | Jump 쿨다운 | jump는 tempo를 구할 수 있지만, 무심코 쓰면 나중의 탈출 수단이 사라집니다. |
 
-위험 구간은 고정값이 아닙니다. Scroll speed가 빨라질수록 고정된 안전 여유는 너무 낙관적입니다. 그래서 step progress에 따라 경계 폭을 키웁니다.
+경기가 진행될수록 남쪽 경계가 빠르게 올라옵니다. 같은 거리라도 후반에는 대처할 시간이 더 짧으므로 진행 단계에 따라 위험 구간을 넓힙니다.
 
 $$
 d_t =
@@ -269,13 +272,13 @@ edge가 막혀 있는가?
 enemy와 충돌해 파괴되는가?
 ```
 
-이 경계가 있어야 전략층이 정직해집니다.
+이렇게 하면 전략을 바꾸더라도 어떤 행동이 가능한지 판단하는 기준은 유지됩니다.
 
 ## **5. 월드 모델**
 
 매 턴 들어오는 관측값에는 지금 보이는 칸의 정보만 들어 있습니다. 하지만 길을 찾거나 자원 회수를 판단하려면, 이전에 봤던 벽과 node, mine 정보도 계속 써야 합니다. 그래서 현재 관측과 과거 기억을 따로 관리합니다.
 
-월드 모델은 다음을 저장합니다.
+world model은 다음을 저장합니다.
 
 | 기억 항목 | 역할 |
 |---|---|
@@ -293,7 +296,7 @@ enemy와 충돌해 파괴되는가?
 전략층은 묻습니다: 그 지식으로 무엇을 할 것인가?
 ```
 
-월드 모델은 대칭성도 사용합니다. 한쪽에서 wall을 보면 mirror wall을 기본 기억값으로 넣을 수 있습니다. 하지만 나중에 직접 관측한 정보가 항상 우선합니다. 이렇게 하면 map structure를 활용하면서도 추론한 정보를 새로 본 정보처럼 과신하지 않습니다.
+World model은 지도의 대칭성도 활용합니다. 한쪽에서 벽을 발견하면 대칭 위치에도 벽이 있다고 추정해 기록합니다. 나중에 직접 관측한 결과가 다르면 추정값을 새 관측값으로 교체합니다.
 
 <details markdown="1">
 <summary>코드: memory update와 reciprocal wall</summary>
@@ -368,7 +371,7 @@ Mine 처리도 중요합니다. 시야 밖의 mine은 여전히 energy를 만들
 
 ## **6. 경로 탐색과 후보 목표**
 
-경로 탐색은 “어디로 가고 싶다”는 의도를 실제 첫 이동으로 바꿉니다. 이 베이스라인은 탐색 범위를 제한한 BFS를 사용합니다. Action timeout이 있기 때문입니다.
+목적지를 정한 다음에는 그곳으로 가려면 이번 턴에 어느 방향으로 움직여야 할지 계산합니다. 행동을 정할 수 있는 시간이 제한돼 있어 탐색 범위를 제한한 BFS를 씁니다.
 
 ```text
 목표 탐색이 너무 비싸면,
@@ -386,7 +389,7 @@ Mine 처리도 중요합니다. 시야 밖의 mine은 여전히 energy를 만들
 | 목표 후보 생성 | crystal, unload cell, wall job, node job, mine harvest, vanguard position을 생성합니다. |
 | 목표 고정성 | 비슷한 target 사이에서 계속 바뀌는 현상을 줄입니다. |
 
-기본적으로 경로 탐색은 friendly-occupied cell을 피합니다. 중요한 예외가 하나 있습니다. Miner가 `TRANSFORM`하면 movement 전에 해당 cell에서 사라지므로, carrier가 같은 턴에 그 cell로 들어갈 수 있습니다.
+기본적으로 경로 탐색은 아군 로봇이 있는 칸을 피합니다. 중요한 예외가 하나 있습니다. Miner가 `TRANSFORM`하면 movement 전에 해당 cell에서 사라지므로, carrier가 같은 턴에 그 cell로 들어갈 수 있습니다.
 
 <details markdown="1">
 <summary>코드: bounded BFS</summary>
@@ -440,15 +443,15 @@ def bfs_first_step_and_distance(
 
 </details>
 
-이 함수는 베이스라인의 성격을 잘 보여줍니다. 경로 탐색은 crystal을 따라갈 가치가 있는지 결정하지 않습니다. 경로가 존재하는지와 첫 이동이 무엇인지 보고할 뿐입니다. 목표 점수화는 그 위층의 일입니다.
+이 함수는 경로가 있는지, 있다면 어느 방향으로 첫발을 떼야 하는지만 알려 줍니다. 그 경로를 따라 crystal을 주우러 갈 만한지는 전략층에서 판단합니다.
 
 ## **7. 자원 전환: Scout, Transfer, Miner**
 
-Energy는 쓸 수 있는 형태로 돌아오기 전까지 점수가 아닙니다. 그래서 crystal 수집, transfer, mine transform은 각각 다른 판단 기준으로 다룹니다.
+에너지를 모으는 데 성공해도 로봇이 제때 쓸 수 있어야 점수로 이어집니다. 그래서 crystal 수집, transfer, mine transform의 효과를 서로 다른 기준으로 판단합니다.
 
 ### Scout Ferry
 
-Scout는 시야를 넓히고 crystal을 빠르게 줍기 때문에 유용합니다. 하지만 factory에서 멀리 떨어진 고에너지 scout는 위험 자산입니다. 앞으로 할 좋은 일이 없다면, 들고 있는 energy가 많을 때 unload 행동으로 전환해야 합니다.
+Scout는 멀리까지 탐색하고 crystal을 빠르게 모읍니다. 다만 factory와 멀리 떨어진 곳에서 많은 에너지를 잃을 위험도 큽니다. 더 탐색할 만한 곳이 없고 모은 에너지가 충분하다면 unload로 전환합니다.
 
 ```text
 scout energy가 높고 forward value가 약하면:
@@ -457,7 +460,7 @@ scout energy가 높고 forward value가 약하면:
 
 명시적인 threshold를 둡니다.
 
-| 파라미터 | 의미 |
+| parameter | 의미 |
 |---|---|
 | `SCOUT_RETURN_ENERGY` | 완만하게 복귀를 유도하는 기준입니다. |
 | `SCOUT_FORCE_RETURN_ENERGY` | 강제로 복귀시키는 기준입니다. |
@@ -466,22 +469,22 @@ scout energy가 높고 forward value가 약하면:
 
 ### Transfer
 
-Transfer는 움직이지 않기 때문에 안전해 보입니다. 하지만 실제로는 두 가지를 동시에 바꿉니다.
+Transfer는 제자리에서 실행하지만 두 가지 변화를 일으킵니다.
 
-1. energy의 위치,
-2. 보내는 robot이 에너지를 비운 뒤 길을 막는지 여부.
+1. 에너지를 보유한 로봇이 바뀝니다.
+2. 에너지를 넘긴 로봇이 움직이지 못해 길을 막을 수 있습니다.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-05-17-maze-crawler-structure-baseline/fig-03-transfer.png" alt="Unsafe transfer versus safer transfer in Maze Crawler" width="88%">
 </p>
 
-안전한 transfer는 energy 여유와 위치 구조를 함께 봐야 합니다. 다음 factory build를 가능하게 해 주는 transfer는 가치가 있을 수 있습니다. 하지만 factory corridor에 energy가 빈 robot을 남기는 transfer는 대개 나쁩니다.
+따라서 transfer를 결정할 때는 남은 에너지와 로봇의 위치를 함께 봅니다. 다음 턴에 factory가 새 로봇을 만들 수 있도록 에너지를 전달하면 유용하지만, 에너지를 다 쓴 로봇이 factory의 통로에 남으면 오히려 손해입니다.
 
-또한 에너지를 너무 많이 비워내는 것도 피해야 합니다. Factory가 이미 이번 턴 build를 확정했다면, 이후 transfer는 그 build에 쓸 수 없습니다. 다음 build는 cooldown 때문에 어차피 지연됩니다. 그래서 transfer 검사는 현재 energy만이 아니라 이미 계획된 action도 함께 봅니다.
+이미 확정한 행동도 고려합니다. Factory가 이번 턴에 build를 확정했다면 이후에 받은 에너지는 그 build에 쓰지 못합니다. 다음 build까지는 cooldown도 남아 있으므로 지금 꼭 필요한 양만 전달하는 편이 좋습니다.
 
 ### Miner Transform
 
-Miner는 투자입니다. Node를 mine으로 바꾸는 것 자체가 보상이 아닙니다. Mine energy가 scroll, 거리, 운반 제약 때문에 쓸모없어지기 전에 robot economy로 돌아와야 보상이 됩니다.
+Miner가 node를 mine으로 바꾸는 데는 비용이 듭니다. 남쪽 경계가 올라오기 전에 운반 로봇이 mine까지 가서 생산된 에너지를 가져와야 그 비용을 회수할 수 있습니다.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-05-17-maze-crawler-structure-baseline/fig-04-transform.png" alt="Good transform versus risky transform in Maze Crawler" width="88%">
@@ -491,9 +494,9 @@ Miner는 투자입니다. Node를 mine으로 바꾸는 것 자체가 보상이 �
 
 ## **8. Factory tempo 관리**
 
-Factory는 가장 중요한 예산입니다. Factory가 이동하지 않는 모든 행동에는 기회비용이 있습니다. 남쪽 경계가 계속 올라오기 때문입니다.
+가장 아껴야 하는 자원은 factory가 움직일 수 있는 턴입니다. Factory가 제자리에 있는 동안에도 남쪽 경계는 계속 올라옵니다.
 
-이 베이스라인은 factory 후보를 두 개로 나눕니다.
+이 baseline은 factory 후보를 두 개로 나눕니다.
 
 1. 생존을 보존하는 **floor candidate**,
 2. 남는 여유를 support나 scouting에 쓰는 **complete candidate**.
@@ -512,13 +515,13 @@ $$
   <img src="{{ site.baseurl }}/assets/img/posts/2026-05-17-maze-crawler-structure-baseline/fig-05-opening-choice.png" alt="Scout-first opening versus worker-first opening in Maze Crawler" width="88%">
 </p>
 
-항상 맞는 첫 build는 없습니다. 열린 corridor에서는 scout-first search가 가능합니다. 반대로 길이 막혔거나 branching이 낮은 시작은 worker-first wall control이 필요할 수 있습니다. 고정 opening script보다 route quality를 보고 결정하는 편이 더 안전합니다.
+처음부터 통로가 열려 있으면 scout를 먼저 만들어 주변을 살펴볼 수 있습니다. 길이 막혔거나 갈림길이 적으면 worker부터 만들어 벽을 치우는 편이 유리할 수 있습니다. 첫 행동을 미리 정해 두기보다 실제로 확보한 경로를 보고 결정합니다.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-05-17-maze-crawler-structure-baseline/fig-06-jump-tradeoff.png" alt="Side-step versus jump north tradeoff in Maze Crawler" width="88%">
 </p>
 
-Jump도 같은 절충입니다. 북쪽 tempo를 회복할 수 있지만 cooldown을 씁니다. 그래서 emergency pressure에서는 jump를 더 적극적으로 쓰고, side route나 worker wall job으로 장기 진행을 지킬 수 있을 때는 더 아낍니다.
+Jump를 쓰면 북쪽으로 빠르게 이동할 수 있지만 다시 쓸 때까지 기다려야 합니다. 남쪽 경계가 가까워지면 적극적으로 쓰고, 우회로가 있거나 worker가 벽을 치워 줄 수 있으면 나중을 위해 아껴 둡니다.
 
 <details markdown="1">
 <summary>코드: factory floor와 complete candidate 선택</summary>
@@ -565,7 +568,7 @@ def factory_floor_pressure(self, robot, route_quality):
 PROFILE = "baseline_route_floor_hybrid"
 ```
 
-짧은 에너지 이득을 최대화하려는 설정이 아닙니다. 안정적인 route floor를 지킨 뒤, 남는 margin으로 economy를 붙이는 설정입니다.
+이 설정에서는 북쪽으로 빠져나갈 경로를 먼저 확보하고 여유가 남는 만큼만 자원을 수집합니다.
 
 {% include interactive/article-lab.html id="games-maze-tempo" %}
 
@@ -583,7 +586,7 @@ PROFILE = "baseline_route_floor_hybrid"
 | Mine harvest | Carrier path가 다른 planned unit과 충돌합니다. |
 | 위험에서 jump | Jump cooldown이 없거나 destination이 unsafe합니다. |
 
-계획기는 긴급도 기준으로 robot 순서를 정합니다. Factory와 scroll line에 가까운 robot을 먼저 계획합니다. 이들의 reservation이 덜 급한 unit의 제약이 되기 때문입니다.
+Planner는 factory와 남쪽 경계에 가까운 로봇의 행동부터 정합니다. 이들이 먼저 이동할 칸을 예약하면 나머지 로봇은 그 칸을 피해서 경로를 정합니다.
 
 <details markdown="1">
 <summary>코드: planning order, reservation, normalization</summary>
@@ -640,11 +643,11 @@ def commit(self, robot, action, next_pos):
 
 </details>
 
-안전 계획층은 유효하지 않은 action을 `IDLE`로 정규화합니다. 소극적으로 보일 수 있지만, 불법 action 딕셔너리를 반환하고 engine의 실패 처리를 기다리는 것보다 훨씬 낫습니다.
+안전 계획층은 유효하지 않은 action을 `IDLE`로 정규화합니다. 실행할 수 없는 행동을 그대로 전달하면 게임 엔진에서 오류가 날 수 있기 때문입니다.
 
 ## **10. Action 반환부**
 
-Kaggle이 호출하는 진입점은 일부러 작게 둡니다. 핵심 계획 로직은 `compute_actions(...)`에서 따로 테스트할 수 있고, `agent(obs, config)`는 공유 state store를 연결해 결과만 돌려주는 얇은 껍질 역할을 합니다.
+Kaggle이 호출하는 진입점은 일부러 작게 둡니다. 핵심 계획 로직은 `compute_actions(...)`에서 따로 테스트할 수 있고, `agent(obs, config)`는 공유 state store를 연결해 결과만 돌려줍니다.
 
 <details markdown="1">
 <summary>코드: 대회 제출용 진입점</summary>
@@ -685,7 +688,7 @@ def agent(obs, config):
 
 ## **11. 규칙 단위 검증**
 
-한 게임의 점수는 흔들림이 큽니다. 그래서 점수를 해석하기 전에 규칙 단위 검사를 둡니다. 이 검사는 strategy가 강하다는 것을 증명하려는 것이 아닙니다. 튜닝 중 쉽게 깨지는 불변 조건을 보호하기 위한 장치입니다.
+한 경기의 점수는 변동이 큽니다. 전략을 비교하기 전에 규칙별 검사를 실행해 tuning 과정에서 항상 유지돼야 하는 조건이 깨지지 않았는지 확인합니다.
 
 | 검사 묶음 | 보호하는 것 |
 |---|---|
@@ -696,7 +699,7 @@ def agent(obs, config):
 | Transfer 정책 | 부주의한 zero-energy blocker 방지, planned-build ledger 존중, route-critical 지원 |
 | 제출 파일 | compile 성공과 `main.py` / `submission.py` source 동기화 |
 
-Rule check가 실패하면 점수 해석을 멈추는 편이 맞습니다. 그렇지 않으면 깨진 규칙 처리부를 약한 strategy로 착각하기 쉽습니다.
+규칙 검사에 실패했다면 점수를 해석하기 전에 원인부터 찾아야 합니다. 규칙을 잘못 구현해서 생긴 문제를 전략의 약점으로 오인할 수 있기 때문입니다.
 
 생성된 agent는 독립 실행 가능한 제출 파일로 복사합니다.
 
@@ -708,7 +711,7 @@ Path("submission.py").write_text(Path("main.py").read_text())
 
 ## **12. 평가 지표**
 
-전략 비교의 올바른 단위는 같은 seed끼리 맞춰 보는 paired 비교입니다. 각 seed에 대해 다음 차이를 봅니다.
+전략을 비교할 때는 seed가 같은 경기끼리 짝을 지어 다음 차이를 계산합니다.
 
 $$
 d_i = R_i^{\text{candidate}} - R_i^{\text{baseline}}
@@ -724,7 +727,7 @@ CI_{95}
 1.96 \frac{s_d}{\sqrt{N}}
 $$
 
-하지만 reward delta는 첫 번째 증거일 뿐입니다. Replay metric은 실패의 모양을 설명해야 합니다.
+보상 차이로는 어느 전략이 더 나았는지 알 수 있습니다. 어디서 실패했는지 알아보려면 replay 지표를 함께 봐야 합니다.
 
 | 실패 모양 | 먼저 볼 지표 | 가능한 조정 |
 |---|---|---|
@@ -749,9 +752,10 @@ Factory margin이 무너졌는가?
             yes -> 이후 economy hook을 고려한다.
 ```
 
-이게 구조적 베이스라인을 쓰는 이유입니다. Route floor가 약하면 생존 쪽을 조정합니다. Factory는 살아남지만 점수가 낮으면 resource conversion을 봅니다. 둘 다 괜찮은데 정체된다면 그때 더 강한 economy layer를 추가합니다.
+북쪽으로 갈 경로를 자주 잃는다면 생존 전략부터 조정합니다. Factory가 살아남는데도 점수가 낮다면 수집한 에너지를 얼마나 회수했는지 확인합니다. 두 부분이 안정된 뒤에도 점수가 오르지 않으면 자원 운영 전략을 개선합니다.
 
-## **13. 이 베이스라인의 역할**
+## **13. 이 baseline의 역할**
+{: id="13-이-베이스라인의-역할" }
 
 Maze Crawler를 위한 실용적인 rule-based 기반은 다음 요소들로 구성됩니다.
 
@@ -764,7 +768,7 @@ Maze Crawler를 위한 실용적인 rule-based 기반은 다음 요소들로 구
 | Safety shield | 좋은 의도가 불법 단일 행동으로 바뀌지 않도록 막습니다. |
 | 규칙 검사 | 변동이 큰 점수 비교 전에 실험을 걸러낼 수 있습니다. |
 
-이 결과물이 최종 완성형 에이전트라는 뜻은 아닙니다. 대신 이후 개선을 측정 가능하게 만드는 구조적 베이스라인입니다.
+이 baseline을 기준으로 전략을 하나씩 바꾸면 어떤 변화가 실제로 점수를 높였는지 확인할 수 있습니다.
 
 다음 실험은 자연스럽게 이어집니다.
 
@@ -776,4 +780,4 @@ Maze Crawler를 위한 실용적인 rule-based 기반은 다음 요소들로 구
 
 마지막 교훈은 첫 규칙과 같습니다.
 
-> **Maze Crawler에서 economy는 survival, pathing, safety가 먼저 제 역할을 한 뒤에야 실제 가치가 됩니다.**
+> **Maze Crawler에서는 안전하게 이동할 경로를 확보해 살아남아야 모아 둔 에너지도 쓸 수 있습니다.**
