@@ -33,52 +33,122 @@ def _clock(f, x1, x2, y, level, label, source):
     f.text(source, level - 10, label, 17, BLUE, "middle", 600)
 
 
-def _intro():
-    f = Fig("intro-edge", 510, "HOLD TIMING", "The right input changes 10 ps too soon")
-    for x, label in [(74, "Left"), (378, "Right")]:
-        f.text(x + 44, 105, label, 19, INK, "middle", 600)
-        _register(f, x, 136, 88)
-    f.text(27, 142, "1", 19, TEAL, "middle", 600)
-    f.arrow(41, 136, 74, 136, TEAL, 3)
-    f.arrow(162, 136, 378, 136, TEAL, 3)
-    f.text(270, 123, "0 → 1", 19, TEAL, "middle", 600)
-    _clock(f, 74, 378, 136, 192, "Clock", 270)
+def _capture_window():
+    """Show the aperture at D separately from the delayed response at Q."""
+    f = Fig("capture-window", 488, "D FLIP-FLOP", "One rising edge saves one bit")
+    _register(f, 223, 113, 94)
+    f.text(104, 119, "Input", 19, TEAL, "end", 620)
+    f.arrow(119, 113, 223, 113, TEAL, 2.8)
+    f.text(104, 146, "Clock", 19, BLUE, "end", 620)
+    f.arrow(119, 140, 223, 140, BLUE, 2.8)
+    f.arrow(317, 113, 402, 113, INK, 2.8)
+    f.text(416, 119, "Output", 19, INK, weight=620)
 
-    # The red strip is the part of the full hold window lost to early data.
-    f.rect(18, 216, 504, 277)
-    launch, capture, arrival, limit = [170 + 4 * t for t in (0, 40, 65, 75)]
-    f.rect(capture, 284, limit - capture, 100, SKY, r=0)
-    f.rect(arrival, 284, limit - arrival, 100, ROSE, r=0)
-    # Draw the hatching within the measured deficit. It remains legible in grayscale.
-    for step in range(10, 140, 10):
-        left, right = max(0, step - 100), min(40, step)
-        f.line(arrival + left, 284 + step - left, arrival + right, 284 + step - right, "#edb6aa", 1)
-    for x, t, c, top in [
-        (launch, 0, BLUE, 228),
-        (capture, 40, BLUE, 284),
-        (arrival, 65, RED, 329),
-        (limit, 75, RED, 284),
+    f.rect(16, 178, 508, 293)
+    left, edge, right = 166, 302, 421
+    for x1, x2, name, color, fill in [
+        (left, edge, "Setup  40 ps", BLUE, SKY),
+        (edge, right, "Hold  35 ps", TEAL, MINT),
     ]:
-        f.line(x, top, x, 384, c, 1.5, "3 4")
-        f.text(x, 406, str(t), 18, c, "middle", 600)
-    for y, name, x, color in [
-        (247, "Left CK", launch, BLUE),
-        (307, "Right CK", capture, BLUE),
-        (357, "Right D", arrival, TEAL),
-    ]:
-        f.text(34, y + 6, name, 18, INK, weight=600)
-        _edge(f, 143, x, 501, y, color)
-    f.text(34, 406, "Time (ps)", 18, MUTED)
-    f.text(400, 273, "35 ps hold", 18, BLUE, "middle", 600)
-    _measure(f, capture, limit, 282)
-    f.text(236, 355, "Old bit   0", 18, TEAL, "middle", 600)
-    f.text(489, 371, "1", 18, TEAL, "middle", 600)
-    _measure(f, capture, arrival, 428, TEAL)
-    _measure(f, arrival, limit, 428, RED)
-    f.path("M380 428 V448 H275", TEAL, 1.6)
-    f.path("M450 428 V474 H275", RED, 1.6)
-    f.text(258, 454, "0 held for 25 ps", 19, TEAL, "end", 600)
-    f.text(258, 480, "10 ps short", 19, RED, "end", 700)
+        f.rect(x1, 223, x2 - x1, 115, fill, r=0)
+        f.text((x1 + x2) / 2, 210, name, 18, color, "middle", 650)
+        _measure(f, x1, x2, 222, color)
+    for x, t in [(left, "−40"), (edge, "0"), (right, "+35")]:
+        f.line(x, 226, x, 412 if x == edge else 338, BLUE if x == edge else MUTED, 1.4, "4 4")
+        f.text(x, 452, t, 18, INK, "middle", 590)
+    for y, name, c in [(252, "CK", BLUE), (314, "D", TEAL), (387, "Q", INK)]:
+        f.text(45, y + 6, name, 20, c, weight=650)
+    _edge(f, 91, edge, 503, 252)
+    f.path("M91 325 H130 V303 H460 V325 H503", TEAL, 3)
+    f.circle(edge, 303, 6, WHITE, TEAL, 3)
+    f.text(240, 293, "1", 19, TEAL, "middle", 670)
+    f.text(483, 315, "0", 19, TEAL, "middle", 650)
+    _edge(f, 91, 387, 503, 387, INK)
+    f.text(121, 388, "0", 19, INK, "middle", 650)
+    f.text(479, 399, "1", 19, INK, "middle", 650)
+    f.line(387, 365, 387, 376, MUTED, 1.4, "3 3")
+    _measure(f, edge, 387, 361, INK)
+    f.text(286, 367, "Clock-to-Q", 17, INK, "end", 610)
+    f.line(90, 425, 504, 425, GRID, 1.5)
+    f.text(35, 452, "Time (ps)", 17, MUTED)
+    f.save()
+
+
+def _cycle_pair():
+    """Two equal-scale views of the SAME pair of registers, one period apart."""
+    f = Fig("two-samples", 505, "TWO CLOCK CYCLES", "Right Q waits for the second edge")
+    f.rect(16, 88, 508, 399)
+    for y, name, color in [(171, "Left CK", BLUE), (219, "Right CK", BLUE),
+                           (271, "Left Q", INK), (327, "Right D", TEAL), (387, "Right Q", INK)]:
+        f.text(31, y + 6, name, 17, color, weight=650)
+
+    f.line(309, 101, 309, 463, GRID, 1.6, "4 5")
+    for cycle, start in enumerate((130, 334)):
+        def at(ps):
+            return start + 1.6 * ps
+
+        x0, end = at(-9), at(106)
+        a, b, q, data, stored = [at(t) for t in (0, 40, 25, 85, 65)]
+        f.text(start + 76, 115, f"Edge {cycle + 1}", 20, INK, "middle", 690)
+        f.rect(a, 303, at(75) - a, 51, MINT, r=0)
+        for x, t, top in [(a, 0, 149), (b, 40, 149)]:
+            f.line(x, top, x, 405, BLUE, 1.4, "3 5")
+            f.text(x, 143, f"{800 * cycle + t}", 17, BLUE, "middle", 620)
+        _edge(f, x0, a, end, 171)
+        _edge(f, x0, b, end, 219)
+        f.circle(b, 220, 3.8, BLUE)
+        if not cycle:
+            _edge(f, x0, q, end, 271, INK)
+            _edge(f, x0, data, end, 327, TEAL)
+            f.line(x0, 398, end, 398, INK, 3)
+            f.text(q, 252, "25", 16, INK, "middle", 580)
+            f.text(data, 306, "85", 17, TEAL, "middle", 620)
+            f.text(at(69), 389, "0", 20, INK, "middle", 690)
+        else:
+            f.line(x0, 260, end, 260, INK, 3)
+            f.line(x0, 316, end, 316, TEAL, 3)
+            _edge(f, x0, stored, end, 387, INK)
+            f.text(stored, 366, "865", 17, INK, "middle", 610)
+            f.text(at(94), 399, "1", 20, INK, "middle", 690)
+        value, y = ("1", 316) if cycle else ("0", 338)
+        f.circle(b, y, 5, WHITE, TEAL, 2.8)
+        f.text(b - 15, y - 9, value, 17, TEAL, "end", 680)
+        f.rect(x0, 426, end - x0, 42, SKY, r=6)
+        f.text((x0 + end) / 2, 454, "10" if not cycle else "11", 24, INK, "middle", 700, tracking=3)
+    f.text(31, 143, "ps", 16, MUTED, weight=560)
+    f.text(31, 453, "State", 18, INK, weight=660)
+    f.save()
+
+
+def _intro():
+    """Compare arrivals on one time axis. The violation does not predict Q."""
+    f = Fig("intro-edge", 435, "RIGHT D  /  FIRST EDGE", "Why 65 ps is too early")
+    f.rect(16, 89, 508, 328)
+    def pos(ps):
+        return 144 + 3.7 * ps
+    zero, edge, early, end, safe = [pos(v) for v in (0, 40, 65, 75, 85)]
+    for lo, hi, color, fill, name in [(zero, edge, BLUE, SKY, "Setup  40 ps"),
+                                       (edge, end, TEAL, MINT, "Hold  35 ps")]:
+        f.rect(lo, 134, hi - lo, 192, fill, r=0)
+        f.text((lo + hi) / 2, 120, name, 18, color, "middle", 660)
+        _measure(f, lo, hi, 132, color)
+    f.rect(early, 258, end - early, 68, ROSE, r=0)
+    for x, t, color, y in [(zero, 0, BLUE, 135), (edge, 40, BLUE, 135), (early, 65, RED, 252),
+                             (end, 75, TEAL, 135), (safe, 85, TEAL, 206)]:
+        f.line(x, y, x, 334, color, 1.4, "3 4")
+        f.text(x, 355, t, 17, color, "middle", 630)
+    for y, name, t, c in [(164, "Right CK", edge, BLUE), (224, "D at 85", safe, TEAL),
+                            (285, "D at 65", early, RED)]:
+        f.text(32, y + 6, name, 18, c, weight=650)
+        _edge(f, 121, t, 505, y, c)
+        if t != edge:
+            f.text(212, y + 2, "0", 19, c, "middle", 680)
+            f.text(485, y + 13, "1", 19, c, "middle", 680)
+    _measure(f, end, safe, 194, TEAL)
+    _measure(f, early, end, 314, RED)
+    f.text(32, 355, "Time (ps)", 17, MUTED)
+    f.text(37, 394, "85 − 75 = +10 ps", 19, TEAL, weight=680)
+    f.text(502, 394, "65 − 75 = −10 ps", 19, RED, "end", 680)
     f.save()
 
 
@@ -295,6 +365,8 @@ def _scan_chain():
 
 
 def draw():
+    _capture_window()
+    _cycle_pair()
     _intro()
     _clock_models()
     _slack_window()

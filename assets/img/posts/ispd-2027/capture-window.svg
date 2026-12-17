@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="488" viewBox="0 0 540 488" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>One rising edge saves one bit</title>
+<rect x="0.6" y="0.6" width="538.8" height="486.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">1A</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">D FLIP-FLOP</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">One rising edge saves one bit</text>
+<rect x="223" y="92" width="94" height="67" rx="4" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<path d="M223 132 l10 8 -10 8" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="240" y="146" text-anchor="start" fill="#275bb2" font-size="17" font-weight="600">CK</text>
+<text x="240" y="119" text-anchor="middle" fill="#142e45" font-size="18" font-weight="600">D</text>
+<text x="300" y="119" text-anchor="middle" fill="#142e45" font-size="18" font-weight="600">Q</text>
+<text x="104" y="119" text-anchor="end" fill="#007964" font-size="19" font-weight="620">Input</text>
+<path d="M119 113L214.7 113.0" stroke="#007964" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M223 113L213.7 117.278L213.7 108.722Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<text x="104" y="146" text-anchor="end" fill="#275bb2" font-size="19" font-weight="620">Clock</text>
+<path d="M119 140L214.7 140.0" stroke="#275bb2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M223 140L213.7 144.278L213.7 135.722Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<path d="M317 113L393.7 113.0" stroke="#142e45" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M402 113L392.7 117.278L392.7 108.722Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#142e45"/>
+<text x="416" y="119" text-anchor="start" fill="#142e45" font-size="19" font-weight="620">Output</text>
+<rect x="16" y="178" width="508" height="293" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<rect x="166" y="223" width="136" height="115" rx="0" fill="#eaf1fd" stroke="none" stroke-width="1.5"/>
+<text x="234.0" y="210" text-anchor="middle" fill="#275bb2" font-size="18" font-weight="650">Setup  40 ps</text>
+<path d="M166 222L302 222" stroke="#275bb2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M166 217L166 227" stroke="#275bb2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M302 217L302 227" stroke="#275bb2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="302" y="223" width="119" height="115" rx="0" fill="#e2f4ee" stroke="none" stroke-width="1.5"/>
+<text x="361.5" y="210" text-anchor="middle" fill="#007964" font-size="18" font-weight="650">Hold  35 ps</text>
+<path d="M302 222L421 222" stroke="#007964" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M302 217L302 227" stroke="#007964" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M421 217L421 227" stroke="#007964" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M166 226L166 338" stroke="#52677b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 4"/>
+<text x="166" y="452" text-anchor="middle" fill="#142e45" font-size="18" font-weight="590">−40</text>
+<path d="M302 226L302 412" stroke="#275bb2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 4"/>
+<text x="302" y="452" text-anchor="middle" fill="#142e45" font-size="18" font-weight="590">0</text>
+<path d="M421 226L421 338" stroke="#52677b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 4"/>
+<text x="421" y="452" text-anchor="middle" fill="#142e45" font-size="18" font-weight="590">+35</text>
+<text x="45" y="258" text-anchor="start" fill="#275bb2" font-size="20" font-weight="650">CK</text>
+<text x="45" y="320" text-anchor="start" fill="#007964" font-size="20" font-weight="650">D</text>
+<text x="45" y="393" text-anchor="start" fill="#142e45" font-size="20" font-weight="650">Q</text>
+<path d="M91 263 H302 v-22 H503" stroke="#275bb2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M91 325 H130 V303 H460 V325 H503" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="302" cy="303" r="6" fill="#fff" stroke="#007964" stroke-width="3"/>
+<text x="240" y="293" text-anchor="middle" fill="#007964" font-size="19" font-weight="670">1</text>
+<text x="483" y="315" text-anchor="middle" fill="#007964" font-size="19" font-weight="650">0</text>
+<path d="M91 398 H387 v-22 H503" stroke="#142e45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="121" y="388" text-anchor="middle" fill="#142e45" font-size="19" font-weight="650">0</text>
+<text x="479" y="399" text-anchor="middle" fill="#142e45" font-size="19" font-weight="650">1</text>
+<path d="M387 365L387 376" stroke="#52677b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="3 3"/>
+<path d="M302 361L387 361" stroke="#142e45" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M302 356L302 366" stroke="#142e45" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M387 356L387 366" stroke="#142e45" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="286" y="367" text-anchor="end" fill="#142e45" font-size="17" font-weight="610">Clock-to-Q</text>
+<path d="M90 425L504 425" stroke="#cddae2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="35" y="452" text-anchor="start" fill="#52677b" font-size="17" font-weight="500">Time (ps)</text>
+</svg>

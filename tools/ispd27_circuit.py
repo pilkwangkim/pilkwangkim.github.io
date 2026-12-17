@@ -73,27 +73,58 @@ def net_path():
     f.save()
 
 
+def _clock_pair(f, *, intro):
+    """One clock tree, shown with a direct data net or the full logic path."""
+    f.rect(16, 88, 508, 233)
+    for x, name in [(75, "Left" if intro else "Launch"), (408, "Right" if intro else "Capture")]:
+        _reg(f, x, 152, name, True)
+    if intro:
+        f.text(31, 158, "1", 19, TEAL, weight=660)
+        f.arrow(47, 152, 75, 152, TEAL, 2.8)
+        f.arrow(153, 152, 408, 152, TEAL, 3)
+        f.text(280, 139, "Data", 19, TEAL, "middle", 650)
+    else:
+        f.path("M153 152H208", TEAL, 3)
+        f.rect(208, 130, 135, 44, MINT, TEAL, 4, 1.8)
+        f.text(275, 158, "Logic + RC", 18, TEAL, "middle", 615)
+        f.arrow(343, 152, 408, 152, TEAL, 3)
+    # A blue triangle is a clock buffer. Both routes share the trunk up to the dot.
+    f.path("M235 296V240H48V177", BLUE, 2.6)
+    f.arrow(48, 177, 75, 177, BLUE, 2.6)
+    f.path("M235 240H382V177", BLUE, 2.6)
+    f.arrow(382, 177, 408, 177, BLUE, 2.6)
+    for x, sign in [(156, -1), (266, 1), (329, 1)]:
+        f.path(f"M{x} 226l{sign * 27} 14 {-sign * 27} 14Z", BLUE, 2, SKY)
+    f.circle(235, 240, 5, BLUE)
+    f.circle(235, 296, 5, WHITE, BLUE, 2)
+    f.text(253, 302, "Clock source", 18, BLUE, weight=620)
+    f.path("M140 301h14v-16h18v16h18v-16h16", BLUE, 2)
+    f.text(139, 218, "100 ps" if intro else "L = 100 ps", 19, BLUE, "middle", 670)
+    f.text(305, 218, "140 ps" if intro else "C = 140 ps", 19, BLUE, "middle", 670)
+
+
+def clock_routes():
+    f = Fig("clock-routes", 509, "CLOCK SKEW", "One clock edge takes two routes")
+    _clock_pair(f, intro=True)
+    f.rect(16, 337, 508, 156)
+    # The bars, unlike the schematic, encode delay to scale.
+    for name, y, branch in [("Left CK", 357, 50), ("Right CK", 407, 90)]:
+        f.text(33, y + 23, name, 18, INK, weight=600)
+        f.rect(126, y, 130, 32, SKY, r=3)
+        f.rect(256, y, 2.6 * branch, 32, BLUE, r=3)
+        f.text(191, y + 22, "50 ps", 18, INK, "middle", 620)
+        f.text(256 + 1.3 * branch, y + 22, f"+ {branch} ps", 18, WHITE, "middle", 640)
+    f.line(256, 350, 256, 445, MUTED, 1.5, "3 5")
+    f.text(191, 474, "Shared", 17, MUTED, "middle", 600)
+    f.text(373, 474, "Branch", 17, BLUE, "middle", 650)
+    f.save()
+
+
 def clock():
-    f = Fig("clock", 356, "PROPAGATED CLOCKS", "Two registers, one clock source")
-    f.rect(16, 86, 508, 254)
-    _reg(f, 51, 143, "Launch", True)
-    _reg(f, 428, 143, "Capture", True)
-    f.path("M129 143H196", TEAL, 3)
-    f.rect(196, 121, 146, 44, MINT, TEAL, 4, 1.8)
-    f.text(269, 149, "Logic + RC", 18, TEAL, "middle", 615)
-    f.arrow(342, 143, 428, 143, TEAL, 3)
-    for x, y, end, txt, xt in [(32, 168, 51, "L = 100 ps", 127), (401, 168, 428, "C = 140 ps", 346)]:
-        f.path(f"M{x} {y}V234H270", BLUE, 2.6)
-        f.arrow(x, y, end, y, BLUE, 2.6)
-        f.text(xt, 221, txt, 18, BLUE, "middle", 620)
-    f.line(270, 234, 270, 271, BLUE, 2.6)
-    f.circle(270, 234, 5, BLUE)
-    f.circle(270, 271, 4, WHITE, BLUE, 2)
-    f.text(286, 276, "Clock source", 17, BLUE, weight=560)
-    f.path("M184 276h9v-16h18v16h18v-16h16", BLUE, 2)
-    f.line(34, 294, 506, 294, GRID, 1)
-    f.text(35, 323, "Clock skew", 18, MUTED)
-    f.text(504, 323, "s = C − L = +40 ps", 20, INK, "end", 660)
+    f = Fig("clock", 392, "PROPAGATED CLOCKS", "Two registers, one clock source")
+    _clock_pair(f, intro=False)
+    f.text(31, 361, "Clock skew", 19, MUTED)
+    f.text(506, 361, "s = C − L = +40 ps", 21, INK, "end", 660)
     f.save()
 
 
@@ -167,5 +198,5 @@ def path_ledger():
 
 
 def draw():
-    for render in (placement, net_path, clock, branch, path_ledger):
+    for render in (placement, net_path, clock_routes, clock, branch, path_ledger):
         render()

@@ -5,7 +5,8 @@ from math import hypot
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[1] / "assets/img/posts/ispd-2027"
-ORDER = """intro-edge placement net-path toolchain ideal-clock clock slack-window
+INTRO = ["capture-window", "clock-routes", "two-samples", "intro-edge"]
+ORDER = INTRO + """placement net-path toolchain ideal-clock clock slack-window
 timing-graph endpoint-slack cell-choice pin-swap slew-load wire-rc
 nand-grid branch cell-power ppa-tradeoff polarity legal-site corners scan-chain
 scan normalization cost slew-excess physical-cost score-swing aes-hold
@@ -27,6 +28,13 @@ ROSE = "#fcece6"
 SAND = "#fcf1df"
 
 
+def figure_label(slug):
+    """Keep figures 2–46 stable when expanding the first worked example."""
+    if slug in INTRO:
+        return "1" + "ABCD"[INTRO.index(slug)]
+    return f"{ORDER.index(slug) - len(INTRO) + 2:02d}"
+
+
 def _dash(value):
     return f' stroke-dasharray="{value}"' if value else ""
 
@@ -41,7 +49,7 @@ class Fig:
             f"<title>{escape(heading)}</title>",
         ]
         self.rect(0.6, 0.6, 538.8, height - 1.2, PALE, "#dce5eb", 10, 1.2)
-        self.text(23, 34, f"{ORDER.index(slug) + 1:02d}", 18, TEAL, weight=700)
+        self.text(23, 34, figure_label(slug), 18, TEAL, weight=700)
         self.line(58, 20, 58, 35, "#aebfc8", 1.4)
         self.text(72, 33, category, 15, MUTED, weight=620, tracking=0.85)
         self.text(22, 67, heading, 24, INK, weight=680, tracking=-0.65)

@@ -1,8 +1,9 @@
-"""Regenerate all 46 numbered diagrams with python3 -B tools/ispd27_figures.py."""
+"""Regenerate all numbered diagrams with python3 -B tools/ispd27_figures.py."""
 
 from xml.etree import ElementTree
 from ispd27_art import (
     Fig,
+    figure_label,
     ORDER,
     OUT,
     INK,
@@ -497,10 +498,10 @@ def draw():
         skew_recap,
     ):
         diagram()
-    for number, slug in enumerate(ORDER, 1):
+    for slug in ORDER:
         root = ElementTree.parse(OUT / f"{slug}.svg").getroot()
         heading = root.find("{*}text").text
-        if heading != f"{number:02d}":
+        if heading != figure_label(slug):
             raise ValueError(f"Unexpected label on {slug}: {heading}")
 
 
