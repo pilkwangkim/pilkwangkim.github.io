@@ -472,12 +472,14 @@ def skew_recap():
 def draw():
     import ispd27_cells
     import ispd27_circuit
+    import ispd27_examples
     import ispd27_flow
     import ispd27_search
     import ispd27_timing
 
     ispd27_cells.draw()
     ispd27_circuit.draw()
+    ispd27_examples.draw()
     ispd27_flow.draw()
     ispd27_timing.draw()
     ispd27_search.draw()

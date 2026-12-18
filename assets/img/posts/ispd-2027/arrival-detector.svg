@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="466" viewBox="0 0 540 466" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Which pair signals a new arrival?</title>
+<rect x="0.6" y="0.6" width="538.8" height="464.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">1E</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">SENSOR  /  LOGIC</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Which pair signals a new arrival?</text>
+<rect x="16" y="86" width="508" height="152" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="34" y="131" text-anchor="start" fill="#007964" font-size="18" font-weight="650">Left Q</text>
+<text x="34" y="198" text-anchor="start" fill="#275bb2" font-size="18" font-weight="650">Right Q</text>
+<path d="M118 125L306 125" stroke="#007964" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M118 192L161 192" stroke="#275bb2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M161 172 L202 192 L161 212 Z" stroke="#275bb2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="#eaf1fd"/>
+<circle cx="208" cy="192" r="6" fill="#fff" stroke="#275bb2" stroke-width="2"/>
+<path d="M214 192 H263 V165 H306" stroke="#275bb2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="183" y="161" text-anchor="middle" fill="#275bb2" font-size="16" font-weight="600">NOT</text>
+<path d="M306 107 H352 A38 38 0 0 1 352 183 H306 Z" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="#f5f8fa"/>
+<text x="345" y="151" text-anchor="middle" fill="#142e45" font-size="18" font-weight="600">AND</text>
+<path d="M390 145L429.9 145.0" stroke="#007964" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M438 145L428.9 149.186L428.9 140.814Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<text x="448" y="151" text-anchor="start" fill="#007964" font-size="20" font-weight="680">rose</text>
+<rect x="16" y="250" width="508" height="200" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="77" y="280" text-anchor="middle" fill="#52677b" font-size="17" font-weight="600">Left Q</text>
+<text x="188" y="280" text-anchor="middle" fill="#52677b" font-size="17" font-weight="600">Right Q</text>
+<text x="324" y="280" text-anchor="middle" fill="#52677b" font-size="17" font-weight="600">NOT Right Q</text>
+<text x="461" y="280" text-anchor="middle" fill="#52677b" font-size="17" font-weight="600">rose</text>
+<path d="M30 293L510 293" stroke="#cddae2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="77" y="319" text-anchor="middle" fill="#142e45" font-size="19" font-weight="500">0</text>
+<text x="188" y="319" text-anchor="middle" fill="#142e45" font-size="19" font-weight="500">0</text>
+<text x="324" y="319" text-anchor="middle" fill="#142e45" font-size="19" font-weight="500">1</text>
+<text x="461" y="319" text-anchor="middle" fill="#142e45" font-size="19" font-weight="500">0</text>
+<rect x="29" y="332" width="482" height="34" rx="5" fill="#e2f4ee" stroke="none" stroke-width="1.5"/>
+<text x="77" y="355" text-anchor="middle" fill="#007964" font-size="19" font-weight="720">1</text>
+<text x="188" y="355" text-anchor="middle" fill="#007964" font-size="19" font-weight="720">0</text>
+<text x="324" y="355" text-anchor="middle" fill="#007964" font-size="19" font-weight="720">1</text>
+<text x="461" y="355" text-anchor="middle" fill="#007964" font-size="19" font-weight="720">1</text>
+<text x="77" y="391" text-anchor="middle" fill="#142e45" font-size="19" font-weight="500">1</text>
+<text x="188" y="391" text-anchor="middle" fill="#142e45" font-size="19" font-weight="500">1</text>
+<text x="324" y="391" text-anchor="middle" fill="#142e45" font-size="19" font-weight="500">0</text>
+<text x="461" y="391" text-anchor="middle" fill="#142e45" font-size="19" font-weight="500">0</text>
+<text x="77" y="427" text-anchor="middle" fill="#142e45" font-size="19" font-weight="500">0</text>
+<text x="188" y="427" text-anchor="middle" fill="#142e45" font-size="19" font-weight="500">1</text>
+<text x="324" y="427" text-anchor="middle" fill="#142e45" font-size="19" font-weight="500">0</text>
+<text x="461" y="427" text-anchor="middle" fill="#142e45" font-size="19" font-weight="500">0</text>
+</svg>

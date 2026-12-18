@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="425" viewBox="0 0 540 425" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Two late arrivals at one D pin</title>
+<rect x="0.6" y="0.6" width="538.8" height="423.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">8A</text>
+<path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">SETUP  /  TWO PATHS</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Two late arrivals at one D pin</text>
+<rect x="16" y="87" width="508" height="203" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="34" y="120" text-anchor="start" fill="#52677b" font-size="18" font-weight="640">At Y</text>
+<text x="234" y="120" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">Same wire</text>
+<text x="428" y="120" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">At D</text>
+<text x="35" y="165" text-anchor="start" fill="#bd432d" font-size="17" font-weight="650">Via A   60 ps</text>
+<path d="M156 159L347.2 159.0" stroke="#bd432d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M355 159L346.2 163.048L346.2 154.952Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#bd432d"/>
+<rect x="191" y="144" width="86" height="30" rx="0" fill="#fff" stroke="none" stroke-width="1.5"/>
+<text x="234" y="165" text-anchor="middle" fill="#bd432d" font-size="17" font-weight="600">+10 ps</text>
+<text x="428" y="165" text-anchor="middle" fill="#bd432d" font-size="19" font-weight="680">70 ps</text>
+<text x="35" y="211" text-anchor="start" fill="#275bb2" font-size="17" font-weight="650">Via B   45 ps</text>
+<path d="M156 205L347.2 205.0" stroke="#275bb2" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M355 205L346.2 209.048L346.2 200.952Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<rect x="191" y="190" width="86" height="30" rx="0" fill="#fff" stroke="none" stroke-width="1.5"/>
+<text x="234" y="211" text-anchor="middle" fill="#275bb2" font-size="17" font-weight="600">+10 ps</text>
+<text x="428" y="211" text-anchor="middle" fill="#275bb2" font-size="19" font-weight="680">55 ps</text>
+<path d="M34 234L505 234" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="270" y="266" text-anchor="middle" fill="#142e45" font-size="19" font-weight="600">Setup deadline at D = 50 ps</text>
+<rect x="16" y="302" width="508" height="107" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="146" y="335" text-anchor="middle" fill="#bd432d" font-size="19" font-weight="600">50 − 70 = −20 ps</text>
+<text x="392" y="335" text-anchor="middle" fill="#275bb2" font-size="19" font-weight="600">50 − 55 = −5 ps</text>
+<rect x="33" y="353" width="474" height="40" rx="5" fill="#fcece6" stroke="none" stroke-width="1.5"/>
+<text x="270" y="380" text-anchor="middle" fill="#bd432d" font-size="20" font-weight="690">D contributes −20 ps to TNS</text>
+</svg>

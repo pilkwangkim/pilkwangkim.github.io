@@ -53,24 +53,24 @@ article.technical-article .content .table-wrapper table.ispd-samples :is(th,td){
 }
 </style>
 
-A sensor reads 1 when an object is present and 0 when it is absent. We want a single pulse **when the object first arrives**. A reading of 1 alone tells us too little. If the previous reading was also 1, the same object might still be there. To detect a new arrival, we need **a previous reading of 0 and a current reading of 1**.
+A sensor reports `0, 1, 1, 0` as a single object passes in front of it. A 1 means the object is present. A 0 means it is absent. Counting every 1 would count this object twice. We can count it once by looking for **a 0 on the previous reading and a 1 on the current one**.
 
-To keep those two readings separate, we may have to slow down a signal. That is one of the problems in the [ISPD 2027 contest][contest].
+The circuit has to keep the previous reading while it stores the new one. If the new bit travels too fast, it can overwrite the very bit we need for the comparison. That is one reason an optimizer in the [ISPD 2027 contest][contest] may deliberately slow down a signal.
 
 **Jump to** · [Two readings](#two-bits) · [Why one edge arrives 40 ps later](#clock-routes) · [Correct timing](#two-samples) · [Hold failure](#first-edge) · [Contest task](#contest-task) · [Scoring](#score) · [Lab](#run)
 
 **When does a flip-flop store a bit?**
 
-A **flip-flop** stores one bit, either 0 or 1. **D** is its input. **Q** shows the stored bit. A repeating signal called the **clock** enters at **CK**. The flip-flops here read D whenever CK goes from 0 to 1, an event called a **rising edge**. Once the bit is stored, Q holds its value until the next rising edge, even if D changes.
+A **flip-flop** stores one bit, either 0 or 1. **D** is the input and **Q** is the output that shows the stored bit. A third pin, **CK**, receives the **clock**, a signal that alternates between 0 and 1. It tells the flip-flop when to read D.
 
-In Figure 1A, Q starts at 0. Set D to 1 well ahead of the edge. The flip-flop reads 1 at the edge, then Q rises to 1 a little later. The delay from the edge at CK to the resulting change at Q is the **clock-to-Q delay**.
+The flip-flop in Figure 1A samples D whenever CK changes from 0 to 1, on each **rising edge**. Q starts at 0. Set D to 1 well before the edge. The flip-flop samples 1 at the edge, and Q rises to 1 a little later. The time from the edge at CK to the resulting change at Q is the **clock-to-Q delay**. Even if D drops back to 0, Q holds the 1 until the next rising edge.
 
 **Why must D stay steady on both sides of the edge?** On a chip, low and high voltages represent 0 and 1. A voltage change at D takes time to reach the internal storage circuit. The clock also takes time to close the input path. A late bit may not reach the storage circuit in time. An early change to the next bit can interfere with the one being stored.
 
 - **Setup time** is the minimum time D must already be stable **before** the edge.
 - **Hold time** is the minimum time that same value must remain stable **after** the edge.
 
-Together they define a [timing window in which D must stay constant][capture]. Assume 40 ps of setup and 35 ps of hold. One picosecond (ps) is a trillionth of a second.
+The interval [during which D must stay stable][capture] is its **timing window**. Suppose setup takes 40 ps and hold takes 35 ps. With the rising edge at 0 ps, D must hold the same value **from −40 ps through +35 ps**. One picosecond (ps) is a trillionth of a second.
 
 <figure class="ispd-plot" id="capture-window">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/capture-window.svg" alt="Relative to the rising clock edge at 0 ps, input D stays high from −40 to +35 ps. Output Q rises after the edge and remains high when D later drops to 0." width="540" height="488">
@@ -86,12 +86,12 @@ If D violates the input timing requirement, [the output value and the time it be
 
 </details>
 
-**Why not go straight from `00` to `11`?**
+**Why not store the new reading in both flip-flops?**
 {: #two-bits }
 
-Connect the sensor to the left flip-flop’s D and wire its Q to the right flip-flop’s D. The left side should store **the current reading**. The right side should keep **the previous reading** from the left.
+If both flip-flops store the new 1, we cannot tell whether the object just arrived or was already there. We need two flip-flops to hold **readings from different times**. Connect the sensor to the left D and the left Q to the right D. When the left flip-flop samples the new bit, the right one must sample the bit that was on the left Q before the update.
 
-Both outputs start at 0. Suppose the sensor now reads 1 on two consecutive rising edges and meets the left flip-flop’s setup and hold requirements each time. After each edge, let both outputs settle and read them in **left Q, right Q order**.
+Start just after the first reading, 0, with both outputs at 0. The next two sensor readings are both 1 and meet setup and hold at the left D. Read the outputs after they settle, in the order **left Q (current), right Q (previous)**.
 
 | When | Outputs | Meaning |
 |---|:---:|---|
@@ -100,14 +100,14 @@ Both outputs start at 0. Suppose the sensor now reads 1 on two consecutive risin
 | Next detection | `11` | Still present |
 {: .ispd-samples }
 
-The intended sequence is **`00 → 10 → 11`**. Raise the detection signal **only for `10`** and the circuit reports a single arrival. If the outputs settle straight to `11` after the first edge, the circuit loses the previous 0. It can no longer distinguish a new arrival from continued presence.
+**`10` means “present now, absent one sample ago.”** The pair `11` means “present both times.” The middle state in `00 → 10 → 11` is the only one that signals a new arrival. Go straight from `00` to `11` and the counter misses the object entirely.
 
 <details class="ispd-proof" markdown="1">
-<summary>What if the sensor detects the object just once? Try it in Verilog</summary>
+<summary>What if just one reading is high? Compare both cases in Verilog</summary>
 
-With readings `1, 0, 0` the states are `00 → 10 → 01 → 00`. At `01` the object is gone and only the previous reading remembers it.
+With readings `1, 0, 0` the states are `00 → 10 → 01 → 00`. The pair `01` means the object was present last time but has gone. We still see `10` exactly once.
 
-Save the code as `sample.v`. The expression `posedge ck` selects rising edges. Both nonblocking assignments (`<=`) read their inputs before either output updates. The right side therefore receives the previous value of the left Q. The signal `rose` is 1 only when the left bit is 1 and the right bit is 0.
+Verilog is a language for describing circuit behavior and connections. Save this example as `sample.v`. The expression `posedge ck` selects rising edges. Both nonblocking assignments (`<=`) read their inputs before either output updates, so the right side takes the previous left Q. The detection signal `rose` is 1 only for `10`.
 
 This test checks **the sequence of stored bits**. Both flip-flops see an ideal clock at the same instant. The statement `#5 ck = ~ck` toggles the clock after 5 ns, giving a 10 ns period. We account for wire delays separately in the physical example below.
 
@@ -147,18 +147,18 @@ Change the first `repeat (4)` to `repeat (2)`. Now the sensor is high for only o
 
 </details>
 
-**Why does the same clock reach the right side 40 ps later?**
+**Why would the same clock reach the right side 40 ps later?**
 
-In Figure 1B the green wire carries data from the left Q to the right D. The blue wires branch from a single clock source at the bottom. **The edge at the right CK comes from the blue clock path.** It arrives even if the left Q never changes.
+Both flip-flops share a clock source, but the edge travels a different route to each CK. Follow the blue lines in Figure 1B from the source at the bottom to the two clock pins. The right CK sees an edge even if the left Q never changes. **The green wire from the left Q to the right D carries data on a separate path.**
 
-Longer wires tend to add delay. **Even wires of equal length can have different delays.** Their resistance can differ. A wire feeding more inputs may need more charge to change its voltage. A **buffer** takes a signal and drives the same logic value onto the next wire. The clock buffers, shown as blue triangles, also affect the delay.
+The blue lines look similar in length because a **schematic shows connections**. Actual wire lengths on the chip can differ. Even at equal lengths, different resistances or different numbers of attached inputs can change the time it takes the voltage to rise. The blue triangles are **buffers**. Each drives the same logic value onto the next wire and takes time to do so.
 
 <figure class="ispd-plot" id="clock-routes">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/clock-routes.svg" alt="After a shared 50 ps segment, one buffer and its wires take 50 ps to reach the left CK. The branch with two buffers takes 90 ps to reach the right CK." width="540" height="509">
-<figcaption>Figure 1B. The upper schematic shows connections. The bars below show delay to scale. After the split, assume 50 ps on the left branch and 90 ps on the right.</figcaption>
+<figcaption>Figure 1B. Read delay from the bars below the schematic. Assume 50 ps to reach the fork, then another 50 ps to the left CK or 90 ps to the right CK.</figcaption>
 </figure>
 
-The edge takes 50 + 50 = **100 ps** to reach the left CK and 50 + 90 = **140 ps** to reach the right CK. The difference in arrival time for the same edge is [**clock skew**][clock-skew]. The shared 50 ps cancels, leaving just the difference between the branches. Here the right side is **90 − 50 = 40 ps** later. An extra buffer has no fixed 40 ps delay.
+The edge reaches the left CK in 50 + 50 = **100 ps** and the right CK in 50 + 90 = **140 ps**. The difference in arrival times for the same edge is [**clock skew**][clock-skew]. The shared 50 ps cancels, so the right side is **90 − 50 = 40 ps** later. The 40 ps comes from the branch delays we assumed. Counting triangles alone cannot tell us the skew.
 
 <details class="ispd-proof" markdown="1">
 <summary>How much can the load alone change the delay? Try two branches in SPICE</summary>
@@ -187,11 +187,11 @@ With ngspice 41, `ta` was 9.981344 × 10⁻¹¹ s (99.81 ps) and `tb` was 1.4001
 
 </details>
 
-**The right Q should still be 0 after the first edge on the right.**
+**Can the new bit reach the right D before the clock does?**
 
-Start the stopwatch at the first rising edge on the left CK. Subtract 100 ps from both arrival times and we get 0 ps on the left and 40 ps on the right. **Those are two arrivals of the same first edge.** With a **clock period** of 800 ps between successive rising edges, the second edge reaches the left side at 800 ps and the right side at 840 ps.
+In this example the clock arrives first. **The right flip-flop must still read 0 on that first edge.** Set time zero at the first rising edge on the left CK. Subtract 100 ps from both times in Figure 1B to get 0 ps on the left and 40 ps on the right. Both are arrivals of **the same first edge**.
 
-Return to the two readings of 1 starting from `00`. Assume a clock-to-Q delay of 25 ps for each flip-flop and a 60 ps trip from the left Q to the right D.
+Suppose the new bit takes 25 ps to appear at the left Q and another 60 ps to reach the right D, for a total of **85 ps**. Use a **clock period** of 800 ps between successive rising edges. The second edge then arrives at 800 ps on the left and 840 ps on the right.
 
 <figure class="ispd-plot" id="two-samples">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/two-samples.svg" alt="Left Q rises at 25 ps, but right D stays low until 85 ps. The right flip-flop reads 0 at 40 ps and 1 at 840 ps. Its Q rises at 865 ps." width="540" height="505">
@@ -200,29 +200,41 @@ Return to the two readings of 1 starting from `00`. Assume a clock-to-Q delay of
 
 - **0 to 25 ps.** The left flip-flop reads 1 at 0 ps. Its Q rises 25 ps later.
 - **40 ps.** The right flip-flop reads 0. The left Q is already 1, but the change has yet to reach the right D. The right Q stays at 0, leaving the pair at **`10`**.
-- **85 ps.** The right D rises to 1 after 25 + 60 = 85 ps. The first sample is already safely stored. **The right Q is still 0.**
+- **85 ps.** The right D rises to 1. The hold interval ended at 40 + 35 = 75 ps. Even though D has changed, **the right Q is still 0**.
 - **800 and 840 ps.** The left side reads 1 again at 800 ps, so its Q stays high. At 840 ps the right side samples 1. Its Q rises at **865 ps**, giving **`11`**.
 
-**What if the data travels 20 ps faster?**
+**Is arriving after the clock enough?**
 
-To capture 0 at 40 ps, the right D must stay low for 40 ps before that edge and 35 ps after it, **from 0 through 75 ps**. The 40 ps setup time is a flip-flop requirement. The 40 ps skew comes from two clock paths. They happen to be equal in this example.
+No. To capture 0 at 40 ps, the right D must stay low for 40 ps before that edge and 35 ps after it, **from 0 through 75 ps**. Imagine sliding the white circle in [Figure 1A](#capture-window) to 40 ps. The 40 ps setup time is a property of the flip-flop. The 40 ps skew comes from the two clock paths. Their values happen to coincide here.
 
 <figure class="ispd-plot" id="first-edge">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/intro-edge.svg" alt="The right clock rises at 40 ps. A change at D at 85 ps leaves 10 ps to spare. At 65 ps, D changes 10 ps before the 75 ps hold limit." width="540" height="435">
 <figcaption>Figure 1D. The blue trace is the right CK. The next two traces show alternative arrival times at the same input D. Figure 1C shows Q for the case that passes.</figcaption>
 </figure>
 
-Shorten the trip from 60 to 40 ps and the 1 arrives at 25 + 40 = **65 ps**. The right D held its 0 for just 25 ps after the 40 ps edge, 10 ps short of the required 35 ps. This is a **hold violation**.
+Shorten just the trip from the left Q to the right D from 60 to 40 ps. The new bit arrives at 25 + 40 = **65 ps**. That is 25 ps after the clock, yet 10 ps short of the required 35 ps. This is a **hold violation**.
 
 **Did the circuit actually go from `00` to `11`?** The traces cannot tell us. The signal that changed at 65 ps was D. The right Q may have remained at 0. A hold violation means we can no longer guarantee that the outputs settle to `10`.
 
-A buffer on the data path can delay the 1 by 20 ps, restoring the safe 85 ps arrival. There is also a deadline. The 1 must arrive by **800 ps**, 40 ps before the next edge at 840 ps. A later arrival causes a **setup violation**. The same path must be **slow enough to protect this 0 and fast enough to deliver the next 1**.
+Suppose a buffer delays the new 1 by 20 ps. It now arrives at 85 ps and passes hold. How late could it arrive? To read 1 on the next edge at 840 ps, the right side needs it **by 800 ps**, 40 ps in advance. Any later arrival causes a **setup violation**.
 
-The [ISPD 2027 contest][contest] asks you to write a program that decides **which signals to speed up or slow down, and by how much**. The judges run it on eight hidden designs and score timing, power, changes to placement and routing, and runtime. A circuit can still fail a timing check even when the contest charges no penalty for it.
+**What do we gain by meeting both checks?** The [two outputs](#two-bits) now hold the current and previous readings side by side. Two logic elements (**gates**) can compare them and produce a signal called `rose` that goes high on the first detection.
+
+- **NOT** flips a bit. Invert the right Q to get a 1 when the object was absent on the previous reading.
+- **AND** gives a 1 only when both inputs are 1. Feed it the left Q and the inverted right Q.
+
+<figure class="ispd-plot" id="arrival-detector">
+<img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/arrival-detector.svg" alt="The left Q feeds an AND gate directly. The right Q passes through NOT first. Only the pair 10 makes rose high." width="540" height="466">
+<figcaption>Figure 1E. The small circle at the tip of the triangle marks inversion. In the green row the right Q is 0, so the inverter supplies a 1. Only that row gives the AND gate two ones. Each row shows settled values.</figcaption>
+</figure>
+
+For the original readings `0, 1, 1, 0`, the settled pairs are `00 → 10 → 11 → 01`. The `rose` signal reads **0 → 1 → 0 → 0**. Two high readings count as one arrival. The flip-flops provide the memory. The two gates determine `rose` from the current Q values alone. This is **combinational logic**. Once the inputs change, the result is available after the signals propagate through the gates.
+
+Entrants in the [ISPD 2027 contest][contest] write a program that preserves the circuit’s function while choosing **which paths to speed up or slow down, and by how much**. The judges run it on eight hidden designs and score timing, power, changes to placement and routing, and runtime. A timing report can still show a violation that costs no points.
 
 > **The organizers’ optimized AES encryption circuit still has seven hold violations at the fast corner (BC). Why is the hold penalty zero?**
 >
-> **Both the maximum shortfall and the total fall within the [scoring tolerances][config].** The [organizers’ results][aesr] give a maximum of **0.7747 ps** against a 10 ps limit and a total of **2.786 ps** against a 1,000 ps limit. The [provisional December formula][scorer] charges only for excess time. [Section 7](#public-data) compares these seven violations with the original 195 and checks the other two corners as well.
+> **Both the largest shortfall and the total fall within the [scoring tolerances][config].** The [organizers’ results][aesr] give a maximum of **0.7747 ps** against a 10 ps limit and a total of **2.786 ps** against a 1,000 ps limit. The [provisional December formula][scorer] charges only for excess time. [Section 6](#hold-limits) explains the two limits. [Section 7](#public-data) compares these seven violations with the original 195.
 {: .prompt-tip }
 
 **Circuits and timing** · [1. OpenROAD](#openroad) · [2. Clock models](#2-from-ideal-clocks-to-a-fixed-clock-tree) · [3. Timing lab](#timing) · [4. Legal edits](#moves) and [PPA](#ppa) · [5. Operating conditions](#scenes)
@@ -233,16 +245,14 @@ The [ISPD 2027 contest][contest] asks you to write a program that decides **whic
 
 ## 1. What the optimizer takes in and hands back
 
-You receive a circuit with the cells placed and the clock network built. Your program edits the data paths and returns **two files describing the revised circuit and its layout**. The choice of cells and the length of the wires affect delays such as the 65 ps trip in [Figure 1D](#first-edge).
+In [Figure 1D](#first-edge) we put a buffer between two flip-flops to delay the signal by 20 ps. Your program finds paths that need changes like this, chooses the components and decides where to place them. It receives **a circuit with its cells placed and its clock network built**, edits the data paths and returns **two files describing the revised circuit and its layout**.
 {: #contest-task }
 
-The [International Symposium on Physical Design (ISPD)][symposium] brings together researchers who turn logic into chip layouts. A group of flip-flops can store several bits at once in a **register**. Each flip-flop in Figure 1B serves as a one-bit register.
+The [International Symposium on Physical Design (ISPD)][symposium] brings together researchers who study how to turn logic into chip layouts. Yiting Liu of UC San Diego’s ABKGroup leads the 2027 contest, **MCMM Post-CTS Buffering and Sizing**.
 
-At the **register-transfer level (RTL)**, we can specify that each clock edge copies the old left bit into the right register. A physical implementation also has to choose the logic elements (**gates**) and wires on that path and positions for both registers. Two layouts can implement the same intended sequence, `00` → `10` → `11`, yet give the receiver different amounts of time to capture the 0.
+Consider how the sensor circuit might reach that stage. A **register** stores a value in one or more flip-flops. The sensor circuit has two one-bit registers. At the **register-transfer level (RTL)** we specify what each edge does. The left register stores the new reading and the right one stores what the left one held just before the edge. That description alone cannot tell us whether the 1 will reach the right D in 65 ps or 85 ps.
 
-A flip-flop remembers a bit between edges. The **combinational logic** between storage elements computes a result from its current inputs. In the sensor example, the circuit testing the two Q values for `10` is combinational. Once the inputs settle, the result appears after the gate delays, without waiting for a clock.
-
-Yiting Liu at UC San Diego's ABKGroup leads the 2027 contest, **MCMM Post-CTS Buffering and Sizing**. The design passes through three stages before you receive it.
+To calculate the delay, we need to know which components implement the logic, where they sit and how the clock reaches them. By the time the contest program starts, the design has gone through three stages.
 
 1. **Logic synthesis** implements gates and flip-flops with ready-made building blocks called **standard cells**. The library describes each cell type, or **master**, including its pins, dimensions and timing. Each copy used in the circuit is an **instance**.
 2. **Placement** assigns each instance a position. **Legalization** aligns cells to allowed positions called sites, arranged in rows, and removes overlaps.
@@ -253,19 +263,21 @@ Yiting Liu at UC San Diego's ABKGroup leads the 2027 contest, **MCMM Post-CTS Bu
 <figcaption>Figure 2. The netlist shows that U2 drives U3. The placement below shows how far apart they are. Blue marks the clock network.</figcaption>
 </figure>
 
+Figure 2 isolates the connection between the two sensor registers. U1 sends the bit and U3 receives it. The **buffer** U2 between them has no circle at the tip of its triangle, unlike the NOT gate in Figure 1E. It reproduces the input bit, so we can change when the bit arrives while preserving its value.
+
 U1, U2 and U3 in Figure 2 are instance names. The notation `U1/Q` identifies output pin Q on U1. Follow the signal from that pin along **n1, through the triangular buffer U2 and along n2** to `U3/D`.
 
 - A **net** connects pins that carry one signal. The output pin is the **driver**. Each receiving input pin is a **load**. The number of loads is the **fanout**.
 - Inside a cell, a **timing arc** describes how a change at an input propagates to an output. A **path** follows the signal through wires and cells to its destination.
 
-Figure 3 adds a branch to F before the buffer. The inputs connected directly to n1 are `F/D` and the buffer input `U/A`, so **the fanout is two**. The path to `G/D` continues through U onto another net, n2.
+In Figure 3, call the sending register L (Launch), the buffer U and the receiving register G. Add a second receiver, F. Net n1 runs from `L/Q` to just two inputs, `F/D` and `U/A`, so its **fanout is 2**. The pin `G/D` belongs to a separate net, n2, driven by `U/Y`.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/net-path.svg" alt="Net n1 fans out from Q to F/D and to buffer U. A separate net n2 runs from U to G/D." width="540" height="324">
 <figcaption>Figure 3. The green net reaches the inputs of F and U. The path to F ends there. The path to G continues through U and along the orange net.</figcaption>
 </figure>
 
-Two inputs on the same net eventually see the same bit. Different branches of the wire can deliver it at different times. Suppose only G receives data too early. We could replace U with a slower buffer. The path to F bypasses U, yet the new buffer may change the electrical load seen by the driver of n1. **F can see a different arrival time too.** This is why a local edit needs a wider check.
+If data reaches G too early, we could replace U with a slower buffer. **Why check F again when its path never passes through U?** L drives both inputs on n1. If the new input of U takes more charge to reach the same voltage, the voltage on n1 may rise more slowly and the signal may reach F later too. [Section 4](#branch-load) puts numbers to that load.
 
 ### Where does OpenROAD fit?
 {: #openroad }
@@ -281,9 +293,21 @@ Two inputs on the same net eventually see the same bit. Different branches of th
 <figcaption>Figure 4. The horizontal arrows show a question and its answer during optimization. Follow the downward arrows to see what the judges receive and evaluate.</figcaption>
 </figure>
 
-**Your program decides whether to replace U.** The organizers use OpenROAD's automatic optimizer, [Resizer][rsz], to produce a reference design. The [contest rules][clarify] prohibit delegating your edits to it.
+**Entrants write the code that decides whether to replace U.** The organizers use the optimization routines in OpenROAD’s [Resizer][rsz] to produce a reference design. The [contest rules][clarify] prohibit entrants from invoking those routines directly or through other commands.
 
 Your program returns one design in two files. A **Verilog netlist** (`.v`) identifies the cells and connections. A **Design Exchange Format** file (`.def`) records connectivity and placement. If you add U, the two files must agree on its name and the connections on both sides. The evaluator reads them back, checks logical equivalence and placement legality, plans fresh routes and measures timing and power.
+
+<details class="ispd-proof" markdown="1">
+<summary>How would I check the two files against each other?</summary>
+
+Suppose you just added U in Figure 3. Before the edit, `L/Q` drove `F/D` and `G/D` directly. In each file, start at an output pin and list the input pins you can reach without crossing another cell.
+
+- From `L/Q` you should find `F/D` and `U/A`.
+- From `U/Y` you should find just `G/D`.
+
+If only the Verilog changed, the DEF still connects `G/D` directly to `L/Q`. The bit eventually reaching G agrees, yet only one file routes it through U. The two descriptions would give the timer different wires to measure. Once the connections agree, check the DEF to make sure U also fits without overlapping another cell.
+
+</details>
 
 <details class="ispd-proof" markdown="1">
 <summary>Read the wiring in Figure 3 from four lines of Verilog</summary>
@@ -327,7 +351,7 @@ Find all three occurrences of `n1`. The first is the driver `L/Q`. The others ar
 
 </details>
 
-Replacing U can change when data arrives, while the clock network feeding F and G must stay fixed. To see why the clock network matters, hold the data arrival at 65 ps as in Figure 1D and compare two models of clock arrival.
+Changing U changes when the data arrives. To decide whether it arrives on time, we also need to know when the clock reaches F and G. The contest keeps that clock tree fixed.
 
 ## 2. From ideal clocks to a fixed clock tree
 
@@ -338,9 +362,18 @@ Keep the **65 ps data arrival** from the red trace in Figure 1D. An **ideal cloc
 <figcaption>Figure 5. The 2026 model used ideal clocks. In the 2027 example the clock reaches the receiver 40&nbsp;ps later than the sender. Setup gains 40&nbsp;ps of margin and hold loses 40&nbsp;ps.</figcaption>
 </figure>
 
+**Would a slower clock fix this hold violation?** No. Keep the first edge and the data delays fixed and stretch the period from 800 to 1,000 ps. The right side still reads its first 0 at 40 ps. The 0 must still last through 40 + 35 = **75 ps**.
+
+What moves is **the next edge, the one that reads the 1**. It shifts from 840 to 1,040 ps, moving the setup deadline from 800 to 1,000 ps. That buys time for late data.
+
+<figure class="ispd-plot" id="longer-period">
+<img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/longer-period.svg" alt="At both periods the first capture edge is at 40 ps. The next edge moves from 840 to 1,040 ps." width="540" height="422">
+<figcaption>Figure 5A. Both traces show the right CK, timed from the first left edge. Green marks hold after the first edge. Blue marks setup before the next one. Even with a period 200&nbsp;ps longer, the 65&nbsp;ps arrival is still 10&nbsp;ps early.</figcaption>
+</figure>
+
 The [2026 contest][y26] used ideal clocks after detailed placement. It checked only setup at one operating condition, so the hold check we just calculated was outside its scope. In [2027][rules] the evaluator follows the clock tree and checks **the same circuit under several conditions**. Voltage and temperature affect signal speed. A faster gate that rescues setup under slow conditions can break hold under fast ones.
 
-A **corner** describes electrical conditions such as process, voltage and temperature. A **mode** describes how the circuit is used. During a test, for example, two registers normally separated by several gates may become neighbors that shift bits one place at a time. Checking multiple corners and modes together gives us the **MCMM** in the contest title.
+A **corner** describes electrical conditions such as process, voltage and temperature. A **mode** describes how the circuit is used. During a test, for example, two registers normally separated by several gates may become neighbors that shift bits one place at a time. This is the **multi-corner multi-mode (MCMM)** analysis in the contest title.
 
 <details class="ispd-proof" markdown="1">
 <summary>Earlier contests and three papers on buffering and sizing</summary>
@@ -358,16 +391,18 @@ The [2025 contest][y25] focused on performance-driven global routing for large d
 ## 3. The two edges a data path must respect
 {: #timing }
 
-The right side in [Figure 1C](#two-samples) reads D at 40 and 840 ps. Apply the 40 ps setup and 35 ps hold requirements from [Figure 1A](#capture-window) around each edge. That gives us **two intervals when D must be stable**.
+Return to the **800 ps** period in [Figure 1C](#two-samples). The right register must read 0 at 40 ps and 1 at 840 ps. From [Figure 1A](#capture-window), D must stay stable from 40 ps before each edge (setup) until 35 ps after it (hold). Two samples give us **two intervals when D must be stable**.
 
 - **0–75 ps** for the first sample, 0.
 - **800–875 ps** for the next sample, 1.
 
 The right D can switch from 0 to 1 **between 75 and 800 ps**, in the gap between those two intervals.
 
-Take the unbuffered path shown in red in [Figure 1D](#first-edge). Hold the two clock arrivals fixed and let the data delay vary with operating conditions. Assume the bit arrives at **65 ps under the fastest conditions**, 10 ps too early, and **770 ps under the slowest conditions**, 30 ps before the deadline. These are two checks of the same path under different conditions.
+Take the unbuffered path, the red trace in [Figure 1D](#first-edge). To isolate the effect of data delay, keep both clock arrivals fixed. Suppose the same path delivers data as early as **65 ps** under one operating condition and as late as **770 ps** under another.
 
-Some reports measure time from the clock source, as in [Figure 1B](#clock-routes). In Figure 6, **Logic + RC** groups the gates and wiring between registers. To put the left CK back at 100 ps, add 100 ps to each timestamp above. D may now switch **from 175 to 900 ps**. The travel times on the path stay the same.
+**Why check both extremes?** Looking only at 770 ps, we might conclude that the old 0 is safe well past 75 ps. Yet under the faster condition it lasts only 65 ps, 10 ps too little. Compare the **earliest arrival with the lower bound (75 ps)** and the **latest with the upper bound (800 ps)**.
+
+Reports that start the clock at its source, as in [Figure 1B](#clock-routes), use different timestamps. Add the 100 ps it takes the clock to reach the left CK to every time above. The window becomes **175–900 ps** and the two arrivals become **165 ps and 870 ps**. The early arrival still misses by 10 ps. In Figure 6, **Logic + RC** denotes the gates and wiring between the registers.
 
 The edge reaches the sender, the **launch register**, at L = 100 ps and the receiver, the **capture register**, at C = 140 ps. Their difference is **clock skew**, here s = C − L = +40 ps. The positive sign means the receiver sees the edge later. A **propagated clock** model computes these arrivals by following the clock cells and wires to each register.
 
@@ -378,9 +413,9 @@ The edge reaches the sender, the **launch register**, at L = 100 ps and the rece
 
 **Slack** measures the margin to each limit. Both slacks are nonnegative inside the interval. A negative slack tells us how far an arrival falls outside it.
 
-Start with the delay from the clock edge at the left register to the change at its Q (**clock-to-Q**). Add the delays through gates and wires to the right D. The resulting 65 ps minimum is the one to check for hold, and the 770 ps maximum is the one to check for setup.
+The data arrival time is the **launch clock arrival + clock-to-Q + the delay from Q to D**. The last two terms together give the 65 ps and 770 ps delays we assumed.
 
-With a period T of 800 ps, the receiver sees edges at 140 and 940 ps. D must keep its old value for 35 ps **after** the first edge and have the new value ready 40 ps **before** the next one. The 40 ps setup requirement and the 40 ps skew happen to be equal here.
+The **capture clock** sets the limits. The old 0 must survive for 35 ps after the edge at 140 ps. The new 1 must be ready 40 ps before the next edge at 140 + 800 = 940 ps. The setup requirement and the skew happen to be 40 ps each in this example.
 
 | Check | Timing in Figure 6 |
 |---|---|
@@ -399,6 +434,8 @@ This path **passes setup by 30 ps and fails hold by 10 ps**. Subtract 100 ps fro
 <summary>Why do setup and hold subtract in opposite directions?</summary>
 
 For setup, arriving earlier leaves more time before the deadline. For hold, arriving later leaves more time after the protected interval. The subtractions run in opposite directions.
+
+Try delaying each arrival by 5 ps. For the 900 ps deadline, arrival at 875 instead of 870 leaves 25 rather than 30 ps of setup margin. For the 175 ps hold limit, arrival at 170 instead of 165 cuts the shortfall from 10 to 5 ps.
 
 Write A for an **arrival time** at D and R for the **required time** it must meet. Add the shortest or longest data delay (*d*<sub>min</sub> or *d*<sub>max</sub>) to the launch time L to get A. Each margin *U*<sub>s</sub> or *U*<sub>h</sub> includes the cell library requirement and the clock uncertainty specified in the constraints. Use the same L and C for both checks.
 
@@ -437,7 +474,7 @@ Hold sets the lower bound and setup sets the upper bound. Any added delay in **1
 
 Select **No overlap**. The period drops to 770 ps and the extra delay is 10 ps. Hold just passes at 0 ps, but setup is −10 ps. Any reduction in delay to help setup immediately breaks hold.
 
-The two slacks add up to **the period T minus 780 ps**. Here any added delay gives hold exactly what it takes from setup, leaving the sum unchanged.
+Add the two slack equations to see why. Each picosecond of extra delay b adds one to hold and takes one from setup. The slacks originally summed to −10 + 30 = **20 ps**. Shortening the period by 30 ps moves the next edge 30 ps earlier, bringing the sum to **−10 ps**. For period T, that sum is **T − 780 ps**.
 
 <details class="ispd-proof" markdown="1">
 <summary>Why is 780 ps the boundary? Add the slacks</summary>
@@ -488,7 +525,7 @@ An extra 8 ps still leaves hold 2 ps short. An extra 20 ps leaves 10 ps on both 
 
 </details>
 
-At a period of 770 ps the slacks sum to −10 ps. Delaying both arrivals equally cannot make up that shortfall. In a larger circuit the short path that fails hold and the long path that limits setup may diverge. Putting a buffer after the fork lets us target the short branch. First we need to identify the path that sets each limit.
+So far we have delayed both extremes on the same path by the same amount. In a larger circuit, the short path that fails hold may branch away from the long path that barely meets setup. A buffer after the fork can target just the short branch. To find that branch, we need to compare arrival times along different paths.
 
 <details class="ispd-proof" markdown="1">
 <summary>When the simple skew equation is insufficient</summary>
@@ -501,7 +538,7 @@ A generated clock, a multicycle exception or a path beginning at an input port c
 
 ### From one path to a timing graph
 
-[STA][sta] compares paths by adding the delay from each input to the output to the arrival time at that input. In Figure 8, A changes at 20 ps and B at 35 ps. **The earlier input, A, can make Y change last.** The trip from A to Y takes 40 ps, giving 20 + 40 = 60 ps. The trip from B takes only 10 ps, giving 35 + 10 = 45 ps. These are candidate arrival times for cases where a change at each input can reach Y. The calculation does not predict two transitions of Y in a single cycle.
+Draw a point for each pin and an arrow for each way a signal can propagate. This is a **timing graph**. [STA][sta] adds delays along the arrows to calculate arrival times at each pin. In Figure 8, A changes at 20 ps and B at 35 ps. **The earlier input, A, can cause the later transition at Y.** The arc from A adds 40 ps, giving 20 + 40 = 60 ps. From B it adds only 10 ps, giving 35 + 10 = 45 ps. Each time assumes that the corresponding input can affect Y. The calculation does not predict two transitions at Y in one cycle.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/timing-graph.svg" alt="Two paths from Q to Y take 20 plus 40 ps via A and 35 plus 10 ps via B." width="540" height="462">
@@ -524,11 +561,18 @@ Arrival times propagate forward with the signal. Required times propagate backwa
 
 </details>
 
-A pin where a path ends and timing is checked, such as D, is an **endpoint**. Several paths can reach the same endpoint. For each **scene** (one corner and one mode), keep the smallest applicable slack at each endpoint, separately for setup and hold.
+An **endpoint** is where a path ends and a timing check takes place, such as the D input of a register. When several paths reach the same D, the smallest slack determines whether that D passes. Pairing one corner with one mode gives a **scene**. Within a scene, summarize setup and hold separately.
 
-**Worst negative slack (WNS)** is the most negative slack at any endpoint. **Total negative slack (TNS)** sums the negative slacks, once per endpoint. Both are zero when all endpoints pass.
+For the **single worst violation**, read **worst negative slack (WNS)**, the most negative slack across endpoints. For the **total shortfall**, read **total negative slack (TNS)**, the sum of negative slacks counted once per endpoint. Both are zero if every endpoint passes.
 
-At the fast corner (BC) of the [AES reference][aesr], the seven hold violations give **WNS of −0.7747 ps** and **TNS of −2.786 ps**. The opening quoted positive shortfalls. The timing report records them as negative slacks, the convention we use in [Section 7](#public-data).
+**If two paths to D are both late, how many endpoints fail?** One. Connect Y in Figure 8 to a register input D through a wire with 10 ps of delay. With a 50 ps deadline at D, the path via A misses by 20 ps and the path via B by 5 ps. The receiver must meet its deadline in either case, so the worse slack, −20 ps, represents D. No bit takes those paths in series.
+
+<figure class="ispd-plot" id="one-endpoint">
+<img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/one-endpoint.svg" alt="Paths via A and B can reach the same D at 70 and 55 ps. A deadline of 50 ps gives the endpoint a setup slack of −20 ps." width="540" height="425">
+<figcaption>Figure 8A. Add 10&nbsp;ps of wire delay from Y in Figure 8 to D. The same wire carries either arrival from Y to D. Only −20&nbsp;ps enters TNS for this pin.</figcaption>
+</figure>
+
+If the same slacks belonged to **two different D pins**, both would count. With every other endpoint passing, WNS would still be −20 ps, but TNS would be −20 − 5 = **−25 ps**.
 
 Take four setup slacks of [−80, −50, −10, +20] ps. WNS is −80 ps. TNS is −80 − 50 − 10 = −140 ps. The 20 ps to spare at the last endpoint cannot cancel a shortfall elsewhere.
 
@@ -553,48 +597,63 @@ $$
 
 </details>
 
+At the fast corner (BC) of the [AES reference][aesr], the seven hold violations give **WNS of −0.7747 ps** and **TNS of −2.786 ps**. The opening quoted positive shortfalls. The timing report records them as negative slacks, the convention we use in [Section 7](#public-data).
+
 Summing predicted gains over the worst few paths in a report can double-count an endpoint. A path can also drop off that list simply because another path got worse. Match endpoint identities before and after each edit and count newly failing and recovered endpoints separately.
 
 ## 4. What can actually be changed?
 {: #moves }
 
-Advancing A by 40 ps helped setup in Figure 9. If the same edit also advances the earliest arrival, it consumes hold margin. Decide **which path to speed up or slow down, and by how much**, before choosing a cell.
+In Figure 9, getting data to endpoint A 40 ps sooner improved its setup slack from −80 to −40 ps. A still fails. Should we speed up the path again? **First check how much hold margin would remain if the earliest data also arrived sooner.** The two checks together tell us which paths to speed up or slow down and by how much.
 
-The [contest rules][rules] allow changes to data-path **repeaters**, gate sizing and equivalent input-pin swaps. A buffer repeats a bit. An **inverter** turns 0 into 1 and 1 into 0. Every destination must still receive the original bit after the edit.
+The [contest rules][rules] allow three kinds of data-path edits. We can insert or remove **repeaters** that drive a signal onto the next wire, replace a cell with an equivalent one or swap connections between equivalent input pins. A buffer repeats the input bit. An **inverter** turns 0 into 1 and 1 into 0, like the NOT gate in Figure 1E. If we use inverters, **each receiver** must still get the bit it would have received before the edit.
 
-**Gate sizing** selects among cells that compute the same logic function. Inside a cell, a **transistor** acts as a voltage-controlled switch for current. Lowering its **threshold voltage (VT)** usually speeds up the switch but can let more current leak through when it is off. Greater **drive strength** lets a cell supply or remove more charge in a given time, changing the voltage of a large load faster.
+**Gate sizing** means choosing among cells that compute the same logic function. Why can two such cells run at different speeds? Even the step from 0 to 1 drawn as a vertical line in a timing diagram takes time on a chip. Raising the voltage on a wire requires supplying charge. Lowering it requires removing charge. The greater the **capacitance**, the more charge it takes to change the voltage by the same amount.
+
+A **transistor** inside a cell acts as a voltage-controlled switch. A lower **threshold voltage (VT)** usually helps it turn on sooner, but more current can leak through when it is off. A cell with greater **drive strength** can supply or remove more charge in a given time. The ×2 label in Figure 10 indicates a drive strength. It does not guarantee half the delay. How much delay it saves depends on the load from the wires and input pins it drives.
 
 | Edit | Why it can help | First thing to recheck |
 |---|---|---|
-| Change threshold voltage, VT | A lower threshold often reduces delay but increases leakage power. | Fast-corner hold and leakage across all functional scenes |
+| Change threshold voltage, VT | A lower threshold often reduces delay but increases leakage power. | Hold margin under fast conditions and leakage power across normal operating conditions |
 | Change drive strength | A stronger output stage can charge a large load faster. | Input capacitance seen by the previous driver, cell width and available space |
 | Add, remove or replace a data repeater | Divide a long wire or move some receivers onto a separate net. A weak buffer can also delay an early arrival. | Polarity, transition time on each branch, placement and routing space |
-| Swap equivalent inputs | Put the late signal on a faster input arc. | Pin capacitances, other arcs, pin access and logical symmetry of every output |
+| Swap equivalent inputs | Connect the later signal to the pin with the shorter delay to the output. | Pin capacitances, routing access, delays on other arcs and logical equivalence at every output |
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/cell-choice.svg" alt="An RVT ×1 cell is compared with LVT ×1 and RVT ×2 alternatives driving the same load." width="540" height="545">
-<figcaption>Figure 10. At the same output load, switching from regular threshold voltage (RVT) to low threshold voltage (LVT) can increase leakage. Increasing drive strength can add input capacitance for the preceding driver U.</figcaption>
+<figcaption>Figure 10. All three cells drive the same output load. Switching from regular threshold voltage (RVT) to low threshold voltage (LVT) can increase leakage. A stronger cell can have more input capacitance, leaving the preceding driver U with more charge to supply.</figcaption>
 </figure>
 
-An AND gate outputs 1 only when both inputs are 1. A NAND gate inverts that result. For either gate, exchanging the inputs preserves the output for every input pair. The transistors, pin shapes and timing tables can still be asymmetric. Connecting the late signal to the faster arc can therefore advance the output transition. A multiplexer uses a select signal to choose which data input reaches the output. Swapping the selector with a data input changes the function. Check the supplied equivalence information and the [validator][legality] before exchanging pins.
+We can also speed up a path without changing the cell. The AND gate in Figure 1E outputs 1 only when both inputs are 1. A NAND gate inverts that result. For either gate, exchanging the inputs preserves the output for every input pair. The transistor layout and pin shapes can still differ, giving the two inputs **different delays to the output**.
+
+In Figure 11, two signals reach an AND gate at 90 ps and 70 ps. The delay from pin A to the output is 18 ps, and from pin B it is 10 ps. Keep both input arrival times fixed and calculate the output arrival along each path.
+
+- **Before the swap**, the path through A gives 90 + 18 = 108 ps. The path through B gives 70 + 10 = 80 ps.
+- **After the swap**, the later signal goes to B, giving 90 + 10 = 100 ps. The earlier signal goes to A, giving 70 + 18 = 88 ps.
+
+The earlier signal incurs 8 ps of extra delay, yet 88 ps is still earlier than 100 ps. The latest output arrival moves from 108 ps to 100 ps, **saving 8 ps**.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/pin-swap.svg" alt="The late signal moves from AND input A to B. The calculated output arrival drops from 108 to 100 ps." width="540" height="465">
-<figcaption>Figure 11. Add the arc delay to each input arrival and take the larger sum. Moving the signal that arrives at 90&nbsp;ps from A to B advances the output arrival from 90 + 18 = 108&nbsp;ps to 90 + 10 = 100&nbsp;ps.</figcaption>
+<figcaption>Figure 11. Add each arc delay to its input arrival and compare the larger sum before and after the swap. In a real layout, wire lengths and pin capacitances can change, so recalculate the input arrival times too.</figcaption>
 </figure>
+
+A multiplexer has a different constraint. Its select signal chooses which data input reaches the output. Swapping the select pin with a data pin changes which signal makes that decision. Check the supplied equivalence information and the [validator][legality] before exchanging pins.
 
 ### Why placing a buffer can make a wire faster
 
-A buffer splits a long wire. The original driver charges the first segment and the buffer charges the rest. **The signal arrives sooner if the wire delay saved exceeds the buffer delay and any extra delay from the change in load.**
+When the input rises to 1, the buffer **draws charge from its power supply to drive the outgoing wire**. The original driver now charges only the first segment and the buffer input. **The signal arrives sooner if the wire delay saved exceeds the buffer delay and any extra delay from the change in load.**
 
-A driver has to charge the wire and the input of each receiving pin j. Their combined capacitance is the **load** C<sub>L</sub>, often measured in femtofarads (fF). The number of receiving pins is the **fanout**. Two nets with the same fanout can have very different loads if one wire is much longer.
+To estimate the **load** C<sub>L</sub> on a driver, add the capacitances of the wire and all the receiving pins. A common unit is the femtofarad (fF). **Fanout** counts the receiving pins. Two nets with the same fanout can have very different loads if one wire is much longer.
 
-Figure 12 shows two ways to measure time. **Delay** measures how long it takes an input change to reach the output. **Slew** measures how long a single waveform takes to rise or fall between two voltage thresholds. In the **Liberty** library, look up the delay of a cell arc using the input slew and output load. A separate table gives the output slew, which becomes the input slew at the next cell after accounting for the wire.
+In Figure 12, a larger load increases both **delay** and **slew**. Delay measures how long an input change takes to reach the output. Slew measures how long a single waveform takes to rise or fall between two voltage thresholds.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/slew-load.svg" alt="Rising input and output waveforms with a light and a heavy load. Delay spans the two 50% crossings, and slew spans 10% to 90% of the output." width="540" height="583">
-<figcaption>Figure 12. The heavier load pushes the output edge back and stretches it out. These thresholds illustrate the two measurements. Use the thresholds in the actual Liberty file for calculations.</figcaption>
+<figcaption>Figure 12. Here, delay spans the 50% crossings on two waveforms. Slew spans the 10% and 90% crossings on the output alone. The voltage thresholds come from the Liberty file that describes the cell and can differ between libraries.</figcaption>
 </figure>
+
+For each arc, the **Liberty** file tabulates delay as a function of input slew and output load. A separate table gives output slew. Account for the wire and you have the input slew at the next cell. This is why changing one load can alter the delay of the next gate too.
 
 <details class="ispd-proof" markdown="1">
 <summary>How does the 50% line in Figure 12 differ from transistor VT?</summary>
@@ -619,13 +678,20 @@ $$
 
 </details>
 
-On a long wire, resistance and capacitance both grow with length. In a simple model, doubling the length quadruples the wire’s own delay. A buffer in the middle drives the second half, so each half contributes only a quarter of the original wire delay.
+Why can splitting the wire save time? In Figure 13 each zigzag represents **resistance (R)**, which limits current, and each pair of parallel lines represents **capacitance (C)** that needs charging. For a uniform wire, the **wire’s own delay** scales with the product RC. Doubling the length doubles both R and C, quadrupling the delay.
 
-In Figure 13 the two wire segments therefore contribute 1/4 + 1/4 = 1/2 of the original delay. On a wire with 60 ps of delay that saves 30 ps. Even if the buffer and the change in load add 20 ps, the signal still arrives 10 ps earlier.
+A midpoint buffer drives the second half separately. Each segment is half as long and contributes a quarter of the original wire delay. Together they contribute 1/4 + 1/4 = 1/2. On a wire with 60 ps of delay that saves 30 ps. Even if the buffer and the change in load add 20 ps, the signal still arrives **10 ps earlier**.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/wire-rc.svg" alt="Distributed wire RC without a buffer, with a midpoint buffer and with a buffer one quarter of the way along the wire." width="540" height="536">
 <figcaption>Figure 13. Square the length of each separately driven segment before adding the wire delays. The midpoint minimizes this sum for one buffer. The drawing omits buffer delay and pin loads.</figcaption>
+</figure>
+
+Could a buffer also **delay** an early signal as in [Figure 1D](#first-edge)? Yes. On a shorter wire with 24 ps of delay, halving the delay saves only 12 ps. If the buffer and load change still cost 20 ps, the signal arrives 8 ps later.
+
+<figure class="ispd-plot" id="buffer-delay">
+<img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/buffer-delay.svg" alt="With a midpoint buffer the long wire goes from 60 to 50 ps, while the short wire goes from 24 to 32 ps." width="540" height="424">
+<figcaption>Figure 13A. Blue shows wire delay. Each half of the buffered wire contributes a quarter of the original delay. Adding the 20&nbsp;ps in brown gives 15 + 20 + 15 = 50&nbsp;ps above and 6 + 20 + 6 = 32&nbsp;ps below.</figcaption>
 </figure>
 
 <details class="ispd-proof" markdown="1">
@@ -639,7 +705,7 @@ For a quick comparison, square and add the length fractions. The two positions g
 
 </details>
 
-How much can we save by changing the cell alone? Take a two-input NAND gate from the contest’s [ASAP7 library][asap7]. With input slew fixed at 15 ps and output load at 4.32 fF, lowering VT advances the output by **about 5.34 ps under slow conditions and 2.12 ps under fast conditions**. The same swap can add more setup margin than it takes away from hold.
+If a path fails setup and there is no room for a buffer, try a faster cell that fits in the same place. Consider a two-input NAND gate in the contest’s [ASAP7 library][asap7]. Hold the input slew at 15 ps and the output load at 4.32 fF. With B high, a falling A makes Y rise. Lowering VT cuts the delay of this transition by **about 5.34 ps under slow conditions and 2.12 ps under fast conditions**. The same swap can add more setup margin than it takes away from hold.
 
 <details class="ispd-proof" markdown="1">
 <summary>Lab · How many picoseconds does one ASAP7 NAND swap buy?</summary>
@@ -662,9 +728,9 @@ All table entries are in ps. At the slow SS corner the estimated delay goes from
 
 </details>
 
-Try delaying just one branch as proposed in [Section 3](#timing). Figure 15 uses a different circuit from Figure 3. Here U is the driver, F is a flip-flop and G is a logic gate. The output `U/Y` drives both `F/D` and `G/A`. F/D fails hold, and the path through G/A has little setup margin.
+Now try delaying just one branch as proposed in [Section 3](#timing). Figure 15 uses a different circuit from Figure 3. The output `U/Y` of cell U drives both input `F/D` of flip-flop F and input `G/A` of logic gate G. Data reaches F/D too early for hold. The path through G/A has little setup margin, so delaying the signal before it branches could cause that path to fail setup.
 
-Buffering only F/D **leaves the connection to G/A intact, yet the signal can reach G/A sooner**. The two branches share driver U, which now has a lighter load.
+Place the buffer on the F/D branch alone. **The signal can now reach G/A sooner even though its connection to U is unchanged.** U no longer has to charge the input of F directly.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/branch.svg" alt="Before the edit U drives F and G on one net. After the edit a noninverting buffer drives F on a new net, leaving G connected to U." width="540" height="438">
@@ -673,9 +739,14 @@ Buffering only F/D **leaves the connection to G/A intact, yet the signal can rea
 
 Initially U drives 15 fF of wire plus 8 fF for F and 2 fF for G, or 25 fF. After the split, U sees 9 fF of wire, 2 fF for G and 3 fF for the buffer input, or just 14 fF. An earlier arrival at G/A helps setup on that path but could cause a new hold violation downstream of G.
 
-Does the lighter load on U save power? **Switching power on these two nets actually rises by 12%.** The buffer must charge 6 fF of wire and 8 fF at F. Together the two outputs now charge 14 + 6 + 8 = 28 fF. At the same voltage and number of charges per second, **switching power** scales with capacitance. The increase is **28 / 25 − 1 = 12%**.
+<figure class="ispd-plot" id="branch-load">
+<img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/branch-load.svg" alt="The load on U falls from 25 to 14 fF. The buffer drives another 14 fF. Its input adds 3 fF to the combined load." width="540" height="440">
+<figcaption>Figure 15A. Each bar shows the load charged by the cell on the left. Total wire capacitance in gray stays at 9 + 6 = 15&nbsp;fF. The buffer takes over the 8&nbsp;fF at F/D in green. Its own input adds 3&nbsp;fF in brown to the load on U.</figcaption>
+</figure>
 
-To get whole-chip power we also need the switching power of the other nets and the energy consumed inside each cell as its transistors switch. Even when a signal stays constant, a small current can flow, producing **leakage power**.
+Does the lighter load on U save power? **The two nets together draw 12% more switching power than the original net.** The 8 fF at F and the 6 fF of wire still need charging. The buffer does that work now, and U has an extra 3 fF to charge at the buffer input. The two outputs together charge 14 + 6 + 8 = 28 fF. At the same voltage and number of charges per second, **switching power** scales with capacitance. The increase is **28 / 25 − 1 = 12%**.
+
+That percentage applies only to these two nets. The chip’s **dynamic power** also includes switching power on other nets and power consumed inside each cell as its transistors switch. Even when a signal stays constant, a small current can flow, producing **leakage power**.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/cell-power.svg" alt="A capacitor charges from VDD during a rising transition. A small current can still reach ground while the output stays high." width="540" height="532">
@@ -686,6 +757,8 @@ To get whole-chip power we also need the switching power of the other nets and t
 <summary>Estimating switching power and leakage</summary>
 
 Let α count the average number of 0-to-1 transitions per cycle, f the clock frequency and V<sub>DD</sub> the supply voltage. Charging the load once draws approximately C<sub>L</sub>V<sub>DD</sub>² of energy from the supply. Multiply by αf charges per second to obtain power. For leakage, multiply the supply voltage by the leakage current I<sub>leak</sub>.
+
+Suppose a signal alternates between 0 and 1 on successive cycles at 0.8 V and 1.25 GHz. The sequence 0 → 1 → 0 draws charge from the supply once in two cycles, so α = 1/2. At 25 fF the average switching power is 0.5 × 25 × 0.8² × 1.25 = **10 µW**. If both nets follow the same pattern, their combined 28 fF draws **11.2 µW**. Using fF and GHz gives the factor 10⁻¹⁵ × 10⁹ = 10⁻⁶ for microwatts.
 
 $$
 \begin{aligned}
@@ -699,13 +772,11 @@ $$
 ### Which buffer gives the better PPA trade-off?
 {: #ppa }
 
-**Choose the small buffer for F/D in Figure 15.** Assume this path starts with the same timing as the [Section 3 lab](#timing). At a period of 800 ps (1.25 GHz) and skew of 40 ps, setup slack is +30 ps and hold slack is −10 ps. The path needs 10 to 30 ps of extra delay. If the small buffer adds 20 ps and the stronger one adds 8 ps, including load and wiring changes, only the small one meets both checks.
+**Choose the small buffer for F/D in Figure 15.** Assume this path starts with the same timing as the [Section 3 lab](#timing). At a period of 800 ps (1.25 GHz) and skew of 40 ps, setup slack is +30 ps and hold slack is −10 ps. Suppose the earliest and latest arrivals shift by the same amount. We need at least 10 ps of extra delay to meet hold and can afford at most 30 ps before setup fails. If the small buffer adds 20 ps of path delay and the stronger one adds 8 ps, including load and wiring changes, only the small one fits that range.
 
-Compare the choices in terms of **PPA (power, performance and area)**.
+**PPA** stands for **power, performance and area**. How much performance does one faster path buy? Suppose the small buffer leaves 10 ps of setup slack at F/D. That path alone could tolerate reducing the clock period from 800 to 790 ps. If another path on the same clock has just 3 ps of setup slack, **the period must be at least 797 ps**. Speeding up F/D again leaves that bound unchanged.
 
-An earlier arrival on one path can raise the chip’s maximum clock rate only if that path limits the clock rate in the first place.
-
-If the circuit does the same work per cycle, a shorter clock period T increases throughput. At fixed voltage, load and activity per cycle, switching power rises in proportion to that throughput. Only the paths with the tightest setup requirements limit the clock rate. Slowing the clock moves the next edge farther away. It leaves the current edge in place, so a hold violation remains.
+Frequency is the reciprocal of the period. **One cycle every 800 ps** gives 1.25 billion cycles per second, or 1.25 GHz. With the same work per cycle, a shorter period increases throughput. It also charges the same loads more often, raising switching power even at fixed voltage and activity per cycle. The contest fixes the periods, so we look for opportunities to save power while meeting setup and hold at the specified rates.
 
 <details class="ispd-proof" markdown="1">
 <summary>Why does slowing the clock leave a hold violation in place?</summary>
@@ -723,7 +794,7 @@ For each path on the same clock, the right-hand side of the setup inequality giv
 
 </details>
 
-Figure 17 starts at +30 ps of setup slack and −10 ps of hold slack. As in the lab, assume that each buffer shifts the early and late arrivals by the same amount.
+Figure 17 compares timing, load and placement space for the two alternatives. The stronger buffer charges the load at F/D more quickly, which makes it harder to meet hold in this example.
 
 <figure class="ispd-plot" id="ispd-ppa-tradeoff">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/ppa-tradeoff.svg" alt="The two-site buffer leaves 10 ps of both setup and hold slack. The four-site buffer leaves 22 ps of setup slack but misses hold by 2 ps. Their combined net loads are 28 and 30 fF respectively." width="540" height="602">
@@ -732,7 +803,7 @@ Figure 17 starts at +30 ps of setup slack and −10 ps of hold slack. As in the 
 
 - **Performance.** The small buffer leaves 10 ps for each check. The stronger one leaves 30 − 8 = 22 ps for setup but fails hold by 2 ps. Here it pays to spend 20 ps of the original 30 ps of setup margin to meet hold.
 - **Power.** The small buffer gives the 28 fF total calculated above. If the stronger buffer has 5 fF of input capacitance instead of 3 fF, the total reaches 30 fF. Relative to the original 25 fF, switching power on these connections rises 12% with the small buffer and 20% with the stronger one at the same voltage and activity.
-- **Area.** Assume the two buffers have the same height and occupy two and four sites respectively. On a fixed die, the larger one leaves two fewer sites free. When space is tight, moving neighboring cells can change wire lengths and timing on other paths.
+- **Area.** Suppose the small and large buffers have the same height and occupy two and four sites respectively. The chip has a fixed size, so the larger one leaves two fewer sites free. When space is tight, moving neighboring cells can change wire lengths and timing on other paths.
 
 We can also use spare setup margin to reduce power and area. A smaller cell can save area and reduce the upstream load. A higher-VT cell with the same footprint can reduce leakage. In either case, recheck paths through the edited cell and paths that share its upstream driver, just as we checked the branch through G/A after buffering F/D in Figure 15.
 
@@ -754,7 +825,9 @@ We can also use spare setup margin to reduce power and area. A smaller cell can 
 
 ### What must stay fixed?
 
-First look for a place to put the buffer. Stay inside the existing cell placement region (**core**) on the chip (**die**). Leave large predesigned blocks (**macros**) and regions reserved against placement (**blockages**) alone. The die and core boundaries, I/O, power network, routing resources and protected objects are fixed. Preserve the clock tree down to the cell types, locations, connections and receiving pins (**clock sinks**). On a protected register's data input the [checker traces the logical source and polarity][protected]. This distinction lets a legal repeater change the immediate data net without granting permission to modify the register.
+Find room for the buffer in the cell placement region (**core**) of the chip (**die**). Avoid large predesigned blocks (**macros**) and areas reserved against placement (**blockages**). Die and core boundaries, I/O pins, macros, blockages, power network, routing resources and protected objects are fixed.
+
+If F in Figure 15 is a protected register, distinguish the clock input from the data input. Preserve the entire clock tree, including cell types, locations, connections and receiving pins (**clock sinks**). At the data input the [checker traces the logical source and polarity][protected]. This lets a permitted repeater deliver the same bit to the unchanged register.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/legal-site.svg" alt="A three-site buffer overlaps U4 in row 2 but fits at sites 4 through 6 in row 3, clear of the fixed clock cell and blockage." width="540" height="514">
@@ -770,16 +843,27 @@ The [destination check][blocked] excludes newly inserted or changed masters matc
 
 **Decide which edits to make with your own algorithm.** The organizers [allow][clarify] OpenROAD infrastructure such as OpenDB, OpenSTA, global routing, parasitic estimation and detailed placement for legalization. The organizers use **Resizer** to produce a reference design. Contestants may not invoke its optimizer, directly or indirectly, through Tcl, Python bindings or C++ wrappers. That includes calls to `repair_design` and `repair_timing`. Returning the untouched input or replaying a stored solution for each design is also prohibited.
 
-Suppose we have found two adjacent sites for the small buffer in Figure 17 and verified its connections. The next test is whether that same choice still works when temperature or voltage changes.
+Suppose we have found two adjacent sites for the small buffer in Figure 17 and verified its connections. How much of the 10 ps of hold margin at F/D will survive a change in voltage or temperature?
 
 ## 5. One layout, three or six timing scenes
 {: #scenes }
 
-The small buffer in [Figure 17](#ispd-ppa-tradeoff) leaves 10 ps of hold slack at F/D. That margin depends on operating conditions. If the new data arrives 12 ps earlier while the clock arrival and hold requirement stay fixed, the slack falls to 10 − 12 = **−2 ps**. The violation is back.
+**A path with 10 ps of margin can miss hold by 2 ps.** Why would that happen with the circuit in [Figure 17](#ispd-ppa-tradeoff) unchanged? Manufacturing variations affect the electrical properties of nominally identical transistors. Even on a single chip, the time a gate takes to charge a load depends on supply voltage and temperature. STA uses delays for a particular combination of process, voltage and temperature (PVT). Each such combination is a **corner**.
 
-A **corner** specifies the process model, supply voltage and temperature (PVT). A **mode** determines how the chip operates, including which clocks and paths are active. Pair one corner with one mode to get a **scene**. Three corners in normal operation (functional mode) give three scenes. Scan designs add a test mode at each corner, bringing the total to six. The evaluator uses the same DEF and Verilog netlist in every scene.
+The [library list][libraries] pairs **BC** (best case) with fast `FF` files, **TC** (typical case) with `TT` and **WC** (worst case) with slow `SS`. In the NAND example in Section 4 the same swap saves 2.12 ps at BC and 5.34 ps at WC.
 
-The [library list][libraries] pairs **BC** (best case) with fast `FF` files, **TC** (typical case) with `TT` and **WC** (worst case) with slow `SS`. In the NAND example in Section 4 the same swap saves 2.12 ps at BC and 5.34 ps at WC. The “best” case for cell speed can be the hardest for hold. Since the clock period can also vary by corner, check setup and hold in each scene.
+Suppose the **+10 ps of hold slack** in Figure 17 came from TC. As in [Figure 1D](#first-edge), take the launch edge as time zero. The receiver samples a 0 at 40 ps and needs it for another 35 ps, so F/D must stay low **through 75 ps**. At TC it rises at 75 + 10 = 85 ps. For this example keep the 75 ps boundary fixed and vary only the data arrival time.
+
+<figure class="ispd-plot" id="corner-arrivals">
+<img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/corner-arrivals.svg" alt="The same F/D pin rises at 73 ps in BC, 85 ps in TC and 93 ps in WC. Only the BC transition precedes the 75 ps boundary." width="540" height="386">
+<figcaption>Figure 19A. Each row zooms in on the same input near 75&nbsp;ps at a different corner. F/D must stay low until the dashed line. It rises 2&nbsp;ps too soon at BC, with 10&nbsp;ps to spare at TC and 18&nbsp;ps at WC.</figcaption>
+</figure>
+
+If the data that arrived at 85 ps in TC arrives 12 ps earlier in BC, hold slack falls to 73 − 75 = **−2 ps**. The “best” corner for cell speed can be the hardest for hold. In a real analysis, clock tree delays and flip-flop requirements can change too. Recompute the boundary at each corner.
+
+Even at the same voltage and temperature, the clocks and paths to check depend on what the chip is doing. Each way of operating the chip is a **mode**. Pair one corner with one mode to get a **scene**. Three corners in normal operation (functional mode) give three scenes. Scan designs add a test mode at each corner, bringing the total to six.
+
+In the table below, AES and AES scan are separate designs. **All scenes of a given design use the same DEF and Verilog netlist.** We cannot add a buffer for BC alone.
 
 The [six public cases][bench] use the same standard cell library from [ASAP7][asap7], a research kit that models a 7 nm process. The 7.5-track designation describes cell height in units of routing pitch, the spacing between neighboring wiring tracks. The [contest description, §5][rules] lists the number of cell instances and utilization, the fraction of placement space they occupy. Read the periods in BC / TC / WC order.
 
@@ -797,13 +881,15 @@ The [six public cases][bench] use the same standard cell library from [ASAP7][as
 <figcaption>Figure 20. The intervals between rising edges come from the public AES constraints. Compare both the cell delays and the clock period when moving across corners.</figcaption>
 </figure>
 
-In the first row, AES has 248 ps between rising edges at BC and 429 ps at WC. A faster cell at BC also has less time to deliver the data. The clock edge can arrive slightly earlier or later than expected. The constraints reserve 55 ps for **hold uncertainty** on AES. STA already includes that margin in the required time. The scorer later compares the resulting **hold WNS** with a 10 ps tolerance. Adding that 10 ps to the timing constraint would understate slack by 10 ps.
+In the first row, AES has 248 ps between rising edges at BC and 429 ps at WC. BC has faster cells but also 181 ps less time per cycle. To find the larger setup margin, compare the path delay with the deadline at each corner. Check both setup and hold in every scene.
+
+The **hold uncertainty** in the table and the **10 ps scoring tolerance** enter at different stages. Clock edges can arrive slightly earlier or later than expected, so STA reserves an extra 55 ps in the hold check for AES. The scorer then applies the 10 ps tolerance to the resulting **hold WNS** to determine the penalty. Adding that 10 ps to the circuit’s timing constraint would understate slack by 10 ps.
 
 ### What scan changes
 
-To test a manufactured chip, we need to load known bits into internal registers and read back the results. There are too few external pins to access every register directly. **Scan** connects registers into a chain during testing.
+To test a manufactured chip, we need to load known bits into internal registers and read back the results. There are too few external pins to access every register directly. In a **scan** design, each scan register has its usual data input D and a serial input SI. Both paths are physically present. Selecting SI during testing lets the registers pass bits from one to the next in a **scan chain**.
 
-1. **Shift in.** A selector (multiplexer) at each register chooses the serial input SI. Each clock advances the test pattern by one position.
+1. **Shift in.** A selector (multiplexer) at each register chooses SI. Each clock edge advances the test pattern by one position.
 2. **Capture.** Select the usual data input D and store the result from the logic under test.
 3. **Shift out.** Select SI again and clock the stored bits out for comparison with the expected result.
 
@@ -814,14 +900,32 @@ During shifting, one register feeds its immediate neighbor as in [Figure 1C](#tw
 <figcaption>Figure 21. Follow the highlighted connection in each mode. In shift mode the new bit can reach the next register after very little data delay, making hold especially sensitive to skew.</figcaption>
 </figure>
 
+<details class="ispd-proof" markdown="1">
+<summary>What goes wrong if a 1 advances two positions in a single shift?</summary>
+
+Take three registers A, B and C in that order. Start with three zeros and feed 1, 0, 0 into A. At each edge B samples the previous A and C samples the previous B.
+
+| Shift | Input | A B C |
+|---|---:|---|
+| Start | — | `000` |
+| First | 1 | `100` |
+| Second | 0 | `010` |
+| Third | 0 | `001` |
+
+Suppose B samples the new A on the first edge, giving `110`. Two correct shifts then give `011` and `001`. The final state matches the table, so what did we lose? Look at **the bit read out of C just before the third edge**. After the second shift, C should hold a 0 as in the table. Here it holds a 1. The new 1 has replaced the 0 originally held by A. A hold violation makes this error possible.
+
+Slowing the test clock postpones the next edge. The race between A sending a new bit and B reading the previous one happens on the same edge. A longer period alone leaves hold slack unchanged if the skew and data delay stay fixed.
+
+</details>
+
 Each [scan design][scan] has four chains, with 562 scan flip-flops in total on AES and 4,325 on JPEG. The **Synopsys Design Constraints (SDC)** files specify which paths to check in each mode.
 
 - With `scan_enable=0`, timing excludes paths ending at SI.
 - With `scan_enable=1`, the test clock shifts the bits and the test SDC excludes functional paths ending at D.
 
-Three corners × two modes give six scenes. Compare `BC` and `BC_test` to see what changes under the same fast corner when the chip switches modes.
+For example, `BC` and `BC_test` share the same fast corner. Compare them to see whether data arrives too early at a register’s D input in normal operation or at its SI input during shifting.
 
-Under the current weights, setup, power and **electrical rule checking (ERC)** count in the three functional scenes. ERC checks limits on transition time (slew), load capacitance and fanout. Hold counts in **all six scenes**.
+How do the two modes affect the score? In a scan design, **hold counts in all six scenes**. Setup, power and **electrical rule checking (ERC)** count only in the three functional scenes. ERC checks limits on transition time (slew), load capacitance and the number of inputs driven by one output (fanout).
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/scan.svg" alt="Functional scenes each have weight one third for setup, power and ERC. All six scenes each have one sixth for hold." width="540" height="421">
@@ -837,7 +941,7 @@ Suppose the unweighted hold penalty is 0.30 in one functional scene. In a functi
 |---|---|
 | `benchmark.json`, `geometry.json` | Top module, technology and geometry. Check the evaluated periods against the SDC, especially if generation periods also appear. |
 | `input.def`, `input.v` | Instance locations, orientation, nets and ports in DEF and their matching logical connections in Verilog. |
-| Technology and cell LEF | Tracks, layers, sites, cell outlines, obstructions and pin geometry. Liberty supplies electrical timing, power and logic models. |
+| Technology and cell LEF | Library Exchange Format (LEF) files describe tracks, layers, sites, cell outlines, obstructions and pin geometry. Liberty supplies electrical timing, power and logic models. |
 | `mcmm.tcl`, `sdc/` | Active scenes, clock definitions, propagated clocks, case analysis, uncertainties and exceptions. |
 | `rc.tcl` or platform RC | Per-corner wire parameters. Nyuzi scales capacitance by 0.9 / 1 / 1.1. |
 | `macros/` | Additional LEF and Liberty for the hard macros on Nyuzi and Coral NPU. |
@@ -848,16 +952,20 @@ Read each exception in its mode. Nyuzi and Coral NPU exclude hold checks startin
 
 </details>
 
+We now know how much weight each scene carries. To see where the penalty itself comes from, let’s convert a timing violation in picoseconds into points.
+
 ## 6. How much is one picosecond worth?
 {: #score }
 
-Start with a design that has three functional scenes. Consider **only the hold WNS term in one scene**. Improving WNS from −12 to −11 ps earns **about 0.03333 points**. Moving from −9 to −8 ps earns **zero**, even though the change is still 1 ps.
+**A 1 ps improvement in hold WNS can earn about 0.03333 points or zero.** Consider one of the three scenes in a functional-only design and isolate its hold WNS term. Going from −12 to −11 ps earns points. Going from −9 to −8 ps earns none. The difference comes from the 10 ps allowance. Only the excess counts against the score.
 
-In the first case the excess over the 10 ps tolerance falls from 2 ps to 1 ps. Divide the 1 ps reduction by the tolerance and apply the [scene weight][config] of 1/3. That gives (1 / 10) × (1 / 3) ≈ 0.03333 points. The scan design above divides the hold weight evenly among six scenes. The same improvement in just one scene earns (1 / 10) × (1 / 6) ≈ **0.01667 points**. Both estimates omit the small correction in the denominator.
+At −12 ps the excess is 2 ps. At −11 ps it is 1 ps. Divide the 1 ps reduction by the 10 ps allowance and apply the [scene weight][config] of 1/3 to get (1 / 10) × (1 / 3) ≈ 0.03333 points. Both −9 and −8 ps are within the allowance, so there is no penalty to recover.
 
-In the second case both values fall within the tolerance. There was no penalty to recover.
+The scan design in the previous section divides the hold weight evenly among six scenes. Moving from −12 to −11 ps in just one of them earns half as much, (1 / 10) × (1 / 6) ≈ **0.01667 points**. Both estimates omit a small correction in the denominator.
 
-For setup WNS, the gain depends on the fraction of the original deficit recovered. If the input had −200 ps, recovering 1 ps earns roughly 1 / 200 times the scene weight of 1/3, or **0.00167 points**. The [scoring code][scorer] and its [configuration][config] specify a different comparison for each quantity.
+In these calculations **1 ps is the improvement in the scene’s WNS**. Improving one endpoint by 1 ps may achieve less. Back in the three-scene design, suppose the two worst hold slacks in a scene are −12 and −11.8 ps. Improve the first to −11 ps and the second now sets WNS. The change from −12 to −11.8 ps earns only 0.2 / 10 / 3 ≈ **0.00667 points**. TNS improves by the full 1 ps, but the TNS penalty depends on its own allowance, discussed below.
+
+For setup WNS the denominator comes from **the original timing deficit**. If WNS was −200 ps, recovering 1 ps eliminates 1 / 200 of that deficit. With a scene weight of 1/3 the gain is about **0.00167 points**. The table shows which comparison to look for in the [scoring code][scorer] and its [configuration][config].
 
 | Quantity | Compared with |
 |---|---|
@@ -868,7 +976,7 @@ For setup WNS, the gain depends on the fraction of the original deficit recovere
 
 Read the subscripts in the equations as labels on three reports. B is the original design (`baseline.csv`), X is the legal candidate (`summary.csv`) and R is the organizers’ Resizer reference (`resizer.csv`). The [weights][config] are **provisional as of December 14, 2026**.
 
-For one benchmark, start with the setup and power contribution P<sub>PPA</sub>. Subtract the penalties for hold H, electrical violations E, average cell movement D and routing overflow O (demand beyond available capacity). This gives **Q₀**, the score excluding runtime. Subtract the runtime term to get the full score Q. Higher is better.
+Weight the setup and power contributions from each functional scene and add them to get P<sub>PPA</sub>. Subtract four terms to get **Q₀, the score excluding runtime**. H accounts for hold, E for electrical rule violations, D for average cell displacement and O for routing overflow (demand beyond available capacity). Subtract the runtime term to get the full score Q. Higher is better for both scores.
 
 $$
 \begin{aligned}
@@ -877,6 +985,8 @@ Q &= Q_0-R_{\rm time}.
 \end{aligned}
 $$
 
+Watch the signs. H and O are always zero or positive. E, D and the runtime term can each turn negative when the candidate beats the corresponding benchmark. Subtracting a negative term raises the score.
+
 ### Setup and power
 
 Look at setup WNS in the same scene before and after an edit. Keep the negative sign and use ns. One nanosecond (ns) is 1,000 ps, so a slack of −50 ps becomes −0.05 ns. With no violation, record zero. Now compare two designs that both recover 50 ps.
@@ -884,7 +994,7 @@ Look at setup WNS in the same scene before and after an edit. Keep the negative 
 - From −0.20 to −0.15 ns, we recover 50 ps out of 200 ps. That earns about 0.25 points before scene weighting.
 - From −1.00 to −0.95 ns, we recover the same 50 ps out of 1,000 ps. That earns about 0.05 points.
 
-Repeat the calculation for setup TNS and add the two gains. Each functional scene counts for 1/3. A new violation in a previously clean scene can be very expensive because the scorer divides by just 0.000001 ns in that case.
+Compute the fraction recovered for setup TNS the same way. Add the WNS and TNS fractions, then apply a weight of 1/3 per functional scene. Take particular care with scenes that originally passed setup. A zero deficit leaves just the correction of 0.000001 ns in the denominator. One small violation can then cause a large loss in both terms.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/normalization.svg" alt="A 50 ps improvement removes one quarter of a 200 ps deficit but only one twentieth of a 1,000 ps deficit." width="540" height="345">
@@ -893,12 +1003,12 @@ Repeat the calculation for setup TNS and add the two gains. Each functional scen
 
 The [evaluator][power-metrics] records **switching power across all nets plus internal cell power** in `dynamic_power_w`. The 12% increase on the two nets in [Section 4](#ppa) alone cannot tell us the percentage change in this column.
 
-Power earns points when it falls. Divide the savings in dynamic power and leakage power by their respective input values. Each fraction has a coefficient of 0.05. Cutting either one by 10% in every functional scene earns 0.05 × 0.10 = 0.005 points.
+For dynamic and leakage power separately, divide the savings by the original power and multiply by 0.05. The three functional scene weights add up to 1. Cutting either kind of power by 10% in all three scenes therefore earns 0.05 × 0.10 = 0.005 points. An increase gives negative savings and costs points.
 
 <details class="ispd-proof" markdown="1">
 <summary>How the scorer combines setup and power</summary>
 
-Let x be setup WNS or TNS in ns. The gain g compares the candidate value x<sub>X</sub> with the original x<sub>B</sub>. The scorer adds a small constant ε<sub>t</sub> (epsilon) **inside** the absolute value in the denominator. Keep full precision until the end.
+Let x be setup WNS or TNS in ns. The gain g compares the candidate value x<sub>X</sub> with the original x<sub>B</sub>. The scorer adds a small constant ε<sub>t</sub> (epsilon) **inside** the absolute value in the denominator. Keep full precision until the end. For example, if setup WNS in a functional scene with weight 1/3 falls from 0 to −1 ps, the WNS term alone costs 0.001 / 0.000001 / 3 ≈ **333.33 points**. The same violation also enters TNS.
 
 $$
 \begin{aligned}
@@ -931,22 +1041,33 @@ The evaluator records area in `summary.csv`. The current score gives area no sep
 
 ### Hold has two independent thresholds
 
-The stronger buffer leaves a 2 ps hold violation at F/D. If that is the only violation in the scene, **the hold penalty is zero**. In each scene the scorer checks two limits independently. The largest deficit (the magnitude of WNS) has a **10 ps** allowance. The sum of all deficits (the magnitude of TNS) has a **1 ns = 1,000 ps** allowance. In this example both deficits are 2 ps.
+Each scene has two independent hold allowances. The largest deficit (the magnitude of WNS) has a **10 ps** allowance. The sum of all deficits (the magnitude of TNS) has a **1 ns = 1,000 ps** allowance. Only the excess in each term counts. Being within one allowance still leaves the other to check.
 {: #hold-limits }
 
-Even the initial −10 ps in the [Section 3 experiment](#timing) falls exactly on the WNS threshold and incurs no WNS charge. Violations at other endpoints add to the total, so check TNS as well.
+In [Figure 17](#ispd-ppa-tradeoff) the stronger buffer caused a 2 ps hold violation at F/D. In [Figure 19A](#corner-arrivals) the smaller buffer at BC produced the same deficit. If F/D is the only failing endpoint in its scene, the largest deficit and the total are both 2 ps in either example. Both fit within their allowances, so **the hold penalty is zero**.
 
-Suppose hold WNS is −0.012 ns and hold TNS is −0.60 ns. In a three-scene design, here is what this scene costs.
+If the initial −10 ps in the [Section 3 experiment](#timing) is the worst slack in its scene, it lands exactly on the WNS threshold and incurs no WNS penalty. The TNS penalty still depends on how many other endpoints fail and by how much.
 
-- **WNS.** The worst deficit exceeds 0.010 ns by 0.002 ns. Divide the excess by the tolerance plus 0.000001 ns. That gives 0.002 / 0.010001 ≈ 0.200 points. Apply the scene weight of 1/3 to get about 0.06666 points.
+Suppose 50 endpoints each miss hold by 12 ps and every other endpoint passes. Hold WNS is −12 ps and hold TNS is 50 × (−12 ps) = −600 ps. In a three-scene design, here is what this scene costs.
+
+- **WNS.** The worst deficit of 0.012 ns exceeds 0.010 ns by 0.002 ns. Divide the excess by the tolerance plus 0.000001 ns. That gives 0.002 / 0.010001 ≈ 0.200 points. Apply the scene weight of 1/3 to get about 0.06666 points.
 - **TNS.** The total deficit of 0.60 ns stays within 1 ns. This term costs zero.
 
-Improving WNS to −0.009 ns clears the WNS penalty. Improving it again to −0.002 ns reduces the violation without earning more WNS points. The reverse can also happen. If 200 endpoints each have −6 ps of hold slack, WNS is within tolerance but TNS is 200 × (−6 ps) = −1.2 ns. Only TNS exceeds its allowance, by 0.2 ns. With three scenes, this one costs about 0.2 / 3 = **0.06667 points**.
+Fix one endpoint and the other 49 still have −12 ps, so the WNS penalty stays the same. Improving **all 50** to −9 ps clears that penalty. Improving them further to −2 ps earns no more WNS points.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/cost.svg" alt="The hold WNS penalty is zero through 10 ps and increases linearly beyond it. At 12 ps it is approximately 0.2 before weighting." width="540" height="424">
 <figcaption>Figure 24. In a three-scene design, each 1&nbsp;ps reduction in the portion of the worst deficit above 10&nbsp;ps earns about 0.03333 points if that endpoint stays worst. Inside the tolerance the slope is zero.</figcaption>
 </figure>
+
+The reverse can also happen. If 200 endpoints each have −6 ps of hold slack, WNS is within tolerance but TNS is 200 × (−6 ps) = −1.2 ns. **Only TNS exceeds its allowance**, by 0.2 ns. With three scenes, this one costs about 0.2 / 3 = **0.06667 points**.
+
+<figure class="ispd-plot" id="hold-distribution">
+<img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/hold-distribution.svg" alt="Fifty 12 ps misses have a peak of 12 ps and a sum of 600 ps. Two hundred 6 ps misses peak at 6 ps but sum to 1,200 ps. Only WNS costs points above, only TNS below." width="540" height="530">
+<figcaption>Figure 24A. Each vertical bar represents ten endpoints with identical deficits. The tallest bar gives the magnitude of WNS. The horizontal bar shows the magnitude of TNS. Red marks the excess above 10&nbsp;ps in the top example and 1,000&nbsp;ps in the bottom one.</figcaption>
+</figure>
+
+The two penalties are almost identical, yet they call for different fixes. In the top example **all 50 endpoints** need at least 2 ps of relief each. In the bottom example the **total** must fall by 200 ps. Saving 1 ps at each of 200 endpoints works just as well as saving 5 ps at each of 40, assuming no other slack gets worse.
 
 A negative slack still fails the timing check. A team doing chip signoff would need to resolve it even if the contest charged nothing.
 
@@ -1020,15 +1141,15 @@ If routing takes longer even though the tool runs just as fast, only the flow te
 
 ### When does a faster path cost points?
 
-Speeding up a path can push hold beyond its tolerance and cost more than the setup gain. Consider two legal AES candidates. One earns 0.024 more points for setup, loses 0.003 points on power and incurs an extra ERC penalty of 0.002. Holding everything else fixed, **ΔQ₀ = 0.024 − 0.003 − 0.002 = +0.019**.
+Consider two hypothetical AES candidates that both pass the legality checks. The one with the faster data path earns 0.024 more points for setup, loses 0.003 on power and incurs an extra ERC penalty of 0.002. If hold and all other terms stay the same, its lead before runtime is **ΔQ₀ = 0.024 − 0.003 − 0.002 = +0.019**.
 
 Suppose the edit adds 10 seconds to the tool run and nothing else slows down. The whole flow takes 10 seconds longer too, since it includes the tool. Each time term has a coefficient of 0.05. Using the [AES reference times][times], the cost is 0.05 × (10 / 83.357 + 10 / 255.5233) ≈ 0.00796. The candidate still leads by **0.0110 points**.
 
-Now suppose the faster path also pushes hold WNS from −9 to −11 ps in one corner. TNS stays within tolerance. Only 1 ps of that 2 ps regression lies beyond the threshold, but it costs 0.001 / 0.010001 / 3 ≈ 0.03333 points. The net change is **−0.0223**. A single endpoint can reverse the decision.
+Now suppose the faster path also pushes hold WNS from −9 to −11 ps in one corner. TNS stays within tolerance. Only 1 ps of that 2 ps regression falls beyond the 10 ps allowance. In ns, the added WNS penalty is 0.001 / 0.010001 / 3 ≈ 0.03333 points. Even before runtime the lead has turned into a loss, 0.019 − 0.03333 ≈ −0.01433. Including runtime brings the difference to **−0.0223 points**.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/score-swing.svg" alt="The example score change shrinks from +0.0190 to +0.0110 with runtime and turns negative at −0.0223 with hold." width="540" height="377">
-<figcaption>Figure 27. The top bar shows the gain before runtime costs. The next two bars include the extra runtime and then the hold penalty. Moving from −9 to −11&nbsp;ps puts just 1&nbsp;ps beyond the hold tolerance, enough to erase the gain.</figcaption>
+<figcaption>Figure 27. The first two bars assume equal hold penalties and show the lead before and after runtime costs. The last bar includes both runtime and a change in hold WNS from −9 to −11&nbsp;ps. Just 1&nbsp;ps beyond the allowance reverses the ranking.</figcaption>
 </figure>
 
 ## 7. Where the points come from on AES
@@ -1047,10 +1168,10 @@ Compare the **BC row** in the [original `baseline.csv`][aesb] and the [Resizer r
 | TNS penalty | 0.126582 | 0 |
 {: .ispd-hold }
 
-The input exceeds both limits and loses **0.412158 points at BC alone**. The worst endpoint accounts for 0.285576 points. The combined deficit across 195 endpoints accounts for 0.126582.
+The input exceeds both limits and loses **0.412158 points at BC alone**. The single largest deficit determines the WNS penalty of 0.285576 points. The TNS calculation includes that same deficit in the sum over all 195 failing endpoints, costing another 0.126582 points.
 
 <details class="ispd-proof" markdown="1">
-<summary>Convert units and apply the scene weight to get 0.412158 points</summary>
+<summary>Convert units and apply the BC weight to get 0.412158 points</summary>
 
 1. Convert WNS to ns. Since 1 ns = 1,000 ps, −18.56813 ps becomes −0.01856813 ns. TNS is already in ns.
 2. Subtract each tolerance from the corresponding deficit. WNS exceeds its limit by 0.00856813 ns and TNS by 0.37974643 ns.
@@ -1103,27 +1224,27 @@ BC total         0.412158 pt
 
 </details>
 
-**The reference incurs no hold penalty at the other two corners either.** Compare the TC and WC rows of the [input][aesb] and [reference][aesr] files.
+**Neither the input nor the reference incurs a hold penalty at TC or WC.** Convert the deficits in the other two rows of the [input][aesb] and [reference][aesr] to ps to see why.
 
-- **TC** goes from 109 failing endpoints to 95. In the reference, the largest deficit is 5.0452 ps and the total is 200.604 ps.
-- **WC** goes from 47 failing endpoints to 44. The largest deficit is 3.8536 ps and the total is 65.934 ps.
+- **TC** goes from 109 failing endpoints to 95. The largest deficit falls from 7.7336 to 5.0452 ps and the total from 226.772 to 200.604 ps.
+- **WC** goes from 47 failing endpoints to 44. The largest deficit falls from 3.8552 to 3.8536 ps and the total from 68.113 to 65.934 ps.
 
-All three corners stay within the 10 ps and 1,000 ps limits. The same pin can fail at several corners, so 7 + 95 + 44 does not count distinct failing pins. With the reference hold penalty at zero, the next step is to compare the setup gain with the power cost.
+Both corners started within the 10 ps and 1,000 ps allowances. BC therefore accounts for the entire input hold penalty, **H(B) = 0.412158**, while the reference has **H(R) = 0**. The same pin can fail at several corners. Adding 7 + 95 + 44 on the reference therefore counts violations across corners, potentially counting a given pin more than once.
 
-Start with the **WC row and setup columns** in the same two files. WNS improves from −0.444280 to −0.261485 ns. The circuit recovers 0.182795 ns out of 0.444280 ns, earning roughly 0.13715 points after weighting by 1/3. TNS improves from −65.486745 to −42.256623 ns, adding 0.11824. WC supplies about 0.25539 setup points. Repeating this calculation for BC and TC brings the total to 0.61574.
+Use the same two files to see how much the reference gains on setup and gives back on power. Start with **setup WNS in the WC row**. It improves from −0.444280 to −0.261485 ns. Recovering 0.182795 ns of the original 0.444280 ns earns about 0.182795 / 0.444280 × 1/3 ≈ 0.13715 points. TNS improves from −65.486745 to −42.256623 ns, adding 0.11824 points. That gives about 0.25539 setup points at WC and 0.61574 across WC, BC and TC.
 
-Power moves the other way. At BC, dynamic power rises from 0.250 to 0.307 W, about 23%. Leakage rises from 24.3 to 46.9 µW, about 93%. Those increases cost about 0.00380 and 0.01550 points respectively after weighting. Leakage rises by far fewer watts, but it nearly doubles relative to its own starting value.
+For power, look at the **BC row**. Dynamic power rises from 0.250 to 0.307 W, about 23%. Leakage rises from 24.3 to 46.9 µW, about 93%. Multiply each unrounded fractional increase by the power coefficient of 0.05 and the BC weight of 1/3. The losses are about 0.00380 and 0.01550 points respectively. Leakage costs more points despite the much smaller increase in watts because it nearly doubles relative to its own starting value.
 
-Across all three corners, the 0.6157 points gained on setup outweigh the 0.0577 lost on power. That leaves the AES reference with **P<sub>PPA</sub> ≈ +0.5580**.
+Across all three corners the reference gains 0.6157 points on setup and loses 0.0577 on power. That gives **P<sub>PPA</sub> = 0.6157 − 0.0577 ≈ +0.5580**.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/aes.svg" alt="The AES reference earns about 0.6157 setup points and 0.0333 from reduced electrical violations while losing 0.0577 to power." width="540" height="432">
 <figcaption>Figure 29. Using the public reference as candidate X gives Q₀ = 0.591343. Hold is within tolerance, overflow is zero and displacement equals its reference value. The negative ERC penalty adds to the score.</figcaption>
 </figure>
 
-At WC all 79 slew violations disappear. The total excess falls from about 1,565.054 ps to zero, contributing another 0.0333 points through ERC. That brings the **reference score before runtime** to 0.5580 + 0.0333 ≈ **0.5913**. The reference has H(R) = 0. The original 0.412158-point penalty is already subtracted from Q₀(B), so the difference Q₀(R) − Q₀(B) counts the hold improvement exactly once.
+The extra 0.0333 points in Figure 29 come from WC. All 79 pins that exceeded the slew limit now pass, bringing the total excess from about 1,565.054 ps to zero. A 100% reduction with an ERC coefficient of 0.1 and a WC weight of 1/3 gives −E ≈ +0.0333. That brings **the reference score before runtime, Q₀(R),** to 0.5580 + 0.0333 ≈ **0.5913**.
 
-Compared with itself, the input has zero change in setup, power and ERC. Overflow is also zero. Displacement, however, is measured against the reference. The input cells have never moved, so D is negative. Subtracting it adds about 0.049993 points.
+Does that mean the reference beats the input by 0.5913 points? **The gain is 0.953508 points** because the input itself scores below zero. Its setup, power and ERC terms all measure changes from itself and give zero. It has no overflow either. But hold costs it 0.412158 points. Displacement uses the reference as its benchmark, and the input cells have never moved. That makes D negative, so subtracting it adds about 0.049993 points.
 
 <details class="ispd-proof" markdown="1">
 <summary>Reproduce 0.591343 and 0.049993 from the unrounded CSV values</summary>
@@ -1147,17 +1268,37 @@ The input has zero average displacement and the reference `average_displacement_
 - Original circuit, Q₀(B) ≈ 0.049993 − 0.412158 = **−0.362165**.
 - Gain from B to R, Q₀(R) − Q₀(B) ≈ 0.591343 − (−0.362165) = **0.953508**.
 
-Compare a new candidate’s gain Q₀(X) − Q₀(B) with that 0.953508 gap. If the gain is 0.10, then 0.10 / 0.953508 ≈ 10.5% of the gap has closed. A candidate that beats the reference passes 100%.
+Subtracting the input score already credits the 0.412158 points recovered on hold. Adding them to the reference score as well would count the same improvement twice.
+
+<details class="ispd-proof" markdown="1">
+<summary>Does the gap add up if we compare one term at a time?</summary>
+
+Going from the input to the reference changes the score in three ways.
+
+- Setup, power and ERC contribute a net **+0.591343 points**.
+- Eliminating the input hold penalty recovers **+0.412158 points**.
+- Giving up the input’s displacement advantage costs **0.049993 points**.
+
+The total is 0.591343 + 0.412158 − 0.049993 = **0.953508 points**. Comparing the two scores accounts for both the hold penalty recovered and the displacement advantage lost.
+
+</details>
+
+**Can a negative score still beat the input?** Yes. A hypothetical candidate X scoring −0.262165 is **0.10 points ahead** of the input at −0.362165. Divide the gain by the 0.953508 points separating the input from the reference. That closes about **10.5%** of the gap.
+
+<figure class="ispd-plot" id="reference-gap">
+<img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/reference-gap.svg" alt="Before runtime costs, the input scores −0.362165, a hypothetical trial scores −0.262165 and the reference scores +0.591343. The trial is still negative but lies to the right of the input." width="540" height="404">
+<figcaption>Figure 29A. The green segment shows how far X has moved from the input B toward the reference R. Reaching R closes 100% of the gap. Beating R takes the fraction above 100%.</figcaption>
+</figure>
 
 ### What limits each of the six designs?
 {: #the-six-cases-tell-different-stories }
 
-On the AES input, the WNS term accounts for **0.285576 / 0.412158 ≈ 69.3%** of the hold penalty. Fixing one endpoint may recover only part of that amount because a different endpoint can take over as the worst. On JPEG the accumulated deficits dominate. On the two scan designs, the entire input hold penalty comes from test mode.
+On the AES input, WNS accounts for **0.285576 / 0.412158 ≈ 69.3%** of the hold penalty. Fixing one endpoint may recover only part of that amount because another endpoint can set the new WNS. Should we start with the worst path on every design? On JPEG, most of the penalty comes from the accumulated deficit, TNS. On the two scan designs, the first place to look is test mode.
 
-In this comparison of the [public results][references], H(B) and H(R) are the hold penalties on the input and reference. G(R) sums the reference’s weighted setup contributions.
+The table compares the [public results][references] across designs. H(B) and H(R) are the points **lost to hold** on the input and reference. G(R) gives the points the reference **gains on setup**, already weighted by scene.
 {: #design-costs }
 
-Q₀(R) is the reference score excluding runtime. For this table only, setting both runtimes to their respective reference values in memory makes the runtime term zero. The last column gives the cost in points if tool time and flow time each increase by one second.
+Q₀(R) includes power and all the remaining terms except runtime. For this calculation we set tool time and flow time to their respective reference values so that the runtime term is zero. The last column shows the points lost when one extra second of tool time also adds one second to the flow.
 
 | Case | H(B) | H(R) | G(R) | Q₀(R) | Δcost / s |
 |---|---:|---:|---:|---:|---:|
@@ -1173,19 +1314,31 @@ Q₀(R) is the reference score excluding runtime. For this table only, setting b
 <figcaption>Figure 30. Divide each reference penalty by its own input penalty. Coral NPU retains only about 0.5%, but that small fraction still costs roughly 1.88 points.</figcaption>
 </figure>
 
-Eliminating the input hold penalty on AES would recover 0.4122 points if nothing else changed. On AES scan even the reference loses 0.8584 points to hold. To choose a specific edit, trace the largest penalties back to the paths responsible.
+On AES, eliminating the input hold penalty would recover 0.4122 points if nothing else changed. On AES scan even the reference loses 0.8584 points to hold. These differences help decide which paths to inspect first.
 
-1. **Compare WNS and TNS on AES and JPEG.** On AES, start by comparing the two worst hold slacks. On JPEG the worst BC miss is only about 10.215 ps, but the total is about 5.162 ns. Fixing the single worst endpoint would leave most of JPEG's penalty intact.
+1. **Compare the two worst slacks on AES and the total deficit on JPEG.** A close second on AES limits the WNS gain from fixing just the worst endpoint. On JPEG the largest BC deficit is about 10.215 ps, barely above the allowance, but the total is about 5.162 ns. Fixing the worst endpoint alone would leave most of the TNS penalty intact.
 2. **Diagnose scan by mode.** In the AES and JPEG scan designs, the entire input hold penalty comes from the three test scenes. The BC test scene alone costs JPEG scan about 8.797 points. Improving functional setup can leave scan hold unchanged.
-3. **Estimate memory needs before scaling up.** Coral NPU has about −814 ns of BC hold TNS against a 1 ns tolerance. Even a gain of hundreds of points can leave Q₀ negative. Try processing endpoints as a stream and keeping only the most promising candidates in memory before attempting to store every path.
+3. **Check the scale of the deficit on Coral NPU.** BC hold TNS is about −814 ns against a 1 ns allowance. Even a gain of hundreds of points can leave Q₀ negative. A handful of paths tells us little about how much of that deficit we can recover. Before examining a large set of paths, estimate memory needs and try reading endpoints one at a time, keeping only promising candidates in memory.
 
 ## 8. Reproduce the public results and run AES locally
 {: #run }
 
-The published reports and Python are enough to check the scores in [Section 7](#public-data). Choosing a path to fix among the 195 failing AES endpoints takes more detail. Running the evaluator in Docker produces the path reports.
+The table in [Section 7](#public-data) shows 195 BC hold violations in the original AES design. The published summary gives us enough information to calculate the penalty. To see which gates a signal passed through and how early it arrived, we need a path report. Choose how far you want to go.
 
-- **To check the arithmetic**, run the four Python examples. To check all six scores excluding runtime, also get the public files with Git and expand the six-row calculation below.
-- **To generate the reports**, get the public files and run the original AES design. You can [practice reading a path in Section 9](#path-ledger) without installing Git or Docker.
+- **With Python alone**, follow the arithmetic in four worked examples.
+- **With Git and Python**, use the six-row exercise below to calculate scores excluding runtime for all six designs from the organizers’ CSV files.
+- **With Docker and the public files**, evaluate the original AES design to generate detailed path reports. You can also [practice reading one in Section 9](#path-ledger) without installing any tools.
+
+<details class="ispd-proof" markdown="1">
+<summary>Which shell do I use, and where do the results go?</summary>
+
+A terminal is the window where you type. A shell reads and runs the commands. Type `pwd` to print the current directory and `ls` to list its contents. The shell substitutes the full path of the current directory for `$PWD`.
+
+1. After running all the commands in the download step below, type `ls` in `ispd27-work`. You should see `ISPD27-Contest`, `solution` and `runs`.
+2. Start `docker run` from there as shown below. A shell inside the container takes over **the same terminal window**. Now `pwd` should print `/work/ISPD27-Contest` and `ls /work` should show those three directories again.
+3. If the evaluator writes `/work/runs/session.abc123/input/summary.csv`, you can open `ispd27-work/runs/session.abc123/input/summary.csv` on your computer. Both paths point to one file. Typing `exit` leaves the file in place but ends the shell and discards its variables.
+
+</details>
 
 ### Four experiments with Python alone
 {: #examples }
@@ -1196,13 +1349,13 @@ Save [worked_examples.py]({{ site.baseurl }}/assets/code/ispd-2027/worked_exampl
 python3 worked_examples.py
 ```
 
-Look for the line `20 10 10 True`. Adding 20 ps leaves 10 ps for setup and 10 ps for hold in the [timing experiment](#timing). The file also calculates the public AES hold penalty, traces one example path and compares two edits. Only the penalty uses measured AES values.
+Read `20 10 10 True` in the first example from left to right. Adding 20 ps to the path in [Section 3](#timing) leaves 10 ps of setup slack and 10 ps of hold slack. The final `True` means both checks pass.
 
-The example calculates the AES input BC hold penalty of about **0.412158 points** using numbers embedded in the code. Get the public repository to read the CSV values directly and repeat the calculation on the other five designs.
+The second example uses public AES measurements embedded in the script to compute the original design’s BC hold penalty of about **0.412158 points**. The last two examples preview the path calculation in Section 9 and the comparison of two edits in Section 10. Only the second example uses measured AES values.
 
 ### Get the public files
 
-Git retrieves the public files. The long string in `checkout` identifies the [exact revision][snapshot] used in Section 7. Check that `rev-parse` prints that same string.
+Use Git to fetch the public files. The long string after `checkout` identifies the [revision used in Section 7][snapshot]. Check that `rev-parse` prints the same string. The `-C` option applies only to that Git command, so your shell stays in `ispd27-work`.
 
 Start in a terminal on your computer (the **host**). Set aside `solution` for your own code and `runs` for the results. The Docker instructions later in this section assume a Linux x86-64 host.
 
@@ -1222,13 +1375,13 @@ mkdir solution runs
 <details class="ispd-proof" markdown="1">
 <summary>Reproduce the six rows with Python before starting Docker</summary>
 
-With Python 3 installed on the host, save [inspect_reference.py]({{ site.baseurl }}/assets/code/ispd-2027/inspect_reference.py) in `ispd27-work` beside the cloned repository. From that directory, run the command below. The parentheses keep your shell in the working directory for the Docker commands that follow.
+With Python 3 installed on the host, save [inspect_reference.py]({{ site.baseurl }}/assets/code/ispd-2027/inspect_reference.py) in `ispd27-work` alongside `ISPD27-Contest`. Run the next line from `ispd27-work`, including the parentheses. They limit the directory change to this one step, leaving your shell ready for Docker.
 
 ```bash
 (cd ISPD27-Contest && python3 -B ../inspect_reference.py --details)
 ```
 
-Compare the AES row with Section 7. Expect `input-H` = 0.4122 and `ref-Q0` = 0.5913. The detailed output also gives Q₀(B) and Q₀(R) − Q₀(B).
+In the AES row, `input-H` should read 0.4122. That is the original hold penalty of 0.412158 rounded to four decimal places. The reference score excluding runtime, `ref-Q0`, should match 0.5913 in Section 7. The detailed output also gives the original score Q₀(B) and the difference Q₀(R) − Q₀(B).
 
 The script’s `ERC` column reports the penalty E. For AES, `ERC` = −0.0333 means the contribution −E in [Section 7](#public-data) is +0.0333.
 
@@ -1242,7 +1395,7 @@ If the values differ, check the Git revision, scoring weights, scene names and u
 
 A Docker **image** packages the tools and their dependencies. A **container** is a running instance of that environment. In the host terminal, run these commands from `ispd27-work`. The final command opens a shell inside the container.
 
-The `-v` option makes your current directory available as `/work` inside the container. Files written there survive when `--rm` removes the container on exit. Changes to the mounted checkout also persist, so direct new results to `/work/runs`.
+The `-v` option makes the host’s current directory available at `/work` in the container. The `-w` option starts the shell in `/work/ISPD27-Contest`. On exit, `--rm` removes the container. Files under `/work` persist on the host, including changes to the checkout, so save new results separately in `/work/runs`.
 
 ```bash
 docker pull udxs/ispd27:v2
@@ -1265,7 +1418,7 @@ df -h /work /tmp
 df -i /work /tmp
 ```
 
-If a tool is missing or either resource is exhausted, stop here. Otherwise create a fresh results directory. `$root` expands to its path. The next command runs the evaluator on the **unchanged input**.
+Stop here if a tool is missing or space or inodes are running low. Otherwise, `mktemp` creates a fresh results directory and the shell saves its path in `root`. **Keep the path printed by `printf` so you can resume later.** This run of `eval.sh` evaluates the unchanged AES input.
 
 ```bash
 root=$(mktemp -d /work/runs/session.XXXXXX)
@@ -1274,11 +1427,17 @@ bash evaluator/eval.sh aes "$root/input"
 head -4 "$root/input/summary.csv"
 ```
 
-A successful run prints a header and three rows, one per functional scene. Match the rows to the [released CSV][aesb] by corner. Compare WNS and TNS, including their signs, and the counts of violating endpoints. Check the periods in `$root/input/final_timing/clocks.tsv`. The summary expresses slack in ns, while the endpoint report uses ps. Running the original circuit tests the environment. A contest submission must change the design.
+After a successful evaluation, `head -4` prints the header and one row for each of the three functional scenes. Match each row by corner to the [published CSV][aesb]. Compare WNS and TNS, including their signs, and the counts of failing endpoints. Check the clock periods in `$root/input/final_timing/clocks.tsv`. The unchanged input tests the environment. A contest submission must change the design.
+
+Read three kinds of files under `$root/input`, in order.
+
+- Start with `summary.csv` to see **which conditions produced violations**. WNS and TNS are in ns.
+- Open `final_timing/endpoints.tsv` to find **which pins failed and by how much**. Slack here is in ps. CSV files separate columns with commas, TSV files with tabs.
+- Use the `.rpt` files in the same directory to trace **how much time each segment added on the way to a pin**.
 
 Once you see 195 hold violations in the BC row, continue to [Section 9](#optimizer) in the same shell. To resume in a new container, mount the same directory at `/work` and rerun the tool checks above, including the check that sets `OPENROAD_EXE`. Instead of calling `mktemp` again, set `root=/work/runs/session.XXXXXX` using the six characters at the end of your saved path.
 
-This `eval.sh` run checks the design files. The single `runtime_s` column in a CSV is insufficient to compute the full score. The [launcher in Section 9.3](#timed-run) measures the optimizer and the whole flow separately.
+So far `eval.sh` has evaluated only the original design. No optimizer has run yet, so the CSV’s `runtime_s` field alone cannot give you a full score. The [launcher in Section 9.3](#timed-run) measures both the time to run the optimizer and the total time through verification.
 
 <details class="ispd-proof" markdown="1">
 <summary>What if the inputs end in .gz?</summary>
@@ -1290,18 +1449,61 @@ The functional AES and JPEG inputs are already unpacked. For compressed cases, u
 ## 9. From an AES timing report to the first cell change
 {: #optimizer }
 
-The [original AES run in Section 8](#run) produced two views of the same circuit. Use the **endpoint table** to reproduce the 195 BC hold violations and the two slack metrics from [Section 7](#public-data). Use the **path reports** to trace a signal through the gates and wires. The violation count alone cannot identify a cell to change.
+We’ll use the [original AES reports from Section 8](#run) twice. First, verify the [195 BC hold violations](#public-data) and calculate how early the worst path arrives. Then pick a cell to speed up a late WC path. **A short path through the same cell can get faster too.** The original BC hold results give us a baseline for detecting that side effect.
 
 ### 9.1 From 195 endpoints to one path
 
 The [final timing reports][tcl] include `endpoints.tsv`, which gives the worst reported slack for each endpoint, scene and check. Keep rows with `BC` in column 1 and `hold` in column 2. Count the negative values in column 5, take their minimum for WNS and sum them for TNS. Divide the two results by 1,000 to convert ps to ns for comparison with the CSV.
 
-Check the two endpoints with the least slack. Fixing the worst one can leave the other setting WNS.
+Record the two endpoints with the least slack. After a fix at the first, the second can set WNS. Keep the pin names so you can track what changes.
+
+**The same count can hide a different set of failures.** In the small circuit in Figure 31A, G and H initially fail hold. After the edit, H passes, F starts failing and G loses another 1 ps of slack. Two pins still fail, even though WNS and TNS both improve.
+
+<figure class="ispd-plot" id="endpoint-rows">
+<img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/endpoint-rows.svg" alt="The failing BC hold pins change from G and H to F and G. WNS rises from −12 to −7 ps and TNS from −18 to −8 ps." width="540" height="448">
+<figcaption>Figure 31A. Match the three D pins by name. The worst violation moves from H to G, and WNS improves from −12&nbsp;ps to −7&nbsp;ps. The shortfalls of 1&nbsp;ps at F and 7&nbsp;ps at G give a new TNS of −8&nbsp;ps.</figcaption>
+</figure>
+
+<details class="ispd-proof" markdown="1">
+<summary>Python exercise · Find new failures even when the rows change order</summary>
+
+Both dictionaries pair pin names with BC hold slack in ps. The second lists the pins in a different order. Compare the sets of failing pins. `new - old` gives new failures, `old - new` gives fixes and `old & new` gives pins that failed both times.
+
+```python
+before = {"F/D": 1, "G/D": -6, "H/D": -12}
+after = {"G/D": -7, "F/D": -1, "H/D": 2}
+assert before.keys() == after.keys()
+
+def failing(report):
+    return {pin for pin, slack in report.items() if slack < 0}
+
+old, new = failing(before), failing(after)
+print("New", sorted(new - old))
+print("Fixed", sorted(old - new))
+print("Still failing", sorted(old & new))
+for report in (before, after):
+    losses = [min(0, value) for value in report.values()]
+    print("WNS", min(losses), "TNS", sum(losses), "ps")
+```
+
+```text
+New ['F/D']
+Fixed ['H/D']
+Still failing ['G/D']
+WNS -12 TNS -18 ps
+WNS -7 TNS -8 ps
+```
+
+Delete `H/D` from the second dictionary and the assertion stops the comparison. A missing row gives no evidence that the endpoint now passes. Check that both reports cover the same endpoints, scene and check type.
+
+</details>
+
+Back in AES, collect the original BC hold results. Keep this table to match pins against the modified design in Section 9.3.
 
 <details class="ispd-proof" markdown="1">
 <summary>Terminal exercise · Count violations and find the two endpoints with the worst hold slack</summary>
 
-The `awk` command reads the tab-separated rows. Column `$3` is the endpoint, `$4` the startpoint and `$5` the slack. While computing the totals, keep the two rows with the least slack.
+In the container shell from Section 8, make sure `$root` points to the original session directory. The `awk` command reads one tab-separated row at a time. Fields `$3`, `$4` and `$5` give the endpoint, startpoint and slack. It prints the totals and the two rows with the least slack. The last two commands display the first 70 lines of the hold and setup reports, respectively.
 
 ```bash
 timing="$root/input/final_timing"
@@ -1341,23 +1543,23 @@ The [public AES baseline][aesb] gives **195 endpoints, WNS ≈ −0.018568 ns an
 <figcaption>Figure 32. The two branches reproduce the public AES figures to the precision shown. Sum the original values before rounding, then compare the result with the evaluator’s summary.</figcaption>
 </figure>
 
-Convert the BC hold WNS in the [original CSV][aesb] to ps and you get about **−18.56813 ps**. With the clock arrivals and hold requirement fixed, how much delay does this endpoint need? It depends on the target.
+The figures above show six decimal places in ns. Convert the BC hold WNS from the [original CSV][aesb] to ps before rounding and you get about **−18.56813 ps**. With clock arrivals and the hold requirement fixed, there are two useful delay targets for this path.
 
 - **To clear this path’s hold violation**, delay its earliest arrival by about 18.56813 ps to reach zero slack.
 - **To bring this path within the WNS tolerance**, cover just the excess beyond 10 ps, about **8.56813 ps**. Adding 8.57 ps, for example, leaves about −9.99813 ps of slack. The path still fails hold but lies within the scoring tolerance.
 
-If another endpoint has less than −10 ps of slack, WNS still incurs a penalty. TNS depends on the sum across all failing endpoints. Near a threshold, use the full precision of the report to make the decision.
+These targets apply to one path. If another path to the same D or to a different endpoint still has slack below −10 ps, the scene still incurs a WNS penalty. For TNS, count only the worst slack at each failing endpoint. Near either limit, decide using the unrounded report values.
 
-Now open the two [OpenSTA][sta] reports to locate a segment you could change.
+Open the two [OpenSTA][sta] reports under `$root/input/final_timing` to locate a segment you could change.
 
 - **`BC_min_paths.rpt`** traces early arrivals under fast conditions. To investigate **where to add delay**, follow a path to one of the 195 hold violations we just counted.
 - **`WC_max_paths.rpt`** traces late arrivals under slow conditions. We use this report in [Section 9.2](#vt-step) to choose **where to reduce delay**.
 
 In `BC_min_paths.rpt` compare `Endpoint:` and `Startpoint:` with columns 3 and 4 of the row with the worst slack. The header may name a register, so also check the pins along the path and its final slack. Read past line 70 if necessary. The [evaluator][tcl] requests at most 20 paths per group in the detailed report. Ties and truncation can change which path appears.
 
-For the **data delay**, sum the increments (`Incr`) from the launch register’s clock-to-Q through the receiving D. For the **arrival time**, add the launch clock arrival once. The capture clock and setup or hold requirement belong on the required-time side.
+Read `Incr` as **time spent on one segment** and `Path` as **arrival time up to that point**. Sum only the increments from the launch register’s clock-to-Q through the receiving D to get the data delay. Add the launch clock arrival once to get the data arrival time. Summing the `Path` column would count earlier segments several times.
 
-Apply the same method to the late path in [Figure 7](#ispd-slack-window). Figure 1C used a 25 ps clock-to-Q delay to illustrate correct sampling. Figure 33 uses the slow case from [Section 3](#timing). It breaks the **770 ps data delay** into an 80 ps clock-to-Q delay and three more segments. Adding the 100 ps launch time gives an **arrival time of 870 ps**. The `Path` column contains running totals. Summing them would count earlier segments several times.
+For Figures 33 and 33A, let’s set AES aside and return to the small circuit where we can trace every number by hand. Start with the late path in [Figure 7](#ispd-slack-window). In the slow case from [Section 3](#timing), clock-to-Q takes 80 ps. Including the next three segments brings the **data delay to 770 ps**. Adding the 100 ps launch time gives an **arrival time of 870 ps**.
 
 <figure class="ispd-plot" id="path-ledger">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/path-ledger.svg" alt="Clock reaches L at 100 ps. The path reaches L/Q, U/A, U/Y and R/D at 180, 290, 610 and 870 ps." width="540" height="490">
@@ -1374,7 +1576,7 @@ S_{\rm setup} &= 900-870=+30\ \mathrm{ps}.
 \end{aligned}
 $$
 
-The 100 ps is the clock arrival at L. The 80 ps is the time from that edge to Q. Count each once. The 900 ps deadline comes from 800 + 140 − 40. For a hold report, reverse the subtraction and take arrival minus required time.
+Where does the 900 ps deadline come from? The current clock edge reaches R at 140 ps. The **next edge** arrives one period later at 800 + 140 = 940 ps. With a setup time of 40 ps, D must settle by 900 ps. A signal arriving at 870 ps has 30 ps to spare.
 
 <details class="ispd-proof" markdown="1">
 <summary>Rebuild the running total with Python</summary>
@@ -1399,12 +1601,21 @@ Try replacing 320 with 300. If every other increment stays fixed, setup slack ri
 
 </details>
 
+**Hold protects the value sampled on the current edge.** On the [65 ps path in Figure 1D](#first-edge), the left CK rises at 100 ps. Clock-to-Q takes 25 ps and Q to D takes 40 ps, so new data reaches D at **165 ps**. The right CK rises at 140 ps, requiring the old value at D through 140 + 35 = **175 ps**. An early arrival is a failure, so subtract the end of the hold window from the arrival time. Hold slack is 165 − 175 = **−10 ps**.
+
+<figure class="ispd-plot" id="hold-ledger">
+<img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/hold-ledger.svg" alt="The data arrives at 100 + 25 + 40 = 165 ps. The hold limit is 140 + 35 = 175 ps. The gap is 10 ps." width="540" height="440">
+<figcaption>Figure 33A. Both bars start at the same source edge. The upper bar includes 25&nbsp;ps from the left CK to Q and 40&nbsp;ps from Q to the right D. The lower bar extends 35&nbsp;ps past the arrival of the right CK.</figcaption>
+</figure>
+
+Add 20 ps to the data path alone. The new data arrives at 185 ps, giving 185 − 175 = **+10 ps** of hold slack. [Figure 1C](#two-samples) measures time from the rising edge at the left CK, so it shows the same arrival as 185 − 100 = 85 ps.
+
 <details class="ispd-proof" markdown="1">
 <summary>Reading a path in the contest version of OpenROAD</summary>
 
-Tcl is the command language used here to drive OpenROAD. `foreach` loops over scenes and checks. `max` requests late paths, `min` early ones. Use this **inside an initialized OpenROAD session**. The shell that ran `eval.sh` cannot see the circuit after that process exits.
+Run the Tcl commands below **inside an initialized OpenROAD session** with the design, libraries, modes, scenes, SDC, propagated clocks and routed RC loaded. The shell you return to after `eval.sh` exits no longer has access to that session.
 
-Run these commands in an analysis session with the design, libraries, modes, scenes, SDC, propagated clocks and routed RC already loaded. The [evaluation Tcl][tcl] shows how the evaluator generates the reports.
+Tcl is the command language used to drive OpenROAD here. The `foreach` loops visit each scene and check, requesting late paths with `max` and early paths with `min`. The [evaluation Tcl][tcl] shows how the evaluator generates its reports.
 
 ```tcl
 foreach scene {BC TC WC} {
@@ -1430,26 +1641,38 @@ This command requests at most ten paths per group and one per endpoint. To inspe
 
 ### 9.2 Try one threshold-voltage change
 
-So far the organizers’ tools have analyzed the input. **Choosing a cell, making the replacement and deciding whether to keep it are tasks for your own program.** The earlier Python examples do calculations only, so they leave `solution` empty.
+We can now identify a late path. The next step is to **decide which cell to change**. The Python examples only do arithmetic and the evaluator checks the design it receives, so `solution` is still empty. This section walks through the decisions your own optimizer will need to make.
 {: #vt-step }
 
-**Why start with WC setup after studying BC hold?** Fixing early BC arrivals would mean delaying those branches. For a first edit, try a VT swap that fits the existing site. Its purpose here is to speed up a late WC path. A short BC path through that cell can get faster too, so the **BC report checks for side effects**.
+For the first trial, **speed up a late WC path with a faster cell**. A lower-VT replacement with the same footprint fits in the existing space. Early BC arrivals need more delay, so check the paths through that cell at BC as well.
 
-In the actual `WC_max_paths.rpt`, pick a path with negative setup slack. Look for a combinational cell with a faster, lower-VT variant that fits the same site and footprint. Test cells in order of estimated delay savings on this path, largest first. Break ties by full instance name.
+Choose a path with negative setup slack in `WC_max_paths.rpt`. Find the combinational cells on that path with eligible replacements. Test them in order of estimated delay savings on this path, largest first. Break ties by full instance name.
 
-Suppose the NAND swap in [Section 4](#moves) saves 5.34 ps at WC and 2.12 ps at BC. Hold all other increments fixed. A path with −4 ps of WC setup slack reaches **−4 + 5.34 = +1.34 ps**. A different path through the same NAND with +1 ps of BC hold slack reaches **1 − 2.12 = −1.12 ps**. The swap fixes one setup violation and creates a hold violation.
+Consider two paths to S and H through the NAND in Figure 34. Suppose the swap from [Section 4](#moves) saves 5.34 ps at WC and 2.12 ps at BC, with all other increments fixed. WC setup slack at S becomes **−4 + 5.34 = +1.34 ps**, so S passes. If H starts with just 1 ps of BC hold slack, it ends up at **1 − 2.12 = −1.12 ps**, a new violation.
 
-Log new violations separately from the hold penalty. A −1.12 ps slack alone falls inside the WNS tolerance but contributes to TNS. With more initial hold margin at H, as in Figure 34, the same swap can leave both paths passing.
+**If H starts with at least 2.12 ps of slack in this example**, it still passes after the swap, as Figure 34 shows. In the tighter case above, −1.12 ps is a violation within the WNS tolerance. It still adds 1.12 ps to the total shortfall. Record new violations separately from the hold penalty.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/vt-trial.svg" alt="The same NAND drives a long path to S and a short path to H. Both arrivals move earlier after a faster cell replaces it." width="540" height="484">
 <figcaption>Figure 34. Replacing U advances both arrivals. S gains setup margin and H loses hold margin. In this drawing H starts with enough slack to keep passing hold after the change.</figcaption>
 </figure>
 
-Two paths alone cannot tell us whether to keep the swap. For the first experiment, keep an edit for further verification only if it **passes legality checks, improves the overall setup score and increases neither the hold penalty nor electrical violations in any scene**.
+Use the following screening rule for this first experiment. **The design must pass legality checks, the overall setup score must improve, and no scene may show an increase in the hold penalty or electrical violations.** Even a swap that passes this screen can lose points on power or runtime. Section 9.3 checks the full score.
 
-1. **Build a legal move set.** Exclude protected objects and prohibited target cells. Require identical function, pin interface, site and dimensions for this experiment. Verify the actual library entries and approved group for each replacement.
-2. **Estimate the local benefit.** Interpolate the original and proposed timing arcs at the observed input slew and output load. Estimate the change in load on the preceding driver. Check every affected downstream branch for lost hold margin.
+<details class="ispd-proof" markdown="1">
+<summary>When can a new −1.12 ps violation change the decision?</summary>
+
+Apply the [two limits in Section 6](#hold-limits) to this swap. Hold the other slacks fixed and suppose the worst existing shortfall in this scene is 8 ps. A new shortfall of 1.12 ps leaves WNS at −8 ps.
+
+- Starting at −900 ps, TNS becomes −901.12 ps. The shortfall remains within 1,000 ps, so the TNS penalty also stays unchanged. The trial can proceed to the other checks.
+- Starting at −999.5 ps, TNS becomes −1,000.62 ps, exceeding the limit by 0.62 ps. Our first experiment **rolls back any increase in the hold penalty**, so this trial fails.
+
+Both cases add one failing pin. The difference is **the sum of the existing shortfalls**.
+
+</details>
+
+1. **Find eligible replacements.** Exclude protected objects and prohibited target cells. Check the library entries to confirm that both cells belong to the same approved replacement group. For this first experiment, require identical function, pin interface, site and dimensions.
+2. **Estimate delay changes on nearby paths.** Interpolate the original and proposed timing tables at the observed input slew and output load. Estimate the change in load on the preceding driver. Check the hold margin on every downstream branch.
 3. **Test one edit in isolation.** Change one instance in a working copy. Update parasitics as needed and propagate timing in every scene. Check whether the critical path or the worst corner changed. If you reject the trial, verify that the parent design and its metrics are intact before trying the next candidate.
 4. **Verify the saved design.** Export the trial DEF and Verilog together. In a local experiment, use the evaluator in [Section 9.3](#timed-run) to check placement and logic, route the result and measure all scenes under the same conditions as the parent. The [final timing step][refresh] reloads extracted wire parasitics from SPEF (Standard Parasitic Exchange Format) in a fresh process.
 5. **Keep a verified checkpoint.** Store the two files and their hashes in one directory. Record the directory as the new checkpoint only after the checks pass. If a later attempt fails, restore both files together. If no changed design qualifies, report a failed run.
@@ -1499,7 +1722,7 @@ A stable instance ID is a useful last tie-breaker. Avoid creating a priority rul
 ### 9.3 Validate the output and time the optimizer
 {: #timed-run }
 
-If you already have a modified DEF and Verilog pair, the expandable example checks those files. If your optimizer is ready, the commands that follow measure runtime and the full score. If `solution` is still empty, skip to the [two paths in Section 10](#rank-edits). You can work through them by hand.
+If `solution` is still empty, go straight to the [two paths in Section 10](#rank-edits). You can compare them by hand. With a modified DEF and Verilog pair, use the expandable example below to check those files. To obtain a **full score including runtime**, you’ll need to run your optimizer through the launcher.
 
 <details class="ispd-proof" markdown="1">
 <summary>Check a saved pair without timing the optimizer</summary>
@@ -1514,7 +1737,7 @@ bash evaluator/eval.sh aes "$root/recheck" \
 
 </details>
 
-For a timed run, put your own optimizer, `setup.sh` and `run.sh` in `/work/solution`. Run `(cd /work/solution && bash setup.sh)` once in the container. The parentheses keep the directory change local to the installation step. The [launcher][launcher] assumes setup is complete. It sets environment variables and appends four arguments to your command.
+Put your optimizer, `setup.sh` and `run.sh` in `/work/solution`. Run `(cd /work/solution && bash setup.sh)` once in the container. The parentheses limit the directory change to installation. The next line shows how the [launcher][launcher] invokes `run.sh` after setting the environment. It fills in the four arguments for you, so skip typing this line.
 
 ```text
 run.sh <input_dir> <platform_dir> <output_dir> <top_module>
@@ -1543,7 +1766,7 @@ The child inherits `BENCHMARK_DIR`, `PLATFORM_DIR`, `ADDITIONAL_LEFS` and `ADDIT
 
 </details>
 
-After setup, run the following from the repository root inside the container. Replace `trial-01` with a fresh directory name on each subsequent run.
+After setup, run the following in `/work/ISPD27-Contest` inside the container. Use the `$root` directory from Section 8. Replace `trial-01` with a fresh directory name on each subsequent run. The `&&` operators ensure that scoring runs only after successful execution and evaluation, and that the last command prints the result only if scoring succeeds.
 
 ```bash
 # Timed run from the checkout root, after setup
@@ -1566,9 +1789,11 @@ python3 -m json.tool "$run/evaluation/score.json"
 <figcaption>Figure 36. The green interval ends when the optimizer finishes. The flow timer also covers validation and evaluation. A separate call to score.py combines the results with the reference files.</figcaption>
 </figure>
 
-In the final command’s output, `score` is the total including runtime. To diagnose a loss as in [Section 6](#score), compare `ppa` (setup plus power), the hold penalty and runtime terms under `components`. Open `scenarios` to find the conditions responsible.
+The final command prints `score`, the total including runtime. As in [Section 6](#score), compare `ppa` (setup plus power), the hold penalty and the runtime terms under `components`. Use `scenarios` to locate the conditions that changed.
 
-Read `tool.log` and `evaluation.log` in the trial directory. Under `evaluation/`, inspect `legality.json`, `summary.csv`, `final_timing/`, `runtimes.json` and the resulting `score.json`. Preserve the evaluated files. If the [score command][eval] fails because the reference path is wrong or the output name is taken, correct the path or choose a new score filename and rerun just `score.py`. If validated files changed or the timing record is missing, start a fresh timed run.
+For example, if BC hold changed, select the BC hold rows in the original `$root/input/final_timing/endpoints.tsv` and the trial’s `$run/evaluation/final_timing/endpoints.tsv`. Match pin names as in Figure 31A to identify both the fixes and the new failures.
+
+Check `tool.log` and `evaluation.log` in `$run` and inspect `legality.json`, `summary.csv`, `final_timing/`, `runtimes.json` and `score.json` under `evaluation/`. Preserve the evaluated files. If the [score command][eval] failed only because a reference path was wrong or the output name was taken, correct the path or choose a new filename and rerun just `score.py`. If the validated files changed or the timing record is missing, start a fresh timed run.
 
 <details class="ispd-proof" markdown="1">
 <summary>What to inspect when the tool exits successfully but the score is missing</summary>
@@ -1587,24 +1812,33 @@ A standalone `eval.sh` run lacks a timed launcher record. The contest’s treatm
 
 ## 10. Which cell should change next?
 
-Start with the legal edit that promises the largest net gain across all affected endpoints. A large speedup on one path can have surprisingly little effect on the score.
+Suppose we have verified a NAND swap like the one in Section 9.2. Should we try to speed up that same gate again? **First find the path with the least setup slack in the edited circuit.** A different path, one that bypasses the gate, may already be limiting WNS. Speeding up the same gate again would then leave WNS unchanged.
 {: #rank-edits }
 
 ### Why a 5 ps speedup can improve WNS by just 1 ps
 {: #why-a-faster-path-can-leave-wns-unchanged }
 
-Section 9.2 ranked cells by how much faster they could make one critical path. Suppose a VT swap on a NAND gate saves 5 ps on path A. In Figure 37, setup WNS improves by **only 1 ps** because path B takes over as the worst path.
+Consider two paths A and B that end at the same D, as in [Figure 8A](#one-endpoint). In Figure 37, **B originally arrives just 1 ps before A and becomes the later path when we trim 5 ps from A**. The setup WNS improvement is limited to that original 1 ps gap.
 
-A and B feed the same D with the same deadline. Assume every other path has slack better than −39 ps. Before the swap A sets WNS at −40 ps and B has −39 ps. After the swap A reaches −35 ps, so B sets WNS at −39 ps. Even saving another 5 ps on A would leave WNS unchanged.
+Assume the deadlines are the same and all other paths have more than −39 ps of slack. Before we replace the NAND on A, the slacks are −40 ps on A and −39 ps on B. After the swap A reaches −35 ps while B stays at −39 ps. Taking the smaller slack each time gives **−40 → −39 ps** for WNS.
 
-To spot this switch in a report, record the original critical path (the one with the least slack). Keep the scene, clock edges, transitions and **ordered pins and arcs**. Two paths can share both endpoints and still diverge in between. After the swap, check that exact path alongside the new worst path. If A itself gains less than 5 ps, look for changes in slew, load, routing and clock arrival along the way.
+TNS also improves by just 1 ps because we count the worst slack at this D **once**. Saving another 5 ps on A alone would improve neither WNS nor TNS while B stays where it is. Look at B next.
 
 <figure class="ispd-plot" id="choose-edit">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/path-switch.svg" alt="Path A improves from −40 to −35 ps. The other path through B stays at −39 ps, limiting the WNS gain to 1 ps." width="540" height="457">
 <figcaption>Figure 37. Both routes end at the same register. Saving 5&nbsp;ps on A buys only 1&nbsp;ps of WNS because B now determines the latest arrival.</figcaption>
 </figure>
 
-Now compare edits that affect several endpoints. For each endpoint, take the smallest slack among its paths. The smallest of those values, capped at zero, gives WNS. Remember to include the worst **unaffected** endpoint. It could take over after the edit.
+<details class="ispd-proof" markdown="1">
+<summary>Did the worst path change, or did the edit save less time than expected?</summary>
+
+Before the swap, record the critical path (the path with the least slack). Keep the scene, clock edges, transitions and **ordered pins and arcs**. Two paths can share both endpoints and still diverge in between.
+
+Afterward, check the original path A alongside the new worst path. If A has −35 ps of slack and B is now worst, A delivered the full 5 ps. If A itself has −38 ps, it gained just 2 ps. Follow A to see where slew, load, routing or clock arrival differed from your prediction.
+
+</details>
+
+**What if one gate feeds several registers?** For a NAND with several destinations, as in [Section 9.2](#vt-step), take the worst slack at each D. One edit can reduce violations at several D pins, and each reduction counts toward TNS. For WNS, check even the pins the edit left untouched. One of them could now have the worst slack.
 
 For TNS, sum the negative endpoint slacks. Unchanged terms cancel when we subtract the old total from the new one. Let A denote the set of affected endpoints, with slack Sᵢ before the edit and estimated slack S′ᵢ afterward. Then
 
@@ -1613,14 +1847,16 @@ $$
 \left[\min(0,S'_i)-\min(0,S_i)\right].
 $$
 
-Consider a new example. Three endpoints in one scene have negative setup slack, at −40, −38 and −5 ps. The original WNS is **−40 ps** and TNS is **−83 ps**. Try each edit on a fresh copy of that circuit.
+Here A denotes a set of endpoints, separate from the path label in Figure 37. Taking the minimum with zero keeps spare margin out of TNS. A change from −5 ps to +3 ps saves 8 ps on a path but contributes only 0 − (−5) = **+5 ps** to TNS.
+
+How does that change the choice of edit? Suppose **three different endpoints** fail setup in one scene with slacks of −40, −38 and −5 ps. WNS is **−40 ps** and TNS is **−83 ps**. Try each of two edits on a fresh copy of this design.
 
 | Edit | New slacks (ps) | WNS gain | TNS gain |
 |---|---|---:|---:|
 | Save 20 ps on the worst path | −20, −38, −5 | 2 ps | 20 ps |
 | Save 8 ps at all three endpoints | −32, −30, +3 | 8 ps | 21 ps |
 
-The first edit cuts 20 ps from the original worst path, so the rule in Section 9.2 would try it first. But the second endpoint, still at −38 ps, limits the WNS gain to 2 ps. The other edit gains 8 ps of WNS and **8 + 8 + 5 = 21 ps** of TNS. The third endpoint had only 5 ps to recover. That makes the second edit better on both setup terms. We still need to check hold and power.
+**In this example the second edit, saving 8 ps at each endpoint, wins on both setup metrics.** The first edit saves 20 ps on the original worst path, but the −38 ps at the next endpoint limits the WNS gain to 2 ps. The second improves WNS by 8 ps and TNS by **8 + 8 + 5 = 21 ps**. Only 5 ps of violation was available to fix at the last endpoint. Check hold and power before keeping the edit.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/edit-ranking.svg" alt="One edit gains 2 ps of WNS and 20 ps of TNS. A second edit applied to the original gains 8 ps and 21 ps respectively." width="540" height="531">
@@ -1666,7 +1902,14 @@ A **conflict graph** helps us choose which edits to try together. Draw a dot for
 
 For hold, the same arithmetic tells us where to add delay. Track the two largest deficits in each scene and the sum of all deficits. On AES, where the WNS penalty is large, a near tie could mean we need to fix both of the worst endpoints. On JPEG, where TNS dominates, reducing many small deficits can be worth more.
 
-At an endpoint with −3 ps of hold slack, an extra **3 ps** of early data delay would bring hold slack to zero if everything else stayed fixed. A buffer that adds 16 ps still recovers only 3 ps of hold TNS there. If it also delays the late arrival by 16 ps, we lose the full 16 ps of setup margin.
+**How much delay can we add to fix a 3 ps hold violation?** Suppose the same D has −3 ps of BC hold slack and +10 ps of WC setup slack. If the edit adds equal delay in both corners and other paths stay fixed, **anywhere from 3 to 10 ps** works. The earliest arrival needs at least 3 ps of delay. The latest can afford at most 10 ps.
+
+<figure class="ispd-plot" id="hold-window-cost">
+<img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/hold-window-cost.svg" alt="Adding 3 ps brings hold slack to zero and leaves 7 ps for setup. Adding 16 ps raises hold slack to +13 ps but drops setup slack to −6 ps." width="540" height="426">
+<figcaption>Figure 39A. The dots show hold and setup slack at the same D. A dot in the red region on the left fails its check. In the middle pair, hold reaches zero and setup still has 7&nbsp;ps to spare.</figcaption>
+</figure>
+
+Adding 16 ps brings hold slack to +13 ps but still recovers only 3 ps of hold TNS at this D. It also creates a setup violation of 10 − 16 = **−6 ps**. A real buffer has different delays at different corners. Check for **at least 3 ps of extra delay at BC and at most 10 ps at WC**, then check the other scenes and branches of the net.
 
 <details class="ispd-proof" markdown="1">
 <summary>How to choose buffer sites by dynamic programming, with a worked example</summary>
@@ -1709,9 +1952,9 @@ This shortcut can fail for hold because a faster path can deliver data too early
 ### When is a full evaluation worth the time?
 {: #decide-when-to-spend-a-full-evaluation }
 
-Run the full evaluation before adopting a new rule and when checking whether a fast filter overlooks good candidates. Evaluating every edit during the search can use up the entire budget on just a few cells.
+Before adopting a rule, **use full evaluations to find out whether a fast filter discarded better edits**. Routing and scoring every edit during the search could consume the budget after just a few tries. A separate experiment can measure how often the shortcut misleads us.
 
-For a test sample, take highly ranked edits, some near the cutoff and a random subset of rejects. Run **every edit in the sample** through all four checks below, even the ones the fast filter would have dropped. Otherwise we will never find out how good the rejects were.
+Build a sample from highly ranked edits, edits near the cutoff and a random subset of rejected edits. Run **every edit in that sample** through all four stages below, including the rejects. This lets us compare the rankings from the fast and full evaluations on exactly the same edits.
 
 | Evaluation step | What to measure | Main blind spot |
 |---|---|---|
@@ -1720,23 +1963,35 @@ For a test sample, take highly ranked edits, some near the cutoff and a random s
 | Reloaded candidate, full scene reports, placement and routing checks | How much of the predicted gain survives export and routing | Differences from the official flow |
 | Official scripts on a clean run | Score change for the complete run, including time costs | Hidden designs and final machine |
 
-In Figure 41 the filter keeps the best candidate but misses ranks 2 and 7. It keeps eight of the top ten, so **top-10 recall is 80%** on this sample.
+In Figure 41, **80% top-10 recall means the filter kept eight of the ten best edits according to the full evaluation**. In this sample it kept the winner but missed ranks 2 and 7. The denominator is the top ten. To find the fraction of retained edits that made the top ten, we would also need the total number retained.
 
-The ranks alone cannot tell us how much the best rejected edit would have improved the score or how often a predicted gain turned into a loss. For the first quantity, read the measured score change for rank 2, the better of the two rejects. For the second, divide the number of predicted gains that became losses by the number of predicted gains evaluated. A high correlation can hide both problems.
+Finding eight tells us little about the cost of a miss. The runner-up might be worth far more than the seventh-place edit. Record the **measured gain of the best rejected edit**, here the runner-up. Also count how often an edit predicted to help actually reduced the score. The ranks alone cannot tell us either quantity.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/top-recall.svg" alt="A fast filter retains eight of the top ten fully evaluated candidates, missing ranks two and seven." width="540" height="356">
 <figcaption>Figure 41. Rank this sample by full evaluation first. The filter misses ranks 2 and 7, so its top-10 recall is 8/10. Inspect the missed candidates to see what the filter overlooks.</figcaption>
 </figure>
 
-Even a filter that keeps excellent candidates may leave too little time to verify and apply them. Evaluating the selection rule and evaluating the finished tool therefore take two different tests.
+A filter can find excellent edits yet leave time to verify only a few. It takes two comparisons to separate the quality of its choices from the score it can deliver before the deadline.
 
 ## 11. Equal edit counts or equal time?
 
-**Match edit counts to compare selection quality. Give both tools the same time budget to choose one for submission.** Suppose one rule changes 20 cells in a minute and another changes 50. A higher score for the second rule could reflect better choices or simply more applied edits. Start both from the same circuit. Compare **Q₀, the score before runtime costs, after 20 edits each**. Then compare **Q, the full score, after a minute each**.
+**Match actual edit counts to compare the choices. Give both methods the same time budget to choose a tool for submission.** Suppose rule A can change 20 cells in a minute and rule B can change 50. A higher score for B could come from choosing better cells or simply from changing 30 more of them.
 {: #compare-methods }
 
-Once the optimizer consistently writes legal files, I would run the following experiments in order. Pick a control, vary one thing at a time and decide in advance what outcome would make you drop the idea.
+Start both rules from the same circuit and allow only the same kind of VT swap. Here is a hypothetical example in which the two comparisons give different winners.
+
+1. **Stop and verify after 20 swaps each.** Suppose the scores before runtime costs, Q₀, are 0.060 for A and 0.040 for B. **A leads by 0.020 points** at the same count.
+2. **Allow 60 seconds each.** Suppose A still has 20 swaps and Q₀ of 0.060, while B reaches 50 swaps and Q₀ of 0.090. If each pays 0.010 points for runtime, the full scores Q are 0.050 for A and 0.080 for B. **B now leads by 0.030 points.**
+
+<figure class="ispd-plot" id="matched-trials">
+<img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/matched-trials.svg" alt="At 20 edits each, A scores 0.060 and B scores 0.040 before runtime. With 60 seconds each, the full scores are 0.050 for A and 0.080 for B." width="540" height="428">
+<figcaption>Figure 41A. A longer bar means a higher score. The top pair compares the first 20 edits under each rule. The bottom pair includes every verified edit that fit in the time budget and deducts the runtime cost.</figcaption>
+</figure>
+
+The second comparison assumes equal time costs to keep the arithmetic simple. In practice, one tool might finish early or the evaluator might take longer to reroute one design. Set the **same time limit** for both tools, then calculate the [Section 6](#score) costs from the measured tool time and flow time of each run.
+
+Once we have a winner, we can isolate the choices responsible for the difference. As soon as both tools reliably produce legal designs, I would run the following experiments in order. Decide in advance what to hold fixed and which result would rule out each proposed change.
 
 | Experiment | Keep fixed | Change | Evidence to compare |
 |---|---|---|---|
@@ -1746,7 +2001,7 @@ Once the optimizer consistently writes legal files, I would run the following ex
 | 4. Test update frequency | Same edit cap and wall-clock budget | Rank once, after each small batch or after each edit | Total score change after the cost of timing updates |
 | 5. Test generalization | Freeze all settings and stopping rules | Run on untouched circuit families and scan modes | Legal completion on every case and evidence that the same change helps on unfamiliar designs |
 
-For the selection test, count the edits that actually reach the output. If a rule runs out of candidates, report the shortfall and compare both at a count they can reach. For the time test, give both the same elapsed time, including the time needed to check and write the final design. These tests can have different winners.
+Count only edits that survive in the output. If one rule finds just 17 eligible edits, report the shortfall of three and compare both rules at 17. Under the time limit, both must finish verification and write their output within the budget.
 
 The score itself also charges for time. Suppose one extra timing update on AES improves Q₀, the score before time costs, by 0.010 points. If tool and flow time increase by the same number of seconds, the [cost in Section 7](#design-costs) puts the break-even point at 0.010 / 0.0007955 ≈ **12.6 extra seconds**. At 15 seconds, the net change is 0.010 − 15 × 0.0007955 ≈ **−0.0019 points**. If routing time also changes, use the two measured time differences separately.
 
@@ -1755,7 +2010,7 @@ The score itself also charges for time. Suppose one extra timing update on AES i
 <figcaption>Figure 42. The horizontal axis assumes equal increases in tool and flow time on AES. Past the crossing, the extra time costs more than the timing refresh earns.</figcaption>
 </figure>
 
-A rule can win both tests on AES and still fail on an unfamiliar circuit. In Figure 43, set one design family aside, develop the rule on the other three, then freeze it before testing on the family you set aside. Repeat with each family in turn.
+The last experiment asks **whether a gain on one design carries over to unfamiliar circuits**. In Figure 43, we set aside one of four public circuit families and develop the rule on the other three. Freeze the rule before testing on the held-out family. Repeat four times, holding out a different family each time.
 
 Keep AES and its scan variant together. Do the same for JPEG. A scan design reuses much of the original logic, so splitting paths at random can put almost identical circuits on both sides. With only four public families, report results for each design and highlight the largest loss. Eight hidden cases will ultimately decide the contest.
 
@@ -1778,15 +2033,19 @@ Keep AES and its scan variant together. Do the same for JPEG. A scan design reus
 
 To see what went wrong, match violations by scene, check type and full endpoint name. Preserve clock and transition information when comparing paths. If an edit fixes five violations and introduces six, a net increase of one hides eleven changes.
 
+For example, suppose the hold violations in one scene change from `{A/D, B/D, C/D}` to `{A/D, X/D, Y/D}`. Both counts are three, but B and C recovered while X and Y started failing. Compare the old and new slack at A separately.
+
 Run the control and candidate sequentially on the same machine. If runtime could decide the winner, repeat the comparison in reverse order. If even the shared loading phase slows down, you cannot attribute the entire difference to the change under test.
 
 Reserve enough time for verification and export based on your slower runs. Measure elapsed time with a monotonic clock, which keeps counting forward when the system clock is reset. Start another trial only if it can finish before you need that reserve.
+
+For a 60-second budget, suppose verification and export need 8 seconds. With 48 seconds gone, we have 60 − 48 − 8 = **4 seconds** left for search. If the next trial needs 6 seconds, stop here and return the last verified pair of files.
 
 </details>
 
 ### Where I expect the research to go
 
-The [contest description][rules] emphasizes improving setup TNS. I expect the trade-off between better candidate selection and the time needed to refresh timing to matter most as the search progresses.
+The [contest description][rules] identifies setup TNS improvement as a central goal. I expect **when to update timing** to become one of the most consequential choices. Another update may change which cell we pick next. In the AES example above, even a gain of 0.010 points from that choice is almost gone after 12.6 extra seconds.
 
 The organizers expect to settle weights after Alpha. As of December 14, 2026, the [discussion of aggregation][weights] leaves open how the eight design scores will determine the final ranking. Keep the raw measurements so you can rescore unchanged outputs if the weights change.
 
@@ -1794,7 +2053,7 @@ The organizers expect to settle weights after Alpha. As of December 14, 2026, th
 
 [LEGO-Size][lego] studies gate sizing and [BUFFALO][buffalo] studies buffering. A useful first question for a learned model here is which legal edit deserves the next expensive timing check. For every trial, record the **state** (for example, path slacks and loads), the **action** (the cell and its replacement) and the **reward** (the measured score change). Keep rejected trials and elapsed time too. Leave unmeasured rewards blank so a failed measurement stays distinct from a measured gain of zero.
 
-Compare a fixed rule that follows the initial ranking, an adaptive rule that updates it as slack changes and a model trained to rank edits. Each rule sends its highest-ranked edit for verification. If all three choose the same edit in Figure 44, only their decision costs can distinguish them under identical conditions. If they choose different edits, give each the same verification budget and compare measured gains.
+Give three methods the same candidates in Figure 44. A **fixed rule** follows the initial ranking. An **adaptive rule** updates the order when slacks change. A **learned model** predicts the gain from past examples. If all three choose the same edit and everything downstream is identical, extra decision time only costs points. If they choose different edits, compare the total scores of the designs they can verify within the same time budget.
 
 Measure where the time goes before deciding whether to use a GPU. Include model loading, feature extraction, data transfers to the GPU and inference. Suppose a 100-second run spends 90 seconds on routing. If that 90% stays unchanged, even eliminating the other 10 seconds gives a speedup of just 100/90 ≈ **1.11×**.
 
@@ -1806,7 +2065,7 @@ Measure where the time goes before deciding whether to use a GPU. Include model 
 ## 12. From a local result to a submission
 {: #delivery }
 
-A submission must run on a machine without your development files. As of December 14, 2026, registration had closed. The next milestone on the [public schedule][contest] was Alpha, the first chance to check that the tool runs to completion in the organizers’ environment.
+The DEF and Verilog in [Section 1](#contest-task) are **the outputs of a single run**. The contest submission is **the program that produces both files for an unfamiliar design**. It has to run without local development files or outputs from earlier tests. As of December 14, 2026, registration had closed. The next milestone on the [public schedule][contest] was Alpha, a chance to check that the program runs to completion in the organizers’ environment.
 
 | Organizer date | Event | A useful target for the team |
 |---|---|---|
@@ -1820,6 +2079,8 @@ A submission must run on a machine without your development files. As of Decembe
 The [submission guidelines][rules] specify the supplied environment. For the final evaluation, the organizers will use **Apptainer**, a container runtime that starts the tool inside a packaged software environment. Plan around **16 physical CPU cores/threads, 64 GB memory, one 40 GB NVIDIA A100 and 200 GB disk**. Additional setup must finish in under two hours. The stated tool limit is seven hours. After Alpha, check the revised limits for both tool time and total flow time.
 
 Eligible participants with university email addresses may get limited access to the Purdue Anvil computing cluster after submitting a working Alpha, with possible additional access after a working Beta. Availability and allocation can change.
+
+**How will the organizers run the submission?** First, `setup.sh` prepares the environment. For each design, the organizers invoke `run.sh` to read that input and produce fresh DEF and Verilog files. Try running a second design locally right after AES. If connections specific to AES leak into the second output, check for stale files or hard-coded paths.
 
 For the final rehearsal, start from the ZIP itself. A **checksum** is a number computed from the bytes of a file. Calculate it on the archive you tested so the organizers can check the uploaded copy.
 
@@ -1841,14 +2102,16 @@ For the final rehearsal, start from the ZIP itself. A **checksum** is a number c
 
 ### Back to the first clock edge
 
-The sensor needs [the state `10` in Figure 1C](#two-samples) when an object first arrives. The left Q shows the current 1 while the right Q remembers the previous 0. That is how the circuit distinguishes an arrival from continued presence, `11`.
+Our sensor reported `0, 1, 1, 0`. With the current reading on the left and the previous one on the right, the outputs follow [`00 → 10 → 11 → 01`](#two-samples). That gives `rose` the sequence **0 → 1 → 0 → 0**, counting one object once. The bit we had to protect was **the old 0 on the right** when the first 1 arrived.
 
-Add 20 ps to both delays from [Section 3](#timing), 65 ps and 770 ps. The earliest arrival is **85 ps**, 10 ps past the 75 ps hold limit for the current 0 in [Figure 1D](#first-edge). The latest is **790 ps**, 10 ps before the 800 ps deadline for the next 1.
+Set time zero when the left side samples the first 1. The right clock edges arrive at 40 and 840 ps. The right D in [Figure 1D](#first-edge) must hold 0 through **40 + 35 = 75 ps** and reach 1 by **840 − 40 = 800 ps**.
 
-More skew delays the right CK and consumes hold margin. Try increasing the period in the [timing lab](#timing). The hold deadline for the current edge stays put.
+In [Section 3](#timing) the earliest and latest arrivals were 65 and 770 ps. Delay both by 20 ps and they become **85 and 790 ps**. The data now clears **each end of the window by 10 ps**.
 
 <details class="ispd-proof" markdown="1">
-<summary>Check the arithmetic at 50 and 55 ps of skew</summary>
+<summary>Compare a longer period with 50 ps and 55 ps of skew</summary>
+
+Only the second deadline moves when the clock period grows. In the [timing lab](#timing), keep skew at 40 ps and added delay at 20 ps. Increase the period from 800 to 850 ps. Setup slack rises from 10 to 60 ps, but the old 0 still has to last until 75 ps. More skew moves both right CK edges later and consumes hold margin.
 
 Use an 800 ps period and 20 ps of added delay. Increasing skew from 40 to 50 ps brings **hold slack to exactly zero**.
 
@@ -1866,11 +2129,13 @@ At s = 55 ps, hold slack is 85 − 55 − 35 = −5 ps. Raise the added delay fr
 
 </details>
 
-Return to the original settings in [Figure 17](#ispd-ppa-tradeoff), **800 ps period and 40 ps skew**. To meet both timing checks at F/D, choose the small buffer. Its 20 ps delay moves hold slack from −10 to +10 ps and setup slack from +30 to +10 ps. The stronger buffer adds just 8 ps and leaves hold 2 ps short.
+The same calculation applies to F/D in [Figure 17](#ispd-ppa-tradeoff) at **800 ps period and 40 ps skew**. The small buffer adds 20 ps and meets both checks. The stronger one adds only 8 ps. The 1 arrives at 65 + 8 = 73 ps, still 2 ps short of the 75 ps hold boundary.
 
-**Does that earn any contest points?** Suppose F/D was the only hold failure in this scene and all other paths and scenes are unchanged. **The timing score stays the same.** The initial −10 ps was already within the [WNS tolerance](#hold-limits). With just one failure, TNS was also −10 ps, well within its allowance. Setup passed before and after. If the only other change is an increase in whole-chip dynamic power, the total score falls.
+**Does fixing the violation with the small buffer earn points?** Suppose F/D was the only hold failure in this scene and all other paths and scenes are unchanged. **The timing score stays the same.** With just one violation, hold WNS and TNS both started at −10 ps. Under the [scoring formula](#hold-limits), the worst shortfall was exactly at the 10 ps threshold and the total was well below 1,000 ps. Both penalties were already zero. Setup passed both before and after. If the only other change is higher whole-chip dynamic power, the total score falls.
 
-In the actual branch circuit, buffering F/D also changes the load on the driver feeding G/A. That is why we reload the edited DEF and Verilog and check both branches in every scene. On [AES, where the BC count fell from 195 to seven](#public-data), the input exceeded both limits, so removing those excesses recovered 0.412158 hold points. **Use the path to calculate how much delay a signal needs. Use the whole-chip score to decide whether to keep the edit.**
+On [AES, where the violation count fell from 195 to seven](#public-data), the input exceeded both thresholds. Bringing both shortfalls within the limits recovered **0.412158 points** on BC hold. The difference between these examples comes from **how far the worst and total shortfalls exceeded their thresholds**. The count alone cannot tell us the gain.
+
+In practice, buffering F/D also changes the load on the driver feeding G/A. That is why we reload the edited DEF and Verilog and check both branches in every scene. **Use the path to calculate how much delay a signal needs. Decide whether to keep the edit by weighing timing, power, placement, routing and runtime for the whole design.**
 
 [power-metrics]: https://github.com/ABKGroup/ISPD27-Contest/blob/d8c5a39b0ca15f7b7cd516db3e1ab536946695d0/evaluator/internal/metrics.py#L98-L103
 [clock-skew]: https://ocw.mit.edu/courses/6-004-computation-structures-spring-2009/7a5ce30a411c6b755cc53e6bf9ff0306_MIT6004s09tutor07sol.pdf#page=12

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="428" viewBox="0 0 540 428" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Which rule wins the comparison?</title>
+<rect x="0.6" y="0.6" width="538.8" height="426.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">41A</text>
+<path d="M68 20L68 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="82" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">TWO RULES  /  SAME INPUT</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Which rule wins the comparison?</text>
+<rect x="16" y="90" width="508" height="155" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="34" y="120" text-anchor="start" fill="#142e45" font-size="19" font-weight="670">20 edits each</text>
+<text x="504" y="120" text-anchor="end" fill="#52677b" font-size="17" font-weight="500">Score before runtime</text>
+<path d="M35 134L505 134" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M163 145L163 229" stroke="#cddae2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="37" y="170" text-anchor="start" fill="#275bb2" font-size="19" font-weight="740">A</text>
+<text x="72" y="170" text-anchor="start" fill="#142e45" font-size="17" font-weight="500">20 edits</text>
+<rect x="163" y="152" width="201.0" height="24" rx="2" fill="#275bb2" stroke="none" stroke-width="1.5"/>
+<text x="374.0" y="170" text-anchor="start" fill="#275bb2" font-size="18" font-weight="690">0.060</text>
+<text x="37" y="217" text-anchor="start" fill="#007964" font-size="19" font-weight="740">B</text>
+<text x="72" y="217" text-anchor="start" fill="#142e45" font-size="17" font-weight="500">20 edits</text>
+<rect x="163" y="199" width="134.0" height="24" rx="2" fill="#007964" stroke="none" stroke-width="1.5"/>
+<text x="307.0" y="217" text-anchor="start" fill="#007964" font-size="18" font-weight="690">0.040</text>
+<rect x="16" y="254" width="508" height="155" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="34" y="284" text-anchor="start" fill="#142e45" font-size="19" font-weight="670">60 seconds each</text>
+<text x="504" y="284" text-anchor="end" fill="#52677b" font-size="17" font-weight="500">Full score</text>
+<path d="M35 298L505 298" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M163 309L163 393" stroke="#cddae2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="37" y="334" text-anchor="start" fill="#275bb2" font-size="19" font-weight="740">A</text>
+<text x="72" y="334" text-anchor="start" fill="#142e45" font-size="17" font-weight="500">20 edits</text>
+<rect x="163" y="316" width="167.5" height="24" rx="2" fill="#275bb2" stroke="none" stroke-width="1.5"/>
+<text x="340.5" y="334" text-anchor="start" fill="#275bb2" font-size="18" font-weight="690">0.050</text>
+<text x="37" y="381" text-anchor="start" fill="#007964" font-size="19" font-weight="740">B</text>
+<text x="72" y="381" text-anchor="start" fill="#142e45" font-size="17" font-weight="500">50 edits</text>
+<rect x="163" y="363" width="268.0" height="24" rx="2" fill="#007964" stroke="none" stroke-width="1.5"/>
+<text x="441.0" y="381" text-anchor="start" fill="#007964" font-size="18" font-weight="690">0.080</text>
+</svg>

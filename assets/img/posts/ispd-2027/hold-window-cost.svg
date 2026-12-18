@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="426" viewBox="0 0 540 426" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>How much delay can we add?</title>
+<rect x="0.6" y="0.6" width="538.8" height="424.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">39A</text>
+<path d="M68 20L68 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="82" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">ONE ENDPOINT  /  TWO CORNERS</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">How much delay can we add?</text>
+<rect x="16" y="89" width="508" height="321" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="35" y="120" text-anchor="start" fill="#142e45" font-size="17" font-weight="650">Added delay</text>
+<text x="338" y="120" text-anchor="middle" fill="#142e45" font-size="17" font-weight="650">Slack (ps)</text>
+<rect x="155" y="140" width="114" height="216" rx="0" fill="#fcece6" stroke="none" stroke-width="1.5"/>
+<rect x="269" y="140" width="222" height="216" rx="0" fill="#e2f4ee" stroke="none" stroke-width="1.5"/>
+<path d="M165 140L165 356" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="3 4"/>
+<text x="165" y="379" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">−8</text>
+<path d="M217 140L217 356" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="3 4"/>
+<text x="217" y="379" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">−4</text>
+<path d="M269 140L269 356" stroke="#142e45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="269" y="379" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">0</text>
+<path d="M321 140L321 356" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="3 4"/>
+<text x="321" y="379" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">4</text>
+<path d="M373 140L373 356" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="3 4"/>
+<text x="373" y="379" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">8</text>
+<path d="M425 140L425 356" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="3 4"/>
+<text x="425" y="379" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">12</text>
+<path d="M477 140L477 356" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="3 4"/>
+<text x="477" y="379" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">16</text>
+<text x="34" y="182" text-anchor="start" fill="#142e45" font-size="18" font-weight="650">0 ps</text>
+<text x="143" y="168" text-anchor="end" fill="#007964" font-size="16" font-weight="640">Hold</text>
+<path d="M269 162L230 162" stroke="#bd432d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="230" cy="162" r="5.6" fill="#bd432d" stroke="#fff" stroke-width="1.2"/>
+<text x="220" y="168" text-anchor="end" fill="#bd432d" font-size="17" font-weight="710">−3</text>
+<text x="143" y="196" text-anchor="end" fill="#275bb2" font-size="16" font-weight="640">Setup</text>
+<path d="M269 190L399 190" stroke="#275bb2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="399" cy="190" r="5.6" fill="#275bb2" stroke="#fff" stroke-width="1.2"/>
+<text x="409" y="196" text-anchor="start" fill="#275bb2" font-size="17" font-weight="710">+10</text>
+<path d="M33 212L491 212" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M33 212L145 212" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="34" y="254" text-anchor="start" fill="#142e45" font-size="18" font-weight="650">3 ps</text>
+<text x="143" y="240" text-anchor="end" fill="#007964" font-size="16" font-weight="640">Hold</text>
+<circle cx="269" cy="234" r="5.6" fill="#007964" stroke="#fff" stroke-width="1.2"/>
+<text x="279" y="240" text-anchor="start" fill="#007964" font-size="17" font-weight="710">0</text>
+<text x="143" y="268" text-anchor="end" fill="#275bb2" font-size="16" font-weight="640">Setup</text>
+<path d="M269 262L360 262" stroke="#275bb2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="360" cy="262" r="5.6" fill="#275bb2" stroke="#fff" stroke-width="1.2"/>
+<text x="370" y="268" text-anchor="start" fill="#275bb2" font-size="17" font-weight="710">+7</text>
+<path d="M33 284L491 284" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M33 284L145 284" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="34" y="326" text-anchor="start" fill="#142e45" font-size="18" font-weight="650">16 ps</text>
+<text x="143" y="312" text-anchor="end" fill="#007964" font-size="16" font-weight="640">Hold</text>
+<path d="M269 306L438 306" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="438" cy="306" r="5.6" fill="#007964" stroke="#fff" stroke-width="1.2"/>
+<text x="448" y="312" text-anchor="start" fill="#007964" font-size="17" font-weight="710">+13</text>
+<text x="143" y="340" text-anchor="end" fill="#275bb2" font-size="16" font-weight="640">Setup</text>
+<path d="M269 334L191 334" stroke="#bd432d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="191" cy="334" r="5.6" fill="#bd432d" stroke="#fff" stroke-width="1.2"/>
+<text x="181" y="340" text-anchor="end" fill="#bd432d" font-size="17" font-weight="710">−6</text>
+<text x="211" y="400" text-anchor="middle" fill="#bd432d" font-size="16" font-weight="650">Fail</text>
+<text x="379" y="400" text-anchor="middle" fill="#007964" font-size="16" font-weight="650">Pass</text>
+</svg>

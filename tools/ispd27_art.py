@@ -5,14 +5,35 @@ from math import hypot
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[1] / "assets/img/posts/ispd-2027"
-INTRO = ["capture-window", "clock-routes", "two-samples", "intro-edge"]
-ORDER = INTRO + """placement net-path toolchain ideal-clock clock slack-window
+INTRO = ["capture-window", "clock-routes", "two-samples", "intro-edge", "arrival-detector"]
+MAIN = """placement net-path toolchain ideal-clock clock slack-window
 timing-graph endpoint-slack cell-choice pin-swap slew-load wire-rc
 nand-grid branch cell-power ppa-tradeoff polarity legal-site corners scan-chain
 scan normalization cost slew-excess physical-cost score-swing aes-hold
 aes six-cases local-flow timing-report path-ledger vt-trial checkpoint
 launcher path-switch edit-ranking conflicts tree-dp top-recall
 runtime generalization policy delivery skew-recap""".split()
+# Preserve existing figure numbers as readers follow links between sections.
+AFTER = {
+    "ideal-clock": "longer-period",
+    "timing-graph": "one-endpoint",
+    "wire-rc": "buffer-delay",
+    "branch": "branch-load",
+    "legal-site": "corner-arrivals",
+    "cost": "hold-distribution",
+    "aes": "reference-gap",
+    "local-flow": "endpoint-rows",
+    "path-ledger": "hold-ledger",
+    "conflicts": "hold-window-cost",
+    "top-recall": "matched-trials",
+}
+LABELS = {name: f"1{suffix}" for name, suffix in zip(INTRO, "ABCDE")}
+for number, name in enumerate(MAIN, 2):
+    LABELS[name] = f"{number:02d}"
+    if name in AFTER:
+        LABELS[AFTER[name]] = f"{number}A"
+ORDER = list(LABELS)
+
 INK = "#142e45"
 MUTED = "#52677b"
 TEAL = "#007964"
@@ -29,10 +50,7 @@ SAND = "#fcf1df"
 
 
 def figure_label(slug):
-    """Keep figures 2–46 stable when expanding the first worked example."""
-    if slug in INTRO:
-        return "1" + "ABCD"[INTRO.index(slug)]
-    return f"{ORDER.index(slug) - len(INTRO) + 2:02d}"
+    return LABELS[slug]
 
 
 def _dash(value):
@@ -50,8 +68,9 @@ class Fig:
         ]
         self.rect(0.6, 0.6, 538.8, height - 1.2, PALE, "#dce5eb", 10, 1.2)
         self.text(23, 34, figure_label(slug), 18, TEAL, weight=700)
-        self.line(58, 20, 58, 35, "#aebfc8", 1.4)
-        self.text(72, 33, category, 15, MUTED, weight=620, tracking=0.85)
+        divider = 68 if len(figure_label(slug)) > 2 else 58
+        self.line(divider, 20, divider, 35, "#aebfc8", 1.4)
+        self.text(divider + 14, 33, category, 15, MUTED, weight=620, tracking=0.85)
         self.text(22, 67, heading, 24, INK, weight=680, tracking=-0.65)
 
     def raw(self, svg):

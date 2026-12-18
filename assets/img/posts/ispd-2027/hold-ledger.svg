@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="440" viewBox="0 0 540 440" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Read both sides of a hold check</title>
+<rect x="0.6" y="0.6" width="538.8" height="438.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">33A</text>
+<path d="M68 20L68 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="82" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">HOLD  /  WORKED EXAMPLE</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Read both sides of a hold check</text>
+<rect x="16" y="86" width="508" height="338" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="268" y="117" text-anchor="middle" fill="#52677b" font-size="17" font-weight="600">Time from the clock source (ps)</text>
+<text x="36" y="151" text-anchor="start" fill="#007964" font-size="19" font-weight="650">Arrival at D</text>
+<text x="160" y="151" text-anchor="start" fill="#007964" font-size="19" font-weight="720">165 ps</text>
+<rect x="65" y="167" width="234.0" height="37" rx="0" fill="#f5f8fa" stroke="#007964" stroke-width="1.3"/>
+<text x="182.0" y="192" text-anchor="middle" fill="#007964" font-size="18" font-weight="600">100</text>
+<text x="182.0" y="226" text-anchor="middle" fill="#52677b" font-size="16" font-weight="600">Clock to L</text>
+<rect x="299.0" y="167" width="58.5" height="37" rx="0" fill="#007964" stroke="#007964" stroke-width="1.3"/>
+<text x="328.25" y="192" text-anchor="middle" fill="#fff" font-size="18" font-weight="600">25</text>
+<text x="328.25" y="226" text-anchor="middle" fill="#52677b" font-size="16" font-weight="600">CK–Q</text>
+<path d="M357.5 169L357.5 202" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="357.5" y="167" width="93.6" height="37" rx="0" fill="#007964" stroke="#007964" stroke-width="1.3"/>
+<text x="404.3" y="192" text-anchor="middle" fill="#fff" font-size="18" font-weight="600">40</text>
+<text x="404.3" y="226" text-anchor="middle" fill="#52677b" font-size="16" font-weight="600">Q to D</text>
+<path d="M451.1 169L451.1 202" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="36" y="265" text-anchor="start" fill="#275bb2" font-size="19" font-weight="650">Hold until</text>
+<text x="160" y="265" text-anchor="start" fill="#275bb2" font-size="19" font-weight="720">175 ps</text>
+<rect x="65" y="281" width="327.59999999999997" height="37" rx="0" fill="#f5f8fa" stroke="#275bb2" stroke-width="1.3"/>
+<text x="228.79999999999998" y="306" text-anchor="middle" fill="#275bb2" font-size="18" font-weight="600">140</text>
+<text x="228.79999999999998" y="340" text-anchor="middle" fill="#52677b" font-size="16" font-weight="600">Clock to R</text>
+<rect x="392.59999999999997" y="281" width="81.89999999999999" height="37" rx="0" fill="#275bb2" stroke="#275bb2" stroke-width="1.3"/>
+<text x="433.54999999999995" y="306" text-anchor="middle" fill="#fff" font-size="18" font-weight="600">35</text>
+<text x="433.54999999999995" y="340" text-anchor="middle" fill="#52677b" font-size="16" font-weight="600">Hold</text>
+<path d="M474.49999999999994 283L474.49999999999994 316" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M451.09999999999997 207L451.09999999999997 242" stroke="#bd432d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="3 3"/>
+<path d="M474.5 280L474.5 242" stroke="#bd432d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="3 3"/>
+<path d="M451.09999999999997 242L474.5 242" stroke="#bd432d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M451.09999999999997 237L451.09999999999997 247" stroke="#bd432d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M474.5 237L474.5 247" stroke="#bd432d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="439.09999999999997" y="248" text-anchor="end" fill="#bd432d" font-size="17" font-weight="650">10 ps early</text>
+<rect x="33" y="362" width="474" height="44" rx="5" fill="#fcece6" stroke="none" stroke-width="1.5"/>
+<text x="270" y="391" text-anchor="middle" fill="#bd432d" font-size="20" font-weight="680">Hold slack = 165 − 175 = −10 ps</text>
+</svg>

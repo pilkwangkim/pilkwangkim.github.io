@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="386" viewBox="0 0 540 386" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Same buffer, three arrival times</title>
+<rect x="0.6" y="0.6" width="538.8" height="384.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">19A</text>
+<path d="M68 20L68 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="82" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">HOLD  /  EXAMPLE</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Same buffer, three arrival times</text>
+<rect x="16" y="86" width="508" height="284" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<text x="35" y="119" text-anchor="start" fill="#52677b" font-size="17" font-weight="610">Corner</text>
+<text x="204" y="119" text-anchor="middle" fill="#275bb2" font-size="17" font-weight="650">Hold until 75 ps</text>
+<text x="503" y="119" text-anchor="end" fill="#52677b" font-size="17" font-weight="610">Hold slack</text>
+<rect x="119" y="137" width="85" height="208" rx="0" fill="#e2f4ee" stroke="none" stroke-width="1.5"/>
+<path d="M204 129L204 346" stroke="#275bb2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 4"/>
+<text x="35" y="171" text-anchor="start" fill="#142e45" font-size="19" font-weight="660">BC</text>
+<path d="M119 176H184V154H413" stroke="#bd432d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="184" cy="165" r="4.4" fill="#bd432d" stroke="#fff" stroke-width="1"/>
+<text x="172" y="197" text-anchor="middle" fill="#bd432d" font-size="17" font-weight="640">73 ps</text>
+<text x="503" y="171" text-anchor="end" fill="#bd432d" font-size="19" font-weight="670">−2 ps</text>
+<path d="M32 205L507 205" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="35" y="243" text-anchor="start" fill="#142e45" font-size="19" font-weight="660">TC</text>
+<path d="M119 248H304V226H413" stroke="#007964" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="304" cy="237" r="4.4" fill="#007964" stroke="#fff" stroke-width="1"/>
+<text x="304" y="269" text-anchor="middle" fill="#007964" font-size="17" font-weight="640">85 ps</text>
+<text x="503" y="243" text-anchor="end" fill="#007964" font-size="19" font-weight="670">+10 ps</text>
+<path d="M32 277L507 277" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="35" y="315" text-anchor="start" fill="#142e45" font-size="19" font-weight="660">WC</text>
+<path d="M119 320H384V298H413" stroke="#007964" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="384" cy="309" r="4.4" fill="#007964" stroke="#fff" stroke-width="1"/>
+<text x="384" y="341" text-anchor="middle" fill="#007964" font-size="17" font-weight="640">93 ps</text>
+<text x="503" y="315" text-anchor="end" fill="#007964" font-size="19" font-weight="670">+18 ps</text>
+</svg>
