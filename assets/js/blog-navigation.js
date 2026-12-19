@@ -34,6 +34,41 @@
   desktop.addEventListener('change', syncSidebar);
   syncSidebar();
 
+  // Chirpy restores the preference in the head. Its sidebar menu also offers System.
+  const themeToggle = document.getElementById('theme-toggle');
+  if (themeToggle) {
+    const menu = document.querySelector('#mode-toggle + .dropdown-menu');
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const isDark = () => root.dataset.bsTheme ? root.dataset.bsTheme === 'dark' : systemDark.matches;
+
+    function syncTheme() {
+      const dark = isDark();
+      themeToggle.setAttribute('aria-pressed', String(dark));
+      themeToggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+      const background = getComputedStyle(root).getPropertyValue('--main-bg').trim();
+      document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+        meta.content = background;
+      });
+    }
+
+    function chooseTheme(mode) {
+      // Reuse the native menu so its checkmark, storage and diagram events stay in sync.
+      const item = menu?.querySelector(`button[data-theme-mode="${mode}"]`);
+      if (item && window.Theme) item.click();
+      else root.dataset.bsTheme = mode === 'system' ? (systemDark.matches ? 'dark' : 'light') : mode;
+    }
+
+    themeToggle.addEventListener('click', () => chooseTheme(isDark() ? 'light' : 'dark'));
+    window.addEventListener('storage', event => {
+      if (event.key !== 'theme' && event.key !== null) return;
+      const saved = readPreference('theme');
+      chooseTheme(saved === 'dark' || saved === 'light' ? saved : 'system');
+    });
+    new MutationObserver(syncTheme).observe(root, { attributes: true, attributeFilter: ['data-bs-theme'] });
+    syncTheme();
+    themeToggle.hidden = false;
+  }
+
   // Keep bookmarks to renamed Korean sections working without putting the old
   // wording back into the article, table of contents, or search index.
   if (root.lang === 'ko') {

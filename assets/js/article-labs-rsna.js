@@ -91,13 +91,13 @@
       clear(ctx);
       const svg = ctx.svg('svg', { class: 'al-chart', viewBox: '0 0 640 220', role: 'img', 'aria-label': ctx.text('Physical field and output sampling grid', '물리 시야와 출력 sampling 격자') });
       const width = number(crop) * 2, left = 320 - width / 2;
-      svg.append(ctx.svg('rect', { x: 100, y: 20, width: 440, height: 160, fill: '#87939c', opacity: .12 }));
-      svg.append(ctx.svg('rect', { x: left, y: 25, width, height: 150, fill: 'none', stroke: '#357ca4', 'stroke-width': 3 }));
+      svg.append(ctx.svg('rect', { x: 100, y: 20, width: 440, height: 160, fill: 'var(--al-muted)', opacity: .12 }));
+      svg.append(ctx.svg('rect', { x: left, y: 25, width, height: 150, fill: 'none', stroke: 'var(--al-blue)', 'stroke-width': 3 }));
       for (let i = 0; i < number(slices); i++) {
         const x = left + (i + .5) * width / number(slices);
-        svg.append(ctx.svg('line', { x1: x, x2: x, y1: 35, y2: 165, stroke: '#357ca4', opacity: .45 }));
+        svg.append(ctx.svg('line', { x1: x, x2: x, y1: 35, y2: 165, stroke: 'var(--al-blue)', opacity: .45 }));
       }
-      [[200, 95], [320, 100], [455, 80]].forEach(([x, y]) => svg.append(ctx.svg('circle', { cx: x, cy: y, r: 8, fill: x >= left && x <= left + width ? '#bd8d2d' : '#87939c' })));
+      [[200, 95], [320, 100], [455, 80]].forEach(([x, y]) => svg.append(ctx.svg('circle', { cx: x, cy: y, r: 8, fill: x >= left && x <= left + width ? 'var(--al-gold)' : 'var(--al-muted)' })));
       svg.append(ctx.svg('text', { x: 320, y: 205, 'text-anchor': 'middle', fill: 'currentColor' }, `${number(crop)} mm / ${number(pixels)} pixels · ${number(slices)} slices`));
       ctx.view.append(svg);
       paragraph(ctx, 'The dots are fixed schematic structures. The crop controls context; the lines show uniformly sampled slice locations. Cache: 4,407 studies × 6 slots × slices × pixels² bytes.', '점은 위치가 고정된 구조의 모식도입니다. Crop은 문맥을, 선은 균일하게 고른 slice 위치를 나타냅니다. Cache: 검사 4,407개 × 슬롯 6개 × slice 수 × pixel 수² byte.');
@@ -205,8 +205,8 @@
       ctx.view.append(ctx.table([ctx.text('Fold', 'Fold'), ctx.text('Student training', 'Student 학습'), ctx.text('Teacher training', 'Teacher 학습')], [0, 1, 2, 3, 4].map(f => [f, f === j ? '—' : '✓', excluded.includes(f) ? '—' : '✓'])));
       const svg = ctx.svg('svg', { class: 'al-chart', viewBox: '0 0 640 220', role: 'img', 'aria-label': labels[status] });
       const blocks = [[15, `j = ${j}`], [225, 'Teacher'], [435, `Student (−${j})`]];
-      blocks.forEach(([x, text]) => { svg.append(ctx.svg('rect', { x, y: 70, width: 185, height: 65, rx: 8, fill: 'none', stroke: '#357ca4', 'stroke-width': 2 })); svg.append(ctx.svg('text', { x: x + 92, y: 109, 'text-anchor': 'middle', fill: 'currentColor' }, text)); });
-      [[200, 225], [410, 435]].forEach(([x1, x2]) => svg.append(ctx.svg('line', { x1, y1: 102, x2, y2: 102, stroke: status === 'evaluation-path' ? '#b34c43' : '#87939c', 'stroke-width': 3, 'stroke-dasharray': status === 'evaluation-path' ? '' : '4 4' })));
+      blocks.forEach(([x, text]) => { svg.append(ctx.svg('rect', { x, y: 70, width: 185, height: 65, rx: 8, fill: 'none', stroke: 'var(--al-blue)', 'stroke-width': 2 })); svg.append(ctx.svg('text', { x: x + 92, y: 109, 'text-anchor': 'middle', fill: 'currentColor' }, text)); });
+      [[200, 225], [410, 435]].forEach(([x1, x2]) => svg.append(ctx.svg('line', { x1, y1: 102, x2, y2: 102, stroke: status === 'evaluation-path' ? 'var(--al-red)' : 'var(--al-muted)', 'stroke-width': 3, 'stroke-dasharray': status === 'evaluation-path' ? '' : '4 4' })));
       svg.append(ctx.svg('text', { x: 320, y: 180, 'text-anchor': 'middle', fill: 'currentColor' }, status === 'evaluation-path' ? ctx.text('j → teacher → targets for k → student', 'j → teacher → k의 학습값 → student') : ctx.text('j is excluded from teacher training', 'teacher 학습에서 j 제외')));
       ctx.view.append(svg);
       ctx.status.textContent = ctx.text('This checks the declared fold path. Unknown or full-data teacher ancestry cannot certify clean OOF; label-design exposure is a separate question.', '선언한 fold 경로를 확인합니다. 계보가 불명확하거나 전체 데이터로 학습한 teacher는 clean OOF를 보장하지 않습니다. 라벨 설계의 평가 자료 노출은 별도 문제입니다.');

@@ -15,6 +15,7 @@
 /* append your custom style below */
 @use 'custom';
 @use 'sidebar-topics';
+@use 'appearance';
 
 /* Preserve complete scientific figures, including axes and outer panels. */
 {% for cover_path in site.data.contained_cover_paths %}

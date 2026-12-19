@@ -1,0 +1,105 @@
+// Keep the topbar shortcut available when the sidebar is collapsed.
+#theme-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--heading-color);
+
+  svg {
+    box-sizing: content-box;
+    padding: 0.4rem;
+    border-radius: 50%;
+    background: var(--sidebar-hover-bg);
+  }
+
+  &:hover svg { background: var(--tag-hover); }
+  &:focus-visible { outline: 2px solid var(--link-color); outline-offset: -2px; }
+  &[aria-pressed='false'] .theme-sun,
+  &[aria-pressed='true'] .theme-moon { display: none; }
+  &[aria-pressed='true'] { color: #ffcf80; }
+}
+
+// Chirpy hides the title and both mobile buttons while the search field is open.
+#topbar-title.d-none + #theme-toggle { display: none; }
+#topbar :is(#sidebar-trigger, #search-trigger, #desktop-sidebar-toggle) i { color: var(--text-muted-color); }
+
+@media (width < 850px) {
+  #topbar-title {
+    flex: 1;
+    min-width: 0;
+    font-size: clamp(0.875rem, 8vw - 0.75rem, 1.1rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #topbar :is(#sidebar-trigger, #search-trigger) {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+  }
+}
+
+@media (min-width: 850px) {
+  #theme-toggle { margin-inline: 0.5rem; }
+  #topbar #breadcrumb { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+
+:root[data-bs-theme='light'] {
+  --text-muted-color: #636d79;
+  --search-icon-color: #687382;
+  --highlight-lineno-color: var(--text-muted-color);
+  --code-header-text-color: var(--text-muted-color);
+  --code-header-icon-color: var(--text-muted-color);
+
+  #sidebar .sidebar-topic-count { opacity: 1; }
+}
+
+// Keep Chirpy's neutral surfaces. Its muted labels lose contrast on cards and striped rows.
+:root[data-bs-theme='dark'] {
+  --text-muted-color: #a4a7ae;
+  --text-muted-highlight-color: #c3c6cc;
+  --blockquote-text-color: var(--text-muted-color);
+  --site-title-color: var(--heading-color);
+  --site-subtitle-color: var(--text-muted-color);
+  --sidebar-muted-color: #afb2ba;
+  --sidebar-btn-color: var(--sidebar-muted-color);
+  --btn-share-color: var(--text-muted-color);
+  --search-icon-color: var(--text-muted-color);
+  --search-border-color: #51545c;
+  --btn-border-color: #474a51;
+  --menu-active-color: var(--link-color);
+  --highlight-lineno-color: #999da6;
+  --code-header-text-color: var(--text-muted-color);
+  --code-header-icon-color: var(--text-muted-color);
+
+  // Keep labels readable when navigating with a pointer or keyboard.
+  .post-navigation .btn:not(.disabled):is(:hover, :focus-visible, :active) {
+    color: var(--heading-color);
+    background-color: var(--sidebar-hover-bg);
+    border-color: var(--link-color);
+
+    &::before, .series-nav-label { color: var(--link-color); }
+  }
+  :is(.content, #breadcrumb, footer) a:not(.btn, .img-link):hover {
+    color: #ffad89 !important;
+    border-bottom-color: currentColor;
+  }
+
+  // The base theme hard-codes these caption and syntax colors.
+  article .content :is(.img-link, .popup, img, picture, .embed-video, .embed-audio) + em,
+  .arc-agi-figure figcaption { color: var(--text-muted-color); }
+  .highlight {
+    :is(.c, .ch, .cd, .cm, .cpf, .c1, .cs) { color: #99a9bd; }
+    :is(.k, .kn, .kp, .kr, .kv, .sa) { color: #d6a5ed; }
+    :is(.kc, .kt, .kd, .si, .se) { color: #f3ad79; }
+    :is(.na, .gh) { color: #8ac6f2; }
+    .err { color: #ffd3d3; background-color: #602d39; }
+  }
+}

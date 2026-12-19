@@ -34,10 +34,10 @@
 .negf-lab {
   --negf-blue: #456e91;
   --negf-blue-soft: #eaf0f5;
-  --negf-gold: #a98649;
+  --negf-gold: #8a6118;
   --negf-gold-soft: #a9864926;
   --negf-grid: #bdc8ce55;
-  --negf-reference: #899399;
+  --negf-reference: #60707d;
   --negf-line: var(--main-border-color, #dfe4e7);
   color: var(--text-color, #343a40);
   background: var(--card-bg, var(--main-bg, #fff));
@@ -112,7 +112,7 @@ html[data-bs-theme='dark'] .negf-lab {
 .negf-lab .negf-half-line { stroke: var(--negf-reference); stroke-width: 1.4; stroke-dasharray: 3 5; }
 .negf-lab .negf-center-line { stroke: var(--negf-grid); stroke-width: 1; }
 .negf-lab .negf-half-crossing { fill: var(--negf-blue); stroke: var(--card-bg, var(--main-bg, #fff)); stroke-width: 1.5; }
-.negf-lab .negf-resonance-dot { fill: var(--negf-blue); opacity: 0.6; }
+.negf-lab .negf-resonance-dot { fill: var(--negf-blue); opacity: 0.8; }
 .negf-lab .negf-barrier-label { fill: var(--negf-gold); font-size: 20px; paint-order: stroke; stroke: var(--card-bg, var(--main-bg, #fff)); stroke-width: 4px; stroke-linejoin: round; }
 .negf-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 1rem; font-size: 0.76rem; color: var(--text-muted-color, #6c757d); }
 .negf-legend > span { display: inline-flex; align-items: center; gap: 0.4rem; }

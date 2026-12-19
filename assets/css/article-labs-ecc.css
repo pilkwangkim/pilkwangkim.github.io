@@ -76,7 +76,7 @@ html[data-bs-theme='dark'] [data-article-lab^="ecc-"] { --ecc-blue:#8dbce0; --ec
 [data-article-lab^="ecc-"] .ecc-check-fail { background:color-mix(in srgb,var(--ecc-red) 15%,var(--al-bg)); border:1px solid var(--ecc-red); }
 [data-article-lab^="ecc-"] .ecc-check-pass { border:1px solid var(--al-line); }
 [data-article-lab^="ecc-"] .ecc-cube { display:block; width:100%; max-width:360px; height:auto; margin-inline:auto; overflow:visible; }
-[data-article-lab^="ecc-"] .ecc-cube-edge { stroke:var(--al-muted); stroke-width:1.3; opacity:.65; }
+[data-article-lab^="ecc-"] .ecc-cube-edge { stroke:var(--al-muted); stroke-width:1.3; opacity:.8; }
 [data-article-lab^="ecc-"] .ecc-cube-node { fill:var(--al-bg); stroke:var(--al-muted); stroke-width:1.4; }
 [data-article-lab^="ecc-"] .ecc-cube-a { fill:color-mix(in srgb,var(--ecc-blue) 16%,var(--al-bg)); stroke:var(--ecc-blue); }
 [data-article-lab^="ecc-"] .ecc-cube-b { fill:color-mix(in srgb,var(--ecc-amber) 16%,var(--al-bg)); stroke:var(--ecc-amber); }

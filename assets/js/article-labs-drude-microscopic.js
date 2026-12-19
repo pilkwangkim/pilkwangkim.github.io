@@ -138,8 +138,8 @@
     const svg = ctx.svg('svg', { viewBox: '0 0 640 260', class: 'al-chart', role: 'img', 'aria-label': ctx.text('Equal-length incident and outgoing wavevectors, with the retained forward projection.', '길이가 같은 incident wavevector와 outgoing wavevector, 원래 방향으로 남는 성분을 비교합니다.') });
     const cx = 320, cy = 143, radius = 82;
     const add = (tag, attrs, text) => { const el = ctx.svg(tag, attrs, text); svg.append(el); return el; };
-    const colors = { blue: '#28629a', gold: '#a76d1b', muted: '#607987', light: '#d7e1e5' };
-    add('circle', { cx, cy, r: radius, fill: 'none', stroke: colors.light, 'stroke-width': 1.5 });
+    const colors = { blue: 'var(--al-blue)', gold: 'var(--al-gold)', muted: 'var(--al-muted)' };
+    add('circle', { cx, cy, r: radius, fill: 'none', stroke: colors.muted, opacity: .8, 'stroke-width': 1.5 });
     add('line', { x1: cx - 115, y1: cy, x2: cx + 125, y2: cy, stroke: colors.muted });
     add('line', { x1: cx, y1: cy + 95, x2: cx, y2: cy - 105, stroke: colors.muted });
     function arrow(x, y, color) {

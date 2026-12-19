@@ -103,9 +103,9 @@
       clear(ctx);
       const svg = ctx.svg('svg', { class: 'al-chart', viewBox: '0 0 640 220', role: 'img', 'aria-label': ctx.text('Annotated links and physical node matching', '주석 연결과 물리 좌표의 node matching') });
       const x = v => 55 + v * 4.5;
-      targets.forEach((target, source) => svg.append(ctx.svg('line', { x1: x(gt[source][2]), y1: 40, x2: x(prediction[target][2]), y2: 135 + prediction[target][0] * 8, stroke: predToGt.get(target) === source ? '#357ca4' : '#b34c43', 'stroke-width': 3 })));
-      gt.forEach((p, i) => { svg.append(ctx.svg('circle', { cx: x(p[2]), cy: 40, r: 8, fill: '#357ca4' })); svg.append(ctx.svg('circle', { cx: x(p[2]), cy: 135, r: 14, fill: 'none', stroke: '#87939c', 'stroke-dasharray': '4 3' })); svg.append(ctx.svg('text', { x: x(p[2]), y: 20, 'text-anchor': 'middle', fill: 'currentColor' }, `cell ${i + 1}`)); });
-      prediction.forEach((p, i) => svg.append(ctx.svg('circle', { cx: x(p[2]), cy: 135 + p[0] * 8, r: 8, fill: predToGt.has(i) ? '#bd8d2d' : '#b34c43' })));
+      targets.forEach((target, source) => svg.append(ctx.svg('line', { x1: x(gt[source][2]), y1: 40, x2: x(prediction[target][2]), y2: 135 + prediction[target][0] * 8, stroke: predToGt.get(target) === source ? 'var(--al-blue)' : 'var(--al-red)', 'stroke-width': 3 })));
+      gt.forEach((p, i) => { svg.append(ctx.svg('circle', { cx: x(p[2]), cy: 40, r: 8, fill: 'var(--al-blue)' })); svg.append(ctx.svg('circle', { cx: x(p[2]), cy: 135, r: 14, fill: 'none', stroke: 'var(--al-muted)', 'stroke-dasharray': '4 3' })); svg.append(ctx.svg('text', { x: x(p[2]), y: 20, 'text-anchor': 'middle', fill: 'currentColor' }, `cell ${i + 1}`)); });
+      prediction.forEach((p, i) => svg.append(ctx.svg('circle', { cx: x(p[2]), cy: 135 + p[0] * 8, r: 8, fill: predToGt.has(i) ? 'var(--al-gold)' : 'var(--al-red)' })));
       ctx.view.append(svg);
       paragraph(ctx, 'Dashed circles mark target annotations; display axes are schematic.', '점선 원은 target 주석입니다. 화면 축은 모식도입니다.');
       ctx.view.append(ctx.table(['TP', 'FP', 'FN', ctx.text('Matched targets', '매칭된 target'), 'Npred / Ntotal'], [[tp, fp, fn, `${matches.pairs.length}/3`, `${3 + prediction.length}/6`]]));
@@ -125,7 +125,7 @@
       const svg = ctx.svg('svg', { class: 'al-chart', viewBox: '0 0 640 220', role: 'img', 'aria-label': ctx.text('Training and evaluation embryo membership', '학습·평가 배아 구성') });
       rows.forEach((r, i) => {
         const y = 20 + i * 45;
-        [[r[1], r[2]], [r[3], r[4]]].forEach((counts, j) => { const left = 90 + j * 300; counts.forEach((n, c) => { if (n) svg.append(ctx.svg('rect', { x: left + (c ? counts[0] : 0), y, width: n, height: 25, fill: c ? '#bd8d2d' : '#357ca4' })); }); });
+        [[r[1], r[2]], [r[3], r[4]]].forEach((counts, j) => { const left = 90 + j * 300; counts.forEach((n, c) => { if (n) svg.append(ctx.svg('rect', { x: left + (c ? counts[0] : 0), y, width: n, height: 25, fill: c ? 'var(--al-gold)' : 'var(--al-blue)' })); }); });
         svg.append(ctx.svg('text', { x: 5, y: y + 18, fill: 'currentColor' }, `fold ${r[0]}`));
       });
       svg.append(ctx.svg('text', { x: 160, y: 210, 'text-anchor': 'middle', fill: 'currentColor' }, ctx.text('Training movies', '학습 영상')));
@@ -145,8 +145,8 @@
       count.textContent = `${s.nodes} / ${s.edges}`; score.textContent = ctx.format(s.score);
       clear(ctx); const svg = ctx.svg('svg', { class: 'al-chart', viewBox: '0 0 640 220', role: 'img', 'aria-label': ctx.text('Parent choice followed by component pruning', 'Parent 선택 뒤 component pruning') });
       const xy = n => [70 + Number(n[1]) * 155, n[0] === 'a' ? 65 : 155];
-      edges.forEach(([a, b]) => { const [x1, y1] = xy(a), [x2, y2] = xy(b), correct = truthEdges.some(([x, y]) => x === a && y === b); svg.append(ctx.svg('line', { x1, y1, x2, y2, stroke: correct ? '#357ca4' : '#b34c43', 'stroke-width': 3 })); });
-      graphNodes.forEach(n => { const [cx, cy] = xy(n); svg.append(ctx.svg('circle', { cx, cy, r: 11, fill: kept.has(n) ? '#bd8d2d' : '#87939c', opacity: kept.has(n) ? 1 : .25 })); svg.append(ctx.svg('text', { x: cx, y: cy - 18, 'text-anchor': 'middle', fill: 'currentColor' }, n)); });
+      edges.forEach(([a, b]) => { const [x1, y1] = xy(a), [x2, y2] = xy(b), correct = truthEdges.some(([x, y]) => x === a && y === b); svg.append(ctx.svg('line', { x1, y1, x2, y2, stroke: correct ? 'var(--al-blue)' : 'var(--al-red)', 'stroke-width': 3 })); });
+      graphNodes.forEach(n => { const [cx, cy] = xy(n); svg.append(ctx.svg('circle', { cx, cy, r: 11, fill: kept.has(n) ? 'var(--al-gold)' : 'var(--al-muted)', opacity: kept.has(n) ? 1 : .25 })); svg.append(ctx.svg('text', { x: cx, y: cy - 18, 'text-anchor': 'middle', fill: 'currentColor' }, n)); });
       ctx.view.append(svg); ctx.view.append(ctx.table([ctx.text('Stage', '단계'), 'TP', 'FP', 'FN', 'Score'], [['before', r.before], ['after', r.after]].map(([name, s]) => [name, s.tp, s.fp, s.fn, ctx.format(s.score)])));
       ctx.status.textContent = ctx.text('Seven synthetic nodes, five annotated true edges. The correct switch also releases an already claimed target. Pruning can remove other correct edges in the resulting short components.', '가상 node 7개와 주석 edge 5개입니다. 올바른 변경은 기존 parent의 target 점유도 해제합니다. 그 결과 생긴 짧은 component를 pruning하면 다른 올바른 edge도 사라질 수 있습니다.');
     });
@@ -216,9 +216,9 @@
     ctx.onChange(() => {
       const r = jitterLinks(number(shift), registered.checked); correct.textContent = `${r.correct}/4`; unmatched.textContent = String(4 - r.pairs.length);
       clear(ctx); const svg = ctx.svg('svg', { class: 'al-chart', viewBox: '0 0 640 220', role: 'img', 'aria-label': ctx.text('Global microscope translation and cell identity', '현미경의 전체 이동과 세포 identity') }), x = v => 40 + v * 10;
-      r.pairs.forEach(([i, j]) => svg.append(ctx.svg('line', { x1: x(r.sources[i]), y1: 50, x2: x(r.targets[j]), y2: 150, stroke: i === j ? '#357ca4' : '#b34c43', 'stroke-width': 3 })));
-      r.sources.forEach((v, i) => { svg.append(ctx.svg('circle', { cx: x(v), cy: 50, r: 9, fill: '#357ca4' })); svg.append(ctx.svg('text', { x: x(v), y: 25, 'text-anchor': 'middle', fill: 'currentColor' }, String(i + 1))); });
-      r.targets.forEach((v, i) => { svg.append(ctx.svg('circle', { cx: x(v), cy: 150, r: 9, fill: '#bd8d2d' })); svg.append(ctx.svg('text', { x: x(v), y: 180, 'text-anchor': 'middle', fill: 'currentColor' }, String(i + 1))); });
+      r.pairs.forEach(([i, j]) => svg.append(ctx.svg('line', { x1: x(r.sources[i]), y1: 50, x2: x(r.targets[j]), y2: 150, stroke: i === j ? 'var(--al-blue)' : 'var(--al-red)', 'stroke-width': 3 })));
+      r.sources.forEach((v, i) => { svg.append(ctx.svg('circle', { cx: x(v), cy: 50, r: 9, fill: 'var(--al-blue)' })); svg.append(ctx.svg('text', { x: x(v), y: 25, 'text-anchor': 'middle', fill: 'currentColor' }, String(i + 1))); });
+      r.targets.forEach((v, i) => { svg.append(ctx.svg('circle', { cx: x(v), cy: 150, r: 9, fill: 'var(--al-gold)' })); svg.append(ctx.svg('text', { x: x(v), y: 180, 'text-anchor': 'middle', fill: 'currentColor' }, String(i + 1))); });
       ctx.view.append(svg);
       paragraph(ctx, 'Each cell moves 1 µm biologically; the stage adds the same translation to every cell. A 7 µm admissibility gate and one-to-one distance matching link the two frames.', '각 세포의 생물학적 이동은 1 µm이며, stage는 모든 세포에 같은 이동량을 더합니다. 7 µm gate 안에서 거리 기반 일대일 matching으로 두 frame을 연결합니다.');
       ctx.status.textContent = ctx.text('The example supplies the exact translation. The competition method estimates it from detections; this diagram does not measure that estimation accuracy or an AUC gain.', '이 예제에는 정확한 전체 이동량을 주었습니다. 대회 방법은 검출점으로 그 값을 추정합니다. 이 모식도는 추정 정확도나 점수 개선을 측정하지 않습니다.');

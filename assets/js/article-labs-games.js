@@ -85,16 +85,16 @@
       ctx.view.replaceChildren();
       const svg = ctx.svg('svg', { class: 'al-chart', viewBox: '0 0 300 260', role: 'img', 'aria-label': ctx.text('Straight fleet routes and a rotating target', '직선 함대 경로와 공전하는 목표') }), xy = p => [30 + 2.4 * p[0], 250 - 2.4 * p[1]];
       const circle = (p, radius, attrs) => { const [cx, cy] = xy(p); svg.append(ctx.svg('circle', { cx, cy, r: radius * 2.4, ...attrs })); };
-      svg.append(ctx.svg('rect', { x: 30, y: 10, width: 240, height: 240, fill: 'none', stroke: '#87939c' }));
-      circle([50, 50], 30, { fill: 'none', stroke: '#87939c', 'stroke-dasharray': '3 3' });
-      circle([50, 50], 11.5, { fill: '#bd8d2d', opacity: .15 }); circle([50, 50], 10, { fill: '#bd8d2d', opacity: .6 });
+      svg.append(ctx.svg('rect', { x: 30, y: 10, width: 240, height: 240, fill: 'none', stroke: 'var(--al-muted)' }));
+      circle([50, 50], 30, { fill: 'none', stroke: 'var(--al-muted)', 'stroke-dasharray': '3 3' });
+      circle([50, 50], 11.5, { fill: 'var(--al-gold)', opacity: .15 }); circle([50, 50], 10, { fill: 'var(--al-gold)', opacity: .85 });
       function route(r, color, dash) {
         const a = xy(r.start), b = xy(r.end); svg.append(ctx.svg('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: color, 'stroke-width': 2, 'stroke-dasharray': dash ? '4 3' : '' }));
         const traveled = Math.min(r.distance, t * fleetSpeed(n)), position = [r.start[0] + Math.cos(r.angle) * traveled, r.start[1] + Math.sin(r.angle) * traveled];
         circle(position, 1.2, { fill: color });
       }
-      route(current, current.safe ? '#87939c' : '#b34c43', true); if (future) { route(future, '#357ca4', false); circle(future.target, 2, { fill: 'none', stroke: '#357ca4', 'stroke-width': 2 }); }
-      circle(source, 3, { fill: '#357ca4' }); circle(now, 2, { fill: 'none', stroke: '#87939c', 'stroke-dasharray': '3 2' }); circle(target, 2, { fill: '#bd8d2d' });
+      route(current, current.safe ? 'var(--al-muted)' : 'var(--al-red)', true); if (future) { route(future, 'var(--al-blue)', false); circle(future.target, 2, { fill: 'none', stroke: 'var(--al-blue)', 'stroke-width': 2 }); }
+      circle(source, 3, { fill: 'var(--al-blue)' }); circle(now, 2, { fill: 'none', stroke: 'var(--al-muted)', 'stroke-dasharray': '3 2' }); circle(target, 2, { fill: 'var(--al-gold)' });
       ctx.view.append(svg);
       const actualAtCurrentETA = orbitPosition(theta, w, current.turns), miss = Math.hypot(current.end[0] - actualAtCurrentETA[0], current.end[1] - actualAtCurrentETA[1]);
       ctx.view.append(ctx.table([ctx.text('Route', '경로'), ctx.text('ETA', 'ETA'), ctx.text('Aim point', '조준 위치')], [[ctx.text('Current-position aim', '현재 위치 조준'), current.turns, now.map(x => ctx.format(x, 1)).join(', ')], [ctx.text('Future intercept', '미래 intercept'), future ? future.turns : '—', future ? future.target.map(x => ctx.format(x, 1)).join(', ') : '—']]));
@@ -113,9 +113,9 @@
       margin.textContent = `${state.turn} / ${state.factory.pos[1] - state.south}`; energy.textContent = `${state.factory.energy} / ${state.scout ? state.scout.energy : '—'}`; cooldown.textContent = String(state.jumpCooldown);
       ctx.view.replaceChildren();
       const svg = ctx.svg('svg', { class: 'al-chart', viewBox: '0 0 320 260', role: 'img', 'aria-label': ctx.text('Authored five by five survival board', '작성한 5×5 생존 보드') }), pos = p => [50 + p[0] * 44, 230 - p[1] * 44];
-      for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) { const [x, y] = pos([c, r]); svg.append(ctx.svg('rect', { x, y: y - 44, width: 44, height: 44, fill: r < state.south ? '#b34c43' : '#87939c', opacity: r < state.south ? .3 : .07, stroke: '#87939c', 'stroke-width': .6 })); }
-      mazeWalls.forEach(([a]) => { const [x, y] = pos(a); svg.append(ctx.svg('line', { x1: x, x2: x + 44, y1: y - 44, y2: y - 44, stroke: '#b34c43', 'stroke-width': 5 })); });
-      ['factory', 'scout'].forEach(id => { const unit = state[id]; if (!unit) return; const [x, y] = pos(unit.pos); svg.append(ctx.svg('circle', { cx: x + 22, cy: y - 22, r: 16, fill: 'none', stroke: id === 'factory' ? '#357ca4' : '#bd8d2d', 'stroke-width': 3, opacity: state.lost && id === 'factory' ? .25 : 1 })); svg.append(ctx.svg('text', { x: x + 22, y: y - 15, 'text-anchor': 'middle', fill: 'currentColor' }, id === 'factory' ? 'F' : 'S')); });
+      for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) { const [x, y] = pos([c, r]); svg.append(ctx.svg('rect', { x, y: y - 44, width: 44, height: 44, fill: r < state.south ? 'var(--al-red)' : 'var(--al-muted)', 'fill-opacity': r < state.south ? .3 : .07, stroke: 'var(--al-muted)', 'stroke-width': .6 })); }
+      mazeWalls.forEach(([a]) => { const [x, y] = pos(a); svg.append(ctx.svg('line', { x1: x, x2: x + 44, y1: y - 44, y2: y - 44, stroke: 'var(--al-red)', 'stroke-width': 5 })); });
+      ['factory', 'scout'].forEach(id => { const unit = state[id]; if (!unit) return; const [x, y] = pos(unit.pos); svg.append(ctx.svg('circle', { cx: x + 22, cy: y - 22, r: 16, fill: 'none', stroke: id === 'factory' ? 'var(--al-blue)' : 'var(--al-gold)', 'stroke-width': 3, opacity: state.lost && id === 'factory' ? .25 : 1 })); svg.append(ctx.svg('text', { x: x + 22, y: y - 15, 'text-anchor': 'middle', fill: 'currentColor' }, id === 'factory' ? 'F' : 'S')); });
       ctx.view.append(svg);
       ctx.view.append(ctx.el('p', {}, ctx.text('North ↑ · red edges are walls.', '북쪽 ↑ · 빨간 edge는 벽입니다.')));
       ctx.status.textContent = ctx.text(...messages[state.lost ? 'ended' : state.message]);
