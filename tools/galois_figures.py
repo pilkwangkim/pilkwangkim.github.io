@@ -16,8 +16,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.text import Text
 import numpy as np
-from PIL import Image
 
+from figure_contact_sheet import save_contact_sheet
 from galois_visual_style import BLUE, TEAL, GOLD, RED, configure
 from galois_visual_early import fig01, fig02, fig03, fig04
 from galois_visual_late import fig05, fig06, fig08, fig09
@@ -87,24 +87,10 @@ def mathematics():
 
 
 def contact_sheet(mobile):
-    width = 328 if mobile else 691
-    images = []
-    for name in NAMES:
-        path = OUT / (name + ("-mobile" if mobile else "") + ".png")
-        with Image.open(path) as source:
-            images.append(source.convert("RGB").resize(
-                (width, round(source.height*width/source.width)), Image.Resampling.LANCZOS))
-    columns = 5 if mobile else 2
-    heights = [max(image.height for image in images[i:i+columns])
-               for i in range(0, len(images), columns)]
-    result = Image.new("RGB", (width*columns+18*(columns-1),
-                              sum(heights)+18*(len(heights)-1)), "#e6ecef")
-    top = 0
-    for row, height in enumerate(heights):
-        for column, image in enumerate(images[row*columns:(row+1)*columns]):
-            result.paste(image, (column*(width+18), top))
-        top += height+18
-    result.save(OUT / ("contact-sheet-mobile.png" if mobile else "contact-sheet-desktop.png"))
+    save_contact_sheet(
+        OUT, NAMES, mobile, width=328 if mobile else 691,
+        columns=5 if mobile else 2, gutter=18, background="#e6ecef",
+    )
 
 
 def export(fig, stem, cover_asset=False):

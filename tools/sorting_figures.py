@@ -18,7 +18,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Circle, FancyArrowPatch, PathPatch, Rectangle
 from matplotlib.path import Path as PlotPath
-from PIL import Image
+
+from figure_contact_sheet import save_contact_sheet
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets/img/posts/2026-10-24-sorting-from-scratch"
@@ -714,21 +715,10 @@ def sanity():
 
 
 def contact_sheet(mobile):
-    width = 358 if mobile else 690
-    cols = 4 if mobile else 2
-    thumbs = []
-    suffix = "-mobile" if mobile else ""
-    for key in NAMES:
-        with Image.open(OUT / f"{key}{suffix}.png") as im:
-            thumbs.append(im.convert("RGB").resize((width, round(im.height*width/im.width)), Image.Resampling.LANCZOS))
-    heights = [max(t.height for t in thumbs[j:j+cols]) for j in range(0, len(thumbs), cols)]
-    result = Image.new("RGB", (cols*width+20*(cols-1), sum(heights)+20*(len(heights)-1)), "#dce5eb")
-    y = 0
-    for j, h in enumerate(heights):
-        for k, thumb in enumerate(thumbs[j*cols:(j+1)*cols]):
-            result.paste(thumb, (k*(width+20), y))
-        y += h+20
-    result.save(OUT / ("contact-sheet-mobile.png" if mobile else "contact-sheet-desktop.png"))
+    save_contact_sheet(
+        OUT, NAMES, mobile, width=358 if mobile else 690,
+        columns=4 if mobile else 2, gutter=20, background="#dce5eb",
+    )
 
 
 NAMES = ["fig-01-families", "fig-02-inversions", "fig-03-merge-levels", "fig-04-partition",

@@ -22,7 +22,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Rectangle
 from matplotlib.text import Text
-from PIL import Image
+
+from figure_contact_sheet import save_contact_sheet
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets/img/posts/2026-11-04-clean-code-tdd"
@@ -228,21 +229,10 @@ def export(fig, stem):
 
 
 def contact_sheet(mobile):
-    images = []
-    width = 328 if mobile else 649
-    for name in NAMES:
-        with Image.open(OUT / (name+("-mobile" if mobile else "")+".png")) as image:
-            images.append(image.convert("RGB").resize((width, round(image.height*width/image.width)), Image.Resampling.LANCZOS))
-    columns = 3 if mobile else 2
-    rows = [images[i:i+columns] for i in range(0, len(images), columns)]
-    row_heights = [max(image.height for image in row) for row in rows]
-    sheet = Image.new("RGB", (columns*width+(columns-1)*20, sum(row_heights)+(len(rows)-1)*20), "#dce4e8")
-    y = 0
-    for row, height in zip(rows, row_heights):
-        for j, image in enumerate(row):
-            sheet.paste(image, (j*(width+20), y))
-        y += height+20
-    sheet.save(OUT / ("contact-sheet-mobile.png" if mobile else "contact-sheet-desktop.png"))
+    save_contact_sheet(
+        OUT, NAMES, mobile, width=328 if mobile else 649,
+        columns=3 if mobile else 2, gutter=20, background="#dce4e8",
+    )
 
 
 def main():

@@ -47,6 +47,26 @@ Before a repository-wide commit, use `git add -A` and review
 `git diff --cached --stat` and `git diff --cached`. Real article, asset and layout
 changes remain visible and should be reviewed before pushing.
 
+## Article images
+
+Keep published figures in `assets/img/` and their generators in `tools/`.
+Use `tools/figure_contact_sheet.py` for desktop and mobile inspection sheets.
+It writes to `_draft/_checks/figures/<article>/`, outside the published site.
+Chirpy generates the web app manifest from `_config.yml`. Keep only the icons
+in `assets/img/favicons/`.
+
+`bash tools/test.sh` builds the site and checks image references. To inspect
+an existing build and save the grouped list, run
+
+```sh
+bundle exec ruby tools/check_blog_images.rb --site _site --report /tmp/blog-images.json
+```
+
+Missing linked images fail the check. The `review` list is advisory. Check
+runtime paths, notebook outputs, generator inputs and alternate formats before
+moving an unused file to `_draft/archive/<group>/`. Preserve its repository-relative
+path so it can be restored. Git reports the old path as deleted for tracked files.
+
 ## Contributing
 
 This repository is automatically updated with new releases from the theme repository. If you encounter any issues or want to contribute to its improvement, please visit the [theme repository][chirpy] to provide feedback.

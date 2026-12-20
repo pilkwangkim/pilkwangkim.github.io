@@ -20,6 +20,8 @@ from matplotlib.path import Path as PlotPath
 import numpy as np
 from PIL import Image
 
+from figure_contact_sheet import save_contact_sheet
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets/img/posts/2026-10-24-astar-from-scratch"
 BLUE, GREEN, INK, MUTED = "#235789", "#18794e", "#1c3045", "#576879"
@@ -326,28 +328,12 @@ def sanity():
 
 
 def contact_sheet(mobile):
-    """Inspection overview at actual 691/328-pixel article widths, not browser QA."""
     target_width = 328 if mobile else 691
-    columns = 3 if mobile else 2
-    suffix = "-mobile" if mobile else ""
-    thumbnails = []
-    for key in INPUTS:
-        with Image.open(OUT / f"exercise-{key}{suffix}.png") as source:
-            thumbnails.append(source.convert("RGB").resize(
-                (target_width, round(source.height*target_width/source.width)), Image.Resampling.LANCZOS))
-    row_heights = [max(im.height for im in thumbnails[j:j+columns])
-                   for j in range(0, len(thumbnails), columns)]
-    gutter = 18
-    sheet = Image.new("RGB", (columns*target_width+(columns-1)*gutter,
-                              sum(row_heights)+(len(row_heights)-1)*gutter), "#edf1f5")
-    y = 0
-    for row, height in enumerate(row_heights):
-        for column, im in enumerate(thumbnails[row*columns:(row+1)*columns]):
-            sheet.paste(im, (column*(target_width+gutter), y))
-        y += height+gutter
-    stem = "exercise-contactsheet" + ("-mobile" if mobile else "-desktop")
-    sheet.save(OUT / (stem+".png"))
-    return {"stem": stem, "width": sheet.width, "height": sheet.height,
+    stem, width, height = save_contact_sheet(
+        OUT, (f"exercise-{key}" for key in INPUTS), mobile, width=target_width,
+        columns=3 if mobile else 2, gutter=18, background="#edf1f5", name="exercise-contactsheet",
+    )
+    return {"stem": stem, "width": width, "height": height,
             "individual_image_width": target_width,
             "scope": "Resized native figures only; final browser rendering must be checked separately."}
 
