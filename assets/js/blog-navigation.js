@@ -121,9 +121,7 @@
   }
 
   function articleRows(container) {
-    const rows = [...container.querySelectorAll('.topic-post-row')];
-    if (container.matches('.topic-post-row')) rows.unshift(container);
-    return rows;
+    return [...container.querySelectorAll('.topic-post-row')];
   }
 
   function articleDate(row) {
@@ -136,8 +134,7 @@
   function syncEmptyMessages() {
     document.querySelectorAll('[data-language-empty]').forEach((message) => {
       const articleScope = message.closest('[data-article-scope]');
-      const scope = articleScope?.querySelector('[data-article-panel="' + selectedView + '"]')
-        || message.closest('[data-language-scope]') || document;
+      const scope = articleScope?.querySelector('[data-article-panel="' + selectedView + '"]') || document;
       const rows = articleScope ? scope.querySelectorAll('.topic-post-row') : scope.querySelectorAll('[data-post-languages]');
       message.hidden = [...rows].some((row) => !row.hidden && !row.closest('[hidden]'));
     });

@@ -163,7 +163,7 @@ def graph03(mobile):
         for dx, dy in direction:
             arrow(ax, (1, 1), (1+.82*dx, 1+.82*dy), color="#91a6b7")
         ax.plot(1, 1, "o", color=MUTED, ms=4)
-        n = nodes(ax, {"S": (0, 0), "G": (3, 2)}, radius=.29)
+        nodes(ax, {"S": (0, 0), "G": (3, 2)}, radius=.29)
         text(ax, 0, -.85, "(0, 0)", fontsize=18 if mobile else 19, color=MUTED)
         text(ax, 3, 2.9, "(3, 2)", fontsize=18 if mobile else 19, color=MUTED)
         text(ax, 1.5, -1.95, rules[j], fontsize=18 if mobile else 22, linespacing=1.35)

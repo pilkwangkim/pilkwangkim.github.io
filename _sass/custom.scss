@@ -50,8 +50,7 @@
 }
 
 .discovery-intro,
-.discovery-note,
-.topic-summary { color: var(--text-muted-color); line-height: 1.75; }
+.discovery-note { color: var(--text-muted-color); line-height: 1.75; }
 
 .discovery-eyebrow { color: var(--text-muted-color); font-size: 0.8rem; letter-spacing: 0.12em; margin: 1rem 0 0.5rem; }
 .discovery-header h1 { margin-top: 0.6rem; }
@@ -170,7 +169,6 @@ html:not([data-navigation-ready='true']) .topic-latest-posts { display: none; }
   h3 { margin: 0; font-size: 1.12rem; line-height: 1.45; }
   p { margin: 0; font-size: 0.95rem; color: var(--text-muted-color); line-height: 1.7; }
   .topic-card-meta { margin-top: auto; padding-top: 0.5rem; color: var(--text-muted-color); font-size: 0.85rem; }
-  a { border-bottom: 0 !important; }
   &:hover { border-color: var(--link-color); color: var(--text-color); box-shadow: 0 0.2rem 0.8rem rgb(0 0 0 / 5%); }
 }
 
@@ -185,7 +183,7 @@ html:not([data-navigation-ready='true']) .topic-latest-posts { display: none; }
   padding: 1.05rem 0;
   border-bottom: 1px solid var(--guide-border);
   h3, h4 { margin: 0 0 0.5rem; font-size: 1.08rem; line-height: 1.6; overflow-wrap: anywhere; }
-  time, .post-date, .post-summary { color: var(--text-muted-color); font-size: 0.9rem; }
+  time { color: var(--text-muted-color); font-size: 0.9rem; }
 }
 
 .topic-language-links,
@@ -229,7 +227,6 @@ html:not([data-navigation-ready='true']) .topic-latest-posts { display: none; }
   font-size: 0.92rem;
   overflow-wrap: anywhere;
 
-  p { margin: 0 0 0.6rem; }
   details { margin-top: 0.8rem; }
   summary { cursor: pointer; font-weight: 600; padding: 0.4rem 0; }
   a { border-bottom: 0; }

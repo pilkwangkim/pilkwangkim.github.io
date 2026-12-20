@@ -25,7 +25,7 @@ assert.ok(changed.after.score < unchanged.after.score);
 assert.ok(lab.graphStages(true, 2).after.score > unchanged.after.score);
 for (let shift = 0; shift <= 9; shift += .25) assert.equal(lab.jitterLinks(shift, true).correct, 4);
 assert.ok(lab.jitterLinks(9, false).correct < 4);
-for (const [_, a, b] of lab.tailRecords) { near(lab.mixture(a, b, 0), b); near(lab.mixture(a, b, 1), a); near(lab.mixture(a, b, -b / (a - b)), 0); }
+for (const [, a, b] of lab.tailRecords) { near(lab.mixture(a, b, 0), b); near(lab.mixture(a, b, 1), a); near(lab.mixture(a, b, -b / (a - b)), 0); }
 const fields = lab.alignFields([-10, -8, -5], [-2, 0, 4], .475, true);
 near(fields.aligned.reduce((a, b) => a + b, 0) / 3, -23 / 3);
 assert.equal(lab.foldRows('embryo').every(r => !((r[1] && r[3]) || (r[2] && r[4]))), true);

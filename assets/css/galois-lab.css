@@ -7,16 +7,9 @@
   display:block; max-width:100%; min-width:0 !important; overflow-x:auto; overflow-y:hidden; padding:.2rem 0;
 }
 .content:has(.galois-lab) .local-edit-math:has(mjx-container[display="true"]) { display:block; max-width:100%; min-width:0; overflow-x:auto; }
-.content .galois-summary-table { width:100%; min-width:0; table-layout:fixed; }
-.content .galois-summary-table :is(th,td) { white-space:normal; overflow-wrap:anywhere; vertical-align:top; font-size:1rem; padding:.5rem; }
-.content .galois-summary-table th:first-child { width:30%; }
-.content .galois-summary-table th:nth-child(2) { width:70%; }
-.content .galois-summary-table mjx-container { display:inline-block; white-space:nowrap; }
-.content .table-wrapper:has(> .galois-summary-table) { max-width:100%; overflow-x:auto; }
 @media (max-width:680px) {
   .galois-figure-desktop { display:none; }
   .galois-figure-mobile { display:block; max-width:480px; margin-inline:auto; }
-  .content .galois-summary-table :is(th,td) { padding:.4rem; }
 }
 .galois-lab .al-body { grid-template-columns:minmax(0,1fr); }
 .galois-lab .al-sidebar { display:contents; }

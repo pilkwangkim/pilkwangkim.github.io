@@ -9,7 +9,7 @@ The forward search used seven dated OpenAlex queries, each capped at 25 returned
 - `_data/quantum_access_literature.json`: bibliography, bilingual paper descriptions and detailed analysis, source links, editorial branches, retrieval receipts, known reference DOIs, citation evidence, coupling pairs, and qualitative historical stages.
 - `_includes/interactive/quantum-access-literature.html`: native Jekyll include used by both articles.
 - `assets/js/quantum-access-literature.js` and `assets/css/quantum-access-literature.css`: interaction and responsive presentation.
-- `assets/data/quantum-access-literature.json`: downloadable dataset generated from the native data source during the build.
+- `assets/data/quantum-access-literature.json`: downloadable dataset generated from the native data source when the build includes the explorer.
 - Paired posts with the slug `Quantum-Access-Resistance-Literature-Map` and `Quantum-Access-Resistance-Literature-Map-KR`, translation key `quantum-access-resistance-literature-map`, and `published: false`. Both articles are retained locally and excluded from production output.
 - `tools/check_quantum_access_literature.py`: focused source and optional rendered-output checks.
 
@@ -48,7 +48,7 @@ PATH=/opt/homebrew/opt/ruby/bin:$PATH JEKYLL_ENV=production bundle exec jekyll b
 python3 tools/check_quantum_access_literature.py --site-dir _site
 ```
 
-For unpublished articles, the production check verifies that both routes are absent from the generated site and its public indexes. For published articles, it verifies both routes, embedded/exported JSON parity, three view controls, all 36 paper options, search/branch/network-scope controls, translation links, and versioned local asset references. Metadata checks, HTML-Proofer, and actual desktop/mobile interaction checks are run separately using the repository's existing workflow. The checker does not claim browser or hosted validation.
+When both articles are unpublished, the production check verifies that the routes, explorer script, stylesheet and downloadable dataset are absent from the generated site and its public indexes. For published articles, it verifies both routes, embedded/exported JSON parity, three view controls, all 36 paper options, search/branch/network-scope controls, translation links, and versioned local asset references. Metadata checks, HTML-Proofer, and actual desktop/mobile interaction checks are run separately using the repository's existing workflow. The checker does not claim browser or hosted validation.
 
 To inspect an unpublished preview, build with Jekyll's `--unpublished` option and pass `--include-unpublished` alongside the checker's `--site-dir` option.
 

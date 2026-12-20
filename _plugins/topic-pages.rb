@@ -49,15 +49,12 @@ module Jekyll
           'description' => topic['description'], 'permalink' => url,
           'lang' => 'en', 'topic_entry' => topic, 'articles' => articles,
           'article_groups' => article_groups(articles, group_topics: topic['group'] == 'ai'),
-          'post_count' => topic_posts.size,
           'parent_category' => parent_by_id[topic['id']]
         )
         site.pages << page
         topic.merge('url' => url, 'article_count' => articles.size,
-                    'post_count' => topic_posts.size,
                     'languages' => topic_posts.map { |post| post.data['lang'] }.uniq.sort)
       end
-      site.data['topic_index'] = index
       category_index = generate_categories(site, categories, index, posts)
       site.data['topic_navigation'] = category_index + index.reject { |topic| topic['group'] == 'ai' }
       site.data['recently_updated'] = group_articles(posts).sort_by do |article|
@@ -102,12 +99,10 @@ module Jekyll
           'description' => category['description'], 'permalink' => url,
           'lang' => 'en', 'category_entry' => category,
           'articles' => articles,
-          'article_groups' => article_groups(articles, group_topics: true),
-          'post_count' => category_posts.size
+          'article_groups' => article_groups(articles, group_topics: true)
         )
         site.pages << page
         category.merge('url' => url, 'article_count' => articles.size,
-                       'post_count' => category_posts.size,
                        'languages' => category_posts.map { |post| post.data['lang'] }.uniq.sort)
       end
     end

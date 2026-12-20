@@ -11,7 +11,6 @@ import inspect
 import json
 from collections import Counter
 from datetime import datetime
-from pathlib import Path
 
 import gemma_series_figures as base
 import matplotlib.dates as mdates

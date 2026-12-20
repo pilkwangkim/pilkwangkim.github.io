@@ -8,7 +8,6 @@ Run with a Python environment containing matplotlib, numpy and Pillow.
 from pathlib import Path
 import hashlib
 import json
-import textwrap
 import re
 import csv
 from collections import Counter
@@ -264,7 +263,6 @@ def part2():
     save(fig,'part2-members')
 
     fig,ax=diagram(2,'Evaluate the selection procedure outside its selection folds')
-    colors=[C['teal'],C['teal'],C['teal'],C['teal'],C['orange']]
     for j in range(5):
         y=82-j*14
         txt(ax,7,y+3,f'Round {j+1}',size=14)

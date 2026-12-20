@@ -6,7 +6,7 @@ from matplotlib.patches import FancyArrowPatch, Polygon
 from matplotlib.path import Path
 
 from galois_visual_style import (
-    BLUE, GOLD, GRID, INK, MUTED, PALE, RED, TEAL,
+    BLUE, GOLD, GRID, MUTED, RED, TEAL,
     arrow, canvas, clean, label, panel, point,
 )
 

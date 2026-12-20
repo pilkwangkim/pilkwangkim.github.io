@@ -170,7 +170,7 @@ def prefix_tree():
     c = Diagram(460, 370, "Read a code from root to leaf",
                 "Branch left on zero and right on one. Each bit halves the remaining share. "
                 "The leaf widths are one half, one quarter, one eighth and one eighth.", 2)
-    x0, width = 18, 424
+    width = 424
     reverse = {bits: symbol for symbol, bits in PREFIX.items()}
 
     def branch(bits, x, w, y):

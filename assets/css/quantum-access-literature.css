@@ -42,10 +42,6 @@
 .quantum-access-literature .qal-node-label { fill:var(--qal-ink); font:500 13.5px system-ui,sans-serif; paint-order:stroke; stroke:var(--qal-bg); stroke-width:5px; stroke-linejoin:round; }
 .quantum-access-literature .qal-node-year { fill:var(--qal-muted); font:12px system-ui,sans-serif; paint-order:stroke; stroke:var(--qal-bg); stroke-width:4px; stroke-linejoin:round; }
 .quantum-access-literature .qal-hit { fill:transparent; stroke:none; }
-.quantum-access-literature .qal-pair-edge { fill:none; stroke:var(--qal-line); cursor:pointer; }
-.quantum-access-literature .qal-pair-edge.selected { stroke:var(--qal-accent); }
-.quantum-access-literature .qal-pair-hit { fill:none; stroke:transparent; stroke-width:16; cursor:pointer; }
-.quantum-access-literature .qal-pair-count { fill:var(--qal-ink); font:500 12px system-ui,sans-serif; paint-order:stroke; stroke:var(--qal-bg); stroke-width:5px; text-anchor:middle; pointer-events:none; }
 .quantum-access-literature :is(.qal-inspector,.qal-pair-inspector) { padding:1rem; margin-top:1rem; background:var(--qal-card); border:1px solid var(--qal-line); border-radius:.35rem; overflow-wrap:anywhere; }
 .quantum-access-literature .qal-inspector h3 { margin:.4rem 0 .7rem; font-size:1.05rem; line-height:1.55; color:var(--heading-color); }
 .quantum-access-literature .qal-rich { display:grid; gap:1rem; margin:1.2rem 0; }

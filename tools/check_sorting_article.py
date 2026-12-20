@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import base64
-from collections import Counter
 import contextlib
 import hashlib
 import io

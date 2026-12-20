@@ -18,6 +18,11 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "_data/quantum_access_literature.json"
 SLUG = "Quantum-Access-Resistance-Literature-Map"
 TRANSLATION_KEY = "quantum-access-resistance-literature-map"
+EXPLORER_ASSETS = (
+    "/assets/css/quantum-access-literature.css",
+    "/assets/js/quantum-access-literature.js",
+    "/assets/data/quantum-access-literature.json",
+)
 VIEWS = {"citations", "coupling", "timeline"}
 SEEDS = {
     "hung2025": ("10.1109/led.2025.3614369", "On-Current Degradation in Ultra-Scaled Nanosheet FETs With S/D Underlap Doping"),
@@ -255,6 +260,8 @@ def front_matter(text):
 
 
 def check_articles():
+    for asset in EXPLORER_ASSETS:
+        require((ROOT / asset.lstrip("/")).is_file(), f"Missing literature asset source: {asset}")
     template = (ROOT / "_includes/interactive/quantum-access-literature.html").read_text(encoding="utf-8")
     root = re.search(r'<section\b[^>]*\bdata-qal-root\b[^>]*>', template)
     require(root is not None and "data-local-editor-skip" in root[0] and "tex2jax_ignore" in root[0], "The data-owned literature explorer must be isolated from local text editing and MathJax")
@@ -302,12 +309,12 @@ class Page(HTMLParser):
 
 
 def check_site(data, directory, *, published=True, include_unpublished=False):
-    exported_path = directory / "assets/data/quantum-access-literature.json"
-    require(read_json(exported_path) == data, "Built downloadable JSON differs from the native Jekyll dataset")
     if not published and not include_unpublished:
         routes = [f"/posts/{SLUG}{suffix}/" for suffix in ("", "-KR")]
         for route in routes:
             require(not (directory / route.lstrip("/") / "index.html").exists(), f"Unpublished article route is still generated: {route}")
+        for asset in EXPLORER_ASSETS:
+            require(not (directory / asset.lstrip("/")).exists(), f"Unpublished literature asset still exported: {asset}")
         indexes = ("index.html", "sitemap.xml", "feed.xml", "assets/js/data/search.json", "topics/quantum-transport/index.html")
         for relative in indexes:
             require((directory / relative).is_file(), f"Missing discovery index required for unpublication verification: {relative}")
@@ -316,9 +323,12 @@ def check_site(data, directory, *, published=True, include_unpublished=False):
             if not path.is_file() or path.suffix not in {".html", ".xml", ".json"}:
                 continue
             text = unquote(unescape(path.read_text(encoding="utf-8")).replace("\\/", "/"))
-            require(not any(route in text for route in routes), f"Unpublished article still appears in generated discovery content: {path.relative_to(directory)}")
+            require(not any(route in text for route in (*routes, *EXPLORER_ASSETS)), f"Unpublished article or asset still referenced: {path.relative_to(directory)}")
             checked += 1
-        return {"publication_mode": "unpublished", "routes_absent": routes, "discovery_indexes": list(indexes), "discovery_documents_checked": checked, "download_dataset_parity": True}
+        return {"publication_mode": "unpublished", "routes_absent": routes, "assets_absent": EXPLORER_ASSETS,
+                "discovery_indexes": list(indexes), "discovery_documents_checked": checked}
+    exported_path = directory / "assets/data/quantum-access-literature.json"
+    require(read_json(exported_path) == data, "Built downloadable JSON differs from the native Jekyll dataset")
     pages = {}
     for language, suffix in (("en", ""), ("ko", "-KR")):
         route = f"/posts/{SLUG}{suffix}/"
@@ -345,7 +355,7 @@ def check_site(data, directory, *, published=True, include_unpublished=False):
         require([a["data-qal-bibliography-paper"] for a in bibliography] == [n["id"] for n in ordered_papers], f"Bibliography must include every paper in stable year/label/ID order: {route}")
         require([doi(a.get("href", "")) for a in bibliography] == [doi(n["doi"]) for n in ordered_papers], f"Bibliography DOI links differ from their ordered paper identities: {route}")
         refs = [a.get("href", a.get("src", "")) for _, a in page.elements]
-        for asset in ("/assets/css/quantum-access-literature.css", "/assets/js/quantum-access-literature.js", "/assets/data/quantum-access-literature.json"):
+        for asset in EXPLORER_ASSETS:
             urls = [r for r in refs if urlsplit(r).path == asset]
             require(urls and (directory / asset.lstrip("/")).is_file(), f"Missing literature asset/link {asset}: {route}")
             if not asset.endswith(".json"):

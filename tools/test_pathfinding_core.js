@@ -1,7 +1,7 @@
 'use strict';
 /* Independent shortest-path checks. No DOM, network, dependencies or article mutation. */
 const assert = require('node:assert/strict');
-const { Search, makePreset, neighbors, heuristic, runSearch, parsePriority, priorityTests, sameCost, validateMap } = require('../assets/js/article-labs-pathfinding.js');
+const { makePreset, neighbors, heuristic, runSearch, parsePriority, priorityTests, sameCost, validateMap } = require('../assets/js/article-labs-pathfinding.js');
 let assertions = 0;
 const check = (condition, message) => { assertions++; assert(condition, message); };
 check(!sameCost(Infinity, 1) && !sameCost(1, Infinity) && sameCost(Infinity, Infinity), 'Finite and unreachable costs cannot match');

@@ -10,12 +10,11 @@ from __future__ import annotations
 
 import argparse
 from math import cos, exp, pi, sin, sqrt
-from pathlib import Path
 import shutil
 import subprocess
 
 from msbte_figures import (
-    Figure, OUT, BLUE, TEAL, GOLD, RED, INK, MUTED, GRID, PAPER, WHITE, axes,
+    Figure, OUT, BLUE, TEAL, GOLD, INK, MUTED, GRID, WHITE, axes,
 )
 
 

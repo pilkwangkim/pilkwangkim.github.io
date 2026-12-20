@@ -2,7 +2,7 @@
 """Draw the prediction, packet and platform diagrams with python3 -B tools/compression_llm.py."""
 
 import json
-from math import floor, log2, hypot
+from math import log2, hypot
 from pathlib import Path
 
 from build_compression_figures import Diagram, OUT, INK, PAPER, PALE, SLATE, GRID, DARK, TINT, SERIF

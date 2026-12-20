@@ -18,7 +18,7 @@ sys.dont_write_bytecode = True
 import matplotlib.pyplot as plt
 from PIL import Image
 
-from cleancode_figures import (BUGS, MAKERS, NAMES, OUT, ROOT, TESTS, cancel,
+from cleancode_figures import (MAKERS, NAMES, OUT, ROOT, TESTS, cancel,
                                configure, domain_examples, register,
                                run_case, state, validate)
 from cleancode_cover_flat import cover
