@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="614" viewBox="0 0 680 614" role="img">
+<title>Eight-point radix-2 FFT: four butterflies per stage, with the dependencies of X[1] and X[5] highlighted. Weights omitted.</title>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="680" height="614" rx="0" fill="#f7f9fa"/>
+<text x="159" y="46.52" text-anchor="middle" font-size="28" font-weight="700" fill="#142c42">2-point</text>
+<path d="M97 65 L211 65" fill="none" stroke="#475f72" stroke-width="2.5"/>
+<path d="M221 65 L210 59.39 210 70.61 Z" fill="#475f72"/>
+<path d="M90 98 L228 98" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M90 165 L228 98" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M90 165 L228 165" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M90 98 L228 165" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M90 232 L228 232" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M90 299 L228 232" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M90 299 L228 299" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M90 232 L228 299" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M90 366 L228 366" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M90 433 L228 366" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M90 433 L228 433" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M90 366 L228 433" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M90 500 L228 500" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M90 567 L228 500" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M90 567 L228 567" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M90 500 L228 567" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M90 165 L228 165" fill="none" stroke="#f7f9fa" stroke-width="10"/>
+<path d="M90 165 L228 165" fill="none" stroke="#155d9b" stroke-width="4.7"/>
+<path d="M90 98 L228 165" fill="none" stroke="#f7f9fa" stroke-width="10"/>
+<path d="M90 98 L228 165" fill="none" stroke="#155d9b" stroke-width="4.7"/>
+<path d="M90 299 L228 299" fill="none" stroke="#f7f9fa" stroke-width="10"/>
+<path d="M90 299 L228 299" fill="none" stroke="#155d9b" stroke-width="4.7"/>
+<path d="M90 232 L228 299" fill="none" stroke="#f7f9fa" stroke-width="10"/>
+<path d="M90 232 L228 299" fill="none" stroke="#155d9b" stroke-width="4.7"/>
+<path d="M90 433 L228 433" fill="none" stroke="#f7f9fa" stroke-width="10"/>
+<path d="M90 433 L228 433" fill="none" stroke="#a84411" stroke-width="4.7"/>
+<path d="M90 366 L228 433" fill="none" stroke="#f7f9fa" stroke-width="10"/>
+<path d="M90 366 L228 433" fill="none" stroke="#a84411" stroke-width="4.7"/>
+<path d="M90 567 L228 567" fill="none" stroke="#f7f9fa" stroke-width="10"/>
+<path d="M90 567 L228 567" fill="none" stroke="#a84411" stroke-width="4.7"/>
+<path d="M90 500 L228 567" fill="none" stroke="#f7f9fa" stroke-width="10"/>
+<path d="M90 500 L228 567" fill="none" stroke="#a84411" stroke-width="4.7"/>
+<text x="296.5" y="46.52" text-anchor="middle" font-size="28" font-weight="700" fill="#142c42">4-point</text>
+<path d="M235 65 L348 65" fill="none" stroke="#475f72" stroke-width="2.5"/>
+<path d="M358 65 L347 59.39 347 70.61 Z" fill="#475f72"/>
+<path d="M228 98 L365 98" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M228 232 L365 98" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M228 165 L365 165" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M228 299 L365 165" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M228 232 L365 232" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M228 98 L365 232" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M228 299 L365 299" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M228 165 L365 299" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M228 366 L365 366" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M228 500 L365 366" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M228 433 L365 433" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M228 567 L365 433" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M228 500 L365 500" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M228 366 L365 500" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M228 567 L365 567" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M228 433 L365 567" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M228 165 L365 165" fill="none" stroke="#f7f9fa" stroke-width="10"/>
+<path d="M228 165 L365 165" fill="none" stroke="#155d9b" stroke-width="4.7"/>
+<path d="M228 299 L365 165" fill="none" stroke="#f7f9fa" stroke-width="10"/>
+<path d="M228 299 L365 165" fill="none" stroke="#155d9b" stroke-width="4.7"/>
+<path d="M228 433 L365 433" fill="none" stroke="#f7f9fa" stroke-width="10"/>
+<path d="M228 433 L365 433" fill="none" stroke="#a84411" stroke-width="4.7"/>
+<path d="M228 567 L365 433" fill="none" stroke="#f7f9fa" stroke-width="10"/>
+<path d="M228 567 L365 433" fill="none" stroke="#a84411" stroke-width="4.7"/>
+<text x="523.5" y="46.52" text-anchor="middle" font-size="28" font-weight="700" fill="#142c42">8-point</text>
+<path d="M464 65 L573 65" fill="none" stroke="#475f72" stroke-width="2.5"/>
+<path d="M583 65 L572 59.39 572 70.61 Z" fill="#475f72"/>
+<path d="M457 98 L590 98" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M457 366 L590 98" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M457 165 L590 165" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M457 433 L590 165" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M457 232 L590 232" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M457 500 L590 232" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M457 299 L590 299" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M457 567 L590 299" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M457 366 L590 366" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M457 98 L590 366" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M457 433 L590 433" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M457 165 L590 433" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M457 500 L590 500" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M457 232 L590 500" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M457 567 L590 567" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M457 299 L590 567" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<path d="M457 165 L590 165" fill="none" stroke="#f7f9fa" stroke-width="10"/>
+<path d="M457 165 L590 165" fill="none" stroke="#155d9b" stroke-width="4.7"/>
+<path d="M457 433 L590 165" fill="none" stroke="#f7f9fa" stroke-width="10"/>
+<path d="M457 433 L590 165" fill="none" stroke="#a84411" stroke-width="4.7"/>
+<path d="M457 433 L590 433" fill="none" stroke="#f7f9fa" stroke-width="10"/>
+<path d="M457 433 L590 433" fill="none" stroke="#a84411" stroke-width="4.7"/>
+<path d="M457 165 L590 433" fill="none" stroke="#f7f9fa" stroke-width="10"/>
+<path d="M457 165 L590 433" fill="none" stroke="#155d9b" stroke-width="4.7"/>
+<text x="69" y="107.86" text-anchor="end" font-size="29" font-weight="500" fill="#142c42">x[0]</text>
+<text x="611" y="107.86" text-anchor="start" font-size="29" font-weight="500" fill="#142c42">X[0]</text>
+<path d="M365 98 L457 98" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<circle cx="90" cy="98" r="8" fill="#155d9b" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="228" cy="98" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="365" cy="98" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="457" cy="98" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="590" cy="98" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<text x="69" y="174.86" text-anchor="end" font-size="29" font-weight="500" fill="#142c42">x[4]</text>
+<text x="611" y="174.86" text-anchor="start" font-size="29" font-weight="700" fill="#142c42">X[1]</text>
+<text x="411" y="174.52" text-anchor="middle" font-size="28" font-weight="700" fill="#155d9b">E[1]</text>
+<circle cx="90" cy="165" r="8" fill="#155d9b" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="228" cy="165" r="8" fill="#155d9b" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="365" cy="165" r="8" fill="#155d9b" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="457" cy="165" r="8" fill="#155d9b" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="590" cy="165" r="8" fill="#142c42" stroke="#f7f9fa" stroke-width="1.8"/>
+<text x="69" y="241.86" text-anchor="end" font-size="29" font-weight="500" fill="#142c42">x[2]</text>
+<text x="611" y="241.86" text-anchor="start" font-size="29" font-weight="500" fill="#142c42">X[2]</text>
+<path d="M365 232 L457 232" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<circle cx="90" cy="232" r="8" fill="#155d9b" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="228" cy="232" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="365" cy="232" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="457" cy="232" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="590" cy="232" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<text x="69" y="308.86" text-anchor="end" font-size="29" font-weight="500" fill="#142c42">x[6]</text>
+<text x="611" y="308.86" text-anchor="start" font-size="29" font-weight="500" fill="#142c42">X[3]</text>
+<path d="M365 299 L457 299" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<circle cx="90" cy="299" r="8" fill="#155d9b" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="228" cy="299" r="8" fill="#155d9b" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="365" cy="299" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="457" cy="299" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="590" cy="299" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<text x="69" y="375.86" text-anchor="end" font-size="29" font-weight="500" fill="#142c42">x[1]</text>
+<text x="611" y="375.86" text-anchor="start" font-size="29" font-weight="500" fill="#142c42">X[4]</text>
+<path d="M365 366 L457 366" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<circle cx="90" cy="366" r="8" fill="#a84411" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="228" cy="366" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="365" cy="366" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="457" cy="366" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="590" cy="366" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<text x="69" y="442.86" text-anchor="end" font-size="29" font-weight="500" fill="#142c42">x[5]</text>
+<text x="611" y="442.86" text-anchor="start" font-size="29" font-weight="700" fill="#142c42">X[5]</text>
+<text x="411" y="442.52" text-anchor="middle" font-size="28" font-weight="700" fill="#a84411">O[1]</text>
+<circle cx="90" cy="433" r="8" fill="#a84411" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="228" cy="433" r="8" fill="#a84411" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="365" cy="433" r="8" fill="#a84411" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="457" cy="433" r="8" fill="#a84411" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="590" cy="433" r="8" fill="#142c42" stroke="#f7f9fa" stroke-width="1.8"/>
+<text x="69" y="509.86" text-anchor="end" font-size="29" font-weight="500" fill="#142c42">x[3]</text>
+<text x="611" y="509.86" text-anchor="start" font-size="29" font-weight="500" fill="#142c42">X[6]</text>
+<path d="M365 500 L457 500" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<circle cx="90" cy="500" r="8" fill="#a84411" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="228" cy="500" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="365" cy="500" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="457" cy="500" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="590" cy="500" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<text x="69" y="576.86" text-anchor="end" font-size="29" font-weight="500" fill="#142c42">x[7]</text>
+<text x="611" y="576.86" text-anchor="start" font-size="29" font-weight="500" fill="#142c42">X[7]</text>
+<path d="M365 567 L457 567" fill="none" stroke="#abbecd" stroke-width="2.8"/>
+<circle cx="90" cy="567" r="8" fill="#a84411" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="228" cy="567" r="8" fill="#a84411" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="365" cy="567" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="457" cy="567" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+<circle cx="590" cy="567" r="6" fill="#758ea2" stroke="#f7f9fa" stroke-width="1.8"/>
+</g>
+</svg>

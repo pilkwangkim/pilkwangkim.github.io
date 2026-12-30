@@ -1,0 +1,82 @@
+/* Each experiment keeps fixed scales. Complex planes use equal units. */
+.article-lab.fft-lab .al-header .anchor { display: none; }
+.article-lab.fft-lab {
+  --al-blue:#175782;
+  --al-gold:#ac4619;
+  --al-muted:#637889;
+  --text-muted-color:#495f70;
+  --fft-wash:#edf4f8;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+html[data-bs-theme='dark'] .article-lab.fft-lab {
+  --al-blue:#8dcef6;
+  --al-gold:#ffae78;
+  --al-muted:#a2b4c3;
+  --text-muted-color:#c2ccd5;
+  --fft-wash:#273b49;
+}
+.fft-lab .al-controls { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem; }
+.fft-lab .al-control { grid-column:1/-1; }
+.fft-lab .al-button { padding:.25rem .1rem; font-size:.72rem; }
+.fft-lab .al-button[aria-pressed=true] {
+  color:var(--al-blue);
+  border-color:currentColor;
+  background:var(--fft-wash);
+  font-weight:650;
+}
+.fft-lab .al-control-label { font-size:.79rem; }
+.fft-lab .al-metrics { grid-template-columns:minmax(0,1fr); }
+.fft-lab .al-metrics dt, .fft-lab .al-model p { font-size:.74rem; }
+.fft-lab .al-metrics dd { font-size:.82rem; }
+.article-lab.fft-lab .al-status { font-size:.8rem; min-height:2.9em; }
+.fft-lab .al-view { gap:.25rem; }
+.fft-lab .fft-canvas { display:block; width:100%; max-width:440px; height:auto; margin-inline:auto; }
+.fft-lab .fft-canvas text { font-size:15px; }
+.fft-lab .fft-canvas text:not([fill]) { fill:var(--text-muted-color); }
+.fft-lab .fft-phases text { font-size:17px; }
+.fft-lab .fft-vector { display:block; width:100%; margin-inline:auto; max-width:180px; }
+.fft-lab .fft-vector text { font-size:14px; }
+.fft-lab .fft-pair {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  margin:.3rem auto 0;
+  width:100%;
+  max-width:440px;
+  border-block:1px solid var(--al-line);
+}
+.fft-lab .fft-answer { padding-block:.45rem; text-align:center; font-size:.8rem; }
+.fft-lab .fft-answer + .fft-answer { border-left:1px solid var(--al-line); }
+.fft-lab .fft-answer strong { display:block; font-size:.88rem; }
+.fft-lab .fft-axis { text-align:center; font-size:.76rem; color:var(--text-muted-color); }
+.fft-lab .fft-key {
+  display:flex;
+  gap:.15rem 1rem;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:baseline;
+  font-size:.8rem;
+  font-weight:550;
+}
+.fft-lab .fft-axis + .fft-key { border-top:1px solid var(--al-line); margin-top:.25rem; padding-top:.45rem; }
+.fft-lab .fft-key b { font-size:1rem; }
+@container articlelab (max-width:519.98px) {
+  .fft-lab .al-controls { grid-template-columns:repeat(6,minmax(0,1fr)); gap:.3rem .65rem; }
+  .fft-lab .al-control { grid-column:span 3; }
+  .fft-lab .al-button[aria-pressed] { grid-column:span 2; }
+  .fft-lab[data-article-lab='fft-record'] .al-control:first-of-type { grid-column:1/-1; }
+  .fft-lab[data-article-lab='fft-reuse'] .al-control:nth-of-type(3) { grid-column:1/-1; }
+  .fft-lab .al-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .fft-lab[data-article-lab='fft-butterfly'] .al-metrics > div:first-child { grid-column:1/-1; }
+  .fft-lab .al-body { gap:.35rem; }
+}
+@media (max-width:767.98px), (pointer:coarse) {
+  .article-lab.fft-lab .al-status { padding-inline-end: 2rem; }
+}
+@container articlelab (max-width:350px) {
+  .fft-lab .fft-canvas text { font-size:17px; }
+  .fft-lab .fft-answer, .fft-lab .fft-answer strong { font-size:.76rem; }
+  .fft-lab .fft-vector text { font-size:15px; }
+  .fft-lab .al-control-label { font-size:.74rem; }
+}

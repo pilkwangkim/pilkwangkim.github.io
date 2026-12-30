@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="438" viewBox="0 0 680 438" role="img">
+<title>Start at E = 1 and add or subtract W O, with O = 2 and W = exp(−iπ/4).</title>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="680" height="438" rx="0" fill="#f7f9fa"/>
+<path d="M145 50 L145 404" fill="none" stroke="#cedbe2" stroke-width="2"/>
+<path d="M355 50 L355 404" fill="none" stroke="#cedbe2" stroke-width="2"/>
+<path d="M460 50 L460 404" fill="none" stroke="#cedbe2" stroke-width="2"/>
+<path d="M565 50 L565 404" fill="none" stroke="#cedbe2" stroke-width="2"/>
+<path d="M103 331 L595 331" fill="none" stroke="#cedbe2" stroke-width="2"/>
+<path d="M103 121 L595 121" fill="none" stroke="#cedbe2" stroke-width="2"/>
+<rect x="433" y="236" width="54" height="37" rx="0" fill="#f7f9fa"/>
+<rect x="182" y="103" width="62" height="36" rx="0" fill="#f7f9fa"/>
+<rect x="182" y="313" width="62" height="36" rx="0" fill="#f7f9fa"/>
+<rect x="83" y="45.507575950825014" width="96" height="57" rx="0" fill="#f7f9fa"/>
+<rect x="515" y="349.492424049175" width="96" height="58" rx="0" fill="#f7f9fa"/>
+<path d="M103 226 L590 226" fill="none" stroke="#475f72" stroke-width="3"/>
+<path d="M602 226 L589 219.37 589 232.63 Z" fill="#475f72"/>
+<path d="M250 408 L250 45" fill="none" stroke="#475f72" stroke-width="3"/>
+<path d="M250 33 L243.37 46 256.63 46 Z" fill="#475f72"/>
+<text x="634" y="234.84" text-anchor="middle" font-size="26" font-weight="700" fill="#475f72">Re</text>
+<text x="287" y="40.84" text-anchor="middle" font-size="26" font-weight="700" fill="#475f72">Im</text>
+<text x="460" y="262.5" text-anchor="middle" font-size="25" font-weight="500" fill="#475f72">2</text>
+<text x="225" y="130.18" text-anchor="middle" font-size="27" font-weight="500" fill="#475f72">i</text>
+<text x="217" y="340.18" text-anchor="middle" font-size="27" font-weight="500" fill="#475f72">−i</text>
+<text x="229" y="259.5" text-anchor="middle" font-size="25" font-weight="500" fill="#475f72">0</text>
+<path d="M250 226 L339 226" fill="none" stroke="#142c42" stroke-width="6"/>
+<path d="M355 226 L338 217.33 338 234.67 Z" fill="#142c42"/>
+<circle cx="250" cy="226" r="5" fill="#142c42" stroke="none" stroke-width="0"/>
+<text x="302.5" y="270.18" text-anchor="middle" font-size="27" font-weight="700" fill="#142c42">E = 1</text>
+<path d="M355 226 L490.057 361.057" fill="none" stroke="#155d9b" stroke-width="6"/>
+<path d="M503.492 374.492 L496.563 353.138 482.138 367.563 Z" fill="#155d9b"/>
+<path d="M355 226 L219.943 90.943" fill="none" stroke="#a84411" stroke-width="6"/>
+<path d="M206.508 77.508 L213.437 98.862 227.862 84.437 Z" fill="#a84411"/>
+<text x="182.508" y="88.728" text-anchor="end" font-size="33" font-weight="700" fill="#a84411">X[5]</text>
+<text x="527.492" y="385.712" text-anchor="start" font-size="33" font-weight="700" fill="#155d9b">X[1]</text>
+<text x="407" y="164.2" text-anchor="middle" font-size="30" font-weight="700" fill="#a84411">−WO</text>
+<text x="512" y="308.2" text-anchor="middle" font-size="30" font-weight="700" fill="#155d9b">+WO</text>
+</g>
+</svg>

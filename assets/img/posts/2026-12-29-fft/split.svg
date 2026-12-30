@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="389" viewBox="0 0 680 389" role="img">
+<title>Clockwise root indices. Eighth roots 1 and 5 both square to fourth root 1.</title>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="680" height="389" rx="0" fill="#f7f9fa"/>
+<text x="164" y="48.54" text-anchor="middle" font-size="31" font-weight="700" fill="#142c42">N = 8</text>
+<path d="M61 216 L267 216" fill="none" stroke="#cedbe2" stroke-width="3"/>
+<path d="M164 113 L164 319" fill="none" stroke="#cedbe2" stroke-width="3"/>
+<circle cx="164" cy="216" r="103" fill="none" stroke="#869cad" stroke-width="3"/>
+<circle cx="267" cy="216" r="7" fill="#155d9b" stroke="none" stroke-width="0"/>
+<text x="301" y="225.52" text-anchor="middle" font-size="28" font-weight="500" fill="#142c42">0</text>
+<path d="M164 216 L236.832 288.832" fill="none" stroke="#a84411" stroke-width="5"/>
+<circle cx="236.832" cy="288.832" r="10" fill="#a84411" stroke="none" stroke-width="0"/>
+<text x="260.874" y="324.434" text-anchor="middle" font-size="34" font-weight="700" fill="#a84411">1</text>
+<circle cx="164" cy="319" r="7" fill="#155d9b" stroke="none" stroke-width="0"/>
+<text x="164" y="362.52" text-anchor="middle" font-size="28" font-weight="500" fill="#142c42">2</text>
+<circle cx="91.168" cy="288.832" r="7" fill="#155d9b" stroke="none" stroke-width="0"/>
+<text x="67.126" y="322.394" text-anchor="middle" font-size="28" font-weight="500" fill="#142c42">3</text>
+<circle cx="61" cy="216" r="7" fill="#155d9b" stroke="none" stroke-width="0"/>
+<text x="27" y="225.52" text-anchor="middle" font-size="28" font-weight="500" fill="#142c42">4</text>
+<path d="M164 216 L91.168 143.168" fill="none" stroke="#a84411" stroke-width="5"/>
+<circle cx="91.168" cy="143.168" r="10" fill="#a84411" stroke="none" stroke-width="0"/>
+<text x="67.126" y="130.686" text-anchor="middle" font-size="34" font-weight="700" fill="#a84411">5</text>
+<circle cx="164" cy="113" r="7" fill="#155d9b" stroke="none" stroke-width="0"/>
+<text x="164" y="88.52" text-anchor="middle" font-size="28" font-weight="500" fill="#142c42">6</text>
+<circle cx="236.832" cy="143.168" r="7" fill="#155d9b" stroke="none" stroke-width="0"/>
+<text x="260.874" y="128.646" text-anchor="middle" font-size="28" font-weight="500" fill="#142c42">7</text>
+<circle cx="164" cy="216" r="4" fill="#475f72" stroke="none" stroke-width="0"/>
+<text x="516" y="48.54" text-anchor="middle" font-size="31" font-weight="700" fill="#142c42">N = 4</text>
+<path d="M413 216 L619 216" fill="none" stroke="#cedbe2" stroke-width="3"/>
+<path d="M516 113 L516 319" fill="none" stroke="#cedbe2" stroke-width="3"/>
+<circle cx="516" cy="216" r="103" fill="none" stroke="#869cad" stroke-width="3"/>
+<circle cx="619" cy="216" r="7" fill="#155d9b" stroke="none" stroke-width="0"/>
+<text x="653" y="225.52" text-anchor="middle" font-size="28" font-weight="500" fill="#142c42">0</text>
+<path d="M516 216 L516 319" fill="none" stroke="#a84411" stroke-width="5"/>
+<circle cx="516" cy="319" r="10" fill="#a84411" stroke="none" stroke-width="0"/>
+<text x="516" y="364.56" text-anchor="middle" font-size="34" font-weight="700" fill="#a84411">1</text>
+<circle cx="413" cy="216" r="7" fill="#155d9b" stroke="none" stroke-width="0"/>
+<text x="379" y="225.52" text-anchor="middle" font-size="28" font-weight="500" fill="#142c42">2</text>
+<circle cx="516" cy="113" r="7" fill="#155d9b" stroke="none" stroke-width="0"/>
+<text x="516" y="88.52" text-anchor="middle" font-size="28" font-weight="500" fill="#142c42">3</text>
+<circle cx="516" cy="216" r="4" fill="#475f72" stroke="none" stroke-width="0"/>
+<path d="M302 178 L362 178" fill="none" stroke="#142c42" stroke-width="4"/>
+<path d="M378 178 L361 169.33 361 186.67 Z" fill="#142c42"/>
+<text x="340" y="146.22" text-anchor="middle" font-size="33" font-weight="700" fill="#142c42">z²</text>
+</g>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="336" viewBox="0 0 680 336" role="img">
+<title>Two possible assignments, scored by task</title>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="680" height="336" rx="0" fill="#f7f9fa"/>
+<path d="M340 16 L340 320" fill="none" stroke="#cedbe2" stroke-width="2"/>
+<text x="59" y="45.84" text-anchor="middle" font-size="26" font-weight="500" fill="#475f72">Task</text>
+<text x="275" y="45.84" text-anchor="middle" font-size="26" font-weight="500" fill="#475f72">Staff</text>
+<path d="M59 104 L275 104" fill="none" stroke="#a84411" stroke-width="6"/>
+<path d="M59 226 L275 226" fill="none" stroke="#a84411" stroke-width="6"/>
+<circle cx="59" cy="104" r="31" fill="#a84411" stroke="none" stroke-width="0"/>
+<text x="59" y="114.24" text-anchor="middle" font-size="36" font-weight="700" fill="#ffffff">α</text>
+<circle cx="275" cy="104" r="30" fill="#ffffff" stroke="#a84411" stroke-width="4"/>
+<text x="275" y="115.56" text-anchor="middle" font-size="34" font-weight="700" fill="#a84411">A</text>
+<rect x="137" y="83" width="60" height="42" rx="0" fill="#f7f9fa"/>
+<text x="167" y="114.2" text-anchor="middle" font-size="30" font-weight="700" fill="#142c42">0.2</text>
+<circle cx="59" cy="226" r="31" fill="#a84411" stroke="none" stroke-width="0"/>
+<text x="59" y="236.24" text-anchor="middle" font-size="36" font-weight="700" fill="#ffffff">β</text>
+<circle cx="275" cy="226" r="30" fill="#ffffff" stroke="#a84411" stroke-width="4"/>
+<text x="275" y="237.56" text-anchor="middle" font-size="34" font-weight="700" fill="#a84411">B</text>
+<rect x="137" y="205" width="60" height="42" rx="0" fill="#f7f9fa"/>
+<text x="167" y="236.2" text-anchor="middle" font-size="30" font-weight="700" fill="#142c42">1.4</text>
+<text x="170" y="311.2" text-anchor="middle" font-size="30" font-weight="700" fill="#a84411">0.2 + 1.4 = 1.6</text>
+<text x="399" y="45.84" text-anchor="middle" font-size="26" font-weight="500" fill="#475f72">Task</text>
+<text x="615" y="45.84" text-anchor="middle" font-size="26" font-weight="500" fill="#475f72">Staff</text>
+<path d="M399 104 L615 226" fill="none" stroke="#155d9b" stroke-width="6"/>
+<path d="M399 226 L615 104" fill="none" stroke="#f7f9fa" stroke-width="17"/>
+<path d="M399 226 L615 104" fill="none" stroke="#155d9b" stroke-width="6"/>
+<circle cx="399" cy="104" r="31" fill="#155d9b" stroke="none" stroke-width="0"/>
+<text x="399" y="114.24" text-anchor="middle" font-size="36" font-weight="700" fill="#ffffff">α</text>
+<circle cx="615" cy="104" r="30" fill="#ffffff" stroke="#155d9b" stroke-width="4"/>
+<text x="615" y="115.56" text-anchor="middle" font-size="34" font-weight="700" fill="#155d9b">A</text>
+<rect x="434" y="77" width="60" height="42" rx="0" fill="#f7f9fa"/>
+<text x="464" y="108.2" text-anchor="middle" font-size="30" font-weight="700" fill="#142c42">0.8</text>
+<circle cx="399" cy="226" r="31" fill="#155d9b" stroke="none" stroke-width="0"/>
+<text x="399" y="236.24" text-anchor="middle" font-size="36" font-weight="700" fill="#ffffff">β</text>
+<circle cx="615" cy="226" r="30" fill="#ffffff" stroke="#155d9b" stroke-width="4"/>
+<text x="615" y="237.56" text-anchor="middle" font-size="34" font-weight="700" fill="#155d9b">B</text>
+<rect x="434" y="211" width="60" height="42" rx="0" fill="#f7f9fa"/>
+<text x="464" y="242.2" text-anchor="middle" font-size="30" font-weight="700" fill="#142c42">1.0</text>
+<text x="510" y="311.2" text-anchor="middle" font-size="30" font-weight="700" fill="#155d9b">0.8 + 1.0 = 1.8</text>
+</g>
+</svg>

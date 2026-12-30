@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="352" viewBox="0 0 680 352" role="img">
+<title>Subtract each row minimum. Rows A and B have a zero only in column 2.</title>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="680" height="352" rx="0" fill="#f7f9fa"/>
+<text x="159" y="46.2" text-anchor="middle" font-size="30" font-weight="700" fill="#142c42">Cost</text>
+<text x="529" y="46.2" text-anchor="middle" font-size="30" font-weight="700" fill="#142c42">Reduced cost</text>
+<path d="M288 136 L357 136" fill="none" stroke="#475f72" stroke-width="3"/>
+<path d="M369 136 L356 129.37 356 142.63 Z" fill="#475f72"/>
+<text x="328" y="121.18" text-anchor="middle" font-size="27" font-weight="700" fill="#475f72">−1</text>
+<text x="33" y="145.86" text-anchor="middle" font-size="29" font-weight="700" fill="#475f72">A</text>
+<text x="86" y="87.52" text-anchor="middle" font-size="28" font-weight="700" fill="#475f72">1</text>
+<rect x="52" y="101" width="68" height="70" rx="4" fill="#e6edf2"/>
+<text x="86" y="147.9" text-anchor="middle" font-size="35" font-weight="500" fill="#142c42">4</text>
+<text x="159" y="87.52" text-anchor="middle" font-size="28" font-weight="700" fill="#475f72">2</text>
+<rect x="125" y="101" width="68" height="70" rx="4" fill="#ffe4ba"/>
+<text x="159" y="147.9" text-anchor="middle" font-size="35" font-weight="700" fill="#142c42">1</text>
+<text x="232" y="87.52" text-anchor="middle" font-size="28" font-weight="700" fill="#475f72">3</text>
+<rect x="198" y="101" width="68" height="70" rx="4" fill="#e6edf2"/>
+<text x="232" y="147.9" text-anchor="middle" font-size="35" font-weight="500" fill="#142c42">3</text>
+<text x="403" y="145.86" text-anchor="middle" font-size="29" font-weight="700" fill="#475f72">A</text>
+<text x="456" y="87.52" text-anchor="middle" font-size="28" font-weight="700" fill="#475f72">1</text>
+<rect x="422" y="101" width="68" height="70" rx="4" fill="#e6edf2"/>
+<text x="456" y="147.9" text-anchor="middle" font-size="35" font-weight="500" fill="#142c42">3</text>
+<text x="529" y="87.52" text-anchor="middle" font-size="28" font-weight="700" fill="#475f72">2</text>
+<rect x="495" y="101" width="68" height="70" rx="4" fill="#155d9b"/>
+<text x="529" y="147.9" text-anchor="middle" font-size="35" font-weight="700" fill="#ffffff">0</text>
+<text x="602" y="87.52" text-anchor="middle" font-size="28" font-weight="700" fill="#475f72">3</text>
+<rect x="568" y="101" width="68" height="70" rx="4" fill="#e6edf2"/>
+<text x="602" y="147.9" text-anchor="middle" font-size="35" font-weight="500" fill="#142c42">2</text>
+<path d="M288 214 L357 214" fill="none" stroke="#475f72" stroke-width="3"/>
+<path d="M369 214 L356 207.37 356 220.63 Z" fill="#475f72"/>
+<text x="328" y="199.18" text-anchor="middle" font-size="27" font-weight="700" fill="#475f72">−0</text>
+<text x="33" y="223.86" text-anchor="middle" font-size="29" font-weight="700" fill="#475f72">B</text>
+<rect x="52" y="179" width="68" height="70" rx="4" fill="#e6edf2"/>
+<text x="86" y="225.9" text-anchor="middle" font-size="35" font-weight="500" fill="#142c42">2</text>
+<rect x="125" y="179" width="68" height="70" rx="4" fill="#ffe4ba"/>
+<text x="159" y="225.9" text-anchor="middle" font-size="35" font-weight="700" fill="#142c42">0</text>
+<rect x="198" y="179" width="68" height="70" rx="4" fill="#e6edf2"/>
+<text x="232" y="225.9" text-anchor="middle" font-size="35" font-weight="500" fill="#142c42">5</text>
+<text x="403" y="223.86" text-anchor="middle" font-size="29" font-weight="700" fill="#475f72">B</text>
+<rect x="422" y="179" width="68" height="70" rx="4" fill="#e6edf2"/>
+<text x="456" y="225.9" text-anchor="middle" font-size="35" font-weight="500" fill="#142c42">2</text>
+<rect x="495" y="179" width="68" height="70" rx="4" fill="#155d9b"/>
+<text x="529" y="225.9" text-anchor="middle" font-size="35" font-weight="700" fill="#ffffff">0</text>
+<rect x="568" y="179" width="68" height="70" rx="4" fill="#e6edf2"/>
+<text x="602" y="225.9" text-anchor="middle" font-size="35" font-weight="500" fill="#142c42">5</text>
+<path d="M288 292 L357 292" fill="none" stroke="#475f72" stroke-width="3"/>
+<path d="M369 292 L356 285.37 356 298.63 Z" fill="#475f72"/>
+<text x="328" y="277.18" text-anchor="middle" font-size="27" font-weight="700" fill="#475f72">−2</text>
+<text x="33" y="301.86" text-anchor="middle" font-size="29" font-weight="700" fill="#475f72">C</text>
+<rect x="52" y="257" width="68" height="70" rx="4" fill="#e6edf2"/>
+<text x="86" y="303.9" text-anchor="middle" font-size="35" font-weight="500" fill="#142c42">3</text>
+<rect x="125" y="257" width="68" height="70" rx="4" fill="#ffe4ba"/>
+<text x="159" y="303.9" text-anchor="middle" font-size="35" font-weight="700" fill="#142c42">2</text>
+<rect x="198" y="257" width="68" height="70" rx="4" fill="#ffe4ba"/>
+<text x="232" y="303.9" text-anchor="middle" font-size="35" font-weight="700" fill="#142c42">2</text>
+<text x="403" y="301.86" text-anchor="middle" font-size="29" font-weight="700" fill="#475f72">C</text>
+<rect x="422" y="257" width="68" height="70" rx="4" fill="#e6edf2"/>
+<text x="456" y="303.9" text-anchor="middle" font-size="35" font-weight="500" fill="#142c42">1</text>
+<rect x="495" y="257" width="68" height="70" rx="4" fill="#155d9b"/>
+<text x="529" y="303.9" text-anchor="middle" font-size="35" font-weight="700" fill="#ffffff">0</text>
+<rect x="568" y="257" width="68" height="70" rx="4" fill="#155d9b"/>
+<text x="602" y="303.9" text-anchor="middle" font-size="35" font-weight="700" fill="#ffffff">0</text>
+</g>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="458" viewBox="0 0 680 458" role="img">
+<title>B can take 1 directly, or take 2 while A moves from 2 to 3.</title>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="680" height="458" rx="0" fill="#f7f9fa"/>
+<path d="M340 146 L340 442" fill="none" stroke="#cedbe2" stroke-width="2"/>
+<path d="M25 129 L655 129" fill="none" stroke="#cedbe2" stroke-width="2"/>
+<circle cx="132" cy="68" r="27" fill="#155d9b" stroke="#155d9b" stroke-width="4"/>
+<text x="132" y="78.54" text-anchor="middle" font-size="31" font-weight="700" fill="#ffffff">B</text>
+<circle cx="340" cy="68" r="27" fill="#ffffff" stroke="#475f72" stroke-width="4"/>
+<text x="340" y="78.54" text-anchor="middle" font-size="31" font-weight="700" fill="#475f72">2</text>
+<circle cx="548" cy="68" r="27" fill="#475f72" stroke="#475f72" stroke-width="4"/>
+<text x="548" y="78.54" text-anchor="middle" font-size="31" font-weight="700" fill="#ffffff">A</text>
+<path d="M164 68 L293 68" fill="none" stroke="#155d9b" stroke-width="5"/>
+<path d="M308 68 L292 59.84 292 76.16 Z" fill="#155d9b"/>
+<path d="M516 68 L387 68" fill="none" stroke="#475f72" stroke-width="5"/>
+<path d="M372 68 L388 76.16 388 59.84 Z" fill="#475f72"/>
+<text x="170" y="180.86" text-anchor="middle" font-size="29" font-weight="700" fill="#142c42">B → 1</text>
+<circle cx="65" cy="257" r="27" fill="#155d9b" stroke="#155d9b" stroke-width="4"/>
+<text x="65" y="267.54" text-anchor="middle" font-size="31" font-weight="700" fill="#ffffff">B</text>
+<circle cx="65" cy="373" r="27" fill="#475f72" stroke="#475f72" stroke-width="4"/>
+<text x="65" y="383.54" text-anchor="middle" font-size="31" font-weight="700" fill="#ffffff">A</text>
+<circle cx="266" cy="234" r="27" fill="#ffffff" stroke="#155d9b" stroke-width="4"/>
+<text x="266" y="244.54" text-anchor="middle" font-size="31" font-weight="700" fill="#155d9b">1</text>
+<circle cx="266" cy="320" r="27" fill="#ffffff" stroke="#475f72" stroke-width="4"/>
+<text x="266" y="330.54" text-anchor="middle" font-size="31" font-weight="700" fill="#475f72">2</text>
+<circle cx="266" cy="406" r="27" fill="#ffffff" stroke="#475f72" stroke-width="4"/>
+<text x="266" y="416.54" text-anchor="middle" font-size="31" font-weight="700" fill="#475f72">3</text>
+<path d="M96.793 253.362 L219.305 239.343" fill="none" stroke="#155d9b" stroke-width="5"/>
+<path d="M234.207 237.638 L217.384 231.35 219.239 247.564 Z" fill="#155d9b"/>
+<path d="M95.942 364.841 L220.553 331.983" fill="none" stroke="#475f72" stroke-width="5"/>
+<path d="M235.058 328.159 L217.506 324.348 221.667 340.129 Z" fill="#475f72"/>
+<text x="510" y="180.86" text-anchor="middle" font-size="29" font-weight="700" fill="#142c42">B → 2 → A → 3</text>
+<circle cx="405" cy="257" r="27" fill="#155d9b" stroke="#155d9b" stroke-width="4"/>
+<text x="405" y="267.54" text-anchor="middle" font-size="31" font-weight="700" fill="#ffffff">B</text>
+<circle cx="405" cy="373" r="27" fill="#155d9b" stroke="#155d9b" stroke-width="4"/>
+<text x="405" y="383.54" text-anchor="middle" font-size="31" font-weight="700" fill="#ffffff">A</text>
+<circle cx="606" cy="234" r="27" fill="#ffffff" stroke="#475f72" stroke-width="4"/>
+<text x="606" y="244.54" text-anchor="middle" font-size="31" font-weight="700" fill="#475f72">1</text>
+<circle cx="606" cy="320" r="27" fill="#ffffff" stroke="#155d9b" stroke-width="4"/>
+<text x="606" y="330.54" text-anchor="middle" font-size="31" font-weight="700" fill="#155d9b">2</text>
+<circle cx="606" cy="406" r="27" fill="#ffffff" stroke="#155d9b" stroke-width="4"/>
+<text x="606" y="416.54" text-anchor="middle" font-size="31" font-weight="700" fill="#155d9b">3</text>
+<path d="M435.535 266.571 L561.151 305.943" fill="none" stroke="#155d9b" stroke-width="5"/>
+<path d="M575.465 310.429 L562.638 297.857 557.757 313.43 Z" fill="#155d9b"/>
+<path d="M575.058 328.159 L450.447 361.017" fill="none" stroke="#a84411" stroke-width="5" stroke-dasharray="10 6"/>
+<path d="M435.942 364.841 L453.494 368.652 449.333 352.871 Z" fill="#a84411"/>
+<path d="M436.577 378.184 L559.621 398.386" fill="none" stroke="#155d9b" stroke-width="5"/>
+<path d="M574.423 400.816 L559.956 390.171 557.312 406.276 Z" fill="#155d9b"/>
+</g>
+</svg>
