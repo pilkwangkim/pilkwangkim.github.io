@@ -28,8 +28,8 @@ module.exports = (g, a) => {
   insert('06',2,{
     alt:['A small voltage deviation decays for a local gain magnitude of 1.8 and grows for 2.2 in the three-stage model.',
       '세 단계 ring에서 평형점 부근의 gain 크기가 1.8이면 전압 변화가 잦아들고 2.2이면 진폭이 커집니다.'],
-    caption:['One oscillatory mode at a single node, in units of the initial deviation. The vertical scale measures a departure from equilibrium, not a fraction of the supply voltage.',
-      '한 node에서 전압이 평형값에서 얼마나 벗어나는지 처음 변화량을 기준으로 표시했습니다. 세로축은 전원 전압에 대한 비율이 아닙니다.'],
+    caption:['Only the oscillatory component is present for these initial voltages. A vertical reading of −1 means the first node is 1 mV below equilibrium.',
+      '처음에 세 node의 전압을 조절해 진동 성분만 남겼습니다. 세로축에서 −1은 첫 번째 node의 전압이 평형값보다 1 mV 낮다는 뜻입니다.'],
     draw:()=>plot({x:[0,10],y:[-3,3],xticks:[0,2,4,6,8,10],yticks:[-3,-2,-1,0,1,2,3],
       xlabel:'Time in stage time constants (t / τ)',ylabel:'Voltage deviation / initial deviation',height:380,
       series:[1.8,2.2].map((A,i)=>({color:i?orange:blue,dash:i?'':'7 4',
@@ -38,29 +38,41 @@ module.exports = (g, a) => {
   });
 
   insert('07',1,{
-    alt:['Two traces give the same five samples. A dip and recharge between samples one and two adds a third supply pulse.',
-      '두 파형을 같은 다섯 시점에서 읽은 값은 같지만, 아래 파형은 중간에 한 번 더 방전됐다가 충전됩니다.'],
-    caption:['Dashed lines mark sampling instants. Each dot marks one complete low-to-high transition. The red one occurs between two high samples.',
-      '점선은 논리값을 읽는 시점입니다. Low에서 high까지 완전히 충전할 때마다 점을 찍었습니다. 빨간 점 양쪽에서 읽은 값은 모두 high입니다.'],
+    alt:['An OR gate briefly has two low inputs. Its output falls and rises again between two high samples, so the same five samples can hide a third charging event.',
+      'OR의 두 입력이 잠시 모두 low가 되면 출력이 두 측정 시점 사이에서 내려갔다가 다시 올라갑니다. 다섯 번 읽은 값은 같아도 실제로는 한 번 더 충전할 수 있습니다.'],
+    caption:['In (a), A falls before B rises. The shaded interval is long enough here for the output to fall completely. In (b), dashed lines mark samples and dots mark full recharges. The extra red dot costs another 3.2 fJ at 5 fF and 0.8 V.',
+      '(a)에서는 A가 먼저 내려가고 B가 뒤늦게 올라갑니다. 색칠한 구간이 충분히 길어 출력이 완전히 방전된다고 가정했습니다. (b)의 점선은 출력값을 읽는 시점이고 점은 완전히 충전한 시점입니다. 빨간 점에서 5 fF의 capacitor를 0.8 V까지 한 번 더 충전하므로 3.2 fJ이 더 듭니다.'],
     draw:()=>{
-      const X=t=>58+t*111;
-      let b=label(275,26,'Clock samples');
+      // Zoom from t = 1 to 2 ns. The OR symbol and its rows share the
+      // same names; the expanded traces and the overview share event times.
+      const X=t=>58+t*111, Z=t=>242+284*(t-1);
+      let b=text(17,29,'(a) OR inputs from 1 to 2 ns',21,ink,'start',650)
+        +rect(Z(1.35),50,Z(1.65)-Z(1.35),131,'#fbe5ec','none')
+        +g.path('M61 74 Q105 74 132 111 Q105 148 61 148 Q84 111 61 74 Z',ink,2.5,'#edf4fa')
+        +line(36,92,69,92,ink,2.4)+line(36,130,69,130,ink,2.4)+line(132,111,158,111,ink,2.4)
+        +label(22,98,'A')+label(22,136,'B')+label(173,117,'Y')
+        +label(216,75,'A')+label(216,121,'B')+label(216,167,'Y')
+        +logic([[242,55],[Z(1.35),55],[Z(1.35),83],[526,83]],83)
+        +logic([[242,129],[Z(1.65),129],[Z(1.65),101],[526,101]],129)
+        +logic([[242,147],[Z(1.35),147],[Z(1.35),175],[Z(1.65),175],[Z(1.65),147],[526,147]],175)
+        +line(16,198,544,198,grid,1.5)
+        +text(17,228,'(b) What the clock samples',21,ink,'start',650);
       [0,1,1,0,1].forEach((v,i)=>{
-        b+=label(X(i),55,v)+line(X(i),65,X(i),309,muted,1.25,'4 5')+text(X(i),334,i,17,muted);
+        b+=label(X(i),261,v,v?orange:blue,20)+line(X(i),270,X(i),428,muted,1.25,'4 5')+text(X(i),456,i,18,muted);
       });
-      b+=rect(X(1.35),205,X(1.65)-X(1.35),103,'#fbe5ec','none');
+      b+=rect(X(1.35),360,X(1.65)-X(1.35),68,'#fbe5ec','none');
       for(const j of [0,1]){
-        const y=151+144*j, z=y-73;
+        const y=332+90*j, z=y-49;
         const points=[[36,y],[X(.5),y],[X(.5),z]];
         if(j)points.push([X(1.35),z],[X(1.35),y],[X(1.65),y],[X(1.65),z]);
         points.push([X(2.5),z],[X(2.5),y],[X(3.5),y],[X(3.5),z],[526,z]);
-        b+=text(23,z+5,'1',17,orange)+text(23,y+5,'0',17,blue)+logic(points,y);
+        b+=text(20,z+5,'1',17,orange)+text(20,y+5,'0',17,blue)+logic(points,y);
         for(const t of [.5,3.5])b+=circle(X(t),z,6,orange,paper,1.4);
         if(j)b+=circle(X(1.65),z,6,red,paper,1.4);
-        b+=rect(X(3)-34,z+7,68,24,paper,'none')+label(X(3),z+25,j?'3 rises':'2 rises',j?red:ink,17);
+        b+=rect(X(3)-46,z+7,92,24,paper,'none')+label(X(3),z+25,j?'3 rises':'2 rises',j?red:ink,18);
       }
-      b+=line(15,180,535,180,grid,1.5)+label(X(1.5),199,'Glitch',red,16);
-      return svg(384,b+text(280,365,'Time (ns)',18));
+      b+=line(17,349,155,349,grid,1.5)+line(295,349,543,349,grid,1.5)+label(X(1.5),355,'Glitch',red,18);
+      return svg(501,b+text(280,485,'Time (ns)',19));
     }
   });
 
@@ -82,24 +94,34 @@ module.exports = (g, a) => {
   });
 
   insert('09',1,{
-    alt:['Two equal-thickness dielectric layers drop 0.2 and 0.4 volts. A uniform replacement has the same endpoint voltages but a different internal potential.',
-      '두께가 같은 두 절연막에서 전압이 각각 0.2 V와 0.4 V만큼 내려갑니다. 전체 capacitance가 같은 균일한 막과 비교하면 양 끝의 전압은 같지만 내부 전위는 다릅니다.'],
-    caption:['The slope changes at the interface, even though the potential is continuous. Both structures store 1.2 fC on the positive plate at this bias.',
-      '두 막이 만나는 곳에서 전위는 연속이지만 기울기는 달라집니다. 이 전압에서 양극에 쌓이는 전하량은 두 구조 모두 1.2 fC입니다.'],
+    alt:['A positive and a negative plate enclose two equally thick dielectric layers. At the interface, the potential is 0.4 V instead of the 0.3 V in a uniform replacement.',
+      '양극과 음극 사이에 두께가 같은 절연막을 두 겹 넣었습니다. 한가운데의 전위는 두 겹일 때 0.4 V이고, 균일한 절연막 한 겹으로 바꾸면 0.3 V입니다.'],
+    caption:['The plates are 0.6 V apart. The 6 fF layer drops 0.2 V and the 3 fF layer drops 0.4 V. A uniform dielectric with the same total capacitance gives the same positive plate charge of 1.2 fC but a different potential inside.',
+      '두 전극의 전압 차이는 0.6 V입니다. 6 fF인 절연막에는 0.2 V, 3 fF인 절연막에는 0.4 V가 걸립니다. 전체 capacitance가 같도록 균일한 절연막 한 겹으로 바꿔도 양극의 전하량은 1.2 fC로 같지만, 내부 전위는 달라집니다.'],
     draw:()=>{
-      const X=x=>69+x*222, Y=v=>272-300*v;
-      let b=rect(X(0),46,222,226,'#eaf2fb','none')+rect(X(1),46,222,226,'#ffead3','none')
-        +rect(X(0)-8,46,8,226,ink,'none')+rect(X(2),46,8,226,ink,'none')
-        +label(X(.5),71,'Layer 1 · 6 fF',blue)+label(X(1.5),71,'Layer 2 · 3 fF',orange)
-        +text(15,26,'Potential (V)',19,ink,'start',650);
-      for(const v of [0,.2,.4,.6])b+=line(X(0),Y(v),X(2),Y(v),grid,1.45)+text(49,Y(v)+6,v,17,muted,'end');
-      b+=line(X(1),131,X(1),Y(0),muted,1.4,'4 5')+line(X(0),Y(.6),X(2),Y(0),muted,2.6,'7 6')
+      // Preserve the same x coordinate in the material section and in the
+      // profile. Opposite plate charges, no metal at the internal interface.
+      const X=x=>70+x*220, Y=v=>389-300*v;
+      let b=text(18,29,'(a) Two dielectric layers',21,ink,'start',650)
+        +text(536,29,'Total: 2 fF',19,muted,'end')
+        +rect(X(0),49,220,76,'#edf4fa','none')+rect(X(1),49,220,76,'#fff2e4','none')
+        +rect(X(0)-11,49,11,76,ink,'none')+rect(X(2),49,11,76,ink,'none')
+        +line(X(1),49,X(1),125,muted,1.6)
+        +label(39,94,'+',ink,24)+label(539,94,'−',ink,24)
+        +label(X(.5),80,'Layer 1 · 6 fF',blue,20)+label(X(1.5),80,'Layer 2 · 3 fF',orange,20)
+        +text(X(.5),110,'Drop: 0.2 V',19,blue)+text(X(1.5),110,'Drop: 0.4 V',19,orange)
+        +text(18,169,'(b) Potential (V)',21,ink,'start',650)
+        +line(X(1),125,X(1),Y(0),muted,1.4,'5 5');
+      for(const v of [0,.2,.4,.6])b+=line(X(0),Y(v),X(2),Y(v),grid,1.45)+text(54,Y(v)+6,v,18,muted,'end');
+      b+=line(X(0),Y(.6),X(0),Y(0),muted,1.6)+line(X(0),Y(0),X(2),Y(0),muted,1.6)
+        +line(X(0),Y(.6),X(2),Y(0),muted,2.6,'7 6')
         +poly([[X(0),Y(.6)],[X(1),Y(.4)],[X(2),Y(0)]],ink,3.5)+circle(X(1),Y(.4),6,ink,paper,1.5)
-        +label(X(1),124,'0.4 V',ink,17);
-      for(let i=0;i<=2;i++)b+=text(X(i),296,['0','d','2d'][i],17,muted);
-      return svg(382,b+text(X(1),323,'Position between plates',18)
-        +line(41,353,76,353,ink,3.5)+text(86,359,'Two layers',17,ink,'start',650)
-        +line(267,353,302,353,muted,2.6,'7 6')+text(312,359,'Uniform dielectric',17,muted,'start',650));
+        +circle(X(1),Y(.3),5,paper,muted,2.3)
+        +text(307,Y(.4)-11,'0.4 V',19,ink,'start',650)+text(276,Y(.3)+23,'0.3 V',19,muted,'end',600);
+      for(let i=0;i<=2;i++)b+=text(X(i),415,['0','d','2d'][i],19,muted);
+      return svg(501,b+text(X(1),443,'Position between plates',19)
+        +line(41,474,76,474,ink,3.5)+text(86,480,'Two layers',19,ink,'start',650)
+        +line(267,474,302,474,muted,2.6,'7 6')+text(312,480,'Uniform dielectric',19,muted,'start',650));
     }
   });
 

@@ -7,6 +7,9 @@ def dft(x):
                 for n, value in enumerate(x))
             for k in range(N)]
 
+assert abs(dft([1, 0, -1, 0])[1] - 2) < 1e-10
+assert abs(dft([0, 1, 0, -1])[1] + 2j) < 1e-10
+
 
 def fft(x):
     N = len(x)
@@ -43,6 +46,13 @@ X = fft(record(0))
 assert abs(X[3]-16) < 1e-10 and abs(X[7]-8) < 1e-10
 
 
+slow = [0j] * len(X)
+slow[3], slow[29] = X[3], X[29]
+recovered = inverse(slow)
+for n, y in enumerate(recovered):
+    assert abs(y - cos(2*pi*3*n/32)) < 1e-10
+
+
 def amplitudes(x):
     N = len(x)
     if N < 2:
@@ -54,6 +64,7 @@ def amplitudes(x):
 a = amplitudes([3 + 2*(-1)**n for n in range(8)])
 assert a == [3, 0, 0, 0, 2]
 assert abs(amplitudes(record(0))[7] - 0.5) < 1e-10
+
 
 a = [cos(2*pi*(3 if n < 64 else 7)*n/32)
      for n in range(128)]

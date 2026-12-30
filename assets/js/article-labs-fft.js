@@ -7,6 +7,7 @@
   const length = z => Math.hypot(...z);
   const limits = {
     record: { f: [0, 29, .25, 7], a: [0, 1, .05, .5], phase: [-180, 180, 15, 0] },
+    four: { phase: [-180, 180, 1, 0] },
     wheel: { k: [0, 31, 1, 3], m: [1, 32, 1, 32] },
     reuse: { k: [0, 3, 1, 1], n: [0, 7, 1, 1], delta: [-3, 3, 1, 0] },
     butterfly: { k: [0, 3, 1, 1], odd: [0, 3, .25, 2] }
@@ -45,6 +46,14 @@
     return { samples, amplitudes };
   }
 
+  const cycle = (n, phase) => Math.cos(tau * (n / 4 + phase / 360));
+  function four(s) {
+    if (!valid('four', s)) throw new RangeError('Invalid starting angle');
+    const samples = range(4).map(n => cycle(n, s.phase));
+    const arrow = [samples[0] - samples[2], samples[3] - samples[1]];
+    return { samples, arrow, radius: length(arrow) };
+  }
+
   const original = record({ f: 7, a: .5, phase: 0 }).samples;
   function wheel(s) {
     if (!valid('wheel', s)) throw new RangeError('Invalid bin or count');
@@ -76,7 +85,7 @@
     return { samples, rows: [phases, other], even, q, outputs, changes };
   }
 
-  if (typeof module === 'object' && module.exports) module.exports = { valid, waveform, partials, record, wheel, butterfly, reuse };
+  if (typeof module === 'object' && module.exports) module.exports = { valid, waveform, partials, record, four, wheel, butterfly, reuse };
   if (typeof window === 'undefined') return;
 
   const labs = window.ArticleLabs;
@@ -95,7 +104,7 @@
     });
     const read = () => Object.fromEntries(keys.map((key, i) => [key, Number(controls[i].value)]));
     const buttons = presets.map(value => {
-      const label = name === 'record' ? value + ' Hz' : 'k = ' + value;
+      const label = name === 'record' ? value + ' Hz' : name === 'four' ? number(value) + '°' : 'k = ' + value;
       return ctx.button(label, label, () => {
         controls[0].value = String(value);
         controls[0].dispatchEvent(new Event('input', { bubbles: true }));
@@ -165,18 +174,18 @@
     const bin3 = ctx.metric('3 Hz amplitude', '3 Hz 진폭');
     const bin7 = ctx.metric('7 Hz amplitude', '7 Hz 진폭');
     setup(ctx, 'record', [
-      ['Frequency f (Hz)', '주파수 f (Hz)'], ['Amplitude a', '진폭 a'], ['Phase φ (°)', '위상 φ (°)']
+      ['Frequency f (Hz)', '주파수 f (Hz)'], ['Amplitude a', 'Amplitude a'], ['Phase φ (°)', 'Phase φ (°)']
     ], [7, 7.5, 25], s => {
       const { samples, amplitudes } = record(s);
       bin3.textContent = number(amplitudes[3]);
       bin7.textContent = number(amplitudes[7]);
-      const wave = axes(ctx, text('Input and samples, time in seconds', '원래 파형과 sample, 시간 단위는 초'),
+      const wave = axes(ctx, text('Input and samples, time in seconds', '원래 파형과 측정값, 시간 단위는 초'),
         [0, 1, -2, 2], [0, .25, .5, .75, 1], [-2, 0, 2]);
       const curve = range(641).map(i => wave.X(i / 640) + ',' + wave.Y(waveform(i / 640, s)));
       wave.add('polyline', { points: curve.join(' '), stroke: gray, fill: 'none', 'stroke-width': 1.5 });
       samples.forEach((x, n) => wave.dot([n / N, x], blue, 3.6).append(ctx.svg('title', {}, 'x[' + n + '] = ' + number(x))));
 
-      const spectrum = axes(ctx, text('One-sided amplitude spectrum', '한쪽 주파수만 표시한 진폭 스펙트럼'),
+      const spectrum = axes(ctx, text('One-sided amplitude spectrum', 'One-sided amplitude spectrum'),
         [-.5, 16.5, 0, 2], [0, 3, 7, 10, 13, 16], [0, 1, 2]);
       amplitudes.forEach((y, k) => {
         const bar = spectrum.add('rect', { x: spectrum.X(k) - 6, y: spectrum.Y(y), width: 12,
@@ -184,33 +193,114 @@
         bar.append(ctx.svg('title', {}, k + ' Hz: ' + number(y)));
       });
       ctx.view.replaceChildren(
-        key(ctx, [['━', gray, text('Input', '원래 파형')], ['●', blue, text('Samples', 'Sample')]]),
+        key(ctx, [['━', gray, text('Input', '원래 파형')], ['●', blue, text('Samples', '측정값')]]),
         wave.canvas, el('div', { class: 'fft-axis' }, text('Time (s)', '시간 (s)')),
-        key(ctx, [['▮', gold, text('One-sided amplitude', '진폭 (one-sided)')]]),
+        key(ctx, [['▮', gold, text('One-sided amplitude', 'One-sided amplitude')]]),
         spectrum.canvas, el('div', { class: 'fft-axis' }, text('Frequency (Hz)', '주파수 (Hz)'))
       );
       const folded = s.f > 16 ? 32 - s.f : s.f;
       let note;
       if (!s.a) {
         note = text('Only the 3 Hz wave remains. Raise a to bring back the second wave.',
-          '3 Hz 파형만 남았습니다. a를 올리면 두 번째 파형도 다시 보입니다.');
+          '3 Hz 진동만 남았습니다. a를 키우면 두 번째 진동이 다시 나타납니다.');
       } else if (s.f > 16) {
         note = text('The dots also fit a ' + folded + ' Hz cosine with phase ' + number(-s.phase) + '°. The spectrum cannot distinguish the two inputs.',
-          '두 번째 파형의 주파수를 ' + folded + ' Hz로, 위상을 ' + number(-s.phase) + '°로 바꿔도 점의 위치는 같습니다. 이 값만으로는 두 입력을 구분할 수 없습니다.');
+          '두 번째 진동의 주파수를 ' + folded + ' Hz로, phase를 ' + number(-s.phase) + '°로 바꿔도 측정값이 똑같습니다. 아래 그래프만으로는 두 신호를 구분할 수 없습니다.');
       } else if (s.f === 3) {
         note = text('Both waves have the same frequency. At a = 1 and φ = 180°, the two cancel.',
-          '두 파형의 주파수가 같습니다. a = 1, φ = 180°로 맞추면 두 파형이 서로 상쇄됩니다.');
+          '두 진동의 주파수가 같습니다. a = 1, φ = 180°로 맞추면 두 진동이 서로 상쇄됩니다.');
       } else if (s.f === 0 || s.f === 16) {
         note = text('At this frequency the samples see only a cos(φ) from the second wave, with alternating signs at 16 Hz.',
-          '두 번째 파형에서 얻는 값은 0 Hz일 때 a cos(φ)로 일정하고, 16 Hz일 때는 부호가 번갈아 바뀝니다.');
+          '두 번째 진동만 보면 0 Hz에서는 매번 a cos(φ)가 측정됩니다. 16 Hz에서는 측정할 때마다 이 값의 부호가 바뀝니다.');
       } else if (!Number.isInteger(s.f)) {
         note = text('The second wave falls between bins. Its contribution spreads across several bars.',
-          '두 번째 파형의 주파수가 두 bin 사이에 있습니다. 막대가 여러 개 생기는 이유입니다.');
+          '두 번째 진동의 주파수가 두 bin 사이에 있어서 진동 하나가 여러 막대에 걸쳐 나타납니다.');
       } else {
         note = text('Change φ. The dots move, but the two bar heights stay the same.',
-          'φ를 바꿔 보세요. 점의 위치는 달라져도 두 막대의 높이는 그대로입니다.');
+          'φ를 바꿔 보세요. 위쪽 그래프에서 점이 움직여도 아래쪽 막대 두 개의 높이는 그대로입니다.');
       }
       ctx.status.textContent = note;
+    });
+  });
+
+  function fourReadings(ctx, phase, samples) {
+    const title = ctx.text('Four readings: ', '측정값 네 개: ') + samples.map(number).join(', ');
+    const wave = axes(ctx, title, [-.12, 4, -1.12, 1.12], [], [-1, 0, 1]);
+    wave.canvas.setAttribute('viewBox', '0 0 392 180');
+    const curve = range(161).map(i => wave.X(i / 40) + ',' + wave.Y(cycle(i / 40, phase)));
+    wave.add('polyline', { points: curve.join(' '), stroke: gray, fill: 'none', 'stroke-width': 2.4 });
+    samples.forEach((v, n) => {
+      const color = n % 2 ? gold : blue;
+      wave.line([n, -1.12], [n, 1.12], color, 1, { opacity: .25 });
+      wave.line([n, 0], [n, v], color, 3, { opacity: .7 });
+      wave.dot([n, v], color, 5.5);
+      const attrs = { x: wave.X(n), 'text-anchor': 'middle', fill: color };
+      wave.add('text', { ...attrs, y: 149 }, 'x[' + n + ']');
+      wave.add('text', { ...attrs, y: 171, 'font-weight': 650 }, number(v));
+    });
+    return wave.canvas;
+  }
+
+  function fourDirection(ctx, [right, up]) {
+    const { svg, text } = ctx;
+    const label = text('Arrow: horizontal ', '화살표: 가로 ') + number(right)
+      + text(', vertical ', ', 세로 ') + number(up);
+    const plot = svg('svg', { viewBox: '0 0 200 200', class: 'fft-direction', role: 'img', 'aria-label': label });
+    const x = 100 + 35 * right, y = 100 - 35 * up;
+    plot.append(svg('circle', { cx: 100, cy: 100, r: 70, fill: 'none', stroke: gray, 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }));
+    plot.append(svg('path', { d: 'M20 100H180M100 20V180', fill: 'none', stroke: gray, opacity: .6 }));
+    for (const [tx, ty, caption, color] of [[12, 106, '−2', blue], [190, 106, '2', blue],
+      [100, 16, '2', gold], [100, 194, '−2', gold]]) {
+      plot.append(svg('text', { x: tx, y: ty, fill: color, 'text-anchor': 'middle' }, caption));
+    }
+    // Travel horizontally to (right, 0), then vertically to (right, up).
+    plot.append(svg('line', { x1: 100, y1: 100, x2: x, y2: 100, stroke: blue, 'stroke-width': 5 }));
+    plot.append(svg('line', { x1: x, y1: 100, x2: x, y2: y, stroke: gold, 'stroke-width': 5 }));
+    const direction = -Math.atan2(up, right) * 180 / Math.PI;
+    plot.append(svg('path', { d: 'M0 -1.5H57V-7L70 0L57 7V1.5H0Z',
+      transform: 'translate(100 100) rotate(' + direction + ')', fill: 'currentColor' }));
+    plot.append(svg('circle', { cx: 100, cy: 100, r: 3.5, fill: 'currentColor' }));
+    return plot;
+  }
+
+  labs.register('fft-four', ctx => {
+    const { el, text } = ctx;
+    setup(ctx, 'four', [['Starting angle (°)', '시작 각도 (°)']], [0, -90, 45], ({ phase }) => {
+      const { samples, arrow, radius } = four({ phase });
+      const difference = (label, i, j, color) => {
+        const a = samples[i], b = samples[j];
+        const subtract = rounded(b) < 0 ? '(' + number(b) + ')' : number(b);
+        const exact = [a, b].every(x => Math.abs(x - rounded(x)) < 1e-12);
+        return el('div', { class: 'fft-difference', style: 'color:' + color }, [
+          el('b', {}, label + ' · x[' + i + '] − x[' + j + ']'),
+          el('div', {}, number(a) + ' − ' + subtract),
+          el('strong', {}, (exact ? '= ' : '≈ ') + number(a - b))
+        ]);
+      };
+      ctx.view.replaceChildren(
+        fourReadings(ctx, phase, samples),
+        el('div', { class: 'fft-four-steps' }, [
+          el('div', {}, [
+            difference(text('Right', '가로'), 0, 2, blue),
+            difference(text('Up', '세로'), 3, 1, gold)
+          ]),
+          el('div', {}, [
+            fourDirection(ctx, arrow),
+            el('div', { class: 'fft-length' }, text('Length = ', '길이 = ') + number(radius))
+          ])
+        ])
+      );
+      ctx.status.textContent = phase === 0
+        ? text('The arrow points right. Select −90° to delay the wave by one sample.',
+          '화살표가 오른쪽을 가리킵니다. −90°를 눌러 진동을 한 칸 늦춰 보세요.')
+        : phase === -90
+          ? text('The peak has moved from sample 0 to sample 1. The arrow points down, but its length is still 2.',
+            '이제 가장 높은 점은 0번이 아니라 1번입니다. 화살표는 아래를 향하고 길이는 여전히 2입니다.')
+          : phase === 45
+            ? text('Both differences are equal and positive. The arrow points halfway between right and up.',
+              '가로 좌표와 세로 좌표가 둘 다 양수이고 크기도 같습니다. 화살표는 오른쪽 위 45° 방향을 가리킵니다.')
+            : text('Follow the tip as you move the slider. It stays on the dashed circle.',
+              '슬라이더로 각도를 바꿔 보세요. 화살표 끝이 점선을 따라 움직입니다.');
     });
   });
 
@@ -224,13 +314,13 @@
       const { path, sum } = wheel(s);
       value.textContent = complex(sum);
       magnitude.textContent = number(length(sum));
-      const plane = axes(ctx, text('Sum in the complex plane', '복소평면에서 더한 결과'),
+      const plane = axes(ctx, text('Sum in the complex plane', '복소평면에 표시한 합'),
         [-4, 17, -6, 6], [-4, 0, 4, 8, 12, 16], [-6, -3, 0, 3, 6], true);
       plane.line([0, 0], sum, gold, 4.5, { opacity: .74 });
       path.slice(1).forEach((z, i) => plane.arrow(path[i], z, blue, 1.75));
       plane.dot([0, 0], 'none', 4.5, { stroke: gray, 'stroke-width': 1.5 });
       plane.dot(sum, gold, 3.5);
-      const trace = axes(ctx, text('Magnitude after each addition', '한 항씩 더할 때마다 계산한 합의 크기'),
+      const trace = axes(ctx, text('Magnitude after each addition', '한 항씩 더할 때마다 달라지는 합의 크기'),
         [0, 32, 0, 16], [0, 8, 16, 24, 32], [0, 8, 16]);
       path.slice(1).forEach((z, i) => trace.line([i, length(path[i])], [i + 1, length(z)], blue, 2));
       trace.dot([s.m, length(sum)], gold, 4);
@@ -243,9 +333,9 @@
       const result = 'X[' + s.k + '] = ' + complex(sum);
       ctx.status.textContent = s.m < N
         ? text('Terms n = 0 through ' + (s.m - 1) + ' are included. Continue to m = 32 to get X[' + s.k + '].',
-          'n = 0부터 ' + (s.m - 1) + '까지 더한 값입니다. m = 32까지 더하면 X[' + s.k + ']가 됩니다.')
+          '지금은 n = 0부터 ' + (s.m - 1) + '까지의 항만 더했습니다. m을 32로 올리면 전체 합 X[' + s.k + ']가 나옵니다.')
         : result + (rounded(length(sum)) === 0
-          ? text('. The path returns to the origin.', '. 마지막 점이 원점으로 돌아옵니다.')
+          ? text('. The path returns to the origin.', '. 마지막 항까지 더하면 원점으로 돌아옵니다.')
           : text('. Try k = 5 to see what cancels.', '. k = 5일 때의 합과 비교해 보세요.'));
     });
   });
@@ -254,7 +344,7 @@
   function weights(ctx, s, model) {
     const { svg, text } = ctx;
     const rows = [s.k, s.k + 4];
-    const title = text('Unit weights for bins ', '단위 화살표를 비교할 bin: ') + rows.join(', ') + '. '
+    const title = text('Unit weights for bins ', '단위 화살표를 비교하는 두 bin의 번호: ') + rows.join(', ') + '. '
       + text('For even n they agree; for odd n they point in opposite directions.',
         'n이 짝수면 방향이 같고 홀수면 반대입니다.');
     const grid = svg('svg', { class: 'fft-canvas fft-phases', viewBox: '0 0 376 146', role: 'img', 'aria-label': title });
@@ -309,8 +399,8 @@
 
   labs.register('fft-reuse', ctx => {
     const { el, text } = ctx;
-    const even = ctx.metric('Even n · E', '짝수 n · E');
-    const odd = ctx.metric('Odd n · Q', '홀수 n · Q');
+    const even = ctx.metric('Even n · E', '짝수 위치의 합 E');
+    const odd = ctx.metric('Odd n · Q', '홀수 위치의 합 Q');
     setup(ctx, 'reuse', [
       ['Bin k', 'Bin k'], ['Sample n', '위치 n'], ['Change Δx', '변화량 Δx']
     ], [], s => {
@@ -328,7 +418,7 @@
         ]);
       });
       ctx.view.replaceChildren(
-        el('div', { class: 'fft-axis' }, text('Unit arrows before multiplying by x[n]', 'x[n]을 곱하기 전의 방향')),
+        el('div', { class: 'fft-axis' }, text('Unit arrows before multiplying by x[n]', 'x[n]을 곱하기 전의 단위 화살표')),
         weights(ctx, s, model),
         el('div', { class: 'fft-pair' }, outputs),
         key(ctx, [['○', gray, text('Original', '처음 값')], ['●', 'currentColor', text('Current', '현재 값')]])
@@ -338,9 +428,9 @@
       const prefix = 'x[' + n + ']: ' + number(before) + (s.delta ? ' → ' + number(model.samples[n]) : '') + '. ';
       const msg = n % 2
         ? text('For odd n the arrows point in opposite directions. Changing Δx affects only Q, so the points move in opposite directions.',
-          'n이 홀수라 두 화살표의 방향이 반대입니다. Δx를 바꾸면 Q만 달라지므로 두 점도 서로 반대 방향으로 움직입니다.')
+          'n이 홀수라 두 화살표가 서로 반대쪽을 가리킵니다. Δx를 바꾸면 두 합 중 Q만 달라져서 아래 두 점도 반대 방향으로 움직입니다.')
         : text('For even n the arrows agree. Changing Δx affects only E, so the points move the same distance in the same direction.',
-          'n이 짝수라 두 화살표의 방향이 같습니다. Δx를 바꾸면 E만 달라지므로 두 점이 같은 방향으로 같은 거리만큼 움직입니다.');
+          'n이 짝수라 두 화살표가 같은 쪽을 가리킵니다. Δx를 바꾸면 두 합 중 E만 달라져서 아래 두 점이 같은 방향으로 같은 거리만큼 움직입니다.');
       ctx.status.textContent = prefix + msg;
     });
   });
@@ -358,7 +448,7 @@
       product.textContent = complex(model.product);
       plus.textContent = complex(model.plus);
       minus.textContent = complex(model.minus);
-      const plane = axes(ctx, text('Two outputs centered on E = 1', '두 결과의 중점은 E = 1'),
+      const plane = axes(ctx, text('Two outputs centered on E = 1', '두 점의 중점은 E = 1'),
         [-2.5, 4.5, -3.4, 3.4], [-2, -1, 0, 1, 2, 3, 4], [-3, -2, -1, 0, 1, 2, 3], true);
       const radius = plane.X(1 + s.odd) - plane.X(1);
       plane.dot(midpoint, 'none', radius, { stroke: gray, 'stroke-dasharray': '4 4', 'stroke-width': 1.5 });
@@ -388,9 +478,9 @@
         el('div', { class: 'fft-axis' }, text('Real →   ·   Imaginary ↑', '실수부 →   ·   허수부 ↑'))
       );
       ctx.status.textContent = !s.odd
-        ? text('O = 0, so both outputs equal 1 for every k.', 'O = 0이면 k에 관계없이 두 값이 모두 1입니다.')
+        ? text('O = 0, so both outputs equal 1 for every k.', 'O = 0이면 k를 어떻게 바꿔도 두 값 모두 1입니다.')
         : text('Rotation: ' + number(-45 * s.k) + '°. Each output is ' + s.odd + ' units from E. Their sum stays at 2.',
-          '회전 각도는 ' + number(-45 * s.k) + '°입니다. 두 점은 E에서 각각 ' + s.odd + '만큼 떨어져 있고 두 값의 합은 항상 2입니다.');
+          '회전 각도는 ' + number(-45 * s.k) + '°입니다. E에서 두 점까지의 거리는 각각 ' + s.odd + '입니다. 두 bin의 값 X[k]와 X[k+4]를 더하면 항상 2가 됩니다.');
     });
   });
 })();

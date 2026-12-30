@@ -26,13 +26,15 @@ After watching Veritasium's [*The Most Underrated Algorithm*](https://www.youtub
 
 There is a real pair of records in the [CTBTO's comparison of a 2002 earthquake and the 2006 nuclear test](https://www.ctbto.org/our-work/international-data-centre/waveform-data-processing-and-analysis). At a station in South Korea the first arrivals, the faster P waves, are much stronger relative to the later S waves in the explosion record. The order and relative strengths matter. Neither the biggest wiggle nor a single frequency peak settles the question.
 
-Let's make a trace where we know the answer. Then we can ask two separate questions. **What calculation finds the vibrations? And if we want to try thousands of frequencies, which parts of that calculation do we only need to do once?**
+Imagine we could switch off just the faster vibration in a recording. What would the slower one look like on its own? The **Discrete Fourier Transform (DFT)** gives us numbers we can use to do that. The **Fast Fourier Transform (FFT)** computes the same numbers. Its trick is that asking about a second frequency can be much cheaper than asking about the first.
 
 ## 1. A second of shaking
 
-Try a controlled experiment. A table moves back and forth three times a second. A second mechanism adds a vibration seven times a second with half the amplitude. Measure their sum at equally spaced instants, starting at the crest of both motions. The displacement unit is arbitrary.
+Two motors shake a table along the same line. One drives it back and forth three times a second. The other does it seven times, but moves it only half as far. We can turn either motor off in the lab. Once we've gone home with the recording, all we have is their sum.
 
-A frequency of $3\,\mathrm{Hz}$ means three cycles per second. Each cycle is $2\pi$ radians. Sampling $32$ times per second puts sample $n$ at $t_n=n/32$ seconds. Take $n=0,\ldots,31$, stopping just before the next second begins:
+Call the amplitude of the slower motion one unit. Start the clock when both displacements are at their positive maximum. A frequency of $3\,\mathrm{Hz}$ means three complete cycles per second. One cycle is $2\pi$ radians, so at time $t$ seconds the first motor contributes $\cos(2\pi\cdot 3t)$.
+
+We take $32$ equally spaced readings per second. Call each reading a **sample** and number them from zero. Sample $n$ is taken at $t_n=n/32$ seconds. For $n=0,\ldots,31$ the list is
 
 $$
 \begin{aligned}
@@ -41,23 +43,23 @@ x[n]&=\cos(2\pi\cdot 3n/32)\\
 \end{aligned}
 $$
 
-The sensor stores a list beginning $1.500,\ 0.929,\ -0.079,\ldots$ rather than two separate lists. The smooth curve below is the motion we prescribed. **Only the dots are measurements.** The bars show the amplitudes estimated from those dots.
+At the first instant the motors contribute $1+0.5=1.5$. One step later we get about $0.831+0.098=0.929$. By the third sample they pull in opposite directions: $0.383-0.462=-0.079$. The instrument stores only the sums.
+
+In the top plot the smooth curve is the motion we prescribed; **only the dots go into the calculation**. The lower plot is the result we want to explain. A bar at 7 Hz with height 0.5 should tell us that the fast motor contributes half a unit. The controls change just that motor: frequency, amplitude and **phase** (the angle at which the motion starts).
 
 {% include interactive/article-lab.html id="fft-record" %}
 
-Leave the second frequency at $7\,\mathrm{Hz}$. Reduce its amplitude to zero. The fast ripples disappear, and the sensor now traces just three slow cycles. Bring the second vibration back. How can the computer get that same slow curve out of the sum when there is no switch to turn off the faster mechanism?
+Leave the frequency at $7\,\mathrm{Hz}$. Turn the second amplitude down to zero: the fast ripples and the second bar disappear together. Reset and change just the phase. Now the dots move, but neither bar changes height.
 
-Change only the **phase**, the starting angle of the second vibration. The crests shift but neither bar changes height. Our detector should recognize a rhythm no matter where we start recording. Ideally it should remember the starting point, too.
+That last observation is a useful test. We want a calculation that recognizes the same vibration even when a recording begins halfway between a crest and a trough. Can it also tell us *where* in the cycle we started?
 
-Now reset and switch from $7$ to $25\,\mathrm{Hz}$. The curve changes dramatically. The dots don't move at all. Hold that puzzle for a moment.
+## 2. Why a single sum misses a perfectly good wave
 
-## 2. A detector made of four arrows
+Shrink the experiment to one motor and just four readings, one every quarter cycle. Starting at the crest gives $[1,0,-1,0]$. Add them up and we get zero, just as we would for silence. The third reading cancels the first precisely **because** there is a vibration.
 
-Four readings, $[1,0,-1,0]$, are enough to expose the problem. They sample one cosine cycle. Add them and get zero, just as we would for silence. Why? Half a period later the motion has reversed. We'd like the minus sign on that third reading to **help** detect the cycle, instead of erasing the first reading.
+Let's subtract instead. The first reading minus the third gives $1-(-1)=2$. Now delay the wave by a quarter cycle. We get $[0,1,0,-1]$. The first and third readings are both zero. This time all the action is in the second and fourth readings.
 
-One way is to multiply the four readings by $[1,0,-1,0]$ before adding. The two minus signs cancel, and the result is two. But delay the vibration by one sample, to $[0,1,0,-1]$, and we get zero again! This detector looks in the right places only if we know the starting angle.
-
-We need two totals. The first compares the right and left samples. The other compares the up and down samples. Arrange the two totals as coordinates of a single arrow:
+Keep **both** differences. Use one as the horizontal coordinate of an arrow and the other as its vertical coordinate. Count right and up as positive:
 
 $$
 \begin{aligned}
@@ -66,10 +68,20 @@ $$
 \end{aligned}
 $$
 
-Why that order? We chose to turn clockwise: right, down, left, up. A negative reading reverses an arrow. The original samples give $(2,0)$; the delayed ones give $(0,-2)$. The length is two either way, and the direction tells us which signal arrived. A constant $[1,1,1,1]$ now gives $(0,0)$.
+At $0^\circ$ the arrow points right: $(2,0)$. Try $-90^\circ$, the quarter-cycle delay. The second difference is now $-1-1=-2$, so the arrow points down: $(0,-2)$. At $45^\circ$ neither difference alone is two. What happens to the length?
+
+{% include interactive/article-lab.html id="fft-four" %}
+
+The length stays at two. The angle follows the phase. We can now keep the information the bars threw away.
+
+Why subtract the second sample from the fourth and not the other way around? Read the two subtractions as four steps. In sample order they point **right, down, left, up**. A negative reading reverses its step. We've chosen a clockwise turn, the usual forward DFT convention. Reversing it would flip the vertical coordinate, not the length.
+
+Try a constant input $[1,1,1,1]$. Both differences vanish. That's right for a detector looking for **one cycle**. To measure a constant instead, don't turn at all.
 
 ![Four aligned steps add to four; four successive quarter turns form a closed square.](/assets/img/posts/2026-12-29-fft/wheel.svg)
 _Use the same four ones. With a fixed direction the sum is four; with one turn per record it's zero._
+
+### A short way to write “turn, multiply, add”
 
 To keep track of both coordinates write a horizontal step $a$ and a vertical step $b$ as $a+ib$, where $i^2=-1$. Multiplying by $i$ sends $(a,b)$ to $(-b,a)$, a quarter turn counterclockwise. Multiplying by $-i$ turns clockwise. For an arbitrary angle, a unit arrow has these coordinates:
 
@@ -77,7 +89,16 @@ $$
 e^{-i\theta}=\cos\theta-i\sin\theta.
 $$
 
-You can read the left side as shorthand for the two coordinates on the right. Multiplying unit arrows adds their angles. This is why the four directions above are $1,-i,-1,i$.
+The right side tells us exactly what to draw. At $\theta=\pi/2$ the step is $0-i$, straight down. Multiplying two unit arrows adds their angles, so we can turn by the same amount again and again. For the four samples the weights are $1,-i,-1,i$. Multiply each by its reading and add:
+
+$$
+\begin{aligned}
+&x[0]-ix[1]-x[2]+ix[3]\\
+&=(x[0]-x[2])+i(x[3]-x[1]).
+\end{aligned}
+$$
+
+Those are the two subtractions from the experiment. Nothing about the measurement changed when we introduced $i$.
 
 <details markdown="1">
 <summary>Check the four-sample detector with an arbitrary starting angle</summary>
@@ -86,23 +107,27 @@ For a unit cosine starting at $\phi$, the four samples are $\cos\phi,-\sin\phi,-
 
 </details>
 
-## 3. Build one detector for every whole number of turns
+## 3. From four readings to a frequency spectrum
 
-For $N$ samples, pick a whole number $k$ of clockwise turns per record. Advance the direction by $2\pi k/N$ radians per sample. Sample $n$ therefore gets angle $2\pi kn/N$. Add the scaled arrows:
+Go back to the 32 dots. To test for three cycles, turn three times as fast as for one cycle. The step is $3/32$ of a turn. The first reading points right. The next gets a clockwise turn of $3/32$, the next $6/32$, and so on.
+
+With $N$ readings, call the number of turns $k$. At sample $n$ the clockwise angle is $2\pi kn/N$ radians. Multiply each reading by its unit arrow and add. Write $x[n]$ for one **input sample** and $X[k]$ for one **output sum**:
 
 $$
 X[k]=\sum_{n=0}^{N-1}x[n]e^{-2\pi i kn/N}.
 $$
 
-One result $X[k]$ is a complex number. The list for $k=0,\ldots,N-1$ is the **Discrete Fourier Transform**, or DFT. Each index is a **bin**. Why stop at $N-1$? Adding $N$ to $k$ adds a whole turn between sample times, so every direction would repeat. At sampling rate $f_s$, the record covers $N/f_s$ seconds in the periodic extension, so bin spacing is $\Delta f=f_s/N$. Here it's one hertz. At $k=0$ the arrows don't rotate; dividing their sum by $N$ gives the mean.
+Fix $k$ and run through all the values of $n$. That's one complex number, one **bin**. Repeat for $k=0,\ldots,N-1$ and we have the DFT. At $k=0$ the arrows don't turn. Divide that sum by $N$ and we have the mean. At $k=1$ we get our one-cycle detector. Adding $N$ to $k$ would give one extra full turn per sample interval and repeat the same directions.
 
-In the original record, try probes $k=3,5,7$. Start with a few terms and extend the path to all $32$. A long excursion halfway through does not imply a large final sum.
+**Is bin 3 always 3 Hz?** No. At a sampling rate of $f_s$ readings per second, repeating this block would take $N/f_s$ seconds per copy. One extra cycle per copy means a frequency step of $\Delta f=f_s/N$. Our block lasts one second, so the steps are one hertz. With two seconds of data at the same rate, bin 3 would correspond to $1.5\,\mathrm{Hz}$.
+
+The next plot uses the original two motors, no matter where you left the first sliders. Choose $k=5$ first. Increase the number of terms $m$ from one to $32$. Every new line segment is one more reading times its arrow. The endpoint is our running sum. Where does it finish? Then compare $k=3$ and $k=7$.
 
 {% include interactive/article-lab.html id="fft-wheel" %}
 
-At the three probes the final sums are $16,0,8$, up to rounding. A probe at five turns sees plenty of motion along the way and reports zero. The important part is what lines up **after a full record**.
+For bins 3, 5 and 7 the final sums are $16,0,8$, up to rounding. We put in amplitudes 1 and 0.5. **Why did both get multiplied by sixteen?** And how did five turns give exactly zero?
 
-## 4. Why do the other bins cancel?
+## 4. Why a unit vibration gives 16, not 32
 
 A cosine is the horizontal projection of a rotating unit arrow. Add an arrow rotating the other way and the vertical parts cancel. Divide by two:
 
@@ -110,9 +135,22 @@ $$
 \cos\theta=\frac{e^{i\theta}+e^{-i\theta}}{2}.
 $$
 
-The $3\,\mathrm{Hz}$ cosine is really two half-length rotations in this description. The probe rotating at $-3$ turns per record freezes the $+3$ component. It adds the same half-length arrow $32$ times. The other component now makes $-6$ turns. The two rotations from the other cosine make $+4$ and $-10$ turns. All three sums vanish.
+Think of riding on a turntable alongside one of the arrows. If it keeps pace with you, it looks stationary. Multiplying by the probe does the same thing algebraically: it subtracts the probe's turn count from each component's turn count.
 
-Here is the exact reason. A rotating sum with integer turn count $d$ has step $z=e^{2\pi i d/N}$. Multiply the sum by $z$ and subtract the shifted copy:
+For the $3\,\mathrm{Hz}$ probe, count counterclockwise turns as positive. The slow motor supplies two arrows of length $1/2$ and the fast one two of length $1/4$. Here is what remains after multiplying by the probe:
+
+| Turns | Turns − 3 | Sum |
+|--:|--:|--:|
+| +3 | 0 | 16 |
+| −3 | −6 | 0 |
+| +7 | +4 | 0 |
+| −7 | −10 | 0 |
+
+Only the first arrow stands still. Adding $32$ copies of that half-length arrow gives $16$. At seven turns the stationary arrow has length $1/4$, giving $8$. At five turns none stands still.
+
+Why do the moving arrows add to zero? Imagine adding the same arrows starting one step later. After a whole number of turns, the last arrow wraps back to the first. We get the same sum, but the entire picture has rotated one step. **The only arrow that stays put under a nontrivial rotation is the zero arrow.**
+
+In symbols, let $d$ be the integer number of turns left over. One step multiplies by $z=e^{2\pi i d/N}$. Take unit lengths for now. Subtract the rotated sum from the original:
 
 $$
 \begin{aligned}
@@ -133,7 +171,9 @@ $$
 
 Here $\lvert X[k]\rvert$ means the arrow's length. Thus $2(16)/32=1$ and $2(8)/32=0.5$. Don't double the mean bin or, for even $N$, the **Nyquist** bin $N/2$: each is its own partner. The latter alternates signs at every sample. A sine at exactly that frequency starting at zero can go entirely unseen.
 
-For the original problem we can now do more than draw a bar. Keep the pair at bins $3$ and $29$ and set all other bins to zero. At sample $n$, rotate each contribution back by undoing its probe rotation, then average over the record length:
+### Turning off one motor after the experiment
+
+The bar at 3 Hz gives us the amplitude. To reconstruct the motion, keep the **complex** sums in bins $3$ and $29$ and discard the rest. For sample $n$, undo the probe rotations, add, and divide by the number of samples. This is the inverse DFT applied to just that pair:
 
 $$
 \begin{aligned}
@@ -143,7 +183,7 @@ x_3[n]&=\frac{16e^{i\theta_n}+16e^{-i\theta_n}}{32}\\
 \end{aligned}
 $$
 
-There's our slow vibration, sample for sample. We could separate it so cleanly because both vibrations fit whole cycles into this record. We'll see what changes when they don't.
+That's the slow motor alone, sample for sample. Both vibrations fit whole cycles into the record, so the unwanted one canceled exactly.
 
 <details markdown="1">
 <summary>Does the complete list of arrows recover the samples?</summary>
@@ -177,15 +217,24 @@ def dft(x):
     return [sum(value * exp(-2j*pi*k*n/N)
                 for n, value in enumerate(x))
             for k in range(N)]
+
+assert abs(dft([1, 0, -1, 0])[1] - 2) < 1e-10
+assert abs(dft([0, 1, 0, -1])[1] + 2j) < 1e-10
 ```
 
-One frequency costs $N$ terms. All frequencies cost $N^2$. If we wanted only one bin, the inner loop alone would be a fine answer. The **Fast Fourier Transform** saves work precisely because we want the results of many such loops together.
+The two tests reproduce the arrows pointing right and down. The tolerance allows for rounding. Look at the two loops: the inner one reads $N$ samples, and the outer one asks for $N$ bins. That's $N^2$ terms. If we only needed one frequency, we could stop after one inner loop. The FFT gets its advantage by computing many bins **together**.
 
-Take eight readings. Bin 1 and its neighbor 2 differ by one extra turn across the record. Their arrows line up at the start, but not at any of the seven remaining samples. We'd rather find a pair that agrees as often as possible. **What if they agree every other time?**
+There's a tempting shortcut for real data: get the negative frequencies by conjugation. That saves about half the sums, but the work still grows quadratically. The trick we need next works even for complex inputs.
 
-To be back in agreement after just two steps, the difference per step should be half a turn. On an eight-point circle that's four positions. So pair bin 1 with bin 5. A full turn makes no difference, and a half-turn reverses the arrow.
+Take eight readings. Bin 1 and bin 7 are conjugate partners for real data. Set that fact aside. We're looking for two bins that use the **same multipliers** on as many readings as possible.
 
-Call the even and odd contributions to the first bin $E$ and $Q$. Bin 1 gets $E+Q$ and bin 5 gets $E-Q$. Try to break that rule by changing one sample of $[1,2,3,0,0,0,0,0]$.
+Why not neighbors 1 and 2? Their arrows agree at the start, but drift apart by an extra eighth of a turn with each step. They won't agree again until the record ends. Can we make them agree every *other* step?
+
+Make the difference per step half a turn. On an eight-point circle that's four positions, so pair 1 with 5. At sample zero the arrows coincide. At sample one they point in opposite directions. At sample two the extra rotation is one whole turn: they coincide again.
+
+For bin 1, do the multiplications but keep two subtotals: $E$ from even positions and $Q$ from odd ones. Bin 1 is $E+Q$. For bin 5 every even term is identical and every odd one changes sign. Its answer is $E-Q$.
+
+In the next experiment each little arrow is a **multiplier**, before you scale it by the number above it. Use $[1,2,3,0,0,0,0,0]$ to start.
 
 Set $\Delta x=2$ at $n=1$. The two points move in **opposite directions** from their original circles. Leave the change at two but move it to $n=2$. What do you predict?
 
@@ -196,13 +245,22 @@ At $n=2$, both probes point down, so both sums move by $-2i$. Changing the input
 ![On an eight-point circle, positions 1 and 5 are opposite. Squaring maps both to position 1 on a four-point circle.](/assets/img/posts/2026-12-29-fft/split.svg)
 _The numbers are clockwise indices. Squaring doubles the angle. The extra half-turn becomes a full turn._
 
-So far we've saved roughly half the work by pairing the bins. That alone would still leave quadratic time. The real question is whether we can **pair the pairs**. What is the sequence of directions at just the even samples?
+Computing two answers for the price of roughly one is nice. But we'd still be doing work proportional to the square of the input length. The big saving comes from a second observation: **each subtotal is itself a smaller Fourier problem**.
 
-For bin 1 the original steps were eighths of a circle. Looking only at positions $0,2,4,6$, we see quarter turns: $1,-i,-1,i$. That's the very same four-sample detector we built earlier. At positions $1,3,5,7$ it is the same detector again, rotated by one eighth of a turn. Now we have something we can repeat.
+Take just positions $0,2,4,6$ of bin 1. Instead of eighth turns we get quarter turns: $1,-i,-1,i$. That's exactly the four-sample calculation we already know! For positions $1,3,5,7$ we have the same four directions, all turned an extra eighth of a turn clockwise.
+
+For the example above, take the two lists in order:
+
+| Samples | Bin 1 |
+|:--|:--|
+| Even: 1, 3, 0, 0 | $1-3i$ |
+| Odd: 2, 0, 0, 0 | $2$ |
+
+So $E=1-3i$. The odd list gives $2$ **before** the extra rotation. Since the original list started that part at sample 1 rather than sample 0, rotate once to get $Q=2e^{-i\pi/4}$. Now we can compute both answers without a single eight-term sum.
 
 ## 6. One butterfly, then a whole FFT
 
-Let $N$ be even and set $W_N=e^{-2\pi i/N}$, one clockwise step. We want the weight on sample $n$ in bin $k$, namely $W_N^{kn}$. Write even and odd sample indices as $2m$ and $2m+1$:
+The only new notation we need is a name for one clockwise step. For even $N$ write $W_N=e^{-2\pi i/N}$. Bin $k$ takes $k$ such steps per sample, so after $n$ intervals its multiplier is $W_N^{kn}$. Index the shorter lists by $m$: their original positions are $2m$ and $2m+1$.
 
 $$
 \begin{aligned}
@@ -233,7 +291,7 @@ $$
 
 Why exactly one minus sign? Changing $k$ to $k+N/2$ makes a whole extra turn for each step in the shorter lists, so both short sums stay unchanged. The extra rotation on the odd list picks up $W_N^{N/2}=-1$. This paired operation is a **butterfly**.
 
-Try the smallest change to the previous example that removes the downward contribution: reset, choose $n=2$ and set $\Delta x=-3$. The remaining signal is $x=[1,2,0,0,0,0,0,0]$. Both halves have just one nonzero entry at their own index zero. Thus $E[k]=1$ and $O[k]=2$ for every short bin. At $k=1$,
+To see the extra rotation by itself, [reset the previous experiment](#lab-fft-reuse), choose $n=2$ and set $\Delta x=-3$. The $-3i$ term disappears. We're left with $x=[1,2,0,0,0,0,0,0]$. Each shorter list has only its first entry nonzero. Hence $E[k]=1$ and $O[k]=2$ for every short bin. At $k=1$,
 
 $$
 \begin{aligned}
@@ -246,7 +304,7 @@ $$
 ![Adding and subtracting the rotated odd contribution puts two endpoints on opposite sides of E.](/assets/img/posts/2026-12-29-fft/butterfly.svg)
 _The midpoint is always the even sum. The two endpoints are not generally mirror images across the real axis._
 
-Change $k$ to rotate the pair. Change $x[1]$ to pull the two endpoints apart. Set it to zero and ask why the two answers coincide.
+The experiment below starts with those values. Change $k$ to rotate the pair around its midpoint. Reduce $x[1]$ to zero: there is no odd contribution left to add or subtract. The two answers must coincide.
 
 {% include interactive/article-lab.html id="fft-butterfly" %}
 
@@ -259,7 +317,9 @@ _The lines mark dependencies, not multipliers. A crossing without a node perform
 
 Why are the inputs out of order? Splitting the even list $[0,2,4,6]$ by its own even and odd positions gives $[0,4]$ and $[2,6]$. The odd list yields $[1,5]$ and $[3,7]$. That's the order in which the recursive code below reaches the samples. Feed it the original list; **don't reorder it yourself**.
 
-The simplest recursive version uses lengths $N=2^p$ so we can keep halving down to one sample. One sample transforms to itself. If the two shorter transforms are correct, the two identities above give every output of the longer one exactly once. That's also a proof by induction: start at one and apply the same argument at every doubling.
+For a list of length one the DFT just returns the sample. For length two the weights are $1,1$ in bin 0 and $1,-1$ in bin 1. So the smallest butterfly simply turns a pair into its **sum and difference**. In our eight-value example the first pair in the diagram is $[1,0]$, giving $[1,1]$.
+
+If both half-length transforms are correct, the butterfly formulas give every output of the longer one exactly once. Starting at one and doubling proves the algorithm for every $N=2^p$. The code runs in the opposite direction first: split until the lists have length one, then combine as the calls return.
 
 ```python
 def fft(x):
@@ -279,7 +339,14 @@ def fft(x):
     return out
 ```
 
-`x[::2]` takes every other sample starting at zero. `x[1::2]` starts at one. The bit test removes the lowest set bit from a positive integer; only powers of two have just one. The length restriction belongs to this **radix-2** routine, not to the DFT itself. [Cooley and Tukey's paper](https://web.stanford.edu/class/cme324/classics/cooley-tukey.pdf) describes a more general factorization.
+Read `x[::2]` as “every other sample starting at zero” and `x[1::2]` as “start at one.” Inside the loop, `q` is the rotated odd sum. With eight samples and `k = 1`, the two writes land at indices 1 and 5. The expensive part, both smaller transforms, happened **before** the loop.
+
+<details markdown="1">
+<summary>What does the length check do?</summary>
+
+The bit test removes the lowest set bit from a positive integer; only powers of two have just one. The length restriction belongs to this **radix-2** routine, not to the DFT itself. [Cooley and Tukey's paper](https://web.stanford.edu/class/cme324/classics/cooley-tukey.pdf) describes a more general factorization.
+
+</details>
 
 For eight samples, count butterflies on the way back up. “Each” counts butterflies in one DFT:
 
@@ -302,7 +369,7 @@ The split copies in this Python version also take linear time per level. For $N=
 
 ## 8. Check all the bins, not just the peaks
 
-A sign error in the angle can swap positive and negative frequencies while leaving the displayed amplitudes looking perfect. Test the **complex** answers on a shifted signal too. [Run all examples in one Python file](/assets/code/fft.py).
+What would go wrong if we used the opposite sign in `exp`? The arrow that pointed down in our four-reading experiment would point up. A bar chart would look perfect. Compare the **complex** answers on a signal with a phase shift, then run the inverse and check the samples too. [Run all examples in one Python file](/assets/code/fft.py).
 
 ```python
 def inverse(X):
@@ -323,11 +390,21 @@ X = fft(record(0))
 assert abs(X[3]-16) < 1e-10 and abs(X[7]-8) < 1e-10
 ```
 
-The small tolerance allows for floating-point rounding. No samples were thrown away to make the transform faster.
+Now try the original experiment without touching the motors. Keep just the two bins of the slow vibration:
+
+```python
+slow = [0j] * len(X)
+slow[3], slow[29] = X[3], X[29]
+recovered = inverse(slow)
+for n, y in enumerate(recovered):
+    assert abs(y - cos(2*pi*3*n/32)) < 1e-10
+```
+
+We recovered the slow component without a separate measurement of it. Could we always do that?
 
 ## 9. Two ways to misread the bars
 
-**Aliasing.** Return to the first experiment. With phase zero, frequencies $25$ and $7$ give identical samples because for integer $n$,
+**Aliasing.** [Reset the two motors](#lab-fft-record) and switch from $7$ to $25\,\mathrm{Hz}$. The smooth curve changes, but **none of the dots move**. The bars still report the slower of the two possibilities. With starting angle zero and integer $n$,
 
 $$
 \begin{aligned}
@@ -339,7 +416,7 @@ $$
 
 No algorithm can distinguish two motions from identical inputs alone. If frequencies up to $25\,\mathrm{Hz}$ matter, we could sample at $64\,\mathrm{Hz}$ and filter out unwanted frequencies at and above half that rate before sampling. Increasing the speed of our FFT would do nothing for the original dots.
 
-**Spectral leakage.** Reset and choose $7.5\,\mathrm{Hz}$. This is below half the sampling rate, but a one-second record contains seven and a half cycles. No integer bin matches it. The cancellation proof used $z^N=1$; for a half-integer difference we get $-1$ instead. Several bars light up even though we added only one vibration.
+**Spectral leakage.** For a different surprise, reset and choose $7.5\,\mathrm{Hz}$. This is below half the sampling rate, but a one-second record contains seven and a half cycles. No integer bin matches it. The cancellation proof used $z^N=1$; for a half-integer difference we get $-1$ instead. Several bars light up even though we added only one vibration.
 
 Record two full seconds at the same rate. Now $N=64$, $\Delta f=0.5\,\mathrm{Hz}$, and the vibration lands on bin $15$. Both vibrations complete whole cycles. Appending zeros to the old record also produces a denser frequency grid, but it doesn't supply the missing second of motion.
 
@@ -401,11 +478,11 @@ These are amplitudes, not power or power per hertz.
 
 ## Back to the seismometer
 
-A peak tells us about repetition over the record. It doesn't come with an arrival time. Shift a pulse and the bars in exercise A stay the same. To ask **when** a band of vibration appeared, we can slide a short window along the trace, run an FFT on each window and put the spectra side by side. That picture is a **spectrogram**. Short windows locate changes more precisely in time but fit fewer cycles for distinguishing nearby frequencies.
+Imagine the two records on the desk have identical bars. Does that mean the same thing happened in the same order? A pulse at the start and one a sample later already fooled the bars in exercise A. We can make the difference even more dramatic.
 
-That's where the speed matters. We might want thousands of overlapping views of the same ground motion. Inside each one, two frequencies half a transform apart keep sharing the same arithmetic: add the rotated odd sum once, subtract it once.
+Record A lasts four seconds. Halfway through, it switches from $3$ to $7\,\mathrm{Hz}$. Record B plays A's **samples** backward. The full-record magnitudes are identical.
 
-Here are four seconds of deliberately simple motion. Record A switches from $3$ to $7\,\mathrm{Hz}$ halfway through. Record B plays the **samples** backward. For a real record, reversing the samples conjugates its DFT and multiplies each bin by a unit arrow. The magnitudes are identical. Which vibration arrived first?
+Instead of one FFT of the entire recording, take one second of samples, compute the spectrum, and move forward by four samples. Draw each spectrum as a vertical strip, using color for strength. The strips side by side form a **spectrogram**. Read time across and frequency upward: which record starts with the faster vibration?
 
 ![The two spectrograms swap the early and late frequency bands when the samples are reversed.](/assets/img/posts/2026-12-29-fft/arrival.svg)
 _Each column uses 32 samples with a periodic Hann window. Move forward four samples per column, at 32 Hz. The same color means the same strength in both panels._
@@ -438,6 +515,6 @@ assert list(peaks(b))[::24] == [7, 3]
 
 </details>
 
-Back at the seismic station, it would matter very much which part of the trace we measured. A whole-record magnitude plot could not even tell our deliberately reversed records apart. The short transforms did.
+In B the high band comes first. That distinction was invisible in the full-record magnitudes. A shorter window would locate the change more precisely in time but would leave fewer cycles for telling nearby frequencies apart. At a seismic station it matters which part of the trace we measure; the order of arrivals was one of our first clues.
 
-Two lessons from that little arrow: its **angle** preserves something that a bar chart loses, and its **symmetry** lets us compute two answers with one rotation. The first helps us read a signal. The second lets us do it again and again as the signal changes.
+Here we needed 25 overlapping spectra for each four-second record. A long recording might need thousands. Each little strip uses the same trick: **the even samples do the same thing in two bins, and the odd samples do the opposite**. What made one pair cheap works again inside each half. That's where the speed of the FFT comes from.

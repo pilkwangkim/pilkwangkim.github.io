@@ -3,10 +3,19 @@ fft-record:
   stylesheet: /assets/css/article-labs-fft.css
   title:
     en: "What can 32 samples tell us?"
-    ko: "32개 sample로 어디까지 알 수 있을까요?"
+    ko: "측정값 32개로 무엇을 알 수 있을까요?"
   note:
     en: "The input is cos(2π·3t) + a cos(2πft + φ), with t in seconds. The dots are the 32 values at t = n/32 for n = 0,…,31. Only the dots enter the DFT. Bar heights are 2|X[k]|/32 except at 0 and 16 Hz, where they are |X[k]|/32."
-    ko: "입력은 cos(2π·3t) + a cos(2πft + φ)이고 t의 단위는 초입니다. n = 0,…,31에 대해 t = n/32일 때의 값만 골라 점으로 표시했습니다. DFT 계산에는 이 점 32개만 씁니다. 막대 높이는 2|X[k]|/32입니다. 다만 0 Hz와 16 Hz에서는 두 배로 늘리지 않고 |X[k]|/32를 씁니다."
+    ko: "곡선은 cos(2π·3t) + a cos(2πft + φ)이고 t의 단위는 초입니다. 점은 t = n/32일 때의 측정값입니다(n = 0,…,31). DFT를 계산할 때는 이 32개 값만 씁니다. 막대의 높이는 2|X[k]|/32입니다. 다만 0 Hz와 16 Hz에서는 |X[k]|/32를 그대로 씁니다."
+fft-four:
+  bundle: fft
+  stylesheet: /assets/css/article-labs-fft.css
+  title:
+    en: "Four samples, one arrow"
+    ko: "측정값 네 개로 화살표 그리기"
+  note:
+    en: "The curve shows one cycle of a cosine with amplitude 1. Take four readings a quarter cycle apart. A positive horizontal value means right, a positive vertical value means up. The arrow runs from the center to the point with those two coordinates. The dashed circle has radius 2. Only the displayed numbers are rounded."
+    ko: "진폭이 1인 cosine 곡선에서 한 주기를 네 등분한 뒤 각 구간의 시작점에서 값을 읽습니다. 가로 좌표가 양수면 오른쪽으로, 세로 좌표가 양수면 위로 갑니다. 원점에서 두 좌표로 정한 점까지 화살표를 그립니다. 점선으로 그린 원의 반지름은 2입니다. 반올림은 화면에 표시할 때만 합니다."
 fft-wheel:
   bundle: fft
   stylesheet: /assets/css/article-labs-fft.css
@@ -15,22 +24,22 @@ fft-wheel:
     ko: "한 항씩 더할 때마다 합이 어떻게 달라질까요?"
   note:
     en: "Here x[n] = cos(2π·3n/32) + 0.5 cos(2π·7n/32) regardless of the sliders above. Each step adds x[n] exp(−2πikn/32). The first m terms use n = 0 through m − 1. Only the sum at m = 32 is X[k]."
-    ko: "위에서 바꾼 값과 관계없이 x[n] = cos(2π·3n/32) + 0.5 cos(2π·7n/32)를 씁니다. 매번 x[n] exp(−2πikn/32)를 더합니다. 처음 m개 항을 더하려면 n = 0부터 m − 1까지 계산합니다. m = 32일 때의 합이 X[k]입니다."
+    ko: "앞 실습의 슬라이더 설정과 관계없이 여기서는 처음에 쓴 파형 x[n] = cos(2π·3n/32) + 0.5 cos(2π·7n/32)를 사용합니다. m은 더할 항의 개수입니다. n = 0부터 m − 1까지 차례로 x[n] exp(−2πikn/32)를 더합니다. m = 32일 때의 합이 X[k]입니다."
 fft-reuse:
   bundle: fft
   stylesheet: /assets/css/article-labs-fft.css
   title:
     en: "Which terms can two bins share?"
-    ko: "두 bin에서 같은 계산을 반복하는 부분은 어디일까요?"
+    ko: "두 bin의 값을 구할 때 어떤 계산을 한 번만 해도 될까요?"
   note:
     en: "Start with [1, 2, 3, 0, 0, 0, 0, 0]. Only the selected sample changes by Δx. The upper arrows are unit weights before multiplication by x[n]. Add the weighted terms in the first row separately for even n (E) and odd n (Q). Below, both complex planes span −10 to 10 on each axis; the scale is fixed. Values are rounded only for display."
-    ko: "처음 값은 [1, 2, 3, 0, 0, 0, 0, 0]입니다. 선택한 위치의 값에만 Δx를 더합니다. 위쪽 화살표는 x[n]을 곱하기 전이라 길이가 모두 1입니다. 첫째 줄의 화살표에 x[n]을 곱한 다음 n이 짝수인 항끼리 더하면 E, 홀수인 항끼리 더하면 Q가 됩니다. 아래 두 복소평면은 가로축과 세로축의 범위를 모두 −10부터 10까지로 고정했습니다. 숫자는 화면에 표시할 때만 반올림합니다."
+    ko: "처음 측정값은 [1, 2, 3, 0, 0, 0, 0, 0]입니다. 선택한 위치의 값에만 Δx를 더합니다. 위쪽의 작은 화살표는 아직 x[n]을 곱하지 않아 길이가 모두 1입니다. 첫째 줄에서 각 화살표에 해당 위치의 x[n]을 곱하세요. n이 짝수인 항끼리 더한 값이 E, 홀수인 항끼리 더한 값이 Q입니다. 아래 두 복소평면의 가로축과 세로축은 모두 −10부터 10까지로 고정했습니다. 반올림은 화면에 표시할 때만 합니다."
 fft-butterfly:
   bundle: fft
   stylesheet: /assets/css/article-labs-fft.css
   title:
     en: "One rotation, two outputs"
-    ko: "한 번 회전해서 두 값을 구하는 방법"
+    ko: "화살표를 한 번 돌려 두 값 구하기"
   note:
     en: "For x = [1, x[1], 0, 0, 0, 0, 0, 0], both four-point DFTs are constant across k: E = 1 and O = x[1]. The two arrows from E add and subtract the same complex number Q = exp(−2πik/8) O."
-    ko: "x = [1, x[1], 0, 0, 0, 0, 0, 0]이면 짝수 항과 홀수 항의 4-point DFT는 k에 관계없이 각각 E = 1, O = x[1]입니다. E에서 시작하는 두 화살표는 같은 복소수 Q = exp(−2πik/8) O를 더하고 빼는 과정을 보여 줍니다."
+    ko: "입력이 x = [1, x[1], 0, 0, 0, 0, 0, 0]일 때 짝수 번호와 홀수 번호의 측정값을 따로 모아 4-point DFT를 구합니다. 어느 k를 고르든 짝수 쪽은 E = 1, 홀수 쪽은 O = x[1]입니다. E에서 시작하는 두 화살표 중 하나는 E에 Q = exp(−2πik/8) O를 더한 점을, 다른 하나는 E에서 같은 Q를 뺀 점을 가리킵니다."

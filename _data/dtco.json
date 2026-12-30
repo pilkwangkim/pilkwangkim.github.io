@@ -1,14 +1,18 @@
 {
-  "version": "41c35f690cb0",
+  "version": "cf2121d4fcf5",
   "scripts": [
     "/assets/js/dtco-models.js",
     "/assets/js/dtco-lab.js"
   ],
   "articles": {
     "10": {
+      "chapter": {
+        "ko": "측정값에 맞춘 모델을 다른 조건에서 검증하기",
+        "en": "Testing a fitted model on a different edge"
+      },
       "title": {
         "en": "Which bias separates the two models?",
-        "ko": "두 모델을 구별하려면 어느 bias에서 측정할까요?"
+        "ko": "두 model을 구별하려면 어느 bias에서 측정할까요?"
       },
       "lead": {
         "en": "On each curve, mobility and access resistance stay constant as overdrive varies. All curves pass through 1.3 kΩ at 0.50 V. Move the vertical line to another bias, then adjust the access resistance until the curves agree there too. The lower scale expands small differences near zero.",
@@ -16,20 +20,20 @@
       },
       "diagrams": [
         {
-          "number": 1,
+          "number": 7,
           "alt": {
-            "en": "Two allocations of access and channel resistance have the same total at 0.50 V but different totals at 0.25 V.",
-            "ko": "Access 저항과 channel 저항의 합이 0.50 V에서는 같고 0.25 V에서는 달라지는 두 경우."
+            "en": "Two access regions in series with the channel. Model A and B both give 1.3 kΩ at 0.50 V overdrive but predict 2.3 kΩ and 1.8 kΩ respectively at 0.25 V.",
+            "ko": "Channel과 양쪽 access 영역은 직렬로 연결됩니다. Overdrive가 0.50 V일 때 두 모델의 저항은 1.3 kΩ으로 같지만 0.25 V에서는 A가 2.3 kΩ, B가 1.8 kΩ입니다."
           },
           "caption": {
-            "en": "Each proposal holds mobility and access resistance constant as gate voltage varies. Halving overdrive doubles only the channel contribution. All resistances are in kΩ.",
-            "ko": "두 경우 모두 gate 전압을 바꿔도 mobility와 access resistance는 일정합니다. Overdrive를 절반으로 낮추면 channel 저항만 두 배가 됩니다. 저항의 단위는 kΩ입니다."
+            "en": "The blue bar combines access resistance at both ends of the channel. With mobility and access resistance fixed, halving the overdrive doubles only the channel resistance (orange). The bars show resistance, not physical length.",
+            "ko": "파란 막대는 channel 양쪽의 access resistance를 더한 값입니다. Mobility와 access resistance가 일정하면 overdrive를 절반으로 낮춰도 channel 저항(주황색)만 두 배가 됩니다. 막대의 길이는 소자의 치수가 아니라 저항에 비례합니다."
           },
-          "height": 347,
+          "height": 492,
           "src": "/assets/img/posts/dtco/10-1.svg"
         },
         {
-          "number": 2,
+          "number": 8,
           "alt": {
             "en": "The candidate parameter lines for the two bias conditions intersect at 0.3 kΩ of access resistance and a slope of 0.5 kΩ·V.",
             "ko": "서로 다른 bias에서 얻은 두 직선의 교점은 access resistance가 0.3 kΩ이고 기울기 계수가 0.5 kΩ·V인 지점입니다."
@@ -42,20 +46,20 @@
           "src": "/assets/img/posts/dtco/10-2.svg"
         },
         {
-          "number": 3,
+          "number": 9,
           "alt": {
-            "en": "Four measured inverter cases show that falling delay is restored after changing both KP and load while rising delay is slower.",
-            "ko": "네 가지 inverter 조건에서 KP와 load를 함께 늘리면 falling delay는 원래 값과 거의 같지만 rising delay는 길어집니다."
+            "en": "Four simulated inverter cases. With both KP and load increased, the falling delay meets the 20 ps limit but the rising delay does not.",
+            "ko": "Inverter simulation 네 가지 결과. KP와 load를 함께 늘리면 falling delay는 20 ps 이내이지만 rising delay는 기준을 넘습니다."
           },
           "caption": {
-            "en": "Half-supply propagation delays from the Level 1 inverter simulation. Only the NMOS KP and the external load vary, each by 25% when selected.",
-            "ko": "Level 1 inverter simulation에서 입력과 출력이 각각 전원 전압의 절반을 지나는 시점으로 구한 propagation delay입니다. NMOS의 KP와 외부 load만 각각 25%씩 늘려 비교했습니다."
+            "en": "Half-supply propagation delays from the Level 1 simulation. A changed NMOS KP or load is 25% larger than at baseline. Compare each edge separately with the 20 ps limit.",
+            "ko": "Level 1 simulation에서 입력과 출력이 전원 전압의 절반을 지나는 시점으로 구한 propagation delay입니다. NMOS의 KP와 외부 load를 각각 25%씩 늘렸을 때 두 방향 모두 20 ps 이내인지 비교해 보세요."
           },
           "height": 390,
           "src": "/assets/img/posts/dtco/10-3.svg"
         }
       ],
-      "mobileHeight": 517,
+      "mobileHeight": 662,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/10-preview.svg",
@@ -80,6 +84,10 @@
       }
     },
     "11": {
+      "chapter": {
+        "ko": "NAND 회로를 실제로 배치하고 연결하는 법",
+        "en": "From a NAND circuit to its physical layout"
+      },
       "title": {
         "en": "Can one square land on both cells?",
         "ko": "두 cell에서 같은 위치에 사각형이 들어갈까요?"
@@ -92,14 +100,14 @@
         {
           "number": 1,
           "alt": {
-            "en": "Inverter and NAND2 outlines with distinct A, B and Y pins",
-            "ko": "같은 크기의 inverter와 NAND2에서 A, B, Y pin의 위치와 모양을 비교한 그림"
+            "en": "The same white square lands on A of the inverter and B of the NAND2.",
+            "ko": "흰 사각형의 위치는 같지만 inverter에서는 A, NAND2에서는 B에 놓입니다."
           },
           "caption": {
-            "en": "SKY130 HD inv_1 and nand2_1 at the same scale. Signal pins are on li1. Only the parts of the met1 supply rails inside the cell boundaries are shown.",
-            "ko": "SKY130 HD의 inv_1과 nand2_1을 같은 축척으로 그렸습니다. Signal pin은 li1에 있습니다. met1의 supply rail은 cell 경계 안쪽만 표시했습니다."
+            "en": "SKY130 HD inv_1 and nand2_1 at the same scale. The white square is 0.08 µm wide. Coordinates start at the lower left of each cell. Signal pins are on li1; only the parts of the met1 rails inside the cell are shown.",
+            "ko": "SKY130 HD의 inv_1과 nand2_1을 같은 축척으로 그렸습니다. 각 cell의 왼쪽 아래를 원점으로 잡고 같은 좌표에 한 변이 0.08 µm인 흰 사각형을 놓았습니다. Signal pin은 li1에 있고, met1의 전원 배선은 cell 경계 안쪽만 표시했습니다."
           },
-          "height": 382,
+          "height": 478,
           "src": "/assets/img/posts/dtco/11-1.svg"
         },
         {
@@ -109,31 +117,31 @@
             "ko": "하나의 gate가 두 active 영역을 가로지르고 양쪽 drain이 Y에 연결된 모습"
           },
           "caption": {
-            "en": "Planar inverter, top view. White squares connect wiring to a gate or diffusion. The source contacts go to different supply rails; the drains share Y. Body contacts and wells are omitted.",
-            "ko": "Planar inverter를 위에서 본 모습입니다. 흰 사각형은 배선이 gate나 diffusion과 만나는 contact입니다. 두 source는 서로 다른 rail에 연결되고 drain은 Y에서 만납니다. Well과 body contact은 생략했습니다."
+            "en": "Planar inverter, top view. A contacts the common gate. S and D indicate the roles at normal bias, not the pin order in the SPICE file. The squares mark contacts to the gate or diffusion. Wells and body contacts are omitted.",
+            "ko": "Planar inverter를 위에서 본 모습입니다. A는 두 소자의 공통 gate에 연결됩니다. S와 D는 SPICE 파일의 단자 순서가 아니라 실제 동작 전압을 기준으로 표시했습니다. 사각형은 gate나 diffusion에 연결된 contact입니다. Well과 body contact은 생략했습니다."
           },
-          "height": 379,
+          "height": 435,
           "src": "/assets/img/posts/dtco/11-2.svg"
         },
         {
           "number": 3,
           "alt": {
-            "en": "From left to right, the diffusion regions connect to VDD, Y and VDD above and to Y, X and ground below.",
-            "ko": "위쪽 diffusion은 왼쪽부터 VDD, Y, VDD에 연결되고 아래쪽은 Y, X, ground에 연결됩니다."
+            "en": "The output wire joins the shared PMOS drain to the left NMOS drain. The two NMOS share X between gates A and B.",
+            "ko": "가운데 PMOS drain과 왼쪽 NMOS drain은 배선으로 연결됩니다. Gate A와 B 사이의 X는 두 NMOS가 공유합니다."
           },
           "caption": {
-            "en": "In this example the PMOS devices share the output region Y and the NMOS devices share the internal node X. The gate order is illustrative. Wiring between regions with the same label is omitted.",
-            "ko": "PMOS 두 개는 출력 Y를, NMOS 두 개는 내부 node X를 공유합니다. Gate 순서는 한 가지 예입니다. 같은 이름의 영역을 잇는 배선은 생략했습니다."
+            "en": "NAND2, top view. Read the upper strip as VDD, Y, VDD and the lower one as Y, X, VSS. The blue wire crosses gate A without a contact. The NMOS pair shares the diffusion at X, so no wire is needed there.",
+            "ko": "NAND2를 위에서 보면 위쪽은 왼쪽부터 VDD, Y, VDD이고 아래쪽은 Y, X, VSS입니다. 파란색 배선이 gate A와 교차하는 곳에는 contact이 없어 서로 연결되지 않습니다. 두 NMOS는 X에서 diffusion을 공유하므로 따로 배선을 놓을 필요가 없습니다."
           },
-          "height": 322,
+          "height": 435,
           "src": "/assets/img/posts/dtco/11-3.svg"
         }
       ],
-      "mobileHeight": 552,
+      "mobileHeight": 648,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/11-preview.svg",
-          "height": 394
+          "height": 438
         }
       ],
       "question": {
@@ -145,14 +153,18 @@
         "ko": "INV.A · NAND.B"
       },
       "note": {
-        "en": "The same coordinates can reach a different input when the cell changes.",
-        "ko": "같은 좌표라도 cell이 바뀌면 연결되는 input이 달라질 수 있습니다."
+        "en": "A red outline means no input pin fully contains the square. The same coordinates can reach a different input on the other cell.",
+        "ko": "빨간 테두리는 사각형이 어느 input pin에도 다 들어가지 않는다는 뜻입니다. 같은 좌표라도 cell이 바뀌면 다른 input에 연결될 수 있습니다."
       }
     },
     "12": {
+      "chapter": {
+        "ko": "Cell 높이와 면적의 관계",
+        "en": "How much area does a shorter cell save?"
+      },
       "title": {
-        "en": "Spend a track to buy a column?",
-        "ko": "Track을 하나 줄이고 열을 추가하면?"
+        "en": "Can a shorter cell take more area?",
+        "ko": "Cell 높이를 줄여도 면적은 더 커질 수 있을까요?"
       },
       "lead": {
         "en": "Compare to the fixed 6 × 4 footprint. Can five columns beat it at five tracks?",
@@ -160,50 +172,50 @@
       },
       "diagrams": [
         {
-          "number": 1,
+          "number": 4,
           "alt": {
-            "en": "6 tracks by 4 columns and 5 tracks by 5 columns at equal pitches",
-            "ko": "같은 pitch에서 6 track과 4열을 쓴 cell, 5 track과 5열을 쓴 cell"
+            "en": "The 192 by 144 nm reference and a 240 by 120 nm cell with one extra column.",
+            "ko": "기준 cell은 192 × 144 nm이고, 한 열을 추가한 cell은 240 × 120 nm입니다."
           },
           "caption": {
-            "en": "The dashed lines mark horizontal tracks at a 24 nm pitch. The violet column adds one 48 nm pitch to the shorter row.",
-            "ko": "점선은 24 nm 간격으로 놓인 수평 track입니다. 오른쪽 cell은 높이가 줄어든 대신 보라색 열 하나만큼 폭이 48 nm 늘었습니다."
+            "en": "Y marks an output access point on a wiring layer, not a contact to the gate underneath. Moving Y one column right adds 48 nm of width. Losing a 24 nm track does not make up for it. The gray dashes in (b) mark the original top edge.",
+            "ko": "Y는 위쪽 배선 층에서 출력에 연결할 위치입니다. 바로 아래 gate와 연결된다는 뜻은 아닙니다. (b)의 회색 점선은 원래 cell의 위쪽 경계입니다. 높이는 24 nm 줄었지만 Y를 오른쪽으로 한 열 옮기면서 폭이 48 nm 늘어 전체 면적은 오히려 커졌습니다."
           },
-          "height": 289,
+          "height": 349,
           "src": "/assets/img/posts/dtco/12-1.svg"
         },
         {
-          "number": 2,
+          "number": 5,
           "alt": {
-            "en": "Cross-sections of fins, wrapped sheets, a wall-separated pair and stacked opposite devices",
+            "en": "FinFET, gate-all-around nanosheet, inner-wall forksheet and CFET channel cross-sections.",
             "ko": "FinFET, nanosheet, inner-wall forksheet, CFET의 channel 단면"
           },
           "caption": {
-            "en": "Cross-sections perpendicular to current. Color identifies the channel type. In a CFET the two types share a lateral position, unlike multiple sheets of one transistor. Schematic, not to scale.",
-            "ko": "전류에 수직인 단면입니다. 색은 channel의 종류를 나타냅니다. 같은 transistor의 sheet를 여러 장 쌓는 것과 달리 CFET은 한 자리에 n형과 p형을 위아래로 배치합니다. 실제 치수 비율과는 다릅니다."
+            "en": "Sections perpendicular to current, not to scale. White denotes the gate dielectric. Count all four faces of each sheet in (b), but not the face against the insulating wall in (c). In (d) the nFET sits above the pFET.",
+            "ko": "전류 방향에 수직으로 자른 단면입니다. 흰색은 gate 절연막입니다. (b)에서는 gate가 각 sheet의 네 면을 모두 감싸지만 (c)에서는 절연벽에 닿는 면을 빼고 세어야 합니다. (d)는 pFET 위에 nFET을 쌓은 구조입니다. 실제 치수 비율과는 다릅니다."
           },
-          "height": 430,
+          "height": 487,
           "src": "/assets/img/posts/dtco/12-2.svg"
         },
         {
-          "number": 3,
+          "number": 6,
           "alt": {
-            "en": "A 144 nm row and a 120 nm row with the same edge allocations but different sheet widths and separation.",
-            "ko": "양 끝의 공간은 같고 sheet의 폭과 간격이 서로 다른 144 nm, 120 nm짜리 두 줄입니다."
+            "en": "Across the row, the widths change from 36, 24, 24, 24, 36 nm to 36, 18, 12, 18, 36 nm.",
+            "ko": "왼쪽부터 각 구간의 폭이 36, 24, 24, 24, 36 nm에서 36, 18, 12, 18, 36 nm로 바뀝니다."
           },
           "caption": {
-            "en": "Read left to right across the cell height. The 24 nm reduction comes from both channels and the gap between them. The widths are illustrative.",
-            "ko": "왼쪽에서 오른쪽으로 cell 높이를 따라가 보세요. Channel 두 개의 폭과 그 사이의 간격을 합해 24 nm를 줄인 예입니다."
+            "en": "The cell height runs left to right in this cross-section. Keeping both edge allowances fixed, two 6 nm reductions in sheet width and a 12 nm reduction in the gap save one 24 nm track.",
+            "ko": "이 단면에서는 가로 길이가 cell 높이입니다. 양 끝에 남겨 둔 공간은 그대로 두고, n형과 p형 sheet의 폭을 각각 6 nm씩, 사이 간격을 12 nm 줄이면 track 하나에 해당하는 24 nm를 줄일 수 있습니다."
           },
-          "height": 311,
+          "height": 406,
           "src": "/assets/img/posts/dtco/12-3.svg"
         }
       ],
-      "mobileHeight": 459,
+      "mobileHeight": 519,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/12-preview.svg",
-          "height": 421
+          "height": 440
         }
       ],
       "question": {
@@ -215,61 +227,65 @@
         "ko": "28800 nm²   (+4.17%)"
       },
       "note": {
-        "en": "The scale is fixed. Compare the change in width with the change in height.",
-        "ko": "두 cell의 축척은 같습니다. 가로와 세로 길이가 각각 얼마나 달라지는지 비교해 보세요."
+        "en": "Both cells use the same scale. Dashed guides mark the right and top edges of the original outline.",
+        "ko": "두 cell은 같은 축척입니다. 점선은 기준 cell의 오른쪽과 위쪽 경계입니다."
       }
     },
     "13": {
+      "chapter": {
+        "ko": "배선 저항과 capacitance로 delay 구하기",
+        "en": "Where a wire adds delay"
+      },
       "title": {
         "en": "Which 20% cut matters more?",
         "ko": "어느 저항을 20% 줄이는 편이 더 유리할까요?"
       },
       "lead": {
-        "en": "The bars show each contribution to the Elmore moment in ps and as a percentage. The bottom scale magnifies small differences near zero. Which resistance matters more as the wire gets longer?",
-        "ko": "위 막대는 driver와 배선이 Elmore moment에 각각 몇 ps씩 기여하는지, 아래 막대는 각각의 비중을 보여 줍니다. 맨 아래 눈금은 차이가 작은 구간을 확대했습니다. 배선이 길어지면 어느 쪽의 저항을 줄이는 게 더 유리할까요?"
+        "en": "The first bar splits the Elmore moment into driver and wire terms. The second shows their percentages. The bottom scale magnifies small differences near zero.",
+        "ko": "첫 막대는 Elmore moment에서 driver와 배선이 각각 차지하는 시간, 둘째 막대는 그 비율을 나타냅니다. 맨 아래 눈금은 두 효과가 거의 같아지는 지점 부근을 확대했습니다."
       },
       "diagrams": [
         {
-          "number": 1,
+          "number": 7,
           "alt": {
-            "en": "Driver, wire in four RC sections and receiver capacitor",
-            "ko": "Driver, 네 구간으로 나눈 RC 배선, 마지막 receiver의 capacitance"
+            "en": "Four wire sections modeled as series resistors and shunt capacitors. The final resistor charges two capacitors.",
+            "ko": "배선을 네 구간으로 나눈 RC 회로입니다. 마지막 저항을 통해 capacitor 두 개가 충전됩니다."
           },
           "caption": {
-            "en": "A four-section approximation places each slice’s capacitance at its far edge. The driver charges all five capacitors; the final wire resistor supplies only its local slice and the receiver.",
-            "ko": "배선을 네 구간으로 나누고 각 구간의 끝에 capacitance를 모았습니다. Driver는 capacitor 다섯 개를 모두 충전하지만 마지막 저항을 지나는 전류는 마지막 구간과 receiver를 충전하는 데만 쓰입니다."
+            "en": "The rising step releases the active-low request. Each section places its capacitance at the far end. The driver charges all five capacitors, but only the last section and the receiver draw charge through the orange resistor.",
+            "ko": "여기서는 쓰기 요청을 해제할 때처럼 Y의 전압이 올라가면서 배선이 충전됩니다. 각 구간의 capacitance는 구간 끝에 모았습니다. Driver는 capacitor 다섯 개를 모두 충전하지만 주황색 저항을 통해 충전되는 건 마지막 구간과 receiver뿐입니다."
           },
-          "height": 292,
+          "height": 394,
           "src": "/assets/img/posts/dtco/13-1.svg"
         },
         {
-          "number": 2,
+          "number": 8,
           "alt": {
             "en": "Four constant levels descend above a line that slopes from 25 fF down to the 5 fF receiver.",
             "ko": "계단 모양 아래쪽에서 직선이 25 fF부터 receiver의 5 fF까지 일정하게 내려갑니다."
           },
           "caption": {
-            "en": "Multiply the area under each profile by the wire resistance per length. Each dot gives the downstream capacitance at the middle of a section. The 5 fF receiver is always ahead of us.",
-            "ko": "각 그래프 아래의 면적에 단위 길이당 배선 저항을 곱하면 됩니다. 점은 각 구간의 한가운데에서 본 오른쪽 전체의 capacitance입니다. 배선 끝의 receiver 5 fF가 항상 포함됩니다."
+            "en": "Multiply the area under each profile by wire resistance per length. Dots mark midpoints. Every segment carries the charge for the 5 fF receiver.",
+            "ko": "각 그래프 아래의 면적에 단위 길이당 배선 저항을 곱합니다. 점은 구간의 중간 지점부터 배선 끝까지 남은 capacitance를 표시합니다. 어느 구간에서도 receiver의 5 fF가 포함됩니다."
           },
           "height": 392,
           "src": "/assets/img/posts/dtco/13-2.svg"
         },
         {
-          "number": 3,
+          "number": 9,
           "alt": {
-            "en": "Matched, quiet and opposite neighbor transitions",
-            "ko": "A와 동시에 같은 방향 또는 반대 방향으로 변하거나 일정한 B의 전압"
+            "en": "The effective coupling load on wire A is zero, Cc or twice Cc for the three matched ramp intervals.",
+            "ko": "A와 B의 전압이 어떻게 변하느냐에 따라 A의 coupling load가 0, Cc, 2Cc로 달라집니다."
           },
           "caption": {
-            "en": "Voltage versus time. During the common ramp interval, compare the changing voltage difference across the coupling capacitor.",
-            "ko": "가로축은 시간, 세로축은 전압입니다. A가 변하는 동안 coupling capacitor 양단의 전압 차이가 어떻게 변하는지 비교해 보세요."
+            "en": "A rises in all three plots. Compare the voltage on B (red dashes) during the shaded ramp. The numbers give the extra load on A due to coupling alone. In the first plot the two waveforms coincide.",
+            "ko": "세 그래프에서 A의 전압은 똑같이 올라갑니다. 음영 구간에서 B의 전압(빨간 점선)이 어떻게 달라지는지 비교해 보세요. 아래 숫자는 coupling 때문에 A에 추가되는 load입니다. 왼쪽에서는 두 파형이 정확히 겹칩니다."
           },
-          "height": 265,
+          "height": 432,
           "src": "/assets/img/posts/dtco/13-3.svg"
         }
       ],
-      "mobileHeight": 462,
+      "mobileHeight": 564,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/13-preview.svg",
@@ -298,9 +314,13 @@
       }
     },
     "14": {
+      "chapter": {
+        "ko": "전압 파형으로 timing table 만들기",
+        "en": "From voltage waveforms to a timing library"
+      },
       "title": {
         "en": "Interpolate between simulated points",
-        "ko": "시뮬레이션 결과를 보간하면?"
+        "ko": "표에 없는 조건에서 delay와 slew 구하기"
       },
       "lead": {
         "en": "Choose a load and input slew. The curves join simulated load columns at the selected slew. The markers give both timing quantities at the query.",
@@ -314,8 +334,8 @@
             "ko": "입력이 0.8 V까지 상승하고 출력이 하강할 때 두 파형이 0.4 V를 지나는 시점"
           },
           "caption": {
-            "en": "ngspice 47: 20 ps ramp, 5 fF load. The red segment joins the 0.4 V crossings. The 0.16 V and 0.64 V lines delimit the slew measurement.",
-            "ko": "ngspice 47에서 20 ps ramp와 5 fF load로 계산한 결과입니다. 빨간 선은 두 파형이 0.4 V를 지나는 시점을 잇습니다. Slew는 0.16 V와 0.64 V 사이에서 측정합니다."
+            "en": "ngspice 47: 20 ps input ramp, 12 ps input slew and 5 fF load. The red segment joins the 0.4 V crossings. Measure each slew between 0.16 V and 0.64 V.",
+            "ko": "ngspice 47에서 20 ps 동안 입력 전압을 올리고 출력에 5 fF를 연결했습니다. 빨간 선은 두 파형이 0.4 V를 지나는 시점을 잇습니다. Slew는 0.16 V와 0.64 V 사이에서 재므로 입력 slew는 12 ps입니다."
           },
           "height": 336,
           "src": "/assets/img/posts/dtco/14-1.svg"
@@ -372,6 +392,10 @@
       }
     },
     "15": {
+      "chapter": {
+        "ko": "두 register 사이의 setup과 hold",
+        "en": "Setup and hold between two registers"
+      },
       "title": {
         "en": "Can clock skew rescue both checks?",
         "ko": "Clock skew를 조절해 두 조건을 모두 만족시킬 수 있을까요?"
@@ -382,46 +406,46 @@
       },
       "diagrams": [
         {
-          "number": 1,
+          "number": 4,
           "alt": {
             "en": "Two registers share a clock source but have different arrival times",
             "ko": "같은 clock이 두 register에 서로 다른 시각에 도착하는 회로"
           },
           "caption": {
-            "en": "The same clock edge reaches the launch register at 0 ps and the capture register at 20 ps. Data can leave the first Q only after its clock-to-Q delay.",
-            "ko": "같은 clock edge가 왼쪽 register에는 0 ps에, 오른쪽 register에는 20 ps에 도착합니다. 왼쪽 Q에 새 값이 나타나려면 clock-to-Q delay만큼 더 기다려야 합니다."
+            "en": "The same clock edge reaches launch at 0 ps and capture at 20 ps. Shading marks the difference. Data can leave the first Q only after its clock-to-Q delay.",
+            "ko": "같은 clock edge가 왼쪽 register에는 0 ps에, 오른쪽 register에는 20 ps에 도착합니다. 음영은 두 도착 시각 사이의 간격입니다. 왼쪽 Q에 새 값이 나타나려면 clock-to-Q delay만큼 더 기다려야 합니다."
           },
-          "height": 277,
+          "height": 498,
           "src": "/assets/img/posts/dtco/15-1.svg"
         },
         {
-          "number": 2,
+          "number": 5,
           "alt": {
             "en": "The receiving register samples low at 20 ps and high at 320 ps. Its Q changes at 360 ps, not when D rises at 140 ps.",
             "ko": "받는 쪽 register가 20 ps에 low, 320 ps에 high를 읽습니다. Q는 D가 올라가는 140 ps가 아니라 360 ps에 바뀝니다."
           },
           "caption": {
-            "en": "A successful transfer. The upper traces are the two clocks; D and Q both belong to the receiving register. Dots on D mark samples, not transitions.",
-            "ko": "정상적인 전달 예입니다. 위의 두 파형은 clock이며 D와 Q는 모두 받는 쪽 register의 신호입니다. D 위의 점은 입력을 읽는 순간을 표시합니다."
+            "en": "The upper traces are the two clocks. D and Q belong to the receiving register. The dots mark the value sampled at each rising clock edge. Orange is high and blue is low.",
+            "ko": "위의 두 파형은 clock입니다. 아래 D와 Q는 받는 쪽 register의 입력과 출력입니다. 점은 clock이 상승할 때마다 읽은 값입니다. 주황색은 high, 파란색은 low입니다."
           },
-          "height": 376,
+          "height": 468,
           "src": "/assets/img/posts/dtco/15-2.svg"
         },
         {
-          "number": 3,
+          "number": 6,
           "alt": {
-            "en": "The 40 ps and 295 ps arrivals miss the allowed interval from 45 to 275 ps",
-            "ko": "45~275 ps 범위를 벗어난 40 ps와 295 ps의 도착 시각"
+            "en": "B in orange arrives at 40 ps and A in blue at 295 ps, outside the allowed interval of 45 to 275 ps.",
+            "ko": "주황색 B는 40 ps, 파란색 A는 295 ps에 도착해 둘 다 허용 범위인 45~275 ps를 벗어납니다."
           },
           "caption": {
-            "en": "The first new disturbance must wait until 45 ps, and the final result must arrive by 275 ps. The two marked arrivals fail for opposite reasons.",
-            "ko": "D의 값이 바뀌어도 되는 시각은 45 ps부터입니다. 275 ps까지는 새 값이 정해져야 합니다. 두 점 중 하나는 너무 이르고 다른 하나는 너무 늦습니다."
+            "en": "Read each end tick against its limit. The earliest change via B arrives 5 ps before the hold limit. The latest result via A arrives 20 ps after the setup deadline.",
+            "ko": "선 끝의 세로 눈금과 점선을 비교해 보세요. B를 거친 신호는 hold 조건에서 허용하는 시각보다 5 ps 일찍 도착할 수 있고, A를 거친 신호는 setup 마감 시각보다 20 ps 늦게 도착할 수 있습니다."
           },
           "height": 306,
           "src": "/assets/img/posts/dtco/15-3.svg"
         }
       ],
-      "mobileHeight": 447,
+      "mobileHeight": 668,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/15-preview.svg",
@@ -446,73 +470,77 @@
       }
     },
     "16": {
+      "chapter": {
+        "ko": "회로를 배치하고 배선을 연결하면 달라지는 것들",
+        "en": "Where placement and routing change the path"
+      },
       "title": {
-        "en": "Can all the nets cross?",
-        "ko": "모든 net이 반대편까지 갈 수 있을까요?"
+        "en": "Are there enough tracks for every net?",
+        "ko": "배선을 모두 놓을 만큼 track이 충분한가요?"
       },
       "lead": {
-        "en": "The dashed line must be crossed once by each required net. Keep utilization fixed and raise the area saving to 10%.",
-        "ko": "각 net이 세로 점선을 한 번씩 지나야 합니다. Utilization을 고정하고 cell 면적을 10% 줄여 보세요."
+        "en": "Each net must cross the dashed line once. Each colored bar at right is a net. Gray marks are spare tracks, and the black line marks capacity. Keep utilization fixed and raise the area saving to 10%.",
+        "ko": "각 net은 세로 점선을 한 번씩 지나야 합니다. 오른쪽의 주황색과 빨간색 막대는 각각 net 하나입니다. 회색은 빈 track이고, 검은 선은 사용 가능한 track 수를 나타냅니다. Utilization을 고정하고 cell 면적을 10% 줄여 보세요."
       },
       "diagrams": [
         {
-          "number": 1,
+          "number": 7,
           "alt": {
-            "en": "NAND, inverter and D flip-flop in a netlist and in a routed row",
-            "ko": "Netlist의 NAND, inverter, D flip-flop이 실제 cell로 배치되고 배선으로 연결된 모습"
+            "en": "NAND U1 feeds inverter U2, then a D flip-flop. Below, routes join the same pins in a placement row.",
+            "ko": "NAND U1의 출력이 inverter U2를 거쳐 D flip-flop으로 전달됩니다. 아래는 같은 pin을 배선으로 연결한 모습입니다."
           },
           "caption": {
-            "en": "The two views implement the registered AND. Violet traces show the two internal signal nets; the clock, supply and external routes are omitted in the row.",
-            "ko": "위아래 모두 AND 결과를 register에 저장하는 회로입니다. 아래쪽 보라색 선은 내부 신호 두 개가 지나는 배선입니다. Clock과 전원, 외부 신호의 배선은 생략했습니다."
+            "en": "The two inversions cancel. The register samples the AND of a and b. Follow U1/Y to U2/A in both views. In (b) only the internal routes are shown. The small black squares mark vias between layers.",
+            "ko": "U1과 U2에서 두 번 반전되므로 register의 D에는 a와 b의 AND 결과가 들어갑니다. 두 그림에서 U1의 Y와 U2의 A를 잇는 선을 따라가 보세요. 아래쪽에는 내부 신호 두 개에 해당하는 pin과 배선만 표시했습니다. 검은 사각형은 두 metal layer를 잇는 via입니다."
           },
-          "height": 316,
+          "height": 448,
           "src": "/assets/img/posts/dtco/16-1.svg"
         },
         {
-          "number": 2,
+          "number": 8,
           "alt": {
-            "en": "Two clock branches, each with one buffer and two registers, and two detoured signal routes",
-            "ko": "Clock이 두 갈래로 나뉘어 각각 buffer 하나와 register 두 개에 연결된 모습과 macro를 우회하는 두 배선"
+            "en": "Two clock buffers each drive two registers. Two signal routes detour around a macro.",
+            "ko": "두 clock buffer가 각각 register 두 개에 연결되고, 신호 배선 두 개는 macro를 우회합니다."
           },
           "caption": {
-            "en": "Left: two buffer branches distribute one clock. Right: two signals skirt a fixed block that occupies their direct routes.",
-            "ko": "왼쪽에서는 두 buffer가 하나의 clock을 나눠 전달합니다. 오른쪽에서는 배선 두 개가 가운데 고정된 macro를 돌아갑니다."
+            "en": "The same clock fans out to four flip-flops. In the separate routing example, each pair of pins lies on one track, but a fixed macro blocks both direct connections. The plan view omits layer changes.",
+            "ko": "왼쪽에서는 같은 clock을 flip-flop 네 개에 전달합니다. 오른쪽의 배선 예에서 같은 색 pin끼리는 같은 track 위에 있지만, 가운데 macro가 가로막고 있어 위나 아래로 돌아가야 합니다. 배선이 어느 layer를 지나는지는 생략했습니다."
           },
-          "height": 302,
+          "height": 393,
           "src": "/assets/img/posts/dtco/16-2.svg"
         },
         {
-          "number": 3,
+          "number": 9,
           "alt": {
-            "en": "A routed net with two vias and a possible lumped RC representation.",
-            "ko": "Via 두 개를 지나는 배선을 RC 회로로 나타낸 예."
+            "en": "Two vias join horizontal and vertical wire segments between U1/Y and U2/A. A lumped model uses two resistors and three capacitors.",
+            "ko": "U1의 Y에서 U2의 A까지 두 via를 지나는 배선과 저항 두 개, capacitor 세 개로 나타낸 RC 회로입니다."
           },
           "caption": {
-            "en": "The endpoints keep their names. The resistance and capacitance of the route now affect when the signal reaches the receiver. The RC sections need not correspond one-to-one to drawn segments.",
-            "ko": "양 끝 pin의 이름은 그대로입니다. 배선의 저항과 capacitance까지 반영해야 신호가 도착하는 시각을 알 수 있습니다. 회로의 각 구간과 도면의 선분이 일대일로 대응할 필요는 없습니다."
+            "en": "In this example the route changes layers twice. The extracted network keeps the same endpoints. Its resistor count need not match the number of wire segments or vias.",
+            "ko": "이 예에서 배선은 via를 거쳐 다른 metal layer로 올라갔다가 다시 내려옵니다. RC 회로로 나타내도 양 끝 pin은 그대로입니다. 저항 개수가 배선 구간 수나 via 개수와 꼭 같아야 하는 건 아닙니다."
           },
-          "height": 410,
+          "height": 506,
           "src": "/assets/img/posts/dtco/16-3.svg"
         },
         {
-          "number": 4,
+          "number": 10,
           "alt": {
-            "en": "Two independent 8 ns path budgets, each reserving 1.6 ns outside the block.",
-            "ko": "서로 다른 두 경로에서 8 ns 중 각각 1.6 ns를 block 외부에 할당합니다."
+            "en": "Two 8 ns budgets. Input data arrives at the pin at 1.6 ns. Output data is due at its pin by 6.4 ns.",
+            "ko": "두 경로의 주기는 각각 8 ns입니다. 입력은 1.6 ns에 pin에 도착하고, 출력은 6.4 ns까지 pin에 도착해야 합니다."
           },
           "caption": {
-            "en": "Input and output constraints act at opposite ends of different paths. Times in ns are relative to an aligned launch reference.",
-            "ko": "입력 경로에서는 block에 신호가 도착하기 전까지, 출력 경로에서는 신호가 block을 떠난 뒤에 보라색 구간만큼 시간이 필요합니다. 가로축은 두 clock의 기준 시각이 같다고 가정했을 때의 시간(ns)입니다."
+            "en": "The dashed line locates the block boundary in each 8 ns budget. With aligned clock references, the same 1.6 ns external allowance falls before the input pin or after the output pin, on separate paths.",
+            "ko": "점선은 각 경로에서 신호가 block 경계를 지나는 시각입니다. 두 clock의 기준 시각이 같다면 8 ns 중 외부에 할당한 1.6 ns는 입력 경로에서는 pin에 도착하기 전, 출력 경로에서는 pin을 지난 뒤에 해당합니다."
           },
-          "height": 341,
+          "height": 489,
           "src": "/assets/img/posts/dtco/16-4.svg"
         }
       ],
-      "mobileHeight": 486,
+      "mobileHeight": 618,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/16-preview.svg",
-          "height": 459
+          "height": 516
         }
       ],
       "question": {
@@ -529,56 +557,60 @@
       }
     },
     "17": {
+      "chapter": {
+        "ko": "다른 경로도 고려해서 timing 맞추기",
+        "en": "Repairing a path without breaking another"
+      },
       "title": {
         "en": "Repair both paths at 300 ps",
         "ko": "300 ps 주기에서 두 경로의 timing 맞추기"
       },
       "lead": {
-        "en": "Pick a size for U and add buffers to B. The dashed line is the latest allowed arrival. Turn on stress (1) and compare the slacks with the arrival difference on the bottom scale, expanded near zero.",
-        "ko": "U의 크기와 B의 buffer 수를 바꿔 보세요. 점선은 데이터가 도착해야 하는 마지막 시각입니다. Stress를 1로 바꿔 두 slack과 도착 시각의 차이를 비교해 보세요. 맨 아래 눈금은 0 근처를 확대했습니다."
+        "en": "Pick a size for U and add buffers to B. The dashed line marks the setup deadline. Turn on stress (1) and compare the slacks with the difference between the two late arrivals below.",
+        "ko": "U의 크기와 B의 buffer 수를 바꿔 보세요. 점선은 setup을 만족하려면 언제까지 신호가 도착해야 하는지 나타냅니다. Stress를 1로 바꾸고 두 slack과 맨 아래 그래프를 함께 보세요. 두 경로의 도착 시각 차이도 달라지나요?"
       },
       "diagrams": [
         {
-          "number": 1,
+          "number": 11,
           "alt": {
-            "en": "Routes A and B feed one capture pin through common logic",
-            "ko": "경로 A와 B의 신호가 공통 logic을 통과해 D에 도착하는 회로"
+            "en": "Two paths share a final wire. Adding 5 ps there changes the early and late arrivals at D to 45 and 300 ps.",
+            "ko": "경로 A와 B의 공통 배선에 5 ps를 더하면 D에 가장 일찍 도착하는 시각은 45 ps, 가장 늦게 도착하는 시각은 300 ps가 됩니다."
           },
           "caption": {
-            "en": "U drives the late branch. Increasing its size also loads the driver immediately before it. Times refer to the destination D.",
-            "ko": "늦게 도착하는 경로 A에 U가 있습니다. U를 키우면 바로 앞 driver의 load도 커집니다. 그림의 시간은 D에 도착하는 시각입니다."
+            "en": "With U at size 1, A sets the latest arrival and B the earliest. Adding 5 ps on the shared wire just meets hold but makes setup worse. Sizing U instead also changes the load on its driver.",
+            "ko": "U의 크기가 1일 때 D에는 B의 신호가 가장 먼저, A의 신호가 가장 늦게 도착합니다. 공통 배선에서 5 ps를 더 지연시키면 hold는 간신히 만족하지만 setup은 더 나빠집니다. 대신 U를 키우면 바로 앞 driver의 load도 커집니다."
           },
-          "height": 268,
+          "height": 488,
           "src": "/assets/img/posts/dtco/17-1.svg"
         },
         {
-          "number": 2,
+          "number": 12,
           "alt": {
-            "en": "One buffer on B increases its earliest arrival from 40 to 48 ps",
-            "ko": "B에 buffer를 하나 넣어 가장 이른 도착 시각이 40 ps에서 48 ps로 바뀐 모습"
+            "en": "One buffer on path B moves its earliest arrival from 40 to 48 ps and its latest from 230 to 246 ps.",
+            "ko": "B에 buffer 하나를 넣으면 가장 이른 도착 시각은 40 ps에서 48 ps로, 가장 늦은 도착 시각은 230 ps에서 246 ps로 바뀝니다."
           },
           "caption": {
-            "en": "One buffer before the merge delays B without touching A in this model. A buffer after the merge would affect both routes.",
-            "ko": "이 예에서 두 경로가 만나기 전에 B에 buffer를 넣으면 A의 delay는 그대로입니다. 합류한 뒤에 넣으면 두 경로 모두 영향을 받습니다."
+            "en": "Times are for signals reaching D through B. The triangle is a non-inverting buffer. In this model the delay of the shared logic is fixed, so the buffer does not affect timing on A.",
+            "ko": "B를 거쳐 D에 도착하는 시각을 비교했습니다. 삼각형은 신호를 반전하지 않는 buffer입니다. 이 예에서는 공통 logic의 delay가 일정하다고 가정하므로 B에 넣은 buffer는 A의 timing에 영향을 주지 않습니다."
           },
-          "height": 268,
+          "height": 435,
           "src": "/assets/img/posts/dtco/17-2.svg"
         },
         {
-          "number": 3,
+          "number": 13,
           "alt": {
-            "en": "A ten-site row. Shifting X makes room to widen U by one site and insert a one-site buffer.",
-            "ko": "열 칸짜리 줄에서 X를 옮기면 U를 한 칸 키우고 buffer 한 개를 넣을 수 있습니다."
+            "en": "Shifting X to sites 6 and 7 frees site 5 for U. The buffer fits in site 8.",
+            "ko": "X를 6번과 7번 자리에 옮기면 U가 5번 자리까지 쓸 수 있고 8번 자리에는 buffer가 들어갑니다."
           },
           "caption": {
-            "en": "Each tick interval is one placement site. Gray gaps are unused sites. The buffer belongs to a different signal; neighboring cells need not be electrically connected.",
-            "ko": "눈금 한 칸이 site 하나이며 밝은 회색은 빈자리입니다. Buffer는 다른 신호에 쓰입니다. 서로 이웃한 cell이 반드시 전기적으로 연결되는 것은 아닙니다."
+            "en": "Hatching marks free sites. The arrows show the shift of X and the extension of U. The buffer is on a different signal. Placement next to another cell does not imply an electrical connection.",
+            "ko": "빗금은 빈자리입니다. X를 오른쪽으로 한 칸 옮기면 그만큼 U를 키울 수 있습니다. Buffer는 다른 신호에 쓰입니다. Cell이 나란히 있다고 해서 서로 연결된 건 아닙니다."
           },
-          "height": 350,
+          "height": 468,
           "src": "/assets/img/posts/dtco/17-3.svg"
         }
       ],
-      "mobileHeight": 438,
+      "mobileHeight": 658,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/17-preview.svg",
@@ -607,6 +639,10 @@
       }
     },
     "18": {
+      "chapter": {
+        "ko": "같은 전력에서 두 필터의 성능 비교하기",
+        "en": "Comparing filters at the same power"
+      },
       "title": {
         "en": "Which curve wins at your operating point?",
         "ko": "어느 조건에서 A와 B의 순위가 바뀔까요?"
@@ -636,10 +672,10 @@
             "ko": "위 두 배선에는 같은 위치에 buffer가 있고 맨 아래 배선은 buffer 없이 바로 연결됩니다."
           },
           "caption": {
-            "en": "The first comparison keeps the vias and buffer in place. The last route illustrates another design choice, subject to a fresh timing check.",
-            "ko": "위 두 경우는 via와 buffer 위치가 같습니다. 맨 아래처럼 buffer를 빼고 다시 배선하면 timing도 새로 확인해야 합니다."
+            "en": "The four small squares mark vias. From (a) to (b), only the via resistance changes. In (c) the new route frees the buffer site. Check timing again before accepting the change.",
+            "ko": "작은 정사각형 네 개가 via입니다. (a)와 (b)는 via의 저항만 다릅니다. (c)처럼 배선을 바꾸면 buffer 자리가 비지만, 새 배선으로도 timing을 만족하는지 다시 확인해야 합니다."
           },
-          "height": 344,
+          "height": 463,
           "src": "/assets/img/posts/dtco/18-2.svg"
         },
         {
@@ -681,6 +717,10 @@
       }
     },
     "19": {
+      "chapter": {
+        "ko": "Gate를 키웠더니 다른 신호가 늦어진 이유",
+        "en": "When a faster gate slows the other branch"
+      },
       "title": {
         "en": "Which sizes fit?",
         "ko": "어떤 조합이 조건을 만족할까요?"
@@ -691,20 +731,20 @@
       },
       "diagrams": [
         {
-          "number": 1,
+          "number": 4,
           "alt": {
-            "en": "A shared driver drives a resizable gate and a branch with an optional buffer.",
-            "ko": "한 driver가 크기를 바꿀 수 있는 gate와 buffer를 넣을 수 있는 다른 갈래를 함께 구동합니다."
+            "en": "The driver feeds a gate of size u above and a fixed gate below. Only (b) inserts a buffer before the lower load. Both paths end at gate outputs.",
+            "ko": "같은 driver에 위쪽은 크기가 u인 gate를, 아래쪽은 크기가 고정된 gate를 연결했습니다. (b)에서만 아래쪽 load 앞에 buffer를 넣었습니다. 두 경로 모두 gate 출력에서 끝납니다."
           },
           "caption": {
-            "en": "The upstream driver charges the input of the resized gate. Both paths wait for that shared net.",
-            "ko": "gate를 키우면 앞단 driver가 충전할 input capacitance도 커집니다. 이 구간의 delay는 두 path에 모두 반영됩니다."
+            "en": "Follow the blue net from the driver. Increasing u adds input capacitance in both circuits. In (b) the buffer takes over the lower load (orange). D₂ includes the delay of the fixed gate in both cases.",
+            "ko": "파란 배선은 앞단 driver가 직접 구동합니다. 두 회로 모두 u를 키우면 위쪽 gate의 input capacitance가 늘어납니다. (b)에서는 buffer가 주황색으로 표시한 load를 구동합니다. D₂에는 두 경우 모두 아래쪽 gate의 delay가 포함됩니다."
           },
-          "height": 282,
+          "height": 548,
           "src": "/assets/img/posts/dtco/19-1.svg"
         },
         {
-          "number": 2,
+          "number": 5,
           "alt": {
             "en": "The unbuffered delays cross at size 1.5. At size 2 the buffered second path takes 71 ps versus 70 ps for the first.",
             "ko": "Buffer가 없으면 크기 1.5에서 두 경로의 delay가 같습니다. 크기 2에서 buffer를 넣으면 두 번째 경로는 71 ps, 첫 번째 경로는 70 ps가 걸립니다."
@@ -717,20 +757,20 @@
           "src": "/assets/img/posts/dtco/19-2.svg"
         },
         {
-          "number": 3,
+          "number": 6,
           "alt": {
             "en": "The buffer saves 10 or 13 ps on the second path, but 0 or 13 ps on the whole block.",
             "ko": "buffer로 두 번째 path의 delay는 10 또는 13 ps 줄지만 block 전체로는 0 또는 13 ps 줄어듭니다."
           },
           "caption": {
             "en": "Follow each line from buffer off to on. At size 1 the improvement vanishes from the block report because the first path still takes 100 ps.",
-            "ko": "왼쪽에서 오른쪽으로 가면 buffer를 추가한 경우입니다. 크기 1에서는 첫 path에 여전히 100 ps가 걸려 block 전체는 빨라지지 않습니다."
+            "ko": "각 선의 왼쪽 끝은 buffer를 넣기 전, 오른쪽 끝은 넣은 뒤입니다. 크기 1에서는 첫 path에 여전히 100 ps가 걸려 block 전체는 빨라지지 않습니다."
           },
           "height": 348,
           "src": "/assets/img/posts/dtco/19-3.svg"
         }
       ],
-      "mobileHeight": 452,
+      "mobileHeight": 718,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/19-preview.svg",
@@ -751,6 +791,10 @@
       }
     },
     "20": {
+      "chapter": {
+        "ko": "배선 저항이 낮아지면 gate를 키워도 될까?",
+        "en": "Choosing a wire and a gate together"
+      },
       "title": {
         "en": "What should drive the last load?",
         "ko": "마지막 gate의 크기는 얼마가 좋을까요?"
@@ -761,33 +805,33 @@
       },
       "diagrams": [
         {
-          "number": 1,
+          "number": 7,
           "alt": {
             "en": "Two inverters, with two 1 fF shunt capacitors on a wire and separate gate and load capacitors.",
             "ko": "두 inverter 사이 배선 양 끝에 각각 1 fF가 있고 gate와 최종 load의 capacitor는 따로 표시했습니다."
           },
           "caption": {
-            "en": "Capacitances in fF. The first gate charges four capacitors, but only the far two on that net charge through the wire resistance.",
-            "ko": "capacitance 단위는 fF입니다. 첫 gate가 충전하는 capacitor 네 개 중 배선 저항을 거쳐 충전되는 건 오른쪽 두 개입니다."
+            "en": "Capacitances in fF. For a falling input, X1 charges both ends of the wire. Only the far pair charges through the wire resistance. As the far end rises, Xs discharges the output through its own pull-down.",
+            "ko": "Capacitance의 단위는 fF입니다. 입력 전압이 내려가면 X1이 배선 양쪽 끝을 충전합니다. 이때 배선 저항을 거쳐 충전되는 건 오른쪽 끝의 capacitor 두 개뿐입니다. 이쪽 전압이 올라가면 Xs의 pull-down을 통해 출력이 방전됩니다."
           },
-          "height": 276,
+          "height": 485,
           "src": "/assets/img/posts/dtco/20-1.svg"
         },
         {
-          "number": 2,
+          "number": 8,
           "alt": {
             "en": "The X3 minus X2 delay crosses zero at 15 fF for 1 kΩ and 13.8 fF for 0.6 kΩ.",
             "ko": "X3와 X2의 delay 차이가 0이 되는 load는 1 kΩ에서 15 fF, 0.6 kΩ에서 13.8 fF입니다."
           },
           "caption": {
-            "en": "Below zero, X3 wins. Between the dots, changing the wire changes which cell is faster.",
-            "ko": "0 아래에서는 X3가 더 빠릅니다. 두 점 사이에서는 배선 저항에 따라 더 빠른 cell이 달라집니다."
+            "en": "Below zero, X3 wins. In the shaded interval from 13.8 to 15 fF the choice of wire changes the preferred size. The dots mark ties.",
+            "ko": "0 아래에서는 X3가 더 빠릅니다. 색칠한 13.8~15 fF 구간에서 배선 저항을 바꾸면 순위가 뒤집힙니다. 두 점에서는 각각 X2와 X3의 delay가 같습니다."
           },
           "height": 340,
           "src": "/assets/img/posts/dtco/20-2.svg"
         },
         {
-          "number": 3,
+          "number": 9,
           "alt": {
             "en": "At 14 fF, enlarging the receiver saves 6.47 ps at the output. Input delay increases by that much at two thirds of a kilohm.",
             "ko": "14 fF에서 gate를 키우면 출력 쪽에서 6.47 ps를 절약합니다. 배선 저항이 약 0.67 kΩ이면 입력 쪽에서 그만큼 더 걸립니다."
@@ -800,7 +844,7 @@
           "src": "/assets/img/posts/dtco/20-3.svg"
         }
       ],
-      "mobileHeight": 446,
+      "mobileHeight": 655,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/20-preview.svg",
@@ -829,6 +873,10 @@
       }
     },
     "21": {
+      "chapter": {
+        "ko": "같은 설계로 만든 칩마다 delay가 다른 이유",
+        "en": "From one passing path to timing yield"
+      },
       "title": {
         "en": "How much of the spread is shared?",
         "ko": "같은 die 안에서 gate delay가 얼마나 비슷하게 변할까요?"
@@ -845,10 +893,10 @@
             "ko": "같은 gate offset 32개를 두 방식으로 나누자 path delay가 달라집니다."
           },
           "caption": {
-            "en": "One die per row. Add each offset (ps) to 12.5 ps. The very same values can cancel within every path or accumulate on a few dies.",
-            "ko": "한 행이 die 하나입니다. 12.5 ps에 각 칸의 값(ps)을 더합니다. 값은 같아도 배치에 따라 오차가 서로 상쇄되거나 한 die에 누적됩니다."
+            "en": "Each row is one die. A segment lasts 12.5 ps plus the offset printed on it. Regrouping the same offsets makes the third path cross the 110 ps deadline (red). These four dies illustrate grouping, not a population distribution.",
+            "ko": "한 줄이 die 하나입니다. 각 구간의 길이는 12.5 ps에 구간 안에 적힌 값을 더한 시간입니다. (b)에서는 같은 값들을 다르게 묶었더니 세 번째 die에서만 빨간 선(110 ps)을 넘습니다. 이 예시의 die 네 개로 전체 분포를 추정할 수는 없습니다."
           },
-          "height": 369,
+          "height": 504,
           "src": "/assets/img/posts/dtco/21-1.svg"
         },
         {
@@ -871,14 +919,14 @@
             "ko": "중심이 100 ps인 두 분포에서 110 ps를 넘는 면적이 다릅니다."
           },
           "caption": {
-            "en": "The area to the right of the red deadline is the probability of missing it. Positive correlation broadens the distribution.",
-            "ko": "빨간 선 오른쪽 면적이 deadline을 넘길 확률입니다. 양의 상관관계가 클수록 분포가 넓어집니다."
+            "en": "The shaded tail under the orange curve represents late arrivals at ρ = 0.50. The blue curve has much less area beyond the same 110 ps deadline.",
+            "ko": "주황색 곡선 아래 색칠한 부분은 ρ = 0.50일 때 110 ps를 넘길 확률에 해당합니다. 같은 기준으로 비교하면 파란색 곡선에서 늦게 도착하는 비율이 훨씬 작습니다."
           },
           "height": 340,
           "src": "/assets/img/posts/dtco/21-3.svg"
         }
       ],
-      "mobileHeight": 539,
+      "mobileHeight": 505,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/21-preview.svg",
@@ -903,82 +951,86 @@
       }
     },
     "22": {
+      "chapter": {
+        "ko": "SRAM에 pixel을 저장하고 읽는 과정",
+        "en": "Reading and writing a pixel in SRAM"
+      },
       "title": {
-        "en": "How much of the butterfly survives a read?",
-        "ko": "저장된 값을 읽을 때 SNM은 얼마나 줄어들까요?"
+        "en": "Can a larger read SNM come at the cost of a slower read?",
+        "ko": "Read SNM이 커지면 읽는 데 더 오래 걸릴까요?"
       },
       "lead": {
-        "en": "The pull-down stays at 0.90 mS. Raise the ratio by weakening access. Compare the squares and the time to reach 50 mV on a 20 fF bitline.",
-        "ko": "pull-down은 0.90 mS로 고정하고 access 쪽을 약하게 해서 비율을 높여 보세요. 정사각형의 크기와 20 fF bitline에서 전압 차이가 50 mV가 되는 시간을 비교합니다."
+        "en": "The pull-down stays at 0.90 mS. Change the access conductance with the ratio slider. Each bitline has 20 fF. The orange dashed curve shows your setting; at a ratio of 15 it coincides with the blue reference at the same supply voltage.",
+        "ko": "Pull-down의 conductance는 0.90 mS, 각 bitline의 capacitance는 20 fF입니다. 비율을 조절하면 access transistor의 conductance가 달라집니다. 두 번째 그래프의 주황색 점선이 선택한 조건입니다. 비율을 15로 맞추면 같은 전원 전압에서 계산한 파란 기준선과 겹칩니다."
       },
       "diagrams": [
         {
-          "number": 2,
+          "number": 5,
           "alt": {
-            "en": "Two cross-coupled inverters store opposite voltages. A common wordline controls the two access devices.",
-            "ko": "서로 연결한 두 inverter가 반대 상태를 유지하며 WL 한 가닥이 양쪽 access transistor를 제어합니다."
+            "en": "The two access NMOS gates share WL. Q low turns on the upper PMOS, and the high complementary node turns on the lower NMOS.",
+            "ko": "WL 한 가닥으로 양쪽 access NMOS를 제어합니다. Q가 low라 위쪽 PMOS가 켜지고 반대쪽 node가 high라 아래쪽 NMOS가 켜집니다."
           },
           "caption": {
-            "en": "Read with Q low. Current from BL enters the low node through the left access NMOS. Its path to ground is inside the lower inverter.",
-            "ko": "Q가 low일 때 read하면 BL에서 왼쪽 access NMOS를 거쳐 Q로 전류가 흐릅니다. ground로 이어지는 pull-down은 아래쪽 inverter 안에 있습니다."
+            "en": "Each shaded inverter contains one PMOS (P, with a gate bubble) and one NMOS (N). The red arrows trace read current from BL through the left access NMOS, Q and the lower inverter’s pull-down to ground.",
+            "ko": "색칠한 부분이 각각 inverter 하나입니다. Gate에 작은 원이 있는 쪽이 PMOS(P), 없는 쪽이 NMOS(N)입니다. 빨간 화살표는 BL에서 왼쪽 access NMOS와 Q를 거쳐 아래쪽 inverter의 pull-down으로 흐르는 전류를 나타냅니다."
           },
-          "height": 332,
+          "height": 510,
           "src": "/assets/img/posts/dtco/22-1.svg"
         },
         {
-          "number": 5,
+          "number": 8,
           "alt": {
             "en": "The transfer curve and its reflection form two lobes, each containing a square.",
             "ko": "transfer curve와 대각선에 대해 대칭인 곡선 사이에 정사각형 두 개가 들어갑니다."
           },
           "caption": {
-            "en": "At 0.8 V and r = 0.1 the two squares each have a side of 220 mV. Both axes use the same voltage scale.",
-            "ko": "0.8 V, r = 0.1일 때 각 정사각형의 한 변은 220 mV입니다. 가로축과 세로축의 전압 눈금은 같습니다."
+            "en": "For the static read test, WL, BL and BLB are held at 0.8 V. The blue curve gives the voltage at Q̅ for each Q; read the orange curve from Q̅ to Q. The dots mark the two stable states. At r = 0.1 each square has a side of 220 mV.",
+            "ko": "Read SNM을 구하려고 WL, BL, BLB의 전압을 모두 0.8 V로 고정했습니다. 파란 곡선은 가로축에서 Q를 정한 뒤 세로축에서 Q̅를 읽습니다. 주황색 곡선은 반대로 세로축에서 Q̅를 정하고 가로축에서 Q를 읽습니다. 두 점은 안정된 두 상태를 나타냅니다. r = 0.1일 때 각 정사각형의 한 변은 220 mV입니다."
           },
           "height": 495,
           "src": "/assets/img/posts/dtco/22-2.svg"
         },
         {
-          "number": 6,
+          "number": 9,
           "alt": {
             "en": "At the same pull-down to access ratio, halving both conductances doubles the time to a 50 mV bitline differential.",
             "ko": "pull-down과 access의 비율이 같아도 두 conductance를 모두 절반으로 줄이면 bitline 전압 차이가 50 mV에 도달하는 시간이 두 배가 됩니다."
           },
           "caption": {
-            "en": "Only the blue curve reaches 50 mV by 20 ps. Both circuits have the same divider voltage at the start of the read.",
-            "ko": "20 ps까지 50 mV에 도달하는 건 파란 곡선뿐입니다. read 시작 시점에 전압 분배로 구한 저장 node 전압은 두 회로에서 같습니다."
+            "en": "Both curves start with BL and BLB at 0.80 V and the same divider voltage at Q. Halving both conductances (orange dashes) doubles the time to reach 50 mV. Only the blue curve meets the 20 ps deadline.",
+            "ko": "두 경우 모두 BL과 BLB의 초기 전압은 0.80 V이고, 전압 분배로 구한 Q의 초기 전압도 같습니다. 두 conductance를 모두 절반으로 줄이면(주황색 점선) 전압 차이가 50 mV에 도달하는 시간이 두 배로 늘어납니다. 20 ps 안에 기준을 만족하는 건 파란색 곡선뿐입니다."
           },
           "height": 369,
           "src": "/assets/img/posts/dtco/22-3.svg"
         },
         {
-          "number": 1,
+          "number": 4,
           "alt": {
             "en": "Binary address 10 selects WL2. Two sense amplifiers read 0 and 1 from a four-word, two-bit array.",
-            "ko": "두 bit씩 네 단어를 저장하는 array에서 이진수 주소 10이 WL2를 선택하면 왼쪽과 오른쪽에서 각각 0과 1을 읽습니다."
+            "ko": "두 bit짜리 word 네 개를 저장하는 array에서 이진수 주소 10이 WL2를 선택하면 왼쪽과 오른쪽에서 각각 0과 1을 읽습니다."
           },
           "caption": {
-            "en": "Each box is one bit cell built from six transistors (6T). Only WL2 is high. Dots mark connections; each column has its own two wires and readout.",
-            "ko": "작은 상자 하나가 transistor 여섯 개(6T)로 만든 한 bit짜리 cell입니다. WL2만 high입니다. 점은 배선이 연결된 곳입니다. 각 열에 배선 두 가닥과 읽기 회로가 하나씩 있습니다."
+            "en": "Each small box stores one bit in six transistors (6T). WL2 selects the orange row. Red arrows show which bitline discharges in each column. Each sense amplifier compares BL (+) with BLB (−), giving 0 on the left and 1 on the right. Dots mark connections.",
+            "ko": "작은 상자 하나가 transistor 여섯 개(6T)로 한 bit를 저장하는 cell입니다. WL2가 주황색 행을 선택하면 빨간 화살표가 있는 bitline이 방전됩니다. 각 열 아래의 sense amplifier가 BL(+)과 BLB(−)의 전압을 비교하면 왼쪽에서는 0, 오른쪽에서는 1을 읽습니다. 점은 배선이 연결된 곳입니다."
           },
-          "height": 468,
+          "height": 530,
           "src": "/assets/img/posts/dtco/22-4.svg"
         },
         {
-          "number": 3,
+          "number": 6,
           "alt": {
             "en": "WL rises after precharge. BL drops below BLB and Q rises slightly. WL falls before the bitlines are restored.",
             "ko": "Precharge 후 WL이 올라가면 BL은 BLB보다 낮아지고 Q는 조금 올라갑니다. WL을 내린 뒤 bitline을 다시 충전합니다."
           },
           "caption": {
-            "en": "Read with Q = 0. The violet marker shows when the sense amplifier compares BL and BLB. Small voltage changes are exaggerated; this is a timing sketch, not a simulated waveform.",
-            "ko": "Q가 0일 때의 read입니다. 보라색 점선에서 sense amplifier가 BL과 BLB의 전압을 비교합니다. 순서를 보여 주려고 작은 전압 차이를 확대해 그렸습니다. 시뮬레이션 파형은 아닙니다."
+            "en": "Reading a stored 0. At the violet marker, BL is below BLB. The gap ΔV is the voltage on BLB minus that on BL. The low node Q rises briefly. Small voltage changes are exaggerated.",
+            "ko": "저장된 0을 읽는 과정입니다. 보라색 점선으로 표시한 시점에 BL은 BLB보다 전압이 낮습니다. 이때 BLB 전압에서 BL 전압을 뺀 값이 ΔV입니다. Q의 전압도 잠시 올라갑니다. 작은 전압 변화는 실제보다 크게 그렸습니다."
           },
-          "height": 381,
+          "height": 443,
           "src": "/assets/img/posts/dtco/22-5.svg"
         },
         {
-          "number": 4,
+          "number": 7,
           "alt": {
             "en": "Access conductance of 0.15 mS pulls the initially high node below 0.4 V after 14.33 ps. At 0.05 mS it stays above the reference.",
             "ko": "Access conductance가 0.15 mS이면 처음에 high였던 node가 14.33 ps에 0.4 V를 통과합니다. 0.05 mS이면 기준 전압보다 높은 상태로 남습니다."
@@ -991,33 +1043,33 @@
           "src": "/assets/img/posts/dtco/22-6.svg"
         },
         {
-          "number": 7,
+          "number": 10,
           "alt": {
             "en": "The selected cell discharges BL through its low Q node. Two unselected cells storing the opposite bit leak from BLB through their low complementary nodes.",
             "ko": "선택한 cell에서는 Q가 low라 BL이 방전됩니다. 반대 값을 저장한 아래 두 cell에서는 WL이 low여도 BLB에서 전류가 조금씩 빠져나갑니다."
           },
           "caption": {
-            "en": "All three rows share the same two bitlines. Red shows the read current. The violet arrows show leakage through nominally off access transistors. Only the pull-down on the low side of each cell is shown.",
-            "ko": "세 행이 같은 BL과 BLB를 공유합니다. 빨간 화살표는 read 전류, 보라색 점선은 꺼진 access transistor를 통해 흐르는 leakage current입니다. 각 cell 내부에서는 low인 쪽의 pull-down만 표시했습니다."
+            "en": "Three cells share BL and BLB. Red shows the selected read path. Violet dashes show leakage through two nominally off access transistors. Each low node connects to ground through an NMOS controlled by the opposite high node. Only that pull-down is shown inside each cell.",
+            "ko": "세 cell이 BL과 BLB를 공유합니다. 선택한 행에서 흐르는 read 전류는 빨간색으로, 선택하지 않은 두 행에서 꺼진 access transistor를 통해 새는 전류는 보라색 점선으로 표시했습니다. 각 cell 내부에서는 low인 node와 ground를 잇는 pull-down NMOS만 그렸습니다. 반대쪽 node가 high라 이 NMOS는 켜져 있습니다."
           },
-          "height": 437,
+          "height": 535,
           "src": "/assets/img/posts/dtco/22-7.svg"
         },
         {
-          "number": 8,
+          "number": 11,
           "alt": {
-            "en": "Three tests at five supply voltages with different lowest passing settings.",
-            "ko": "전원 전압 다섯 가지에서 값 유지, 읽기, 쓰기 검사를 각각 통과하는 조건입니다."
+            "en": "The voltage dips during the wait, read or write. The first passing voltages are 0.50, 0.60 and 0.70 V, respectively.",
+            "ko": "대기, 읽기, 쓰기 중 한 단계에서만 전원 전압을 낮춥니다. 각각 0.50, 0.60, 0.70 V에서 처음으로 검사를 통과합니다."
           },
           "caption": {
-            "en": "Illustrative results, not device data. For retention the voltage applies only during the wait. For read and write it applies during that operation.",
-            "ko": "가상의 시험 결과입니다. 첫 줄의 전압은 대기할 때만 걸고, 나머지 두 줄에서는 각각 읽거나 쓸 때 해당 전압을 겁니다."
+            "en": "The orange segment uses the supply in (b); the other steps use the normal supply. In this example each outline marks the first pass among the five voltages tested.",
+            "ko": "(a)에서 주황색으로 표시한 동안에만 (b)의 전압을 걸고 나머지 단계에서는 정상 전압을 씁니다. 이 예시에서 테두리로 표시한 칸은 다섯 전압 중 해당 검사를 통과한 최저 전압입니다."
           },
-          "height": 302,
+          "height": 466,
           "src": "/assets/img/posts/dtco/22-8.svg"
         },
         {
-          "number": 9,
+          "number": 12,
           "alt": {
             "en": "Example readback records distinguish recurrent mismatch, mismatch after stress, and a value corrected by rewriting.",
             "ko": "같은 주소에서 계속 틀리는 경우, stress 이후부터 틀리는 경우, 다시 쓰면 원래 값으로 돌아오는 경우입니다."
@@ -1026,11 +1078,11 @@
             "en": "Three hypothetical histories. Each row follows one address. Time order and repeatability guide a follow-up test; the pattern alone cannot identify the cause.",
             "ko": "한 줄이 주소 하나의 가상 검사 기록입니다. 오류가 생긴 순서와 반복 여부를 보면 다음에 무엇을 검사할지 정할 수 있지만, 이 기록만으로 원인을 단정할 수는 없습니다."
           },
-          "height": 332,
+          "height": 379,
           "src": "/assets/img/posts/dtco/22-9.svg"
         }
       ],
-      "mobileHeight": 502,
+      "mobileHeight": 680,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/22-preview.svg",
@@ -1050,11 +1102,15 @@
         "ko": "Read SNM : 220.0 mV  ·  Hold : 280.0 mV"
       },
       "note": {
-        "en": "Read low node: 80.0 mV  ·  50 mV : 14.34 ps (on time)",
-        "ko": "read 중 low 쪽 전압: 80.0 mV  ·  50 mV : 14.34 ps (기한 내)"
+        "en": "Static Q: 80.0 mV  ·  Access: 0.100 mS  ·  Initial current: 72.0 µA  ·  50 mV: 14.34 ps (on time)",
+        "ko": "정적 검사에서 Q: 80.0 mV  ·  Access: 0.100 mS  ·  초기 전류: 72.0 µA  ·  50 mV: 14.34 ps (기한 내)"
       }
     },
     "23": {
+      "chapter": {
+        "ko": "남은 시간에 어떤 설계를 더 검증할까?",
+        "en": "Which simulation should we run next?"
+      },
       "title": {
         "en": "Where would you spend the next call?",
         "ko": "다음에는 어느 설정을 평가할까요?"
@@ -1065,20 +1121,20 @@
       },
       "diagrams": [
         {
-          "number": 1,
+          "number": 13,
           "alt": {
             "en": "A smooth cheap prediction and a more irregular evaluator for the same 41 settings.",
             "ko": "41개 설정에서 저비용 모델은 매끄럽지만 정밀 모델에는 굴곡이 있습니다."
           },
           "caption": {
-            "en": "The search sees only the points it buys. We can reveal the whole synthetic curve afterwards to check what it missed.",
-            "ko": "탐색 중에는 평가 비용을 지불한 점만 알 수 있습니다. 이 예제에서는 나중에 전체 곡선을 계산해 놓친 점을 확인할 수 있습니다."
+            "en": "The lowest point on the dashed blue curve is at setting 17. The solid orange curve reaches its minimum at 15. The search can see only the orange points it has evaluated.",
+            "ko": "파란 점선에서 delay가 가장 짧은 설정은 17이지만, 주황색 실선에서는 15입니다. 탐색 도중에는 직접 평가한 설정에서만 주황색 곡선의 값을 알 수 있습니다."
           },
           "height": 358,
           "src": "/assets/img/posts/dtco/23-1.svg"
         },
         {
-          "number": 2,
+          "number": 14,
           "alt": {
             "en": "One observation raises the nearby GP mean and reduces local uncertainty.",
             "ko": "관측점 주위에서는 GP 평균이 올라가고 불확실성은 작아집니다."
@@ -1091,7 +1147,7 @@
           "src": "/assets/img/posts/dtco/23-2.svg"
         },
         {
-          "number": 3,
+          "number": 15,
           "alt": {
             "en": "The scores of two candidates cross at weight 1. Above it, B has the lower score.",
             "ko": "두 후보의 점수는 가중치가 1일 때 같습니다. 그보다 크면 B의 점수가 더 낮습니다."
@@ -1104,7 +1160,7 @@
           "src": "/assets/img/posts/dtco/23-3.svg"
         },
         {
-          "number": 4,
+          "number": 16,
           "alt": {
             "en": "A new power–delay point adds a rectangle between two existing points of the frontier.",
             "ko": "새로운 power–delay 조합을 추가하면 기존 두 점 사이에 직사각형만큼 면적이 늘어납니다."
@@ -1142,6 +1198,10 @@
       }
     },
     "01": {
+      "chapter": {
+        "ko": "전류와 전하량으로 방전 시간 구하기",
+        "en": "Current, charge and the load on a wire"
+      },
       "title": {
         "en": "Where does B pull ahead?",
         "ko": "어떤 load에서 B가 더 빠를까요?"
@@ -1161,7 +1221,7 @@
             "en": "The same output voltage appears across the driver’s own capacitance and the added load. Current removes charge from both.",
             "ko": "Driver 자체의 capacitance와 외부 load에 같은 전압이 걸립니다. 출력 전압이 내려가려면 양쪽 모두에서 전하가 빠져나가야 합니다."
           },
-          "height": 288,
+          "height": 312,
           "src": "/assets/img/posts/dtco/01-1.svg"
         },
         {
@@ -1171,10 +1231,10 @@
             "ko": "Gate 세 개를 직접 구동할 때와 buffer를 거칠 때의 연결."
           },
           "caption": {
-            "en": "Inserting a buffer changes which part of the wire and which gate inputs draw charge from the original driver.",
-            "ko": "Buffer를 추가하면 원래 driver는 앞쪽 배선과 buffer 입력만 충전하면 됩니다. 뒷부분은 buffer가 맡습니다."
+            "en": "Blue marks what the driver must charge. In (a) the wire and three inputs add up to 5 fF. In (b) only a short wire and the buffer input remain on the first node, 1 fF in all. The buffer drives the orange network.",
+            "ko": "파란색은 원래 driver가 충전하는 구간입니다. (a)에서는 배선과 세 입력을 합쳐 5 fF, (b)에서는 짧은 배선과 buffer 입력을 합쳐 1 fF입니다. 주황색 구간은 buffer가 구동합니다."
           },
-          "height": 336,
+          "height": 407,
           "src": "/assets/img/posts/dtco/01-2.svg"
         },
         {
@@ -1184,8 +1244,8 @@
             "ko": "같은 기준 전압에 먼저 도달하는 쪽은 작은 load에서 A, 큰 load에서 B입니다."
           },
           "caption": {
-            "en": "Solid blue: A. Dashed orange: B. The time scale changes between rows. Compare the two slopes within each row.",
-            "ko": "파란 실선이 A, 주황 점선이 B입니다. 위아래의 시간 축 범위가 다르니 같은 줄 안에서 두 기울기를 비교하세요."
+            "en": "Solid blue: A. Dashed orange: B. Both rows use the same time scale. The heavier load makes both slopes shallower.",
+            "ko": "파란 실선이 A, 주황 점선이 B입니다. 위아래의 시간 축은 같습니다. Load가 커지면 두 소자 모두 전압이 더 천천히 내려갑니다."
           },
           "height": 400,
           "src": "/assets/img/posts/dtco/01-3.svg"
@@ -1206,18 +1266,18 @@
         {
           "number": 5,
           "alt": {
-            "en": "Moving the pin to the right clears the spacing band around another wire.",
-            "ko": "Pin을 오른쪽으로 옮기면 옆 배선과 필요한 간격을 확보할 수 있습니다."
+            "en": "A neighboring wire blocks the left track. Moving the lower pin to the right saves one horizontal segment.",
+            "ko": "윗단의 넓은 금속 패드에서 아래쪽 pin까지 연결한 평면도입니다. Pin을 오른쪽으로 옮기면 옆으로 꺾어 가던 구간이 사라집니다."
           },
           "caption": {
-            "en": "One metal layer. A net is a set of terminals to be connected. The dashed approach violates spacing even without touching the red wire.",
-            "ko": "금속층 하나를 위에서 본 그림입니다. 서로 연결해야 하는 단자들을 net이라고 합니다. 점선 경로는 빨간 배선에 닿지 않아도 최소 간격을 지키지 못합니다."
+            "en": "The hatched strip must stay clear of other metal. The dashed shortcut misses the brown wire but violates its spacing rule. Blue shows legal routes in this example; p is the distance between adjacent tracks.",
+            "ko": "빗금 친 영역에는 다른 신호선을 놓을 수 없습니다. 왼쪽의 빨간 점선은 갈색 배선에 닿지 않지만 간격이 너무 짧습니다. 파란색은 간격을 지킨 경로이고, p는 이웃한 두 track 사이의 거리입니다."
           },
-          "height": 309,
+          "height": 484,
           "src": "/assets/img/posts/dtco/01-5.svg"
         }
       ],
-      "mobileHeight": 458,
+      "mobileHeight": 482,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/01-preview.svg",
@@ -1242,6 +1302,10 @@
       }
     },
     "02": {
+      "chapter": {
+        "ko": "Inverter는 어디까지 high로 인식할까?",
+        "en": "How an inverter reads a voltage"
+      },
       "title": {
         "en": "Balance the currents",
         "ko": "두 전류가 같아지는 출력 전압 찾기"
@@ -1252,7 +1316,7 @@
       },
       "diagrams": [
         {
-          "number": 1,
+          "number": 6,
           "alt": {
             "en": "PMOS above NMOS with shared input and output capacitor.",
             "ko": "입력은 두 gate에, 출력은 두 drain과 capacitor에 연결한 CMOS inverter."
@@ -1265,33 +1329,33 @@
           "src": "/assets/img/posts/dtco/02-1.svg"
         },
         {
-          "number": 4,
+          "number": 9,
           "alt": {
-            "en": "The transfer curve and the two points with slope minus one.",
+            "en": "A falling transfer curve with two points of slope −1 and a test input of 0.65 V.",
             "ko": "VTC에서 기울기가 −1인 두 점과 0.65 V를 입력했을 때의 출력."
           },
           "caption": {
-            "en": "The two orange dots bracket the steep region. At the red dot, a less-than-perfect high input produces a low output.",
-            "ko": "주황색 두 점 사이에서 출력 전압이 가파르게 변합니다. 빨간 점에서는 입력이 전원 전압에 못 미쳐도 출력은 0 V까지 내려갑니다."
+            "en": "Between the orange dots the output changes more than the input. At the red dot, a 0.65 V input already gives a 0 V output in this model.",
+            "ko": "주황색 두 점 사이에서는 입력보다 출력 전압의 변화 폭이 더 큽니다. 빨간 점을 보세요. 이 모델에서는 입력이 0.65 V만 돼도 출력은 0 V입니다."
           },
           "height": 380,
           "src": "/assets/img/posts/dtco/02-2.svg"
         },
         {
-          "number": 2,
+          "number": 7,
           "alt": {
-            "en": "PMOS only, both channels, and NMOS only for three gate biases.",
-            "ko": "입력에 따라 PMOS만, 둘 다, NMOS만 켜지는 세 경우입니다."
+            "en": "A conducting pull-up, a DC path through both channels, and a conducting pull-down.",
+            "ko": "왼쪽은 PMOS만, 가운데는 두 소자 모두, 오른쪽은 NMOS만 켜져 있습니다."
           },
           "caption": {
-            "en": "A closed switch marks a conducting channel, not a short. Arrows show possible current direction. At either settled rail the current is zero in this model.",
-            "ko": "스위치를 닫은 표시는 channel이 생겼다는 뜻이지 저항이 0이라는 뜻은 아닙니다. 화살표는 전류가 흐를 수 있는 방향입니다. 출력이 전원 전압이나 ground에 도달하면 이 모델에서 전류는 0입니다."
+            "en": "A shaded bar represents a conducting channel with finite resistance. A gap marks an off device. Once the output settles, only the middle circuit carries DC current in this model.",
+            "ko": "색을 채운 직사각형은 저항이 있는 channel이고, 선이 끊어진 곳은 꺼진 소자입니다. 이 모델에서는 출력 전압이 더 이상 변하지 않을 때 가운데 회로에만 전류가 흐릅니다."
           },
-          "height": 322,
+          "height": 366,
           "src": "/assets/img/posts/dtco/02-3.svg"
         },
         {
-          "number": 3,
+          "number": 8,
           "alt": {
             "en": "Net current changes sign at 0.4 V.",
             "ko": "출력 전압이 0.4 V를 지날 때 두 전류의 차이가 부호를 바꿉니다."
@@ -1304,16 +1368,16 @@
           "src": "/assets/img/posts/dtco/02-4.svg"
         },
         {
-          "number": 5,
+          "number": 10,
           "alt": {
             "en": "Output guarantees lie inside the receiver input ranges.",
             "ko": "출력 전압의 허용 범위가 다음 gate에서 받아들일 수 있는 입력 범위 안에 들어갑니다."
           },
           "caption": {
-            "en": "The two strips share a 0 to 0.8 V scale. The arrows start at the worst guaranteed output and end at the corresponding input limit.",
-            "ko": "두 줄 모두 왼쪽 끝이 0 V, 오른쪽 끝이 0.8 V입니다. 화살표는 출력 범위에서 가장 불리한 값부터 다음 입력의 한계까지 그렸습니다."
+            "en": "The two strips share a 0 to 0.8 V scale. Both margins are positive. The arrows show how far a low can rise or a high can fall before reaching its input limit.",
+            "ko": "두 줄 모두 왼쪽 끝이 0 V, 오른쪽 끝이 0.8 V입니다. Low일 때는 전압이 얼마나 더 올라가도 되는지, high일 때는 얼마나 더 내려가도 되는지 화살표로 표시했습니다."
           },
-          "height": 320,
+          "height": 362,
           "src": "/assets/img/posts/dtco/02-5.svg"
         }
       ],
@@ -1342,6 +1406,10 @@
       }
     },
     "03": {
+      "chapter": {
+        "ko": "파형에서 delay와 평균 전류 구하기",
+        "en": "Which current determines the delay?"
+      },
       "title": {
         "en": "Watch the operating point move",
         "ko": "입력 속도에 따라 달라지는 동작점"
@@ -1352,7 +1420,7 @@
       },
       "diagrams": [
         {
-          "number": 1,
+          "number": 11,
           "alt": {
             "en": "Input and output crossings for a 20 ps ramp driving 5 fF, measured at 0.4 V.",
             "ko": "20 ps 동안 입력이 상승할 때 5 fF load에서 두 전압이 0.4 V를 지나는 시각."
@@ -1365,20 +1433,20 @@
           "src": "/assets/img/posts/dtco/03-1.svg"
         },
         {
-          "number": 3,
+          "number": 13,
           "alt": {
-            "en": "Drain voltage versus gate voltage, starting at upper left.",
-            "ko": "왼쪽 위에서 출발하는 NMOS의 gate 전압과 drain 전압 궤적."
+            "en": "The transient starts at the upper left, bends to the right of the DC curve and falls vertically at 0.8 V on the gate.",
+            "ko": "왼쪽 위에서 출발한 파란 선이 VTC 오른쪽으로 휘어지다가 gate 전압이 0.8 V가 되면 수직으로 내려갑니다."
           },
           "caption": {
-            "en": "For an 80 ps input ramp and 5 fF, the blue path starts at the orange dot. The dashed line gives the settled output, the purple dot its midpoint. Red dots are DC test biases.",
-            "ko": "입력 상승 시간은 80 ps, load는 5 fF입니다. 주황색 점에서 출발하는 파란 선이 실제로 거치는 동작점입니다. 점선은 VTC, 보라색 점은 VTC의 중간점입니다. 빨간 점 두 개는 DC 전류를 재는 조건입니다."
+            "en": "With an 80 ps ramp and a 5 fF load, the switching path starts at the orange dot. The dashed VTC passes through the purple switching point. The red dots mark two fixed DC test biases.",
+            "ko": "입력 상승 시간은 80 ps, load는 5 fF입니다. 파란 선은 주황색 점에서 출발합니다. 점선은 VTC, 보라색 점은 switching point입니다. 빨간 점 두 개는 DC 전류를 잴 때 쓰는 전압 조합입니다."
           },
           "height": 370,
           "src": "/assets/img/posts/dtco/03-2.svg"
         },
         {
-          "number": 2,
+          "number": 12,
           "alt": {
             "en": "Shaded net current and equal-area rectangle between the two midpoint crossings.",
             "ko": "두 신호가 각각 기준 전압을 지나는 시각 사이에서 전류 곡선 아래의 면적과 점선 직사각형의 넓이가 같습니다."
@@ -1391,7 +1459,7 @@
           "src": "/assets/img/posts/dtco/03-3.svg"
         },
         {
-          "number": 4,
+          "number": 14,
           "alt": {
             "en": "At constant load a two-point estimate crosses the simulated delays.",
             "ko": "Load가 같아도 입력이 빨리 올라갈 때는 delay를 실제보다 길게, 천천히 올라갈 때는 짧게 예측합니다."
@@ -1433,6 +1501,10 @@
       }
     },
     "04": {
+      "chapter": {
+        "ko": "다음 회로의 출력이 앞단에 미치는 영향",
+        "en": "How a receiver changes its own load"
+      },
       "title": {
         "en": "Separate the two edges",
         "ko": "Drain 전압이 뒤늦게 바뀌면 gate 전류는 어떻게 될까요?"
@@ -1443,33 +1515,33 @@
       },
       "diagrams": [
         {
-          "number": 1,
+          "number": 15,
           "alt": {
             "en": "Charge changes on opposite plates as the drain falls at fixed gate voltage.",
             "ko": "Gate 전압이 일정할 때 drain 전압이 내려가면서 양쪽 전극의 전하가 변하는 모습."
           },
           "caption": {
-            "en": "The signs mark changes, not absolute charges. Only the coupling branch draws current when the gate voltage is fixed.",
-            "ko": "부호는 각 전극의 전하가 얼마나 늘고 줄었는지 나타냅니다. Gate 전압이 일정하므로 1 fF 쪽에는 전류가 흐르지 않습니다."
+            "en": "The signs next to the plates mark changes, not absolute charges. The arrows indicate conventional current during the fall. Only the coupling branch draws current when the gate voltage is fixed.",
+            "ko": "전극 옆의 부호는 전하량의 변화, 화살표는 drain 전압이 내려가는 동안의 전류 방향입니다. Gate 전압이 일정하므로 1 fF 쪽에는 전류가 흐르지 않습니다."
           },
-          "height": 345,
+          "height": 388,
           "src": "/assets/img/posts/dtco/04-1.svg"
         },
         {
-          "number": 3,
+          "number": 17,
           "alt": {
             "en": "A slice at x = 0.75 L contributes 25% of its charge to the source and 75% to the drain.",
             "ko": "x = 0.75 L인 구간의 전하를 source에 25%, drain에 75% 배정합니다."
           },
           "caption": {
-            "en": "The red mark locates the slice. The bar below divides its charge: the drain gets x/L and the source gets the rest. The blue profile shows charge density, not physical thickness.",
-            "ko": "빨간색으로 표시한 구간의 전하 중 x/L만큼은 drain에, 나머지는 source에 배정합니다. 아래 막대는 그 비율입니다. 위쪽 파란 영역의 두께는 실제 두께가 아니라 전하 밀도를 나타냅니다."
+            "en": "Follow the red line from the channel slice down to the two weights. At three quarters of the channel length, the drain weight is three times the source weight.",
+            "ko": "Channel에서 빨간 점선을 따라 아래로 내려가 보세요. 두 직선과 만나는 지점의 값을 읽어서 이 구간의 전하를 drain 쪽에 75%, source 쪽에 25%씩 배정합니다."
           },
-          "height": 381,
+          "height": 475,
           "src": "/assets/img/posts/dtco/04-2.svg"
         },
         {
-          "number": 5,
+          "number": 19,
           "alt": {
             "en": "Three capacitors join three transistor terminals.",
             "ko": "소자의 세 단자 사이에 연결한 capacitor 세 개."
@@ -1478,11 +1550,11 @@
             "en": "Only two branches meet the gate. The drain–source branch adds output charge without a direct contribution to Cgg.",
             "ko": "Gate에는 두 갈래만 연결됩니다. Drain과 source 사이의 capacitor는 출력의 전하량에 영향을 주지만 Cgg에는 직접 들어가지 않습니다."
           },
-          "height": 309,
+          "height": 352,
           "src": "/assets/img/posts/dtco/04-3.svg"
         },
         {
-          "number": 2,
+          "number": 16,
           "alt": {
             "en": "Equal changes of gate charge with or without a negative pulse.",
             "ko": "음의 전류가 흐르는 구간이 있어도 최종 전하 변화량은 같습니다."
@@ -1495,20 +1567,20 @@
           "src": "/assets/img/posts/dtco/04-4.svg"
         },
         {
-          "number": 4,
+          "number": 18,
           "alt": {
-            "en": "Orange area is the integral of the local charge magnitude times the drain weight.",
-            "ko": "각 지점의 전하량에 drain 가중치를 곱해 더한 값이 주황색 면적입니다."
+            "en": "Blue is the drain share of the total area: half for uniform density and one third for a triangular profile.",
+            "ko": "전체 면적 가운데 파란색이 차지하는 비율은 균일한 분포에서 절반, 삼각형 분포에서 1/3입니다."
           },
           "caption": {
-            "en": "At the drain the weight is largest. In the triangular example the charge density there vanishes. Orange is a weighted share, not a physical layer.",
-            "ko": "Drain 쪽 끝에서 가중치는 가장 크지만 삼각형 분포에서는 그곳의 전하 밀도가 0입니다. 주황색은 계산에 쓰는 면적이지 별도의 물질층이 아닙니다."
+            "en": "At each position, split the height using the weights above. In (b) most of the charge is near the source, where the drain weight is small.",
+            "ko": "각 위치에서 그래프의 높이를 앞에서 구한 두 비율에 따라 나눴습니다. (b)에서는 전하가 source 근처에 몰려 있어 drain에 배정하는 몫이 작습니다."
           },
-          "height": 292,
+          "height": 374,
           "src": "/assets/img/posts/dtco/04-5.svg"
         }
       ],
-      "mobileHeight": 515,
+      "mobileHeight": 558,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/04-preview.svg",
@@ -1536,7 +1608,44 @@
         "ko": "두 전압이 20 ps 동안 서로 반대 방향으로 변합니다. 그동안 driver는 drain 전압이 일정할 때보다 20 µA를 더 공급합니다."
       }
     },
+    "04b": {
+      "title": {
+        "en": "Can the drain change which driver wins?",
+        "ko": "Drain 전압이 언제부터 오르느냐에 따라 결과가 바뀔까요?"
+      },
+      "lead": {
+        "en": "Start both discharges at 0 ps. Shift only the drain ramp. The lower plot magnifies the difference in crossing times.",
+        "ko": "두 회로 모두 0 ps부터 방전합니다. Drain 전압이 오르기 시작하는 시각만 바꿔 보세요. 아래 그래프는 두 출력이 0.4 V에 도달하는 시간 차이를 확대해 보여 줍니다."
+      },
+      "diagrams": [],
+      "plots": [
+        {
+          "src": "/assets/img/posts/dtco/04b-preview.svg",
+          "height": 385
+        },
+        {
+          "src": "/assets/img/posts/dtco/04b-preview-2.svg",
+          "height": 340
+        }
+      ],
+      "question": {
+        "en": "Which driver wins when the drain begins to rise earlier? Find the tie.",
+        "ko": "Drain 전압이 일찍 오르면 어느 쪽이 빠를까요? 두 시간이 같아지는 조건도 찾아보세요."
+      },
+      "initial": {
+        "en": "A: 12.500 ps · B: 12.444 ps · B − A: -55.6 fs",
+        "ko": "A: 12.500 ps · B: 12.444 ps · B − A: -55.6 fs"
+      },
+      "note": {
+        "en": "B arrives first. An earlier drain rise adds more charge to remove before the crossing, favoring the stronger driver.",
+        "ko": "B가 먼저 도달합니다. Drain 전압이 일찍 오를수록 두 소자가 각각 빼내야 할 전하량이 늘어 전류가 큰 B가 유리합니다."
+      }
+    },
     "05": {
+      "chapter": {
+        "ko": "Enable 신호를 전달할 buffer 크기 정하기",
+        "en": "Sizing an enable buffer"
+      },
       "title": {
         "en": "Find the fastest second stage",
         "ko": "두 번째 inverter를 얼마나 키우면 가장 빠를까?"
@@ -1549,14 +1658,14 @@
         {
           "number": 1,
           "alt": {
-            "en": "Two cascaded inverters and stacked delay bars for three sizes of the second gate.",
-            "ko": "두 inverter의 연결 구조와 두 번째 inverter의 크기에 따른 단계별 delay."
+            "en": "A rising enable signal discharges the second inverter input before the output rises. The 8× inverter gives the shortest delay of the three sizes.",
+            "ko": "Enable 신호가 high로 바뀌면 두 번째 inverter의 입력 전압이 내려가고 뒤이어 출력 전압이 올라갑니다. 세 후보 중에서는 8배 크기일 때 delay가 가장 짧습니다."
           },
           "caption": {
-            "en": "The blue stage drives the orange input. The orange stage drives the row. The two colored lengths add to the path delay in units of τ for a 64-unit load.",
-            "ko": "파란색 inverter가 주황색 inverter의 입력을 구동하고 주황색 inverter가 맨 끝의 스위치를 구동합니다. Load가 기준 입력의 64배일 때 두 막대의 길이를 더하면 τ 단위의 전체 delay가 됩니다."
+            "en": "The first stage discharges the second stage’s input, s C₀. The second stage charges the fixed load of 64 C₀. At s = 8 each takes 9τ, for a total of 18τ.",
+            "ko": "첫 번째 inverter는 두 번째 inverter의 입력(s C₀)을 방전하고, 두 번째 inverter는 맨 끝의 load(64 C₀)를 충전합니다. s = 8이면 두 단계에 각각 9τ씩, 총 18τ가 걸립니다."
           },
-          "height": 336,
+          "height": 410,
           "src": "/assets/img/posts/dtco/05-1.svg"
         },
         {
@@ -1575,26 +1684,26 @@
         {
           "number": 3,
           "alt": {
-            "en": "Two transistor networks for NAND2 and NOR2 with their relative widths.",
-            "ko": "NAND2와 NOR2를 구성하는 transistor의 연결 방식과 상대적인 폭."
+            "en": "With A high and B low, PB connects the NAND output to VDD and NA connects the NOR output to ground. Widths are marked beside each transistor.",
+            "ko": "A가 high이고 B가 low일 때 NAND의 출력은 PB를 통해 VDD에, NOR의 출력은 NA를 통해 ground에 연결됩니다. 소자 옆 숫자는 상대적인 폭입니다."
           },
           "caption": {
-            "en": "PA and NA are the PMOS and NMOS controlled by input A. Each number is a relative width. A series path needs wider devices to match a single path in this resistance estimate.",
-            "ko": "PA와 NA는 입력 A가 제어하는 PMOS와 NMOS입니다. 숫자는 기준 NMOS에 대한 상대적인 폭입니다. 저항으로 근사하면 직렬로 연결한 소자들은 폭을 늘려야 한 소자와 같은 구동 능력을 냅니다."
+            "en": "For A = 1 and B = 0, orange traces the path to VDD and blue the path to ground. A gate bubble marks a PMOS. Input A controls PA and NA; their combined widths are 4 in the NAND and 5 in the NOR, in units of the reference NMOS width.",
+            "ko": "A = 1, B = 0일 때 주황색은 출력에서 VDD로, 파란색은 출력에서 ground로 이어지는 경로입니다. Gate에 작은 원이 붙은 쪽이 PMOS입니다. 기준 NMOS의 폭을 1로 놓고 입력 A가 제어하는 PA와 NA의 폭을 더하면 NAND는 4, NOR는 5입니다."
           },
-          "height": 420,
+          "height": 489,
           "src": "/assets/img/posts/dtco/05-3.svg"
         }
       ],
-      "mobileHeight": 506,
+      "mobileHeight": 580,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/05-preview.svg",
-          "height": 340
+          "height": 393
         },
         {
           "src": "/assets/img/posts/dtco/05-preview-2.svg",
-          "height": 100
+          "height": 129
         }
       ],
       "question": {
@@ -1611,6 +1720,10 @@
       }
     },
     "06": {
+      "chapter": {
+        "ko": "Ring oscillator로 delay 측정하기",
+        "en": "What a ring oscillator measures"
+      },
       "title": {
         "en": "Follow the edge around the ring",
         "ko": "한 번의 신호 변화가 ring을 도는 과정"
@@ -1621,20 +1734,20 @@
       },
       "diagrams": [
         {
-          "number": 1,
+          "number": 4,
           "alt": {
-            "en": "Five inverters close a loop; a buffer on node A drives an external counter.",
-            "ko": "Inverter 다섯 개를 연결한 ring과 node A에 buffer를 거쳐 연결한 외부 counter."
+            "en": "One rising edge at A produces falling edges at B, D and then A, with rises at C and E in between. A noninverting buffer drives the counter from A.",
+            "ko": "A에서 전압이 올라가면 B에서는 내려가고 C에서는 올라갑니다. D와 E를 거쳐 A로 돌아오면 이번에는 전압이 내려갑니다. A에 연결된 buffer가 counter를 구동합니다."
           },
           "caption": {
-            "en": "The fifth output A feeds the first input. The separate readout branch keeps the external counter off the ring, but its buffer input still loads A.",
-            "ko": "다섯 번째 출력 A가 첫 번째 입력으로 돌아옵니다. Counter를 ring에 직접 연결하지 않아도 측정용 buffer의 입력이 A에 load로 추가됩니다."
+            "en": "The arrows above the gates show successive transitions, not simultaneous logic levels. A second trip brings A high again. The counter sees the buffer output; only the buffer input adds load to the ring at A.",
+            "ko": "Gate 위의 화살표는 한 시점의 논리값이 아니라 각 node의 전압이 차례로 어떻게 바뀌는지를 나타냅니다. 한 바퀴 더 돌면 A의 전압이 다시 올라갑니다. Counter는 buffer의 출력에 연결되므로 A에는 buffer의 입력만큼만 load가 추가됩니다."
           },
-          "height": 342,
+          "height": 395,
           "src": "/assets/img/posts/dtco/06-1.svg"
         },
         {
-          "number": 2,
+          "number": 5,
           "alt": {
             "en": "Ten alternating transitions lead from A rising at zero to A falling at 48 ps and rising at 100 ps.",
             "ko": "A의 rising edge부터 48 ps 뒤의 falling edge를 거쳐 100 ps 뒤에 다시 rising edge가 나타나는 과정."
@@ -1647,33 +1760,33 @@
           "src": "/assets/img/posts/dtco/06-2.svg"
         },
         {
-          "number": 3,
+          "number": 6,
           "alt": {
             "en": "A small voltage deviation decays for a local gain magnitude of 1.8 and grows for 2.2 in the three-stage model.",
             "ko": "세 단계 ring에서 평형점 부근의 gain 크기가 1.8이면 전압 변화가 잦아들고 2.2이면 진폭이 커집니다."
           },
           "caption": {
-            "en": "One oscillatory mode at a single node, in units of the initial deviation. The vertical scale measures a departure from equilibrium, not a fraction of the supply voltage.",
-            "ko": "한 node에서 전압이 평형값에서 얼마나 벗어나는지 처음 변화량을 기준으로 표시했습니다. 세로축은 전원 전압에 대한 비율이 아닙니다."
+            "en": "Only the oscillatory component is present for these initial voltages. A vertical reading of −1 means the first node is 1 mV below equilibrium.",
+            "ko": "처음에 세 node의 전압을 조절해 진동 성분만 남겼습니다. 세로축에서 −1은 첫 번째 node의 전압이 평형값보다 1 mV 낮다는 뜻입니다."
           },
           "height": 380,
           "src": "/assets/img/posts/dtco/06-3.svg"
         },
         {
-          "number": 4,
+          "number": 7,
           "alt": {
-            "en": "One stage in a ring, with and without replica loads.",
-            "ko": "Ring의 한 단계에 복제한 입력을 연결하기 전과 후."
+            "en": "A driver feeds one equal-size inverter in FO1 and four in FO4. The three extra inverters in FO4 have open outputs.",
+            "ko": "FO1에서는 같은 크기의 inverter 하나를, FO4에서는 네 개를 구동합니다. 추가한 세 inverter의 출력은 다른 곳에 연결하지 않습니다."
           },
           "caption": {
-            "en": "The orange inverter remains on the loop. The three gray inverters load its driver without adding three more stages to the loop.",
-            "ko": "주황색 inverter만 다음 단계로 신호를 전달합니다. 회색 세 개를 더 연결해도 한 바퀴를 도는 동안 거치는 단계 수는 그대로입니다."
+            "en": "Only the orange inverter continues the ring. Three gray replicas raise the input load from 1 × Cin to 4 × Cin without adding stages to the loop. The totals exclude wire capacitance and the driver’s own output capacitance.",
+            "ko": "Ring에서 신호가 다음 단계로 전달되는 경로에는 주황색 inverter만 있습니다. 회색 inverter 세 개를 더 연결하면 입력 쪽 load는 1 × Cin에서 4 × Cin으로 늘지만 ring의 단계 수는 그대로입니다. 여기에는 배선과 driver 자체의 output capacitance는 포함하지 않았습니다."
           },
-          "height": 308,
+          "height": 461,
           "src": "/assets/img/posts/dtco/06-4.svg"
         }
       ],
-      "mobileHeight": 512,
+      "mobileHeight": 565,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/06-preview.svg",
@@ -1694,6 +1807,10 @@
       }
     },
     "07": {
+      "chapter": {
+        "ko": "펄스 하나에 필요한 에너지와 소비 전력",
+        "en": "How much energy does a pulse cost?"
+      },
       "title": {
         "en": "Find the lowest energy per operation",
         "ko": "연산당 에너지가 가장 적은 전압 찾기"
@@ -1704,33 +1821,33 @@
       },
       "diagrams": [
         {
-          "number": 1,
+          "number": 8,
           "alt": {
-            "en": "One supply pulse divides into equal charging loss and stored energy; the latter is discharged as heat.",
-            "ko": "전원이 공급한 에너지의 절반은 충전 과정에서 열로 소모되고 나머지 절반은 capacitor에 저장됐다가 방전할 때 열로 소모됩니다."
+            "en": "Charging the 5 fF capacitor at 0.8 V draws 3.2 fJ. The triangular region under the capacitor voltage represents 1.6 fJ stored and then dissipated on discharge.",
+            "ko": "5 fF의 capacitor를 0.8 V까지 충전하는 데 전원이 3.2 fJ을 공급합니다. 그래프에서 직선 아래 삼각형의 면적은 충전할 때 저장했다가 방전할 때 열로 소모하는 1.6 fJ입니다."
           },
           "caption": {
-            "en": "The band thickness tracks energy for a full 0 → 1 → 0 pulse. No second draw from the supply is required during ideal discharge.",
-            "ko": "0 → 1 → 0으로 출력이 바뀔 때 각 경로의 에너지를 띠의 두께로 표시했습니다. 이상적인 방전 과정에서는 전원에서 에너지를 더 받을 필요가 없습니다."
+            "en": "The arrows trace conventional current. In (a), the full rectangle is supply energy: the area above the sloping line is pull-up heat, and the area below is stored energy. In (b), the same lower triangle becomes pull-down heat as charge falls from 4 fC to zero.",
+            "ko": "화살표는 전류가 흐르는 방향입니다. (a)의 직사각형 전체가 전원에서 공급한 에너지입니다. 사선 위쪽은 충전할 때 열로 소모한 에너지이고 아래쪽은 capacitor에 저장한 에너지입니다. (b)에서 전하량이 4 fC에서 0으로 줄어들면서 아래쪽 삼각형에 해당하는 에너지가 방전 경로에서 열로 소모됩니다."
           },
-          "height": 320,
+          "height": 514,
           "src": "/assets/img/posts/dtco/07-1.svg"
         },
         {
-          "number": 2,
+          "number": 9,
           "alt": {
-            "en": "Two traces give the same five samples. A dip and recharge between samples one and two adds a third supply pulse.",
-            "ko": "두 파형을 같은 다섯 시점에서 읽은 값은 같지만, 아래 파형은 중간에 한 번 더 방전됐다가 충전됩니다."
+            "en": "An OR gate briefly has two low inputs. Its output falls and rises again between two high samples, so the same five samples can hide a third charging event.",
+            "ko": "OR의 두 입력이 잠시 모두 low가 되면 출력이 두 측정 시점 사이에서 내려갔다가 다시 올라갑니다. 다섯 번 읽은 값은 같아도 실제로는 한 번 더 충전할 수 있습니다."
           },
           "caption": {
-            "en": "Dashed lines mark sampling instants. Each dot marks one complete low-to-high transition. The red one occurs between two high samples.",
-            "ko": "점선은 논리값을 읽는 시점입니다. Low에서 high까지 완전히 충전할 때마다 점을 찍었습니다. 빨간 점 양쪽에서 읽은 값은 모두 high입니다."
+            "en": "In (a), A falls before B rises. The shaded interval is long enough here for the output to fall completely. In (b), dashed lines mark samples and dots mark full recharges. The extra red dot costs another 3.2 fJ at 5 fF and 0.8 V.",
+            "ko": "(a)에서는 A가 먼저 내려가고 B가 뒤늦게 올라갑니다. 색칠한 구간이 충분히 길어 출력이 완전히 방전된다고 가정했습니다. (b)의 점선은 출력값을 읽는 시점이고 점은 완전히 충전한 시점입니다. 빨간 점에서 5 fF의 capacitor를 0.8 V까지 한 번 더 충전하므로 3.2 fJ이 더 듭니다."
           },
-          "height": 384,
+          "height": 501,
           "src": "/assets/img/posts/dtco/07-2.svg"
         },
         {
-          "number": 3,
+          "number": 10,
           "alt": {
             "en": "Rising input crosses two threshold levels, creating an interval in which both transistors can conduct.",
             "ko": "입력 전압이 올라가면서 두 threshold를 지나는 사이에 두 transistor가 동시에 켜질 수 있는 구간."
@@ -1743,7 +1860,7 @@
           "src": "/assets/img/posts/dtco/07-3.svg"
         }
       ],
-      "mobileHeight": 490,
+      "mobileHeight": 684,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/07-preview.svg",
@@ -1768,6 +1885,10 @@
       }
     },
     "08": {
+      "chapter": {
+        "ko": "SPICE가 전압 파형을 계산하는 원리",
+        "en": "How SPICE computes a waveform"
+      },
       "title": {
         "en": "How small must a time step be?",
         "ko": "Time step은 얼마나 작아야 할까?"
@@ -1780,14 +1901,14 @@
         {
           "number": 1,
           "alt": {
-            "en": "Source, resistor and capacitor with branch currents. Below, the capacitor becomes a step-dependent conductance and a current source.",
-            "ko": "전압원과 저항, capacitor로 이루어진 회로의 전류 방향과 각 time step에서 쓰는 capacitor의 등가 회로."
+            "en": "A 2 kΩ resistor charges a 5 fF capacitor. Backward Euler replaces just the capacitor by a resistor of value h/C in parallel with a current source.",
+            "ko": "2 kΩ 저항을 통해 5 fF의 capacitor를 충전합니다. Backward Euler를 적용하면 capacitor만 저항값이 h/C인 저항과 전류원의 병렬 회로로 바뀝니다."
           },
           "caption": {
-            "en": "Above: current j is defined into the voltage source. Below: the capacitor contribution at the next step is a conductance to ground in parallel with a source set by the previous voltage.",
-            "ko": "위: j는 전압원 양극으로 들어가는 방향이 양수입니다. 아래: 다음 시점의 capacitor를 ground에 연결한 conductance와 직전 전압으로 정한 전류원의 병렬 회로로 나타냅니다."
+            "en": "The reference arrow for j points into the positive terminal, so j is negative while the source delivers current. Only the shaded branch changes. In (b) the resistor has resistance h/C and conductance C/h. Subtract the upward current (C/h) v[n] from the downward resistor current to get the net capacitor current.",
+            "ko": "전압원 양극으로 들어가는 방향을 j의 양의 방향으로 정했으므로 전압원이 전류를 공급할 때 j는 음수입니다. 색칠한 부분만 바뀝니다. (b)에서 저항값이 h/C이면 conductance는 C/h입니다. 이 저항을 통해 아래로 흐르는 전류에서 전류원이 위로 보내는 (C/h) v[n]을 빼면 capacitor에 흐르는 전류를 구할 수 있습니다."
           },
-          "height": 390,
+          "height": 488,
           "src": "/assets/img/posts/dtco/08-1.svg"
         },
         {
@@ -1817,7 +1938,7 @@
           "src": "/assets/img/posts/dtco/08-3.svg"
         }
       ],
-      "mobileHeight": 560,
+      "mobileHeight": 658,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/08-preview.svg",
@@ -1842,6 +1963,10 @@
       }
     },
     "09": {
+      "chapter": {
+        "ko": "DC 전류만으로는 알 수 없는 소자 특성",
+        "en": "What a DC current table leaves out"
+      },
       "title": {
         "en": "Same conductance, different gate charge",
         "ko": "Conductance가 같은데 전하량은 다를 수 있을까?"
@@ -1852,46 +1977,46 @@
       },
       "diagrams": [
         {
-          "number": 1,
+          "number": 4,
           "alt": {
-            "en": "One gate wraps three sides of a fin. A separate circuit view shows gate charging current and drain conduction current.",
-            "ko": "Fin의 세 면을 감싸는 gate의 단면과 gate를 충전하는 전류 및 drain 전류의 방향."
+            "en": "The cut A–A′ runs through the gate perpendicular to the fin. In section a single gate surrounds three faces of the fin. The circuit symbol separates gate charging from drain-to-source conduction.",
+            "ko": "Fin을 가로질러 gate 한가운데를 A–A′ 방향으로 자른 단면입니다. Gate 하나가 fin의 세 면을 감쌉니다. 회로 기호에는 gate를 충전하는 전류와 drain에서 source로 흐르는 전류를 따로 표시했습니다."
           },
           "caption": {
-            "en": "Left: cross-section perpendicular to the FinFET channel, with a common gate over the top and both sides. Right: the circuit must account for gate charging as well as channel conduction.",
-            "ko": "왼쪽은 FinFET의 channel에 수직인 단면입니다. 같은 gate가 윗면과 양옆을 제어합니다. 오른쪽 회로에서는 channel 전류뿐 아니라 gate를 충전하는 전류도 계산해야 합니다."
+            "en": "In (a) the channel runs from source to drain. The cut in (b) shows the thin dielectric between the gate and the silicon fin. In (c), with gate leakage neglected, a changing gate charge still draws current. The blue arrow denotes the channel component only.",
+            "ko": "(a)에서 channel은 source와 drain을 잇는 방향으로 이어집니다. (b)의 단면을 보면 gate와 Si fin 사이에 얇은 절연막이 있습니다. (c)에서 gate leakage를 무시해도 gate의 전하량이 바뀔 때는 전류가 흐릅니다. 파란 화살표는 drain 전류 중 channel을 통해 흐르는 성분만 나타냅니다."
           },
-          "height": 340,
+          "height": 508,
           "src": "/assets/img/posts/dtco/09-1.svg"
         },
         {
-          "number": 2,
+          "number": 5,
           "alt": {
-            "en": "Two equal-thickness dielectric layers drop 0.2 and 0.4 volts. A uniform replacement has the same endpoint voltages but a different internal potential.",
-            "ko": "두께가 같은 두 절연막에서 전압이 각각 0.2 V와 0.4 V만큼 내려갑니다. 전체 capacitance가 같은 균일한 막과 비교하면 양 끝의 전압은 같지만 내부 전위는 다릅니다."
+            "en": "A positive and a negative plate enclose two equally thick dielectric layers. At the interface, the potential is 0.4 V instead of the 0.3 V in a uniform replacement.",
+            "ko": "양극과 음극 사이에 두께가 같은 절연막을 두 겹 넣었습니다. 한가운데의 전위는 두 겹일 때 0.4 V이고, 균일한 절연막 한 겹으로 바꾸면 0.3 V입니다."
           },
           "caption": {
-            "en": "The slope changes at the interface, even though the potential is continuous. Both structures store 1.2 fC on the positive plate at this bias.",
-            "ko": "두 막이 만나는 곳에서 전위는 연속이지만 기울기는 달라집니다. 이 전압에서 양극에 쌓이는 전하량은 두 구조 모두 1.2 fC입니다."
+            "en": "The plates are 0.6 V apart. The 6 fF layer drops 0.2 V and the 3 fF layer drops 0.4 V. A uniform dielectric with the same total capacitance gives the same positive plate charge of 1.2 fC but a different potential inside.",
+            "ko": "두 전극의 전압 차이는 0.6 V입니다. 6 fF인 절연막에는 0.2 V, 3 fF인 절연막에는 0.4 V가 걸립니다. 전체 capacitance가 같도록 균일한 절연막 한 겹으로 바꿔도 양극의 전하량은 1.2 fC로 같지만, 내부 전위는 달라집니다."
           },
-          "height": 382,
+          "height": 501,
           "src": "/assets/img/posts/dtco/09-2.svg"
         },
         {
-          "number": 3,
+          "number": 6,
           "alt": {
-            "en": "Source and drain weights across the channel, and areas assigned to each end for a tapered charge profile.",
-            "ko": "Channel 내 위치에 따른 source와 drain의 가중치, 전하량이 drain 쪽으로 줄어드는 경우 각 단자에 배분되는 전하량."
+            "en": "A short slice at x = L/4 assigns three quarters of its charge to the source. Below, two linear weights split a triangular charge profile.",
+            "ko": "x = L/4인 지점의 전하량 중 4분의 3을 source에 배분합니다. 아래에는 위치에 따른 가중치와 삼각형 모양의 전하 분포에 적용한 결과를 그렸습니다."
           },
           "caption": {
-            "en": "At the midpoint each weight is one half. For a channel whose charge magnitude is largest at the source, the blue source share has the greater integral.",
-            "ko": "Channel 한가운데에서는 두 가중치가 절반씩입니다. 그림처럼 source 쪽에서 전하량이 가장 크고 drain 쪽으로 갈수록 줄어들면 파란색으로 표시한 source 쪽 면적이 더 큽니다."
+            "en": "At L/4, the weights assign −0.03 fC to the source (orange) and −0.01 fC to the drain (blue). In (c), the charge magnitude per unit length decreases linearly from its source value, normalized to one. The two shares are equal at midchannel, but the orange area is larger overall.",
+            "ko": "L/4 지점에서는 source(주황색)에 −0.03 fC, drain(파란색)에 −0.01 fC를 배분합니다. (c)는 단위 길이당 전하량의 크기가 일정한 기울기로 줄어드는 예입니다. Source 쪽 값을 1로 놓았습니다. Channel 한가운데에서는 반씩 나누지만 전체 면적을 비교하면 주황색이 더 큽니다."
           },
-          "height": 314,
+          "height": 510,
           "src": "/assets/img/posts/dtco/09-3.svg"
         }
       ],
-      "mobileHeight": 510,
+      "mobileHeight": 678,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/09-preview.svg",

@@ -1,13 +1,24 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { trace, matrix, scores, trackCosts, proof } = require('../assets/js/article-labs-assignment.js');
+const { trace, matrix, board, scores, trackCosts, proof } = require('../assets/js/article-labs-assignment.js');
 
 for (let b = 10; b <= 20; b++) {
   const [projectA, projectB] = scores(b);
   assert.equal(projectA, 18);
   assert.equal(projectB, b + 2);
   assert.equal(Math.sign(projectA - projectB), Math.sign(16 - b));
+  for (const beta of ['A', 'B']) {
+    const { points, current, swapped, advantage, gain } = board(b, beta);
+    assert.deepEqual(points, [[2, 8], [10, b]]);
+    assert.deepEqual(advantage, [6, b - 10]);
+    assert.equal(current.beta, beta);
+    assert.equal(current.alpha, beta === 'A' ? 'B' : 'A');
+    assert.deepEqual(swapped, board(b, current.alpha).current);
+    assert.equal(current.total, beta === 'A' ? 18 : 2 + b);
+    assert.equal(gain, beta === 'A' ? b - 16 : 16 - b);
+    assert.equal(gain === 0, b === 16);
+  }
 }
 
 for (let tick = 0; tick <= 60; tick++) {
@@ -92,4 +103,4 @@ for (let code = 0; code < 3 ** 9; code++) {
   const cost = matrix(false).map((row, i) => row.map((_, j) => Math.floor(code / 3 ** (3 * i + j)) % 3 - 1));
   checkTrace(cost);
 }
-console.log('Assignment: 11 scores, 61 motion settings, 7 potential shifts × 6 plans, both traces and all 19,683 ternary matrices passed.');
+console.log('Assignment: 11 scores × 2 task assignments, 61 motion settings, 7 potential shifts × 6 plans, both traces and all 19,683 ternary matrices passed.');

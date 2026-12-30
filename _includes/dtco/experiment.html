@@ -5,7 +5,7 @@
   <p class="dtco-lead">{{ dtco_exp.lead[page.lang] | escape }}</p>
   <div class="dtco-desk">
     <div class="dtco-controls"></div>
-    <div class="dtco-live"><div class="dtco-charts">{% for plot in dtco_exp.plots %}<img loading="lazy" alt="{{ dtco_exp.title[page.lang] | escape }} · {{ forloop.index }}" src="{{ plot.src | relative_url }}" width="560" height="{{ plot.height }}">{% endfor %}</div>
+    <div class="dtco-live"><div class="dtco-charts">{% for plot in dtco_exp.plots %}<img loading="lazy" alt="{{ dtco_exp.title[page.lang] | escape }} · {{ forloop.index }}" src="{{ plot.src | relative_url }}?v={{ site.data.dtco.version }}" width="560" height="{{ plot.height }}">{% endfor %}</div>
     <output aria-live="polite">{{ dtco_exp.initial[page.lang] | escape }}</output></div>
   </div>
   <p class="dtco-note">{{ dtco_exp.note[page.lang] | escape }}</p>

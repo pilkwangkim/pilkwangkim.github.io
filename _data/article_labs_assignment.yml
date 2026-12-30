@@ -5,8 +5,8 @@ assignment-board:
     en: "Who should take the new project?"
     ko: "새 프로젝트는 누가 맡는 게 좋을까요?"
   note:
-    en: "Each person takes one task. The total is the sum of the two scores, with no extra weight for either task. Only B’s score on β changes."
-    ko: "한 사람당 한 가지 업무를 맡습니다. 두 업무의 점수를 그대로 더해 비교합니다. 바꿀 수 있는 점수는 B가 β를 맡았을 때의 점수입니다."
+    en: "Choose who takes the project (β). The other person handles maintenance (α). Each check mark identifies a score in the current total. The slider changes only B’s score on β. The last column shows how much more B scores than A on each task."
+    ko: "새 프로젝트(β)를 맡을 사람을 고르면 다른 한 사람이 유지보수(α)를 맡습니다. ✓로 표시한 두 점수를 더하면 팀의 총점이 됩니다. 슬라이더를 움직이면 B의 프로젝트 점수만 바뀝니다. 마지막 열은 업무별로 B의 점수에서 A의 점수를 뺀 값입니다."
 
 assignment-proof:
   bundle: assignment
@@ -16,24 +16,24 @@ assignment-proof:
     ko: "Lower bound를 어디까지 올릴 수 있을까요?"
   note:
     en: "Add d to the row potentials for A and B and subtract d from the column potential for 2. Their sum D increases by d. The original costs never change. The check marks identify the fixed plan, not necessarily zero slack."
-    ko: "A와 B의 행에는 d를 더하고 2열에서는 d를 뺍니다. 그러면 potential의 합 D는 d만큼 커집니다. 원래 비용은 바뀌지 않습니다. ✓는 처음에 정한 배정을 표시합니다. 이 칸들의 slack이 꼭 0일 필요는 없습니다."
+    ko: "A행과 B행의 potential에 각각 d를 더하고 2열의 potential에서 d를 뺍니다. 그러면 원래 비용은 그대로인데 potential의 합 D는 d만큼 커집니다. ✓는 처음에 고른 세 칸을 표시한 겁니다. 이 칸들의 slack이 항상 0인 건 아닙니다."
 
 assignment-trace:
   bundle: assignment
   stylesheet: /assets/css/article-labs-assignment.css
   title:
     en: "Follow the zeros, one row at a time"
-    ko: "행을 하나씩 추가하며 0을 따라가 보세요"
+    ko: "행마다 slack이 0인 칸을 찾아 업무를 배정해 보세요"
   note:
     en: "The initial row potentials are the row minima; column potentials start at zero. The search picks the smallest column number when several columns have the same minimum slack. Check the box to change just one original cost, C–1."
-    ko: "처음에는 각 행의 최솟값을 u로 두고, 모든 열의 v를 0으로 둡니다. 최소 slack이 같은 열이 여러 개면 번호가 가장 작은 열부터 확인합니다. 체크하면 원래 비용 중 C–1만 바뀝니다."
+    ko: "처음에는 각 행의 최솟값을 그 행의 u로 정하고 모든 열의 v는 0으로 둡니다. slack이 가장 작은 열이 여러 개면 번호가 가장 작은 열부터 확인합니다. ‘C–1 비용: 3 → 1’을 선택하면 C를 1번에게 맡길 때의 비용만 바뀝니다."
 
 assignment-tracks:
   bundle: assignment
   stylesheet: /assets/css/article-labs-assignment.css
   title:
     en: "Did the two cells pass each other?"
-    ko: "두 세포가 서로 지나쳤을까요?"
+    ko: "두 세포가 서로 스쳐 지나갔을까요?"
   note:
     en: "Synthetic 1D positions. A and B start at 0 and 10, with previous displacements +6 and −6. Each detection at 4 or 6 must be used once. Cost is absolute prediction error, summed over the two links. The true identities are unknown."
-    ko: "직선 위에 두 세포가 있다고 가정합니다. 현재 위치는 A가 0, B가 10이고, 직전 frame부터 각각 +6, −6만큼 움직였습니다. 다음 frame의 두 위치 4와 6에 하나씩 연결해 예측 오차의 절댓값을 더합니다. 두 세포가 실제로 어디로 갔는지는 모릅니다."
+    ko: "두 세포가 직선 위에서 움직인다고 가정합니다. 직전 frame에 비해 A는 +6, B는 −6만큼 이동해 지금은 각각 0과 10에 있습니다. 다음 frame에서 검출한 두 점(4와 6)을 A, B와 하나씩 짝지어 봅니다. 각 세포의 예상 위치와 검출 위치가 얼마나 떨어져 있는지 계산해 두 거리를 더한 값이 총비용입니다. 실제로 어느 점이 A인지는 모릅니다."

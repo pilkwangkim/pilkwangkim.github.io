@@ -27,28 +27,72 @@ html[data-bs-theme="dark"] .article-lab[data-article-lab^="assignment-"] {
   display: flex; align-items: baseline; justify-content: space-between;
   flex-wrap: wrap; gap: .2rem .5rem;
 }
-.article-lab[data-article-lab="assignment-board"] .as-option {
-  border: 1.5px solid var(--al-line);
-  border-radius: .4rem;
-  padding: .65rem .75rem;
+.article-lab[data-article-lab="assignment-board"] :is(.as-choice, .as-auto) {
+  display: grid; align-content: start; gap: .35rem;
+  font-size: .82rem; font-weight: 600;
 }
-.article-lab[data-article-lab="assignment-board"] .as-pick {
-  border-color: var(--as-blue);
-  background: var(--as-tint);
+.article-lab[data-article-lab="assignment-board"] :is(.as-options, .as-owner) {
+  display: flex; justify-content: center; align-items: center; min-height: 44px;
+  color: var(--as-blue); font-size: 1rem; font-weight: 700;
+  background: var(--as-tint); border-radius: .4rem;
 }
-.article-lab[data-article-lab="assignment-board"] .as-selected { font-weight: 650; color: var(--as-blue); }
-.article-lab[data-article-lab="assignment-board"] .as-bar {
-  margin: .55rem 0 .35rem;
-  display: flex; height: 1.15rem;
-  border-radius: .2rem;
-  background: color-mix(in srgb, var(--al-muted) 12%, transparent);
-  overflow: hidden;
+.article-lab[data-article-lab="assignment-board"] .as-options button {
+  flex: 1; padding: .25rem; border: 0; font-size: 1rem;
+  background: transparent; color: inherit; margin: 2px;
 }
-.article-lab[data-article-lab="assignment-board"] .as-math { font-size: .92rem; }
-.article-lab[data-article-lab="assignment-board"] .as-alpha { background: var(--as-blue); }
-.article-lab[data-article-lab="assignment-board"] .as-beta { background: var(--as-amber); }
-.article-lab[data-article-lab="assignment-board"] .as-first { color: var(--as-blue); font-weight: 600; }
-.article-lab[data-article-lab="assignment-board"] .as-second { color: var(--as-amber); font-weight: 600; }
+.article-lab[data-article-lab="assignment-board"] .as-options button[aria-pressed="true"] {
+  background: var(--as-blue); color: var(--main-bg, #fff);
+}
+.article-lab[data-article-lab="assignment-board"] table.as-scores {
+  width: 100%; min-width: 0; table-layout: fixed; margin: 0;
+  border: 0; border-collapse: separate; border-spacing: 0;
+  font-size: .92rem; color: inherit;
+}
+.article-lab[data-article-lab="assignment-board"] .as-scores :is(tr, td, th) {
+  background: transparent; border: 0; box-shadow: none;
+}
+.article-lab[data-article-lab="assignment-board"] .as-scores :is(td, th) {
+  padding: .62rem .12rem;
+  text-align: center; vertical-align: middle;
+  border-bottom: 1px solid var(--al-line);
+}
+.article-lab[data-article-lab="assignment-board"] .as-scores th:first-child {
+  width: 36%; padding-left: .25rem; text-align: left; font-size: .8rem;
+}
+.article-lab[data-article-lab="assignment-board"] .as-scores thead th { padding-block: .3rem; font-size: .83rem; }
+.article-lab[data-article-lab="assignment-board"] .as-scores tbody th { font-weight: 450; }
+.article-lab[data-article-lab="assignment-board"] .as-scores tbody th strong { font-size: 1rem; margin-right: .15rem; }
+.article-lab[data-article-lab="assignment-board"] .as-scores tr > :last-child {
+  font-size: .82rem; border-left: 1px solid var(--al-line); font-weight: 550;
+}
+.article-lab[data-article-lab="assignment-board"] .as-scores td.as-chosen {
+  color: var(--as-blue); background: var(--as-tint); font-weight: 700;
+}
+.article-lab[data-article-lab="assignment-board"] .as-value { position: relative; }
+.article-lab[data-article-lab="assignment-board"] .as-chosen .as-value::before {
+  content: '✓'; font-size: .78em; position: absolute; right: calc(100% + .38em); top: .12em;
+}
+.article-lab[data-article-lab="assignment-board"] .as-plan {
+  display: grid; align-items: baseline; grid-template-columns: 1fr 1.75fr auto;
+  gap: .1rem .5rem; padding: .32rem .25rem; font-size: .85rem;
+}
+.article-lab[data-article-lab="assignment-board"] .as-pick { color: var(--as-blue); font-weight: 650; }
+.article-lab[data-article-lab="assignment-board"] .as-label { font-size: .8rem; }
+.article-lab[data-article-lab="assignment-board"] .as-sum { white-space: nowrap; text-align: right; }
+.article-lab[data-article-lab="assignment-board"] .as-sum strong { font-size: 1rem; }
+@container articlelab (max-width:359.98px) {
+  .article-lab[data-article-lab="assignment-board"] .as-plan { grid-template-columns: 1fr auto; }
+  .article-lab[data-article-lab="assignment-board"] .as-pairs { grid-row: 2; }
+  .article-lab[data-article-lab="assignment-board"] .as-sum { grid-column: 2; grid-row: 2; }
+  .article-lab[data-article-lab="assignment-board"] .as-scores tbody th span { display: block; font-size: .75rem; }
+}
+@container articlelab (max-width:289.98px) {
+  .article-lab[data-article-lab="assignment-board"] .as-scores .as-value { font-size: .83rem; }
+  .article-lab[data-article-lab="assignment-board"] .as-chosen .as-value::before { top: .18em; right: calc(100% + .25em); }
+}
+@container articlelab (min-width:520px) and (max-width:572px) {
+  .article-lab[data-article-lab="assignment-board"] .as-scores tbody th span { display: block; }
+}
 .article-lab[data-article-lab="assignment-trace"] .al-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .article-lab[data-article-lab="assignment-trace"] .al-checkbox { grid-column: 1/-1; }
 .article-lab[data-article-lab="assignment-trace"] .al-button:disabled { opacity: .46; cursor: default; }
@@ -102,6 +146,13 @@ html[data-bs-theme="dark"] .article-lab[data-article-lab^="assignment-"] {
 @container articlelab (max-width:519.98px) {
   .article-lab[data-article-lab="assignment-tracks"] .al-controls { grid-template-columns: minmax(0,1fr) auto; align-items: center; }
   .article-lab[data-article-lab="assignment-board"] .al-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .article-lab[data-article-lab="assignment-board"] .al-control:last-child { grid-column: 1 / -1; }
+  .article-lab[data-article-lab="assignment-board"] .as-auto {
+    flex-direction: column; padding: 0; align-items: start; justify-content: start; border: none; gap: .2rem;
+  }
+  .article-lab[data-article-lab="assignment-board"] .as-owner {
+    min-height: 44px; display: grid; align-items: center; padding-left: .4rem;
+  }
 }
 @media (max-width:767.98px), (pointer:coarse) {
   .article-lab[data-article-lab^="assignment-"] .al-status { padding-inline-end: 2rem; }

@@ -1,6 +1,20 @@
-from itertools import permutations
-
 C = [[4, 1, 3], [2, 0, 5], [3, 2, 2]]
+
+def greedy(cost):
+    offers = sorted((price, i, j)
+                    for i, row in enumerate(cost)
+                    for j, price in enumerate(row))
+    used, pick = set(), {}
+    for price, i, j in offers:
+        if i not in pick and j not in used:
+            pick[i] = j
+            used.add(j)
+    return sum(cost[i][j] for i, j in pick.items())
+
+assert greedy(C) == 6
+
+
+from itertools import permutations
 
 def exhaustive(cost):
     rows = range(len(cost))
@@ -8,6 +22,32 @@ def exhaustive(cost):
                for p in permutations(rows))
 
 assert exhaustive(C) == (5, (1, 0, 2))
+
+
+from collections import deque
+
+def tight_path(start, tight, owner):
+    queue = deque([(start,)])
+    seen = set()
+    while queue:
+        path = queue.popleft()
+        for col in tight[path[-1]]:
+            if col in seen:
+                continue
+            seen.add(col)
+            step = path + (col,)
+            if col not in owner:
+                return step
+            queue.append(step + (owner[col],))
+    return None
+
+# Labels match the printed table, not Python indices.
+before = {"A": [2], "B": [2]}
+assert tight_path("B", before, {2: "A"}) is None
+
+after = {"A": [2, 3], "B": [1, 2], "C": [1]}
+assert tight_path("C", after, {1: "B", 2: "A"}) == (
+    "C", 1, "B", 2, "A", 3)
 
 
 def hungarian(cost):

@@ -2,54 +2,75 @@
 module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,palette})=>{
   const {ink,muted,orange,red,violet,blue,paper,grid}=palette;
   const H=(x,y,s,c=ink,size=19)=>text(x,y,s,size,c,'middle',650);
+  const symbol=(x,y,s,sub,c=ink)=>text(x,y,s,22,c,'start',600)+text(x+(s==='I'?7:16),y+6,sub,16,c,'start',600);
   const ground=(x,y)=>line(x-16,y,x+16,y)+line(x-10,y+6,x+10,y+6)+line(x-4,y+12,x+4,y+12);
   const cap=(x,y1,y2,c=blue)=>{
     const y=(y1+y2)/2;
     return line(x,y1,x,y-6)+line(x-22,y-6,x+22,y-6,c,4)+line(x-22,y+6,x+22,y+6,c,4)+line(x,y+6,x,y2)+ground(x,y2);
   };
   function fanout(y,buf){
-    let b=H(65,y+6,'Driver')+line(101,y,436,y)+circle(101,y,4);
-    if(buf)b+=path('M198 '+(y-27)+' l50 27 -50 27Z',orange,2.5,'#ffead3')+H(218,y-40,'Buffer',orange,18);
-    for(let i=-1;i<=1;i++) {
-      const Y=y+47*i;
-      b+=line(367,y,367,Y)+line(367,Y,436,Y)+rect(436,Y-17,110,34,'#ecf3fb',blue,5)+text(491,Y+6,'Gate '+(2+i),17,blue);
+    // Same endpoint locations. The color changes at the buffer terminals, not mid-wire.
+    const first=blue,next=buf?orange:first,tee=329;
+    const tri=(x,c)=>path('M'+x+' '+(y-24)+' l43 24 -43 24 Z',c,2.6,c===blue?'#dfedfb':'#ffe9cc');
+    let b=text(18,y-80,buf?'(b)  With a buffer':'(a)  Direct drive',21,ink,'start',650)
+      +H(58,y-36,'Driver',blue)+line(16,y,37,y,ink,2.3)+tri(37,blue);
+    if(buf)b+=line(80,y,211,y,first,4)+tri(211,orange)+H(232,y-36,'Buffer',orange)
+      +line(254,y,tee,y,next,4)+H(173,y+64,'Wire + input: 1 fF',blue,18);
+    else b+=line(80,y,tee,y,first,4)+H(173,y+64,'All wiring: 2 fF',blue,18);
+    b+=line(tee,y-56,tee,y+56,next,3.5);
+    for(const i of [-1,0,1]){
+      const v=y+i*56;
+      b+=line(tee,v,393,v,next,3.5)
+        +path('M393 '+(v-17)+' l31 17 -31 17 Z',ink,2.1,'#f1f5f8')+circle(429,v,5,paper,ink,2)
+        +line(434,v,451,v,muted,2.2)+text(471,v+6,'1 fF',19,ink,'start',600);
     }
-    const x2=buf?190:410;
-    return b+circle(367,y,4)+line(107,y+24,x2,y+24,red,3)+line(107,y+17,107,y+30,red,2)+line(x2,y+17,x2,y+30,red,2)+text((107+x2)/2,y+51,buf?'First load':'Wire + three gates',17,red);
+    return b+circle(tee,y,5.5,next)+text(532,y-82,'Gate inputs',18,muted,'end',600);
   }
   const ids=(u,v,b=1)=>{const d=Math.min(Math.max(0,u),v);return 1000*b*(u*d-d*d/2)*(1+.05*v)};
   function dc(x,b=1) {
     let l=0,r=.8;
-    for(let i=0;i<55;i++){
+    for(let i=0;i<60;i++){
       const y=(l+r)/2;
       if(ids(.55-x,.8-y,b)>ids(x-.25,y))l=y;else r=y;
     }
     return (l+r)/2;
   }
   const axis=[0,.2,.4,.6,.8];
-  function vtc(b,x,margins=false){
-    const F=t=>dc(t,b);
-    const z=curve(0,.8,F,640), ms=[],dots=[{x,y:F(x),color:red,r:6}];
-    if(margins){
-      for(let j=1;j<z.length;j++){
-        const s=z[j][1]-z[j-1][1]<-.8/640;
-        if(s!==(ms.length===1)&&ms.length<2)ms.push(z[j]);
+  // Match the symmetric inverter and the bisection in the article. The plot
+  // sampling interval is not a tolerance for the two slope crossings.
+  function noiseLimits(){
+    const slope=(v,h=1e-6)=>(dc(v+h)-dc(v-h))/(2*h);
+    const edge=(lo,hi)=>{
+      for(let i=0;i<45;i++){
+        const mid=(lo+hi)/2;
+        if((slope(lo)<-1)===(slope(mid)<-1))lo=mid;
+        else hi=mid;
       }
-      for(const [u,v] of ms)dots.push({x:u,y:v,color:orange});
-    }
+      return (lo+hi)/2;
+    };
+    const il=edge(.01,.4),ih=edge(.4,.79);
+    return {il,ih,ol:dc(ih),oh:dc(il)};
+  }
+  function vtc(b,x,limits){
+    const F=t=>dc(t,b);
+    const z=curve(0,.8,F,640),dots=[{x,y:F(x),color:red,r:6}];
+    const guides=limits?[limits.il,limits.ih].map((u,i)=>{
+      const v=F(u);
+      dots.push({x:u,y:v,color:orange});
+      return {name:i?'':'Slope = −1',color:orange,points:[[u,0],[u,v]],markerOnly:true,dash:'4 4',width:1.8};
+    }):[];
     return plot({x:[0,.8],y:[0,.8],xticks:axis,yticks:axis,xlabel:'Input (V)',ylabel:'Output (V)',height:380,
       series:[{name:'DC output',points:z,color:blue},{name:'Output = input',points:[[0,0],[.8,.8]],color:muted,dash:'6 5',width:2},
-      ...(margins?[{name:'Slope = −1',color:orange,points:ms.flatMap(([u,v])=>[[u,0],[u,v],[u,0]]).slice(0,2),dash:'4 4'},
-        {color:orange,points:[[ms[1][0],0],ms[1]],dash:'4 4'},{name:'Test input: 0.65 V',color:red,points:[[x,0],[x,.16]],dash:'4 4'}]:[])],dots});
+      ...guides,...(limits?[{name:'Test input: '+x+' V',color:red,points:[],markerOnly:true}]:[])],dots});
   }
   function cmos(){
     let b=line(81,166,171,166)+line(171,88,171,244)+circle(171,166,4)+H(49,172,'Input')
-      +H(278,24,'VDD')+line(250,37,306,37)+line(278,37,278,66)+line(278,110,278,222)+line(278,266,278,298)+ground(278,298)
-      +line(278,166,478,166)+circle(278,166,5)+H(464,149,'Output')+cap(478,166,298)+H(433,239,'CL',blue);
+      +symbol(255,24,'V','DD')+line(250,37,306,37)+line(278,37,278,66)+line(278,110,278,222)+line(278,266,278,298)+ground(278,298)
+      +line(278,166,478,166)+circle(278,166,5)+H(464,149,'Output')+cap(478,166,298)+symbol(405,239,'C','L',blue);
     for (const p of [true,false]) {
       const y=p?88:244,c=p?orange:blue;
       b+=line(171,y,p?214:230,y)+line(230,y-24,230,y+24,c,3)+line(242,y-28,242,y+28,c,5)+line(242,y-22,278,y-22,c,3)+line(242,y+22,278,y+22,c,3)
-        +H(109,y+6,p?'PMOS':'NMOS',c)+arrow(310,y-20,310,y+20,c,3)+H(341,y+6,p?'Ip':'In',c);
+        +H(109,y+6,p?'PMOS':'NMOS',c)+arrow(310,y-20,310,y+20,c,3)+symbol(328,y+5,'I',p?'p':'n',c);
       if(p)b+=circle(222,y,8,paper,c,2);
     }
     return svg(330,b);
@@ -87,58 +108,88 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
     return {waveform,bias,cross,area,avg};
   }
   function charge(){
-    let b=H(94,92,'Gate',blue)+H(466,92,'Drain',orange)+line(95,110,95,231)+line(95,121,253,121)+line(307,121,465,121)+line(465,110,465,140)
-      +circle(95,121,5,blue)+circle(465,121,5,orange)+cap(95,231,311)+H(157,277,'1 fF',blue)
-      +rect(245,58,10,126,blue,'none')+rect(305,58,10,126,orange,'none')+H(280,34,'0.5 fF')
-      +arrow(117,157,195,157,blue,2.5)+H(154,184,'i (gate)',blue,17)
-      +arrow(465,168,465,262,orange,3)+H(465,297,'−0.8 V',orange)
-      +H(287,235,'ΔQg = +0.4 fC',blue)+H(287,262,'ΔQd = −0.4 fC',orange);
-    for(const y of [87,167])b+=H(229,y,'+',blue,22)+H(331,y,'−',orange,22);
-    return svg(345,b);
+    const supply=(x,c)=>line(x,122,x,215,ink,2.5)+circle(x,242,27,paper,ink,2.4)
+      +H(x,239,'+',c,22)+H(x,261,'−',c,22)+line(x,269,x,299)+ground(x,299);
+    let b=H(88,32,'Gate held fixed',blue,20)+H(469,32,'Drain falls',orange,20)
+      +H(88,62,'ΔV = 0 V',blue)+H(469,62,'ΔV = −0.8 V',orange)
+      +supply(59,blue)+supply(500,orange)
+      +line(59,122,298,122,blue,2.8)+line(334,122,500,122,orange,2.8)
+      +rect(295,76,7,92,blue,'none')+rect(330,76,7,92,orange,'none')
+      +circle(179,122,5,blue)+cap(179,122,299,blue)
+      +H(226,217,'1 fF',blue,18)+H(316,54,'0.5 fF')
+      +arrow(74,102,150,102,blue,2.8)+arrow(418,102,488,102,orange,2.8);
+    for(const y of [101,154])b+=H(281,y,'+',blue,20)+H(352,y,'−',orange,20);
+    return svg(388,b+line(20,332,540,332,grid,1.4)+H(144,367,'ΔQg = +0.4 fC',blue,21)+H(411,367,'ΔQd = −0.4 fC',orange,21));
+  }
+  function driver(){
+    const node=90, ref=258;
+    let b=rect(15,14,303,284,'#edf4fa','none')
+      +H(167,46,'Driver',blue,21)+H(431,46,'Wire + gates',orange,21)
+      +line(85,node,442,node,ink,2.8)
+      +H(371,78,'Output')
+      +cap(229,node,ref,blue)+symbol(262,181,'C','i',blue)+cap(442,node,ref,orange)
+      +symbol(478,181,'C','L',orange)
+      +line(85,node,85,144)+circle(85,174,30,paper,ink,2.6)
+      +arrow(85,155,85,193,red,3.3)+line(85,204,85,ref)+ground(85,ref)+H(38,181,'I',red,23);
+    for(const x of [85,229,442])b+=circle(x,node,5,ink);
+    for(const [x,c] of [[229,blue],[442,orange]]) b+=H(x+30,150,'+',c,20)+H(x+30,210,'−',c,20);
+    return svg(312,b);
   }
   function partition(){
-    // The spatial coordinate and the share of charge are different scales.
-    const x=113+.75*334;
-    return svg(381,
-       rect(113,14,334,36,'#e7f0fa',blue,4)+H(280,39,'Gate',blue)
-       +rect(24,62,512,114,'#f4f7f9',muted)+rect(24,62,89,58,'#ffead3',orange)+rect(447,62,89,58,'#e7f0fa',blue)
-       +H(68,97,'Source',orange,19)+H(492,97,'Drain',blue,19)+H(280,150,'Body',muted)
-       +path('M113 62H447V71L113 99Z',blue,1.3,'#a5c6e8')+rect(x-4.5,62,9,16,red,red)
-       +line(x,78,x,196,red,2,'4 3')+line(113,196,447,196,muted,1.6)
-       +line(113,190,113,202,muted)+line(447,190,447,202,muted)+circle(x,196,5,red)
-       +text(113,223,'0',20)+text(447,223,'L',20)+H(x,223,'x = 0.75 L',red,20)
-       +line(24,241,536,241,grid,1.6)+H(280,270,'Charge in the highlighted slice',ink,20)
-       +rect(24,286,128,40,orange,'none')+rect(152,286,384,40,blue,'none')
-       +H(88,313,'25%',paper,22)+H(344,313,'75%',paper,22)
-       +H(88,355,'Source',orange,20)+H(344,355,'Drain',blue,20));
+    // Register the slice against its two weights on the same longitudinal axis.
+    const s=110,d=450,f=.75,x=s+f*(d-s),Y=w=>382-168*w;
+    let b=rect(16,94,528,85,'#f1f5f8','#9bb1c1')
+      +path('M16 94 H110 V126 Q110 148 88 148 H16 Z',orange,1.5,'#ffe6c9')
+      +path('M544 94 H450 V126 Q450 148 472 148 H544 Z',blue,1.5,'#dbeafa')
+      +rect(s,48,d-s,36,'#3c5268','none')+H(280,73,'Gate',paper,20)
+      +rect(s,84,d-s,10,'#ece2fa','#9076ad',0,1.2)
+      +rect(s,95,d-s,8,'#7a99b4','none')+rect(x-5,94,10,11,red,'none')
+      +H(63,127,'Source',orange)+H(498,127,'Drain',blue)
+      +H(280,162,'Body',muted,18)
+      +path('M157 101 L182 128 H216',muted,1.4)+text(221,135,'Channel',18,ink,'start')
+      +path('M450 89 H466 V24 H436','#725094',1.6)+H(403,30,'Oxide','#725094',18);
+    for(const p of [63,280,497]) {
+      const h=p===280?48:94;
+      b+=rect(p-10,28,20,h-28,'#bfccd7',muted,0,1.3)+rect(p-26,14,52,14,muted,'none');
+    }
+    b+='<g transform="translate(0 10)">';
+    for(const w of [0,.25,.5,.75,1]){
+      b+=line(s,Y(w),d,Y(w),grid,1.25)+text(94,Y(w)+6,100*w+'%',18,muted,'end');
+    }
+    b+=line(s,169,s,Y(0),muted,1.4)+line(d,169,d,Y(0),muted,1.4)
+      +line(x,95,x,Y(0),red,2,'6 5')+line(s,Y(0),d,Y(1),blue,4)
+      +line(s,Y(1),d,Y(0),orange,4,'8 4')+circle(x,Y(f),7,blue,paper,2)
+      +circle(x,Y(1-f),7,orange,paper,2)+H(411,Y(f)+20,'75%',blue,19)+H(411,Y(1-f)-10,'25%',orange,19)
+      +H(s,407,'0')+H(d,407,'L')+H(x,407,'0.75 L',red)
+      +line(34,441,69,441,orange,4,'8 4')+text(79,447,'Source: 1 − x/L',19,orange,'start',600)
+      +line(319,441,354,441,blue,4)+text(364,447,'Drain: x/L',19,blue,'start',600);
+    return svg(475,b+'</g>');
   }
   return {
     '01': {
       diagrams:[{alt:['A driver discharges two parallel capacitances.','Driver가 병렬로 연결된 두 capacitor를 방전시키는 회로.'],
         caption:['The same output voltage appears across the driver’s own capacitance and the added load. Current removes charge from both.','Driver 자체의 capacitance와 외부 load에 같은 전압이 걸립니다. 출력 전압이 내려가려면 양쪽 모두에서 전하가 빠져나가야 합니다.'],
-        draw:()=>svg(288,rect(23,26,293,238,'#edf4fb',grid,12)+H(92,56,'Driver',blue)+H(431,56,'Wire + gates',orange)
-          +line(105,88,437,88)+circle(105,88,4)+circle(228,88,4)+circle(437,88,4)+H(260,72,'Output')
-          +cap(228,88,222,blue)+H(271,162,'Ci',blue)+cap(437,88,222,orange)+H(484,162,'CL',orange)
-          +line(105,88,105,123)+circle(105,155,32,paper,ink,2)+arrow(105,135,105,175,red,3)+line(105,187,105,222)+ground(105,222)+H(55,163,'I',red))},
+        draw:driver},
       {alt:['One driver feeds three gates directly, then through a buffer.','Gate 세 개를 직접 구동할 때와 buffer를 거칠 때의 연결.'],
-        caption:['Inserting a buffer changes which part of the wire and which gate inputs draw charge from the original driver.','Buffer를 추가하면 원래 driver는 앞쪽 배선과 buffer 입력만 충전하면 됩니다. 뒷부분은 buffer가 맡습니다.'],
-        draw:()=>svg(336,fanout(80,false)+line(18,167,542,167,grid)+fanout(252,true))}],
+        caption:['Blue marks what the driver must charge. In (a) the wire and three inputs add up to 5 fF. In (b) only a short wire and the buffer input remain on the first node, 1 fF in all. The buffer drives the orange network.','파란색은 원래 driver가 충전하는 구간입니다. (a)에서는 배선과 세 입력을 합쳐 5 fF, (b)에서는 짧은 배선과 buffer 입력을 합쳐 1 fF입니다. 주황색 구간은 buffer가 구동합니다.'],
+        draw:()=>svg(407,fanout(109,false)+line(18,202,542,202,grid,1.5)+fanout(311,true))}],
       title:['Where does B pull ahead?','어떤 load에서 B가 더 빠를까요?'],
       lead:['Find the zero of B minus A. Then increase B’s own capacitance and follow the crossing.','아래 그래프에서 두 시간이 같아지는 지점을 찾아보세요. B의 내부 capacitance를 늘리면 그 지점이 어디로 이동할까요?'],
       controls:[['c','Added load','외부 load',0,8,.1,1,'fF'],['i','B current','B 전류',100,125,1,110,'µA'],['b','B internal C','B 자체 capacitance',1,1.6,.05,1.3,'fF']],
       render:({c,i,b},ko)=>{
         const a=x=>4*(1+x),z=x=>400*(b+x)/i,d=x=>z(x)-a(x),g={x:[0,8],xlabel:'Added load (fF)'};
         return {charts:[plot({...g,y:[0,40],ylabel:'Time to half supply (ps)',series:[{name:'A',points:curve(0,8,a),color:blue},{name:'B',points:curve(0,8,z),color:orange,dash:'8 4'}],dots:[{x:c,y:a(c),color:blue},{x:c,y:z(c),color:orange}]}),
-        plot({...g,y:[-8,3],ylabel:'Time difference (ps)',series:[{name:'B − A',points:curve(0,8,d),color:red}],dots:[{x:c,y:d(c),color:red,r:7}]})],
+        plot({...g,y:[-8,3],ylabel:'Time difference (ps) · B faster below 0',series:[{name:'B − A',points:curve(0,8,d),color:red},{points:[[0,0],[8,0]],color:muted,width:1.5,dash:'5 5'}],dots:[{x:c,y:d(c),color:red,r:7}]})],
         readout:'A: '+a(c).toFixed(2)+' ps · B: '+z(c).toFixed(2)+' ps · Δ = '+d(c).toFixed(2)+' ps',
         note:ko?'차이가 음수이면 B가 더 빠릅니다. 전류가 같으면 두 직선의 기울기도 같습니다.':'Below zero, B is faster. Equal currents give equal slopes.'};
       }
     },
     '02':{
+      noiseLimits,
       diagrams:[{alt:['PMOS above NMOS with shared input and output capacitor.','입력은 두 gate에, 출력은 두 drain과 capacitor에 연결한 CMOS inverter.'],
         caption:['Positive current through the PMOS charges the node; positive current through the NMOS discharges it. The circle identifies the PMOS gate.','PMOS를 거쳐 들어온 전류는 출력 쪽 capacitor를 충전하고, NMOS로 빠져나가는 전류는 방전시킵니다. Gate의 작은 원은 PMOS를 표시합니다.'],draw:cmos},
-      {alt:['The transfer curve and the two points with slope minus one.','VTC에서 기울기가 −1인 두 점과 0.65 V를 입력했을 때의 출력.'],
-        caption:['The two orange dots bracket the steep region. At the red dot, a less-than-perfect high input produces a low output.','주황색 두 점 사이에서 출력 전압이 가파르게 변합니다. 빨간 점에서는 입력이 전원 전압에 못 미쳐도 출력은 0 V까지 내려갑니다.'],draw:()=>vtc(1,.65,true)}],
+      {alt:['A falling transfer curve with two points of slope −1 and a test input of 0.65 V.','VTC에서 기울기가 −1인 두 점과 0.65 V를 입력했을 때의 출력.'],
+        caption:['Between the orange dots the output changes more than the input. At the red dot, a 0.65 V input already gives a 0 V output in this model.','주황색 두 점 사이에서는 입력보다 출력 전압의 변화 폭이 더 큽니다. 빨간 점을 보세요. 이 모델에서는 입력이 0.65 V만 돼도 출력은 0 V입니다.'],draw:()=>vtc(1,.65,noiseLimits())}],
       title:['Balance the currents','두 전류가 같아지는 출력 전압 찾기'],
       lead:['Start at 0.40 V. Change only the PMOS strength. Where does the red dot move on each plot?','입력을 0.40 V로 두고 PMOS의 전류 구동 능력만 바꿔 보세요. 두 그래프의 빨간 점은 각각 어디로 움직일까요?'],
       controls:[['x','Input','입력 전압',0,.8,.005,.4,'V'],['b','PMOS / NMOS β','PMOS / NMOS β',.5,1.5,.05,1,'×']],
@@ -157,8 +208,8 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
     '03':{
       diagrams:[{alt:['Input and output crossings for a 20 ps ramp driving 5 fF, measured at 0.4 V.','20 ps 동안 입력이 상승할 때 5 fF load에서 두 전압이 0.4 V를 지나는 시각.'],
         caption:['Read the delay between the dashed verticals at half supply. The width of either edge is a different measurement.','두 신호가 각각 전원 전압의 절반을 지나는 시각을 세로 점선으로 표시했습니다. 두 점선 사이의 간격이 delay입니다.'],draw:()=>transient(20,5).waveform},
-        {alt:['Drain voltage versus gate voltage, starting at upper left.','왼쪽 위에서 출발하는 NMOS의 gate 전압과 drain 전압 궤적.'],
-caption:['For an 80 ps input ramp and 5 fF, the blue path starts at the orange dot. The dashed line gives the settled output, the purple dot its midpoint. Red dots are DC test biases.','입력 상승 시간은 80 ps, load는 5 fF입니다. 주황색 점에서 출발하는 파란 선이 실제로 거치는 동작점입니다. 점선은 VTC, 보라색 점은 VTC의 중간점입니다. 빨간 점 두 개는 DC 전류를 재는 조건입니다.'],draw:()=>transient(80,5).bias}],
+        {alt:['The transient starts at the upper left, bends to the right of the DC curve and falls vertically at 0.8 V on the gate.','왼쪽 위에서 출발한 파란 선이 VTC 오른쪽으로 휘어지다가 gate 전압이 0.8 V가 되면 수직으로 내려갑니다.'],
+        caption:['With an 80 ps ramp and a 5 fF load, the switching path starts at the orange dot. The dashed VTC passes through the purple switching point. The red dots mark two fixed DC test biases.','입력 상승 시간은 80 ps, load는 5 fF입니다. 파란 선은 주황색 점에서 출발합니다. 점선은 VTC, 보라색 점은 switching point입니다. 빨간 점 두 개는 DC 전류를 잴 때 쓰는 전압 조합입니다.'],draw:()=>transient(80,5).bias}],
       title:['Watch the operating point move','입력 속도에 따라 달라지는 동작점'],
       lead:['Pin a fast edge, then slow the input down. Does the output reach half supply at the same gate voltage?','빠른 입력 조건을 저장한 뒤 입력을 천천히 올려 보세요. 출력이 절반으로 떨어질 때의 gate 전압이 어떻게 바뀌나요?'],
       controls:[['r','Full input ramp','입력 상승 시간',2,80,2,20,'ps'],['c','Load','Load',2,10,.5,5,'fF']],
@@ -170,9 +221,9 @@ caption:['For an 80 ps input ramp and 5 fF, the blue path starts at the orange d
     },
     '04':{
       diagrams:[{alt:['Charge changes on opposite plates as the drain falls at fixed gate voltage.','Gate 전압이 일정할 때 drain 전압이 내려가면서 양쪽 전극의 전하가 변하는 모습.'],
-        caption:['The signs mark changes, not absolute charges. Only the coupling branch draws current when the gate voltage is fixed.','부호는 각 전극의 전하가 얼마나 늘고 줄었는지 나타냅니다. Gate 전압이 일정하므로 1 fF 쪽에는 전류가 흐르지 않습니다.'],draw:charge},
+        caption:['The signs next to the plates mark changes, not absolute charges. The arrows indicate conventional current during the fall. Only the coupling branch draws current when the gate voltage is fixed.','전극 옆의 부호는 전하량의 변화, 화살표는 drain 전압이 내려가는 동안의 전류 방향입니다. Gate 전압이 일정하므로 1 fF 쪽에는 전류가 흐르지 않습니다.'],draw:charge},
         {alt:['A slice at x = 0.75 L contributes 25% of its charge to the source and 75% to the drain.','x = 0.75 L인 구간의 전하를 source에 25%, drain에 75% 배정합니다.'],
-        caption:['The red mark locates the slice. The bar below divides its charge: the drain gets x/L and the source gets the rest. The blue profile shows charge density, not physical thickness.','빨간색으로 표시한 구간의 전하 중 x/L만큼은 drain에, 나머지는 source에 배정합니다. 아래 막대는 그 비율입니다. 위쪽 파란 영역의 두께는 실제 두께가 아니라 전하 밀도를 나타냅니다.'],draw:partition}],
+        caption:['Follow the red line from the channel slice down to the two weights. At three quarters of the channel length, the drain weight is three times the source weight.','Channel에서 빨간 점선을 따라 아래로 내려가 보세요. 두 직선과 만나는 지점의 값을 읽어서 이 구간의 전하를 drain 쪽에 75%, source 쪽에 25%씩 배정합니다.'],draw:partition}],
       title:['Separate the two edges','Drain 전압이 뒤늦게 바뀌면 gate 전류는 어떻게 될까요?'],
       lead:['Compare a falling drain with a rising one. Then move the drain edge 20 ps later.','Drain 전압이 내려갈 때와 올라갈 때를 비교한 뒤 drain 전압이 변하는 시점을 20 ps 늦춰 보세요.'],
       controls:[['s','Drain swing','Drain 전압 변화',-.8,.8,.1,-.8,'V'],['d','Drain offset','Drain 시작 시각 차이',-20,20,1,0,'ps'],['k','Coupling C','Coupling C',.1,1,.1,.5,'fF']],

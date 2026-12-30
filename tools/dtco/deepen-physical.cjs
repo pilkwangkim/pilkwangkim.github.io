@@ -8,48 +8,66 @@ module.exports = ({svg,rect,line,text,arrow,circle,poly,logic,palette},a)=>{
   const add=(id,draw,alt,caption,index=a[id].diagrams.length)=>a[id].diagrams.splice(index,0,{draw,alt,caption});
 
   function nand(){
-    let b=label(280,28,'NAND2   ·   diffusion nodes');
-    for(const [y,tag,wash,c] of [[79,'PMOS',peach,orange],[195,'NMOS',pale,blue]]){
-      b+=left(15,y+36,tag,c)+rect(90,y,445,60,wash,c,3);
+    const p=111,n=285;
+    let b='';
+    for(const [y,rail,tag,c,wash] of [[p,37,'VDD',orange,'#fff2e4'],[n,359,'VSS',blue,'#edf4fa']]){
+      b+=text(85,rail+6,tag,18,ink,'end',600)+text(85,y+6,y===p?'PMOS':'NMOS',18,c,'end',600)
+        +rect(104,y-32,392,64,wash,c,0,1.7)+rect(103,rail-10,394,20,muted,'none')
+        +line(456,rail,456,y,muted,15);
     }
-    for(const [x,t] of [[225,'A'],[401,'B']]){
-      b+=rect(x-14,61,28,213,sand,violet,1,2)+label(x,52,t,violet,20);
+    for(const [x,end,name] of [[218,169,'A'],[382,496,'B']]){
+      b+=rect(x-15,p-48,30,n-p+96,'#d7c9e9',violet)
+        +line(end,208,x,208,violet,14)+label(end+(name==='A'?-21:21),215,name,violet,21);
     }
-    for(const [x,y,name,c] of [[152,116,'VDD',orange],[313,116,'Y',orange],[475,116,'VDD',orange],
-      [152,232,'Y',blue],[313,232,'X',blue],[475,232,'GND',blue]]) b+=label(x,y,name,c,21);
-    return svg(322,b+label(313,175,'Gates',violet)+label(280,305,'X   ·   internal node between the two NMOS',ink,17));
+    // A metal jog crosses gate A without making contact. X needs no wire.
+    b+=line(144,37,144,p,muted,15)
+      +poly([[300,p],[300,166],[114,166],[114,n],[151,n]],blue,14)
+      +label(334,p+7,'Y',blue,21)+label(180,n+7,'Y',blue,21)
+      +label(300,n+7,'X',ink,21)
+      +line(300,n-16,300,n-54,muted,1.5)+label(300,n-63,'Shared',ink);
+    for(const [x,y] of [[144,p],[456,p],[456,n],[300,p],[151,n],[218,208],[382,208]])
+      b+=rect(x-10,y-10,20,20,paper,ink,0,2)+rect(x-5,y-5,10,10,ink,'none');
+    return svg(435,b+rect(58,397,18,18,'#d7c9e9',violet)+left(87,413,'Gates',violet)
+      +rect(194,397,18,18,paper,ink)+rect(198,401,10,10,ink,'none')+left(224,413,'Contact')
+      +line(365,406,392,406,blue,12)+left(406,413,'Output',blue));
   }
   add('11',nand,
-    ['From left to right, the diffusion regions connect to VDD, Y and VDD above and to Y, X and ground below.',
-     '위쪽 diffusion은 왼쪽부터 VDD, Y, VDD에 연결되고 아래쪽은 Y, X, ground에 연결됩니다.'],
-    ['In this example the PMOS devices share the output region Y and the NMOS devices share the internal node X. The gate order is illustrative. Wiring between regions with the same label is omitted.',
-     'PMOS 두 개는 출력 Y를, NMOS 두 개는 내부 node X를 공유합니다. Gate 순서는 한 가지 예입니다. 같은 이름의 영역을 잇는 배선은 생략했습니다.']);
-
+    ['The output wire joins the shared PMOS drain to the left NMOS drain. The two NMOS share X between gates A and B.',
+     '가운데 PMOS drain과 왼쪽 NMOS drain은 배선으로 연결됩니다. Gate A와 B 사이의 X는 두 NMOS가 공유합니다.'],
+    ['NAND2, top view. Read the upper strip as VDD, Y, VDD and the lower one as Y, X, VSS. The blue wire crosses gate A without a contact. The NMOS pair shares the diffusion at X, so no wire is needed there.',
+     'NAND2를 위에서 보면 위쪽은 왼쪽부터 VDD, Y, VDD이고 아래쪽은 Y, X, VSS입니다. 파란색 배선이 gate A와 교차하는 곳에는 contact이 없어 서로 연결되지 않습니다. 두 NMOS는 X에서 diffusion을 공유하므로 따로 배선을 놓을 필요가 없습니다.']);
   function heightBudget(){
-    let b=label(280,28,'Across a row   ·   lengths in nm');
+    const scale=3.4,origin=35,right=origin+144*scale;
+    let b='';
     for(const [i,parts] of [[0,[36,24,24,24,36]],[1,[36,18,12,18,36]]]){
-      let x=32,y=78+114*i;
+      let x=origin,y=62+177*i;
       const total=parts.reduce((t,v)=>t+v,0);
-      b+=left(x,y-14,total+' nm   /   '+(total/24)+' tracks');
+      b+=left(x,y-29,(i?'(b)  ':'(a)  ')+(total/24)+' tracks  ·  '+total+' nm',ink,21);
       parts.forEach((p,j)=>{
-        const w=p*3.4;
-        b+=rect(x,y,w,52,[gray,pale,sand,peach,gray][j],paper)
-          +label(x+w/2,y+33,p,[muted,blue,violet,orange,muted][j],20);
+        const w=p*scale,c=[muted,blue,violet,orange,muted][j];
+        b+=rect(x,y,w,68,[gray,pale,sand,peach,gray][j],paper,0,0);
+        if(j===1||j===3){
+          for(let k=0;k<3;k++) b+=rect(x,y+8+21*k,w,10,c,'none',2);
+        }else if(j!==2) b+=label(x+w/2,y+40,'Edge',muted,18);
+        b+=line(x,y+73,x,y+83,muted,1.5)+line(x,y+78,x+w,y+78,muted,1.3)
+          +label(x+w/2,y+103,p,c,19);
         x+=w;
       });
-      if(i) b+=line(x,175,521.6,175,red,2)+line(x,169,x,181,red)+line(521.6,169,521.6,181,red)
-        +label((x+521.6)/2,161,'24',red);
+      b+=line(x,y+73,x,y+83,muted,1.5)+line(origin,y+68,origin,y,muted,1.5)
+        +line(x,y,x,y+68,muted,1.5);
+      if(i) b+=line(right,144,right,y+68,muted,1.5,'4 5')
+        +line(x+2,y+34,right,y+34,muted,1.5)
+        +label((x+right)/2,y+22,'24',ink,19);
     }
-    for(const [x,c,t] of [[25,muted,'Edges'],[155,blue,'n sheet'],[298,violet,'Gap'],[402,orange,'p sheet']])
-      b+=rect(x,276,16,16,c,'none',2)+left(x+24,290,t,c);
-    return svg(311,b);
+    for(const [x,c,t] of [[35,blue,'n sheet'],[190,violet,'Gap'],[294,orange,'p sheet']])
+      b+=rect(x,373,16,14,c,'none')+left(x+24,387,t,c);
+    return svg(406,b+text(right,387,'Unit: nm',18,muted,'end'));
   }
   add('12',heightBudget,
-    ['A 144 nm row and a 120 nm row with the same edge allocations but different sheet widths and separation.',
-     '양 끝의 공간은 같고 sheet의 폭과 간격이 서로 다른 144 nm, 120 nm짜리 두 줄입니다.'],
-    ['Read left to right across the cell height. The 24 nm reduction comes from both channels and the gap between them. The widths are illustrative.',
-     '왼쪽에서 오른쪽으로 cell 높이를 따라가 보세요. Channel 두 개의 폭과 그 사이의 간격을 합해 24 nm를 줄인 예입니다.']);
-
+    ['Across the row, the widths change from 36, 24, 24, 24, 36 nm to 36, 18, 12, 18, 36 nm.',
+     '왼쪽부터 각 구간의 폭이 36, 24, 24, 24, 36 nm에서 36, 18, 12, 18, 36 nm로 바뀝니다.'],
+    ['The cell height runs left to right in this cross-section. Keeping both edge allowances fixed, two 6 nm reductions in sheet width and a 12 nm reduction in the gap save one 24 nm track.',
+     '이 단면에서는 가로 길이가 cell 높이입니다. 양 끝에 남겨 둔 공간은 그대로 두고, n형과 p형 sheet의 폭을 각각 6 nm씩, 사이 간격을 12 nm 줄이면 track 하나에 해당하는 24 nm를 줄일 수 있습니다.']);
   function downstream(){
     const x=u=>62+4.68*u,y=v=>286-9.1*v;
     let b=left(18,26,'Capacitance downstream (fF)');
@@ -74,8 +92,8 @@ module.exports = ({svg,rect,line,text,arrow,circle,poly,logic,palette},a)=>{
   add('13',downstream,
     ['Four constant levels descend above a line that slopes from 25 fF down to the 5 fF receiver.',
      '계단 모양 아래쪽에서 직선이 25 fF부터 receiver의 5 fF까지 일정하게 내려갑니다.'],
-    ['Multiply the area under each profile by the wire resistance per length. Each dot gives the downstream capacitance at the middle of a section. The 5 fF receiver is always ahead of us.',
-     '각 그래프 아래의 면적에 단위 길이당 배선 저항을 곱하면 됩니다. 점은 각 구간의 한가운데에서 본 오른쪽 전체의 capacitance입니다. 배선 끝의 receiver 5 fF가 항상 포함됩니다.'],1);
+    ['Multiply the area under each profile by wire resistance per length. Dots mark midpoints. Every segment carries the charge for the 5 fF receiver.',
+     '각 그래프 아래의 면적에 단위 길이당 배선 저항을 곱합니다. 점은 구간의 중간 지점부터 배선 끝까지 남은 capacitance를 표시합니다. 어느 구간에서도 receiver의 5 fF가 포함됩니다.'],1);
 
   add('14',()=>a['14'].render({s:13.5,c:6.6},false).charts[1],
     ['Four interpolation weights for 13.5 ps and 6.6 fF: 15%, 60%, 5% and 20%.',
@@ -83,72 +101,98 @@ module.exports = ({svg,rect,line,text,arrow,circle,poly,logic,palette},a)=>{
     ['Rows list the four simulation points. Bar length is the fraction of each delay used in the sum, not the delay itself.',
      '네 줄은 시뮬레이션한 네 가지 조건입니다. 막대 길이는 delay 자체가 아니라 각 delay에 곱하는 가중치입니다.']);
   function sampled(){
-    const x=t=>128+1.04*t;
+    const x=t=>137+1.01*t;
     let b='';
-    for(const [t,y,v,c] of [[0,35,0,blue],[300,35,300,blue],[20,175,20,orange],[320,175,320,orange],[140,175,140,violet],[360,175,360,ink]]){
-      b+=line(x(t),y,x(t),t===0||t===300?91:306,c,1.35,'4 5')
-        +label(x(t),y===35?25:328,v,c,16);
+    // Clock arrival at each register, then the sampled input and the delayed
+    // output at the capture register. Only the horizontal traces encode level.
+    for(const t of [0,300]) b+=line(x(t),36,x(t),103,muted,1.4,'4 4')+label(x(t),25,t,muted,18);
+    for(const [t,y] of [[20,133],[140,232],[320,133],[360,315]]){
+      b+=line(x(t),y,x(t),391,muted,1.4,'4 4')+label(x(t),414,t,muted,18);
     }
-    for(const [y,name,c] of [[92,'Launch',blue],[158,'Capture',orange],[224,'D',violet],[290,'Q',ink]]){
-      b+=left(12,y-10,name,c)+line(x(-25),y,x(395),y,grid);
+    for(const [y,name] of [[96,'Launch'],[176,'Capture'],[275,'D'],[355,'Q']]){
+      b+=left(17,y-12,name,ink,19)+line(x(-25),y,x(395),y,grid,1.2);
       if(y<200){
-        const t=y===92?0:20;
+        const t=y===96?0:20;
         b+=logic([[-25,y],[t,y],[t,y-36],[t+150,y-36],[t+150,y],[t+300,y],[t+300,y-36],[395,y-36]].map(([t,u])=>[x(t),u]),y);
       }else{
-        const t=y===224?140:360;
+        const t=y===275?140:360;
         b+=logic([[x(-25),y],[x(t),y],[x(t),y-36],[x(395),y-36]],y);
       }
     }
-    for(const [t,y] of [[20,224],[320,188]]) b+=circle(x(t),y,6.3,y===224?blue:orange,paper,1.5);
-    return svg(376,b+label(280,359,'Time from launch (ps)'));
+    b+=circle(x(20),275,7,blue,paper,1.6)+circle(x(320),239,7,orange,paper,1.6)
+      +label(x(20)+43,261,'D = 0',blue,18)+label(x(320)-42,225,'D = 1',orange,18);
+    return svg(468,b+label(280,450,'Time from launch (ps)',ink,19));
   }
   add('15',sampled,
     ['The receiving register samples low at 20 ps and high at 320 ps. Its Q changes at 360 ps, not when D rises at 140 ps.',
      '받는 쪽 register가 20 ps에 low, 320 ps에 high를 읽습니다. Q는 D가 올라가는 140 ps가 아니라 360 ps에 바뀝니다.'],
-    ['A successful transfer. The upper traces are the two clocks; D and Q both belong to the receiving register. Dots on D mark samples, not transitions.',
-     '정상적인 전달 예입니다. 위의 두 파형은 clock이며 D와 Q는 모두 받는 쪽 register의 신호입니다. D 위의 점은 입력을 읽는 순간을 표시합니다.'],1);
+    ['The upper traces are the two clocks. D and Q belong to the receiving register. The dots mark the value sampled at each rising clock edge. Orange is high and blue is low.',
+     '위의 두 파형은 clock입니다. 아래 D와 Q는 받는 쪽 register의 입력과 출력입니다. 점은 clock이 상승할 때마다 읽은 값입니다. 주황색은 high, 파란색은 low입니다.'],1);
 
   function io(){
-    let b=label(280,31,'One cycle   ·   aligned references');
+    let b='';
     const x=t=>40+60*t;
     for(const [i,split,name] of [[0,1.6,'Input pin to register'],[1,6.4,'Register to output pin']]){
-      const y=84+i*127;
-      b+=left(40,y-15,name);
+      const y=116+i*214,p=x(split);
+      b+=left(24,y-83,(i?'(b)  ':'(a)  ')+name,ink,21)
+        +line(40,y-32,520,y-32,grid,2)
+        +line(p,y-47,p,y+58,muted,1.6,'4 4')+rect(p-6,y-38,12,12,paper,muted,0,2)
+        +label(p,y-50,i?'Output':'Input',muted,18);
+      const q=i?40:520;
+      b+=rect(q-23,y-58,46,48,'#edf4fa',blue,0,2)
+        +label(q,y-27,'FF',blue,18)+arrow(i?63:p+6,y-32,i?p-6:497,y-32,blue,2.5)
+        +arrow(i?p+6:40,y-32,i?520:p-6,y-32,violet,2.5);
       for(const [j,t,w] of [[0,0,split],[1,split,8-split]]){
         const ext=i===j;
-        b+=rect(x(t),y,60*w,46,ext?sand:pale,ext?violet:blue,1)
-          +label(x(t+w/2),y+30,w.toFixed(1)+' ns',ext?violet:blue);
+        b+=rect(x(t),y,60*w,46,ext?sand:pale,ext?violet:blue)
+          +label(x(t+w/2),y+30,w.toFixed(1)+' ns',ext?violet:blue,19);
       }
-      for(const u of [0,split,8]) b+=text(x(u),y+69,u,17,muted);
+      for(const u of [0,split,8]) b+=text(x(u),y+81,u+' ns',18,muted);
     }
-    return svg(341,b+rect(69,306,16,16,sand,violet)+left(95,320,'External I/O',violet)
-      +rect(295,306,16,16,pale,blue)+left(321,320,'Inside block',blue));
+    return svg(489,b+line(24,445,536,445,grid,1.5)
+      +rect(67,459,16,16,sand,violet)+left(93,474,'External I/O',violet)
+      +rect(304,459,16,16,pale,blue)+left(330,474,'Inside block',blue));
   }
   add('16',io,
-    ['Two independent 8 ns path budgets, each reserving 1.6 ns outside the block.',
-     '서로 다른 두 경로에서 8 ns 중 각각 1.6 ns를 block 외부에 할당합니다.'],
-    ['Input and output constraints act at opposite ends of different paths. Times in ns are relative to an aligned launch reference.',
-     '입력 경로에서는 block에 신호가 도착하기 전까지, 출력 경로에서는 신호가 block을 떠난 뒤에 보라색 구간만큼 시간이 필요합니다. 가로축은 두 clock의 기준 시각이 같다고 가정했을 때의 시간(ns)입니다.']);
-
+    ['Two 8 ns budgets. Input data arrives at the pin at 1.6 ns. Output data is due at its pin by 6.4 ns.',
+     '두 경로의 주기는 각각 8 ns입니다. 입력은 1.6 ns에 pin에 도착하고, 출력은 6.4 ns까지 pin에 도착해야 합니다.'],
+    ['The dashed line locates the block boundary in each 8 ns budget. With aligned clock references, the same 1.6 ns external allowance falls before the input pin or after the output pin, on separate paths.',
+     '점선은 각 경로에서 신호가 block 경계를 지나는 시각입니다. 두 clock의 기준 시각이 같다면 8 ns 중 외부에 할당한 1.6 ns는 입력 경로에서는 pin에 도착하기 전, 출력 경로에서는 pin을 지난 뒤에 해당합니다.']);
   function legalize(){
-    let b='';
     const x=i=>30+50*i;
-    for(const [i,tag] of ['Two spare sites, neither beside U','Move X by one site','Resize U and insert a buffer'].entries()){
-      const y=59+109*i;
-      b+=left(30,y-20,tag);
-      for(let j=0;j<10;j++) b+=rect(x(j),y,50,50,gray,paper);
-      const cells=[[0,2,'Driver',muted],[2,2+(i===2),'U',blue],[i?5:4,2,'X',violet],[8,2,'Y',muted]];
-      if(i===2) cells.push([7,1,'Buf',orange]);
-      for(const [j,n,t,c] of cells){
-        b+=rect(x(j)+1,y+1,n*50-2,48,c,'none',3)+label(x(j+n/2),y+32,t,paper);
+    let b='';
+    for(const [i,tag] of ['Two free sites, neither next to U','Move X one site to the right','Widen U and place the buffer'].entries()){
+      const y=81+i*142;
+      b+=left(29,y-47,['(a)  ','(b)  ','(c)  '][i]+tag,ink,21)
+        +rect(x(0),y,500,63,'#f7f9fb',grid);
+      for(let j=0;j<10;j++){
+        if(!i) b+=text(x(j+.5),y-12,j+1,17,muted);
+        b+=line(x(j),y-6,x(j),y+70,grid,1.5);
       }
-      for(let j=0;j<=10;j++) b+=line(x(j),y+51,x(j),y+58,muted,1.7);
+      b+=line(x(10),y-6,x(10),y+70,grid,1.5);
+      // Hatch only the unoccupied sites, with integral offsets at both edges.
+      for(const j of [[6,7],[4,7],[]][i]){
+        for(let k=-54;k<50;k+=10){
+          const l=Math.max(k,0),r=Math.min(k+63,50);
+          b+=line(x(j)+l,y+l-k,x(j)+r,y+r-k,'#c4d0d9',1.5);
+        }
+      }
+      const cells=[[0,2,'Driver',muted,gray],[2,2+(i===2),'U',blue,pale],
+        [i?5:4,2,'X',violet,sand],[8,2,'Y',muted,gray]];
+      if(i===2) cells.push([7,1,'Buf',orange,peach]);
+      for(const [j,n,t,c,wash] of cells){
+        b+=rect(x(j)+1,y+1,n*50-2,61,wash,c,0,1.7)+label(x(j+n/2),y+39,t,c,t==='Buf'?18:20);
+      }
+      if(i===1) b+=arrow(x(5),y-19,x(6),y-19,violet,2.5);
+      if(i===2) b+=line(x(4),y+4,x(4),y+59,blue,1.5,'5 4')
+        +arrow(x(4)+1,y-19,x(5)-1,y-19,blue,2.5);
     }
-    return svg(350,b);
+    return svg(468,b+line(x(4),445,x(5),445,blue,2)+line(x(4),440,x(4),450,blue)
+      +line(x(5),440,x(5),450,blue)+left(x(5)+14,451,'One site',blue));
   }
   add('17',legalize,
-    ['A ten-site row. Shifting X makes room to widen U by one site and insert a one-site buffer.',
-     '열 칸짜리 줄에서 X를 옮기면 U를 한 칸 키우고 buffer 한 개를 넣을 수 있습니다.'],
-    ['Each tick interval is one placement site. Gray gaps are unused sites. The buffer belongs to a different signal; neighboring cells need not be electrically connected.',
-     '눈금 한 칸이 site 하나이며 밝은 회색은 빈자리입니다. Buffer는 다른 신호에 쓰입니다. 서로 이웃한 cell이 반드시 전기적으로 연결되는 것은 아닙니다.']);
+    ['Shifting X to sites 6 and 7 frees site 5 for U. The buffer fits in site 8.',
+     'X를 6번과 7번 자리에 옮기면 U가 5번 자리까지 쓸 수 있고 8번 자리에는 buffer가 들어갑니다.'],
+    ['Hatching marks free sites. The arrows show the shift of X and the extension of U. The buffer is on a different signal. Placement next to another cell does not imply an electrical connection.',
+     '빗금은 빈자리입니다. X를 오른쪽으로 한 칸 옮기면 그만큼 U를 키울 수 있습니다. Buffer는 다른 신호에 쓰입니다. Cell이 나란히 있다고 해서 서로 연결된 건 아닙니다.']);
 };

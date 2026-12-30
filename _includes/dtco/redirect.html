@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="{{ page.lang }}">
+<head>
+  <meta charset="utf-8">
+  <title>{{ page.title | escape }}</title>
+  <link rel="canonical" href="{{ page.target | absolute_url }}">
+  <meta name="robots" content="noindex">
+  <script>
+    const url = new URL({{ page.target | relative_url | jsonify }}, location.origin);
+    const id = {{ page.unit | jsonify }};
+    url.search = location.search;
+    url.hash = /^#lab-dtco-/.test(location.hash) ? location.hash :
+      /^#plate-\d+$/.test(location.hash) ? '#plate-' + id + '-' + location.hash.slice(7) : '#unit-' + id;
+    location.replace(url.href);
+  </script>
+  <noscript><meta http-equiv="refresh" content="0;url={{ page.target | relative_url }}#unit-{{ page.unit }}"></noscript>
+</head>
+<body><a href="{{ page.target | relative_url }}#unit-{{ page.unit }}">{{ page.title | escape }}</a></body>
+</html>

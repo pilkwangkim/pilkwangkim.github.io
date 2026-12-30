@@ -1,10 +1,18 @@
 # DTCO article sources and verification
 
-The 23 English/Korean pairs in `_posts/2026-4Q/2026-12-??-DTCO-*.md` are the
-editable articles. Match them by `translation_key` and `dtco_id`. The last three
-have series positions 21–23 and are labeled A–C. Each article is also available
-as an offline notebook. The notebook contains diagrams, every initial experiment plot,
-executable Python cells with saved outputs and a link to the interactive page.
+Seven English/Korean pairs in `_posts/2026-4Q/2026-12-??-DTCO-*.md` contain
+23 chapters. Match volumes by `translation_key` and `dtco_id` (01–07).
+The ordered `dtco_units` list preserves the former slugs. Its first two digits
+identify each chapter (01–23), **not** its volume. Each H2 is followed by
+`{: #unit-01 }` with the matching chapter number. Diagrams specify `unit`;
+experiments specify `lab` (including 04b and 22b). The first chapter supplies
+the volume's cover filenames. The build assigns figure numbers in reading
+order, restarting at 1 per volume. Keep the two languages in sync.
+
+The contents menu links to each chapter and its independent downloadable
+notebook. The original 46 notebook URLs remain valid. The Jekyll generator
+`_plugins/dtco-redirects.rb` redirects former article URLs to the corresponding
+chapter in the same language, preserving experiment and figure bookmarks.
 
 - `graphics.cjs` defines SVG primitives. The four subject modules define the
   figures, captions, slider ranges and lab models. `details.cjs` adds close-up
@@ -25,7 +33,7 @@ executable Python cells with saved outputs and a link to the interactive page.
 - After **reviewing the Python code** in the posts, run
   `python tools/dtco/notebooks.py` with Python 3.10+, nbformat, NumPy and librsvg.
   This executes the trusted Python examples in document order in a fresh namespace
-  per article. Pass optional two-digit IDs to regenerate a subset. SPICE, Verilog,
+  per chapter. Pass optional two-digit volume IDs to regenerate a subset. SPICE, Verilog,
   shell and Tcl examples are text, not Python cells. Reproduce SPICE with the
   included decks; the compact models are instructional, not process cards.
 - Run the translation skill's compare.rb on every pair. Run metadata checks,

@@ -402,9 +402,7 @@ visible_posts.each do |post|
 
   parts = visible_posts.select { |other| other['series'] == post['series'] && other['lang'] == post['lang'] }.sort_by { |other| other['series_order'] }
   index = parts.index { |part| part['url'] == post['url'] }
-  # DTCO splits one reading order across several unit lists.
-  list = post['series'] == 'dtco-from-scratch' ? 'ul.dtco-contents' : 'ol'
-  contents = html.css(".series-toc > #{list} > li > a")
+  contents = html.css('.series-toc > ol > li > a')
   check.call(hrefs.call(contents) == parts.map { |part| part['url'] }, "#{post['url']}: series contents differ from ordered same-language parts")
   check.call(contents.all? { |link| link['lang'] == post['lang'] }, "#{post['url']}: wrong language in series contents")
   current = html.css('.series-toc [aria-current="page"]')

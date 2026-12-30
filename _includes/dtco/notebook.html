@@ -1,1 +1,11 @@
-<p class="dtco-notebook"><a href="{{ '/assets/notebooks/dtco/' | relative_url }}{{ page.dtco_id }}-{{ page.lang }}.ipynb" download>↓ {% if page.lang == 'ko' %}그림과 실행 결과가 담긴 Jupyter notebook 받기{% else %}Download the Jupyter notebook with figures and outputs{% endif %}</a></p>
+<nav class="dtco-chapters" aria-label="{% if page.lang == 'ko' %}본문 목차와 실습 자료{% else %}Sections and notebooks{% endif %}">
+  <div class="dtco-row dtco-labels"><span>{% if page.lang == 'ko' %}본문 바로가기{% else %}In this article{% endif %}</span><span>Jupyter</span></div>
+  {% for slug in page.dtco_units %}
+    {% assign unit = slug | split: '-' | first %}
+    {% assign chapter = site.data.dtco.articles[unit].chapter %}
+    <div class="dtco-row">
+      <a href="#unit-{{ unit }}">{{ chapter[page.lang] | escape }}</a>
+      <a class="dtco-notebook" href="{{ '/assets/notebooks/dtco/' | relative_url }}{{ unit }}-{{ page.lang }}.ipynb" aria-label="{{ chapter[page.lang] | escape }} · {% if page.lang == 'ko' %}실습 파일 다운로드{% else %}Download notebook{% endif %}" download>↓ .ipynb</a>
+    </div>
+  {% endfor %}
+</nav>

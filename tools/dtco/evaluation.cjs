@@ -2,14 +2,23 @@
 
 module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly,logic,palette}) => {
   const {blue,orange,red,violet,ink,muted,grid,paper}=palette;
-  const paleBlue='#e1edf8', paleOrange='#ffead3', paleRed='#fbe5ec';
+  const paleBlue='#e1edf8', paleOrange='#ffead3';
   const label=(x,y,t,c=ink)=>text(x,y,t,18,c,'middle',600);
   const gate=(x,y,l,c=blue,inv=false)=>{
     const d=Math.sign(l), h=Math.abs(l)*.48, a=x+l;
     return path('M'+x+' '+(y-h)+' L'+a+' '+y+' L'+x+' '+(y+h)+' Z',c,2.5,c===blue?paleBlue:paleOrange)+(inv?circle(a+5*d,y,5,paper,c,2.5):'');
   };
   const dot=(x,y,c=ink)=>circle(x,y,4,c);
-  const term=(x,y,t)=>rect(x,y-20,62,40,paper,ink,4)+label(x+31,y+6,t);
+  const heading=(x,y,t,c=ink)=>text(x,y,t,21,c,'start',650);
+  const ground=(x,y,c=ink)=>line(x-14,y,x+14,y,c,2.4)+line(x-9,y+6,x+9,y+6,c,2.4)+line(x-4,y+12,x+4,y+12,c,2.4);
+  const shunt=(x,y,c,h=29)=>dot(x,y,c)+line(x,y,x,y+h,c,2.3)
+    +line(x-14,y+h,x+14,y+h,c,3)+line(x-14,y+h+8,x+14,y+h+8,c,3)
+    +line(x,y+h+8,x,y+h+24,c,2.3)+ground(x,y+h+24,c);
+  const sub=(x,y,a,b,c=ink,z=20,tail='',index='')=>{
+    const indexSpan=s=>'<tspan dy="5" font-size="'+Math.round(z*.8)+'">'+s+'</tspan>';
+    return text(x,y,a,z,c,'middle',600).replace('</text>',indexSpan(b)
+      +(tail?'<tspan dy="-5">'+tail+'</tspan>':'')+(index?indexSpan(index):'')+'</text>');
+  };
   const guide=(x0,y0,x1,y1,c=muted,name='')=>({name,points:[[x0,y0],[x1,y1]],color:c,width:2,dash:'6 4'});
 
   // 18 • independent cuts through the very same two piecewise-linear curves.
@@ -19,7 +28,7 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
     return i===0?ys[0]:ys[i-1]+(ys[i]-ys[i-1])*(x-xs[i-1])/(xs[i]-xs[i-1]);
   };
   function pfChart(budget,freq){
-    const s=pw.map((p,i)=>({name:i?'B':'A',color:i?orange:blue,points:f.map((v,j)=>[v,p[j]]),dots:true}));
+    const s=pw.map((p,i)=>({name:i?'Filter B':'Filter A',color:i?orange:blue,points:f.map((v,j)=>[v,p[j]]),dots:true}));
     const d=[];
     if(budget!=null){
       s.push(guide(1,budget,3,budget,red,'Power limit'));
@@ -29,40 +38,55 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
       s.push(guide(freq,0,freq,30,violet,'Frequency target'));
       pw.forEach(p=>{const y=interp(freq,f,p);s.push(guide(1,y,freq,y,violet));d.push({x:freq,y,color:violet});});
     }
-    if(!d.length)d.push({x:1.75,y:9.5,color:red,r:7});
+    const fixed=budget==null&&freq==null;
+    if(fixed){
+      s.push(guide(1,9.5,1.75,9.5,red),guide(1.75,0,1.75,9.5,red));
+      d.push({x:1.75,y:9.5,color:red,r:7});
+    }
     // Hollow rings mark feasible samples even when the red interpolation dot coincides.
     if(budget!=null)pw.forEach((p,i)=>{
       const j=p.filter(w=>w<=budget).length-1;
       d.push({x:f[j],y:p[j],color:i?orange:blue,r:9,ring:true});
     });
-    return plot({x:[1,3],y:[0,30],xticks:f,xlabel:'Clock frequency (GHz)',ylabel:'Power (mW)',series:s,dots:d,height:390});
+    const chart=plot({x:[1,3],y:[0,30],xticks:f,yticks:[0,5,10,15,20,25,30],xlabel:'Clock frequency (GHz)',ylabel:'Power (mW)',series:s,dots:d,height:390});
+    // Annotate the crossing only on the static plate; the lab draws its own guides.
+    if(!fixed)return chart;
+    return svg(390,chart+rect(91,93,181,33,paper,'none')+
+      label(181,117,'1.75 GHz · 9.5 mW',red)+line(190,127,229,200,red,1.8));
   }
   function layoutComparison(){
-    const route=(y,idx)=>{
-      const c=idx===0?blue:orange;
-      const title=['A  ·  baseline','B  ·  same layout','B  ·  re-optimized'][idx];
-      const w=4; // A and B use the same wire width, including the rerouted case.
-      let g=text(20,y-36,title,18,c,'start',600)+term(20,y,'SRC')+term(477,y,'DST');
-      const via=(x,z)=>rect(x-5,z-5,10,10,paper,c,1,2.5);
-      if(idx<2)g+=poly([[82,y],[124,y],[124,y-17],[250,y-17]],c,w)
-          +gate(250,y-17,47,c)+poly([[297,y-17],[428,y-17],[428,y],[477,y]],c,w)
-          +via(124,y)+via(124,y-17)+via(428,y-17)+via(428,y)
-          +text(272,y+27,'buffer',18,c);
-      else g+=line(82,y,477,y,c,w)+rect(249,y-24,50,49,'none',grid,3,2)+text(274,y+48,'free site',18,muted);
-      return g;
+    // Change the via model, not the metal or the placement coordinates.
+    const pin=(x,y,s)=>rect(x-30,y-18,60,36,'#edf4fa',ink,2,1.8)+label(x,y+6,s);
+    const via=(x,y,c)=>rect(x-7,y-7,14,14,paper,c,0,2.4)+rect(x-3,y-3,6,6,c,'none');
+    const row=(y,i)=>{
+      const c=i?orange:blue,top=y-45,w=4;
+      let b=heading(18,y-93,['(a)  Original layout','(b)  Same layout','(c)  New layout'][i])
+        +text(542,y-93,['Original vias','Lower via resistance','Buffer removed'][i],19,c,'end',600);
+      b+=line(91,top,469,top,grid,1.4,'5 5')+line(91,y,469,y,grid,1.4,'5 5');
+      if(i<2){
+        b+=rect(238,top-32,84,64,'#edf4fa',grid,0)
+          +poly([[78,y],[145,y],[145,top],[256,top]],ink,w)
+          +poly([[304,top],[415,top],[415,y],[482,y]],ink,w)
+          +gate(256,top,48,blue)+label(280,y+13,'Buffer',blue);
+        for(const x of [145,415])b+=via(x,top,c)+via(x,y,c);
+      }else{
+        b+=path('M238 '+(top-32)+'h84v64h-84Z',muted,1.6,paper,'5 4')
+          +label(280,top+6,'Vacant',muted)+line(78,y,482,y,ink,w);
+      }
+      return b+pin(48,y,'SRC')+pin(512,y,'DST');
     };
-    return svg(344,route(60,0)+line(18,103,542,103,grid)+route(162,1)+line(18,205,542,205,grid)+route(265,2));
+    return svg(463,row(120,0)+line(18,154,542,154,grid)+row(278,1)+line(18,312,542,312,grid)+row(436,2));
   }
   const comparison={
     diagrams:[
       {alt:['Power curves for A and B crossing between the second and third samples.','A와 B의 power 곡선이 두 번째와 세 번째 점 사이에서 교차합니다.'],
        caption:['A uses less power below 1.75 GHz. Above the red crossing, the same clock frequency costs less power on B.','1.75 GHz 미만에서는 A가, 빨간 점을 지나면 B가 같은 clock frequency에서 전력을 덜 씁니다.'],draw:()=>pfChart()},
       {alt:['Two matching routes with a buffer, followed by a direct route with the buffer removed.','위 두 배선에는 같은 위치에 buffer가 있고 맨 아래 배선은 buffer 없이 바로 연결됩니다.'],
-       caption:['The first comparison keeps the vias and buffer in place. The last route illustrates another design choice, subject to a fresh timing check.','위 두 경우는 via와 buffer 위치가 같습니다. 맨 아래처럼 buffer를 빼고 다시 배선하면 timing도 새로 확인해야 합니다.'],draw:layoutComparison}
+       caption:['The four small squares mark vias. From (a) to (b), only the via resistance changes. In (c) the new route frees the buffer site. Check timing again before accepting the change.','작은 정사각형 네 개가 via입니다. (a)와 (b)는 via의 저항만 다릅니다. (c)처럼 배선을 바꾸면 buffer 자리가 비지만, 새 배선으로도 timing을 만족하는지 다시 확인해야 합니다.'],draw:layoutComparison}
     ],
     title:['Which curve wins at your operating point?','어느 조건에서 A와 B의 순위가 바뀔까요?'],
     lead:['Compare 7 mW with 15 mW on the upper chart. The lower chart fixes speed instead.','위에서는 7 mW와 15 mW일 때를 비교해 보세요. 아래에서는 속도를 고정하고 전력을 비교합니다.'],
-    controls:[['p','Power limit','Power 한도',6,21,.5,15,'mW'],['f','Frequency target','목표 frequency',1,3,.05,2.5,'GHz']],
+    controls:[['p','Power limit','전력 한도',6,21,.5,15,'mW'],['f','Frequency target','목표 주파수',1,3,.05,2.5,'GHz']],
     render:(v,ko)=>{
       const [a,b]=pw.map(p=>interp(v.p,p,f)),[c,d]=pw.map(p=>interp(v.f,f,p));
       return {charts:[pfChart(v.p),pfChart(null,v.f)],
@@ -73,19 +97,26 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
 
   // 19 • two paths with a shared net, then a discrete constrained selection.
   function branches(){
-    return svg(282,
-      line(22,139,50,139)+gate(50,139,60)+label(80,196,'driver',blue)
-      +poly([[110,139],[166,139],[166,64],[254,64]],ink,2.5)
-      +poly([[166,139],[166,215],[262,215]],ink,2.5)+dot(166,139)
-      +gate(254,64,70)+label(289,71,'u',blue)
-      +line(324,64,466,64)+term(466,64,'D₁')
-      +line(203,64,203,91)+dot(203,64)+line(188,91,218,91)+line(188,99,218,99)
-      +line(203,99,203,120)+line(190,120,216,120)+line(195,126,211,126)+line(200,132,206,132)
-      +text(233,127,'larger input load',18,blue,'start')
-      +rect(246,176,89,78,'none',grid,8,2)+gate(262,215,53,orange)
-      +line(315,215,466,215)+term(466,215,'D₂')
-      +text(290,166,'optional buffer',18,orange)+label(282,222,'b',orange)
-      +text(116,111,'shared',18,muted));
+    // Both delays start at the driver input and terminate after a gate.
+    // The shunts represent input loads, not additional discrete capacitors.
+    const panel=(y,b)=>{
+      const lower=y+112,mid=y+56,c=b?orange:blue;
+      const endpoint=(row,id)=>arrow(454,row,501,row,ink,2.6)+text(508,row+7,id,22,ink,'start',650);
+      return heading(18,y-49,b?'(b)  Buffered receiver':'(a)  Direct drive')
+        +text(542,y-49,'b = '+b,20,b?orange:blue,'end',650)
+        +line(17,mid,45,mid)+gate(45,mid,52)+label(68,mid+49,'Driver',blue)
+        +line(97,mid,132,mid,blue,3)+dot(132,mid,blue)
+        +path('M394 '+y+'H132V'+lower+'H'+(b?185:394),blue,3)
+        +shunt(318,y,blue,19)+sub(264,y+33,'C','in',blue,20,'(u)')
+        +gate(394,y,60)+text(414,y+7,'u',22,blue,'middle',650)
+        +label(424,y+51,'Sized gate',blue)+endpoint(y,'D₁')
+        +(b?gate(185,lower,50,orange)+label(208,lower+50,'Buffer',orange)
+          +line(235,lower,394,lower,orange,3):'')
+        +shunt(318,lower,c,19)+label(272,lower+33,'Load',c)
+        +path('M394 '+(lower-29)+' L454 '+lower+' L394 '+(lower+29)+' Z',ink,2.5,'#edf2f6')
+        +label(428,lower+51,'Fixed gate')+endpoint(lower,'D₂');
+    };
+    return svg(548,panel(78,0)+line(18,274,542,274,grid)+panel(352,1));
   }
   const d1=u=>40+60/u, d2=(u,b)=>68+8*u-b*(7+3*u);
   const designs=Array.from({length:8},(_,i)=>{
@@ -94,14 +125,15 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
   });
   const sensitivity={
     diagrams:[
-      {alt:['A shared driver drives a resizable gate and a branch with an optional buffer.','한 driver가 크기를 바꿀 수 있는 gate와 buffer를 넣을 수 있는 다른 갈래를 함께 구동합니다.'],
-       caption:['The upstream driver charges the input of the resized gate. Both paths wait for that shared net.','gate를 키우면 앞단 driver가 충전할 input capacitance도 커집니다. 이 구간의 delay는 두 path에 모두 반영됩니다.'],draw:branches},
+      {alt:['The driver feeds a gate of size u above and a fixed gate below. Only (b) inserts a buffer before the lower load. Both paths end at gate outputs.','같은 driver에 위쪽은 크기가 u인 gate를, 아래쪽은 크기가 고정된 gate를 연결했습니다. (b)에서만 아래쪽 load 앞에 buffer를 넣었습니다. 두 경로 모두 gate 출력에서 끝납니다.'],
+       caption:['Follow the blue net from the driver. Increasing u adds input capacitance in both circuits. In (b) the buffer takes over the lower load (orange). D₂ includes the delay of the fixed gate in both cases.','파란 배선은 앞단 driver가 직접 구동합니다. 두 회로 모두 u를 키우면 위쪽 gate의 input capacitance가 늘어납니다. (b)에서는 buffer가 주황색으로 표시한 load를 구동합니다. D₂에는 두 경우 모두 아래쪽 gate의 delay가 포함됩니다.'],draw:branches},
       {alt:['The unbuffered delays cross at size 1.5. At size 2 the buffered second path takes 71 ps versus 70 ps for the first.','Buffer가 없으면 크기 1.5에서 두 경로의 delay가 같습니다. 크기 2에서 buffer를 넣으면 두 번째 경로는 71 ps, 첫 번째 경로는 70 ps가 걸립니다.'],
        caption:['At each integer size, compare D₁ with D₂ for the chosen circuit. The longer path sets the block delay. At size 2, even with a buffer, D₂ still takes 1 ps longer than D₁.','각 정수 크기에서 buffer 유무에 따라 D₂를 고른 뒤 D₁과 비교합니다. 둘 중 더 큰 값이 block delay입니다. 크기가 2일 때는 buffer를 넣어도 D₂가 D₁보다 1 ps 더 깁니다.'],
        draw:()=>{const chart=plot({x:[1,4],y:[50,105],xticks:[1,2,3,4],xlabel:'Size u',ylabel:'Path delay (ps)',series:[
           {name:'D₁',color:blue,points:curve(1,4,d1)},
           {name:'D₂  ·  no buffer',color:red,points:curve(1,4,u=>d2(u,0))},
-          {name:'D₂  ·  buffered',color:orange,dash:'7 4',points:curve(1,4,u=>d2(u,1))}],
+          {name:'D₂  ·  buffered',color:orange,dash:'7 4',points:curve(1,4,u=>d2(u,1))},
+          guide(1,80,4,80,violet,'80 ps target')],
           dots:[1,2,3,4].flatMap(x=>[d1(x),d2(x,0),d2(x,1)].map((y,i)=>({x,y,color:[blue,red,orange][i],r:i===2?9:5,ring:i===2})))});
           return svg(400,chart+line(16,346,544,346,grid)+label(70,379,'u = 2')+
             label(214,379,'D₁: '+d1(2)+' ps',blue)+label(420,379,'D₂ buffered: '+d2(2,1)+' ps',orange));
@@ -109,7 +141,7 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
     ],
     title:['Which sizes fit?','어떤 조합이 조건을 만족할까요?'],
     lead:['Gray points exceed the site limit. The orange staircase marks the best delay at each available power. Move the red power cap.','회색 점은 필요한 site 수가 너무 많습니다. 주황색 계단은 각 전력 한도에서 가능한 최단 delay입니다. 전력 한도를 바꾸면서 빨간 점이 어디로 움직이는지 확인해 보세요.'],
-    controls:[['a','Available sites','사용 가능한 site 수',1,5,1,3],['p','Power limit','Power 한도',5.5,12,.5,8,'mW']],
+    controls:[['a','Available sites','사용 가능한 site 수',1,5,1,3],['p','Power limit','전력 한도',5.5,12,.5,8,'mW']],
     render:(v,ko)=>{
       const fits=designs.filter(q=>q.area<=v.a).sort((a,b)=>a.p-b.p);
       const front=fits.filter((q,i)=>fits.slice(0,i).every(o=>o.d>q.d));
@@ -125,22 +157,35 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
   };
 
   // 20 • explicit capacitor ownership and the discrete gate-size crossover.
-  function capacitor(x,y,t,c){
-    return dot(x,y,c)+line(x,y,x,y+47,c)+line(x-14,y+47,x+14,y+47,c,3)
-      +line(x-14,y+55,x+14,y+55,c,3)+line(x,y+55,x,y+90,c)
-      +line(x-13,y+90,x+13,y+90,c)+line(x-8,y+96,x+8,y+96,c)+line(x-3,y+102,x+3,y+102,c)
-      +label(x,y+132,t,c);
-  }
   function chain(){
-    return svg(276,
-      rect(135,46,146,211,'#f3f8fc',grid,7)
-      +label(208,31,'π wire',orange)+label(48,59,'X1',blue)+label(391,59,'Xs',blue)
-      +line(12,102,25,102)+gate(25,102,45,blue,true)+line(80,102,188,102)
-      +rect(188,93,38,18,paper,orange)+label(207,79,'Rᴡ',orange)
-      +line(226,102,365,102)+gate(365,102,45,blue,true)+line(420,102,525,102)
-      +capacitor(103,102,'Cp',blue)+capacitor(158,102,'1',orange)
-      +capacitor(258,102,'1',orange)+capacitor(322,102,'2s',blue)
-      +capacitor(449,102,'sCp',blue)+capacitor(516,102,'CL',violet));
+    const resistor=(x,y,c)=>rect(x-24,y-9,48,18,paper,c,0,2.5);
+    // In (b), each shunt combines only capacitors tied to the very same node.
+    const y=103,z=348;
+    return svg(485,
+      heading(18,28,'(a)  Inverters and wire π model')+text(542,28,'Capacitance in fF',18,muted,'end')
+      +rect(130,47,155,193,'#fff2e4','none')
+      +label(46,62,'X1',blue)+label(391,62,'Xs',blue)+sub(207,75,'R','w',orange)
+      +line(12,y,24,y)+gate(24,y,45,blue,true)+line(79,y,365,y,ink,2.5)
+      +resistor(207,y,orange)+gate(365,y,45,blue,true)+line(420,y,518,y,ink,2.5)
+      +shunt(99,y,blue,37)+shunt(158,y,orange,37)+shunt(257,y,orange,37)+shunt(319,y,blue,37)
+      +shunt(451,y,blue,37)+shunt(518,y,violet,37)
+      +sub(99,216,'C','p',blue)+label(158,217,'1',orange)+label(257,217,'1',orange)
+      +label(319,217,'2s',blue)+sub(451,216,'sC','p',blue)+sub(518,216,'C','L',violet)
+      +line(18,254,542,254,grid)+heading(18,286,'(b)  Charging the wire')
+      +heading(330,286,'Discharging output')+line(315,271,315,467,grid)
+      +line(25,z,266,z,ink,2.5)+line(25,z-14,25,z+14,ink,3)+sub(31,z-29,'V','DD',ink,18)
+      +resistor(80,z,blue)+label(80,z-23,'R',blue)
+      +resistor(204,z,orange)+sub(204,z-24,'R','w',orange)
+      +shunt(139,z,blue)+shunt(266,z,orange)
+      +arrow(154,z+8,154,z+25,blue,2.6)+arrow(281,z+8,281,z+25,orange,2.6)
+      +label(139,441,'Near',muted)+label(266,441,'Far',muted)
+      +sub(139,468,'C','p',blue,20,' + 1')
+      +label(266,468,'1 + 2s',orange)
+      +line(361,z,494,z,ink,2.5)+shunt(494,z,violet)
+      +line(361,z,361,z+53,blue,2.4)+rect(352,z+9,18,35,paper,blue,0,2.4)+ground(361,z+53,blue)
+      +label(361,z-23,'R/s',blue)+arrow(460,z-14,395,z-14,violet,2.6)
+      +label(427,441,'Output',muted)
+      +sub(427,468,'sC','p',violet,20,' + C','L'));
   }
   const delay=(s,cl,rw)=>Math.LN2*(4*(3+2*s)+rw*(2*s+1)+4*(1+cl/s));
   const diff=(cl,rw)=>delay(3,cl,rw)-delay(2,cl,rw);
@@ -151,14 +196,19 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
     const d=load===null?[{x:15,y:0,color:blue},{x:13.8,y:0,color:orange}]:
       [{x:load,y:diff(load,1),color:blue},{x:load,y:diff(load,rw),color:orange,r:9,ring:true}];
     if(load!==null)s.push(guide(load,-4,load,6,red,'Selected load'));
-    return plot({x:[4,20],y:[-4,6],xticks:[4,8,12,16,20],yticks:[-4,-2,0,2,4,6],xlabel:'Final load (fF)',ylabel:'Delay of X3 minus delay of X2 (ps)',series:s,dots:d});
+    // Only in this load interval do the two wire options prefer different sizes.
+    const low=Math.min(15,12+3*rw),high=Math.max(15,12+3*rw);
+    if(high-low>1e-9)s.unshift({points:[[low,0],[low,6],[high,6],[high,-4],[low,-4],[low,0]],shade:'#f1eaf9',width:0});
+    const chart=plot({x:[4,20],y:[-4,6],xticks:[4,8,12,16,20],yticks:[-4,-2,0,2,4,6],xlabel:'Final load (fF)',ylabel:'Delay of X3 minus delay of X2 (ps)',series:s,dots:d});
+    if(load!==null)return chart;
+    return svg(340,chart+label(467,70,'X2 faster',ink)+label(117,195,'X3 faster',ink));
   }
   const capstone={
     diagrams:[
       {alt:['Two inverters, with two 1 fF shunt capacitors on a wire and separate gate and load capacitors.','두 inverter 사이 배선 양 끝에 각각 1 fF가 있고 gate와 최종 load의 capacitor는 따로 표시했습니다.'],
-       caption:['Capacitances in fF. The first gate charges four capacitors, but only the far two on that net charge through the wire resistance.','capacitance 단위는 fF입니다. 첫 gate가 충전하는 capacitor 네 개 중 배선 저항을 거쳐 충전되는 건 오른쪽 두 개입니다.'],draw:chain},
+       caption:['Capacitances in fF. For a falling input, X1 charges both ends of the wire. Only the far pair charges through the wire resistance. As the far end rises, Xs discharges the output through its own pull-down.','Capacitance의 단위는 fF입니다. 입력 전압이 내려가면 X1이 배선 양쪽 끝을 충전합니다. 이때 배선 저항을 거쳐 충전되는 건 오른쪽 끝의 capacitor 두 개뿐입니다. 이쪽 전압이 올라가면 Xs의 pull-down을 통해 출력이 방전됩니다.'],draw:chain},
       {alt:['The X3 minus X2 delay crosses zero at 15 fF for 1 kΩ and 13.8 fF for 0.6 kΩ.','X3와 X2의 delay 차이가 0이 되는 load는 1 kΩ에서 15 fF, 0.6 kΩ에서 13.8 fF입니다.'],
-       caption:['Below zero, X3 wins. Between the dots, changing the wire changes which cell is faster.','0 아래에서는 X3가 더 빠릅니다. 두 점 사이에서는 배선 저항에 따라 더 빠른 cell이 달라집니다.'],draw:()=>sizeCross()}
+       caption:['Below zero, X3 wins. In the shaded interval from 13.8 to 15 fF the choice of wire changes the preferred size. The dots mark ties.','0 아래에서는 X3가 더 빠릅니다. 색칠한 13.8~15 fF 구간에서 배선 저항을 바꾸면 순위가 뒤집힙니다. 두 점에서는 각각 X2와 X3의 delay가 같습니다.'],draw:()=>sizeCross()}
     ],
     title:['What should drive the last load?','마지막 gate의 크기는 얼마가 좋을까요?'],
     lead:['Compare the four sizes with the original 1 kΩ wire and the selected wire. In the X3 − X2 plots, a negative value means X3 is faster than X2.','배선 저항이 1 kΩ일 때와 직접 선택한 값일 때, 네 가지 크기에서 delay가 어떻게 달라지는지 비교해 보세요. X3 − X2가 음수이면 X3가 X2보다 빠릅니다.'],
@@ -186,25 +236,34 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
 
   // 21 • exactly the same 32 gate delays regrouped into four illustrative dies.
   function dies(){
-    const data=[-2,1,2,-1];
-    let g='';
-    [false,true].forEach((same,k)=>{
-      const y=29+k*185;
-      g+=text(20,y,same?'Grouped by offset':'Mixed offsets',19,ink,'start',600)+label(489,y,'Path (ps)');
-      for(let row=0;row<4;row++){
-        let sum=0;
-        const z=y+11+row*34;
-        g+=text(18,z+21,'D'+(row+1),17,muted,'start');
-        for(let i=0;i<8;i++){
-          const t=data[same?row:(i+row)%4];sum+=12.5+t;
-          const x=54+i*47;
-          g+=rect(x,z,43,29,t<0?paleBlue:paleRed,'none',3)
-            +text(x+21,z+21,(t>0?'+':'')+t,18,t<0?blue:red);
-        }
-        g+=label(488,z+21,sum);
+    // Each gate occupies its own delay on a common time axis. A row is a path,
+    // so the end of the eighth segment is the arrival time, not an average.
+    const data=[-2,1,2,-1],X=t=>49+3.77*t;
+    let b='';
+    for(const grouped of [false,true]){
+      const y=grouped?275:30;
+      b+=heading(18,y,grouped?'(b)  Grouped offsets':'(a)  Mixed offsets')
+        +text(538,y,'Arrival (ps)',18,muted,'end',600);
+      for(const v of [0,25,50,75,100]){
+        b+=line(X(v),y+13,X(v),y+169,grid,1.4)+text(X(v),y+191,v,17,muted);
       }
-    });
-    return svg(369,g);
+      for(let row=0;row<4;row++){
+        let time=0;
+        const z=y+16+row*39;
+        b+=text(13,z+22,'D'+(row+1),18,muted,'start');
+        for(let i=0;i<8;i++){
+          const t=data[grouped?row:(i+row)%4],end=time+12.5+t;
+          b+=rect(X(time),z,X(end)-X(time),32,t<0?paleBlue:paleOrange,paper,0,1.6)
+            +text(X((time+end)/2),z+22,(t>0?'+':'−')+Math.abs(t),18,t<0?blue:orange,'middle',600);
+          time=end;
+        }
+        b+=text(538,z+23,time,20,time>110?red:ink,'end',650);
+      }
+      b+=line(X(110),y+10,X(110),y+(grouped?98:175),red,2,'4 4')
+        +(grouped?line(X(110),y+122,X(110),y+175,red,2,'4 4'):'')
+        +text(X(110),y+191,'110',17,red,'middle',650);
+    }
+    return svg(504,b+line(18,243,542,243,grid)+text(280,491,'Time from launch (ps)',19,ink,'middle',600));
   }
   const sd=rho=>Math.sqrt(32*(1+7*rho));
   const density=(x,rho)=>Math.exp(-.5*((x-100)/sd(rho))**2)/(Math.sqrt(2*Math.PI)*sd(rho));
@@ -214,15 +273,16 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
     return z>=0?1-tail:tail;
   };
   const bell=(r,t)=>plot({x:[50,150],y:[0,.08],xlabel:'Path delay (ps)',ylabel:'Probability density (1/ps)',series:[
+    {points:curve(t,150,x=>density(x,r)),shade:paleOrange,width:0},
     {name:'ρ = 0',points:curve(50,150,x=>density(x,0)),color:blue},
     {name:'ρ = '+r.toFixed(2),points:curve(50,150,x=>density(x,r)),color:orange,dash:'7 4'},
     guide(t,0,t,.08,red,'Deadline')],dots:[{x:t,y:density(t,r),color:orange}]});
   const variation={
     diagrams:[
       {alt:['The same 32 individual gate offsets grouped in two different ways produce different path delays.','같은 gate offset 32개를 두 방식으로 나누자 path delay가 달라집니다.'],
-       caption:['One die per row. Add each offset (ps) to 12.5 ps. The very same values can cancel within every path or accumulate on a few dies.','한 행이 die 하나입니다. 12.5 ps에 각 칸의 값(ps)을 더합니다. 값은 같아도 배치에 따라 오차가 서로 상쇄되거나 한 die에 누적됩니다.'],draw:dies},
+       caption:['Each row is one die. A segment lasts 12.5 ps plus the offset printed on it. Regrouping the same offsets makes the third path cross the 110 ps deadline (red). These four dies illustrate grouping, not a population distribution.','한 줄이 die 하나입니다. 각 구간의 길이는 12.5 ps에 구간 안에 적힌 값을 더한 시간입니다. (b)에서는 같은 값들을 다르게 묶었더니 세 번째 die에서만 빨간 선(110 ps)을 넘습니다. 이 예시의 die 네 개로 전체 분포를 추정할 수는 없습니다.'],draw:dies},
       {alt:['Two bell curves centered at 100 ps have different areas beyond a 110 ps deadline.','중심이 100 ps인 두 분포에서 110 ps를 넘는 면적이 다릅니다.'],
-       caption:['The area to the right of the red deadline is the probability of missing it. Positive correlation broadens the distribution.','빨간 선 오른쪽 면적이 deadline을 넘길 확률입니다. 양의 상관관계가 클수록 분포가 넓어집니다.'],draw:()=>bell(.5,110)}
+       caption:['The shaded tail under the orange curve represents late arrivals at ρ = 0.50. The blue curve has much less area beyond the same 110 ps deadline.','주황색 곡선 아래 색칠한 부분은 ρ = 0.50일 때 110 ps를 넘길 확률에 해당합니다. 같은 기준으로 비교하면 파란색 곡선에서 늦게 도착하는 비율이 훨씬 작습니다.'],draw:()=>bell(.5,110)}
     ],
     title:['How much of the spread is shared?','같은 die 안에서 gate delay가 얼마나 비슷하게 변할까요?'],
     lead:['Move the correlation while holding the spread of one gate fixed. Try a deadline on either side of 100 ps.','gate 하나의 표준편차는 그대로 두고 correlation을 바꿔 보세요. deadline을 100 ps 전후로 바꾸면 결과가 어떻게 달라질까요?'],
@@ -236,22 +296,43 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
 
   // 22 • symmetric 6T SRAM with both access gates on one wordline.
   function sram(){
-    const access=x=>line(x,52,x,158,orange,2.5)+dot(x,52,orange)
-      +line(x-18,158,x+18,158,orange,3)+line(x-22,167,x+22,167,ink,4)
-      +line(x-16,167,x-16,180)+line(x+16,167,x+16,180);
-    return svg(332,
-      line(44,53,44,300,muted,3)+line(516,53,516,300,muted,3)+label(44,34,'BL')+label(516,34,'BLB')
-      +line(86,52,474,52,orange,2.5)+label(280,33,'WL',orange)
-      +line(44,180,95,180)+access(111)+line(127,180,192,180)
-      +line(192,116,192,244)+line(368,116,368,244)
-      +line(192,116,246,116)+gate(246,116,58,blue,true)+line(314,116,368,116)
-      +line(368,244,314,244)+gate(314,244,-58,blue,true)+line(246,244,192,244)
-      +line(368,180,433,180)+access(449)+line(465,180,516,180)
-      +dot(44,180)+dot(192,180)+dot(368,180)+dot(516,180)
-      +label(213,174,'Q',blue)+label(345,174,'Q̅',orange)
-      +text(212,199,'0',19,blue)+text(346,199,'1',19,orange)
-      +arrow(62,212,166,212,red,3)+text(111,243,'read',18,red)
-      +label(280,309,'2 inverters + 2 access NMOS'));
+    // Stagger the two CMOS pairs: feedback closes without a wire crossing.
+    // PMOS uses a gate bubble. A terminal on the bar is never a gate contact.
+    const wire=(a,b,c,d,col)=>line(a,b,c,d,col,2.6);
+    const off='#8797a4';
+    const inverter=(x,y,s)=>{
+      const input=s>0?blue:orange,output=s>0?orange:blue;
+      const inputX=x-s*87;
+      let b=wire(inputX,y-43,inputX,y+43,input)+dot(inputX,y,input)
+        +wire(x,y-29,x,y+29,output)+dot(x,y,output)
+        +line(x-15,y-81,x+15,y-81,ink,3)+sub(x,y-94,'V','DD',ink,18)+ground(x,y+81);
+      for(const p of [-1,1]){
+        const u=x-15*s,v=y+43*p,on=p===-s,c=on?output:off;
+        b+=wire(x,y+81*p,x,v+14*p,c)
+          +wire(x,v-14,x-15*s,v-14,c)+wire(x,v+14,x-15*s,v+14,c)
+          +line(u,v-19,u,v+19,c,4.4)+line(u-8*s,v-16,u-8*s,v+16,input,3)
+          +wire(inputX,v,u-8*s,v,input)
+          +(p<0?circle(u-13*s,v,5,paper,input,2.4):'')
+          +text(x+s*(on&&s<0?26:15),v+6,(p<0?'P':'N')+(on?' on':' off'),18,on?c:muted,s>0?'start':'end',600);
+      }
+      return b;
+    };
+    const access=x=>wire(x,47,x,247,orange)+dot(x,47,orange)
+      +line(x-17,247,x+17,247,orange,3)+line(x-21,255,x+21,255,ink,4)
+      +wire(x-16,255,x-16,270,ink)+wire(x+16,255,x+16,270,ink);
+    return svg(510,
+      label(31,31,'BL')+label(529,31,'BLB')+label(280,31,'WL high',orange)
+      +line(31,45,31,471,muted,3)+line(529,45,529,471,muted,3)
+      +line(93,47,467,47,orange,2.6)+access(93)+access(467)
+      +rect(165,87,230,182,'#fff2e4','none')+rect(165,300,230,182,'#edf4fa','none')
+      +inverter(333,172,1)+inverter(227,385,-1)
+      +path('M246 172H155V385H227',blue,2.8)+path('M314 385H405V172H333',orange,2.8)
+      +wire(31,270,77,270,ink)+wire(109,270,155,270,blue)+dot(31,270)+dot(155,270,blue)
+      +wire(529,270,483,270,ink)+wire(451,270,405,270,orange)+dot(529,270)+dot(405,270,orange)
+      +label(137,147,'Q low',blue)+label(438,420,'Q̅ high',orange)
+      +path('M48 289H138V313',red,3.5)+arrow(138,313,138,358,red,3.5)+line(138,358,138,385,red,3.5)
+      +path('M138 385V401H213V414',red,3.5)+arrow(213,414,213,459,red,3.5)
+      +label(83,335,'Read',red)+label(83,358,'current',red));
   }
   const snm=r=>{const k=(1-r)/.3;return (.35+k*(.35-r))/(1+k);};
   function butterfly(v,r){
@@ -269,24 +350,24 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
     for(const [p,q] of [[a,b],[b,a]])g+=rect(x(p),y(q+s),340*s,340*s,'#efe7f9',violet,0,2);
     g+=poly(f.map(([u,w])=>[x(u),y(w)]),blue,3.5)+poly(swap(f).map(([u,w])=>[x(u),y(w)]),orange,3.5)
       +circle(x(a),y(v),5,blue)+circle(x(v),y(a),5,orange)
-      +text(82,475,'y = F(x)',18,blue,'middle',600)+text(250,475,'x = F(y)',18,orange,'middle',600)
+      +text(82,475,'Inverter 1',18,blue,'middle',600)+text(250,475,'Inverter 2',18,orange,'middle',600)
       +rect(345,459,18,18,'#efe7f9',violet)+text(376,475,'SNM square',18,violet,'start',600);
     return svg(495,g);
   }
   const memory={
     diagrams:[
-      {alt:['Two cross-coupled inverters store opposite voltages. A common wordline controls the two access devices.','서로 연결한 두 inverter가 반대 상태를 유지하며 WL 한 가닥이 양쪽 access transistor를 제어합니다.'],
-       caption:['Read with Q low. Current from BL enters the low node through the left access NMOS. Its path to ground is inside the lower inverter.','Q가 low일 때 read하면 BL에서 왼쪽 access NMOS를 거쳐 Q로 전류가 흐릅니다. ground로 이어지는 pull-down은 아래쪽 inverter 안에 있습니다.'],draw:sram},
+      {alt:['The two access NMOS gates share WL. Q low turns on the upper PMOS, and the high complementary node turns on the lower NMOS.','WL 한 가닥으로 양쪽 access NMOS를 제어합니다. Q가 low라 위쪽 PMOS가 켜지고 반대쪽 node가 high라 아래쪽 NMOS가 켜집니다.'],
+       caption:['Each shaded inverter contains one PMOS (P, with a gate bubble) and one NMOS (N). The red arrows trace read current from BL through the left access NMOS, Q and the lower inverter’s pull-down to ground.','색칠한 부분이 각각 inverter 하나입니다. Gate에 작은 원이 있는 쪽이 PMOS(P), 없는 쪽이 NMOS(N)입니다. 빨간 화살표는 BL에서 왼쪽 access NMOS와 Q를 거쳐 아래쪽 inverter의 pull-down으로 흐르는 전류를 나타냅니다.'],draw:sram},
       {alt:['The transfer curve and its reflection form two lobes, each containing a square.','transfer curve와 대각선에 대해 대칭인 곡선 사이에 정사각형 두 개가 들어갑니다.'],
-       caption:['At 0.8 V and r = 0.1 the two squares each have a side of 220 mV. Both axes use the same voltage scale.','0.8 V, r = 0.1일 때 각 정사각형의 한 변은 220 mV입니다. 가로축과 세로축의 전압 눈금은 같습니다.'],draw:()=>butterfly(.8,.1)}
+       caption:['For the static read test, WL, BL and BLB are held at 0.8 V. The blue curve gives the voltage at Q̅ for each Q; read the orange curve from Q̅ to Q. The dots mark the two stable states. At r = 0.1 each square has a side of 220 mV.','Read SNM을 구하려고 WL, BL, BLB의 전압을 모두 0.8 V로 고정했습니다. 파란 곡선은 가로축에서 Q를 정한 뒤 세로축에서 Q̅를 읽습니다. 주황색 곡선은 반대로 세로축에서 Q̅를 정하고 가로축에서 Q를 읽습니다. 두 점은 안정된 두 상태를 나타냅니다. r = 0.1일 때 각 정사각형의 한 변은 220 mV입니다.'],draw:()=>butterfly(.8,.1)}
     ],
-    title:['How much of the butterfly survives a read?','저장된 값을 읽을 때 SNM은 얼마나 줄어들까요?'],
-    lead:['At a fixed supply, strengthen the pull-down relative to the access device. Compare the squares with their hold value.','공급 전압을 고정하고 access transistor에 대한 pull-down의 conductance 비율을 키워 보세요. hold 때와 정사각형 크기를 비교합니다.'],
+    title:['Can a larger read SNM come at the cost of a slower read?','Read SNM이 커지면 읽는 데 더 오래 걸릴까요?'],
+    lead:['Keep the supply fixed. Raise the ratio by reducing the access conductance. Compare the squares with the hold margin.','전원 전압을 고정하고 access transistor의 conductance를 줄여 비율을 높여 보세요. 정사각형의 한 변을 hold SNM과 비교해 보세요.'],
     controls:[['g','Pull-down / access','Pull-down / access',3,15,.5,9],['v','Supply','공급 전압',.5,1,.05,.8,'V']],
     render:(v,ko)=>{
       const r=1/(1+v.g),mv=q=>(1000*q*v.v).toFixed(1);
       return {charts:[butterfly(v.v,r)],readout:'Read SNM : '+mv(snm(r))+' mV  ·  Hold : '+mv(.35)+' mV',
-        note:(ko?'read할 때 low 쪽 전압은 ':'Low node during read: ')+mv(r)+(ko?' mV입니다. 이 예제에서는 전압이 바뀌어도 정규화한 곡선 모양은 같습니다.':' mV. The normalized curve is independent of supply in this model.')};
+        note:(ko?'Read SNM을 구할 때 Q의 낮은 쪽 전압은 ':'Static low level at Q: ')+mv(r)+(ko?' mV입니다. 이 예제에서는 전원 전압이 바뀌어도 정규화한 곡선 모양은 같습니다.':' mV. The normalized curve is independent of supply in this model.')};
     }
   };
 
@@ -313,16 +394,22 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
   const gp=(s,d=[])=>plot({x:[0,40],y:[50,90],xlabel:'Setting',ylabel:'Delay (ps)',series:s,dots:d,height:358});
   function prediction(ids,weight,initial=false){
     const {m,sd,low,next}=posterior(ids,weight);
-    const s=[series(x=>m[x],'Mean',blue),series(x=>low[x],initial?'Mean − 1σ':'Search score',orange,'7 4')];
-    if(initial)s.push(series(x=>m[x]+sd[x],'Mean + 1σ',orange,'7 4'));
+    const s=[series(x=>m[x],'Mean',blue),series(x=>low[x],initial?'Mean ± 1σ':'Search score',orange,'7 4')];
+    if(initial){
+      const upper=series(x=>m[x]+sd[x],'',orange,'7 4');
+      const band=[...upper.points,...s[1].points.slice().reverse()];
+      // Closing at x = 0 prevents fill from extending down to the plot baseline.
+      s.unshift({points:band,width:0,shade:'#fff0df'});
+      s.push(upper);
+    }
     else if(ids.length<8)s.push(guide(next,50,next,90,red,'Next query'));
     return gp(s,ids.map(x=>({x,y:exact(x),color:ink,r:5})));
   }
   function hypervolume(){
     const x=t=>63+(t-4)*66,y=t=>266-(t-60)*4;
     let g='';
-    for(const z of [4,6,8,10,11])g+=line(x(z),46,x(z),266,grid,1)+text(x(z),289,z,17,muted);
-    for(const z of [60,80,100,110])g+=line(63,y(z),525,y(z),grid,1)+text(52,y(z)+6,z,17,muted,'end');
+    for(const z of [4,5,6,7,8,9,10,11])g+=line(x(z),46,x(z),266,grid,1)+text(x(z),289,z,17,muted);
+    for(const z of [60,70,80,95,110])g+=line(63,y(z),525,y(z),grid,1)+text(52,y(z)+6,z,17,muted,'end');
     g+=line(63,46,63,266)+line(63,266,525,266)+text(20,25,'Delay (ps)',18,ink,'start',600)+text(295,320,'Power (mW)',18)
       +rect(x(6),y(110),x(11)-x(6),y(95)-y(110),paleBlue,'none')
       +rect(x(9),y(95),x(11)-x(9),y(70)-y(95),paleBlue,'none')
@@ -330,13 +417,13 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
       +poly([[x(6),y(110)],[x(6),y(95)],[x(9),y(95)],[x(9),y(70)],[x(11),y(70)]],blue,3)
       +circle(x(6),y(95),6,blue)+circle(x(9),y(70),6,blue)+circle(x(7),y(80),6,orange)
       +circle(x(11),y(110),6,ink)+text(511,53,'reference',17,ink,'end')
-      +label(327,162,'new area',orange)+text(250,218,'candidate',18,orange,'end');
+      +label(327,162,'2 × 15',orange)+text(250,218,'candidate',18,orange,'end');
     return svg(340,g);
   }
   const search={
     diagrams:[
       {alt:['A smooth cheap prediction and a more irregular evaluator for the same 41 settings.','41개 설정에서 저비용 모델은 매끄럽지만 정밀 모델에는 굴곡이 있습니다.'],
-       caption:['The search sees only the points it buys. We can reveal the whole synthetic curve afterwards to check what it missed.','탐색 중에는 평가 비용을 지불한 점만 알 수 있습니다. 이 예제에서는 나중에 전체 곡선을 계산해 놓친 점을 확인할 수 있습니다.'],
+       caption:['The lowest point on the dashed blue curve is at setting 17. The solid orange curve reaches its minimum at 15. The search can see only the orange points it has evaluated.','파란 점선에서 delay가 가장 짧은 설정은 17이지만, 주황색 실선에서는 15입니다. 탐색 도중에는 직접 평가한 설정에서만 주황색 곡선의 값을 알 수 있습니다.'],
        draw:()=>gp([series(cheap,'Cheap model',blue,'7 4'),series(exact,'Full evaluator',orange)])},
       {alt:['One observation raises the nearby GP mean and reduces local uncertainty.','관측점 주위에서는 GP 평균이 올라가고 불확실성은 작아집니다.'],
        caption:['After observing setting 0, the two dashed curves touch near that point. Far away the model still expects 70 ± 5 ps at one standard deviation.','설정 0을 평가하면 그 근처에서 두 점선이 만납니다. 멀리 떨어진 곳은 여전히 평균 70 ps, 표준편차 5 ps입니다.'],draw:()=>prediction([0],1,true)},

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Engineering Schematics"
+  short_description: "Design and verify semiconductor blog schematics"
+  default_prompt: "Use $blog-engineering-schematics to draw and verify the diagrams in this article."

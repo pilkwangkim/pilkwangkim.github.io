@@ -22,33 +22,42 @@ image:
 
 I have two jobs to fill. Ask me who would do a better job leading the new project, and I'd say B. Ask me whom I'd put in charge of it, and I'd say A.
 
-In [an earlier essay on team assignments](/posts/Organization-Dynamics-and-The-Assignment-Problem-Paradox/), I gave the team two jobs and these scores. Higher is better. Both jobs must be done, each person can take just one, and for now the team's score is the sum.
+Suppose the project starts Monday. Someone still has to maintain the existing system. In [an earlier essay](/posts/Organization-Dynamics-and-The-Assignment-Problem-Paradox/) I used these scores for two people and two jobs. Call maintenance α and the new project β. Each needs one person, neither person can do both, and the team gets the sum of the two scores.
 
 | Job | A | B |
 |:--|--:|--:|
 | Maintenance, α | 0.2 | 0.8 |
 | New project, β | 1.0 | 1.4 |
 
-B is better at **both** jobs. But moving B from maintenance to the project gains $1.4-1.0=0.4$ on the project and loses $0.8-0.2=0.6$ on maintenance. We need to know where the team would miss B more.
+The largest number in the table is $1.4$. Give B the project and there's only one choice left: A does maintenance. That's $0.2+1.4=1.6$. Give the project to A instead and B can do maintenance. Now we get $0.8+1.0=1.8$.
 
-![The highest individual score gives a team total of 1.6. Switching both people gives 1.8.](/assets/img/posts/2026-12-28-assignment/trade.svg)
-_The two lines in each assignment have to change together. A alone cannot switch jobs._
+B scores higher on **both** jobs. So why give A the project? Putting B on the project instead of A gains $1.4-1.0=0.4$ there, but costs us $0.8-0.2=0.6$ on maintenance. We need to know where we'd miss B more.
 
-Give B the project. How high would B's project score have to be to justify that choice? Try to predict the tie before moving the slider.
+Switch the owner of β and watch α. **The scores stay put; the two selected squares change together.** Now change just B's project score. How high must it be to make the two plans tie?
 
 {% include interactive/article-lab.html id="assignment-board" %}
 
-At $1.6$ both plans score $1.8$. Above that, B should take the new project. At both $1.4$ and $1.7$, B scores higher on both jobs. What determines the assignment is **which job gives B the larger advantage over A**.
+At $1.6$, B's lead is the same on both jobs and either plan scores $1.8$. At $1.7$, B should get the project. Nobody has overtaken anyone in the rankings. What changed was the size of the lead.
 
 ## 1. What if every swap makes things worse?
 
-Draw the jobs on the left, the people on the right, and a line for each possible pairing. This is a **bipartite graph**: its vertices come in two sets, and each edge crosses from one set to the other. A **matching** is a selection of edges with no shared endpoint. A **perfect matching** uses everybody and covers every job.
+Imagine drawing a line from each job to the person you chose. A row with two selected squares would mean two people doing the same job. A column with two would mean one person doing both jobs. The rule is the same in either picture: **pick one square in each row and column, or one line at each endpoint.**
+
+![The highest individual score gives a team total of 1.6. Switching both people gives 1.8.](/assets/img/posts/2026-12-28-assignment/trade.svg)
+_The left plan picks the biggest score first. On the right, changing both links makes the total bigger._
+
+The drawing is a **bipartite graph**: the points fall into two groups, jobs and people, and lines only connect different groups. A set of lines with no common endpoints is a **matching**. If it covers every point it's a **perfect matching**. Finding the one with the best total is the **assignment problem**.
 
 Picking the biggest available score and crossing out its row and column is a **greedy** strategy. It failed even with two people. But we fixed it with one swap. Here's a tempting algorithm: start with any assignment, swap two people whenever that helps, and stop when no swap helps.
 
-Before testing it, let's put the table in a form we'll also need for cell tracking. Later we'll want short distances, not high scores. Both are **assignment problems**: choose one entry in each row and each column to optimize their sum.
+Suppose three contractors now quote a fixed fee for each job. Instead of maximizing a score, we want the **smallest total bill**. The rule for picking squares hasn't changed.
 
-Turn each score $s$ into a cost $M-s$ using the same constant $M$ everywhere. With $n$ jobs, the total becomes $nM$ minus the score. The smallest cost wins. In the original example, $M=1.4$ makes the winning cost $2(1.4)-1.8=1.0$.
+<details markdown="1">
+<summary>Can the same solver maximize our original scores?</summary>
+
+Turn each score $s$ into a cost $M-s$ using the same constant $M$ everywhere. With $n$ jobs, the total becomes $nM$ minus the score. The smallest cost wins. In the original example, $M=1.4$ makes the winning cost $2(1.4)-1.8=1.0$. The other plan costs $2(1.4)-1.6=1.2$. This works because every plan selects the same number of entries.
+
+</details>
 
 Here are three new jobs A, B and C. From now on the **letters name jobs** and the **numbers name people**. Start on the diagonal: A–1, B–2, C–3. Each job costs $3$. Try swapping any two people before looking at the last panel.
 
@@ -59,15 +68,36 @@ Every swap takes us from $9$ to $13$. Yet A–2, B–3, C–1 costs just $3$. We
 
 We could try everything. There are $n$ choices for the first row, $n-1$ for the next, and so on: $10!=3{,}628{,}800$ assignments for ten jobs. One more job and one more person multiply that number by eleven.
 
-### A small problem we can check by hand
+### Would sorting all the offers work?
 
-For the rest of the algorithm we'll use a table with a different difficulty. Each row has a cheap choice, but two jobs want the same person.
+Here's a second set of quotes. A and B both want person 2. Which job should person 2 take?
 
 | Job | 1 | 2 | 3 |
 |:--|--:|--:|--:|
 | A | 4 | 1 | 3 |
 | B | 2 | 0 | 5 |
 | C | 3 | 2 | 2 |
+
+In a [sorting problem](/posts/Sorting-From-Scratch/), ordering the offers from cheapest to most expensive would be the answer. Here it's only a possible first step. Go down that list, accepting each offer if the job and person are both still free.
+
+```python
+C = [[4, 1, 3], [2, 0, 5], [3, 2, 2]]
+
+def greedy(cost):
+    offers = sorted((price, i, j)
+                    for i, row in enumerate(cost)
+                    for j, price in enumerate(row))
+    used, pick = set(), {}
+    for price, i, j in offers:
+        if i not in pick and j not in used:
+            pick[i] = j
+            used.add(j)
+    return sum(cost[i][j] for i, j in pick.items())
+
+assert greedy(C) == 6
+```
+
+B–2 costs zero. Taking it rules out A–2 at $1$. Next comes C–3 at $2$, leaving A–1 at $4$. We sorted correctly. It was the decision to **never reconsider** B–2 that cost us: paying $2$ more for B–1 would save $3$ on A.
 
 Write $\pi(i)$ for the column chosen in row $i$. Using every column once makes this list a **permutation**. The cost we want to minimize is
 
@@ -77,8 +107,6 @@ $$
 
 ```python
 from itertools import permutations
-
-C = [[4, 1, 3], [2, 0, 5], [3, 2, 2]]
 
 def exhaustive(cost):
     rows = range(len(cost))
@@ -90,7 +118,7 @@ assert exhaustive(C) == (5, (1, 0, 2))
 
 The code tries all six permutations. In general it does $\Theta(n\cdot n!)$ work: $n!$ permutations and $n$ entries to add for each. Keep it as a judge for small tests. Python starts at zero, so the returned tuple means A–2, B–1, C–3 in the table.
 
-Imagine being handed just those three pairs. The bill is $1+2+2=5$. A cheaper pair here or there proves nothing, and we have just seen that trying swaps can fool us. **What would convince you that even a completely different plan cannot cost four?**
+So $1+2+2=5$ beats the greedy total of $6$. But suppose someone handed you just those three pairs, without the exhaustive search. **How could you prove that no arrangement costs four?**
 
 ## 2. Can we rule out every cheaper plan at once?
 
@@ -105,7 +133,7 @@ This little argument has two very different halves. A valid plan says **we can d
 
 ### Turn a fact about a whole plan into a test on one square
 
-Subtracting the same number from *every* entry of one row is useful because every plan pays for that row once. The same trick works for a **column**. Give row $i$ an allowance $u_i$ and column $j$ an allowance $v_j$. These bookkeeping numbers are called **potentials**. They can be negative. To count their sum as an unavoidable part of the bill, impose a test at every square:
+Subtract the same number from every entry of a row. Every complete plan gets exactly that discount, so their ranking stays the same. A column works too. Let $u_i$ be the amount we subtract from row $i$ and $v_j$ the amount we subtract from column $j$. These numbers are called **potentials**. A negative discount just adds a charge. If we want the total discount to be a lower bound, one easy way is to make sure no entry goes below zero:
 
 $$
 u_i+v_j\le C_{ij}.
@@ -130,7 +158,7 @@ $$
 
 When a cell has zero slack, call its edge **tight**. If we can pick one tight choice per row and column, the last sum vanishes. Our plan then hits the lower bound. A matching and a set of potentials that pass this test are an **optimality certificate**.
 
-For now the plan costs $5$, but the bound is only $3$. We need to account for two more units **without changing a single original cost**.
+Our plan costs $5$, but these potentials certify only $3$. We already know why two more units are unavoidable: both rows need column 2. How do we put that conflict into the numbers $u$ and $v$?
 
 <details markdown="1">
 <summary>Where linear programming and duality enter</summary>
@@ -145,19 +173,21 @@ x_{ij}&\ge0.
 \end{aligned}
 $$
 
-Multiply each price inequality by $x_{ij}$ and sum. Each tag again gets total weight one, so even a fractional plan costs at least $D$. Maximizing $D$ over allowed tags is the **dual** problem. Once a whole matching reaches that bound, splitting the jobs cannot improve it. The argument needs no general theorem about linear programs.
+Multiply each inequality by $x_{ij}$ and sum. Each potential again gets total weight one, so even a fractional plan costs at least $D$. Maximizing $D$ over feasible potentials is the **dual** problem. Once a whole matching reaches that bound, splitting the jobs cannot improve it. The argument needs no general theorem about linear programs.
 
 </details>
 
 ## 3. When two jobs compete for one person
 
-Forget the answer from the exhaustive search. We'll construct the matching and its certificate together. Start with the same row minima and an empty matching. Allow only tight edges. Assign A to 2. B's only tight edge also goes to 2.
+Start over with the row minima. This time we'll build the matching from scratch, using **only zeros in the slack table**. That's how we'll know the answer is optimal when the last job is filled. Give A to 2. The only zero in row B is also in column 2.
 
-It would be a mistake to cross out 2 forever. Could A move? Start from B, follow tight edges to columns and, from each occupied column, follow its current match **back** to its row. These alternating steps make a search tree. So far we have reached rows $S=\lbrace B,A\rbrace$ and columns $T=\lbrace 2\rbrace$. C has nothing to do with the conflict yet.
+Instead of crossing out column 2, ask who could give it up. From B follow an unused zero to 2, then follow the existing assignment **backward** to A. If A had another zero, we could move A and give B to 2. But A has none. The search stops at $B\to2\to A$.
 
-Why adjust two rows instead of one? Raising B's allowance alone would immediately overcharge B–2, which costs zero. We could offset that by lowering column 2's allowance. But then our existing choice A–2 would no longer be tight. Raising A's allowance too keeps **both** cells exactly balanced.
+Keep the rows we reached in a set $S=\lbrace B,A\rbrace$ and the occupied columns we reached in $T=\lbrace 2\rbrace$. The paths by which we first reach these points form a **search tree**. A new zero in either row, in column 1 or 3, would let us continue.
 
-Two increases, one decrease. If each change has size $d$, the bound rises by $d$. Which cell will stop us from raising it indefinitely? Try $d=1$ and then $d=3$. Watch the original bill and the remaining slack separately.
+Why not increase just B's potential? B–2 already has zero slack. Subtracting anything more would make it negative. We can compensate by decreasing the potential of column 2 by the same amount. But now A–2 has positive slack. Increase A's potential as well and **both zeros survive**.
+
+Two row increases, one column decrease. If each change has size $d$, their sum rises by $d$. The check marks below keep the complete plan from our exhaustive search fixed for comparison. Try $d=1$ and then $d=3$. Can the sum of the potentials ever exceed the cost of that plan and still be a valid bound?
 
 {% include interactive/article-lab.html id="assignment-proof" %}
 
@@ -189,17 +219,57 @@ Two exits opened. B can take 1 immediately. Or B can take 2 if A moves to 3.
 ![Two ways to add B: take 1 directly, or let A move to 3 and give 2 to B.](/assets/img/posts/2026-12-28-assignment/path.svg)
 _Only A and B are being assigned here. The second option replaces one old pair with two new pairs._
 
-The longer route $B\to2\to A\to3$ is an **augmenting path**. It starts at a free row and ends at a free column. Remove the old matched edges on the path, then install the other edges. Every interior vertex loses one partner and gains one. Both endpoints gain a partner. The matching grows by exactly one, and every new pair is tight.
+Both routes are **augmenting paths**. They start at an unassigned job, alternate between new and existing links, and end at a free person. On $B\to2\to A\to3$, remove A–2, then add B–2 and A–3. Every interior point trades one partner for another. Both endpoints gain a partner. That's why a path of any length adds exactly one pair.
 
 Our tie rule visits the lowest numbered column first, so B takes 1. C can take 3 for no extra cost. All three selected entries are now zero **in the slack table**. Their original costs add to $1+2+2=5$, exactly the bound.
 
-Try changing C–1 from $3$ to $1$ below. Now the last row wants the column B took. Predict who has to move before stepping through the last search.
+Now change just C–1 from $3$ to $1$ below. The first two jobs still go to the same people. But C's only zero is now in column 1. Follow the search from C: who has to give up a job, and who can take it instead?
 
 {% include interactive/article-lab.html id="assignment-trace" %}
 
-With the change, follow $C\to1\to B\to2\to A\to3$. Two earlier decisions are undone in one search. The result is C–1, B–2, A–3, costing $1+0+3=4$. Freezing either earlier assignment would have hidden that solution.
+The new row minimum of $1$ gives C an initial slack row of $[0,1,1]$. As before, the potential update lowers $v_2$ from $0$ to $-2$. The slack at C–2 becomes $2-1-(-2)=3$, so the row is now $[0,3,1]$. The search follows $C\to1\to B\to2\to A\to3$. Read it backward: A can move to 3, freeing 2 for B, which frees 1 for C. The new cost is $1+0+3=4$. Freezing either earlier choice would hide that answer.
 
-Here is the difference from the failed swap strategy. We do **not** require each isolated reassignment to improve a complete plan. We build one path to a vacancy, then change all its links together. And if there is no path yet, the failed search itself tells us exactly which prices we can change.
+### Is this just a shortest-path search?
+
+Think of the [grid in A*](/posts/A-Star-From-Scratch/). Here the “map” consists of row and column labels. A path is a set of instructions for changing assignments. The backward step from 1 to B means **undo B–1**, so its old cost comes off the bill. In the example we add links costing $1+0+3$ and remove links costing $2+1$. We filled one more job for a net increase of just $1$.
+
+On a fixed map of tight edges, [breadth-first search (BFS)](https://cp-algorithms.com/graph/breadth-first-search.html) finds a route to a free column with the fewest edges. That answers “how few links must change?” It doesn't tell us how to make progress when **no** such route exists.
+
+<details markdown="1">
+<summary>Python: run BFS on the two stalled rows and on the five-edge path</summary>
+
+The queue holds paths ending at a job. Inspect the oldest path first. A free column ends the search. An occupied column has only one way back, to its current job. Each column needs visiting only once.
+
+```python
+from collections import deque
+
+def tight_path(start, tight, owner):
+    queue = deque([(start,)])
+    seen = set()
+    while queue:
+        path = queue.popleft()
+        for col in tight[path[-1]]:
+            if col in seen:
+                continue
+            seen.add(col)
+            step = path + (col,)
+            if col not in owner:
+                return step
+            queue.append(step + (owner[col],))
+    return None
+
+# Labels match the printed table, not Python indices.
+before = {"A": [2], "B": [2]}
+assert tight_path("B", before, {2: "A"}) is None
+
+after = {"A": [2, 3], "B": [1, 2], "C": [1]}
+assert tight_path("C", after, {1: "B", 2: "A"}) == (
+    "C", 1, "B", 2, "A", 3)
+```
+
+</details>
+
+The first search fails at B–2–A. Hungarian keeps those reached rows and columns. They tell us **which potentials can move together**. The next step makes at least one new tight edge available without breaking any of the old matches. That's what the failed search was good for.
 
 ## 4. Why it always finishes with an optimum
 
@@ -207,11 +277,11 @@ With more rows, reaching another occupied column need not end the search. Keep t
 
 1. Start at one unmatched row. Follow a tight edge to an unvisited column if one exists from **any** reached row.
 2. If the column is occupied, include its owner and continue. If it's free, flip the path and start the next search.
-3. If there is no such edge, make the price update from Section 3 on the whole tree and continue the **same** search.
+3. If there is no such edge, make the potential update from Section 3 on the whole tree and continue the **same** search.
 
-For a complete square table of finite costs, we must show the price update is safe and that we cannot get stuck.
+For a complete square table of finite costs, we must show the potential update is safe and that we cannot get stuck.
 
-**Safety.** Look at the changes to slack, not the original costs. A raised row tag subtracts $\Delta$ from slack. A lowered column tag adds it back.
+**Safety.** Look at the changes to slack, not the original costs. A raised row potential subtracts $\Delta$ from slack. A lowered column potential adds it back.
 
 | Row | In $T$ | Outside $T$ |
 |:--|:--:|:--:|
@@ -242,7 +312,7 @@ $$
 \Delta D=(\lvert S\rvert-\lvert T\rvert)\Delta=\Delta.
 $$
 
-A price update can improve the bound without adding a pair. An augmenting path adds a pair without changing the bound.
+A potential update can improve the bound without adding a pair. An augmenting path adds a pair without changing the bound.
 
 </details>
 
@@ -254,7 +324,7 @@ $$
 b_j=\min_{i\in S}r_{ij}.
 $$
 
-When A joins B in the search, the best slack to column 3 changes from $5$ to $\min(5,2)=2$. We only read A's row. When prices change, **all** these minima fall by the same $\Delta$, so their source rows remain valid. In the code, `best` stores these minima and `via` stores the source rows.
+When A joins B in the search, the best slack to column 3 changes from $5$ to $\min(5,2)=2$. We only read A's row. When potentials change, **all** these minima fall by the same $\Delta$, so their source rows remain valid. In the code, `best` stores these minima and `via` stores the source rows.
 
 For this search, `best` for columns 1 and 3 evolves as follows. Both reach zero together, but they have different predecessors:
 
@@ -263,6 +333,8 @@ For this search, `best` for columns 1 and 3 evolves as follows. Both reach zero 
 | B | 2 via B | 5 via B |
 | B, A | 2 via B | 2 via A |
 | Updated | 0 via B | 0 via A |
+
+What decides which column to visit next? BFS takes the oldest entry in its queue. This implementation picks the unvisited column with the smallest `best`. Like [Dijkstra's algorithm](/posts/A-Star-From-Scratch/), it remembers the best route found to each candidate and improves it when another route turns up. Here `best[j]` measures how much **further** we must adjust the potentials for that column to become reachable. It's not the original cost of hiring person `j`. In particular, a zero means we can continue immediately.
 
 The other two lists answer opposite questions: `owner[j]` is the row using column `j`; `pick[i]` is the column used by row `i`. A value of `-1` means free. A column leads back to its source row via `via`, and that row leads back to its old column via `pick`. That's all we need to retrace a path.
 
@@ -322,7 +394,7 @@ def hungarian(cost):
 
 Each new column costs $O(n)$ work: scan one row, find the minimum, update the lists. At most $n$ columns per search and $n$ searches give **$O(n^3)$ time**. Retracing at most $n$ links once per search fits inside that budget. Apart from the input, the lists use $O(n)$ space.
 
-The check below doesn't need to trust how we found the prices. It independently checks every inequality and the cost of the answer. [Download the runnable Python file](/assets/code/hungarian.py).
+The check below doesn't need to trust how we found the potentials. It independently checks every inequality and the cost of the answer. [Download the runnable Python file](/assets/code/hungarian.py).
 
 ```python
 def check(cost):
@@ -339,27 +411,58 @@ assert check(C) == 5
 assert check(C[:2] + [[1, 2, 2]]) == 4
 ```
 
-## 6. Can the cheapest link belong to the wrong cell?
+## 6. Which dot in the next frame is the same cell?
 
-A microscope gives us two frames, not name tags. Suppose we detected two cells at positions $0$ and $10$ on a line. In the next frame we detect cells at $4$ and $6$. Assume, just for this pair of frames, that nobody divided, arrived, disappeared or went undetected.
+A team assignment starts with a table. Where do the numbers come from when nobody hands us one?
 
-The shortest total distance pairs $0\to4$ and $10\to6$ for a cost of $8$ rather than $12$. But what if the cells just moved toward each other by six units each in the preceding interval? Keeping that velocity predicts positions $6$ and $4$. Now the opposite pairing costs zero **in prediction error**.
+In **cell tracking**, a microscope takes pictures at regular intervals. Finding the cells in each picture gives us a list of positions, called **detections**. We can number the dots in any one picture from left to right. But if two cells pass each other between pictures, that numbering swaps their names. **Tracking** means keeping the same name attached to the same cell over time.
 
-Use a fraction $\lambda$ of the previous displacement. Predictions are $6\lambda$ and $10-6\lambda$. The cost of a link is the absolute difference between prediction and detection. Watch the identities, not just the total.
+Take one step of that problem. Assume two cells stay in view, neither divides, and we detect each exactly once in both frames. Each current cell needs one next position and each position can be used once. Those are our jobs and people again: **current cells are rows, new detections are columns.**
+
+Put A at $0$ and B at $10$ along a line. The next picture shows dots at $4$ and $6$. If moving a shorter distance is more plausible, use distance as cost. For A the two costs are $4$ and $6$; for B they are $6$ and $4$. The diagonal wins, $8$ to $12$.
+
+Now look one frame further back. A was at $-6$ and B at $16$. They just moved six units each, toward one another. If they keep moving at that velocity, A will be at $6$ and B at $4$. The same dots now suggest the opposite pairing.
+
+How much of that previous motion should we count on? Multiply it by $\lambda$. Our predictions are $6\lambda$ and $10-6\lambda$. Charge each link the absolute difference between the prediction and the observed position. Start at $\lambda=0$ (predict no movement) and move toward $\lambda=1$ (repeat the last movement). Watch which dot inherits A's name.
 
 {% include interactive/article-lab.html id="assignment-tracks" %}
 
 At $\lambda=5/6$, both predictions are at $5$. Either matching costs $2$. Nothing in this cost table can tell us which cell is which. Past that point the preferred links switch. The optimizer is working correctly on both sides of the switch.
 
-Replace the job names with current cells and the people with detections. At $\lambda=1$, the two rows predict 6 and 4 respectively. With columns ordered 4, 6 the table is now
+Compare the two endpoints. The columns are still the dots at 4 and 6. Only our predictions changed:
 
 $$
-C=\begin{pmatrix}2&0\\0&2\end{pmatrix}.
+\begin{aligned}
+ C(0)&=\begin{pmatrix}4&6\\6&4\end{pmatrix},\\
+ C(1)&=\begin{pmatrix}2&0\\0&2\end{pmatrix}.
+\end{aligned}
 $$
 
-The off-diagonal choice costs zero. We can certify it with all potentials equal to zero. But that certificate says **nothing** about whether the cells really passed each other.
+At $\lambda=1$ the off-diagonal choice costs zero. All-zero potentials certify it. They can't certify that A really passed B.
 
-In [BioHub Working Note 1](/posts/BioHub-Cell-Tracking-Working-Note-1-Learned-Lineage-Graphs/), the linking step also had a learned estimate $q_{ij}$ of how likely a link was. Write $p_i$ for the current location, $p_i^-$ for its predecessor and $p^{\prime}_j$ for the next detection. For a track with a predecessor, the rule was
+<details markdown="1">
+<summary>Wait, couldn't we just sort the positions here?</summary>
+
+Yes. With absolute distance on a line, sort the **predictions** and the detections separately, then pair them in order. In this example the order of the predictions flips at the tie.
+
+Suppose predictions $a\le b$ have been paired out of order with detections $d\ge c$. On the line,
+
+$$
+\begin{aligned}
+&\lvert a-c\rvert+\lvert b-d\rvert\\
+&\quad\le \lvert a-d\rvert+\lvert b-c\rvert.
+\end{aligned}
+$$
+
+To see why, move a point $x$ from left to right. The difference $\lvert x-c\rvert-\lvert x-d\rvert$ holds steady to the left of $c$, increases between $c$ and $d$, then holds steady again. Its value at $a$ cannot exceed its value at $b$. Rearranging gives the inequality. Swapping adjacent out-of-order partners never increases cost, so sorted order is optimal. There's no such guarantee for an arbitrary table of quotes.
+
+</details>
+
+### What went into the BioHub cost?
+
+In [BioHub Working Note 1](/posts/BioHub-Cell-Tracking-Working-Note-1-Learned-Lineage-Graphs/), a separate optimization first selected a graph of likely cell histories. The later one-to-one linking step could use a cell's previous position from that graph. It also used a model's estimate $q_{ij}$ of the probability that two detections belonged together. Two equally distant candidates could now have different costs.
+
+Write $p_i$ for the current location, $p_i^-$ for its predecessor and $p^{\prime}_j$ for the next detection. For a cell with a predecessor the rule was
 
 $$
 \begin{aligned}
@@ -400,7 +503,7 @@ In a square perfect matching, every column discount is used exactly once. The ra
 
 </details>
 
-**B.** The price tags prove a cost of $5$. Do they prove that the winning plan is unique?
+**B.** The potentials prove a cost of $5$. Do they prove that the winning plan is unique?
 
 <details markdown="1">
 <summary>Answer: inspect the zeros again</summary>

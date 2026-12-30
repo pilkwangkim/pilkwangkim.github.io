@@ -3,6 +3,10 @@
 // on the order in which readers visit scenarios or adjust sliders.
 module.exports=(_,models)=>{
   const guides={
+    '04b':{question:['Which driver wins when the drain begins to rise earlier? Find the tie.','Drain 전압이 일찍 오르면 어느 쪽이 빠를까요? 두 시간이 같아지는 조건도 찾아보세요.'],
+      cases:[{label:['Early · 5 ps','5 ps 시작'],values:[5]},
+             {label:['7 ps','7 ps 시작'],values:[7]},
+             {label:['Late · 12 ps','12 ps 시작'],values:[12]}]},
     '22b':{question:['Which cases keep the same voltage difference even though both wires move?','두 전압이 모두 낮아져도 전압 차이는 같은 두 경우를 찾아보세요.'],
       cases:[{label:['No leakage','Leakage 없음'],values:[0,0]},
              {label:['Both 12 µA','양쪽 12 µA'],values:[12,12]},

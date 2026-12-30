@@ -1,10 +1,24 @@
 'use strict';
 const assert = require('node:assert/strict');
-const { record, wheel, butterfly, reuse, valid } = require('../assets/js/article-labs-fft');
+const { record, four, wheel, butterfly, reuse, valid } = require('../assets/js/article-labs-fft');
 const close = (a, b) => assert(Math.abs(a - b) < 1e-9, a + ' != ' + b);
 const match = (a, b) => a.forEach((v, i) => close(v, b[i]));
 const range = n => Array.from({ length: n }, (_, i) => i);
 const tau = 2 * Math.PI;
+
+match(four({ phase: 0 }).samples, [1, 0, -1, 0]);
+match(four({ phase: -90 }).samples, [0, 1, 0, -1]);
+match(four({ phase: -90 }).arrow, [0, -2]);
+match(four({ phase: 45 }).arrow, [Math.SQRT2, Math.SQRT2]);
+for (let phase = -180; phase <= 180; phase++) {
+  const { samples, arrow, radius } = four({ phase });
+  const angle = phase * Math.PI / 180;
+  match(arrow, [2 * Math.cos(angle), 2 * Math.sin(angle)]);
+  match(arrow, [Math.cos, Math.sin].map(fn =>
+    samples.reduce((sum, x, n) => sum + x * fn(-tau * n / 4), 0)));
+  close(radius, 2);
+}
+for (const phase of [NaN, '45', 2.5, 181, -181]) assert.throws(() => four({ phase }));
 
 const base = { f: 7, a: .5, phase: 0 };
 const ref = record(base);
@@ -73,7 +87,7 @@ for (const k of range(4)) for (const n of range(8)) for (let delta = -3; delta <
     }
   });
 }
-for (const name of ['record', 'wheel', 'butterfly', 'reuse']) {
+for (const name of ['record', 'four', 'wheel', 'butterfly', 'reuse']) {
   for (const arg of [null, [], {}, '']) assert(!valid(name, arg));
 }
 for (const change of [{a:'1'}, {f:NaN}, {f:30}, {phase:8}, {f:1.99}, {extra:0}])
@@ -84,4 +98,4 @@ assert.throws(() => butterfly({ k: 4, odd: 1 }));
 assert.throws(() => butterfly({ k: 0, odd: .01 }));
 for (const change of [{ k:4 }, { n:8 }, { n:-1 }, { delta:4 }, { delta:.25 }, { k:'2' }])
   assert.throws(() => reuse({ k:1, n:1, delta:0, ...change }));
-console.log('FFT: 2925 spectral energy checks, aliasing, 1024 partial sums, 52 butterflies, 224 paired DFT cases and bounds passed.');
+console.log('FFT: 361 starting angles, 2925 spectral energy checks, aliasing, 1024 partial sums, 52 butterflies, 224 paired DFT cases and bounds passed.');

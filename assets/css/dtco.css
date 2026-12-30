@@ -1,7 +1,11 @@
 /* Article-local diagrams and bench. The panel stays white so trace colors are invariant. */
-.series-toc .dtco-part{font-weight:600;margin:1rem 0 .35rem;color:var(--heading-color)}
-.series-toc .dtco-contents{list-style:none;margin:0;padding:0 .25rem .6rem;line-height:1.6}
-.series-toc .dtco-contents li{margin:.4em 0}
+.dtco-chapters {margin:1.5rem 0 2rem;border-block:1px solid var(--main-border-color,#ccd6df);font-size:.93rem;line-height:1.55}
+.dtco-row {display:grid;grid-template-columns:1fr auto;align-items:center;gap:.8rem;padding:.65rem 0}
+.dtco-row+.dtco-row {border-top:1px solid var(--main-border-color,#ccd6df)}
+.dtco-row a {justify-self:start;word-break:keep-all;overflow-wrap:anywhere}
+.dtco-row .dtco-notebook {white-space:nowrap}
+.dtco-labels {font-size:.87rem;font-weight:600}
+.content:has(.dtco-lab) :is(h2,.dtco-plate,.dtco-lab) {scroll-margin-top:5rem}
 .dtco-plate { margin:1.8rem auto; max-width:560px; }
 article .content .dtco-plate :is(a,img),.dtco-charts>svg,.dtco-charts img {display:block;width:100%;height:auto;margin:0}
 .dtco-plate figcaption {font-size:.91rem;line-height:1.6;margin:.65rem 0 0;text-align:left}

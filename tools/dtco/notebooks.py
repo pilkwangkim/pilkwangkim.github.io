@@ -33,8 +33,18 @@ def publish(post):
     head, body = post.read_text().split("---\n", 2)[1:]
     def field(key):
         return re.search("^"+key+r": (.+)$", head, re.M)[1]
-    key = json.loads(field("dtco_id"))
     lang = field("lang")
+    units = [s[:2] for s in json.loads(field("dtco_units"))]
+    intro, *parts = re.split(r"^## (.+)\n\{: #unit-(\d+) \}$", body, flags=re.M)
+    assert parts[1::3] == units
+    total = 0
+    for i, (title, key, section) in enumerate(zip(parts[::3], units, parts[2::3])):
+        text = (intro if i == 0 else "") + section
+        total += chapter(post, key, lang, title, text)
+    return total
+
+
+def chapter(post, key, lang, title, body):
     data = DB[key]
     suffix = "-KR" if lang == "ko" else ""
     page = URL + post.stem[11:] + "/"
@@ -44,8 +54,8 @@ def publish(post):
     def add(cell):
         cell.id = f"dtco-{key}-{lang}-{len(doc.cells):03d}"
         doc.cells.append(cell)
-    add(nb.v4.new_markdown_cell("# " + json.loads(field("title")) + "\n\n" + json.loads(field("description")) +
-        "\n\n[Web · Interactive](" + page + ") · Python 3.10+ · NumPy"))
+    add(nb.v4.new_markdown_cell("# " + title +
+        "\n\n[Web · Interactive](" + page + "#unit-" + key + ") · Python 3.10+ · NumPy"))
     body = body.replace("{% include dtco/notebook.html %}", "").replace(
         "{% include dtco/ispd.html %}", "[ISPD 2027](" + URL + "ISPD-2027-Post-CTS-Buffering-and-Sizing" + suffix + "/)")
     body = re.sub(r"</?details[^>]*>", "", body)
@@ -91,7 +101,7 @@ def publish(post):
             add(nb.v4.new_markdown_cell((before+"\n\n"+label).strip(), attachments=refs_img))
         elif s:
             assert "{%" not in s, s
-            add(nb.v4.new_markdown_cell(s))
+            add(nb.v4.new_markdown_cell(re.sub(r"^### ", "## ", s, flags=re.M)))
     assert count >= 1
     nb.validate(doc)
     nb.write(doc, OUTPUT / f"{key}-{lang}.ipynb")
@@ -104,8 +114,9 @@ if __name__ == "__main__":
         files = [f for f in files if f.name[8:10] in sys.argv[1:]]
         if not files:
             raise SystemExit("Use two-digit article IDs, e.g. 02 03")
-    sources = {item["src"] for f in files for kind in ("diagrams", "plots")
-               for item in DB[f.name[8:10]][kind]}
+    units = [u for f in files for u in re.findall(r"^\{: #unit-(\d+) \}$", f.read_text(), re.M)]
+    sources = {item["src"] for key, data in DB.items() if key[:2] in units
+               for kind in ("diagrams", "plots") for item in data[kind]}
     with ThreadPoolExecutor(max_workers=4) as pool:
         list(pool.map(attachment, sorted(sources)))
-    print(len(files), "notebooks,", sum(map(publish, files)), "executed Python cells")
+    print(len(units), "notebooks,", sum(map(publish, files)), "executed Python cells")

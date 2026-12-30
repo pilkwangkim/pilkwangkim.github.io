@@ -1,7 +1,7 @@
-{% assign dtco_step = site.data.dtco.articles[page.dtco_id] %}
+{% assign dtco_step = site.data.dtco.articles[include.unit] %}
 {% assign dtco_index = include.panel | default: 1 | minus: 1 %}
 {% assign dtco_pic = dtco_step.diagrams[dtco_index] %}
-<figure class="dtco-plate" id="plate-{{ dtco_index | plus: 1 }}">
-  <img src="{{ dtco_pic.src | relative_url }}" alt="{{ dtco_pic.alt[page.lang] | escape }}" width="560" height="{{ dtco_pic.height }}">
+<figure class="dtco-plate" id="plate-{{ include.unit }}-{{ dtco_index | plus: 1 }}">
+  <img src="{{ dtco_pic.src | relative_url }}?v={{ site.data.dtco.version }}" alt="{{ dtco_pic.alt[page.lang] | escape }}" width="560" height="{{ dtco_pic.height }}">
   <figcaption><strong>{% if page.lang == 'ko' %}그림{% else %}Fig.{% endif %} {{ dtco_pic.number }}.</strong> {{ dtco_pic.caption[page.lang] | escape }}</figcaption>
 </figure>
