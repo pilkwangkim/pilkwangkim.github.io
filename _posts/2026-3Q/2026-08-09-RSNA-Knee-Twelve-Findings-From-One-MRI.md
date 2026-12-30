@@ -62,7 +62,17 @@ $$
 \left[\mathbf 1(p_i>p_j)+\tfrac12\mathbf 1(p_i=p_j)\right].
 $$
 
-Each correctly ordered pair contributes one, a reversed pair contributes zero, and a tie contributes half. One badly placed study can affect many pairs. A decision threshold such as 0.5 is absent from the calculation: the task is to place studies in a useful order, not to count correct binary decisions at one threshold.
+Each correctly ordered pair contributes 1, a reversed pair contributes 0, and a tie contributes 0.5. One badly placed study can affect many pairs. A decision threshold such as 0.5 is absent from the calculation: the task is to place studies in a useful order, not to count correct binary decisions at one threshold.
+
+Suppose two positive studies score 0.8 and 0.5, and two negative studies score 0.5 and 0.2. Each cell shows the credit for one pair.
+
+| Positive score | Negative 0.5 | Negative 0.2 |
+|---:|---:|---:|
+| 0.8 | 1 | 1 |
+| 0.5 | 0.5 | 1 |
+{: .article-example-table }
+
+Three pairs are correctly ordered and one is tied, giving an AUC of (3 + 0.5) / 4 = 0.875.
 
 This has two practical consequences. First, a strictly increasing transformation preserves one predictor's AUC when ordering and ties remain unchanged. A high AUC therefore does not establish that an output of 0.8 is a clinically calibrated 80% probability. Second, the twelve findings receive equal weight regardless of prevalence. Common findings provide more positive training examples, but do not receive a larger coefficient in the final average. I need to inspect changes across all twelve targets, especially when a representation favors some anatomical structures over others.
 

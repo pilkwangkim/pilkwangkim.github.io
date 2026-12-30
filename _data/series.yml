@@ -22,3 +22,6 @@
 - id: kaggriculture-rl
   title: Kaggriculture RL — From Replays to Stronger Policies
   topic: kaggriculture
+- id: dtco-from-scratch
+  title: DTCO from Scratch
+  topic: dtco

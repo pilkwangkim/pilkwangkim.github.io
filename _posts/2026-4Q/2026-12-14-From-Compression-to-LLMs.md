@@ -489,6 +489,8 @@ We might hear eight zeros in a row when the wire goes live. All it takes is eigh
 ![The first eight bits could give eight on-time departures or the five reports ABACA. Each of these two strings has probability 1/256.](/assets/img/posts/2026-12-14-compression/fig-fair-prefixes.svg){: width="920" height="548" }
 _Figure 15. We read eight bits in each row and recover different numbers of reports. Each bracket spans one train’s codeword. The gaps are there to show the boundaries._
 
+What if the eighth bit **cuts through a codeword**? Seven zeros followed by a one tell us that seven trains left on time and the eighth did not. The final one still allows B, C or D. Their probabilities sum to $1/2$, so this prefix also has probability $(1/2)^7 \times (1/2)=1/256$.
+
 Write down any string of $n$ bits in advance. The probability that the stream starts with that string is $2^{-n}$. In this precise sense the wire carries what sounds like **random noise**. Even given the entire past, the next digit has an entropy of one bit, the most a binary digit can convey on average. If we could systematically improve our predictions of the next bit using the preceding ones, we could use those probabilities to compress a long stream further on average.
 
 What happened to the information in the reports? Eight independent reports contain $8 \times 1.75=14$ bits of information on average. The board recovers all eight reports under either code. **Packing the same information into 14 digits on average instead of 16 increased the information per digit.**
@@ -1420,7 +1422,7 @@ You can inspect the [code](/assets/data/compression/measure.py), the [token cost
 <details markdown="1">
 <summary>Numerical precision and conditions for reproducing the packets</summary>
 
-To make it easy to follow this short example all the way through, we kept both ends of the interval as large integers in Python. We ran the network on a single CPU thread in float32 and used float64 to normalize the probabilities and add them up. Two computers running a model with the same name won’t necessarily draw the same integer ruler. A boundary shift of just one division can change which token the receiver reads. From then on, the two ends work with different prefixes. We’ve verified the packet within one computing environment. To put it away for someone to open years from now, we’d need a file format that also specifies how to reproduce the numerical calculations.
+To make it easy to follow this short example all the way through, we kept both ends of the interval as large integers in Python. We ran the model on a single CPU thread using the bfloat16 weights from the checkpoint. We converted the output logits to float64 before normalizing and summing the probabilities. Two computers running a model with the same name won’t necessarily draw the same integer ruler. A boundary shift of just one division can change which token the receiver reads. From then on, the two ends work with different prefixes. We’ve verified the packet within one computing environment. To put it away for someone to open years from now, we’d need a file format that also specifies how to reproduce the numerical calculations.
 
 ![A one-slot shift in a boundary maps the same point to B at the encoder and A at the decoder.](/assets/img/posts/2026-12-14-compression/fig-d24.svg){: width="920" height="494" }
 _Figure 43b. Both arrows mark the same position. Shift the boundary one slot to the right and the two ends will also use different prefixes for their next prediction._
@@ -1466,7 +1468,7 @@ It’s still 9. The model gave 9 a probability of 56.42% and 8 a probability of 
 ![In both sentence orders, the current platform 9 has a larger share than the old platform 8.](/assets/img/posts/2026-12-14-compression/fig-91.svg){: width="920" height="490" }
 _Figure 46. Each bar spans the entire vocabulary. The model favours 9 over 8 in both orders. The rightmost segment gives the combined probability of all other tokens._
 
-For example, when the old number comes first, the probabilities of 8 and 9 sum to 60.17%. The remaining 39.83% goes to other digits and tokens that aren’t digits at all. These are next-token probabilities at the blank. We’d need a separate experiment to find out how often the model answers the question correctly in a chat.
+For example, when the old number comes first, the unrounded probabilities of 8 and 9 sum to 60.18%. The remaining 39.82% goes to other digits and tokens that aren’t digits at all. These are next-token probabilities at the blank. We’d need a separate experiment to find out how often the model answers the question correctly in a chat.
 
 ### 9.2 Put the news in one sentence
 
@@ -1487,6 +1489,8 @@ Now the model gives **72.30% to 8 and 16.13% to 9**. When we changed the wording
 {: .compression-table }
 
 Each entry is **the cost of the old number minus the cost of the current number**, in bits. A positive value means the current number got the wider interval. A negative value means the old one did. A rule that always picks the most recent platform number can’t account for what happened when we swapped the two sentences. The one-sentence results also show how easily the model can lose track of which number is current.
+
+Both rows give −2.16 bits because in each one-sentence example the old digit’s logit exceeded the current digit’s by exactly 1.5 nats. All six logit gaps measured in bfloat16 were multiples of 0.125 nats (about 0.18 bits). Agreement to two decimal places here gives little reason to expect a symmetric response to other changes.
 
 ![For both platform changes, the two-sentence gaps are positive and the one-sentence gaps are negative.](/assets/img/posts/2026-12-14-compression/fig-92.svg){: width="920" height="572" }
 _Figure 47. The axis shows old minus current code length. On the right, a filled dot means the old number came first and an open dot means the current number came first. Combining the sentences moves both cases left of zero._

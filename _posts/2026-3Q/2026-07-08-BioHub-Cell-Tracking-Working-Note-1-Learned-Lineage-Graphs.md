@@ -311,6 +311,8 @@ J_{\text{edge}}^{\text{adjusted}}
 {\sum_iD_i}.
 $$
 
+For example, two movies with denominators of 90 and 10 carry weights in a ratio of 9 to 1. With adjusted scores of 0.8 and 0.5, their combined score is (90 × 0.8 + 10 × 0.5) / 100 = 0.77. The first movie accounts for 90% of the denominator, which explains the difference from the simple mean of 0.65.
+
 Division scoring is separate. The description below records the rules used in early July.
 A ground-truth division is a fork in the lineage graph.
 Because the visible split time is subjective, the official metric allows a tolerance of one frame on either side of the annotated split.
@@ -446,9 +448,10 @@ The key classical refinements were:
    A simple guard is:
 
    $$
-   K_t=\min\!\left(N_t,\left\lceil\alpha N_{t-1}+\beta\right\rceil\right),
-   \qquad\text{keep the }K_t\text{ strongest candidates in frame }t.
+   K_t=\min\!\left(N_t,\left\lceil\alpha N_{t-1}+\beta\right\rceil\right).
    $$
+
+   Keep the $K_t$ strongest candidates in frame $t$.
 
 These steps control duplicate detections, unstable candidate counts, and coordinate errors before graph construction.
 
@@ -501,13 +504,12 @@ Division-like forks should be rare and physically plausible.
 ### 5.1 Combining Learned Edges With Motion Geometry
 
 The post-link assignment does not use learned probability alone.
-When the previous displacement of source node $$i$$ is available, its next
-position is predicted as:
+When node $$i$$ has a parent in the previous frame, use their displacement to predict the next position.
 
 $$
 \hat p_i
 =
-p_i+\lambda(p_i-p_{i-1}).
+p_i+\lambda(p_i-p_{\mathrm{parent}(i)}).
 $$
 
 The assignment cost for candidate target $$j$$ is:
@@ -521,7 +523,7 @@ C_{ij}
 $$
 
 Here $$q_{ij}$$ is the learned edge probability and $$\beta$$ determines how strongly learned evidence resolves a geometric tie.
-The current anchor uses $$\lambda=0.5$$ and $$\beta=0.75$$.
+The current anchor uses $$\lambda=0.5$$ and $$\beta=0.75\,\mu\mathrm{m}$$.
 Pairs outside the physical gate receive a large cost, and Hungarian assignment selects a one-to-one matching.
 
 <details markdown="1">
@@ -665,7 +667,7 @@ $$
 
 If an existing node is close to $$\mathbf m$$, the notebook reuses it.
 Otherwise, it may create a synthetic midpoint and refine it from the image with a local intensity-weighted centroid.
-The synthetic shift is capped:
+A shift over 3.2 µm leaves the original midpoint in place. The refined position is used only when
 
 $$
 d_{\mu m}(\hat{\mathbf m},\mathbf m)
@@ -831,6 +833,8 @@ p^*_{ij}
 Y_{ij}q_{ij}+(1-Y_{ij})(1-q_{ij}),
 $$
 
+The mean below assumes at least one annotated transition. An empty mask $$\mathcal M$$ contributes zero loss.
+
 $$
 \mathcal L_{\text{edge}}
 =
@@ -855,6 +859,8 @@ def sparse_edge_loss(logits, target):
     active_rows = target.sum(dim=1) > 0
     active_cols = target.sum(dim=0) > 0
     mask = active_rows[:, None] | active_cols[None, :]
+    if not mask.any():
+        return logits.sum() * 0.0
 
     probs = torch.softmax(logits, dim=0)
     bce = F.binary_cross_entropy(probs, target, reduction="none")
@@ -871,24 +877,24 @@ At inference, binary variables $$x_{ij}$$ select edges while appearance, disappe
 A simplified objective is:
 
 $$
-\min_{x,a,d,b}
+\min_{x,y,a,d,b}
 -\lambda_e\sum_{ij}q_{ij}x_{ij}
 +\lambda_a\sum_j a_j
 +\lambda_d\sum_i d_i
 +\lambda_b\sum_i b_i.
 $$
 
-The essential degree constraints are:
+The flow constraints tie starts and ends to selected nodes.
 
 $$
-\sum_i x_{ij}\le1,
-\qquad
-\sum_j x_{ij}\le1+b_i,
-\qquad
-b_i\in\{0,1\}.
+\begin{aligned}
+a_j+\sum_i x_{ij}&=y_j,\\
+d_i+\sum_j x_{ij}&=y_i+b_i,\\
+b_i+d_i&\le y_i,\qquad x,y,a,d,b\in\{0,1\}.
+\end{aligned}
 $$
 
-The first inequality prevents merges; the second allows one child normally and two when node $$i$$ is selected as a division.
+Here $$y_i$$ selects a node. Each selected node has one parent or starts a track ($$a_j=1$$), preventing merges. It has one child or ends a track ($$d_i=1$$), unless it divides. A dividing node has two children and cannot also end the track.
 
 ### 8.4 Positive-Unlabelled Loss For The Center Model
 
@@ -1128,7 +1134,7 @@ e_{\text{cons}}
 \|\hat p_f-\hat p_b\|_2.
 $$
 
-In this proposed rule, $$e_{\text{cons}}\le2.5\,\mu\mathrm{m}$$ would let temporal agreement bypass the image-space veto.
+Accept spans below 8 µm and reject spans above 12 µm. Within the inclusive 8–12 µm band, temporal agreement $$e_{\text{cons}}\le2.5\,\mu\mathrm{m}$$ lets a candidate bypass the Center check.
 
 <details markdown="1">
 <summary>Show snippet: adaptive Center gate and bidirectional consensus</summary>
@@ -1157,7 +1163,11 @@ if linear_context(previous_id, source_id, target_id, following_id):
 else:
     consensus_error = np.inf
 
-if consensus_error <= 2.5:
+if endpoint_distance_um < 8.0:
+    accept = True
+elif endpoint_distance_um > 12.0:
+    accept = False
+elif consensus_error <= 2.5:
     accept = True
 else:
     threshold = adaptive_center_threshold(endpoint_distance_um)

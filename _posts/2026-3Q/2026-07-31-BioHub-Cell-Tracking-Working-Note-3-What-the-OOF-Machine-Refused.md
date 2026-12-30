@@ -164,7 +164,7 @@ Four policies passed local gates, each on its own baseline. The division ensembl
 
 On July 15 I set the first promotion rules and a 3+2 submission sequence: an anchor, a candidate and its ablation, then up to two follow-ups. The plan was to build fold-correct predictions, identify a recoverable error, and test one small graph-editing policy. A policy would advance only if the complete graph improved overall, stayed non-negative on both embryos and met the fold and edit-budget checks below. Writing those conditions before the results was meant to keep a promising score from changing its own acceptance test.
 
-The official score is an adjusted edge Jaccard, which also penalizes predicting more nodes than the movie's estimated cell count, plus one tenth of a division Jaccard, both counted only where annotators labeled.
+The official score is an adjusted edge Jaccard, which also penalizes predicting more nodes than the movie's estimated cell count, plus one tenth of a division Jaccard, with matches scored on annotated regions. The node-count adjustment includes predictions across the entire movie, even outside annotated regions.
 An operator $$R$$ was promoted only if
 
 $$
@@ -174,13 +174,13 @@ $$
 \;\wedge\;
 \min_{k}\Delta S^{(k)}(R)\ge 0
 \;\wedge\;
-|R|\le n_{\max},
+\lvert R\rvert\le n_{\max},
 $$
 
-where $$\Delta S$$ is the exact change in the official combined score after replaying the full deterministic pipeline, $$p$$ ranges over the two embryo prefixes (a movie's ID prefix names its embryo), $$k$$ over the outer cross-fit folds, and $$|R|$$ is the edit count.
+where $$\Delta S$$ is the exact change in the official combined score after replaying the full deterministic pipeline, $$p$$ ranges over the two embryo prefixes (a movie's ID prefix names its embryo), $$k$$ over the outer cross-fit folds, and $$\lvert R\rvert$$ is the edit count.
 Each check was recorded separately, so each refusal named its reason; the last three did most of the refusing.
 
-On 2026-07-18 the host patched an exploit in the division metric (full leaderboard rescore announced 2026-07-23), and the condition Note 2 described became stricter and local: a parent-side node matched to a ground-truth node, a genuine fork there, two daughter branches that do not immediately merge again, and one-to-one assignment between predicted forks and ground-truth divisions.
+On 2026-07-18 the host patched an exploit in the division metric (full leaderboard rescore announced 2026-07-23), and the condition Note 2 described became stricter and local: a parent-side node matched to a ground-truth node, a fork at that node or its immediate successor, a match for each ground-truth daughter lineage on a distinct downstream branch, no immediate remerging of the branches, and one-to-one assignment between predicted forks and ground-truth divisions.
 Roughly $$0.028$$ came off the top of the board, so part of the gap Note 2 reasoned about was the old metric.
 No submission of mine was scored under both versions; from my pipeline's shape I infer that it did not use the exploit, but without an exact rescore I cannot verify that the July readings are all on one unchanged scale.
 
@@ -206,10 +206,10 @@ Of roughly $$25{,}150$$ remaining edge false negatives (FNs), $$11{,}020$$ had *
 
 ```text
 An edge FN between two matched nodes is an association error.
-An edge FN between two unmatched nodes is a detection error
-wearing an association error's clothes.
+An edge FN with two unmatched endpoints can reflect missed detections
+or nodes removed by the ILP or subsequent pruning.
 A ranker restricted to the existing matched nodes cannot recover those edges.
-Reaching them requires different detections, coordinates or node proposals.
+Recovery can also come from restoring nodes removed after detection.
 ```
 
 The unmatched endpoints made detection coverage a priority. The replay built at that point cached the detections, however, so it could test changes to links but could not yet regenerate nodes. Section 2 covers those fixed-node experiments; Section 3 follows the detection changes tested while that capability was missing.
@@ -359,7 +359,7 @@ I stopped this hyperedge composition because its extra solver choices did not su
 
 **The candidate union exceeded its declared budget.**
 My 07-28 survey (section 6) had ranked this idea first: keep several graph hypotheses alive and let a joint optimizer arbitrate.
-Two days later its predeclared gates stopped it: the union of the frozen graph, five other detection blends and the proposal model raised node recall from $$0.943001$$ to $$0.965008$$, but recovered only $$38.61\%$$ of the frozen graph's node misses against a gate of $$40\%$$, and needed $$25.98$$ novel points per frame against a gate of $$6$$.
+Two days later its predeclared gates stopped it: the union of the frozen graph, five other detection blends and the proposal model raised pooled node recall from $$0.943001$$ to $$0.965008$$, but recovered only $$38.61\%$$ of the frozen graph's node misses against a gate of $$40\%$$, and needed $$25.98$$ novel points per frame against a gate of $$6$$.
 
 The union can recover $$1{,}704$$ missed ground-truth edges, but they sit inside $$649{,}702$$ candidates outside the frozen graph.
 With fixed ground truth and matching, recovering a missed true edge raises TP and lowers FN, leaving $$TP+FP+FN$$ unchanged; an added false edge increases that denominator. For independent additions under these assumptions, the break-even precision is $$p^{*}=J/(1+J)=0.422315$$ at $$J=0.731046$$. One proposal-source pattern cleared it in both prefixes and all four folds, at $$0.526814$$. That proxy omitted node-count and downstream graph effects, so a complete replay was still needed.
@@ -376,7 +376,7 @@ On 07-28, with most candidates refused, an error analysis measured the error bud
 | --- | ---: |
 | official score | 0.725553 |
 | edge TP / FP / FN | 109,363 / 20,715 / 19,520 |
-| node recall | 0.9477 |
+| node recall (mean over movies) | 0.9477 |
 | division TP / FP / FN | 4 / 720 / 147 |
 {: #biohub-table-4 .biohub-table .biohub-numeric style="--c1: 50%; --c2: 50%; --table-min: 0; --label1: 'term'; --label2: 'value'" }
 
@@ -407,7 +407,9 @@ It recovered nine division true positives at a small edge-Jaccard cost.
 
 **The sanity check.** A first approval in a new channel is where a blind spot of the local criterion would show, so the ensemble went to the board with its single-seed control.
 Both read $$0.916$$, $$+0.004$$ over the $$0.912$$ configuration: the board registered the division channel and could not separate the ensemble from its control.
-The local division gain was below $$0.001$$, while the Public difference was $$0.004$$. A promoted edge edit of similar local size had left the displayed Public score unchanged (Section 7). That contrast motivated further division experiments, although one rounded pair could not establish a transfer rate or separate the division term from changes to edges.
+The local division gain was below $$0.001$$, while the Public difference was $$0.004$$. A promoted edge edit of similar local size had left the displayed Public score unchanged (Section 7). That contrast motivated further division experiments, although a single pair of three-decimal scores could not establish a transfer rate or separate the division term from changes to edges.
+
+The choice of control matters. Against the previous configuration the ensemble gained 0.916 − 0.912 = 0.004. Against the single seed the displayed difference was 0.916 − 0.916 = 0.000. Only the second comparison addresses the value of adding a seed.
 
 **The third seed** was diverse (out-of-fold score correlations of about $$0.69$$ and $$0.84$$ against the two promoted models) and positive alone, yet the three-seed ensemble scored below the two-seed one; its folds chose three different action fractions, spanning a factor of nearly three, which raised a stability concern for this selected rule.
 
@@ -473,7 +475,7 @@ That became clause C6: a candidate must finish on the hidden set within the time
 ## 9. Before Comparing the Approvals: What Each Was Measured Against
 
 Ranking the four approvals needs a shared reference.
-By the end of July seven $$199$$-movie local reference graphs were in simultaneous use, never reconciled: $$0.6006730$$, $$0.6529429$$, $$0.6996400$$, $$0.7255533$$, $$0.7347169$$, $$0.7395609$$ and $$0.7405959$$; node recall across them spans roughly $$0.880$$ to $$0.948$$.
+By the end of July seven $$199$$-movie local reference graphs were in simultaneous use, never reconciled: $$0.6006730$$, $$0.6529429$$, $$0.6996400$$, $$0.7255533$$, $$0.7347169$$, $$0.7395609$$ and $$0.7405959$$; mean per-movie node recall spans roughly $$0.880$$ to $$0.948$$.
 On graphs that far apart the same edit has a different denominator, and the available errors and downstream interactions differ. An operator may benefit from a weaker reference, but that is not guaranteed:
 
 | promoted policy | measured delta | reference graph it was measured on |

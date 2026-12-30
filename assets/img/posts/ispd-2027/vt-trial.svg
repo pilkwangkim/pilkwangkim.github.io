@@ -42,14 +42,14 @@
 <text x="29" y="348" text-anchor="start" fill="#007964" font-size="18" font-weight="600">More slack</text>
 <path d="M153 320L500.7 320.0" stroke="#cddae2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <path d="M508 320L499.7 323.818L499.7 316.182Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#cddae2"/>
-<path d="M458 320L277 320" stroke="#007964" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<path d="M458 309L458 331" stroke="#142e45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<circle cx="363" cy="320" r="6.5" fill="#fff" stroke="#142e45" stroke-width="2.2"/>
+<path d="M370 320L277 320" stroke="#007964" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M370 309L370 331" stroke="#142e45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="458" cy="320" r="6.5" fill="#fff" stroke="#142e45" stroke-width="2.2"/>
 <circle cx="277" cy="320" r="7.5" fill="#007964" stroke="#fff" stroke-width="1.6"/>
-<path d="M363 302L284.4 302.0" stroke="#007964" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M458 302L284.4 302.0" stroke="#007964" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <path d="M277 302L285.4 298.136L285.4 305.864Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
-<text x="458" y="353" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">Required</text>
-<text x="363" y="353" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">Old</text>
+<text x="370" y="353" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">Required</text>
+<text x="458" y="353" text-anchor="middle" fill="#52677b" font-size="17" font-weight="500">Old</text>
 <text x="277" y="353" text-anchor="middle" fill="#007964" font-size="17" font-weight="600">Earlier</text>
 <text x="29" y="415" text-anchor="start" fill="#142e45" font-size="19" font-weight="700">Hold at H</text>
 <text x="29" y="441" text-anchor="start" fill="#bd432d" font-size="18" font-weight="600">Less slack</text>

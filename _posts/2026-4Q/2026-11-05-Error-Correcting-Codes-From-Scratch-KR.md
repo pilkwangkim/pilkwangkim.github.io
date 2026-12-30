@@ -24,9 +24,9 @@ image:
 
 [Read in English]({{ site.baseurl }}/posts/Error-Correcting-Codes-From-Scratch/) · [Python 구현]({{ site.baseurl }}/assets/code/error-correcting-codes.py) · [실행용 notebook]({{ site.baseurl }}/assets/notebooks/error-correcting-codes-ko.ipynb)
 
-송신자가 네 bit로 만들 수 있는 열여섯 **message** 중 하나를 골라 다른 정보를 덧붙이지 않고 보냈습니다. 수신자가 받은 값은 `1001`입니다. 처음부터 `1001`을 보낸 걸까요? 아니면 `1011`을 보냈는데 왼쪽에서 세 번째 bit가 1에서 0으로 바뀌었을까요? 두 경우 모두 가능하고, 다른 원본도 있을 수 있습니다.
+네 bit로 표현할 수 있는 **message**는 열여섯 가지입니다. 송신자가 그중 하나를 골라 아무 정보도 덧붙이지 않고 보냈습니다. 수신자가 받은 값은 `1001`입니다. 처음부터 `1001`을 보낸 걸까요? 아니면 `1011`을 보냈는데 왼쪽에서 세 번째 bit가 1에서 0으로 바뀌었을까요? 두 경우 모두 가능하고, 다른 원본도 있을 수 있습니다.
 
-전송 중 어느 위치에서 몇 bit가 바뀔지 아무런 제한이 없다면 열여섯 message 모두 `1001`로 바뀔 수 있습니다. 이 조건에서는 전송 길이를 고정한 채 bit를 더 붙여도 언제나 원본을 복구할 수는 없습니다. 전송 도중에 bit가 여러 개 뒤집히면 서로 다른 두 message의 전송값이 같아질 수 있기 때문입니다. 따라서 오류 복구를 설계할 때는 **어떤 오류까지 반드시 고칠 것인지**부터 정해야 합니다.
+전송 중 어느 위치에서 몇 bit가 바뀔지 아무런 제한이 없다면 열여섯 message 모두 `1001`로 바뀔 수 있습니다. 이 조건에서는 전송 길이를 고정한 채 bit를 더 붙여도 언제나 원본을 복구할 수는 없습니다. 전송 도중에 여러 bit가 뒤집히면 서로 다른 두 message를 보냈어도 수신값이 같아질 수 있기 때문입니다. 따라서 오류 복구를 설계할 때는 **어떤 오류까지 반드시 고칠 것인지**부터 정해야 합니다.
 
 먼저 **오류가 없거나 bit 하나만 뒤집힌 모든 경우에 원래 message를 복구하는 것**을 목표로 삼겠습니다. 이것이 “최대 한 bit 오류를 고친다”는 뜻입니다. 실제 channel에서 두 bit 오류가 절대 생기지 않는다거나 수신자가 오류 개수를 이미 안다고 가정하지는 않습니다. 설계한 code가 이 범위의 오류를 모두 고칠 수 있는지는 따로 증명해야 합니다.
 
@@ -210,7 +210,7 @@ $$
 
 수신자는 $r$이 codebook $C$에 들어 있는지 검사합니다. $1\le w(e)\le t<d_{\min}$이라면, 오류가 섞인 값이 다른 codeword와 같아질 수는 없습니다. 만약 같아진다면 두 codeword 사이의 거리가 $d_{\min}$보다 작다는 뜻이 되어 minimum distance의 정의에 어긋납니다. 따라서 이 범위의 오류는 모두 찾아낼 수 있습니다.
 
-반대로 $d_{\min}\le t$라고 합시다. 가장 가까운 두 codeword를 고르고, 서로 다른 위치를 모두 뒤집으면 한쪽이 다른 쪽으로 바뀝니다. 필요한 flip은 $t$번 이합니다. 받은 값이 다른 정상적인 codeword이므로, codeword인지 검사하는 것만으로는 오류를 알 수 없습니다. 따라서
+반대로 $d_{\min}\le t$라고 합시다. 가장 가까운 두 codeword를 고르고, 서로 다른 위치를 모두 뒤집으면 한쪽이 다른 쪽으로 바뀝니다. 필요한 flip은 $t$번 이하입니다. 받은 값이 다른 정상적인 codeword이므로, codeword인지 검사하는 것만으로는 오류를 알 수 없습니다. 따라서
 
 $$
 \begin{gathered}
@@ -237,7 +237,7 @@ $$
 
 $d_{\min}>2t$라면 이 부등식은 성립할 수 없습니다. 따라서 서로 다른 codeword를 중심으로 한 ball은 겹치지 않습니다. 실제 오류가 최대 $t$개라면, 보낸 codeword는 수신값에서 거리가 $t$ 이하이므로 반드시 후보에 들어갑니다. Ball이 겹치지 않으므로 같은 조건을 만족하는 다른 codeword는 없습니다. 즉, 후보가 하나는 존재하고 둘 이상일 수는 없습니다. 수신자는 이 유일한 codeword를 고르면 됩니다.
 
-반대로 두 codeword가 $d\le2t$개 위치에서 다르다고 합시다. 두 codeword의 bit가 같은 위치는 그대로 두고, 다른 위치 중 대략 절반은 한쪽 codeword에서, 나머지는 다른 쪽에서 골라 $r$을 만들 수 있습니다. $r$에서 두 codeword까지의 거리는 각각 $\lfloor d/2\rfloor$와 $\lceil d/2\rceil$이며, 둘 다 $t$ 이합니다. 두 기호는 각각 정수로 내림과 올림을 뜻합니다. 예를 들어 $d=3$이면 두 거리는 1과 2입니다. 두 codeword 모두 최대 $t$번의 flip으로 $r$이 될 수 있으므로, 어떤 decoder를 쓰더라도 항상 둘을 구분할 수는 없습니다. 따라서
+반대로 두 codeword가 $d\le2t$개 위치에서 다르다고 합시다. 두 codeword의 bit가 같은 위치는 그대로 두고, 다른 위치 중 대략 절반은 한쪽 codeword에서, 나머지는 다른 쪽에서 골라 $r$을 만들 수 있습니다. $r$에서 두 codeword까지의 거리는 각각 $\lfloor d/2\rfloor$와 $\lceil d/2\rceil$이며, 둘 다 $t$ 이하입니다. 두 기호는 각각 정수로 내림과 올림을 뜻합니다. 예를 들어 $d=3$이면 두 거리는 1과 2입니다. 두 codeword 모두 최대 $t$번의 flip으로 $r$이 될 수 있으므로, 어떤 decoder를 쓰더라도 항상 둘을 구분할 수는 없습니다. 따라서
 
 $$
 \begin{gathered}
@@ -428,7 +428,7 @@ $$
 
 $\lvert C\rvert$는 $C$에 들어 있는 codeword의 개수입니다. 자유롭게 고르는 네 좌표는 3, 5, 6, 7번 위치의 message bit이고, 나머지 세 bit는 check 조건으로 정해집니다. 각 message bit에 0 또는 1을 넣을 수 있으므로 codeword는 열여섯 개입니다. 앞서 message를 직접 세어 얻은 결과와 같습니다. Dimension이 4라고 해도, 실수에서처럼 vector가 무한히 많은 것은 아닙니다.
 
-Encoder의 각 출력 bit는 정해진 message bit들을 XOR한 값이므로, encoder도 linear map으로 쓸 수 있습니다. 네 message bit를 column vector $m=(d_1,d_2,d_3,d_4)^T$로 나타냅니다. **Generator matrix**는 각 출력 bit를 구할 때 어떤 입력 bit를 쓰는지 행별로 기록한 것입니다. 예를 들어 행 $(1,1,0,1)$은 $p_1=d_1+d_2+d_4$를 계산하고, 행 $(1,0,0,0)$은 $d_1$을 그대로 복사합니다. Message를 **column vector**로 놓았으므로 입력 네 bit를 출력 일곱 bit로 바꾸는 matrix의 크기는 $7\times4$입니다.
+Encoder의 각 출력 bit는 정해진 message bit들을 XOR한 값이므로, encoder도 linear map으로 쓸 수 있습니다. 네 message bit를 column vector $m=(d_1,d_2,d_3,d_4)^T$로 나타냅니다. **Generator matrix**의 각 행을 보면 출력 bit 하나를 계산할 때 어떤 입력 bit들을 더해야 하는지 알 수 있습니다. 예를 들어 행 $(1,1,0,1)$은 $p_1=d_1+d_2+d_4$를 계산하고, 행 $(1,0,0,0)$은 $d_1$을 그대로 복사합니다. Message를 **column vector**로 놓았으므로 입력 네 bit를 출력 일곱 bit로 바꾸는 matrix의 크기는 $7\times4$입니다.
 
 $$
 \begin{gathered}
@@ -567,7 +567,7 @@ d_{\min}=\min_{c\in C,\ c\ne0}w(c).
 \tag{26}
 $$
 
-모든 codeword 쌍을 비교하는 대신 $H$의 열을 살펴보겠습니다.
+모든 codeword 쌍의 거리를 직접 재지 않아도 $H$의 열에서 답을 찾을 수 있습니다.
 
 1. Weight가 1인 vector는 codeword일 수 없습니다. Syndrome이 $H$의 열 하나와 같은데, 모든 열이 zero vector가 아니기 때문입니다.
 2. Weight가 2인 vector도 codeword일 수 없습니다. Syndrome은 $H$의 서로 다른 두 열의 합입니다. 이 합이 0이라면 양쪽에 한 열을 더했을 때 두 열이 같다는 결론이 나오므로 모순입니다.
@@ -575,9 +575,9 @@ $$
 
 따라서 $d_{\min}=3$입니다. **$[7,4,3]$**은 길이가 7이고 dimension이 4이며 minimum distance가 3이라는 표기입니다. 이 code로는 모든 single-bit 오류를 고칠 수 있습니다. 또한 받은 word $r$을 고치지 않고 $Hr$만 검사하면, 두 bit가 뒤집힌 경우에도 결과가 0이 아니므로 오류가 있다는 사실을 알 수 있습니다. 하지만 **$Hr\ne0$이라는 결과만으로 한 bit 오류와 두 bit 오류를 구별할 수는 없습니다.** 이 결과를 보고 어느 bit를 바꿀지 정하는 일은 오류를 발견하는 것과 별개의 단계입니다.
 
-열여섯 codeword를 각각 중심으로 한 반지름 1의 ball은 서로 겹치지 않으며, 각각 여덟 word를 포함합니다. 이 ball들이 가능한 일곱 bit word 128개를 빠짐없이 포함하므로, 모든 word는 정확히 하나의 ball에 들어갑니다. 이런 code를 **perfect code**라고 합니다. 따라서 어떤 수신값이 들어오더라도 표준 single-error decoder는 거리 1 이내에서 codeword 하나를 찾습니다. 이 decoder가 “반지름 1 안에 codeword가 없다”고 판단할 수 있는 수신값은 없습니다.
+열여섯 codeword를 각각 중심으로 한 반지름 1의 ball은 서로 겹치지 않으며, 각각 여덟 word를 포함합니다. 이 ball들이 가능한 일곱 bit word 128개를 빠짐없이 포함하므로, 모든 word는 정확히 하나의 ball에 들어갑니다. 이런 code를 **perfect code**라고 합니다. 따라서 어떤 수신값이 들어오더라도 표준 single-error decoder는 거리 1 이내에서 codeword 하나를 찾습니다. 두 bit가 뒤집혀도 decoder가 볼 때는 한 bit만 고치면 되는 상황과 구별되지 않습니다.
 
-Perfect는 모든 오류를 고친다는 뜻이 아닙니다. 오류가 두 개 이상이면 받은 값이 **원래 보낸 codeword가 아닌 다른 codeword의 ball**에 들어갈 수 있습니다. 이 경우 decoder는 그 ball의 중심을 원래 보낸 codeword로 잘못 판단합니다.
+Perfect는 모든 오류를 고친다는 뜻이 아닙니다. 수신값이 원래 보낸 codeword와 두 자리 이상 다르면 반지름 1인 원래의 ball을 벗어납니다. 이 code에서는 ball들이 모든 word를 빠짐없이 덮으므로 수신값은 **반드시 다른 codeword의 ball에 들어갑니다.** Decoder는 그 ball의 중심을 원래 보낸 codeword로 잘못 판단합니다.
 
 ## 10. 두 bit 오류를 잘못 고쳐 다른 message가 나오는 이유
 {: id="10-두-비트-오류를-고치려다가-다른-메시지를-내놓을-수-있다" }
@@ -598,10 +598,20 @@ $$
 <source media="(max-width: 560px)" srcset="{% include media-url.html src='/assets/img/posts/2026-11-05-error-correcting-codes/fig-04-miscorrection-mobile.svg' %}" width="480" height="890">
 <img src="/assets/img/posts/2026-11-05-error-correcting-codes/fig-04-miscorrection.svg" width="960" height="585" alt="Channel에서 3번과 5번 bit가 뒤집히면 받은 값은 다른 codeword에 더 가까워집니다. Decoder가 6번 bit를 뒤집으면 원본이 아닌 다른 codeword가 됩니다.">
 </picture>
-<figcaption markdown="span">그림 4. 앞의 두 빨간 flip은 channel에서 생긴 오류입니다. 받은 값 `0100111`은 check를 통과하지 못합니다. 마지막 flip은 decoder가 한 수정이며, 그 뒤의 후보 `0100101`은 모든 check를 통과합니다. 하지만 후보에서 읽은 message는 원본과 다릅니다.</figcaption>
+<figcaption markdown="span">그림 4. 앞의 두 빨간 flip은 channel에서 생긴 오류입니다. 받은 값 `0100111`은 check를 통과하지 못합니다. 마지막으로 decoder가 bit 하나를 더 뒤집습니다. 이렇게 얻은 후보 `0100101`은 모든 check를 통과합니다. 하지만 후보에서 읽은 message는 원본과 다릅니다.</figcaption>
 </figure>
 
-이렇게 잘못 고치는 경우를 **miscorrection**이라고 합니다. Syndrome 계산 자체는 맞습니다. 어떤 check가 실패했는지도 정확히 알려줍니다. 문제는 이 결과를 한 bit 오류라고 해석한 데 있습니다. 여러 bit가 뒤집혀도 같은 syndrome이 나올 수 있기 때문입니다.
+이번에는 수신값을 고정하고, 어떤 전송 과정이 그 값을 만들었는지 거꾸로 짚어 보겠습니다.
+
+| 보낸 codeword | 뒤집힌 위치 | 받은 값 |
+|---|---|---|
+| `0110011` | 3, 5 | `0100111` |
+| `0100101` | 6 | `0100111` |
+{: .article-example-table }
+
+수신자가 보는 마지막 열은 같습니다. 오류가 최대 한 개라는 조건이 있어야 첫째 줄을 배제할 수 있습니다.
+
+이렇게 잘못 고치는 경우를 **miscorrection**이라고 합니다. Syndrome 계산 자체는 맞습니다. 어떤 check가 실패했는지도 정확히 알려줍니다. 오류가 한 bit에서만 생겼다고 가정한 순간, 잘못된 위치를 고르게 됩니다. 여러 bit가 뒤집혀도 같은 syndrome이 나올 수 있기 때문입니다.
 
 Syndrome이 0이어도 알 수 있는 것은 $r$이 codeword라는 사실뿐입니다. `0110011`의 3, 5, 6번 bit를 뒤집으면 `0100101`이 되고, 모든 check를 통과합니다. 따라서 이 결과는 “오류를 찾지 못했다”는 뜻이지 반드시 “오류가 없다”는 뜻은 아닙니다. 오류가 최대 몇 개 생겼는지 모르는 상태에서는 둘을 같은 말로 쓸 수 없습니다.
 
@@ -869,7 +879,7 @@ Code를 설계할 때는 어떤 오류를 고쳐야 하는지, bit를 얼마나 
 
 **더 긴 Hamming code.** Parity check가 $a$개라고 합시다. 서로 다르고 zero vector가 아닌 모든 $a$ bit column을 모으면 열이 $n=2^a-1$개인 parity-check matrix가 됩니다. Identity matrix를 이루는 열들도 포함하므로 rank는 $a$이고, message의 dimension은 $k=n-a$입니다. 9절과 같은 열의 성질을 이용하면 $a\ge2$에서 minimum distance가 3이므로, parameter는 $[2^a-1,\,2^a-1-a,\,3]$입니다. 예를 들어 check가 네 개면 $[15,11,3]$ code가 되어 message 열한 bit를 열다섯 bit로 보냅니다. block이 길어지면 rate는 1에 가까워지지만, 반드시 복구할 수 있는 오류는 여전히 block당 하나입니다. Rate가 높아진다고 더 많은 오류를 고칠 수 있는 것은 아닙니다.
 
-**Burst와 interleaving.** **Burst**는 전송 중 짧은 연속 구간에 오류가 몰리는 경우입니다. **Interleaver**는 여러 codeword의 bit를 섞어 보내고, 수신자는 받은 뒤 원래 묶음으로 되돌립니다. 예를 들어 일곱 bit codeword 세 개 $A,B,C$의 bit를 $A_1,B_1,C_1,A_2,B_2,C_2,\ldots,A_7,B_7,C_7$ 순서로 보냅니다. 다른 오류 없이 연속된 세 위치 안에서만 bit가 뒤집히면, 각 codeword에는 최대 한 bit씩만 오류가 남습니다. 원래 묶음으로 되돌리면 각 block의 single-error decoder로 고칠 수 있습니다. Interleaver 자체가 오류를 고치는 것은 아니며, 얼마나 효과가 있는지는 burst의 형태와 함께 사용하는 code에 달려 있습니다. [MIT 6.02][mit]
+**Burst와 interleaving.** **Burst**는 전송 중 짧은 연속 구간에 오류가 몰리는 경우입니다. **Interleaver**는 여러 codeword의 bit를 섞어 보내고, 수신자는 받은 뒤 원래 묶음으로 되돌립니다. 예를 들어 일곱 bit codeword 세 개 $A,B,C$의 bit를 $A_1,B_1,C_1$, $A_2,B_2,C_2$, $\ldots$, $A_7,B_7,C_7$ 순서로 보냅니다. 다른 오류 없이 연속된 세 위치 안에서만 bit가 뒤집히면, 각 codeword에는 최대 한 bit씩만 오류가 남습니다. 원래 묶음으로 되돌리면 각 block의 single-error decoder로 고칠 수 있습니다. Interleaver 자체가 오류를 고치는 것은 아니며, 얼마나 효과가 있는지는 burst의 형태와 함께 사용하는 code에 달려 있습니다. [MIT 6.02][mit]
 
 **Reed–Solomon code.** Bit 하나를 symbol로 사용하는 대신, 더 큰 finite field의 원소를 **symbol**로 씁니다. Finite field는 원소 수가 유한한 field입니다. 예를 들어 symbol 하나가 여덟 bit를 묶은 한 byte를 나타낼 수 있습니다. 같은 byte 안에서 여러 bit가 바뀌어도 symbol 오류는 하나로 세고, 두 byte의 값이 바뀌면 symbol 오류 두 개로 셉니다. QR code 개발사 DENSO WAVE에 따르면 QR code도 Reed–Solomon redundancy를 사용합니다. 다만 문서의 복구 수준은 codeword 기준입니다. 인쇄된 QR code에서 같은 비율의 면적을 아무 곳이나 훼손해도 복구된다는 뜻은 아닙니다. [DENSO WAVE][qr]
 

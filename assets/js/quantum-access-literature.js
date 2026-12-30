@@ -15,7 +15,12 @@
   const BRANCHES = ['all','foundations','mode-coupling','scattering','device-design'];
   const normalizeDoi = (doi) => String(doi || '').trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '').toLowerCase();
   const pairKey = (a, b) => [a, b].sort().join('~');
-  const referenceLabel = (key) => { const match = String(key || '').match(/(\d+[a-z]?)$/i); return match ? '[' + match[1] + ']' : ''; };
+  const referenceLabel = (key) => {
+    const text = String(key || '');
+    // APS keys end in Cc<citation>R<item>. A single citation can list several items.
+    const match = text.match(/Cc(\d+)R\d+$/i) || text.match(/(\d+[a-z]?)$/i);
+    return match ? '[' + match[1] + ']' : '';
+  };
 
   function computeCouplings(nodes) {
     const seeds = nodes.filter((node) => node.seed);

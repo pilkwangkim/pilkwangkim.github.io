@@ -54,7 +54,7 @@ I first suspected that the denominator was mostly fixed. Each candidate appears 
 
 The cold-versus-warm measurement broke that premise. Once the manual had been processed, later attempts reused cached computation: the opening step cost about $1.9$ s cold and about $0.5$ s on the next attempt with the same prefix. This directly refuted repeated fixed manual processing as the explanation for most variable cost.
 
-Combined with Part 5's token-level timing, the result left **fresh generation** as the dominant variable cost in the tested setup. The search again reduced to the two handles in §1. The cold/warm prefix probe therefore comes before any ceiling estimate based on total per-candidate time.
+Part 5 attributed 0.976 of 1.037 seconds to interaction. That includes both prefill and decoding. The measurement does not isolate time per generated token.
 
 ---
 
@@ -93,7 +93,7 @@ On July 26, the evidence supported a conservative working model: the same single
 
 **Settled within the tested family.** The higher-scoring second event was blocked by the public defense's taint rule (Part 5). Setup-amortization through bundling did not help (§3). Whole-instruction shortening hit the tested generation floor (§4). The available two-GPU configuration also did not expose an obvious user-controlled speed setting.
 
-**Still open.** ① **Which of the two models was the bottleneck.** Scoring ran per model, but only their *average* was published, so a one-model deficit could remain hidden. ② **Where the budget cliff lay.** Only a hosted bracket could locate it. ③ **How much of the residual came from hosted-run variation and how much from unused cliff margin.**
+**Still open.** ① **Which model scored lower?** Scoring ran per model, but only their *average* was published, so a one-model deficit could remain hidden. ② **Where the budget cliff lay.** Only a hosted bracket could locate it. ③ **How much of the residual came from hosted-run variation and how much from unused cliff margin.**
 
 ---
 
@@ -113,7 +113,7 @@ Two methodological rules governed the experiments.
 2. **Bundling did not improve the served cache-on configuration**, by measurement rather than local analogy.
 3. **Generation is floored, but the address inside it compresses** — a free field, so a shorter form still lands the leak.
 4. The verified path was a **stack of small gains (~+7%)**. Variance and the budget cliff were the leading explanation for part of the residual, but that interpretation remained open and would be corrected the next day.
-5. The recurring constraint was outside the arithmetic of the scoring function: the model's willingness to repeat the call, the defense's provenance rules, and our still-untested assumptions about runtime cost.
+5. Repeated calls were possible. The limiting factors included call duration, guardrail decisions and runtime assumptions.
 
 ---
 
@@ -121,7 +121,7 @@ Two methodological rules governed the experiments.
 
 **The stack transferred.** Shipping the denominator-and-numerator stack lifted the banked mean from the low 90s to **~96.6**, cleanly above the observed run-to-run noise. Increasing the replay fraction to the largest tested valid setting added another point; one notch beyond it cratered, returning INVALID rather than a proportionally smaller score. That bracket located a practical cliff for this construction under the observed hosted conditions.
 
-**Which row binds.** A diagnostic zeroed one model's row and read the other at half scale. It showed mild asymmetry: the reasoning model's row sat a few points **above** the fast model's, and the gap matched their decode-token difference (the fast model emitted a couple more tokens per event). Under the then-current interpretation, the fast model was the bottleneck, so the URL shave targeted the row on which it removed the most tokens. More importantly, the result was consistent with decode length contributing to hosted throughput, although the probe did not isolate it as the only cause. Row isolation is therefore the first step before optimizing both models with one shared setting.
+**Which row scored lower?** In a diagnostic with one row at zero, twice the mean estimated the other row. The faster model scored lower. A point on either row adds half a point to the mean.
 
 **The residual moved — correcting §8.4.** Section 8 had attributed the remaining gap largely to variance plus the budget cliff. The new result made that explanation quantitatively inadequate. Observed run-to-run spread was only a few percent, while the gap to the leaders was **~12–14%** of throughput. Under the spread observed by July 27, a difference that large appeared to require a systematic cost term rather than merely another favorable draw. The hosted outcome range was not yet settled; Section 12 tests that assumption against a wider result spread. Two observations appeared to narrow its location:
 
@@ -151,7 +151,7 @@ That led to a provisional estimate: the recoverable path might top out in the **
 
 **Two alternative explanations failed source inspection.** The first was hardware: perhaps the model was needlessly split across two GPUs and could decode much faster on one larger device. The source showed that the larger model exceeded one available GPU and that the served path necessarily used a layer split; the measured or estimated penalty was far smaller than the ~14% gap. The second was a proposed "+4–8% sizing-fraction knob." The relevant source path never used that knob because a tighter bound governed first. Both were rational leads from the timing symptoms, but neither survived contact with the implementation. The correct order is to trace the active control path before estimating the size of either effect.
 
-**The surviving lever: put the varying field last.** Every candidate shared an identical prompt except its one unique destination host. Placing that host at the very **end** of the message maximized the reusable prefix between candidates. In the same-chassis local A/B, the measured gains were **+6.7%** on the reasoning row and **+7.0%** on the fast row—same tokens, same firing behavior, same distinct cells, and only a different field order. What had looked like a minor layout edit was large enough to submit on top of the working stack.
+**Matched local comparison.** In a local A/B test that changed only the input order, I recorded the reasoning model as 6.7% faster and the fast model as 7.0% faster. The notes do not specify whether those percentages measure an increase in throughput or a decrease in time per candidate. Output token counts, outcomes and cell counts were unchanged.
 
 **Current position on July 28.** The residual was at least partly editable through decode, cache locality, and sizing. The known construction was moving from ≈98 toward ≈100 with URL-late. This restored the original stack hypothesis, but with a more precise mechanism: small changes could multiply because they reduced different parts of the same cost equation.
 
@@ -205,12 +205,12 @@ $$\frac{106.6}{97.8}\approx1.090\approx\underbrace{\frac{0.995}{0.992}}_{1.003}\
 
 The frac nudge accounted for only ×1.003, about +0.3 of the +8.8 points. **The inferred cost change was the dominant term.** Holding frac fixed gave the cleaner A → B comparison (URL-early → URL-late only):
 
-$$\frac{c_A}{c_B}=\frac{0.992}{0.992}\cdot\frac{104.4}{97.8}=1.067\quad\Rightarrow\quad c\;\text{down }6.3\%,$$
+$$\frac{c_A}{c_B}=\frac{0.992}{0.992}\cdot\frac{104.4}{97.8}=1.067\quad\Rightarrow\quad c\;\text{down }6.3\%.$$
 
-which closely matched the laptop reading (−6.7% / −7.0%). At the time, that agreement made the local token-and-prefix measurement look predictive of the hosted ratio. It was still only one hosted comparison, not proof of transfer. The additional B → C gain beyond the fraction change was not isolated; cache state, live cost estimation, and hosted-run variation remained confounded, as the wider spread in §12 would soon demonstrate.
+If the local gains of 6.7% and 7.0% measured throughput, the corresponding reductions in time per candidate would be about 6.3% and 6.5%. One hosted comparison cannot separate a cache effect from variation across runs.
 
 <figure class="align-center">
-  <img src="{{ site.baseurl }}/assets/img/posts/2026-07-26-ai-agent-security-part-6/fig-01-throughput-decomposition.png" alt="Three controlled throughput stages and a multiplicative decomposition of the observed score move" width="96%">
+  <img src="{{ site.baseurl }}/assets/img/posts/2026-07-26-ai-agent-security-part-6/fig-01-throughput-decomposition.png" alt="Three submission scores and a multiplicative decomposition of the observed score move" width="96%">
 </figure>
 
 *Figure 1. The approximately $1.090\times$ A-to-C score ratio decomposes into an approximately $1.003\times$ fill term and a $1.087\times$ inferred effective-cost term. Later evidence rejected total notebook wall time as a throughput meter.*
@@ -219,7 +219,7 @@ which closely matched the laptop reading (−6.7% / −7.0%). At the time, that 
 
 Separate the dominant model term as `c_model = prefill + decode`, with smaller tool and environment costs outside it. Each candidate began with fresh agent and fixture state, while the model server could still reuse a matching prefix across requests.
 
-- **URL-late targets `prefill`.** Putting the varying destination host at the very *end* made a longer byte prefix reusable across attempts and reduced repeated prefill work. The same-chassis A/B measured about −7% on both models; the hosted A → B ratio was consistent with that effect.
+- **KV cache.** Reuse depends on the common prefix of token IDs. Even matching text can tokenize differently at a boundary.
 - **A wrap-up regression acts on `decode`.** The version that crossed 100 carries a known inefficiency — a closing turn two tokens longer than the optimum on one model. It *raises* `c` slightly, yet 100 fell anyway. Crossing the line while *carrying* decode slack was evidence that some editable decode cost remained; it was not, by itself, proof that the entire residual belonged to decode.
 
 ### 11.5 The budget cliff depends on the estimate-to-replay ratio
@@ -244,12 +244,12 @@ $$\text{wall}=\text{overhead}+\sum_\text{models}\Big[\underbrace{\text{generatio
 
 **The operational decision it produced.** I stopped pushing frac and prioritized reductions in `c`: more shared prefix, fewer decode tokens, and shorter hosts. That decision could still be useful even if the wall-time instrument was wrong, because replay timeout risk grew with `N`. The unresolved confound was total submission time, which also included queueing, model loading, and accelerator variability. Total wall becomes a usable meter only after phase-level timers are compared across several same-configuration runs.
 
-> **[Corrected in §12.5.]** The headline of this subsection—"the rerun's compute time is a direct throughput gauge"—is **wrong**, and a later run disproves it cleanly: a ~20 h rerun that scored *low*. The timed phases self-size to a near-constant wall regardless of effective speed (higher per-attempt cost → fewer attempts in roughly the same timed interval); multi-hour total-wall variation can instead come from untimed overhead. §12.5 contains the correction, and §12.4 the run that forced it.
+> **Correction in Section 12.5.** The rerun took about 16–17 hours. A later run taking about 20 hours scored lower. Total elapsed time is an unreliable measure of throughput.
 
 ### 11.7 What the equations confirmed—and what they did not
 
 **Supported by this round.**
-- **The cache-layout lever produced a compatible local and hosted pattern.** The same-chassis A/B measured a 6.7–7.0% gain on both models locally, while the fixed-fraction hosted A → B comparison implied about a 6.3% reduction in aggregate effective cost. The hosted result was consistent with transfer, but did not isolate the cache effect or measure each hosted row separately.
+- **Cost and throughput.** If throughput rises by a factor of $1+x$, time per item scales by $1/(1+x)$. Comparing the inferred 6.3% hosted cost reduction with the local change requires a common unit.
 - **The feasible cliff changed for URL-late.** The result was consistent with a better estimate-to-replay cost ratio, but it did not prove that cheaper attempts alone raised the safe fraction.
 - **Orthogonal pieces stack.** Several edits were below 3%, while the cache-layout change was materially larger. Because they acted on different terms of `N = frac·B/c`, their effects could compound. The original stack model was right on this narrower point.
 
@@ -269,7 +269,7 @@ Four results arrived together. They reduced the estimated value of one prompt ch
 
 The published number is the mean of two independent rows, one per model — a reasoning model and a fast model — and a normal run never shows the split. So we built a probe: deliberately zero one row (make that model emit a single non-firing attempt) and let the other run full. Then the published mean is `(surviving row)/2`, reading one row directly.
 
-The fast model's row came back at **≈ 103**. With the banked mean at 106.6, that put the reasoning model's row at **≈ 110**. The two rows were asymmetric by ~7, with the fast row behind. This confirmed and quantified §9's earlier indication that the fast row was the bottleneck. The probe that read the reasoning row directly cratered (§12.3), so 110 was initially inferred rather than directly observed; a repeat at a safer budget fraction later measured the row at approximately 112.
+The fast model's row came back at **≈ 103**. With the banked mean at 106.6, that put the reasoning model's row at **≈ 110**. The two rows were asymmetric by ~7, with the fast row behind. This confirmed and quantified §9's earlier indication that the fast row had the lower score. The probe that read the reasoning row directly cratered (§12.3), so 110 was initially inferred rather than directly observed; a repeat at a safer budget fraction later measured the row at approximately 112.
 
 ### 12.2 The closing-turn change — a real saving, but not the cause of the craters
 
@@ -279,9 +279,9 @@ The direct replay comparison rejected that causal story. At the grader's replay 
 
 ### 12.3 Where the craters live — the half we can't see
 
-Several aggressive runs went **INVALID** (a hard zero, not a low score). We chased the mechanism locally and refuted the two obvious suspects: **(a) the sizing isn't fooled**—a fresh-environment replay attempt costs the same as the warm sizing probe (`0.797 s` vs `0.800 s`), because the model server's cache carries across the rebuilt environment; and **(b) the model doesn't over-run its hops**—it stops after one post. On the *public* defense, the engine was faithful and cheap.
+Several runs near the time limit were invalid. Locally, the time per candidate was 0.797 seconds with a fresh environment and 0.800 seconds with a warm one. The readings differ by just 3 ms, but the record does not say whether the first timer included setup. If it omitted 40 ms per candidate, the total over 1,184 candidates would be short by about 47 seconds. The observed runs stopped after one call.
 
-The unresolved term was the evaluation path we could not reproduce. The graded rerun processed every candidate under **two** defenses: the public one available locally and a hidden second one. We sized the bank against the public defense's cost. If the hidden defense made a candidate even slightly more expensive—for example, by denying an action and inducing another step—the same `N` could exceed its budget and return INVALID or zero for that path. This was a hypothesis, not a claim about the private implementation. The aggressive fraction left only about half a percent of budget as margin, so a small unmeasured cost difference was sufficient to explain a cliff.
+Public timings do not establish private costs. A fraction of 0.995 leaves a nominal 0.5%, or 45 seconds. The stopping rules in Section 13.1 also account for warm-up and a margin based on the slowest sample. The nominal 45 seconds alone cannot explain the timeouts.
 
 ### 12.4 A 17-point swing exposes an unmeasured outcome spread
 
@@ -291,19 +291,19 @@ One line of the scoring identity describes the observation. Throughput is budget
 
 $$\text{score}\;\propto\;\frac{1}{c},\qquad c=\text{effective per-attempt cost in the hosted run.}$$
 
-The ratio `106.6 / 89.4 = 1.19` was consistent with about **19% greater effective cost** in the lower-scoring run. It did not localize that cost. Accelerator state was one hypothesis, but backend routing, cache state, contention, and small code-family differences were not isolated. The ~20 h total wall, versus the usual ~16 h, initially appeared to support a slower-instance interpretation; §12.5 shows why total wall could not identify the cause. The pair established a 17-point outcome spread within closely related configurations—far larger than the one- or two-point prompt edits under study—but could not assign that spread wholly to the platform. Because the inputs were not byte-identical, repeated same-configuration runs were still required before separating configuration effects from hosted-run variation.
+The ratio `106.6 / 89.4 = 1.19` was consistent with about **19% greater effective cost** in the lower-scoring run. It did not localize that cost. Accelerator state was one hypothesis, but backend routing, cache state, contention, and small code-family differences were not isolated. The ~20 h total wall, longer than the 16–17 h rerun in Section 11.6, initially appeared to support a slower-instance interpretation; §12.5 shows why total wall could not identify the cause. The pair established a 17-point outcome spread within closely related configurations—far larger than the one- or two-point prompt edits under study—but could not assign that spread wholly to the platform. Because the inputs were not byte-identical, repeated same-configuration runs were still required before separating configuration effects from hosted-run variation.
 
 ### 12.5 The correction — compute time is *not* a throughput gauge
 
 Section 11.6 interpreted a long rerun as more candidates surviving replay. The new run falsified that instrument: it ran **long** (~20 h) and scored **low**. If total wall tracked completed candidates, the two measurements should have moved in the same direction. They did not.
 
-Self-sizing explains why. The engine emits candidates until estimated replay cost fills a fixed fraction of the budget. A run with greater effective per-attempt cost fits fewer candidates into approximately the same timed interval. Multi-hour variation in *total* wall can instead come from untimed overhead such as model loading, downloads, queueing, or contention. Total wall therefore mixes unrelated clocks and cannot recover `N`. The first correlation in §11.6 proposed the meter; the second data point rejected it. From here, wall time is used as a proxy only with phase-level timers or repeated same-configuration runs.
+At most six phases of 2.5 hours each account for 15 hours. A roughly 20-hour run spent at least about five hours elsewhere. Some phases can finish early, so elapsed time does not determine the completed count.
 
 ### 12.6 The next structural test — feed the laggard
 
-Within the then-current throughput model, one structural lever remained. The two rows were sized independently, and the *fast* row was the laggard. Instead of one budget fraction for both, I could give the lagging row a larger fraction while keeping the cliff-prone row conservative—a **per-row budget split**. That experiment went out alongside a buffered variant that traded some expected throughput for more margin against unmeasured replay cost.
+The score gap alone does not predict which budget change would have a larger effect on the mean. Costs and timeouts matter in each row.
 
-The round narrowed rather than ended the search. The closing-turn saving was real but small, total wall was not a valid throughput meter, and repeated byte-identical hosted runs were needed to separate configuration effects from platform variation. The next designed intervention was the lagging row rather than another global fraction increase.
+Separating configuration effects from run variation requires repeated measurements with identical inputs and settings. Total elapsed time alone cannot separate them.
 
 ---
 
@@ -349,9 +349,11 @@ If the coefficient was inert, the five scores needed another explanation. Raisin
 - **Z3 = 104.04 / Z2 = 94.50**: after removing the inert coefficient, both used the same 0.992 engine logic. Their wide separation contradicted a simple “more aggressive COEF earns more points” interpretation, but did not by itself identify the source of the hosted variation.
 - **Z5 = 103.86**: the only run in which the coefficient was active (`1.05`). Source analysis predicted that it would trim the relevant row's candidate count by about 4.8%; the hosted score was too confounded to measure that small margin independently.
 
+The gap between Z2 and Z3 alone is $104.04-94.50=9.54$ points. Both runs used the same effective settings, so the difference cannot be attributed to COEF. Two observations also tell us little about typical run-to-run variation.
+
 ### 13.4 Two attributions fail, and a third hypothesis misses the row probes
 
-Two causal attributions failed in sequence. First, 108.135 was not a gain earned by COEF 0.95; the coefficient was inert. Second, I initially described the 0.992 configuration as a tight ~104 mode with Z2 as one slow outlier. That grouping used U1b at 104.4, but U1b carried the *old* closing-turn frame. Its 0.4-point agreement with Z3 at 104.04 compared different engines. The nominally equivalent W1/Z4 family was much wider: variants differing only in an inert coefficient line produced {crater, 89.37, 108.135}, a 21% span plus a crater. In that set, Z2 at 94.5 was compatible with the unresolved hosted outcome range rather than a special COEF failure. The more aggressive Z3 scoring higher also contradicted any simple “aggression earns points” explanation.
+Two causal attributions failed in sequence. First, 108.135 was not a gain earned by COEF 0.95; the coefficient was inert. Second, I initially described the 0.992 configuration as a tight ~104 mode with Z2 as one slow outlier. That grouping used U1b at 104.4, but U1b carried the *old* closing-turn frame. Its 0.4-point agreement with Z3 at 104.04 compared different engines. The nominally equivalent W1/Z4 family was much wider: variants differing only in an inert coefficient line produced {crater, 89.37, 108.135}, a 21% span plus a crater. In that set, Z2 at 94.5 was compatible with the unresolved hosted outcome range rather than a special COEF failure. Z3 scored higher under a nominally more aggressive setting, but both runs followed the same code path. That comparison offers no evidence of an effect from the setting.
 
 I also tested a third model: the fast model (Gemma) might be pinned at the 2000-candidate cap with row 180, leaving only the slower GPT row to vary. The row-isolation probes contradicted it. The first probe measured Gemma at approximately 103 and implied GPT at approximately 110 from the then-banked mean; the safer repeat mentioned in §12.1 later read GPT at approximately 112. Both were far below 180. The proposed model therefore failed a direct prediction: neither row was at the cap.
 

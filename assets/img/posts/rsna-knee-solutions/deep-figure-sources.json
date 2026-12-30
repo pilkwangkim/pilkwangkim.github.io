@@ -74,7 +74,7 @@
       ]
     },
     "composition-placement": {
-      "scope": "Reduced two-branch pre-rank coefficient example. Excludes reader arm. Coefficient is not causal influence on final prediction or AUC.",
+      "scope": "Reduced two-branch coefficients at insertion. Internal weight applies before outer ranking, outside weight applies to a rank-transformed score. Excludes reader arm. Coefficient is not causal influence on final prediction or AUC.",
       "internal_beta": 0.3,
       "outside_delta": 0.2,
       "targets": [
@@ -220,13 +220,13 @@
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/composition-placement.png",
-      "bytes": 183884,
-      "sha256": "e3fbe32b14946b9b5c263cfc6fa4074027dc4f9be8f681b38231e070ce683126"
+      "bytes": 184067,
+      "sha256": "0325e0ca5f52e88d39ba90f497f1b5a7eb3626e3ee88ddc36452fb7c60ad3a14"
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/composition-placement.svg",
-      "bytes": 13116,
-      "sha256": "93f366d5f9d97a5b9844e666c356380a8d7cc57e6f628e903d533de3ad83faea"
+      "bytes": 13051,
+      "sha256": "9369476141c9e57ce56e4dddf3fd3f9c1e2898783a9604951944a72578e7e361"
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/teacher-anchor.png",
@@ -260,13 +260,13 @@
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/composition-placement-mobile.png",
-      "bytes": 108115,
-      "sha256": "178631532513e559f8ad3636cb63b0a0d0c723016a3b24c115f9cfc0b6cd8280"
+      "bytes": 108696,
+      "sha256": "1ff9a1f75d5173eacc73d0f51c2f2e3309b81974cc9eb2b4c87351518bb0f4cf"
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/composition-placement-mobile.svg",
-      "bytes": 12811,
-      "sha256": "44ea974304fd078e2e462fae3afee1fde15a597fb516973a1504177676ef6395"
+      "bytes": 12746,
+      "sha256": "d7097a880dd83caa79277a260bc9ce5928c6395091b25cd2ef2e4a9ddb696559"
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/teacher-anchor-mobile.png",

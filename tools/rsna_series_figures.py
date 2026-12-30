@@ -328,17 +328,17 @@ def part3():
     targets=['Effusion','Synovitis','Contusion']
     fig=frame(3,'Image sensitivity varied across findings in the reader pilot',h=7)
     ax=fig.add_axes([.13,.24,.81,.52]);x=np.arange(3);w=.24
-    series=[('Own images added','teal',lambda p:p['A_minus_B']['mean_abs']),
-            ('Identical-input repeat','blue',lambda p:p['repeat_mean_abs_dev']),
-            ('Other-study images','orange',lambda p:p['D']['mean_abs_D_minus_A'])]
+    series=[('Add images vs. report only','teal',lambda p:p['A_minus_B']['mean_abs']),
+            ('Repeat vs. study mean','blue',lambda p:p['repeat_mean_abs_dev']),
+            ('Swap vs. own images','orange',lambda p:p['D']['mean_abs_D_minus_A'])]
     for k,(label,col,value) in enumerate(series):
         vals=[value(d['per_target'][t]) for t in targets]
         xs=x+(k-1)*w;ax.bar(xs,vals,color=C[col],width=.21,label=label,zorder=3)
         for xi,v in zip(xs,vals):ax.text(xi,v+.002,f'{v:.3f}',ha='center',fontsize=12,weight='bold')
-    ax.set(xticks=x,xticklabels=targets,ylim=(0,.12),ylabel='Mean absolute probability change')
+    ax.set(xticks=x,xticklabels=targets,ylim=(0,.12),ylabel='Mean absolute difference')
     ax.legend(frameon=False,ncol=3,loc='upper center',bbox_to_anchor=(.5,1.20),fontsize=12,handlelength=1.2,columnspacing=1.5)
     ax.spines[['top','right']].set_visible(False);ax.grid(axis='y',color=C['grid']);ax.set_axisbelow(True)
-    note(fig,'Own-image comparison: 100 non-gold studies; repeat and other-study controls: 25 each. Input sensitivity is not clinical accuracy.')
+    note(fig,'Addition: 100 studies. Repeat and substitution: 25 each. Repeat deviations use the mean of three responses per study.')
     save(fig,'part3-multimodal')
 
     fig,ax=diagram(3,'Teacher ancestry determines whether student OOF is clean',h=7)

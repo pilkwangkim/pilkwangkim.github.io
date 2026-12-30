@@ -95,7 +95,7 @@ GR fit을 더 개선하면 충분할까요? Georgy Mamarin이 지적했듯이 **
 |---|---|---|
 | datum | 수평정 tail의 기준 TVT level | 많은 well에서 prefix/heel calibration으로 추정 가능. 잘못 추정하면 MSE가 크게 증가 |
 | mode | 둘 이상의 stratigraphic bundle 중 어느 쪽에 속하는지 | GR cost margin만으로 구분하기 어려울 때 posterior mean으로 위험 분산 |
-| shape | datum을 맞춘 뒤의 tail slope와 curvature | 추가로 개선할 여지가 있지만 MSE에서 차지하는 비중은 residual datum miss보다 작음 |
+| shape | datum을 맞춘 뒤의 tail slope와 curvature | 두 효과의 상대적 크기는 보정 순서에 따라 달라짐 |
 
 이렇게 나누면 어느 오차는 직접 줄일 수 있고, 어느 오차는 여러 후보에 가중치를 나눠 위험을 줄여야 하는지 판단할 수 있습니다.
 
@@ -202,7 +202,7 @@ T_tail_true = tail["TVT"]                    # analysis / validation only
 ## 3. Well-level EDA에서 드러난 anchor의 한계
 {: id="3-well-level-eda-anchor는-강하지만-완전하지-않다" }
 
-학습 데이터의 hidden tail은 깁니다. 그래서 작은 datum error도 row-wise RMSE에서는 크게 누적됩니다. 다시 계산한 well-level summary는 이 점을 분명히 보여줍니다.
+Hidden tail이 길면 작은 datum 오차도 여러 행에서 반복됩니다. 그래서 일부 well이 전체 제곱 오차에서 큰 비중을 차지할 수 있습니다.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-07-03-rogii-working-note-target-free-tvt-geosteering/fig-03-well-summary.png" alt="Well-level prediction zone anatomy" width="94%">
@@ -214,7 +214,7 @@ $$
 \hat T_{w,i}^{const}=T^{input}_{w,L(w)},\qquad i\in\mathcal H_w.
 $$
 
-이 단순 baseline은 의외로 강합니다. horizontal well은 목표 지층을 따라가도록 뚫리기 때문에, 많은 well에서 `TVT`가 거의 flat하게 유지됩니다. 하지만 이 baseline은 두 종류의 well에서 크게 깨집니다.
+이 단순 baseline은 의외로 강합니다. horizontal well은 목표 지층을 따라가도록 뚫리기 때문에, 많은 well에서 `TVT`가 거의 일정하게 유지됩니다. 하지만 이 baseline은 두 종류의 well에서 크게 깨집니다.
 
 1. tail이 길고 실제 TVT가 서서히 drift하는 well
 2. 지층 mode가 하나의 bundle만큼 잘못 잡힌 well
@@ -230,7 +230,7 @@ RMSE_{row}
 }.
 $$
 
-따라서 “well 수로는 80%가 잘 맞는다”는 말과 “MSE에서는 datum miss가 더 크다”는 말은 모순이 아닙니다. 몇 개의 어려운 well이 아주 긴 tail에 걸쳐 큰 offset을 반복하면, squared error mass는 그쪽으로 몰립니다.
+따라서 “well 수로는 80%가 잘 맞는다”는 말과 “tail 평균의 이동이 MSE에서 큰 비중을 차지한다”는 말은 모순이 아닙니다. 몇 개의 어려운 well이 아주 긴 tail에 걸쳐 큰 offset을 반복하면, squared error mass는 그쪽으로 몰립니다.
 
 ---
 
@@ -249,8 +249,8 @@ $$
 C_w(\delta)
 =
 \left[
-\frac{1}{|\mathcal P_w|}
-\sum_{i\in\mathcal P_w}
+\frac{1}{|\mathcal P_w(\delta)|}
+\sum_{i\in\mathcal P_w(\delta)}
 \left(
 GR^h_{w,i}
 -
@@ -259,13 +259,17 @@ GR^{tw}_w(T^{input}_{w,i}+\delta)
 \right]^{1/2}.
 $$
 
+$\mathcal P_w(\delta)$에는 이동 후에도 typewell 범위에 들고 두 GR 값이 모두 있는 prefix 행만 넣습니다. 실제 notebook은 극단값의 영향을 줄이기 위해 위 식의 차이를 −75에서 75 사이로 제한한 뒤 제곱합니다.
+
 만약 $\delta=0$ 근처에서 cost가 낮으면, prefix GR이 typewell reference와 잘 맞는다는 뜻입니다. 하지만 문제는 여기서 끝나지 않습니다. cost landscape가 multimodal할 수 있기 때문입니다.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-07-03-rogii-working-note-target-free-tvt-geosteering/fig-05-prefix-gr-shift-landscape.png" alt="Prefix GR shift landscape" width="94%">
 </p>
 
-GR match는 정답 label이 아니라 가능도 신호입니다. 더 좋은 표현은 argmin 하나가 아니라 posterior-like weight입니다.
+위치가 알려진 prefix에서 기준 이동량은 $\delta=0$입니다. 실제로 773개 well 중 752개는 최적 이동량이 0에서 2 ft 이내였고, 5 ft를 넘은 경우는 15개였습니다. 이 scan은 horizontal GR과 typewell이 이미 알려진 위치에서 얼마나 잘 맞는지를 보여 줍니다.
+
+반면 tail에서는 TVT가 움직이는 폭이 작아 대조할 수 있는 GR 무늬가 더 짧을 수 있습니다. 이때 어느 mode에 얼마만큼 가중치를 줄지는 tail에서 따로 계산해야 합니다. 먼저 기준 경로 $T^{base}\_{w,i}$를 정하고, tail에서 관측한 GR과 $GR^{tw}\_w(T^{base}\_{w,i}+\delta)$를 비교합니다. 아래 식에서 $C\_w$는 이때 얻은 cost입니다. 이 값을 이용해 각 이동량에 다음과 같이 가중치를 줄 수 있습니다.
 
 $$
 q_w(\delta)
@@ -294,18 +298,27 @@ GR이 정답 label이 아니라 likelihood landscape라는 말은 다음과 같�
 
 ```python
 SHIFT_GRID = np.linspace(-40.0, 40.0, 321)
+tw = typewell[["TVT", "GR"]].dropna().sort_values("TVT")
+pairs = prefix[["TVT_input", "GR"]].dropna()
+if len(tw) < 8 or len(pairs) < 80:
+    raise ValueError("Insufficient typewell or prefix data")
+if len(pairs) > 1400:
+    idx = np.linspace(0, len(pairs) - 1, 1400).round().astype(int)
+    pairs = pairs.iloc[idx]
 
-def typewell_gr_at(typewell, tvt):
-    tw = typewell[["TVT", "GR"]].dropna().sort_values("TVT")
-    return np.interp(tvt, tw["TVT"], tw["GR"])
+tvt = pairs["TVT_input"].to_numpy()
+obs = pairs["GR"].to_numpy()
+cost = np.full(len(SHIFT_GRID), np.inf)
+for i, delta in enumerate(SHIFT_GRID):
+    ref = np.interp(tvt + delta, tw["TVT"], tw["GR"],
+                    left=np.nan, right=np.nan)
+    valid = np.isfinite(obs) & np.isfinite(ref)
+    if valid.sum() >= 80:
+        residual = np.clip(obs[valid] - ref[valid], -75.0, 75.0)
+        cost[i] = np.sqrt(np.mean(residual ** 2))
 
-cost = []
-for delta in SHIFT_GRID:
-    ref = typewell_gr_at(typewell, prefix["TVT_input"].to_numpy() + delta)
-    obs = prefix["GR"].to_numpy()
-    cost.append(np.sqrt(np.nanmean((obs - ref) ** 2)))
-
-cost = np.asarray(cost)
+if not np.any(np.isfinite(cost)):
+    raise ValueError("No shift has enough overlap")
 best_delta = SHIFT_GRID[np.argmin(cost)]
 ```
 
@@ -316,7 +329,9 @@ margin_w=C_{w,(2)}-C_{w,(1)},\qquad
 q_w(\delta)\propto \exp\{-C_w(\delta)^2/\tau\}.
 $$
 
-`margin`이 작거나 $q_w$의 entropy가 크면, 그 well은 하나의 GR minimum으로 단정하기 어렵습니다. 이때는 “best shift”보다 “mode uncertainty”가 더 중요한 feature가 됩니다.
+$C_{w,(1)}$은 가장 낮은 cost입니다. 그 위치에서 8 ft 이상 떨어진 local minimum 중 가장 낮은 값이 $C_{w,(2)}$입니다. 이런 후보가 없으면 margin을 계산하지 않습니다. 0.25 ft 간격으로 이웃한 두 점을 비교하면 뚜렷한 최솟값이 하나만 있어도 차이가 작게 나옵니다.
+
+Tail에서 구한 `margin`이 작거나 $q_w$의 entropy가 크면, 가장 잘 맞는 shift 하나에 예측을 맡기기 어렵습니다.
 
 ---
 
@@ -338,7 +353,7 @@ smooth oracle: around 3
 
 | 구간 | 의미 |
 |---|---|
-| 15.9 -> 9.0 | well별 datum/offset을 잡는 효과 |
+| 15.9 -> 9.0 | 완만한 drift의 평균 성분까지 포함해 tail 평균에 맞추는 효과 |
 | 9.0 -> 6-7 | slope/dip을 읽는 효과 |
 | 6-7 -> 5.x | wiggle, break, piecewise structure를 더 읽는 효과 |
 | 5.x -> 3.x | oracle-like smooth shape가 보여주는 남은 ceiling |
@@ -346,7 +361,7 @@ smooth oracle: around 3
 처음에는 “GR fit이 안 되는 곳이 wall이다”라고 생각했습니다. 이후 논의에서 이 해석을 네 가지로 나누어 다시 검토했습니다.
 
 1. 많은 well에서 예측 시점에 허용된 정보만으로도 datum을 비교적 정확하게 추정할 수 있습니다.
-2. 소수의 well에서 datum을 크게 잘못 잡으면 전체 MSE가 이 오차에 좌우됩니다.
+2. 소수의 well에서 datum을 크게 잘못 잡으면 전체 MSE가 이 오차에 좌우될 수 있습니다.
 3. GR cost margin만으로는 여러 mode 중 어느 쪽이 맞는지 단정하기 어렵습니다.
 4. Shape와 slope를 개선할 여지는 있지만, 이 둘로 남은 MSE를 모두 설명할 수는 없습니다.
 
@@ -362,19 +377,18 @@ smooth oracle: around 3
   <img src="{{ site.baseurl }}/assets/img/posts/2026-07-03-rogii-working-note-target-free-tvt-geosteering/fig-06-error-anatomy.png" alt="Error anatomy of hidden-tail TVT prediction" width="94%">
 </p>
 
-개념적으로 쓰면:
+오차가 생기는 위치를 세 부분으로 나누어 봅시다.
 
 $$
+\begin{aligned}
 T_w(s)-\hat T_w(s)
-=
-\underbrace{(D_w-\hat D_w)}_{\text{datum}}
-+
-\underbrace{(M_w-\hat M_w)}_{\text{mode}}
-+
-\underbrace{(\phi_w(s)-\hat\phi_w(s))}_{\text{shape}}.
+&=\underbrace{D_w^{(m)}-D_w^{(\hat m)}}_{\text{mode}}\\
+&\quad+\underbrace{D_w^{(\hat m)}-\hat D_w}_{\text{within-mode datum}}\\
+&\quad+\underbrace{\phi_w(s)-\hat\phi_w(s)}_{\text{shape}}.
+\end{aligned}
 $$
 
-여기서 $M_w$는 숫자라기보다는 stratigraphic mode 또는 bundle choice를 나타냅니다. 이 decomposition은 엄밀한 orthogonal decomposition이라기보다, 각 모델 구성요소가 어떤 책임을 져야 하는지 나누는 지도에 가깝습니다.
+$m$은 실제 bundle, $\hat m$은 모델이 고른 bundle입니다. $D_w^{(k)}$는 well이 bundle $k$에 있을 때의 datum입니다. 각 bundle의 shape가 같다고 가정하면 mode를 잘못 골랐을 때 두 datum의 차이만큼 tail 전체가 이동합니다. 세 항이 서로 직교한다고 가정하지 않으므로 각각의 제곱을 그대로 더해 전체 MSE를 구할 수는 없습니다.
 
 | Error component | 잘못되면 생기는 현상 | 대응 |
 |---|---|---|
@@ -382,33 +396,33 @@ $$
 | mode | 비슷한 GR motif 중 잘못된 bundle 선택 | GR likelihood, PF/beam, hedge |
 | shape | anchor는 맞지만 slope/curvature가 틀림 | projection, path smoothing, residual model |
 
-중요한 것은 이 세 가지가 같은 방법으로 해결되지 않는다는 점입니다. datum error를 slope model로 고치려 하면 tail 전체가 뒤틀릴 수 있고, mode ambiguity를 hard argmin으로 처리하려 하면 잘못된 bundle에 완전히 고정될 수 있습니다.
+Tail 전체가 위아래로 밀렸는데 slope만 조정하면 곡선의 모양까지 틀어질 수 있습니다. 또 여러 mode가 비슷하게 맞는데 cost가 가장 작은 하나만 남기면, 다른 깊이에서 더 잘 맞는 구간이 나와도 경로를 바꾸기 어렵습니다.
 
 ---
 
-## 7. MSE에서 datum 오차와 shape 오차가 차지하는 비중
+## 7. Tail 평균과 shape를 차례로 보정하면 MSE가 얼마나 줄어들까
 {: id="7-mse-split-shape만-남은-것이-아니다" }
 
-따로 계산한 shape/slope decomposition은 이 논의를 수치화합니다.
+마지막으로 알려진 TVT를 tail 끝까지 유지한 예측을 기준으로, 정답을 이용해 tail 평균과 shape를 차례로 맞췄을 때 RMSE가 얼마나 줄어드는지 비교했습니다.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-07-03-rogii-working-note-target-free-tvt-geosteering/fig-07-shape-slope-decomposition.png" alt="Shape and slope decomposition" width="88%">
 </p>
 
-주요 rung은 다음과 같습니다.
+보정에 허용한 정보와 곡선의 형태에 따라 다음 결과를 얻었습니다.
 
 | Model | Pooled RMSE |
 |---|---:|
-| datum only | 15.9018 |
+| carry-last (`datum_only`) | 15.9018 |
 | oracle constant | 9.0354 |
 | prefix slope | 76.3878 |
 | oracle slope through datum | 8.5008 |
 | oracle quadratic through datum | 6.0717 |
 | smooth shape oracle | 3.0458 |
 
-여기서 prefix slope가 매우 나쁘게 나온다는 점이 중요합니다. 합법적인 정보만 쓴다고 해서 항상 견고한 것은 아닙니다. visible heel의 local slope를 tail 전체로 외삽하면, 일부 well에서는 재앙에 가까운 결과가 나옵니다.
+앞부분의 국소 기울기를 tail 끝까지 연장한 prefix slope의 RMSE가 특히 큽니다. 추론에 허용된 정보만 사용해도 작은 기울기 오차가 거리에 비례해 커질 수 있습니다.
 
-MSE 관점에서는 다음 split이 나옵니다.
+Datum만 쓴 경우와 smooth shape oracle 사이의 차이를 MSE 단위로 구합니다.
 
 $$
 MSE_{\text{recoverable}}
@@ -418,10 +432,10 @@ RMSE_{\text{datum}}^2
 RMSE_{\text{smooth}}^2.
 $$
 
-이를 두 부분으로 나누면:
+중간에 constant oracle을 두면 전체 차이를 두 항으로 나눌 수 있습니다.
 
 $$
-MSE_{\text{datum residual}}
+MSE_{\text{tail-mean shift}}
 =
 RMSE_{\text{datum}}^2
 -
@@ -429,28 +443,30 @@ RMSE_{\text{constant oracle}}^2,
 $$
 
 $$
-MSE_{\text{pure shape}}
+MSE_{\text{remaining shape}}
 =
 RMSE_{\text{constant oracle}}^2
 -
 RMSE_{\text{smooth oracle}}^2.
 $$
 
-줄일 수 있는 MSE를 다시 계산해 보니 대략 다음과 같이 나뉘었습니다.
+표의 RMSE를 제곱해 빼면 tail 평균을 맞춰 줄어드는 MSE는 약 171.23, 이어서 shape를 보정해 줄어드는 MSE는 약 72.36입니다. 전체 감소량 243.59로 각각 나누면 다음 비율을 얻습니다.
 
 | Component | Share of recoverable MSE |
 |---|---:|
-| residual datum miss | 70.3% |
-| pure shape | 29.7% |
+| anchor에서 tail 평균까지의 이동 | 70.3% |
+| 평균을 뺀 나머지 shape | 29.7% |
 
-이 결과는 “shape가 중요하지 않다”는 뜻이 아닙니다. 오히려 shape는 상위권 해법이 fork cluster보다 더 내려가기 위해 필요한 신호입니다. 다만 MSE의 오차량을 기준으로 보면, residual datum miss가 여전히 더 큰 덩어리입니다. 그래서 “shape is the remaining frontier”라는 단순 문장은 부정확합니다. 더 정확한 표현은:
+이 비율은 위 순서로 oracle을 적용했을 때의 결과입니다. 실제 모델이 같은 폭으로 오차를 줄일 수 있다고 보장하지는 않습니다. Tail 평균의 이동에는 완만한 기울기가 만드는 변화도 섞여 있습니다. 예를 들어 정확한 anchor에서 시작해 일정한 기울기로 $0$에서 $a$까지 움직이면, 연속 구간에서 평균 제곱은 $a^2/3$이고 평균의 제곱은 $a^2/4$입니다. 평균을 먼저 빼는 것만으로도 오차의 75%가 사라집니다.
+
+실제로 위 표에서 anchor를 지나는 직선을 먼저 맞추면 RMSE는 8.5008 ft로 줄어 전체 감소량의 74.1%를 설명합니다. 따라서 70.3%를 datum 자체를 잘못 맞춘 탓으로 해석할 수는 없습니다.
 
 ```text
-After datum recovery, shape is the modeling frontier,
-but residual datum misses still dominate recoverable MSE.
+The carry-last error includes both a mean shift and a trend.
+Their shares depend on which oracle is fitted first.
 ```
 
-notebook에서는 이 split을 하드코딩하지 않고 RMSE rung에서 직접 계산했습니다.
+Notebook에서는 각 단계의 RMSE에서 두 비율을 직접 계산합니다.
 
 ```python
 rmse_datum = ladder.loc["datum_only", "pooled_rmse"]
@@ -465,7 +481,7 @@ datum_share = datum_residual_mse / recoverable_mse
 shape_share = pure_shape_mse / recoverable_mse
 ```
 
-이 계산이 중요한 이유는, RMSE 차이를 눈으로 비교하면 shape/slope가 더 커 보일 수 있지만, squared error mass로 보면 긴 tail에 반복되는 datum miss가 훨씬 큰 비중을 차지하기 때문입니다.
+MSE의 차이는 같은 행에서 줄어든 제곱 오차를 합산해 전체 행 수로 나눈 값입니다. 따라서 tail이 긴 well일수록 결과에 더 큰 영향을 줍니다.
 
 ---
 
@@ -489,9 +505,9 @@ $$
 \operatorname{Var}(T\mid a,b,p)=p(1-p)(a-b)^2.
 $$
 
-따라서 근거가 mode를 구분하지 못하면 $p\approx 1/2$이고, midpoint hedge가 자연스럽습니다. 이것이 souldrive의 tie analysis와 연결됩니다. cost-margin correlation이 $r=+0.054$ 수준이라면, GR cost margin은 mode discriminator로 매우 약합니다. 이 경우 한쪽 mode로 단정하는 것은 과신입니다.
+두 mode의 사전확률이 비슷하고 관측값으로도 우열을 가리기 어렵다면 $p\approx 1/2$이므로 두 값의 중간을 택할 만합니다. souldrive의 tie 분석에서 cost margin과의 상관계수는 $r=+0.054$였습니다. 이처럼 약한 선형 관계만으로는 한쪽 mode를 확신하기 어렵습니다.
 
-중요한 뉘앙스는 다음입니다.
+여기서 구분할 점이 있습니다.
 
 ```text
 p is not a magic mode detector.
@@ -500,19 +516,19 @@ p is a confidence weight.
 
 즉 $p$가 항상 올바른 mode를 찍어주는 것은 아닙니다. 다만 ambiguity가 클 때 전부 한쪽에 걸지 않게 만들어줍니다. public fork cluster에서 보였던 작은 점수 차이도 상당 부분 이 영역에 있었던 것으로 보입니다.
 
-왜 midpoint나 posterior mean이 자연스러운지는 squared loss만 봐도 알 수 있습니다. $p\ge 1/2$라고 해서 항상 $a$로 hard commit하면 기대 손실은:
+$p\ge 1/2$일 때 항상 $a$를 택하면 $b$가 정답인 경우에만 오차가 발생합니다. 이때 기대 손실은 다음과 같습니다.
 
 $$
 R_{\text{hard}}=(1-p)(a-b)^2.
 $$
 
-posterior mean $\hat T=pa+(1-p)b$를 쓰면:
+Posterior mean $\hat T=pa+(1-p)b$를 선택하면 두 경우 모두 오차가 생길 수 있습니다. 각각의 확률을 곱해 더하면 다음과 같습니다.
 
 $$
 R_{\text{mean}}=p(1-p)(a-b)^2.
 $$
 
-둘의 차이는:
+두 기대 손실을 빼면 어느 쪽이 유리한지 알 수 있습니다.
 
 $$
 R_{\text{hard}}-R_{\text{mean}}=(1-p)^2(a-b)^2\ge 0.
@@ -620,16 +636,16 @@ If the score difference is inside the stochastic refork band,
 it is not yet evidence of a better method.
 ```
 
-ROGII에서는 PF, beam, selector, stochastic sampling, public/private overlap, Kaggle execution variance가 모두 섞입니다. 같은 코드 또는 거의 같은 코드도 점수가 몇 hundredths, 즉 0.01 단위로 움직일 수 있습니다. 그러면 7.20과 7.25의 차이가 항상 전략 차이라는 보장은 없습니다.
+PF와 beam의 후보 생성, selector, 무작위 표본 추출, train well과 public test well의 중복, Kaggle 실행 환경이 모두 결과에 영향을 줄 수 있습니다. 같은 코드를 다시 실행해도 점수가 소수점 둘째 자리에서 몇 단위씩 달라진다면 7.20과 7.25의 차이를 전략 변경만으로 설명하기 어렵습니다.
 
-따라서 더 나은 질문은 다음입니다.
+점수 차이를 해석하려면 실험 조건부터 확인해야 합니다.
 
-| 나쁜 질문 | 좋은 질문 |
+| 점수만 볼 때 | 추가로 확인할 내용 |
 |---|---|
 | 이 fork가 0.03 좋아졌나요? | 이 변화가 datum/mode/shape 중 무엇을 개선했나요? |
-| best GR argmin이 어디인가요? | cost landscape가 unimodal인가, bimodal인가요? |
-| public score가 올랐나요? | private-safe evidence인가, public-overlap policy인가요? |
-| CV RMSE가 낮은가요? | composed system을 실제 inference path로 검증했나요? |
+| GR cost가 가장 낮은 깊이는 어디인가요? | Cost landscape에서 뚜렷한 후보가 하나인가요, 둘인가요? |
+| Public 점수가 좋아졌나요? | 처음 보는 well에서도 쓸 수 있는 근거인가요, 아니면 공개 데이터의 중복에 의존하나요? |
+| CV RMSE가 낮은가요? | 실제 제출할 때와 같은 절차로 모든 단계를 함께 검증했나요? |
 
 남은 오차가 어디에 집중돼 있는지 알면 leaderboard 점수에 맞춰 recipe를 조금씩 고치는 대신 다음 실험의 목표를 정할 수 있습니다.
 
@@ -655,8 +671,8 @@ what exactly are we trying to recover?
 3. **Tie wells should be hedged.**  
    어느 mode가 맞는지 단정하기 어렵다면 squared loss를 최소화하는 예측값은 posterior mean입니다.
 
-4. **Shape is real but secondary in MSE mass.**  
-   상위권과의 격차를 줄이려면 slope, curvature, piecewise surface도 모델링해야 합니다. 다만 줄일 수 있는 MSE에서 더 큰 비중을 차지하는 것은 residual datum miss입니다.
+4. **The order of corrections matters.**<br>
+   Offset과 slope를 어느 순서로 제거하느냐에 따라 각각의 비중이 달라집니다. 현재 모델이 어느 쪽에서 오차를 내는지 알려면 그 모델의 잔차에서 well별 평균 오차와 분산을 따로 계산해야 합니다.
 
 5. **Validation must be composed.**  
    Selector, projection, guard, correction, postprocess의 효과를 따로 재면 단계 사이의 영향을 놓치기 쉽습니다. 실제로 제출할 전체 과정을 함께 평가해야 합니다.

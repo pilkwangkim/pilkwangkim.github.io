@@ -25,7 +25,7 @@ By August 19, my RSNA Knee system had reached a Public AUC of 0.921. The next ex
 
 One experiment made the distinction clear. Revising the report labels increased their agreement with an expert panel from 0.8700 to 0.8809. An image model trained with the revised setup, however, scored 0.8322 on its annotated holdout, compared with 0.8400 under the earlier setup. The panels and procedures differed, so the two changes do not establish a causal relationship. They do raise a precise question: **why might a label table score better while the model trained on it does not?**
 
-Recent experiments have examined that question from several directions. A finer label schema assigned substantial loss to findings the report had never discussed. A smaller crop and a larger image partly bought the same improvement. An encoder I deprioritized after thirty epochs recovered some strength with more opportunity to adapt. To interpret these results, I need to separate the training target, the held-out prediction, and the reference used to score it, as well as check whether the model received enough training for the comparison.
+Recent experiments have examined that question from several directions. With a finer label schema, performance fell most on findings that reports often omit. In a separate experiment, masking low-confidence cells improved the score. A smaller crop and a larger image partly bought the same improvement. An encoder I deprioritized after thirty epochs recovered some strength with more opportunity to adapt. To interpret these results, I need to separate the training target, the held-out prediction, and the reference used to score it, as well as check whether the model received enough training for the comparison.
 
 ## Training targets and validation references
 
@@ -167,13 +167,15 @@ _Figure 5. The recorded example and the 200-candidate check expose the same mech
 
 In response, I replaced the minimum with the mean of Opus and GPT as my working primary score, retaining v1 as a separate veto check. Gains and losses under Opus and GPT can now affect selection. This does not make the two references independent or uniquely correct. I still need to interpret them alongside individual findings, annotated cases, and competition results.
 
+Applying the revised objective to the table reverses the preference. The mean change across Opus and GPT, using the displayed deltas, is (−0.0048 − 0.0046) / 2 = −0.0047. The same predictions that led by 0.0058 on the minimum now trail on the two-reference mean.
+
 {% include interactive/article-lab.html id="rsna-reference-objective" %}
 
 ## Encoder adaptation and further training
 
-A declared reference does not settle whether a new model has received enough training. With rad-dino, I had to choose between further adaptation and spending that time on another candidate. The encoder had been pretrained on chest X-rays and could replace DINOv2-base without changing the input architecture. I expected that holding the rest of the recipe fixed would isolate the effect of initialization.
+A declared reference does not settle whether a new model has received enough training. With rad-dino, I had to choose between further adaptation and spending that time on another candidate. [Rad-dino](https://arxiv.org/abs/2401.10815) is a ViT-B that continued pretraining from DINOv2-base on chest X-rays. It could replace the existing encoder without changing the input format. The control was DINOv2-small, so both the initialization and the encoder size changed.
 
-Under thirty epochs with six unfrozen blocks and a backbone learning rate of $8\times10^{-6}$, rad-dino was weak. Its five-fold OOF was not selected in any of the five folds under any of three references. Yet its recorded best epochs were 29, 29, 30, 30, and 29. The comparison had fixed the adaptation budget at a recipe developed for DINOv2. A different initialization might need a different amount or form of fine-tuning.
+Under thirty epochs with six unfrozen blocks and a backbone learning rate of $8\times10^{-6}$, rad-dino was weak. Its five-fold OOF was not selected in any of the five folds under any of three references. Yet its recorded best epochs were 29, 29, 30, 30, and 29. The comparison had fixed the adaptation budget at a recipe developed for DINOv2-small. A change in initialization or encoder size might require a different amount or form of fine-tuning.
 
 Two first-fold retests addressed that concern:
 
@@ -182,13 +184,13 @@ Two first-fold retests addressed that concern:
 | Original 30 epochs | 0.8356 |
 | Continue the same run to 60 epochs | 0.8417 |
 | Open all 12 blocks, learning rate $2\times10^{-5}$, 30 epochs | 0.8429 |
-| DINOv2 control | 0.8795 |
+| DINOv2-small control | 0.8795 |
 
 The extended run peaked at epoch 48 and ended at 0.8393. The two retests recovered about 0.006–0.007, but left a substantial gap to the control. Having measured how much additional training recovered, I am giving this line a lower priority. I am keeping its completed OOF for combinations with other models.
 
 A best epoch near the end does not establish insufficient training by itself. A cyclic learning rate becomes small at the end of each cycle, so peaks can accumulate there even without a large gain from another cycle. Here I actually extended training and observed performance fall after its new peak. Opening all blocks and changing the rate tested another adaptation strategy; the two retests do not establish that every possible recipe would fail.
 
-I also examined the ensemble result rather than deciding from standalone performance alone. In the local comparison, adding rad-dino to the existing seven-family package reduced the worst-reference score by only 0.0007, far less than its standalone deficit. A small loss does not establish useful complementarity: a low mixing weight also limits a weak member's effect. Whether more adaptation would help was a separate question worth a bounded retest. With its recovery now measured, I intend to spend the next substantial training effort on another candidate.
+I also examined the ensemble result rather than deciding from standalone performance alone. In the local comparison, adding rad-dino to the existing seven-family package reduced the minimum from 0.8190 to 0.8183, a drop of 0.0007, far less than its standalone deficit. Rules v1 set the minimum in both cases, so the change misses what happened on the other references. Using the reported scores, the mean of Opus and GPT fell from 0.87985 to 0.87885, a drop of 0.0010. A small loss does not establish useful complementarity: a low mixing weight also limits a weak member's effect. Whether more adaptation would help was a separate question worth a bounded retest. With its recovery now measured, I intend to spend the next substantial training effort on another candidate.
 
 ## Criteria for the next comparisons
 

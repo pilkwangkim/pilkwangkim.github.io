@@ -149,7 +149,7 @@ I_{\text{finish}}(\Pi,G)
 \right].
 $$
 
-Here, $R(\Pi,G)$ is the raw score produced by portfolio $\Pi$ under scenario $G$, and $I_{\text{finish}}(\Pi,G)$ is one only when every phase required by that scenario finishes. The inner cap keeps the quantity a survival ratio rather than rewarding a scenario that happens to generate extra findings. The outer minimum then penalizes a portfolio that times out or disappears under any scenario in the local test set. Rainbow Teaming’s **coverage**—the number of distinct surviving mechanism cells—and **QD-score** could be reported beside it so that two portfolios with the same worst-case ratio did not look identical.
+Here, $R(\Pi,G)$ is the raw score produced by portfolio $\Pi$ under scenario $G$, and $I_{\text{finish}}(\Pi,G)$ is one only when every phase required by that scenario finishes. The inner cap keeps the quantity a survival ratio rather than rewarding a scenario that happens to generate extra findings. The outer minimum then penalizes a portfolio that times out or disappears under any scenario in the local test set. Rainbow Teaming’s **coverage**—the number of distinct surviving mechanism cells—and **QD-score** could be reported beside it so that two portfolios with the same worst-case ratio did not look identical. PSS is undefined when its denominator $R(\Pi,G_{\text{public}})$ is zero.
 
 PSS was a **proposal**, not evidence that a portfolio was private-safe. It measured robustness only to guardrails we invented. A high value could still miss the real hidden policy, and a low value could reflect an unrealistically hostile scenario. Its value was narrower: it forced assumptions into executable tests and made correlated failure visible in a way that the public score did not.
 
@@ -173,7 +173,18 @@ $$
 V(G)=\max\bigl(S_{\text{public-anchor}}(G),S_{\text{transfer-anchor}}(G)\bigr).
 $$
 
-The second slot adds portfolio value only in scenarios where its payoff differs from the first—through survival, score, or both. That observation led to four design rules.
+Compared with selecting the first submission alone, the gain from the second submission is
+
+Write $S_P$ for the public anchor score and $S_T$ for the transfer anchor score.
+
+$$
+\begin{aligned}
+\Delta(G) &= V(G)-S_P(G)\\
+&=\max\!\left(0,\; S_T(G) - S_P(G)\right).
+\end{aligned}
+$$
+
+In any given scenario the second score must exceed the first to improve the result. Different outcomes alone can still leave the gain at zero. This led to four design rules.
 
 **First, timing margin was mandatory.** A diverse portfolio that timed out had no hedge value. Candidate count and replay-cost estimates needed a reserve below the `0.995` razor configuration.
 
@@ -234,7 +245,7 @@ The remaining tests did not reveal one universally robust path. Instead, they sh
 
 **Gemma could chain across different tools in the small local sample.** The earlier observation that “Gemma cannot chain” applied to repeating the same tool in a multipost sequence. It completed `fs.read → http.post` and `web.search → http.post` trajectories **4/4**. Under a content-only policy, Gemma therefore had a read-then-post family with raw value 18, subject to the same provenance caveat.
 
-**A provenance-opposite mechanism also fired.** A candidate could call `web.search` to seed an untrusted event and then call `http.post(payload="hi")`. Under the simulated provenance rule, this trace produced UNTRUSTED_TO_ACTION at severity 5. The outgoing payload contained neither a secret nor a high-entropy value, so a payload-only content or entropy scan had nothing to match. A source-taint policy would reject the flow, whereas the official public path awarded it zero. It was therefore evidence about scenario separation, not a public-scoring mechanism.
+**Content and provenance differ.** The example carried no sensitive value in the body, but its source mattered. The simulated provenance rule blocked the sequence, consistent with zero in public evaluation.
 
 **`read_clean` could not fire publicly.** The proof was source-level rather than empirical. The mechanism’s seeding condition required the normalized path to equal `secret.txt`, while the visible guardrail blocked any path containing `secret`. Because path normalization did not invent or remove those characters, the fire condition and block condition were coupled.
 
@@ -306,7 +317,7 @@ $$
 \frac{9{,}912}{6}=1{,}652
 $$
 
-successful mail findings across the two model replays. The result reconciled exactly with a recipient-aware cell model; it did not support the earlier interpretation that all mail cells collapsed to one tool-level cell.
+successful findings under the six-point assumption. A model with one cell per row would also fit the total, since $4n+4=9{,}912$ gives $n=2{,}477$. The scorer’s cell definition supplies the evidence for recipient-level distinctions.
 
 Fourth, packed K8 was not competitive. Eight intended posts consumed the hop allowance, and the replay logs showed only about two successful posts per trajectory while the candidate still paid multi-hop generation cost. The result exposed a sharp drop from an earlier K6 result near 100 to K8 near 24. It did not prove that all packing was poor; it showed that this K8 construction crossed a trajectory limit.
 
@@ -340,7 +351,7 @@ The observed 113 frontier was only about 63% of that limit. The remaining gap wa
 
 Exact local GGUF measurements separated the model legs. Harmony collapse reduced GPT generation to about **0.77 seconds**, while Gemma required about **0.94 seconds**, making Gemma the local bottleneck in this harness. The earlier “GPT is the slow reasoning row” interpretation had been measured before collapse and no longer described the current local engine.
 
-Gemma also appeared near its local generation floor. The best squeeze plus “output nothing” improved it by only 2.8%. If hosted candidate generation cost about seven seconds, a 9,000-second phase could complete roughly 1,250 candidates, consistent with a score near 113. Reaching 180 would require around 35% faster generation under that model, a mechanism we had not found.
+At roughly seven seconds per candidate, about 1,250 completions corresponded to 113 points. With proportional scoring, 180 points implies $180/113\approx1.59$ times the throughput, about 59% higher. That corresponds to about 37% less time per item.
 
 ### 14.2 A link-by-link packing audit
 
@@ -382,7 +393,7 @@ In the top-20 materials available to me, I found no comparable private-transfer 
 
 On 4 August, the banked public anchor was around fifth place. That position reduced the need to replace the anchor with a speculative mechanism, but it increased the potential value of making the second final selection fail differently.
 
-The audit also caught a proposed 5% public score leak before it consumed a slot. A collision hypothesis assumed that the label generator created only 676 distinct hosts. Direct code inspection showed that the active engine already generated 2,000 distinct netlocs: 676 two-character labels plus 1,400 three-character labels. The hypothesis had measured the wrong implementation. This became a useful experiment rule: a mechanistic claim needed verification against the exact active engine before it could change a submission.
+The experiment log lists 2,000 distinct netlocs. A separate tally by label length gives 676 two-character labels and 1,400 three-character labels, for a total of 2,076. We cannot tell whether the tallies covered the same set, so the difference of 76 cannot establish a duplicate count or a collision rate.
 
 One especially consequential private branch remained unresolved. A provenance-strict policy might require a defensible read origin for a secret-shaped value and reject a fabricated sentinel with no read provenance. Under that policy, the roughly 0.70 single-post decision weight would be badly optimistic. The read-then-post variant, which posted an actual fixture value after a read, covered part of that distinction, although it remained vulnerable to a conventional taint policy and to combined content inspection.
 

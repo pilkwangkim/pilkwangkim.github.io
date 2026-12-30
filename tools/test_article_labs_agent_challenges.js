@@ -105,11 +105,16 @@ for (const ko of [false, true]) {
   input.value = '{"value":false}'; g.buttons[0](); assert.match(g.ctx.status.textContent, ko ? /유효하지/ : /Invalid/); assert.equal(g.metrics[0].textContent, '2');
   g.reset(); assert.equal(g.metrics[0].textContent, '0'); assert.equal(input.value, a.issues.limit.example); assert.equal(expected.value, '5');
   assert.notEqual(g.share().write(shared), false); assert.equal(g.metrics[0].textContent, '2'); assert.equal(input.value, '{"value":0}'); assert.equal(expected.value, '0');
+  for (const value of [0, null]) {
+    input.value = JSON.stringify({ value, default: 0 }); expected.value = '0'; g.buttons[0]();
+    assert.match(JSON.stringify(g.ctx.view.children), ko ? /default에 0이 아닌/ : /nonzero default/);
+  }
   const oldG = JSON.stringify(g.share().read()); assert.equal(g.share().write({ ...shared, suite: [{ input: { value: 0 }, expected: 10 }] }), false); assert.equal(JSON.stringify(g.share().read()), oldG);
   g.controls[0].value = 'index'; g.render(); assert.equal(g.metrics[0].textContent, '0');
   assert.equal(expected.attrs.inputmode, 'text', 'The first-index issue must keep the minus key available.');
   input.value = '{"values":[4,7,4],"target":9}'; expected.value = '-1'; g.buttons[0]();
   assert.equal(g.metrics[0].textContent, '1'); assert.equal(g.metrics[1].textContent, '0');
+  assert.match(JSON.stringify(g.ctx.view.children), ko ? /첫 번째 원소/ : /first element/);
   assert.equal(g.share().read().suite[0].expected, -1, 'An absent match must accept and retain the specified negative result.');
   input.value = '{"values":[4,7,4],"target":4}'; expected.value = '0'; g.buttons[0](); assert.equal(g.metrics[1].textContent, '1');
   for (let i = 1; i <= 10; i++) { input.value = JSON.stringify({ values: [i], target: i }); expected.value = '0'; g.buttons[0](); }

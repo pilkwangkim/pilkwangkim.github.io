@@ -10,7 +10,7 @@ lang: ko
 translation_key: orbit-wars-structured-baseline
 image:
   path: /assets/img/technical-covers/orbit-wars-structured-baseline/cover.webp
-  alt: "태양을 가로지르는 경로는 거부하고 움직이는 행성의 도착 시점 위치로 함대를 직선 발사하며, 물리·월드 모델·전략과 발사 기록으로 agent를 구성합니다."
+  alt: "태양을 피하면서 움직이는 행성의 예상 위치를 향해 함대를 보내는 경로와 발사 확정 후 도착 기록을 갱신하는 과정"
   hide_caption: true
 interactive_labs: [games]
 ---
@@ -43,14 +43,14 @@ $$
 
 > 합법적인 직선 경로를 찾고, 실제 도착 시점의 목표 상태를 예측한 뒤, 앞서 확정한 발사 계획까지 반영했을 때 여전히 의미가 있는 경우에만 함선을 보냅니다.
 
-**물리 모델**은 함대가 목표에 도달할 수 있는지, 가능하다면 언제 도착하는지 계산합니다. **World model**은 그때의 행성 상태를 예측합니다. **전략 모듈**은 그 예측을 바탕으로 임무를 정합니다.
+**물리 모델**은 태양을 피하는 직선 경로와 예상 도착 턴을 구합니다. 도중에 다른 행성과 충돌할 가능성은 별도로 확인해야 합니다. **World model**은 그때의 행성 상태를 예측합니다. **전략 모듈**은 그 예측을 바탕으로 임무를 정합니다.
 
 | 핵심 원칙 | 의미 |
 |---|---|
-| 합법 경로가 먼저입니다. | 경로가 성립하지 않는 움직임은 점수화하지 않습니다. |
-| 현재가 아니라 도착 시점으로 봅니다. | 지금 보이는 행성 상태가 아니라 ETA 시점의 소유권과 병력을 평가합니다. |
-| 미션마다 계약이 다릅니다. | 점령, 구조, 보강, 재점령, 스나이프, 스웜은 서로 다른 조건을 갖습니다. |
-| 확정한 발사는 미래 사실이 됩니다. | 이미 보낸 함대는 이후 판단에서 반드시 도착 예정 이벤트로 반영합니다. |
+| 경로부터 확인합니다. | 실제로 이동할 수 있는 경로만 평가합니다. |
+| 목표 상태는 도착 시점을 기준으로 계산합니다. | ETA에 맞춰 소유자와 주둔 병력을 예측합니다. |
+| 임무마다 성공 조건이 다릅니다. | 행성을 점령하는 데 필요한 함선 수와 점령 후에 지키는 데 필요한 함선 수를 구분합니다. |
+| 발사를 확정하면 도착 일정을 갱신합니다. | 다음 임무를 검토할 때는 이미 보낸 함대도 계산에 넣습니다. |
 
 ## **1. 한 턴의 agent 루프**
 {: id="1-한-턴의-에이전트-루프" }
@@ -117,12 +117,12 @@ $$
 | `100 x 100` 연속 공간 | 거리와 각도가 grid step이 아니라 실수값입니다. |
 | `500`턴 경기 | 생산과 늦은 도착이 누적됩니다. |
 | `2` 또는 `4` 플레이어 | 1대1에서 안전한 움직임이 4인전에서는 처벌받을 수 있습니다. |
-| 매우 짧은 행동 시간 | 무거운 탐색은 제한해야 합니다. |
+| 짧은 행동 결정 시간 | 한 턴에 탐색할 경로 수를 제한해야 합니다. |
 | `[from_planet_id, angle, num_ships]` 행동 | agent가 각도와 함선 수를 직접 정합니다. |
 | 회전 행성 | 목표 위치가 도착 전까지 변합니다. |
 | 함선 수에 따른 속도 변화 | 보낸 함선 수가 ETA를 바꿉니다. |
 | 태양 충돌 | 일부 직선 경로는 불법입니다. |
-| 같은 턴 전투 | 여러 도착이 비선형으로 상호작용합니다. |
+| 같은 턴에 도착하는 함대 | 다른 플레이어의 함대까지 고려해야 전투 결과를 계산할 수 있습니다. |
 
 현재 상태만 보면 다음과 같이 질문하기 쉽습니다.
 
@@ -147,11 +147,11 @@ $$
 
 | 층 | 대답해야 하는 질문 | 담당하지 않는 것 |
 |---|---|---|
-| 물리 모델 | 이 직선 발사가 합법인가, 언제 도착하나요? | 목표 가치 |
+| 물리 모델 | 직선으로 이동할 수 있나요? 도착은 몇 턴 뒤인가요? | 목표의 전략적 가치 |
 | world model | 도착 턴에 목표 행성은 누가 소유하나요? | 전략 선호도 |
-| 전략층 | 이 미션에 함선을 쓸 가치가 있나요? | 원시 경로 기하 |
+| 전략층 | 이 임무에 함선을 보낼 가치가 있나요? | 경로의 기하학적 계산 |
 
-각 층이 맡는 일은 분명히 구분합니다. 물리 모델은 목표의 전략적 가치와 무관하게 경로를 계산합니다. world model은 어떤 임무를 선호하든 같은 전투 규칙을 적용합니다. 전략층은 행성 소유권을 직접 추정하지 않고 world model의 예측을 사용합니다.
+물리 모델은 목표의 전략적 가치와 무관하게 경로를 계산합니다. World model은 어떤 임무를 선택하든 같은 규칙으로 전투 결과를 계산합니다. 전략층은 이 예측을 바탕으로 각 행성을 공격할지 방어할지 정합니다.
 
 의사결정 흐름은 다음처럼 요약됩니다.
 
@@ -165,7 +165,7 @@ $$
 \text{committed launch}
 $$
 
-하나의 발사가 확정되려면 다음 조건이 함께 만족해야 합니다.
+발사를 확정하려면 다음 조건을 모두 만족해야 합니다.
 
 $$
 \operatorname{Legal}(s,i,n)
@@ -197,15 +197,15 @@ $$
 R_{\text{blocked}} = R_{\odot} + \epsilon
 $$
 
-구현에서는 `epsilon = 1.5`를 사용합니다. 아주 간신히 통과하는 경로는 안전하지 않은 경로로 취급합니다. 전략층은 이 필터를 통과한 후보만 보게 됩니다.
+구현에서는 `epsilon = 1.5`로 설정했습니다. 태양 가장자리를 아슬아슬하게 지나는 경로는 이 단계에서 걸러 냅니다.
 
-출발 행성 `s`와 목표 행성 `t`에 대해, 거리는 중심에서 중심까지가 아니라 출발 행성 경계에서 목표 행성 원에 처음 닿는 지점까지로 봅니다.
+출발 행성 `s`의 경계에서 함대가 출발해 목표 행성 `t`의 표면에 처음 닿을 때까지 이동한 거리를 구합니다.
 
 $$
 D(s,t) \approx \max\left(0,\lVert p_t - p_s \rVert - r_s - r_t - \delta\right)
 $$
 
-함대는 목표를 향해 다음 각도로 직진합니다.
+$\delta$는 출발 행성의 경계에서 발사 지점까지 띄운 거리(`LAUNCH_CLEARANCE`)입니다. 함대는 목표를 향해 다음 각도로 직진합니다.
 
 $$
 \theta = \operatorname{atan2}(y_t-y_s, x_t-x_s)
@@ -216,6 +216,8 @@ $$
 $$
 \operatorname{dist}\left(c,\overline{ab}\right) \ge R_{\text{blocked}}
 $$
+
+태양을 피해도 다른 행성과 먼저 충돌하면 그곳에서 전투가 벌어집니다. 한 턴 동안 함대가 $q_{k-1}$에서 $q_k$로, 행성 $j$가 $p_j(k-1)$에서 $p_j(k)$로 움직이면, 두 상대 위치 $q_{k-1}-p_j(k-1)$과 $q_k-p_j(k)$를 잇는 선분과 원점 사이의 거리를 구합니다. 목표에 닿기 전까지 이 거리가 다른 각 행성의 반지름 $r_j$보다 커야 합니다. 아래 baseline은 태양만 검사하므로 중간에 가로막는 행성을 놓칠 수 있습니다.
 
 함선 수가 속도를 바꾸기 때문에, 모든 발사 규모에 같은 ETA를 재사용할 수 없습니다.
 
@@ -230,12 +232,12 @@ $$
 도착 턴은 다음과 같습니다.
 
 $$
-T(s,t,n) = \left\lceil \frac{D(s,t)}{v(n)} \right\rceil
+T(s,t,n) = \max\left(1, \left\lceil \frac{D(s,t)}{v(n)} \right\rceil\right)
 $$
 
-이 식 하나가 코드 구조에 큰 영향을 줍니다. `n`이 바뀌면 속도가 바뀌고, 속도가 바뀌면 도착 턴이 바뀌며, 도착 턴이 바뀌면 회전 행성의 위치가 바뀝니다. 그러면 같은 목표라도 경로가 합법에서 불법으로 바뀔 수 있습니다. 그래서 최종 발사 함선 수가 결정된 뒤에는 다시 조준해야 합니다.
+함선 수 `n`을 조정하면 함대의 속도가 달라집니다. 그 결과 도착 턴이 달라지면 회전하는 행성의 예상 위치도 바뀝니다. 처음엔 태양을 피하던 경로가 이제는 태양을 가로지를 수도 있으므로 최종 함선 수를 정한 뒤 다시 조준합니다.
 
-회전 행성의 위치는 도착 턴 기준으로 예측합니다.
+회전 행성의 도착 시점 위치를 구할 때 $c$는 태양 중심, $\rho$는 공전 반지름, $\theta_0$는 현재 각도, $\omega$는 턴당 각속도, $T$는 지금부터 도착하기까지 걸리는 턴 수입니다. 초기 배치의 각도를 쓴다면 $T$에 이미 지난 턴 수를 더해야 합니다.
 
 $$
 p_t(T) =
@@ -246,7 +248,7 @@ c + \rho
 \end{bmatrix}
 $$
 
-바깥쪽 행성은 사실상 정적 대상으로 취급합니다.
+행성 반지름이 $r$일 때 다음 조건을 만족하는 바깥쪽 행성은 정지해 있습니다.
 
 $$
 \rho + r \ge 50
@@ -304,6 +306,15 @@ def safe_angle_and_distance(sx, sy, sr, tx, ty, tr):
     if segment_hits_sun(start_x, start_y, end_x, end_y):
         return None
     return angle, hit_distance
+
+
+def estimate_arrival(sx, sy, sr, tx, ty, tr, ships):
+    safe = safe_angle_and_distance(sx, sy, sr, tx, ty, tr)
+    if safe is None:
+        return None
+    angle, total_d = safe
+    turns = max(1, int(math.ceil(total_d / fleet_speed(max(1, ships)))))
+    return angle, turns
 ```
 
 </details>
@@ -395,7 +406,7 @@ $$
 S_i(t) = \left(o_i(t), g_i(t)\right)
 $$
 
-`o_i(t)`는 소유자, `g_i(t)`는 주둔 병력입니다. 도착 이벤트가 해결되기 전에, neutral이 아닌 소유자는 생산을 받습니다.
+`o_i(t)`는 소유자, `g_i(t)`는 주둔 병력입니다. 소유자가 있는 행성에서는 그 턴에 생산한 함선을 먼저 주둔 병력에 더합니다. 중립 행성에서는 이 단계를 건너뜁니다.
 
 $$
 g_i^-(t) =
@@ -411,25 +422,27 @@ $$
 A_k(t) = \sum_{f \in \mathcal{F}_{i,t},\ \operatorname{owner}(f)=k} \operatorname{ships}(f)
 $$
 
-가장 큰 두 세력이 같으면 둘 다 사라집니다. 다르면 가장 큰 세력이 차이만큼 살아남습니다.
+도착한 함선 수가 가장 많은 두 플레이어를 비교합니다. 두 수가 같으면 살아남는 함선이 없고, 다르면 더 많이 보낸 쪽에 차이만큼 남습니다.
 
 $$
 B(t) = A_{k_1}(t) - A_{k_2}(t)
 $$
 
-살아남은 세력이 행성 소유자와 같으면 보강입니다.
+남은 함대가 행성 소유자의 것이면 주둔 병력에 더합니다.
 
 $$
 g_i(t) = g_i^-(t) + B(t)
 $$
 
-적이면 주둔 병력에서 빠집니다.
+적의 함대라면 그만큼 주둔 병력에서 뺍니다.
 
 $$
 g_i(t) = g_i^-(t) - B(t)
 $$
 
 이 값이 음수가 될 때만 소유권이 바뀝니다. 그래서 `현재 병력 + 1` 같은 단순 추정이 자주 틀립니다.
+
+예를 들어 생산을 마친 행성에 8척이 주둔하고, 서로 다른 두 상대가 같은 턴에 13척과 5척을 보냈다고 합시다. 두 함대가 맞붙은 뒤 13 − 5 = 8척이 남습니다. 주둔 병력과 정확히 같으므로 기존 소유자가 병력 0척으로 행성을 지킵니다. 첫 번째 상대가 같은 턴에 14척을 도착시켰다면 14 − 5 − 8 = 1척을 남기고 행성을 차지합니다.
 
 <details markdown="1">
 <summary>코드: 같은 턴 전투와 행성 시간 전개 simulation</summary>
@@ -523,7 +536,7 @@ def simulate_planet_timeline(planet, arrivals, player, horizon):
 
 필요한 함선 수를 계산할 때도 기준은 도착 시점입니다.
 
-> 다른 함대의 도착까지 고려하면 원하는 턴에 제가 이 행성을 차지하려면 몇 척을 보내야 할까요?
+> 다른 함대의 도착까지 고려하면, 원하는 턴에 이 행성을 차지하려면 몇 척이 필요할까요?
 
 이를 수식으로 쓰면 다음과 같습니다.
 
@@ -535,9 +548,11 @@ o_i\left(T;\ \mathcal{A}_i \cup \{(T,a,n)\}\right) = a
 \right\}
 $$
 
-여기서 `i`는 목표 행성, `T`는 도착 턴, `a`는 공격자의 ID, \(\mathcal{A}_i\)는 이미 알려진 도착 기록입니다.
+여기서 `i`는 목표 행성, `T`는 도착 턴, `a`는 공격자의 ID, $\mathcal{A}_i$는 이미 알려진 도착 기록입니다.
 
 구현에서는 턴별 simulation과 binary search를 조합해 필요한 함선 수를 구합니다. 생산과 이미 확정한 발사, 여러 플레이어의 동시 도착까지 고려해야 해서 간단한 공식으로는 전투 결과를 놓치기 쉽습니다.
+
+도착한 턴에는 함선 수가 늘어도 소유권을 잃지 않으므로 binary search로 최솟값을 찾을 수 있습니다. 도착과 평가 사이에 다른 함대가 들어오면 단조성이 깨질 수 있습니다. 이때는 탐색이 더 적은 함선으로도 가능한 경우를 놓칠 수 있습니다.
 
 방어할 때는 조건이 더 까다롭습니다. 목표 턴에 행성을 지키는 데 그치지 않고 이후 일정 기간까지 소유권을 유지해야 할 수도 있습니다.
 
@@ -621,19 +636,65 @@ def min_ships_to_own_by(
         )
         return owner_after == attacker_owner
 
-    hi = max(1, int(math.ceil(ships_before)) + 1)
-    search_cap = self._ownership_search_cap(eval_turn)
-    while hi <= search_cap and not owns_at(hi):
-        hi *= 2
-    if hi > search_cap:
-        hi = search_cap
+    if upper_bound is not None:
+        hi = max(1, int(upper_bound))
         if not owns_at(hi):
             return hi + 1
+    else:
+        hi = max(1, int(math.ceil(ships_before)) + 1)
+        search_cap = self._ownership_search_cap(eval_turn)
+        while hi <= search_cap and not owns_at(hi):
+            hi *= 2
+        if hi > search_cap:
+            hi = search_cap
+            if not owns_at(hi):
+                return hi + 1
 
     lo = 1
     while lo < hi:
         mid = (lo + hi) // 2
         if owns_at(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo
+
+
+def reinforcement_needed_to_hold_until(
+    self,
+    planet_id,
+    arrival_turn,
+    hold_until,
+    planned_commitments=None,
+    upper_bound=None,
+):
+    planned_commitments = planned_commitments or {}
+    arrival_turn = max(1, int(math.ceil(arrival_turn)))
+    hold_until = max(arrival_turn, int(math.ceil(hold_until)))
+
+    def holds_with_reinforcement(ships):
+        timeline = self.projected_timeline(
+            planet_id,
+            hold_until,
+            planned_commitments=planned_commitments,
+            extra_arrivals=((arrival_turn, self.player, int(ships)),),
+        )
+        for turn in range(arrival_turn, hold_until + 1):
+            if timeline["owner_at"].get(turn) != self.player:
+                return False
+        return True
+
+    if holds_with_reinforcement(0):
+        return 0
+    hi = max(1, int(upper_bound)) if upper_bound is not None else 1
+    search_cap = self._ownership_search_cap(hold_until)
+    while hi <= search_cap and not holds_with_reinforcement(hi):
+        hi *= 2
+
+    lo = 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if holds_with_reinforcement(mid):
             hi = mid
         else:
             lo = mid + 1
@@ -655,13 +716,12 @@ $$
 유효한 미션 집합은 다음 조건으로 걸러집니다.
 
 $$
-m \in \mathcal{M}_{valid}
-\quad \Longleftrightarrow \quad
-\operatorname{Legal}(m)
-\land
-\operatorname{TemporalCondition}(m)
-\land
-\operatorname{OwnershipCondition}(m)
+\begin{gathered}
+m \in \mathcal{M}_{valid}\\
+\Longleftrightarrow\ \operatorname{Legal}(m)\\
+\land\ \operatorname{TemporalCondition}(m)\\
+\land\ \operatorname{OwnershipCondition}(m)
+\end{gathered}
 $$
 
 그다음에야 가치와 비용을 비교합니다.
@@ -676,19 +736,19 @@ $$
 
 | 항목 | 의미 |
 |---|---|
-| `V` | 생산량, 전략적 위치, 적 압박, late-game swing을 보상합니다. |
+| `V` | 생산량과 전략적 위치, 상대에게 가하는 압박, 경기 후반의 병력 차이 변화를 반영합니다. |
 | `C` | 함선 비용과 이동 시간을 벌점으로 둡니다. |
-| `Risk` | contested timing, 적 반응 window, 출발 행성의 과소비를 반영합니다. |
+| `Risk` | 다른 함대와 도착 시점이 겹치는지, 상대가 대응할 시간이 있는지, 출발지에 병력이 충분히 남는지 봅니다. |
 
 경로를 따라 실제로 도착할 수 있는지, 도착했을 때 행성을 차지할 수 있는지를 먼저 확인합니다. 이 두 조건을 모두 만족한 후보에만 점수를 매깁니다.
 
 방어 미션은 특히 구분이 필요합니다.
 
-| 방어 미션 | 시간 의미 |
+| 방어 미션 | 언제 어떤 행동이 필요한가 |
 |---|---|
 | Reinforce-to-hold | 이미 가진 행성을 일정 기간까지 계속 지킵니다. |
-| Rescue | fall turn 전에 보강이 도착해 붕괴를 막습니다. |
-| Recapture | 구조는 늦었지만 빠르게 되찾을 가치가 있습니다. |
+| Rescue | 행성을 잃기 전에 증원 함대가 도착해 점령을 막습니다. |
+| Recapture | 점령을 막기에는 늦었으므로 빼앗긴 직후 되찾습니다. |
 | Salvage | 출발지가 이미 위험하므로 유용한 함선을 다른 곳으로 뺍니다. |
 
 공격도 같은 방식으로 나뉩니다.
@@ -696,11 +756,11 @@ $$
 | 공격 미션 | 핵심 아이디어 |
 |---|---|
 | Single-source capture | 한 출발지만으로 목표를 점령합니다. |
-| Hostile pressure | 적 생산 또는 병력 덩어리를 압박합니다. |
+| Hostile pressure | 상대의 생산 기지나 병력이 모인 곳을 압박합니다. |
 | Neutral snipe | 다른 플레이어의 타이밍을 이용해 중립 목표를 빼앗습니다. |
-| Swarm | 여러 출발지의 partial send를 맞춰 전환합니다. |
-| Crash exploit | enemy-vs-enemy 충돌 뒤의 빈틈을 이용합니다. |
-| Late follow-up | 시간이 짧을 때 즉시 병력 swing을 우선합니다. |
+| Swarm | 여러 출발지에서 함대를 보내 같은 시점에 목표를 점령합니다. |
+| Crash exploit | 상대끼리 전투를 벌여 병력이 줄어든 순간을 노립니다. |
+| Late follow-up | 남은 시간이 짧을 때는 즉시 병력 차이를 벌릴 수 있는 행동을 우선합니다. |
 
 각 임무에 이름을 붙이고 성립 조건을 정해 두면 어디서 판단이 어긋났는지 추적하기 쉽습니다. 전략층에서는 물리 모델과 world model의 검사를 모두 통과한 임무끼리만 비교합니다.
 
@@ -710,7 +770,7 @@ $$
 B_s = \max(0,\ ships_s - R_s)
 $$
 
-방어에 남겨 둘 함선 수인 reserve는 현재 소유권을 유지하는 데 필요한 수와 예상 위협에 대비해 확보할 수 중 큰 값으로 정합니다.
+방어용으로 남겨 두는 함선 수를 reserve라고 합니다. 현재 소유권을 지키는 데 필요한 수와 앞으로 예상되는 위협에 대비하는 데 필요한 수 중 큰 쪽을 택합니다.
 
 $$
 R_s = \max\left(
@@ -722,7 +782,7 @@ $$
 
 ## **9. 최종 발사 함선 수는 다시 맞춰야 합니다**
 
-함선 수가 바뀌면 ETA가 바뀝니다. ETA가 바뀌면 도착 시점의 필요 병력도 바뀝니다. 그래서 “필요 병력 계산 -> 발사 함선 수 결정 -> 경로 재확인”을 반복해야 합니다.
+함선 수를 바꾸면 ETA가 달라질 수 있고, 그 사이에 목표의 방어 병력도 변합니다. 그래서 필요 병력을 계산해 발사 규모를 정한 뒤 경로를 다시 확인하는 과정을 반복합니다.
 
 <details markdown="1">
 <summary>코드: 미션 구조와 최종 발사량 조정</summary>
@@ -761,8 +821,6 @@ def settle_plan(
     policy,
     mission="capture",
     eval_turn_fn=None,
-    anchor_turn=None,
-    anchor_tolerance=None,
     max_iter=4,
 ):
     seed_hint = max(1, min(src_cap, int(send_guess)))
@@ -873,13 +931,17 @@ $$
 <details markdown="1">
 <summary>코드: 확정 발사를 미래 도착 기록에 반영하는 루프</summary>
 
+원래 코드에서 `rescue`는 `mission.turns` 시점의 소유권을 확인하고, `reinforce`는 `settle_reinforce_plan`에서 보강 도착부터 유지 기한까지 매 턴을 확인합니다. 아래 발췌에서는 두 분기와 다른 미션의 세부 시간 제약을 생략했습니다.
+
 ```python
 missions.sort(key=lambda item: -item.score)
 
 for mission in missions:
     target = world.planet_by_id[mission.target_id]
 
-    if mission.kind in ("single", "snipe", "rescue", "recapture", "reinforce", "crash_exploit"):
+    if mission.kind in ("rescue", "reinforce"):
+        continue  # Separate defensive branches omitted here.
+    if mission.kind in ("single", "snipe", "recapture", "crash_exploit"):
         option = mission.options[0]
         src = world.planet_by_id[option.src_id]
         left = source_attack_left(option.src_id)
@@ -905,10 +967,8 @@ for mission in missions:
             continue
 
         sent = append_move(option.src_id, angle, send)
-        if sent < need:
-            continue
-
-        planned_commitments[target.id].append((turns, world.player, int(sent)))
+        if sent > 0:
+            planned_commitments[target.id].append((turns, world.player, int(sent)))
         continue
 ```
 
@@ -916,23 +976,23 @@ for mission in missions:
 
 ## **11. 일관성 검사는 같은 층 구조를 따릅니다**
 
-정책이 의존하는 계약은 다음과 같습니다.
+정책은 각 단계에서 다음 계산이 정확하다고 전제합니다.
 
-| 계약 | 정의 |
+| 항목 | 확인할 값 |
 |---|---|
-| Route | 직선 발사, 태양 안전 선분, 예측 ETA |
+| Route | 태양과 중간 행성까지의 최소 거리, 예상 도착 턴 |
 | State | 특정 턴의 예측 소유자와 주둔 병력 |
 | Ownership | 특정 턴에 소유하기 위한 최소 병력 |
 | Hold | 일정 기간까지 소유권을 유지하기 위한 최소 보강 |
-| Commitment | 확정한 발사는 이후 판단의 미래 도착이 됩니다. |
+| Commitment | 발사가 확정된 함대의 도착 시점과 규모 |
 
-검증도 같은 분해를 따릅니다.
+각 계산을 독립적으로 확인할 수 있도록 검사를 나눕니다.
 
-| 검사 | 테스트하는 계약 |
+| 검사 | 확인할 내용 |
 |---|---|
-| 태양 안전 routing | 경로 합법성 |
+| 태양과 중간 행성 회피 | 경로 합법성 |
 | 이동 목표 예측 | ETA를 반영한 목표 위치 |
-| 같은 턴 전투 | 소유자별 도착 해결 |
+| 같은 턴 전투 | 같은 소유자의 함대를 합친 뒤 계산한 전투 결과 |
 | hold semantics | reinforce/rescue/recapture 구분 |
 | swarm timing | 여러 출발지의 동기화된 소유권 확보 |
 | crash window timing | 충돌 뒤 기회 |
@@ -949,7 +1009,7 @@ for mission in missions:
 | Multi-agent pressure model | 4인전 생존력 |
 | Empirical mission-weight calibration | 손으로 맞춘 scoring 의존도 감소 |
 | Opponent-specific reaction estimates | contested target 평가 |
-| Local search over source allocation | 여러 출발지 coordinated attack |
+| Local search over source allocation | 여러 출발지에서 함께 공격할 때 각 행성에서 보낼 함선 수를 조정합니다. |
 | Late-game value function | 제거, blocking, 즉시 병력 swing |
 | Layered benchmark protocol | route, forecast, strategy 오류 분리 |
 
@@ -967,10 +1027,10 @@ $$
 
 | 불변 조건 | 요구 조건 |
 |---|---|
-| Route legality | 모든 발사는 `Legal(source, target, ships)`를 만족합니다. |
-| ETA consistency | 최종 함선 수가 암시하는 같은 `T`에서 목표 상태를 질의합니다. |
+| Route legality | 목표에 닿기 전에 태양이나 다른 행성과 충돌하지 않는지 `Legal(source, target, ships)`로 검사합니다. |
+| ETA consistency | 최종 함선 수로 계산한 도착 턴 `T`의 목표 상태를 사용합니다. |
 | Ownership validity | 공격 미션은 `N_i(T, player) <= ships_sent`를 만족합니다. |
-| Hold validity | 방어 미션은 `H_i(tau, L) <= reinforcement_sent`를 만족합니다. |
+| Hold validity | 기간 내내 방어하는 미션은 `H_i(tau, L) <= reinforcement_sent`를 만족합니다. |
 | Budget validity | 각 출발지는 가용 예산 `B_s`를 넘겨 보내지 않습니다. |
 | Commitment consistency | 이후 예측은 모든 확정 발사를 포함합니다. |
 

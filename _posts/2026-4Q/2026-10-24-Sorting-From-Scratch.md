@@ -458,6 +458,17 @@ For the code above, total time is $\Theta(n\log n+I)$. Even sorted input perform
 
 This is an important distinction: **a faster search for a destination does not make relocation free**. Binary insertion can be worthwhile when comparisons are expensive and moving references is cheap. It is not a general $O(n\log n)$ array sort.
 
+Take the sorted prefix `[2, 4, 6, 8, 10, 12, 14, 16]` of length 8. Trace the keys at `mid` separately from the records shifted by the loop above.
+
+| New key | Keys compared | Shifts |
+|---:|---|---:|
+| 1 | 10 → 6 → 4 → 2 | 8 |
+| 9 | 10 → 6 → 8 | 4 |
+| 17 | 10 → 14 → 16 | 0 |
+{: .article-example-table }
+
+Inserting 9 and inserting 17 take the same number of comparisons. Only the former has to move the four records from 10 through 16.
+
 ## 9. Merge sort: divide, sort, and stable merge <span class="sorting-section-anchor" id="9-merge-sort-linear-work-at-each-of-logarithmically-many-levels"></span>
 
 Two sorted lists can be merged without repeatedly searching either one. Their smallest remaining records are at their fronts. Compare those two, output the smaller, and advance only the side that supplied it.
@@ -634,7 +645,7 @@ Every iteration shortens the unknown interval by one, so a partition of $m$ reco
 <div class="sorting-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-04-partition.svg" alt="Three-way partition boundaries show smaller, equal, unknown, and greater regions." width="1536" height="1296"></div>
 <div class="sorting-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-04-partition-mobile.svg" alt="Three-way partition grouping and invariant boundaries for the smaller, equal, unknown, and greater regions, arranged vertically." width="768" height="1648"></div>
 
-*Figure 4. (a) A valid three-way grouping around pivot 4; each outer group still needs sorting. (b) The Dutch-flag specialization for keys 0/1/2 and pivot 1. Its unknown interval includes both `mid` and `hi`; `hi+1` begins the finished 2 region.*
+*Figure 4. (a) A valid three-way grouping around pivot 4; each outer group still needs sorting. (b) The Dutch-flag specialization for keys 0/1/2 and pivot 1. The unknown interval runs from `mid` through `high`, inclusive. The region of finished 2s starts at `high+1`. Here `low`, `mid` and `high` correspond to `lt`, `i` and `gt` in Equation (15).*
 
 ### 10.2 Partition balance and expected time <span class="sorting-section-anchor" id="102-balanced-unbalanced-and-random-pivots"></span>
 
@@ -681,7 +692,7 @@ The next activity fixes the pivot at `1` and the keys at `0`, `1`, and `2`, so t
 
 {% include interactive/article-lab.html id="sorting-partition" %}
 
-The general sorting playground in section 1 deliberately uses the **first record as pivot**, so input order can expose unbalanced splits. The Python function above uses random pivots for the expected bound. Do not transfer the expectation to a deterministic pivot rule without also specifying an input distribution. Duplicate-heavy data in that playground shows why separating the equal region matters.
+The general sorting playground in section 1 deliberately uses the **first record as pivot**, so input order can expose unbalanced splits. The Python function samples a pivot at each partition. For reproducibility, the default `seed=0` replays the same pseudorandom stream on each call. Given that stream, one can arrange the input so that every pivot is the smallest remaining key, forcing $\Theta(n^2)$ work on every run. The expectation above holds for a fixed input with a uniformly random pivot at each partition. Pass `seed=None` for a fresh seed independent of the input on each call. Duplicate-heavy data in that playground shows why separating the equal region matters.
 
 ## 11. Heapsort: heap construction and maximum extraction <span class="sorting-section-anchor" id="11-heapsort-maintain-enough-order-to-extract-an-extreme"></span>
 
@@ -888,7 +899,7 @@ $$
 
 Exactly $s_v$ records have smaller keys, so the records with key $v$ belong in the contiguous interval starting there. Scanning the input left to right and consuming positions in increasing order preserves the order of equal records. This proves stability as well as sortedness and the permutation condition.
 
-This is an **exclusive prefix sum**: the sum stops before the current key. For the tagged example, exclusive starts are `[0, 1, 3]`, whereas inclusive cumulative counts are `[1, 3, 5]`. Either convention can support a correct counting sort, but the scatter must match it. A common alternative uses inclusive counts as one-past-the-end positions, scans the input right to left, decrements the selected count, and then writes. Mixing that end-position convention with this left-to-right, increasing-cursor code would produce incorrect addresses or lose stability.
+This is an **exclusive prefix sum**: the sum stops before the current key. For the tagged example, exclusive starts are `[0, 1, 3]`, whereas inclusive cumulative counts are `[1, 3, 5]`. Either convention can support a correct counting sort, but the scatter must match it. A common alternative uses inclusive counts as one-past-the-end positions, scans the input right to left, decrements the selected count, and then writes. Using these ends as starting offsets with an increasing cursor sends the first record of the largest key to `out[n]`, outside the array. Decrementing the ends before each write but scanning left to right sorts the keys while reversing the order of equal-key records, which loses stability.
 
 Two scans process $n$ records, and initializing and prefix-summing the arrays processes $K$ entries:
 

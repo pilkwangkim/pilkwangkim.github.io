@@ -5,7 +5,7 @@ rsna-ranking:
 rsna-geometry:
   bundle: rsna
   title: {en: "Field of view, sampling and cache", ko: "시야·sampling·cache의 관계"}
-  note: {en: "Schematic structures and uniform sampling. Cache is the leading uint8 term for 4,407 studies and six slots, without overhead; it does not estimate runtime or AUC.", ko: "구조와 균일 sampling의 모식도입니다. Cache는 검사 4,407개와 슬롯 6개의 uint8 주요 항으로 overhead를 제외하며, 실행 시간이나 AUC를 추정하지 않습니다."}
+  note: {en: "Schematic structures, assumed through-plane coverage and uniform sampling. Each panel uses its own scale. Cache is the leading uint8 term for 4,407 studies and six slots, without overhead; it does not estimate runtime or AUC.", ko: "구조물과 slice 방향의 범위는 예시로 정했습니다. 두 그림의 축척은 서로 다릅니다. Cache는 검사 4,407개와 슬롯 6개의 uint8 주요 항으로 overhead를 제외하며, 실행 시간이나 AUC를 추정하지 않습니다."}
 rsna-target-loss:
   bundle: rsna
   title: {en: "What target does the gradient teach?", ko: "Gradient가 가르치는 학습값"}
@@ -24,7 +24,7 @@ rsna-ensemble:
   note: {en: "Six synthetic studies, two families and two members per family. Percentile ranks are computed across studies separately for each member; outer family shares sum to one.", ko: "가상 검사 6개, 계열 2개, 계열당 member 2개입니다. Percentile rank는 각 member의 검사 사이에서 계산하며 최종 계열 비중의 합은 1입니다."}
 rsna-budget:
   bundle: rsna
-  title: {en: "A larger cap need not improve held-out selection", ko: "시간 한도가 커져도 평가 점수가 늘지는 않는다"}
+  title: {en: "A larger cap need not improve held-out selection", ko: "시간 한도를 늘려도 held-out 점수가 반드시 오르지는 않는다"}
   note: {en: "Recorded September 23 cross-fitted gains at six planning caps. Local procedure estimates and separately executed Public results are different measurements.", ko: "9월 23일 planning cap 6개에서 기록한 cross-fit 개선량입니다. 로컬 선택 절차 추정값과 별도로 실행한 Public 결과는 서로 다른 측정입니다."}
 rsna-teacher-folds:
   bundle: rsna

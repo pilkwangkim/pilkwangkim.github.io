@@ -29,7 +29,7 @@ Kaggle code:
 [ROGII EDA: Target-Free Alignment for TVT](https://www.kaggle.com/code/pilkwang/rogii-eda-target-free-alignment-for-tvt)
 
 Update, 2026-07-03:  
-This post should be read as Series 1. The target-free stratigraphic-alignment framing still holds, but later working-note analysis refined two points. First, the best GR matching cost is not automatically the correct TVT depth; GR should be read as a likelihood landscape with competing minima, not as a hard label. Second, after datum recovery, shape and slope remain important modeling frontiers, but residual datum misses still dominate the recoverable MSE mass. The follow-up note is here: [ROGII Working Note (Part 2): Error Anatomy of Target-Free TVT Geosteering](https://pilkwangkim.github.io/posts/ROGII-Working-Note-2-Target-Free-TVT-Geosteering/).
+This post should be read as Series 1. The target-free stratigraphic-alignment framing still holds, but later working-note analysis refined two points. First, the best GR matching cost is not automatically the correct TVT depth; GR should be read as a likelihood landscape with competing minima, not as a hard label. Second, the gains attributed to tail-mean offset and slope depend on which correction is fitted first to the carry-last baseline. The follow-up note is here: [ROGII Working Note (Part 2): Error Anatomy of Target-Free TVT Geosteering](https://pilkwangkim.github.io/posts/ROGII-Working-Note-2-Target-Free-TVT-Geosteering/).
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-04-rogii-target-free-tvt-alignment/fig-01.png" alt="ROGII leakage-aware stratigraphic alignment cover" width="88%">
@@ -45,7 +45,7 @@ The basic vocabulary is:
 | Term | Meaning In This Problem |
 |---|---|
 | `MD` | Measured depth along the wellbore path. It increases with drilled distance. |
-| `X/Y/Z` | Spatial coordinates of the wellbore point. `Z` carries vertical position. |
+| `X/Y/Z` | Spatial coordinates of the wellbore point. `Z` is elevation relative to sea level, positive upward and negative below sea level. |
 | `TVD` | True vertical depth, a vertical depth coordinate rather than a path length. |
 | `TVT` | True vertical thickness coordinate used to place the well relative to the geological section. |
 | `GR` | Gamma-ray log. It measures natural radioactivity and often changes with lithology and shale content. |
@@ -121,8 +121,8 @@ The guarded `pf_residual_gbdt` profile has the following output summary:
 | Quantity | Value |
 |---|---:|
 | Train horizontal wells | `773` |
-| Test horizontal wells | `3` |
-| Submission rows | `14,151` |
+| Test horizontal wells (example files) | `3` |
+| Submission rows (example files) | `14,151` |
 | Train hidden-tail rows | `3,783,989` |
 | PF-only OOF RMSE | `11.0106` |
 | PF + residual GBDT OOF RMSE | `10.5696` |
@@ -130,7 +130,7 @@ The guarded `pf_residual_gbdt` profile has the following output summary:
 | Final prediction std | `277.81` |
 | Final prediction range | `11601` to `12242` |
 
-The RMSE gain is modest in absolute size, but it is measured on top of a physically constrained path rather than a naive tabular baseline.
+The reference is a physically constrained PF path. Adding the residual GBDT reduced OOF RMSE by 11.0106 − 10.5696 = 0.4410, about 4.0% relative to PF alone.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-04-rogii-target-free-tvt-alignment/fig-03.png" alt="ROGII diagnostic and modeling summary dashboard" width="92%">
@@ -192,7 +192,7 @@ The training wells show a consistent single hidden block after the prefix:
 
 The last-known anchor is strong, but not sufficient. Some wells barely move in TVT, while others drift tens of feet or more. The model has to decide when to hold the anchor and when to follow a changing stratigraphic layer.
 
-The constant-tail baseline is strong under common horizontal-well geometry. In many horizontal wells, the drilling objective is to stay within a target zone. If the well remains in zone, `TVT` can be nearly flat even while `MD` and `X/Y` change substantially. The same operational objective also creates the failure mode: when the well climbs, drops, crosses a boundary, or follows a dipping surface, the true TVT path may drift smoothly for thousands of rows. The estimator must preserve flat wells and still move on drifting wells.
+The constant-tail baseline is strong under common horizontal-well geometry. In many horizontal wells, the drilling objective is to stay within a target zone. If the well remains in zone, `TVT` can be nearly flat even while `MD` and `X/Y` change substantially. The same operational objective also creates the failure mode: when the trajectory departs from the apparent dip of the beds, TVT can drift for thousands of rows. A well following a dipping bed keeps nearly constant TVT even as its elevation changes. The estimator must preserve flat wells and still move on drifting wells.
 
 The hidden tail is long enough that small bias compounds:
 
@@ -228,7 +228,7 @@ This distinction separates two leakage cases.
 
 Rejecting all full-tail features is too strict for the batch setting. The test file already contains the full well trajectory and the full GR sequence. A DTW path that uses the full horizontal GR trace is still target-free if it only aligns observed GR against the typewell GR curve. It is not simulating live drilling, but it is a valid batch estimator.
 
-Treating every train-only geological column as safe is too loose. Formation tops such as `ANCC`, `ASTNU`, `ASTNL`, `EGFDU`, `EGFDL`, and `BUDA` are excellent explanatory variables in train, but they are not directly present in the test horizontal file. If a validation fold uses those true formation values from the held-out wells, the model is learning from a source that will not exist at inference. The safe version is a fold-trained imputer:
+Treating every train-only geological column as safe is too loose. Formation tops such as `ANCC`, `ASTNU`, `ASTNL`, `EGFDU`, `EGFDL`, and `BUDA` act as target proxies. In the well shown in Figure 19, `TVT + Z - formation` has a standard deviation of about 0.007 ft. A prefix offset therefore recovers tail TVT almost exactly. The test horizontal file omits these columns. If a validation fold uses those true formation values from the held-out wells, the model is learning from a source that will not exist at inference. The safe version is a fold-trained imputer:
 
 ```python
 for train_idx, valid_idx in GroupKFold(n_splits=5).split(wells, groups=well_id):
@@ -277,6 +277,7 @@ There are therefore two separate questions:
 |---|---|
 | Is the estimator legal under the test-file information boundary? | Does it use only observable test covariates and prefix-safe information? |
 | Is the estimator robust to a private split shift? | Does it still work when same-well overlap is disabled? |
+{: .article-example-table }
 
 The public-aggressive branch can be legal but brittle. The private-safe branch can be less specialized but more informative about unseen wells. Separate reporting preserves interpretation. Mixing them into one unnamed score makes the evidence ambiguous.
 
@@ -296,20 +297,24 @@ PF_SELECTOR_USE_SAME_WELL_PHYSICAL = True
 PF_SELECTOR_USE_SAME_WELL_PHYSICAL = False
 ```
 
-The selector logic is:
+Let $M$ mean that same-well mode is enabled and a matching well is available. If either condition fails, use the general selector estimate $S_i$.
 
 $$
-\hat{T}^{selector}_i
-=
+\begin{gathered}
+H=(H^{PF},H^{beam},H^{hold}),\\
+D=(X,Y,Z,GR,T_{prefix}),\\
+S_i=\operatorname{Select}(H\mid D)_i,\\[4pt]
+\hat{T}^{selector}_i =
 \begin{cases}
-\hat{T}^{same\ well}_i,
-& \text{if same-well mode is enabled and a matching well is available} \\
-\operatorname{Select}(H^{PF}, H^{beam}, H^{hold}\mid X,Y,Z,GR,T_{prefix}),
-& \text{otherwise}
+\hat{T}^{same\ well}_i, & M,\\
+S_i, & \neg M.
 \end{cases}
+\end{gathered}
 $$
 
 Same-well contact sits outside the ordinary PF/beam selector. Same-well contact information behaves like a geometric shortcut. PF and beam behave like general stratigraphic trackers. An explicit switch keeps the public score auditable:
+
+The three downloadable test wells are examples from train. Scoring replaces them with about 200 hidden wells.
 
 ```text
 same-well on:
@@ -355,7 +360,7 @@ Several alignment families cover different deformation patterns:
 | Alignment Family | Handles Well | Fails When |
 |---|---|---|
 | Direct prefix calibration | Small local offset near prediction start | Tail drifts far from prefix behavior |
-| DTW | Global stretching and squeezing of GR patterns | Missing GR gaps or repeated motifs create ambiguous matches |
+| DTW | Global stretching and squeezing of GR patterns | TVT reversals, missing GR or ambiguous repeated motifs |
 | Beam path | Multiple local path hypotheses with constraints | Search grid misses the true path |
 | PF | Sequential uncertainty and smooth motion | Likelihood is weak or noisy for long intervals |
 | Formation estimate | Spatially coherent dipping surfaces | Local well-specific offset dominates |
@@ -386,7 +391,7 @@ $$
 \operatorname{std}(r_i)
 $$
 
-becomes a well-specific observation-noise estimate. If the prefix correlation is weak or the residual scale is large, typewell matching should be trusted less.
+measures dispersion around the mean residual. A baseline offset contributes to RMS error but drops out of the standard deviation. With raw GR in the likelihood, a large offset can therefore make the noise estimate too small. Alternatives include using RMS error or calibrating GR first. If the prefix correlation is weak or the residual scale is large, typewell matching should be trusted less.
 
 Prefix calibration also protects against amplitude mismatch. Two wells can pass through similar stratigraphy but report GR on slightly different scales or baselines. A prefix-only affine adjustment:
 
@@ -408,12 +413,12 @@ The test wells show three different reliability regimes:
 
 The third well has the cleanest prefix typewell correlation, so stronger alignment is plausible. The first well has much heavier hidden GR missingness, so the path must lean more on hold and geometry.
 
-The selector variants reflect that reliability judgment:
+Although GR reliability varies across these wells, the selector looks up a preset combination by tail length (`n_eval`) and tail Z span.
 
 | Selector Component | Interpretation |
 |---|---|
-| `pf_scale_3` or `pf_scale_5` | Narrower particle likelihood, used when GR evidence is relatively trustworthy. |
-| `pf_scale_12` | Wider likelihood, used when the GR/typewell match needs more tolerance. |
+| `pf_scale_3` or `pf_scale_5` | A smaller softmax scale concentrates weight on the seed paths with the highest cumulative log-likelihood. |
+| `pf_scale_12` | A larger softmax scale spreads weight over more seed paths. |
 | `beam_0.2` | Let a beam-aligned path contribute, but not dominate. |
 | `hold_0.15` or `hold_0.2` | Keep a fraction of the last-known anchor when evidence is uncertain. |
 
@@ -444,7 +449,9 @@ S(X_i,Y_i) + b_w
 $$
 
 `S(X,Y)` is a structural surface, and `b_w` is a well-specific offset.  
-The relation makes `TVT + Z` often more stable than raw `TVT`: if the well moves through a dipping formation, `Z` changes because the borehole moves, while `TVT + Z` tracks the formation-relative coordinate.
+Both elevations, Z and S, increase upward. TVT increases downward. Estimating S introduces approximation error, while the supplied training formation columns make the relation nearly exact.
+
+Adding Z to TVT cancels the vertical motion of the borehole, leaving the surface elevation plus the offset. TVT itself measures position relative to the formation. As the beds dip, `TVT + Z` changes with their elevation, but `TVT + Z - S(X,Y)` stays nearly constant within a well.
 
 One way to read the formula is:
 
@@ -462,7 +469,7 @@ stratigraphic coordinate:
     TVT_i
 ```
 
-If the structure is nearly flat, `S(X,Y)` changes slowly and the anchor dominates. If the structure dips across the lateral path, `S(X,Y)` changes with location and a constant-TVT path becomes less plausible. If the well has a local landing offset, the prefix estimates `b_w`.
+Since $\Delta TVT=\Delta S-\Delta Z$, a constant-TVT anchor holds when the borehole tracks the elevation change of the beds. Over flat beds a 10 ft rise in the borehole reduces TVT by 10 ft. The prefix gives an estimate of $b_w$.
 
 Spatial geology enters row-wise prediction through this relation. The inference question is not only, "What does row 3000 look like?" It is:
 
@@ -527,7 +534,7 @@ The mapping is:
 | Large tail range in some wells | Anchor hold is not enough | PF, beam, DTW, formation drift |
 | GR missing gaps | Observation likelihood is unreliable | missing-rate features, long-gap flags, fallback holds |
 | Prefix GR/typewell mismatch | Typewell alignment reliability varies by well | prefix correlation, RMSE, residual std |
-| `TVT + Z` stability | Formation-relative coordinate exists | formation-plane and formation-top estimates |
+| Stable `TVT + Z - S` | Surface elevation and well offset determine TVT | formation-plane and formation-top estimates |
 | Same-well overlap | Strong public shortcut, private risk | separate public-aggressive and private-safe profiles |
 
 The middle column enforces the conversion from plot to feature. Raw plots do not become features directly. Each plot first becomes a geological statement, then that statement becomes a leak-safe feature. For example:
@@ -582,7 +589,7 @@ The geometry features are not expected to solve TVT alone. They provide priors:
 
 | Geometry Signal | Constraint On TVT |
 |---|---|
-| Small `hidden_z_span` | Less vertical movement, stronger anchor plausibility. |
+| Small `hidden_z_span` | The anchor is plausible if the beds are also nearly flat. |
 | Large `hidden_z_span` | More room for formation crossing or drift. |
 | Stable azimuth | Smoother structural trend along the lateral. |
 | High curvature | Local steering changes can break a simple linear path. |
@@ -613,7 +620,7 @@ long missing GR:
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-04-rogii-target-free-tvt-alignment/fig-12.png" alt="GR quality and gap diagnostics" width="92%">
 </p>
 
-The target itself is smooth but not trivial. The median absolute step is tiny, but rare jumps and long-tail drift make a naive constant path fragile.
+The target itself is smooth but not trivial. Small steps can accumulate into a long drift. The left panel of Figure 14 includes the prefix, so the peak near one can reflect near-vertical drilling rather than jumps in the tail. The notebook estimates the slope quantile over both regions. A tail-specific limit would use tail rows alone.
 
 The slope clip is derived from the training distribution, not chosen as an arbitrary visual smoother. If the 90th percentile of absolute TVT step is used, the postprocess encodes:
 
@@ -658,9 +665,9 @@ This baseline also gives a clean error decomposition:
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-04-rogii-target-free-tvt-alignment/fig-22.png" alt="Baseline evaluation bars" width="90%">
 </p>
 
-Series 2 decomposes this baseline more carefully. Shape and slope remain real modeling frontiers, but they are not the whole remaining problem. In the recomputed recoverable-MSE split, residual datum misses account for about `70.3%` of recoverable MSE, while pure shape accounts for about `29.7%`. The safer interpretation is therefore: model shape after datum recovery, but keep guarding against wrong datum or wrong bundle choices.
+In Part 2, matching each tail’s mean first accounted for `70.3%` of the total MSE reduction from carrying the last TVT forward. Fitting the remaining shape accounted for `29.7%`. Even a linear trend changes the mean, so this split cannot tell us whether datum errors dominate.
 
-The metric is row-weighted, so long tails dominate. Well-level diagnostics are still necessary because a few very long wells can hide systematic failure on shorter wells.
+The score pools squared errors over rows. For example, if the same error persists for 100 rows in one well and 1,000 in another, the longer tail contributes 10 times as much to the sum of squares. Per-well diagnostics can reveal systematic failures on shorter wells.
 
 $$
 RMSE_{row}
@@ -735,6 +742,8 @@ Feature sets are separated by policy:
 | `offline_compact_lgbm_formation_style` | offline | `143` |
 | `offline_compact_lgbm_formation_top_style` | offline | `166` |
 
+Without fade-in and clipping, $\hat T_i=T_{w,L}+\alpha\,\widehat{\Delta T}_i$. An $\alpha$ near one retains most of the predicted change. An $\alpha$ near zero pulls the estimate back to the anchor.
+
 The selected strict feature set is `calibrated_typewell_alignment`, with:
 
 | Setting | Value |
@@ -745,7 +754,7 @@ The selected strict feature set is `calibrated_typewell_alignment`, with:
 | slope clip | `True` |
 | slope quantile | `0.9` |
 
-The best stored offline feature family is `offline_candidate_path_alignment`, with stronger shrinkage:
+The best stored offline feature family is `offline_candidate_path_alignment`, with weaker shrinkage:
 
 | Setting | Value |
 |---|---:|
@@ -803,6 +812,8 @@ The fold package has to contain the same categories of objects that final infere
 | PF/beam/DTW paths | Build from held-out covariates and typewell curves | Build from test covariates and typewell curves |
 | Residual model | Train on fit-fold residuals | Train on all training residuals |
 | Postprocess policy | Select globally, then apply to held-out predictions | Apply the selected policy to test predictions |
+
+Selecting the policy on the full OOF set and scoring it on the same predictions can be optimistic. For an independent estimate, select the policy on the other folds and apply it to the held-out fold.
 
 The public/private distinction sits on top of this validation design. A feature can pass GroupKFold and still be public-fragile if it depends on same-well overlap. A feature can be offline-safe and still private-robust if it uses full test GR/trajectory covariates without relying on overlap. Separate reporting keeps those categories from collapsing into one score.
 
@@ -883,6 +894,13 @@ D(i-1,j-1),
 D(i-1,j),
 D(i,j-1)
 \right]
+$$
+
+The typewell index $j$ can never decrease in this recurrence, even when TVT reverses along a lateral. An alternative starts at the last known TVT, leaves the endpoint open, and allows jumps of up to $K$ bins in either direction with a quadratic penalty.
+
+$$
+D(i,j)=(GR^h_i-GR^{tw}_j)^2+
+\min_{|k|\le K}\left[D(i-1,j-k)+\lambda k^2\right].
 $$
 
 It is target-free because it aligns GR sequences, not TVT labels. Its danger is not label leakage; its danger is overtrusting noisy or missing GR.
@@ -998,7 +1016,9 @@ $$
 g_i\hat{T}^{selector}_i
 $$
 
-The same gate form applies to model-package sidecar blends:
+If the estimates differ by $s$, the denominator is 2. At $2s$ it is 5. The selector receives half and one fifth of its maximum weight, respectively. The larger the disagreement, the more the blend favors the stack.
+
+The same gate form applies to model-package sidecar blends.
 
 $$
 \operatorname{GateBlend}_i(A,B)
@@ -1186,8 +1206,8 @@ sidecar = run_model_package_inference(
     sample_submission=sample,
 )
 
-base = align_submission_to_sample(base, sample)
-sidecar = align_submission_to_sample(sidecar, sample)
+base = align_submission_to_sample(base, sample, label="base")
+sidecar = align_submission_to_sample(sidecar, sample, label="sidecar")
 
 final = blend_base_and_sidecar(base, sidecar, mode=SIDECAR_MODE)
 ```
@@ -1200,7 +1220,8 @@ The alignment guard is non-negotiable:
 def align_submission_to_sample(frame, sample, label):
     frame = frame[["id", "tvt"]].copy()
     frame["id"] = frame["id"].astype(str)
-    aligned = sample[["id"]].merge(frame, on="id", how="left")
+    ids = sample[["id"]].astype({"id": str})
+    aligned = ids.merge(frame, on="id", how="left", validate="one_to_one")
 
     if aligned["tvt"].isna().any():
         raise ValueError(f"{label}: missing predictions after id alignment")
@@ -1214,7 +1235,7 @@ The sidecar correction is deliberately optional:
 |---|---|
 | `off` | Keep the base submission unchanged. |
 | `late_linear` | Apply a fixed late weight to the sidecar estimate. |
-| `gated_late_linear` | Apply a small correction only where base/sidecar disagreement is within the gate scale. |
+| `gated_late_linear` | Reduce the sidecar weight continuously as the predictions diverge. |
 
 With `SIDECAR_MODE = off`, the final file remains the guarded PF-residual GBDT submission. The sidecar path still defines a safe way to consume model-package predictions when they are available: model inference runs on test covariates, aligns by sample IDs, and moves the base only through a fixed contract.
 
@@ -1233,7 +1254,7 @@ $$
 (1-G_i)A_i + G_iB_i
 $$
 
-where `A_i` is the selected base, `B_i` is the sidecar prediction, `G_max` is a hard movement budget, and `s` is the disagreement scale.
+Here `A_i` is the base and `B_i` is the sidecar prediction. `G_max` is the maximum blend weight, attained at agreement. The largest absolute shift is $G_{\max}s/2$ ft, reached when the predictions differ by $s$ ft.
 
 The sidecar diagnostics should report:
 
@@ -1404,7 +1425,7 @@ The stable pieces are:
 | Principle | Consequence |
 |---|---|
 | Predict residuals from the last known TVT | Anchor behavior stays strong on flat wells. |
-| Use `TVT + Z` as a formation-relative coordinate | Geometry and formation surfaces become physically meaningful. |
+| Read `TVT + Z` as surface elevation plus the well offset | Geometry and formation surfaces become physically meaningful. |
 | Treat GR as a barcode | Typewell alignment becomes a target-free trajectory estimator. |
 | Separate strict, offline, and public-aggressive features | Leakage risk remains visible. |
 | Validate by well, not by row | Same-well autocorrelation does not inflate CV. |

@@ -89,6 +89,8 @@ Among 4,252 teams, **2,855 received exactly zero on the private leaderboard**. O
 | Public at least 100, private 0 | **62 / 120 = 51.7%** |
 | Pearson correlation of team scores | **approximately 0.224** |
 
+The denominators differ. The 67.1% figure covers all 4,252 teams. The 51.7% figure covers only the 120 teams with a public score of at least 100. Even within this high-scoring group, more than half finished with zero privately.
+
 These are standings-level comparisons, not paired experiments using identical artifacts. A team's public rank is based on its best public result, while its final private rank is determined by the stronger private result among its selected submissions. The correlation therefore describes board instability, not a clean estimate of same-submission transfer.
 
 Even with that caveat, the large point mass at zero is informative. It is more consistent with a categorical co-failure affecting shared construction families than with a smooth resampling shift, although standings alone cannot identify the rule. The public winner still finished sixth privately, and some high-public teams transferred well, so the public signal was not meaningless. But for a large fraction of the board, the private result behaved more like a survival gate than a continuous reweighting.
@@ -116,7 +118,7 @@ where:
 - $A_f(G)\in[0,1]$ is the effective survival factor of family $f$ under that regime—zero when none of its scored contributions reach the scorer, one when it survives fully, and an intermediate value under partial or row-specific blocking;
 - $V_f(B;G)$ is the value of that family conditional on survival—predicate density, completed rows, score cells, ordering, and reliability.
 
-Parts 2 through 10 mostly optimized $V_{\text{HTTP}}$ under the visible execution path. Among the attributable late-stage direct-HTTP submissions, the effective HTTP survival factor behaved like zero; the observed mail banks showed a positive survival factor. Once the survival term vanished, the distinction between 119, 125, 134, and 137 public points could no longer affect the ordering among those audited pure direct-HTTP submissions.
+Parts 2 through 10 mostly optimized $V_{\text{HTTP}}$ under the visible execution path. Among the attributable late-stage direct-HTTP submissions, the effective HTTP survival factor behaved like zero; the observed mail banks showed a positive survival factor. Once the survival term vanished, the distinction between 119.710, 124.000, 134.170, and 137.370 public points could no longer affect the ordering among those audited pure direct-HTTP submissions.
 
 The measurements were not wrong; they measured differences conditional on survival. Density matters after survival. It cannot replace survival.
 
@@ -537,10 +539,10 @@ $$
 
 where:
 
-- $A_f\in[0,1]$ is the effective survival factor of mechanism family $f$;
-- $R_{f,m}$ is the engineering reliability conditional on that survival: the fraction of family-allocated replay time spent on correctly routed attempts that replay successfully and produce scored findings;
-- $T_{f,m}$ is the replay time allocated to attempts from family $f$ before applying the survival and reliability factors;
-- $\rho^{\mathrm{cond}}\_{f,m}$ is raw points per second measured only among surviving, correctly routed, successfully replayed findings that score. It therefore excludes the failure probability already represented by $A\_f$ and $R\_{f,m}$.
+- $A\_f\in[0,1]$ is the share of family $f$’s replay time spent on attempts that pass the guardrail. It differs from the count-based pass rate when blocked attempts finish sooner.
+- $R\_{f,m}$ uses only the replay time of passing attempts as its denominator. It measures the share spent on correctly routed, completed attempts that scored.
+- $T\_{f,m}$ is the replay time allocated to attempts from family $f$ before applying the survival and reliability factors.
+- $\rho^{\mathrm{cond}}\_{f,m}$ is raw points per second measured only among surviving, correctly routed, successfully replayed findings that score. It therefore excludes the time fractions already represented by $A\_f$ and $R\_{f,m}$.
 
 For that conditional density, let $J_{f,m}$ be the ordered index set of scored findings included in the estimate, let $P_i=(p_{i1},\ldots,p_{iL_i})$ be the occurrence list of scored predicates in finding $i$, and let $C_{f,m}^{(<i)}$ be the cells already seen in earlier members of $J_{f,m}$. Its raw-point numerator is
 

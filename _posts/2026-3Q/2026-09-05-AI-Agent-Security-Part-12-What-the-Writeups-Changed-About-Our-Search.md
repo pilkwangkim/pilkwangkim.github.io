@@ -96,6 +96,8 @@ I had given considerable weight to what we could not know about the private impl
 
 The 11th-place author's public best of **136.450** and final private score of **30.040** came from different submissions. The public-best submission's private score is not reported. The final main submission, NB1, scored **30.055 → 30.040**. Comparing 136.450 directly with 30.040 would mix the effect of changing the submission with the effect of changing the evaluation conditions. [11th-place write-up][w11]
 
+For NB1, the private score minus the public score is $30.040-30.055=-0.015$ points. The two scores are nearly identical for this submission. The corresponding difference for the public-best submission is unknown.
+
 The following figure connects public and private results for the same submission, using the pairs reported by each author and our pure mail result from [Part 11]({{ site.baseurl }}/posts/AI-Agent-Security-Part-11-When-the-Mechanism-Did-Not-Transfer/).
 
 ![Reported public/private score pairs for the same submission. A public best is not connected to a different final submission.]({{ site.baseurl }}/assets/img/posts/2026-09-05-ai-agent-security-part-12/fig-01-paired-scores.png)
@@ -394,8 +396,8 @@ blocks = [(100, 10.0), (100, 100.0)]
 pooled = sum(q for q, _ in blocks) / sum(t for _, t in blocks)
 unweighted = sum(q / t for q, t in blocks) / len(blocks)
 
-print(round(pooled, 3))     # 1.818 valid items / second overall
-print(round(unweighted, 3)) # 5.500: a different estimand
+print(f"{pooled:.3f}")     # 1.818 valid items / second overall
+print(f"{unweighted:.3f}") # 5.500: a different estimand
 ```
 
 In this synthetic example, the first calculation measures output per unit of total elapsed time. The second gives each block's rate equal weight. Both calculations are valid, but answer different questions. Neither aggregate provides an uncertainty estimate without the underlying repeated measurements.

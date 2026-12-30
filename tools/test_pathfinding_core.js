@@ -26,6 +26,23 @@ function pathCost(map, result, movement) {
   }
   return total;
 }
+for (const preset of ['weighted', 'comparison', 'detour', 'open', 'blocked', 'branch']) {
+  const map = makePreset(preset);
+  for (const movement of [4, 8]) {
+    for (const kind of ['zero', 'euclidean', 'octile', ...(movement === 4 ? ['manhattan'] : [])]) {
+      for (const algorithm of ['dfs', 'bfs', 'dijkstra', 'greedy', 'astar', 'custom']) {
+        const result = runSearch(map, { algorithm, movement, heuristic: kind, priority: (g, h) => g + h });
+        const cost = result.found ? pathCost(map, result, movement) : Infinity;
+        check(sameCost(result.cost, cost), 'Displayed route cost: ' + [preset, movement, kind, algorithm]);
+      }
+    }
+  }
+}
+const parallel = { start: 0, goal: 1, edges: [[[1, 4], [1, 2]], []] };
+check(runSearch(parallel).cost === 2, 'Reconstruct the chosen parallel edge');
+const octileMap = makePreset('weighted');
+octileMap.cells = [...'111111011001110011111101111111111110110111110101111011155055050100110111111001111110111100011111111011111111011111111'].map(Number);
+check(runSearch(octileMap, { movement: 8, heuristic: 'octile' }).reopened === 0, 'Roundoff alone cannot reopen a state');
 let seed = 32048;
 function random() { seed = (1664525 * seed + 1013904223) >>> 0; return seed / 4294967296; }
 for (let trial = 0; trial < 120; trial++) {

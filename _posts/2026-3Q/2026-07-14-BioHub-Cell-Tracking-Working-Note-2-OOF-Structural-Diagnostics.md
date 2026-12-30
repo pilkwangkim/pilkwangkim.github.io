@@ -185,7 +185,7 @@ I then explored checkpoints, detection thresholds, TTA, center conditions, and m
 | low-margin seed consensus | about 0.901 | the tested conditional gate did not expose a clear gain. |
 {: #biohub-table-1 .biohub-table .biohub-records style="--c1: 36%; --c2: 18%; --c3: 46%; --table-min: 0; --label1: 'experiment family'; --label2: 'representative score'; --label3: 'observation'" }
 
-Public scores are rounded to three decimals. These readings narrowed the settings worth further testing, but small differences did not establish an ordering on new embryos.
+Public scores are displayed to three decimals. These readings narrowed the settings worth further testing, but small differences did not establish an ordering on new embryos.
 
 At the time, the visible leaders scored $$0.970$$ and $$0.968$$, followed by $$0.941$$ and $$0.938$$. That gap motivated a broader search, but the scores alone could not locate the difference in detection, association or metric behavior.
 
@@ -237,6 +237,8 @@ UNET400 + theta_300
 The second line is not simply a better-trained version of the first. It may be a 400-epoch checkpoint with a mismatched 300-epoch calibration.
 
 This is one possible explanation for the score drops after a checkpoint change and the recovery after recalibration between 250 and 400 epochs; the submitted comparisons did not isolate calibration from checkpoint quality. A lower training loss and a better final graph are not the same optimization axis.
+
+One way to isolate recalibration is to score the same 400-epoch predictions twice, once with the old settings and once with refitted settings. Keeping the movies used to fit those settings separate from the scoring movies tests whether the change helps on unseen data.
 
 ---
 
@@ -465,7 +467,7 @@ Suppose a fixed blend scores $$0.901$$. The single public number cannot tell us 
 2. unique correct edges were diluted by averaging,
 3. logit miscalibration caused the ILP to choose the wrong candidates,
 4. edge quality improved while node adjustment or division quality declined, or
-5. the difference is hidden by rounding.
+5. the difference is too small to show at three decimals.
 
 One more blend ratio does not resolve these explanations. An OOF candidate table can expose TP, FP, FN changes and stability by video directly.
 
@@ -617,7 +619,7 @@ The raw capture is pinned to an operating point aligned with the anchor's node d
 | item | value |
 | --- | --- |
 | detection threshold | 0.9700 |
-| detection TTA | XY D4 |
+| detection TTA | XY D4 (8 views) |
 | edge-feature TTA | original feature map |
 | pooling kernel | $$3.0\,\mu\mathrm{m}$$ |
 | edge activation | softmax |
@@ -626,7 +628,7 @@ The raw capture is pinned to an operating point aligned with the anchor's node d
 | association learned-edge bonus | 1.0 |
 {: #biohub-table-5 .biohub-table .biohub-numeric style="--c1: 42%; --c2: 58%; --table-min: 0; --label1: 'item'; --label2: 'value'" }
 
-This is the current replay anchor. Note 1 illustrated an earlier association bonus of $$0.75$$; here it is $$1.0$$. The $$0.901$$ Center configuration and the $$0.902$$ anchor also differ as complete packages, so their displayed difference does not isolate that bonus.
+This is the current replay anchor. Detection logits now average over the eight XY rotations and reflections in D4, up from the six views described in Note 1. The association bonus also changed from $$0.75\,\mu\mathrm{m}$$ to $$1.0\,\mu\mathrm{m}$$. The $$0.901$$ Center configuration and the $$0.902$$ anchor also differ as complete packages, so their displayed difference does not isolate that bonus.
 
 Every capture must record:
 
@@ -662,7 +664,7 @@ Each missed ground-truth division can be assigned to one structural class:
 | class | meaning | appropriate intervention |
 | --- | --- | --- |
 | `connected_without_fork` | Required stages share a component, but it has no fork. | bounded second outgoing edge |
-| `stages_disconnected` | Necessary nodes exist but lineage stages are disconnected. | scored bridge-plus-fork candidate |
+| `stages_disconnected` | Necessary nodes exist but lineage stages are disconnected. | check whether one bridge creates the fork |
 | `missing_pre_stage` | No pre-division detection is available. | detection model or Center feature |
 | `missing_daughter_lineage` | One daughter lineage is absent. | improve detection; do not force a graph-only repair |
 | `fork_assignment_conflict` | A fork exists but corresponds to a different event. | event-level assignment model |
@@ -713,6 +715,8 @@ $$
 \log\sum_{j\in G_i:y_{ij}=1}\exp(s_{ij}).
 $$
 
+This loss requires at least one positive candidate ($$\sum_{j\in G_i} y_{ij}\ge1$$). Exclude unannotated groups and groups whose true target is absent from the candidate set.
+
 The feature vector uses quantities directly related to the observed errors:
 
 $$
@@ -740,7 +744,7 @@ A_{ij}
 -\left(
 d_{\mathrm{motion}}
 +0.05d_{\mathrm{raw}}
--1.0p_{ij}
+-(1.0\,\mu\mathrm{m})p_{ij}
 \right).
 $$
 
@@ -776,6 +780,17 @@ def can_replace(proposal, graph, frozen_claims, policy):
     if proposal.anchor_penalty > policy.max_anchor_penalty:
         return False
     return True
+
+def select_replacements(proposals, graph, frozen_claims, policy):
+    reserved = set(frozen_claims)
+    edited_sources = set()
+    for p in sorted(proposals, key=lambda p: -p.rank_margin):
+        if p.source in edited_sources or p.alternative_target in reserved:
+            continue
+        if can_replace(p, graph, frozen_claims, policy):
+            reserved.add(p.alternative_target)
+            edited_sources.add(p.source)
+            yield p
 ```
 
 </details>
@@ -805,7 +820,7 @@ valid in-degree and out-degree constraints
 per-video and per-graph edit caps
 ```
 
-If `stages_disconnected` dominates, the policy must evaluate a bridge and a fork together. That has a higher edge-FP risk and should not be deployed as a fixed distance rule.
+For `stages_disconnected`, first check whether the parent already leads to one daughter. A single edge to the other daughter’s parentless track can connect the components and create a fork. When these require separate edits, the higher false-positive risk calls for more than a distance threshold.
 
 An event-level scorer can use
 

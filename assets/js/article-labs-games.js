@@ -62,8 +62,10 @@
   function hybridPolicy(expert, globalScores, rule, weights, coverage, coverageFloor, marginFloor, indices, minCount, maxCount, requested) {
     const sum = weights.reduce((s, x) => s + x, 0), normalized = sum > 0 ? weights.map(x => x / sum) : [0, 0, 1];
     const blended = expert.map((x, i) => normalized[0] * x + normalized[1] * globalScores[i] + normalized[2] * rule[i]);
-    const ordered = blended.slice().sort((a, b) => b - a), margin = ordered[0] - ordered[1];
-    const reason = sum <= 0 ? 'zero-weights' : coverage < coverageFloor ? 'coverage' : margin < marginFloor ? 'margin' : 'blend';
+    const k = clamp(Math.round(requested), minCount, maxCount);
+    const ordered = blended.slice().sort((a, b) => b - a);
+    const margin = k > 0 && k < ordered.length ? ordered[k - 1] - ordered[k] : null;
+    const reason = sum <= 0 ? 'zero-weights' : coverage < coverageFloor ? 'coverage' : margin !== null && margin < marginFloor ? 'margin' : 'blend';
     const used = reason === 'blend' ? blended : rule;
     return { normalized, blended, used, margin, reason, selected: legalTopK(used, indices, minCount, maxCount, requested) };
   }
@@ -79,7 +81,7 @@
     const playhead = ctx.control('Inspect turn after launch', '발사 후 살펴볼 턴', { type: 'range', min: 0, max: 80, step: 1, value: 15 });
     const speed = ctx.metric('Fleet speed', '함대 속도'), eta = ctx.metric('Safe exact-turn intercept', '안전한 정수 턴 intercept'), safety = ctx.metric('Aim-at-now route', '현재 위치로 조준한 경로');
     ctx.onChange(() => {
-      const source = [12, 25], theta = number(phase) * Math.PI / 180, w = number(omega), n = number(ships), t = number(playhead), now = orbitPosition(theta, w, 0), current = routeGeometry(source, now, n), future = intercept(source, n, theta, w), target = orbitPosition(theta, w, t);
+      const source = [8, 20], theta = number(phase) * Math.PI / 180, w = number(omega), n = number(ships), t = number(playhead), now = orbitPosition(theta, w, 0), current = routeGeometry(source, now, n), future = intercept(source, n, theta, w), target = orbitPosition(theta, w, t);
       speed.textContent = ctx.format(fleetSpeed(n), 3); eta.textContent = future ? `${future.turns} ${ctx.text('turns', '턴')}` : ctx.text('None within 80 turns', '80턴 안에 없음');
       safety.textContent = current.safe ? ctx.text(`Sun-safe; static ETA ${current.turns}`, `태양 통과 없음·정적 ETA ${current.turns}`) : ctx.text('Blocked by sun margin', '태양 안전 여유에 막힘');
       ctx.view.replaceChildren();
@@ -151,15 +153,15 @@
     const globalWeight = ctx.control('Global weight', 'Global 가중치', { type: 'range', min: 0, max: 1, step: .05, value: .2 });
     const ruleWeight = ctx.control('Rule weight', 'Rule 가중치', { type: 'range', min: 0, max: 1, step: .05, value: .3 });
     const coverage = ctx.control('Context coverage', '현재 문맥의 지원 범위', { type: 'range', min: 0, max: 1, step: .05, value: .8 });
-    const confidence = ctx.control('Required top-two score margin', '필요한 상위 두 점수의 차이', { type: 'range', min: 0, max: .5, step: .01, value: .1 });
+    const confidence = ctx.control('Required gap at the selection boundary (k vs. k + 1)', '선택 경계에서 필요한 점수 차이 (k위와 k+1위)', { type: 'range', min: 0, max: .5, step: .01, value: .1 });
     const menu = ctx.control('Current legal menu', '현재 합법 선택 메뉴', { type: 'select', value: 'single', options: [{ value: 'single', en: 'Choose exactly one: [2, 5, 8]', ko: '정확히 하나 선택: [2, 5, 8]' }, { value: 'multiple', en: 'Choose one or two: [1, 4, 7]', ko: '한두 개 선택: [1, 4, 7]' }, { value: 'optional', en: 'Choose zero to two: [3, 9, 12]', ko: '0~2개 선택: [3, 9, 12]' }] });
     const count = ctx.control('Requested number of choices', '요청한 선택 개수', { type: 'range', min: 0, max: 3, step: 1, value: 1 });
-    const returned = ctx.metric('Returned option indices', '반환한 option index'), route = ctx.metric('Policy route', '정책 경로'), margin = ctx.metric('Blended top-two margin', '혼합 점수 상위 두 개의 차이');
+    const returned = ctx.metric('Returned option indices', '반환한 option index'), route = ctx.metric('Policy route', '정책 경로'), margin = ctx.metric('Blended gap at the selection boundary', '선택 경계의 혼합 점수 차이');
     ctx.onChange(() => {
       const ids = { single: [2, 5, 8], multiple: [1, 4, 7], optional: [3, 9, 12] }[menu.value], min = menu.value === 'optional' ? 0 : 1, max = menu.value === 'single' ? 1 : 2;
       const E = [.9, .3, .55], G = [.45, .8, .6], R = [.25, .65, .95], r = hybridPolicy(E, G, R, [number(expert), number(globalWeight), number(ruleWeight)], number(coverage), .6, number(confidence), ids, min, max, number(count));
       const reasons = { blend: ['Blend passes both gates', '혼합값이 두 gate 통과'], coverage: ['Rules: coverage below 0.6', '규칙: 지원 범위 0.6 미만'], margin: ['Rules: blended margin too small', '규칙: 혼합 점수 차이 부족'], 'zero-weights': ['Rules: all weights zero', '규칙: 모든 가중치가 0'] };
-      returned.textContent = `[${r.selected.join(', ')}]`; route.textContent = ctx.text(...reasons[r.reason]); margin.textContent = ctx.format(r.margin, 3);
+      returned.textContent = `[${r.selected.join(', ')}]`; route.textContent = ctx.text(...reasons[r.reason]); margin.textContent = r.margin === null ? '—' : ctx.format(r.margin, 3);
       ctx.view.replaceChildren();
       ctx.view.append(ctx.table([ctx.text('Current index', '현재 index'), 'Expert', 'Global', 'Rule', ctx.text('Blend', '혼합'), ctx.text('Chosen', '선택')], ids.map((id, i) => [id, E[i], G[i], R[i], ctx.format(r.blended[i], 3), r.selected.includes(id) ? '✓' : '—'])));
       ctx.view.append(ctx.plot({ x: [0, 2], y: [0, 1], xLabel: ctx.text('Menu position (returned values use original indices)', '메뉴 위치 (반환값은 원래 index)'), yLabel: ctx.text('Authored policy score', '작성한 정책 점수'), title: ctx.text('Different sources favor different options', '서로 다른 선택지를 선호하는 점수'), markers: ids.flatMap((id, i) => [{ x: i, y: r.blended[i], label: String(id), color: 'blue' }, { x: i, y: r.used[i], label: r.selected.includes(id) ? '✓' : '', color: 'gold' }]) }));

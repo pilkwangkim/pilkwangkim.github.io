@@ -1,6 +1,6 @@
 ---
 title: "정렬 알고리즘: 원리와 구현, 시간 복잡도 분석"
-description: "정렬에 필요한 비교와 record 이동 횟수는 입력에 따라 달라집니다. 각 알고리즘의 invariant로 correctness와 stability를 확인하고, 연산 횟수로 best case와 worst case의 time complexity를 구합니다."
+description: "정렬에 필요한 비교와 record 이동 횟수는 입력에 따라 달라집니다. 각 단계에서 유지되는 조건인 invariant를 따라가면 정렬 결과와 같은 key를 가진 record의 순서를 검증할 수 있습니다. 연산 횟수를 세어 best case와 worst case의 time complexity도 구합니다."
 date: 2026-10-17 09:00:00 +0900
 categories: ["Data Structure & Algorithm"]
 tags: [search-algorithms, algorithms, data-structures, python, sorting]
@@ -23,7 +23,7 @@ image:
 
 `[7, 2, 5, 2, 9, 1, 8, 3]`을 작은 수부터 나열하기는 어렵지 않습니다. 숫자가 만 개, 백만 개로 늘어나면 어떨까요? 같은 결과를 얻는 데 컴퓨터가 얼마나 많은 일을 해야 하는지는 정렬 방법에 따라 크게 달라집니다.
 
-순서가 뒤바뀐 이웃의 자리를 하나씩 바꾸는 방법이 있습니다. 배열을 둘로 나눠 각각 정렬한 뒤 합치거나, pivot을 골라 작은 값과 큰 값을 먼저 구분할 수도 있습니다. 정수의 범위가 좁다면 두 값의 크기를 비교할 필요조차 없습니다. 각 숫자가 몇 번 나오는지 세면 들어갈 자리를 알 수 있지요.
+순서가 뒤바뀐 이웃의 자리를 하나씩 바꾸는 방법이 있습니다. 배열을 둘로 나눠 각각 정렬한 뒤 합치거나, pivot을 골라 작은 값과 큰 값을 먼저 구분할 수도 있습니다. 정수 key의 범위가 작다면 key끼리 비교할 필요조차 없습니다. 각 숫자가 몇 번 나오는지 세면 들어갈 자리를 알 수 있지요.
 
 입력에 따라 이미 정렬된 구간이 길기도 하고, 같은 값이 자주 나오거나 key의 범위가 좁기도 합니다. 어떤 방법이 유리한지는 이 정보를 얼마나 잘 활용하느냐에 달려 있습니다. **각 알고리즘이 어떤 비교와 이동을 생략할 수 있는지** 따져 보면 time complexity가 달라지는 이유를 알 수 있습니다.
 
@@ -135,7 +135,7 @@ $O$는 upper bound, $\Omega$는 lower bound를 나타내며, $\Theta$는 같은 
 <div class="sorting-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-01-families.svg" alt="이웃한 두 값의 swap, 두 run의 merge, pivot 3을 기준으로 한 partition, max-heap, key별 배치, 4-wire sorting network를 여섯 패널에서 숫자로 비교합니다." width="1536" height="1632"></div>
 <div class="sorting-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-01-families-mobile.svg" alt="여섯 가지 정렬 방법을 세로로 나열하고, 숫자의 이동은 화살표로, heap과 comparator의 연결은 선으로 나타냈습니다." width="768" height="3072"></div>
 
-*Figure 1. (a) Bubble sort에서 순서가 뒤집힌 이웃을 한 번 바꿉니다. 전체 정렬은 아직 끝나지 않았습니다. (b) 정렬된 두 run을 merge합니다. 색은 각 record가 어느 run에서 왔는지 나타냅니다. (c) Pivot 3보다 작은 값, 같은 값, 큰 값으로 나눕니다. 왼쪽 구간의 2와 1은 아직 정렬되지 않았습니다. (d) Max-heap은 parent와 child 사이의 순서만 보장하며, sibling끼리의 순서는 정하지 않습니다. (e) Key 값에 따라 목적지를 정합니다. (f) Bitonic network는 고정된 comparator 여섯 개로 [3, 1, 4, 2]를 정렬합니다. 왼쪽에서 오른쪽으로 진행하며, 각 화살표 끝으로 작은 값이 갑니다. 패널마다 별도의 예제를 사용합니다.*
+*Figure 1. (a) Bubble sort에서 순서가 뒤집힌 이웃을 한 번 바꿉니다. 한 쌍의 순서를 바로잡아도 다른 곳에는 역순인 쌍이 남습니다. (b) 정렬된 두 run을 merge합니다. 색은 각 record가 어느 run에서 왔는지 나타냅니다. (c) Pivot 3보다 작은 값, 같은 값, 큰 값으로 나눕니다. 왼쪽 구간의 2와 1은 아직 정렬되지 않았습니다. (d) Max-heap은 parent와 child 사이의 순서만 보장하며, sibling끼리의 순서는 정하지 않습니다. (e) Key 값에 따라 목적지를 정합니다. (f) Bitonic network는 고정된 comparator 여섯 개로 [3, 1, 4, 2]를 정렬합니다. 왼쪽에서 오른쪽으로 진행하며, 각 화살표 끝으로 작은 값이 갑니다. 패널마다 별도의 예제를 사용합니다.*
 
 ‘이진 정렬’이라는 이름만으로는 알고리즘을 특정하기 어렵습니다. **Binary insertion sort**는 삽입 위치를 binary search로 찾고, **binary heapsort**는 binary heap을 씁니다. **Bitonic sort**는 비교 순서가 정해진 network를 이용합니다. 이름이 비슷해도 원리와 time complexity는 서로 다릅니다.
 
@@ -458,7 +458,18 @@ $$
 
 입니다. 위 코드의 time complexity는 $\Theta(n\log n+I)$입니다. 이미 정렬된 입력에서도 매번 binary search를 하므로 best case도 $\Theta(n\log n)$입니다. 일반 insertion sort가 정렬된 입력을 linear time에 처리하는 것과 다릅니다. 새 record가 prefix의 마지막 값 이상인지 먼저 검사하면 이 경우를 linear time에 처리할 수 있지만, 위 구현에는 그 검사가 없습니다.
 
-**삽입 위치를 찾는 비용과 record를 옮기는 비용은 별개입니다.** 비교 비용이 크고 reference를 옮기는 비용은 작다면 binary insertion이 유리할 수 있습니다. 하지만 shift 비용은 그대로 남으므로 배열 전체를 $O(n\log n)$에 정렬할 수 있는 것은 아닙니다.
+**삽입 위치를 찾는 비용과 record를 옮기는 비용은 별개입니다.** 비교 비용이 크고 reference를 옮기는 비용은 작다면 binary insertion이 유리할 수 있습니다. 하지만 shift 횟수가 줄어들지는 않으므로 전체 정렬 시간의 상한을 $O(n\log n)$으로 보장할 수는 없습니다.
+
+길이 8인 prefix가 `[2, 4, 6, 8, 10, 12, 14, 16]`이라고 해 보겠습니다. 위 코드에서 `mid`가 가리키는 값과 실제로 옮긴 record 수를 따로 세면 차이가 선명합니다.
+
+| 새 key | 비교 순서 | 이동 횟수 |
+|---:|---|---:|
+| 1 | 10 → 6 → 4 → 2 | 8 |
+| 9 | 10 → 6 → 8 | 4 |
+| 17 | 10 → 14 → 16 | 0 |
+{: .article-example-table }
+
+9와 17을 넣을 때 비교 횟수는 같습니다. 그래도 9를 넣으려면 10부터 16까지 네 값을 한 칸씩 밀어야 합니다.
 
 ## 9. Merge sort: 분할과 stable merge <span class="sorting-section-anchor" id="9-merge-sort-한-level에서-n개-level은-log-n개"></span>
 
@@ -478,7 +489,7 @@ merge:  [2a, 7]       [2b, 5]
         [2a, 2b, 5, 7]
 ```
 
-여기서 `a`, `b`는 key가 `2`로 같은 record 둘을 구별하는 label이며, 비교에는 쓰지 않습니다. `len(a) <= 1`이 될 때까지 recursive call을 반복합니다. 그다음 각 호출이 정렬된 결과를 반환하면, 상위 호출이 두 결과를 merge합니다. 마지막 merge에서는 `left = [2a, 7]`, `right = [2b, 5]`입니다. `i = j = 0`에서 시작해 `2a`를 고르면 `i`가 하나 늘고, 다음에 `2b`와 `5`를 고를 때마다 `j`가 하나씩 습니다. 이제 `right`를 모두 읽었으므로 `out.extend(left[i:])`로 남은 `7`을 붙입니다. 다른 `extend`에는 붙일 값이 없습니다. `i`, `j`는 각 list에서 다음에 읽을 위치입니다. 이미 읽은 record를 다시 확인할 필요가 없으므로 두 index는 앞으로만 이동합니다.
+여기서 `a`, `b`는 key가 `2`로 같은 record 둘을 구별하는 label이며, 비교에는 쓰지 않습니다. `len(a) <= 1`이 될 때까지 recursive call을 반복합니다. 그다음 각 호출이 정렬된 결과를 반환하면, 상위 호출이 두 결과를 merge합니다. 마지막 merge에서는 `left = [2a, 7]`, `right = [2b, 5]`입니다. `i = j = 0`에서 시작해 `2a`를 고르면 `i`가 하나 늘고, 다음에 `2b`와 `5`를 고를 때마다 `j`가 1씩 증가합니다. 이제 `right`를 모두 읽었으므로 `out.extend(left[i:])`로 남은 `7`을 붙입니다. 다른 `extend`에는 붙일 값이 없습니다. `i`, `j`는 각 list에서 다음에 읽을 위치입니다. 이미 읽은 record를 다시 확인할 필요가 없으므로 두 index는 앞으로만 이동합니다.
 
 ```python
 def merge_sort(a, key=lambda x: x):
@@ -509,7 +520,7 @@ assert records == [(7, "a"), (2, "a"), (5, "a"), (2, "b")]
 assert ordered is not records  # A new list; the input is unchanged.
 ```
 
-Merge의 invariant는 `out`에 지금까지 고른 가장 작은 record들이 정렬된 순서로 들어 있다는 것입니다. 각 list가 이미 정렬돼 있으므로, 아직 읽지 않은 부분의 최솟값은 맨 앞에 있습니다. 한쪽을 모두 읽었다면 다른 쪽에 남은 record는 그대로 붙여도 됩니다.
+Merge가 진행되는 동안 `out`에는 두 list를 통틀어 가장 작은 record부터 차례로 쌓입니다. 이 invariant가 유지되는 이유는 각 list의 남은 부분에서 맨 앞의 record가 가장 작기 때문입니다. 두 곳의 맨 앞만 비교하면 다음에 꺼낼 record를 정할 수 있습니다. 한쪽이 비면 다른 쪽에 남은 record를 순서대로 붙이면 됩니다.
 
 전체 알고리즘의 정확성은 입력 길이에 대한 induction으로 증명할 수 있습니다. 길이가 0이나 1이면 이미 정렬돼 있습니다. 더 짧은 두 입력을 올바르게 정렬했다고 가정하면, 이를 merge한 결과도 원래 record들을 빠짐없이 담은 정렬 결과입니다. Key가 같을 때 왼쪽을 먼저 고르면 원래 앞쪽 구간에 있던 record가 먼저 나옵니다. 각 구간 안에서도 recursive call이 같은 key의 순서를 유지하므로, 전체 결과도 stable합니다.
 
@@ -636,7 +647,7 @@ assert quick_sort_3way([4, 2, 4, 1, 4, 3]) == [1, 2, 3, 4, 4, 4]
 <div class="sorting-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-04-partition.svg" alt="Pivot보다 작은 값, 같은 값, 아직 확인하지 않은 값, 큰 값을 담는 네 구간의 경계입니다." width="1536" height="1296"></div>
 <div class="sorting-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-04-partition-mobile.svg" alt="3-way partition의 invariant에 따라 pivot보다 작은 값, 같은 값, 아직 확인하지 않은 값, 큰 값의 구간 경계를 표시했습니다." width="768" height="1648"></div>
 
-*Figure 4. (a) Pivot 4를 기준으로 나눈 세 구간. 양쪽 구간 안에서는 아직 정렬이 끝나지 않았습니다. (b) Key가 0/1/2이고 pivot이 1인 Dutch flag의 구간별 조건. Unknown 구간에는 `mid`와 `hi`가 모두 포함됩니다. `hi+1`부터는 값이 2인 record만 있습니다.*
+*Figure 4. (a) Pivot 4를 기준으로 나눈 세 구간. 양쪽 구간 안에서는 아직 정렬이 끝나지 않았습니다. (b) Key가 0/1/2이고 pivot이 1인 Dutch flag의 구간별 조건. 아직 확인하지 않은 구간은 `mid`부터 `high`까지이며 양 끝을 포함합니다. `high+1`부터는 값이 2인 record만 있습니다. 여기서 `low`, `mid`, `high`는 식 (15)의 `lt`, `i`, `gt`에 각각 해당합니다.*
 
 ### 10.2 분할의 균형과 expected time <span class="sorting-section-anchor" id="102-균형-잡힌-partition과-random-pivot"></span>
 
@@ -683,7 +694,7 @@ $H_n$이 logarithmic하게 증가하는 이유는 calculus 없이도 확인할 �
 
 {% include interactive/article-lab.html id="sorting-partition" %}
 
-첫 playground에서는 **첫 record를 pivot으로 고정**합니다. 입력 순서를 바꿔 보면 partition이 얼마나 한쪽으로 치우칠 수 있는지 드러납니다. 반면 위 Python 함수는 random pivot을 사용합니다. Deterministic pivot을 쓰는 구현에 같은 expected bound를 적용하려면 input distribution에 대한 가정이 별도로 필요합니다. Playground에서 중복이 많은 입력을 고르면 equal 구간을 따로 처리하는 효과도 볼 수 있습니다.
+첫 playground에서는 **첫 record를 pivot으로 고정**합니다. 입력 순서를 바꿔 보면 partition이 얼마나 한쪽으로 치우칠 수 있는지 드러납니다. 위 Python 함수는 매번 pivot을 뽑지만, 예제를 재현할 수 있도록 기본값을 `seed=0`으로 정했습니다. 같은 입력에서 같은 난수열을 쓰므로 이 설정에서는 실행 과정이 매번 같습니다. 난수열을 미리 알고 매번 가장 작은 key가 pivot으로 뽑히도록 입력을 구성하면 $\Theta(n^2)$이 걸립니다. 앞에서 구한 기댓값은 입력을 고정하고 각 구간의 pivot을 균등하게 무작위로 뽑는다고 가정한 값입니다. 호출할 때마다 입력과 무관하게 새 seed를 얻으려면 `seed=None`을 넘기세요. Playground에서 중복이 많은 입력을 고르면 equal 구간을 따로 처리하는 효과도 볼 수 있습니다.
 
 ## 11. Heapsort: heap 구성과 최댓값 추출 <span class="sorting-section-anchor" id="11-heapsort-다음-최댓값을-빨리-꺼낼-수-있을-만큼만-정리하기"></span>
 
@@ -890,7 +901,7 @@ $$
 
 Key가 $v$보다 작은 record가 정확히 $s_v$개이므로, key가 $v$인 record들은 그 위치부터 넣어야 합니다. 입력을 왼쪽부터 읽으며 해당 구간을 앞에서부터 채우면 같은 key의 record가 원래 순서대로 들어갑니다. 모든 record가 key에 맞는 자리에 한 번씩 들어가고, 같은 key의 순서도 유지되므로 sortedness, permutation condition, stability를 모두 만족합니다.
 
-현재 key의 개수는 합계에서 제외하므로 **exclusive prefix sum**이라고 합니다. 위 예제의 시작 위치는 `[0, 1, 3]`입니다. 반면 현재 key의 개수까지 포함한 inclusive cumulative count는 `[1, 3, 5]`입니다. 어느 쪽도 counting sort에 쓸 수 있지만, record를 배치하는 규칙이 그에 맞아야 합니다. 흔히 쓰는 다른 구현은 inclusive count를 해당 구간 바로 다음의 index로 씁니다. 그리고 입력을 오른쪽부터 읽으면서 해당 count를 하나 줄인 뒤 그 자리에 record를 넣습니다. 이 끝 위치를 위 코드의 시작 offset처럼 쓰면서 왼쪽부터 읽고 cursor를 늘리면, 잘못된 index에 쓰거나 stability를 잃게 됩니다.
+현재 key의 개수는 합계에서 제외하므로 **exclusive prefix sum**이라고 합니다. 위 예제의 시작 위치는 `[0, 1, 3]`입니다. 반면 현재 key의 개수까지 포함한 inclusive cumulative count는 `[1, 3, 5]`입니다. 어느 쪽도 counting sort에 쓸 수 있지만, record를 배치하는 규칙이 그에 맞아야 합니다. 흔히 쓰는 다른 구현은 inclusive count를 해당 구간 바로 다음의 index로 씁니다. 그리고 입력을 오른쪽부터 읽으면서 해당 count를 하나 줄인 뒤 그 자리에 record를 넣습니다. 이 끝 위치를 시작 offset으로 쓰고 cursor를 늘리면 가장 큰 key를 처음 만났을 때 배열 범위를 벗어난 `out[n]`에 쓰려고 합니다. 끝 위치를 먼저 하나씩 줄여도 입력을 왼쪽부터 읽으면 또 다른 문제가 생깁니다. Key는 정렬되지만 같은 key를 가진 record의 순서가 뒤집혀 stability를 잃습니다.
 
 입력 $n$개를 두 번 읽고, 길이 $K$인 array를 초기화하고 prefix sum을 계산합니다.
 
@@ -902,7 +913,7 @@ S(n,K)=\Theta(n+K).
 \tag{23}
 $$
 
-Counting sort를 “linear time”이라고 부를 때는 key 범위 $K$의 조건을 확인해야 합니다. $K=O(n)$일 때에야 입력 크기 $n$에 대해 linear time이라고 할 수 있습니다. ID가 다섯 개뿐이어도 값이 0부터 백만까지 흩어져 있으면 위 구현에는 histogram slot이 1,000,001개나 필요합니다. Key가 넓은 범위에 드문드문 있으면 대부분의 공간이 비게 되지요.
+Counting sort가 입력 크기 $n$에 대해 linear time에 끝나려면 key 범위 $K$가 $K=O(n)$을 만족해야 합니다. ID가 다섯 개뿐이어도 값이 0부터 백만까지 흩어져 있으면 위 구현에는 histogram slot이 1,000,001개나 필요합니다. Key가 넓은 범위에 드문드문 있으면 대부분의 공간이 비게 되지요.
 
 음수가 있어도 최솟값 $m$을 알고 있으면 모든 key에서 이 값을 빼면 됩니다. `key(item) - m`을 index로 쓰고, 범위는 $K=\max k-\min k+1$로 잡습니다. Array index만 바뀔 뿐 key 사이의 대소관계는 유지됩니다. 숫자만 정렬한다면 histogram의 count만큼 각 숫자를 output에 써도 됩니다. 하지만 record 전체와 stability를 유지하려면 위처럼 각 record를 제자리에 넣는 scatter가 필요합니다. Prefix count와 scatter는 [Princeton의 key-indexed counting·radix 자료](https://www.cs.princeton.edu/courses/archive/fall12/cos226/lectures/51StringSorts-2x2.pdf)에서도 핵심 연산입니다.
 
@@ -1094,7 +1105,7 @@ Depth budget은 실행 시간을 재는 timer가 아닙니다. 한 branch에서 
 
 Depth threshold는 $\log n$에 비례하도록 정합니다. Heapsort로 전환하기 전 partition level은 $O(\log n)$개로 제한되고, level마다 전체 작업량은 $O(n)$ 이내입니다. Heapsort로 처리할 남은 구간들은 서로 겹치지 않으므로 그 비용을 모두 더해도 $O(n\log n)$입니다. 따라서 quicksort의 partition을 활용하면서도 worst-case time을 보장할 수 있습니다. 구체적인 threshold와 구현 방식은 library마다 다릅니다.
 
-같은 depth에 있는 subarray는 서로 겹치지 않으므로 길이를 전부 더해도 $n$을 넘지 않습니다. Recursive call이 여러 개여도 level당 partition 비용이 linear한 이유입니다. Heapsort로 넘긴 구간의 길이를 $m_1,m_2,\ldots$라고 하면 각 $m_i\le n$이고, 이 길이들의 합도 $n$ 이합니다. 따라서 각 $m_i\log m_i$의 upper bound를 $m_i\log n$으로 잡으면, fallback으로 수행하는 정렬을 모두 합쳐도 $O(n\log n)$입니다. 좋은 pivot이 나올 때까지 기다리는 것이 아니라, partition level 수와 fallback 비용을 직접 제한해서 worst-case time을 보장합니다.
+같은 depth에 있는 subarray는 서로 겹치지 않으므로 길이를 전부 더해도 $n$을 넘지 않습니다. Recursive call이 여러 개여도 level당 partition 비용이 linear한 이유입니다. Heapsort로 넘긴 구간의 길이를 $m_1,m_2,\ldots$라고 하면 각 $m_i\le n$이고, 이 길이들의 합도 $n$ 이하입니다. 따라서 각 $m_i\log m_i$의 upper bound를 $m_i\log n$으로 잡으면, fallback으로 수행하는 정렬을 모두 합쳐도 $O(n\log n)$입니다. 좋은 pivot이 나올 때까지 기다리는 것이 아니라, partition level 수와 fallback 비용을 직접 제한해서 worst-case time을 보장합니다.
 
 실제 입력을 처리하다 보면 작은 partition, 중복 key, 이미 정렬된 run, 비교 비용이 큰 key 등 여러 조건을 만나게 됩니다. 하나의 알고리즘만 고집하기보다 구간의 크기와 특성에 맞는 방법을 조합하는 편이 유리할 수 있습니다.
 
@@ -1266,7 +1277,7 @@ Quadratic time보다도 느립니다. Recursion을 사용한다고 항상 효율
 
 표에서 quicksort의 expected time은 입력을 무작위로 뽑아 구한 평균이 아닙니다. 입력은 고정하고, random pivot을 고르는 과정에 대해 구한 값입니다. Quicksort와 heapsort의 입력을 서로 다른 key로 제한하면 best-case time도 $\Theta(n\log n)$입니다. Bucket sort의 $k$는 key function이 아니라 bucket 수이고, counting sort의 $K$는 가능한 정수 key의 수입니다. 길이가 0이나 1인 입력은 별도로 처리하는 boundary case이지, 다른 asymptotic bound를 뜻하지 않습니다.
 
-알고리즘을 고를 때는 입력에서 어떤 정보를 이용할 수 있는지 먼저 확인합니다. 일반적인 Python record에는 stable한 built-in sort를 쓰는 것이 기본입니다. 정수 범위가 작으면 counting sort로 비교 횟수를 줄일 수 있고, fixed-width integer에는 radix sort가 적합할 수 있습니다. 데이터가 memory에 한꺼번에 들어가지 않는다면 sequential stream을 merge하는 방식이 유리합니다. 비교보다 데이터 전송에 더 큰 비용이 들 수 있기 때문입니다. 가장 큰 값 몇 개만 필요하다면 전체를 정렬하는 대신 heap을 유지해도 됩니다.
+알고리즘을 고를 때는 입력에서 어떤 정보를 이용할 수 있는지 먼저 확인합니다. Python에서 일반적인 record를 정렬할 때는 같은 key의 순서를 보존하는 built-in sort가 좋은 출발점입니다. 정수 범위가 작으면 counting sort로 비교 횟수를 줄일 수 있고, fixed-width integer에는 radix sort가 적합할 수 있습니다. 데이터가 memory에 한꺼번에 들어가지 않는다면 sequential stream을 merge하는 방식이 유리합니다. 비교보다 데이터 전송에 더 큰 비용이 들 수 있기 때문입니다. 가장 큰 값 몇 개만 필요하다면 전체를 정렬하는 대신 heap을 유지해도 됩니다.
 
 평균 비교 횟수의 작은 차이보다 stability, 메모리 사용량, worst-case guarantee, 비교 한 번의 비용이 더 중요할 때도 있습니다. Benchmark에서는 record와 key, input distribution, 출력 조건을 맞춰야 합니다. 작은 정수 배열 하나에서 빨랐던 구현이 모든 입력에서 더 빠르다고 단정할 수는 없습니다.
 

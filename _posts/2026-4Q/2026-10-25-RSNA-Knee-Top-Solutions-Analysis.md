@@ -25,7 +25,7 @@ The strongest RSNA Knee systems did more than fit a better image classifier. The
 
 That chain matters because the competition did not provide ordinary supervised training data. Each MRI study needed twelve predictions, but only 58 of the 4,407 training studies came with expert image labels. Most studies instead had a multilingual radiology report. The test annotations were made by radiologists looking at images. An accurately extracted report was therefore a useful source of supervision without necessarily being an accurate representation of the test target.
 
-The post-competition solutions make several differences measurable. The 21st-place author held the image learner fixed and replaced training labels; both a large weak-reference panel and the small expert panel improved. The 72nd-place author deliberately removed a site-related component at inference, improving Private while pooled report-reference OOF fell. The winning team supplied anatomy and lesion annotations to feature aggregation rather than relying only on study-level probabilities. Other teams found that more external images, more distillation rounds, or more blend variants did little. These are different experiments, and their results answer different questions.
+The post-competition solutions make several differences measurable. The 21st-place author held the image learner fixed and replaced training labels; both a large weak-reference panel and the small expert panel improved. The 72nd-place author added a site bias to the training loss and omitted it at inference. Compared with training without the bias, Private improved while pooled report-reference OOF fell. The winning team supplied anatomy and lesion annotations to feature aggregation rather than relying only on study-level probabilities. Other teams found that more external images, more distillation rounds, or more blend variants did little. These are different experiments, and their results answer different questions.
 
 My own work contained several of the same ingredients: multimodal labeling, wrong-image controls, native-field and local-view readers, teacher targets, complete OOF families, and whole-bank combination searches. The weakness was not that I lacked a list of standard techniques. I did not turn those ingredients into as strong a prediction basis. At the deadline, my strongest completed own-only composition scored Private 0.941; the public H system scored 0.942, and my selected mixture scored 0.943. I described the score trajectory and personal aftermath in the [final retrospective]({% post_url /2026-4Q/2026-10-23-RSNA-Knee-Part-5-After-the-Deadline %}). I needed to improve the information reaching the learner, evaluate the change against an appropriate reference, and let that result change the next research priority.
 
@@ -158,13 +158,14 @@ The fifth-place team began with two public report tables, including the table I 
 
 One observation explained why a global correction was insufficient. Report-positive labels around 0.75 arising from hedged or low-grade findings were confirmed only 38% of the time. Synovitis inferred from effusion received the same value as explicitly described synovitis, around 0.84, while expert confirmation was 38% versus 65%. A score-only transform has no way to treat the same input value differently in the two groups. Group membership therefore supplies information that a global remapping lacks.
 
-The thirty-eighth-place team made this approach explicit. It classified report statements into rubric-positive, below-threshold, uncertain, negative, and unmentioned groups, with quoted evidence and severity. Across the inspected gold study–finding pairs, the unmentioned group was positive in 9/144, explicit negatives in 9/197, mild or borderline findings in 32/96, and the rubric-positive group in 128/150. Those are pooled diagnostic counts across findings, not 144 independent studies or universal probabilities for each disease.[^S11]
+The thirty-eighth-place team made this approach explicit. It classified report statements into rubric-positive, below-threshold, uncertain, negative, and unmentioned groups, with quoted evidence and severity. Across the inspected gold study–finding pairs, the unmentioned group was positive in 9/144, explicit negatives in 9/197, mild or borderline findings in 32/96, positives below the rubric in 48/68, and positives meeting it in 128/150. Those are pooled diagnostic counts across findings, not 144 independent studies or universal probabilities for each disease.[^S11]
 
 | Report group | Observed expert-positive pairs | Implication for target construction |
 |---|---:|---|
 | Unmentioned | 9 / 144, approximately 0.06 | Silence was often negative in this sample, but neither exactly zero nor equivalent to a failed annotation |
-| Explicit negative | 9 / 197, approximately 0.05 | Negative wording was imperfect even before considering model extraction error |
+| Explicit negative | 9 / 197, approximately 0.05 | The count can reflect omissions, disagreement with experts or LLM classification errors |
 | Mild / borderline | 32 / 96, approximately 0.33 | A low-severity report term did not justify a definite competition positive |
+| Positive below the rubric | 48 / 68, approximately 0.71 | Experts still rated a majority positive |
 | Positive meeting the rubric | 128 / 150, approximately 0.85 | Repeatedly shrinking all positives could become too conservative |
 
 Its unmentioned-label experiment used 0.05 at half weight for eleven findings, excluding synovitis because 84% of its entries were unmentioned. Public rose from 0.909 to 0.921. Mild/borderline labels near 0.33 gave another reported improvement, while setting them to 0.20 hurt. The exceptionally sparse synovitis channel was excluded within the same pipeline; the missingness pattern was part of the intervention, not an incidental detail.
@@ -378,7 +379,7 @@ The final three models trained for nineteen epochs on the original thirty-epoch 
 
 Other solutions reinforce the distinction. The seventh-place ConvNeXt models used a thirty-epoch schedule stopped at epoch twenty, with late weight averaging. The fifth-place newer-label comparison also increased training from seventeen to twenty-five epochs. The 22nd-place author accepted nothing on a mid-training score and averaged late weights; its residual Transformer needed an initialization that preserved the initial pooling model. Successful recipes paid attention to optimization behavior rather than treating a short checkpoint as an architecture verdict.[^S06][^S05][^S09]
 
-Longer or larger was not automatically better. Larger decoders, slice mixers, heavier augmentation, and larger backbones repeatedly failed in the seventh-place experiments; the 63rd-place author found no gain for the cost from several larger alternatives. The distinct hypotheses were a lack of representation capacity, inadequate input, and insufficient adaptation of existing features. A short architecture swap could not distinguish them by itself.
+Longer or larger was not automatically better. For the seventh-place team, a larger decoder, a slice-axis mixer, heavier augmentation and larger crops did not help. The larger ConvNeXt-S backbone did slightly better on Private (0.958) than ConvNeXt-T (0.957). The 63rd-place author found no gain for the cost from several larger alternatives. The distinct hypotheses were a lack of representation capacity, inadequate input, and insufficient adaptation of existing features. A short architecture swap could not distinguish them by itself.
 
 ### Shared computation and the meaning of a runtime result
 
@@ -459,7 +460,7 @@ The later controlled training progression was distinct:
 
 The site term was regularized as a random effect, and the acquisition MLP had a zero-initialized output. Because the final row also changes the targets, the full progression combines site modeling and target reconstruction. The author also applied the recipe to a CoAtNet backbone and reported **0.961/0.948**.
 
-The 38th-place account added a useful reversal check. With its main labels and the same recipe and seed, a language-based training offset moved **0.949/0.935 to 0.953/0.938**. Adding the learned offset back at test, using a metadata-predicted site, reduced the same checkpoint to **0.950/0.936**. A finer 29-site key subsequently reached **0.955/0.941**. These are separate comparisons: initial offset, restoration, and site refinement. Their value lies in testing the proposed direction, not in adding three gains together.[^S11]
+The 38th-place account added a useful reversal check. With its main labels and the same recipe and seed, a language-based training offset moved **0.949/0.935 to 0.953/0.938**. Adding the learned offset back at test, using a metadata-predicted site, reduced the same checkpoint to **0.950/0.936**. A finer 29-site key subsequently reached **0.955/0.941**. These are separate comparisons: initial offset, restoration, and site refinement. These changes cannot be summed. Restoring the offset reduced the score for the same checkpoint, providing a reversal check.[^S11]
 
 The 72nd-place author repeated the intervention at two resolutions:
 
@@ -488,6 +489,16 @@ $$
 where $\pi_s^+=\Pr(S=s\mid Z=1)$, $\pi_t^-=\Pr(S=t\mid Z=0)$, and $A_{s,t}$ scores a reference-positive case from site $s$ against a reference-negative case from site $t$. Ties receive half credit. When $Z$ is a report-derived reference, these are report-positive and report-negative groups—not the unknown expert groups.
 
 Pooled AUC rewards both within-site ordering and cross-site offsets. Mean within-site AUC removes the $s\ne t$ comparisons and then applies a chosen weighting over sites. It therefore changes the question. A model that correctly identifies high-prevalence clinical populations could lose under that restriction, while a model exploiting a reporting convention could lose for the right reason. Neither score identifies which explanation applies on its own.
+
+Suppose a model assigns a constant score at each of two hypothetical sites, regardless of the images.
+
+| Site | Positive | Negative | Score |
+|---|---:|---:|---:|
+| A | 9 | 1 | 0.9 |
+| B | 1 | 9 | 0.1 |
+{: .article-example-table }
+
+Every pair within either site ties, giving an AUC of 0.5. Pooling the 10 positives and 10 negatives yields 100 pairs. The 81 pairs with a positive from A and a negative from B are correctly ordered. The single pair in the opposite direction is reversed. With 18 within-site ties, pooled AUC is (81 + 18 / 2) / 100 = 0.90. Different positive rates across sites produce this gap even though the model ignores every image.
 
 In the 72nd-place study, adding site bias reduced pooled report-reference OOF **0.912 → 0.906**, while mean within-site OOF was nearly unchanged, **0.906 → 0.907**. Public improved by 0.006 and Private, revealed later, by 0.007. Across 26 single models, the author later measured Spearman correlations with Private of **−0.83 for pooled report OOF**, **+0.56 for within-site OOF**, **+0.78 for gold-58**, and **+0.94 for Public**.[^S17]
 
@@ -594,7 +605,7 @@ Reusing the previous target instead would reduce the direct original coefficient
   <source media="(max-width: 620px)" srcset="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/teacher-anchor-mobile.png" width="760" height="1350">
   <img src="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/teacher-anchor.png" alt="Direct original-label coefficient in anchored and recursive distillation" width="1800" height="1050">
 </picture>
-_Figure 7. The explicit original-source coefficient outside the teacher is 0.6 each round with a fixed source, versus 0.6 raised to the round number when the previous target is mixed recursively. This is not the total ancestry influence: teachers can carry the original source indirectly._
+_Figure 7. Mixing in the original target each round keeps its direct coefficient at 0.6. Mixing in the previous target instead reduces that coefficient to 0.6, 0.36, then 0.216. The teacher may also carry information from the original target indirectly._
 
 The reported outcomes varied enough to reject a universal “one more teacher round” rule:
 
@@ -736,7 +747,7 @@ The latter changes the allocation of *all* existing arms and gives S6 the declar
   <source media="(max-width: 620px)" srcset="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/composition-placement-mobile.png" width="760" height="1500">
   <img src="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/composition-placement.png" alt="S6 allocation inside a branch versus after the full mixture" width="1800" height="1080">
 </picture>
-_Figure 9. Direct coefficients in a reduced two-arm operator before outer re-ranking. An S6 weight of 0.3 inside R6 becomes 0.3 times the R6 share; an appended weight of 0.2 is a different allocation. The small reader is omitted from this algebraic comparison._
+_Figure 9. Direct coefficients at the point of insertion. The internal coefficient multiplies a score before outer ranking, while the external coefficient multiplies a rank-transformed score. Their magnitudes measure weights on different scales. An S6 weight of 0.3 inside R6 becomes 0.3 times the R6 share; an appended weight of 0.2 is a different allocation. The small reader is omitted from this algebraic comparison._
 
 The Northstar team placed S6 inside the R6 half and finished with a displayed Private 0.942. The 412th-place team added S6 as an outer rank arm at 0.20 or 0.35 and obtained 0.943. The latter also retained a small reader that Northstar had tested only at much larger weights. This cross-team comparison therefore does not isolate placement as the cause of the score difference. Within the 412th-place author's own controls, the public recipe went from 0.942 to 0.943 with the appended S6 arm. That is the relevant local evidence for the extension.[^S34][^S33]
 

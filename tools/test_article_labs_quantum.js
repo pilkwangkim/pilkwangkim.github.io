@@ -42,6 +42,33 @@ for (let a = 0; a < 360; a += 13) for (let b = 0; b < 360; b += 17) for (const r
 }
 near(q.resource('dqi', 0.9, 1.2, 1).ratio, 0.972); near(q.resource('invsqrt', 1.2, 0.9, 2).ratio, 1.08);
 for (const task of ['dqi', 'invsqrt', 'chem']) near(q.resource(task, 1, 1, 1).overall, 1);
+// Changing from chemistry to DQI must clamp a previously valid low multiplier.
+const controls = [], outputs = [];
+let renderCost, costPlot;
+q.install({ register(id, make) {
+  if (id !== 'quantum-cost') return;
+  make({
+    control: (_en, _ko, spec) => { controls.push(spec); return spec; },
+    metric: () => { const field = {}; outputs.push(field); return field; },
+    onChange: render => { renderCost = render; render(); },
+    text: en => en, format: value => value, status: {}, el: () => ({}),
+    plot: spec => { costPlot = spec; }, view: { replaceChildren() {} }
+  });
+} });
+const [task, , , penalty] = controls;
+near(Number(penalty.min), 100);
+task.value = 'chem'; renderCost();
+near(Number(penalty.min), 75);
+penalty.value = '75'; renderCost();
+near(outputs[0].textContent, 0.9 * 1.2 * 0.75);
+task.value = 'dqi'; renderCost();
+near(Number(penalty.value), 100); near(outputs[0].textContent, 0.972);
+near(costPlot.markers[0].y, 0.972);
+penalty.value = '115'; renderCost();
+near(outputs[0].textContent, 0.972 * 1.15);
+task.value = 'invsqrt'; renderCost();
+assert.equal(penalty.disabled, true);
+near(outputs[0].textContent, 0.9 * 1.2);
 const counts = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/img/posts/quantum-circuit-compilation/invsqrt-stage-counts.json')));
 assert.equal(counts.forward.reduce((a, b) => a + b) + counts.reverse.reduce((a, b) => a + b), 7735); checks += 1;
 console.log(`Quantum labs: ${checks} numerical checks passed (phase, unitary cleanup, normalization, Newton, GF(4), rotation order/quantization, costs).`);

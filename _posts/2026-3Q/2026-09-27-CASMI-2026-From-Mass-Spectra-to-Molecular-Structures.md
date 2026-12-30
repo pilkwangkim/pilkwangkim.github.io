@@ -104,7 +104,7 @@ article .content .casmi-note {
 
 The practical system is therefore a combination of **candidate retrieval, learned spectral or structural representations, candidate ranking, and—in some cases—structure generation**. The scientific objective of CASMI (*Critical Assessment of Small Molecule Identification*, begun in 2012) is to evaluate how far identification can proceed beyond exact reference matching. The engineering objective is to turn those methods into one offline notebook that handles unknown molecules within the execution limit. [Overview][competition] · [Data][data]
 
-This article assumes undergraduate-level familiarity with probability, optimization, and basic chemistry. We use public experimental **Caffeine** spectra to follow the actual data representation, and **Eugenol/Isoeugenol** to examine same-formula ambiguity. Calculated examples are identified as such; no model scores are inferred from a diagram. Sections 1–6 establish the task and physical evidence, Sections 7–10 develop the modeling choices, and Sections 11–15 connect structure-level OOF validation to training budgets and submission-time model selection.
+Public **Caffeine** spectra show why multiple measurements can belong to one prediction. **Eugenol/Isoeugenol** illustrate the complementary ambiguity. Their molecular formulas agree, yet the atoms are connected differently.
 
 The central project question is: **which additional model, candidate source, or observation improves held-out molecular ranking enough to justify its marginal inference cost?** A strong standalone model can be redundant in an ensemble. A weaker model can be valuable if it resolves different molecules. And neither helps a molecule whose correct structure was removed by candidate construction. The public landscape and project status in Section 12 are dated September 27, 2026; the experimental designs that follow are proposals, not newly measured improvements.
 
@@ -127,7 +127,7 @@ To see what this means numerically, use three publicly licensed **Caffeine** mea
 
 Intensities above were recalculated from the original signal values so each spectrum's base peak is 1. A peak not listed in a processed record is not proof of zero physical abundance. The original records, all peaks, and derivation metadata are available in the [shared example JSON](/assets/img/casmi-2026-guide/data/caffeine-massbank.json).
 
-Here is the **complete two-peak record** from the 30% measurement, adapted to the relevant CASMI-style fields. The local IDs are illustrative; `source_collision_energy` is additional provenance, not an official competition column. Percent nominal energy cannot be relabeled as eV, so the eV field remains missing.
+The **complete two-peak record** at 30% can be represented in competition format with illustrative IDs. Treating this nominal setting as Thermo normalized collision energy (NCE), the approximate conversion scales NCE by precursor m/z divided by 500 and a charge factor. For this singly charged ion, $30\times195.0877/500\approx11.7$ eV. The competition stores converted estimates in `collision_energy_ev` alongside the source value and unit. Actual energy depends on the instrument and its tuning.
 
 ```python
 example = {
@@ -137,8 +137,9 @@ example = {
     "adduct": "[M+H]+",
     "ionization_mode": "positive",
     "instrument_type": "LC-ESI-ITFT",
-    "collision_energy_ev": None,
-    "source_collision_energy": "30% nominal",
+    "collision_energy_ev": [11.7],
+    "collision_energy_orig": "30 % (nominal)",
+    "collision_energy_orig_units": "NCE",
     "ms2_mzs": [138.0661, 195.0877],
     "ms2_normalized_intensities": [0.0369303417, 1.0],
 }
@@ -185,7 +186,7 @@ $$
 \frac{1+0.5+0.2+0}{4}=0.425.
 $$
 
-This is an illustrative calculation, not a measured result from a model.
+One of the four molecules ranks first, so Top-1 accuracy is 25%. The second- and fifth-place answers also contribute to MRR.
 
 <figure class="casmi-figure" id="casmi-fig-2">
   <img src="/assets/img/casmi-2026-guide/reciprocal-rank.png?v=2f32b3beb3a9" alt="Reciprocal rank decays rapidly as the correct candidate moves down the list" width="1745" height="1004" loading="lazy">
@@ -214,7 +215,7 @@ A retrieval pool of K = 1,000 and the final 25 candidates are different stages. 
 
 ### What counts as the same molecule?
 
-The competition uses RDKit **2026.03.3** to canonicalize tautomers, then compares the first 14 characters of the InChIKey. **Tautomers** are related structural forms that differ in hydrogen placement and bonding. Canonicalization groups forms that the competition treats as equivalent. Using the first InChIKey block also means that stereochemical differences are not distinguished in the final match. [Official metric code][metric]
+The competition uses RDKit **2026.03.3** to canonicalize tautomers, then compares the first 14 characters of the InChIKey. **Tautomers** are related structural forms that differ in hydrogen placement and bonding. Canonicalization groups forms that the competition treats as equivalent. The October 2026 update (scorer v14) removes stereochemistry before tautomer canonicalization. A specified stereocentre can affect which tautomer RDKit selects, so keeping only the first InChIKey block would not suffice. [Official metric code][metric]
 
 This does not mean that matching the molecular formula is enough. Eugenol and Isoeugenol have different keys. The E/Z stereoisomers of Isoeugenol, however, share the connectivity used by this metric. The competition's answer definition is distinct from complete structural elucidation in a laboratory.
 
@@ -234,6 +235,7 @@ def scoring_key(smiles):
     mol = Chem.MolFromSmiles(smiles)
     if mol is None:
         raise ValueError(f"Invalid SMILES: {smiles}")
+    Chem.RemoveStereochemistry(mol)  # scorer v14
     canonical = tautomers.Canonicalize(mol)
     key = Chem.MolToInchiKey(canonical)
     if not key:
@@ -252,6 +254,7 @@ def unique_candidates(ranked_smiles, limit=25):
             break
     return result
 
+assert scoring_key("C=C(C)C1CCC2CCC(=O)C=C2C1") == scoring_key("C=C(C)[C@@H]1CCC2CCC(=O)C=C2C1")
 assert scoring_key("COc1cc(CC=C)ccc1O") != scoring_key("COc1cc(C=CC)ccc1O")
 assert scoring_key("C/C=C/c1ccc(O)c(OC)c1") == scoring_key("C/C=C\\c1ccc(O)c(OC)c1")
 ```
@@ -476,7 +479,13 @@ This also brings in **resonance and conjugation**. Delocalizing charge over seve
 
 For CASMI, ignoring polarity and adducts would combine different physical processes into one target spectrum for the same neutral structure. A structure-to-spectrum model should use the available measurement conditions, and its limitations should be checked for adducts outside its training support. Solution-phase acidity alone is also insufficient to determine the protonation site of a gas-phase ion.
 
-For a candidate with two plausible protomers, a conditional spectrum model could represent the observation as a mixture, $$p(s\mid c,\theta)=\sum_h p(s\mid c,h,\theta)p(h\mid c,\theta)$$, where $$h$$ indexes protonation states. If two protomers emphasize different fragments, replacing them by one arbitrary protonation site can create a systematic residual. This is a modeling interpretation, not an assertion that the public FPNet explicitly enumerates protomers. In practice, begin by separating supported positive/negative adduct conditions and inspecting their held-out errors.
+When two protomers coexist, fragments from both can appear in one spectrum. Before base-peak normalization the expected signal per precursor ion is a population-weighted sum.
+
+$$
+\bar s(m\mid c,\theta)=\sum_h \pi_h(c,\theta)\,s_h(m\mid c,\theta).
+$$
+
+Here $h$ denotes the protonation site just before collision, $\pi_h$ the fraction of ions in that form and $s_h(m)$ the mean signal per such ion at m/z $m$. If two protomers emphasize different fragments, replacing them by one arbitrary protonation site can create a systematic residual. This is a modeling interpretation, not an assertion that the public FPNet explicitly enumerates protomers. In practice, begin by separating supported positive/negative adduct conditions and inspecting their held-out errors.
 
 ### Collision energy is not energy deposited directly into one bond
 
@@ -496,7 +505,7 @@ Here, $$E_{\mathrm{lab}}$$ means **the total kinetic energy of the ion**. If an 
 
 The same 20 eV label on different instruments therefore need not describe identical physical conditions. Collision energy is a useful input, but it should be interpreted with instrument and ion information. Filling missing energy values with zero would also confuse an unknown measurement with the absence of supplied energy.
 
-Our measured records make the units issue concrete: **30%, 60%, and 75% nominal HCD energy** are source settings, not 30, 60, and 75 eV. They support within-series comparison on the same instrument; they cannot calibrate the hidden timsTOF energy scale by numerical equality. A condition encoder should distinguish unit convention and missingness, or use a checkpoint's documented preprocessing when that metadata cannot be supplied.
+Our measured records make the units issue concrete: **30%, 60%, and 75% nominal HCD energy** are source settings, not 30, 60, and 75 eV. They support within-series comparison on the same instrument; they cannot calibrate the hidden timsTOF energy scale by numerical equality. Even an m/z-based conversion leaves instrument differences. A condition encoder should distinguish unit convention and missingness, or use a checkpoint's documented preprocessing when that metadata cannot be supplied.
 
 ### Which fragments become abundant? Stability and reaction rates
 
@@ -703,10 +712,10 @@ Mass error in parts per million is:
 
 $$
 \operatorname{ppm\ error}
-=10^6\frac{m_{\mathrm{candidate}}-m_{\mathrm{query}}}{m_{\mathrm{query}}}.
+=10^6\frac{m_{\mathrm{measured}}-m_{\mathrm{candidate}}}{m_{\mathrm{candidate}}}.
 $$
 
-At 164.083730 Da, ±10 ppm corresponds to approximately ±0.001641 Da. This illustrates the scale of a mass tolerance; it is not a recommended optimum for this competition. A window that is too narrow can discard the answer because of measurement error or incorrect adduct handling. A wide window increases candidate counts and computation.
+Keep candidates whose absolute error is within tolerance. At 164.083730 Da, ±10 ppm corresponds to approximately ±0.001641 Da. This illustrates the scale of a mass tolerance; it is not a recommended optimum for this competition. A window that is too narrow can discard the answer because of measurement error or incorrect adduct handling. A wide window increases candidate counts and computation.
 
 Passing the mass filter makes a structure eligible for comparison; it does not identify it. Isomers such as Eugenol and Isoeugenol pass together.
 
@@ -959,6 +968,8 @@ The public leaderboard archive downloaded on **September 27, 2026, at 02:59:30 U
 
 An MRR of 0.425 does **not** mean that 42.5% of molecules were identified at rank 1. It averages reciprocal ranks, so different combinations of first-place answers, lower-ranked answers, and misses can produce it. Nor does the public ranking tell us how the private ranking will turn out. For a small public-score difference, the useful follow-up is to ask which molecules changed in a held-out comparison, not to infer a new scientific capability from the decimal alone.
 
+In the four-molecule example in Section 2 the ranks were 1, 2, 5 and a miss. Change them to 2, 2, 2 and 5 and the mean is still (0.5 + 0.5 + 0.5 + 0.2) / 4 = 0.425. Top-1 accuracy falls from 25% to 0% while Hit@25 rises from 75% to 100%, with no change in MRR.
+
 ### What the public notebooks actually add
 
 The notebook score panels below were checked during the same September 27 review. Scores are tied to the versions indicated; they are not a controlled comparison in which only one component changed. In particular, a notebook's **Best Score** may belong to an older version than the source currently displayed.
@@ -988,7 +999,7 @@ This is why I would treat the public 0.34 region as a **working baseline to unde
 
 In this project, a submission based on the public two-ranker engine has completed with **public MRR@25 = 0.342**. That is a reproduced baseline, not a newly demonstrated modeling improvement. This value was checked against the project submission record and Kaggle’s completed-submission response.
 
-The next unresolved task is a trustworthy local comparison, especially for Class 2: remove a held-out structure's reference spectra and supervised training exposure while retaining the structure in the candidate pool. The project has not yet established an independently validated gain from a new forward-model, ranking, or generation method. This distinction places us at a useful starting point: the system runs and has a hidden-evaluation reference score; now we need evidence that can tell us which change deserves to become the next version.
+The next unresolved task is a trustworthy local comparison, especially for Class 2: remove a held-out structure's reference spectra and supervised training exposure while retaining the structure in the candidate pool. The project has not yet established an independently validated gain from a new forward-model, ranking, or generation method. This distinction places us at a useful starting point: the system runs and has a public leaderboard reference score; now we need evidence that can tell us which change deserves to become the next version.
 
 ### Read resources in the order of the decision they support
 
@@ -1256,7 +1267,7 @@ The first experiment should show **which molecules retrieval solves, which suffe
 
 The structure and mass calculations, scoring-key examples, and illustrative MRR calculation were checked with RDKit 2026.03.3. Isotope-mass sums, adduct and neutral-loss differences, DBE, and center-of-mass energy examples were also checked numerically. The Parquet example was checked on a small batch from the local training file.
 
-The Caffeine figures reproduce Eawag/MassBank records EA030309, EA030311 and EA030312 by Stravs M, Schymanski E and Singer H (Department of Environmental Chemistry, Eawag; Copyright 2012 Eawag), each labeled **CC BY** in its source record, without a license version specified. Peak intensities were divided by the original base-peak signal; nominal collision-energy percentages were not converted to eV. Original files, source commit and hashes, transformations, and the plotting code are retained with the [figure provenance](/assets/img/casmi-2026-guide/README.md). The kinetics, candidate orders, four-bit predictions, forward outputs, and ensemble portfolio are labeled calculated or constructed examples. The runtime chart uses existing project logs. All 12 body figures are shared with the Korean edition. [30% source][caffeine30] · [60% source][caffeine60] · [75% source][caffeine75]
+The Caffeine figures reproduce Eawag/MassBank records EA030309, EA030311 and EA030312 by Stravs M, Schymanski E and Singer H (Department of Environmental Chemistry, Eawag; Copyright 2012 Eawag), each labeled **CC BY** in its source record, without a license version specified. Peak intensities were divided by the original base-peak signal; the figures retain nominal collision-energy percentages. Original files, source commit and hashes, transformations, and the plotting code are retained with the [figure provenance](/assets/img/casmi-2026-guide/README.md). The kinetics, candidate orders, four-bit predictions, forward outputs, and ensemble portfolio are labeled calculated or constructed examples. The runtime chart uses existing project logs. All 12 body figures are shared with the Korean edition. [30% source][caffeine30] · [60% source][caffeine60] · [75% source][caffeine75]
 
 The leaderboard distribution was calculated from the full public ranking downloaded on September 27, 2026, at 02:59:30 UTC. Six notebook scores and their version links were checked in the actual score panels that day. Team best scores were not substituted for notebook results; the comparison is not a component-level ablation. The project’s 0.342 comes from a baseline submission completed before this editorial revision.
 

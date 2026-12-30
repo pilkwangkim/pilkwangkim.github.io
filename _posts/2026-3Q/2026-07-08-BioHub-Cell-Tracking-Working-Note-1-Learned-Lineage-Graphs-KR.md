@@ -152,21 +152,21 @@ interactive_labs: [biohub]
 > **나중에 확인한 내용 — 2026-09-23.** 7월 18일부터 division metric의 matching 조건이 더 엄격해졌습니다. Public 점수 차이가 ±0.002 이내면 동점으로 보는 기준은 9월 5–6일에 정했습니다. 7월에는 이 기준으로 제출을 고르지 않았습니다.
 {: .prompt-info }
 
-처음에는 영상에서 세포의 중심을 찾고 다음 시점의 가장 가까운 세포와 연결했습니다. 이후에는 모델이 예측한 lineage graph에 확실한 연결만 복원하는 규칙을 추가했습니다. 7월 11일 무렵에는 무엇을 개선으로 볼지 분명해졌습니다. Detector나 edge의 점수가 올라도 후처리까지 마친 graph에서 제대로 추적한 세포가 늘어야 의미가 있었습니다.
+처음에는 영상에서 세포의 중심을 찾고 다음 시점의 가장 가까운 세포와 연결했습니다. 이후에는 모델이 예측한 lineage graph에서 근거가 충분한 연결만 복원했습니다. 7월 11일 무렵에는 모델을 평가할 기준이 분명해졌습니다. Detector나 edge의 점수가 올라도 후처리까지 마친 graph에서 제대로 추적한 세포가 늘어야 의미가 있었습니다.
 
 Graph $$G=(V,E)$$에서 node는 한 시점에 검출한 세포이고, edge는 서로 다른 시점의 세포를 잇는 연결입니다. 세포가 분열하면 하나의 parent node에서 두 daughter node로 갈라집니다. Annotation이 드물어 영상에 뚜렷하게 보이는 세포에도 정답 표시가 없을 수 있습니다. 반대로 중간 시점의 세포 하나만 놓쳐도 lineage 전체가 끊어질 수 있지요. 학습 방법과 복원 규칙을 정할 때 두 조건을 함께 고려해야 합니다.
 
 7월 11일까지는 이 pipeline으로 초기 Public 점수를 확인했습니다. 각 영상을 학습에서 제외한 뒤 예측하는 out-of-fold(OOF) 평가는 당시 설계 단계였고, 결과는 아직 나오지 않았습니다.
 
 ![중간 시점의 검출 누락과 두 딸세포로 갈라지는 division을 나타낸 lineage graph]({{ site.baseurl }}/assets/img/posts/2026-07-08-biohub-working-note-1/fig-01-lineage-repair.svg)
-_그림 1. Gap repair는 빠진 node와 연결을 복원합니다. 아래의 division repair는 이미 검출한 딸세포의 track에 빠진 부모 연결을 추가합니다. 이때 딸세포를 새로 검출하지는 않습니다._
+_그림 1. Gap repair는 빠진 node와 연결을 복원합니다. 그림 아래쪽의 division repair는 이미 검출한 딸세포의 track을 부모 세포와 다시 잇습니다._
 
 ---
 
 ## 1. 대회와 문제 설정
 
 이 대회에서는 제브라피시 embryo의 3차원 형광 현미경 영상에서 세포를 추적합니다.
-각 sample은 짧은 3차원 시계열 영상입니다. 알고리즘은 시점마다 세포를 검출하고, 같은 세포를 시간축으로 연결하며, division 사건을 lineage graph로 복원해야 합니다.
+각 sample은 짧은 3차원 시계열 영상입니다. 알고리즘은 시점마다 세포를 검출하고, 여러 시점에 걸쳐 같은 세포를 연결하고, 세포가 둘로 갈라지는 division까지 lineage graph에 표시해야 합니다.
 
 발생 과정을 이해하려면 세포의 위치뿐 아니라 이동과 division, 세대를 잇는 lineage를 함께 추적해야 합니다.
 하지만 실제 3차원 현미경 영상은 세포가 조밀하고 잡음이 많으며, 축마다 해상도가 다릅니다. 세포의 외형도 서로 비슷합니다.
@@ -200,13 +200,13 @@ sample.geff/
   edges/ids
 ```
 
-핵심은 **희소하다**는 점입니다.
+학습 데이터에서 특히 주의할 점은 **annotation이 드물다**는 것입니다.
 영상에 보이는 모든 세포가 모든 frame에 표시되어 있지는 않습니다.
 따라서 일반적인 밀집 분할 검증만으로는 모델의 장단점을 제대로 판단하기 어렵습니다.
-영상에서는 타당해 보이는 예측 세포도 희소한 정답 node와 짝을 이루지 못할 수 있습니다.
+영상에서 실제 세포를 정확히 찾더라도 그 자리에 정답 node가 없으면 평가할 때 짝을 찾지 못합니다.
 결국 평가는 graph 단위로 해야 하며, 후처리도 false positive를 억제하는 쪽으로 설계해야 합니다.
 
-최종 제출물은 node와 edge, 두 종류의 행으로 이루어진 CSV 파일입니다.
+최종 제출물은 CSV 파일 하나입니다. 각 행은 node 또는 edge를 나타냅니다.
 
 ```text
 id,dataset,row_type,node_id,t,z,y,x,source_id,target_id
@@ -244,7 +244,7 @@ $$
 d_{\mu m}(i,j) \le 7.0.
 $$
 
-여기서 중요한 점은 반경 안의 모든 쌍을 정답으로 세지 않는다는 것입니다.
+이 반경 안에 들어온 쌍이 모두 정답이 되는 것은 아닙니다.
 평가기는 frame $$t$$마다 허용 거리 안의 후보로 최적 이분 matching을 만들며, 한 node는 반대편의 node 하나와만 짝을 이룰 수 있습니다.
 
 $$
@@ -259,7 +259,7 @@ $$
 
 예측 edge의 양 끝 node가 모두 정답 node와 짝을 이루고, 대응된 두 정답 node 사이에 실제 edge가 있을 때만 true positive로 인정됩니다.
 대응된 정답 edge를 놓치면 false negative가 됩니다.
-false positive는 예측 edge의 도착 node가 주석된 정답 node에 대응되지만 다른 출발 node와 연결돼야 하거나, 반대로 출발 node는 대응되지만 다른 도착 node와 연결돼야 하는 경우에만 셉니다.
+false positive로 세는 경우는 두 가지입니다. 예측 edge의 도착 node가 정답과 일치하지만 정답에서는 다른 node에서 출발했거나, 출발 node가 정답과 일치하지만 정답에서는 다른 node에 도착한 경우입니다.
 희소한 annotation 바깥의 예측 edge처럼 그 밖의 edge는 평가에서 무시합니다.
 sample $$i$$의 기본 edge 점수는 Jaccard 지수입니다.
 
@@ -291,11 +291,11 @@ J_{\text{edge},i}(1-0.1r_i)
 $$
 
 입니다.
-node를 많이 예측하면 $$r_i>0$$이므로 감점되고, 적게 예측하면 보정 계수만 보면 1보다 커질 수 있습니다.
+node를 많이 예측하면 $$r_i>0$$이므로 감점되고, 적게 예측하면 보정 계수가 1보다 커질 수 있습니다.
 그렇다고 node를 줄이기만 하면 유리한 것은 아닙니다.
 빠진 node는 연결 가능한 참 edge를 함께 없애 $$FN_i$$를 늘리기 때문입니다.
 
-전체 edge 점수는 sample별 점수의 단순 평균이 아닙니다.
+전체 edge 점수를 구할 때는 sample마다 가중치가 다릅니다.
 각 sample의 edge Jaccard 분모
 
 $$
@@ -311,13 +311,15 @@ J_{\text{edge}}^{\text{adjusted}}
 {\sum_i D_i}.
 $$
 
+예를 들어 두 영상의 분모가 각각 90과 10이면 가중치는 9 대 1입니다. 보정 점수가 각각 0.8과 0.5라면 전체 점수는 (90 × 0.8 + 10 × 0.5) / 100 = 0.77입니다. 두 점수의 단순 평균인 0.65와 차이가 나는 이유는 첫 번째 영상이 전체 분모의 90%를 차지하기 때문입니다.
+
 division 점수는 별도로 계산합니다. 아래는 7월 초에 적용하던 규칙입니다.
 정답의 division은 lineage graph의 갈림점으로 나타납니다.
 세포가 실제로 갈라져 보이는 시점에는 주관성이 있으므로, 공식 평가는 정답 시점 앞뒤 한 frame의 차이를 허용합니다.
 예측 graph가 division 직전 구간과 두 딸세포 lineage를 모두 포착해야 division을 맞힌 것으로 봅니다.
-구체적으로는 하나의 예측 약연결 성분이 division 전 단계와 두 딸세포 lineage를 모두 건드리고, 그 성분 안에 나가는 edge가 두 개인 갈림점이 있어야 합니다.
+구체적으로는 edge의 방향을 무시했을 때 하나로 이어지는 부분(weakly connected component) 안에 분열 전의 세포와 두 딸세포의 lineage가 모두 들어가야 합니다. 그 안에는 나가는 edge가 두 개인 갈림점도 있어야 합니다.
 그 갈림점이 정답의 division node와 직접 짝지어질 필요는 없습니다.
-division 항은 sample별 비율을 평균내지 않고 전체 사건 수를 합쳐 마이크로 평균합니다.
+division 항은 모든 sample의 사건 수를 먼저 합친 뒤 비율을 계산합니다(micro-average).
 
 $$
 J_{\text{division}}
@@ -465,7 +467,7 @@ node 수가 급증하면 점수가 떨어졌고, 연결 허용 범위를 넓히�
 
 ILP(integer linear program)는 학습한 node·edge 점수로부터 일관된 graph를 고릅니다. 아래에서 **anchor**는 변경 전후를 비교할 기준 구성을 뜻합니다.
 
-더 강한 모델에서는 Temporal UNet과 node Transformer를 graph 추정의 중심축으로 삼았습니다.
+다음 모델에서는 Temporal UNet과 node Transformer로 graph를 추정했습니다.
 전체 흐름은 다음과 같습니다.
 
 ```text
@@ -507,12 +509,12 @@ lineage graph에서는 한 node에 여러 부모가 붙을 수 없고, division�
 {: id="51-학습된-간선-점수와-운동-기하의-결합" }
 
 후처리 연결에서는 모델의 edge 확률만 사용하지 않습니다.
-출발 node $$i$$의 직전 변위가 있으면 다음 위치를 예측합니다.
+출발 node $$i$$에 직전 frame의 부모 node $$\mathrm{parent}(i)$$가 있으면 두 위치의 차이로 다음 위치를 예측합니다.
 
 $$
 \hat p_i
 =
-p_i+\lambda(p_i-p_{i-1}).
+p_i+\lambda(p_i-p_{\mathrm{parent}(i)}).
 $$
 
 도착 후보 $$j$$에 대한 배정 비용은 다음과 같습니다.
@@ -526,7 +528,7 @@ C_{ij}
 $$
 
 여기서 $$q_{ij}$$는 학습된 edge 확률입니다. $$\beta$$는 비슷한 기하 비용을 가진 후보들 사이에서 모델의 판단을 얼마나 강하게 반영할지 정합니다.
-현재 기준 설정은 $$\lambda=0.5$$, $$\beta=0.75$$입니다.
+현재 기준 설정은 $$\lambda=0.5$$, $$\beta=0.75\,\mu\mathrm{m}$$입니다.
 물리적 허용 범위를 벗어난 쌍에는 매우 큰 비용을 주고, Hungarian 알고리즘으로 일대일 대응을 고릅니다.
 
 <details markdown="1">
@@ -568,7 +570,7 @@ matches = [
 
 이 식은 parameter 민감도도 설명합니다.
 $$\beta$$가 너무 작으면 모델을 거의 사용하지 않는 최근접 운동 추적기가 되고,
-너무 크면 보정이 덜 된 edge 점수가 타당한 운동 기하를 덮어씁니다.
+너무 크면 보정이 덜 된 edge 점수가 세포의 이동 경로에서 얻은 근거보다 더 큰 영향을 미칩니다.
 
 ---
 
@@ -626,7 +628,7 @@ def keep_component(component_nodes, component_edges, min_track_len=7):
 
 </details>
 
-당시 실험 메모에는 다음과 같은 인상이 남아 있습니다.
+당시 실험에서는 다음과 같은 경향이 보였습니다.
 
 | 연결 성분의 최소 길이 | 당시 인상(짝지은 점수 없음) |
 | ---: | --- |
@@ -672,7 +674,7 @@ $$
 
 $$\mathbf m$$ 근처에 기존 node가 있으면 새 node를 만들지 않고 재사용합니다.
 없다면 합성 중간 node를 만든 뒤 영상의 국소 밝기로 중심을 보정합니다.
-보정된 위치가 초기 중간점에서 너무 멀어지면 해당 후보는 버립니다.
+보정 위치가 초기 중간점에서 3.2 µm 넘게 벗어나면 초기 중간점을 그대로 씁니다. 보정값은 아래 조건을 만족할 때만 채택합니다.
 
 $$
 d_{\mu m}(\hat{\mathbf m},\mathbf m)
@@ -841,6 +843,8 @@ p^*_{ij}
 Y_{ij}q_{ij}+(1-Y_{ij})(1-q_{ij}),
 $$
 
+아래 식은 주석이 있는 전이가 한 개 이상일 때 적용합니다. $$\mathcal M$$이 비어 있으면 이 loss를 0으로 둡니다.
+
 $$
 \mathcal L_{\text{edge}}
 =
@@ -865,6 +869,8 @@ def sparse_edge_loss(logits, target):
     active_rows = target.sum(dim=1) > 0
     active_cols = target.sum(dim=0) > 0
     mask = active_rows[:, None] | active_cols[None, :]
+    if not mask.any():
+        return logits.sum() * 0.0
 
     probs = torch.softmax(logits, dim=0)
     bce = F.binary_cross_entropy(probs, target, reduction="none")
@@ -881,25 +887,24 @@ def sparse_edge_loss(logits, target):
 단순화한 objective는 다음과 같습니다.
 
 $$
-\min_{x,a,d,b}
+\min_{x,y,a,d,b}
 -\lambda_e\sum_{ij}q_{ij}x_{ij}
 +\lambda_a\sum_j a_j
 +\lambda_d\sum_i d_i
 +\lambda_b\sum_i b_i.
 $$
 
-핵심 제약은 다음 두 식으로 요약할 수 있습니다.
+선택된 node에서 track이 시작하고 끝나는 조건을 식으로 쓰면 다음과 같습니다.
 
 $$
-\sum_i x_{ij}\le1,
-\qquad
-\sum_j x_{ij}\le1+b_i,
-\qquad
-b_i\in\{0,1\}.
+\begin{aligned}
+a_j+\sum_i x_{ij}&=y_j,\\
+d_i+\sum_j x_{ij}&=y_i+b_i,\\
+b_i+d_i&\le y_i,\qquad x,y,a,d,b\in\{0,1\}.
+\end{aligned}
 $$
 
-첫 식은 하나의 세포에 부모가 둘 이상 붙는 merge를 막습니다.
-둘째 식은 보통은 자식 하나만 허용하되, $$b_i=1$$인 division node에는 자식 둘을 허용합니다.
+$$y_i$$는 node의 선택 여부이고, $$a_j$$와 $$d_i$$는 각각 track의 시작과 끝을 표시합니다. 선택한 node에는 부모가 하나만 있거나 부모 없이 새로 나타나므로 merge가 생기지 않습니다. 보통은 자식 하나를 두거나 track이 끝납니다. 분열하면 자식이 둘이고 그 자리에서 track이 끝날 수 없습니다.
 이 구조 덕분에 네트워크의 국소 점수와 lineage graph의 전역 제약을 분리해 다룰 수 있습니다.
 
 ### 8.4 보조 Center 모델의 positive–unlabeled 손실
@@ -997,7 +1002,7 @@ loss = (loss * weights).sum() / weights.sum().clamp(min=1.0)
 
 ### 9.2 300ep와 400ep의 오류 구조 비교
 
-같은 학습 영상 199개에서 300ep와 400ep의 예측을 비교한 결과는 다음과 같았습니다.
+같은 학습 영상 199편에서 300ep와 400ep의 예측을 비교한 결과는 다음과 같았습니다.
 
 | 모델 | edge TP | edge FP | edge FN | 전체 edge Jaccard | 평균 대리 점수 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -1006,9 +1011,9 @@ loss = (loss * weights).sum() / weights.sum().clamp(min=1.0)
 {: #biohub-table-4 .biohub-table .biohub-numeric style="--c1: 18%; --c2: 13%; --c3: 13%; --c4: 13%; --c5: 21%; --c6: 22%; --table-min: 44rem; --label1: '모델'; --label2: 'edge TP'; --label3: 'edge FP'; --label4: 'edge FN'; --label5: '전체 edge Jaccard'; --label6: '평균 대리 점수'" }
 
 400ep는 true positive를 482개 늘리고 false negative를 482개 줄였으며, false positive도 10개 줄였습니다.
-sample별로 보면 101개에서 좋아지고 86개에서 나빠졌습니다.
-즉 400ep는 단순히 같은 예측에 확신만 더한 모델이 아니었습니다.
-표본 제 집계는 좋아졌고 오류 분포도 달라졌습니다. 따라서 기존 threshold가 새 checkpoint에 맞지 않을 가능성을 의심할 수 있었지만, 보정 불일치가 점수 변화의 원인이라고 분리해 확인한 것은 아닙니다.
+영상별로는 101편에서 점수가 올랐고 86편에서는 떨어졌습니다.
+학습을 더 하자 예측의 확신도뿐 아니라 실제로 선택된 edge도 바뀌었습니다.
+학습 영상 전체에서 집계한 점수는 올랐지만 오류 분포도 달라졌습니다. 기존 threshold가 새 checkpoint에 맞지 않았을 가능성은 있습니다. 다만 이 비교만으로는 보정 차이가 점수에 미친 영향을 따로 알 수 없습니다.
 
 여기서 주의할 점이 있습니다.
 이 분석은 전체 학습 자료로 만든 checkpoint를 같은 자료에 다시 적용한 **표본 제 오류 분석**입니다.
@@ -1147,7 +1152,7 @@ e_{\text{cons}}
 \|\hat p_f-\hat p_b\|_2.
 $$
 
-이 제안에서는 $$e_{\text{cons}}\le2.5\,\mu\mathrm{m}$$일 때 시간축의 합의로 Center의 거부를 건너뜁니다.
+두 끝점 사이의 거리가 8 µm 미만이면 그대로 받아들이고, 12 µm를 넘으면 기각합니다. 그 사이에서는 $$e_{\text{cons}}\le2.5\,\mu\mathrm{m}$$일 때만 Center 검사를 생략합니다.
 
 <details markdown="1">
 <summary>코드: 거리 적응형 Center 조건과 양방향 합의</summary>
@@ -1176,7 +1181,11 @@ if linear_context(previous_id, source_id, target_id, following_id):
 else:
     consensus_error = np.inf
 
-if consensus_error <= 2.5:
+if endpoint_distance_um < 8.0:
+    accept = True
+elif endpoint_distance_um > 12.0:
+    accept = False
+elif consensus_error <= 2.5:
     accept = True
 else:
     threshold = adaptive_center_threshold(endpoint_distance_um)

@@ -225,6 +225,8 @@ print("oracle:", round(oracle, 3))
 
 The output is `fixed: [0.5, 0.45, 0.525]` and `oracle: 0.75`. The expression `sum(row[col] ...)` keeps one program fixed across situations; `max(row)` selects the best program within each situation. The gap between the strongest fixed strategy and the oracle is $0.75-0.525=0.225$. In practice, however, we do not know the expected scores exactly, and the observation may not distinguish every relevant situation. There is no guarantee that a learned selector can recover the entire gap.
 
+Suppose the observation cannot distinguish the first two situations. A single choice must serve both. The original plan averages 0.50, livestock averages (0.80 + 0.20) / 2 = 0.50, and crops average (0.30 + 0.80) / 2 = 0.55. Even with perfect choices in the other two situations, the overall mean is capped at (0.55 + 0.55 + 0.70 + 0.70) / 4 = 0.625. A larger model cannot recover the missing information from this observation.
+
 If both alternatives are weaker than the original plan in every situation, a better selector will merely choose the original plan more often. Before enlarging the selection network, ask whether the available choices contain a better alternative at all.
 
 An experiment can run each alternative against the same opponents and initial conditions, then compare:
@@ -403,7 +405,7 @@ A high rank achieved with a method does not identify how many points each compon
 
 ## 9. What our benchmarks missed
 
-A September 15 audit found that 1,024 of 2,048 games had been spent against Land and Plateau opponents the two policies already beat almost every time. Each policy won 254/256 in that portion. More seeds against familiar weak opponents provide little information about how to challenge the latest strong agents.
+A September 15 audit found that 1,024 of 2,048 games had been spent against Land and Plateau opponents the two policies already beat almost every time. Those 1,024 games covered four policies, each playing two opponents from both seats on 64 seeds. B and C2 each won 128 games against Land and 126 against Plateau, for 254 wins in 256 games per policy. More seeds against familiar weak opponents provide little information about how to challenge the latest strong agents.
 
 Comparing later live records showed that local results agreed with live results for the **same exact program versions** present in the panel. Most losses came from newer programs outside it. The issue was not that all local games were wrong: our predictions for tested opponents held up, but we had not tested enough of the actual competition.
 

@@ -26,11 +26,11 @@ Part 1: [ARC-AGI-3: The Benchmark Nobody Has Solved Yet]({{ site.baseurl }}{% po
 
 I submitted four times over six weeks: 0.86 / 0.88 / 0.89 / 0.93.
 
-At first I picked the comforting interpretation: "small sample — submit more and it will climb." That story works if the 1.4–1.9 region above is the product of lucky draws. But watching four samples land inside a 0.07-wide band made the story harder and harder to keep, and eventually the narrow band itself became the starting point of this post. A narrow band means **low variance**, and low variance means the gap above me is skill, not luck. I'll make that judgment quantitative in section 3.
+Could a few lucky draws explain the 1.4–1.9 scores above me? Four submissions in a 0.07-wide band suggest modest variation, but the code changed between runs. These four scores cannot establish the variance.
 
 Before that, two accidents worth recording, embarrassing as they are.
 
-## 1. Two accidents: a silent failsafe is poison
+## 1. A silent fallback and a failed final save
 
 **Accident ①.** My first submission (0.86) was not my agent. While creating the notebook in the Kaggle UI, the wrong dataset got attached — the **stock source bundle instead of my modified one.** My code was built as a ladder of failsafes: "if a dependency is missing, degrade quietly to stock behavior." The ladder worked exactly as designed. So, with no error anywhere, a stock agent carrying none of my modifications got submitted — and I sat there evaluating my ideas against its score.
 
@@ -42,17 +42,17 @@ The shared lesson: before testing your hypothesis, ask whether the **testing pip
 
 ## 2. A mathematically perfect idea, and the place it died
 
-Now the main story. My first differentiation idea came straight from the scoring structure.
+Could I improve a win by replaying the same game with fewer actions?
 
 ### 2.1 The idea: re-submit a won game, cheaper
 
-As covered in Part 1, a level scores
+As in Part 1, the score for a completed level is
 
 $$
 s_\ell = \min\!\left(\left(\frac{h_\ell}{a_\ell}\right)^{2},\ 1.15\right)
 $$
 
-— inverse **square** in the action count. Halve the actions and the level score quadruples. And while reading the scoring engine that ships with the competition data, I found this:
+Here $h_\ell$ is the human baseline and $a_\ell$ is the agent action count. Halving the count quadruples the score until the cap binds. A score of 0.25 becomes 1, whereas a score of 1 can rise only to 1.15. I found this line in the scoring engine bundled with the competition data.
 
 ```python
 # scorecard: one game card's score
@@ -79,47 +79,64 @@ A footnote: the public fork I build on ships its own win-then-replay machinery o
 
 ### 2.3 The autopsy found a second cause of death
 
-I did an autopsy before burying the idea. Even if replays had been allowed, the device would have been betrayed in half the games. Cross-checking every (board, action) pair that appeared more than once in my run logs — 760 repeated pairs — **270 of them (35.5%) produced different next states.** Some games are 0%, some are 57%. There are timers and animation phases the frame does not show. Every cache built on "same board + same action = same result" collapses probabilistically right there.
+Could I have reproduced the path if a second play were allowed? I checked all 760 (board, action) pairs observed more than once. **270 pairs (35.5%) led to different next states** across visits. The proportion ranged from 0% to 57% by game. Unobserved timers or animation phases could explain some of the variation. Identical frames need not encode identical internal states.
 
-Had the rules not killed the idea, the measurement would have. Only the order differed.
+The denominator behind 35.5% is repeated pairs. This is neither a per-action failure probability nor an estimate of the fraction of games that cannot be replayed.
 
 ## 3. Luck or skill: a gap no lottery can close
 
 With the idea buried, the original question remained. What is the gap between 0.9 and 1.5?
 
-Resubmission is a statistically clean independent draw (serving temperature 0.6, random seed). The leaderboard keeps only your best, so with per-submission standard deviation $\sigma$, the expected best of $N$ submissions is approximately
+Consider repeated submissions of a fixed agent with temperature 0.6 and a random seed. As a sensitivity calculation, suppose the scores $S_i$ are independent normal draws with mean $\mu$ and standard deviation $\sigma$. The expected best of $N$ draws is then
 
 $$
 \mathbb{E}\!\left[\max_{i \le N} S_i\right] \approx \mu + \sigma\, a_N,
-\qquad a_{10} \approx 1.5,\quad a_{24} \approx 1.9,\quad a_{60} \approx 2.2.
+\qquad a_{10} \approx 1.5,\quad a_{24} \approx 1.9,\quad a_{60} \approx 2.3.
 $$
 
-So everything hinges on the size of $\sigma$.
+The coefficient $a_N$ is the expected maximum of $N$ independent standard normal draws. With $\Phi$ the standard normal CDF, the probability that the maximum is at most $z$ is $\Phi(z)^N$. Taking the mean of that distribution gives $a_4\approx1.03$ and $a_{24}\approx1.95$.
 
-This is where my four samples become evidence. A single game's score swings wildly between attempts (I once got 0.583 / 0.444 / 0.015 from the same game, three tries). But the total is an **average over 110 runs**, and the central limit theorem crushes the variance. If $\sigma$ were 0.176, the probability of three samples landing within a 0.07 band is about 4%. The value consistent with observation is $\sigma \approx 0.05$–$0.10$.
+One game gave me 0.583 / 0.444 / 0.015 on three attempts. The public score averages 55 games (Part 1). With independent, equal-variance fluctuations, the standard deviation of the mean over $n$ games scales as $1/\sqrt n$. In local simulations, clones of a game can move together. Moreover, the four submissions did not all use identical code. I use $\sigma\approx0.05$–$0.10$ as a range for sensitivity analysis, not as an estimate established by these four scores.
 
-Plug that in and the conclusion falls out. With $\mu = 0.89$ and $\sigma = 0.10$, **submitting 24 times yields an expected best of about 1.08.** The current #2 sits at 1.69 after seven submissions. The teams above are not better at the lottery; their mean $\mu$ is different. The expected gain of scratching submission slots like lottery tickets is capped at $\sigma(a_N - a_4) \approx 0.05$–$0.15$ points. It was time to stop digging there and find what raises $\mu$.
+<details markdown="1">
+<summary>Probability of a score range no wider than 0.07</summary>
+
+Let $R_n$ denote the maximum minus the minimum. For each of the $n$ choices of which draw is smallest, all other $n-1$ draws must fall within $d$ above it. Writing $\phi$ for the standard normal density gives
+
+$$
+\Pr(R_n\le d)
+=n\int_{-\infty}^{\infty}
+\phi(z)\,[\Phi(z+d/\sigma)-\Phi(z)]^{n-1}\,dz.
+$$
+
+Numerical integration with $d=0.07$ and $\sigma=0.176$ gives about 4.27% for three scores and 0.78% for four. Both figures assume independent repetitions under the same conditions.
+
+</details>
+
+For $\mu = 0.89$ and $\sigma = 0.10$, **the expected best after 24 submissions is about 1.08**. The second-place team at the time had 1.69 after seven submissions. In this model the expected gain from four to 24 submissions is $\sigma(a_{24}-a_4)\approx0.05$–$0.09$ points. I decided to work on raising $\mu$ itself.
 
 ## 4. Measuring in the wrong place: discovering token starvation
 
 To raise $\mu$ you need the bottleneck, and to see the bottleneck your measurement must be right. Which is where the most embarrassing discovery came from.
 
-The execution framework that ships with the competition spells out the scored run's structure. The hidden evaluation is **110 independent runs** (containing multiple clones of the same underlying games), scheduled at concurrency 28, each capped at 7,920 seconds of wall clock. Do the arithmetic:
+There are **110 hidden environments**. The local simulator repeats 25 public games under distinct IDs to reach 110 runs. Concurrency 28 and a 7,920-second cap per run are the settings used here to fit the nine-hour budget.
 
 $$
 \underbrace{\left\lceil \tfrac{110}{28} \right\rceil}_{4\ \text{waves}} \times 7{,}920\,\text{s} = 31{,}680\,\text{s} \approx 9\,\text{h},
 \qquad 7{,}920 = \tfrac{32{,}400}{4} - 180.
 $$
 
-The per-run cap is not arbitrary — it is the nine-hour budget divided into exactly four waves. The budget is already fully spent.
+Dividing nine hours among four waves gives 8,100 seconds each. Reserving 180 seconds per wave for overhead leaves 7,920 seconds per run.
 
-The real implication comes next. Twenty-eight runs share one GPU, so what a run actually receives is not time but **tokens**. Reproducing the exact scored conditions locally (28 cloned runs, competition mode, hidden baselines) and measuring:
+I measured aggregate throughput on a single GPU with 28 concurrent local clones and hidden baselines. Splitting that throughput equally gives this **token** budget per run.
 
 $$
 \text{tokens/run} \approx \frac{204\ \text{tok/s} \times 7{,}920\ \text{s}}{28} \approx 5.8 \times 10^{4},
 $$
 
-50–60k tokens per run — roughly **30 to 150 actions**. Meanwhile, I had been observing my agent in an offline 4-game commit run at ~190k tokens per run. An environment more than three times richer. The bottleneck I kept seeing there — 900-action thrash on a single level — is a phenomenon that **doesn't even have time to occur** in the scored regime. What the scored regime actually showed: 13 of 28 runs (46%) clear level 1, often cheaply (8–38 actions) — and **nobody reaches level 2.** The problem was never waste. It was depth.
+50–60k tokens per run — roughly **30 to 150 actions**. Meanwhile, I had been observing my agent in an offline 4-game commit run at ~190k tokens per run. An environment more than three times richer. The bottleneck I kept seeing there — 900-action thrash on a single level — is a phenomenon that **doesn't even have time to occur** under this cap. At 204 tokens per second, nine hours divided equally among 110 runs sets a ceiling near 60k tokens per run. The number of waves changes in whole steps as concurrency changes.
+
+In the local simulation, 13 of 28 runs (46%) clear level 1, often cheaply (8–38 actions) — and **no run cleared level 2.** The problem was never waste. It was depth.
 
 After this, I replaced the commit pipeline with the competition simulator. If the place you measure differs from the place you are scored, every A/B built on top is noise.
 
@@ -129,23 +146,24 @@ After this, I replaced the commit pipeline with the competition simulator. If th
 
 From the wreckage of the dead idea, two things were salvaged. They are what this week's submission (v6) contains.
 
-### 5.1 Cross-clone transfer — the legal detour around the replay ban
+### 5.1 Cross-clone transfer in the local simulator
 
-You cannot play the same game twice. But the scored run contains **multiple clones of the same underlying game**, and clones carry distinct game ids, so they don't trip the second-run refusal. So move the experience not across time, but **across clones.**
+Each game ID can be played once. In the local simulator, copies of the same game have distinct IDs, so a later copy can try an earlier one’s solution. We have no evidence that hidden games repeat. Without repeats this mechanism is inactive.
 
 - The first clone of a family (the scout) publishes a waste-stripped action segment to a process-global store each time it clears a level.
-- Sibling clones replay that segment on their own (single) run, **verifying every step**; the first divergence aborts back to the normal loop — so on the non-deterministic games of §2.3, it switches itself off early.
+- Sibling clones replay that segment on their own (single) run, **verifying every step**; the first divergence aborts back to the normal loop — so when hidden state changes the outcome (§2.3), it switches itself off early.
 - A scheduler dispatches each family's scout ahead of its siblings.
 
 The skeleton of this machinery already existed in the public fork I build on. **It just was never armed.** The observation from §2.2 returns here — hundreds of teams copy and run this code, and almost none has flipped the lever sleeping inside it. The cheaper copying is, the more the act of actually reading the code is worth.
 
-### 5.2 The memory mechanism that never once fired
+### 5.2 Why earlier notes never reached the next turn
+{: id="52-the-memory-mechanism-that-never-once-fired" }
 
-The harness contains a designed long-term memory that survives context eviction: each turn, the model is asked to write labeled note lines (`World model:`, `Plan:`, …), which are harvested from the response and re-injected into later prompts as "the working world model carried from earlier turns." But the harvest reads only the response's `content` field — and a reasoning-parsing serving stack returns the model's entire output in `reasoning`, leaving `content` empty. In my logs, **465 out of 465 responses had zero content characters.** The memory mechanism has never fired. Not once since launch.
+The harness contains a designed long-term memory that survives context eviction: each turn, the model is asked to write labeled note lines (`World model:`, `Plan:`, …), which are harvested from the response and re-injected into later prompts as "the working world model carried from earlier turns." But the harvest reads only the response's `content` field — and a reasoning-parsing serving stack returns the model's entire output in `reasoning`, leaving `content` empty. In my logs, **465 out of 465 responses had zero content characters.** The memory mechanism could not have carried notes through that field in any of the logged responses.
 
 The fix is a single patch point: at the one gateway every response passes through, if `content` is empty and the reasoning parses to labeled notes, surface just those lines. One trap, caught by an adversarial review after implementation: the label parser is greedy — unlabeled follow-on lines keep gluing onto the previous label — so the 1,709 characters of chain-of-thought following a `Plan:` line would have been harvested as "the plan," turning the bug fix into a machine that injects two kilobytes of noise into every prompt. It now carries a 280-character per-key cap.
 
-External evidence that this repair is worth having arrived on cue. On July 29, OpenAI reported that its official evaluation harness — which discarded reasoning after every move and truncated history — was costing GPT-5.6 Sol most of its score: enabling "retained reasoning" and "compaction," two settings, took the public-set score **from 13.3% to 38.3%,** with zero weight changes. The bottleneck of this benchmark is not model size but **continuity of memory** — the same story my logs told.
+On July 29, OpenAI reported **13.3%** on the public set with ARC Prize’s generic evaluation harness, which discarded reasoning after each move and truncated history. With the same GPT-5.6 Sol weights, OpenAI reported **38.3%** in its own setup with retained reasoning and compaction. Both settings changed together. Their individual effects and the benefit of repairing our own memory path require separate measurements.
 
 ## 6. Where to dig next: a plan derived, not felt
 
@@ -153,31 +171,31 @@ This section is the real reason I wrote this post. Eight weeks remain until Mile
 
 ### 6.1 The objective: μ, not σ
 
-Restating §3's conclusion: resubmission's expected gain is $\sigma(a_N - a_4) \le 0.15$ points, while the gap to the top is 0.5–0.9. **Anything that harvests σ is now worthless; only things that raise μ have value.** Submissions are the final stage of hypothesis testing, nothing else.
+Under the assumptions in §3, increasing the number of submissions from four to at most 60 gives an expected gain of $\sigma(a_N - a_4) \le 0.15$ points. The gap to the top was 0.5–0.9. I decided to focus on raising the mean and reserve submissions for the last stage of testing a hypothesis.
 
 ### 6.2 Decompose the score and the priorities fall out
 
 A game's score is a level-weighted average: in an $n$-level game, level $\ell$ carries weight $\ell / \sum_{k=1}^{n} k$. For a typical $n = 7$ the denominator is 28, so clearing level 1 **perfectly, at human efficiency** earns just $1/28 \approx 3.6\%$ of that game. Level 2 adds twice that: 7.1%.
 
-Put §4's measurements into this arithmetic (L1 clear rate 46%, L2 reach 0%) and the entire leaderboard explains itself. Roughly:
+In §4 the level 1 completion rate was 46% and the level 2 completion rate was 0%. Write $p_\ell$ for the probability of completing a level and $s_\ell$ for its mean score conditional on completion. Ignoring the game cap for this approximation gives
 
 $$
 S \approx 100 \times \mathbb{E}_{\text{games}}\!\left[ \frac{p_1 s_1 \cdot 1 + p_2 s_2 \cdot 2 + \cdots}{\sum_\ell \ell} \right].
 $$
 
-- Us today: $p_1 \approx 0.46$, erratic $s_1$, $p_2 \approx 0$ → total ~0.9. Checks out.
+- **Scale check.** With $p_1 \approx 0.46$ and $p_2 \approx 0$, a seven-level game would yield about 0.9 points for $s_1$ near 0.55. This is an illustrative value inferred from the score.
 - **Clear only L1, but on every game at human efficiency** ($p_1 = 1, s_1 = 1$): $1/\Sigma\ell \approx 3$–$5\%$ per game → total **~3.5**. Nearly double the current leader (1.86).
-- Add L2 half the time: ~5–6.
+- **Clear L1 at human efficiency in every game and L2 in half of them.** In seven-level games, $s_2=0.5$ gives $100(1+2\times0.5\times0.5)/28\approx5.36$ points. With $s_2=1$ the result rises to about 7.14.
 
-The frontier of this competition is not exotic technology. It is **"clear level 1 cheaply everywhere, sometimes reach level 2."** The marginal-gain ordering follows: ① L1 clear rate (from 46%), ② L1 efficiency, ③ L2 reach — and the fact that ③ carries double ①'s weight, combined with token starvation, produces the priority list below.
+The frontier of this competition is not exotic technology. It is **"clear level 1 cheaply everywhere, sometimes clear level 2."** The marginal-gain ordering follows: ① L1 clear rate (from 46%), ② L1 efficiency, ③ L2 clear rate — and the fact that ③ carries double ①'s weight, combined with token starvation, produces the priority list below.
 
 ### 6.3 Three digs, and why in this order
 
 Under a ~100-action-per-run budget, I see exactly three levers on those marginal gains.
 
-**Dig 1: memory continuity (in progress).** The main cause of failed L1 clears is not missing knowledge but **evaporating knowledge** — rules the model worked out vanish with eviction, and the remaining budget re-derives them. Repairing the dead channel (§5.2) is the first fix; the next step is replacing eviction with summarizing compaction. Evidence: Sol's 3× (external), our 465/465 (internal). Cost: low — harness patches. Verification: watch the carried-world-model block's contents and the L1 clear rate in the simulator.
+**First, memory continuity.** If the model loses the rules it has discovered when old turns leave the context, it has to rediscover them with the remaining budget. The Sol comparison and our 465/465 observations motivated a harness repair and a comparison of eviction against compaction. I would check both the carried notes and the L1 completion rate in simulation.
 
-**Dig 2: cross-clone transfer (in progress).** The bottleneck on L2 is not capability but budget — L1 eats most of it. When a scout's segment lets a sibling replay through L1, the sibling's 50–60k tokens become **pure L2 budget**, transferred into the double-weight region — the largest marginal gain in §6.2's arithmetic. Evidence: offline validation replayed 5 published segments into fresh instances, 5/5 cleared. Risk: if the clone fingerprint misses on the hidden set, the whole layer degrades to a no-op — I verified the zero-downside design. Verification: publish/adopt events and the L2-reach distribution in the simulator.
+**Second, cross-clone transfer.** Replaying a successful L1 path could free more of the 50–60k token budget for L2. Five of five recorded paths replayed successfully in fresh instances offline. If the fingerprint fails to identify a clone in the hidden set, transfer is inactive. I would track how often a path was published and adopted and how many runs cleared L2.
 
 **Dig 3: token throughput (armed trigger, waiting).** In a token-starved regime, tokens per second is the amount of thinking a run gets to do. Blackwell-native 4-bit (NVFP4) weights for our model would raise it meaningfully — traded against quantization quality, so it does not move without measurement. The trigger (public weights appearing) is defined; until then, watch.
 
@@ -189,15 +207,15 @@ The logic of the ordering: **digs 1 and 2 are repairs and reallocations of thing
 |---|---|
 | Resubmission lotteries | $\sigma \approx 0.05$–$0.10$; expected gain capped at 0.15 (§6.1). |
 | Anything replay-banking shaped | Competition mode refuses the second run (§2.2). Closed until the rules change. |
-| Naive transition caches | 35.5% of visible states are non-deterministic (§2.3); needs animation signatures first. |
+| Caching by frame and action alone | In 35.5% of repeated pairs, the next state varied (§2.3). The frame may omit information such as the phase of an animation. |
 | Bigger context windows | The KV cache is already ~5× oversubscribed at 28 runs × 32k context. Growing it kills throughput. |
 | Bigger models | Same reason. Under token starvation, parameters trade against throughput. |
 | Tuning on the 4-game offline commit | An environment 3× richer than the scored one (§4). Noise, not measurement. |
 
 ### 6.5 Schedule (backwards from M2)
 
-- **Now–week 1**: measure v6. From the simulator and the submission: transfer publish/adopt rates, the revived memory channel's actual contents, L1 clear rate and L2-reach distributions. This commit already produced the first ten segment publishes ever observed.
-- **Weeks 2–4**: deepen dig 1 (eviction → compaction); variant of dig 2 for non-deterministic families (transfer learned rules as text instead of actions). Every variant must pass a simulator A/B before it earns a submission.
+- **Now–week 1**: measure v6. From the simulator and the submission: transfer publish/adopt rates, the revived memory channel's actual contents, L1 clear rate and L2 clear-rate distributions. This commit already produced the first ten segment publishes ever observed.
+- **Weeks 2–4**: deepen dig 1 (eviction → compaction); variant of dig 2 for families with substantial hidden state (transfer learned rules as text instead of actions). Every variant must pass a simulator A/B before it earns a submission.
 - **Weeks 5–7**: converge on the measured winners; watch the NVFP4 trigger; start offline distillation of a small action prior from public-game trajectories.
 - **Week 8**: freeze. No new ideas in the final approach to M2 — the same principle I wrote down in Part 1.
 
@@ -205,11 +223,11 @@ The logic of the ordering: **digs 1 and 2 are repairs and reallocations of thing
 
 Six weeks, compressed:
 
-1. **Verify the pipeline first.** Both accidents happened in the plumbing, not the ideas — and silent failsafes hid them.
-2. **Math is only as good as premises, and the rules set the premises.** One line of the scoring engine voided a flawless design; a different structural fact (the clones) opened a legal detour. Read the system, not the leaderboard.
-3. **If the measurement point is wrong, everything above it is wrong.** Only after aligning where I measure with where I am scored (token starvation, 110 runs, clones) did the real bottleneck become visible — depth, not waste.
+1. **Verify the pipeline first.** A silent fallback hid one error. The other surfaced at the final save.
+2. **Math is only as good as premises, and the rules set the premises.** One line of the scoring engine voided a flawless design. Read the system, not the leaderboard.
+3. **If the measurement point is wrong, everything above it is wrong.** Only after aligning where I measure with where I am scored (token starvation, 110 runs) did the real bottleneck become visible — depth, not waste.
 
-The next post will most likely be the measured results of transfer and the memory channel. Whichever way the numbers fall, I will write them down.
+
 
 ---
 

@@ -60,7 +60,7 @@ $$
 2{,}380\times719\times2=3{,}422{,}440
 $$
 
-342만 개는 서로 독립적인 342만 경기가 아닙니다. **한 경기 안에서 연속으로 기록한 observation–action 표본**입니다. 학습 1,891경기와 개발용 489경기로 나누되, 같은 경기의 두 좌석은 같은 쪽에 둡니다. 같은 시장과 난수를 공유한 한쪽을 학습에 넣고 다른 쪽을 검증에 넣으면 성능을 낙관적으로 평가하기 쉽습니다.
+342만 개는 **경기 안에서 연속으로 기록한 observation–action 표본**의 수입니다. 같은 경기에서 얻은 표본끼리는 독립적이지 않습니다. 그래서 학습용 1,891경기와 개발용 489경기로 나눌 때 같은 경기의 두 좌석은 한쪽에만 넣습니다. 같은 시장과 난수를 공유하는 두 좌석을 학습용과 검증용에 하나씩 넣으면 성능을 과대평가하기 쉽습니다.
 
 변환의 중심인 [`build_episode()`](https://github.com/KawattaTaido/kaggriculture-release/blob/8aa34764564fa94848912a5abede8475ac48d3db/kaggri/tools/bc_lb.py#L348-L477)는 다음 일을 합니다.
 
@@ -87,7 +87,7 @@ $$
 
 ### BC loss와 teacher action의 확률
 
-다음 숫자는 계산을 위한 가정입니다. 어느 상태에서 action을 세 가지로 단순화하고, teacher는 밀을 판매했다고 합시다.
+가령 다음 세 가지 action 중에서 teacher가 밀 판매를 골랐다고 합시다.
 
 | action | 현재 모델의 확률 |
 | --- | ---: |
@@ -95,7 +95,7 @@ $$
 | 밀 구매 | 20% |
 | 거래하지 않기 | 70% |
 
-**loss**는 정답을 얼마나 못 맞혔는지 수치로 나타낸 것입니다. BC는 teacher가 고른 action에 낮은 확률을 줄수록 loss가 커지도록 정의합니다. 기본 식은 그 action 확률의 음의 로그입니다.
+**Loss**는 모델의 예측이 정답에서 얼마나 벗어났는지 나타내는 값입니다. BC에서는 teacher가 고른 action의 확률에 로그를 취하고 부호를 바꿉니다. 그 action에 낮은 확률을 줄수록 loss가 커집니다.
 
 $$
 L_{\mathrm{BC}}=-\log \pi_\theta(a_{\mathrm{teacher}}\mid s)
@@ -103,7 +103,7 @@ $$
 
 여기서 $s$는 앞의 현금 700·일손 4명·밭과 상점 정보 등을 숫자로 바꾼 observation이고, $a$는 teacher가 그 상황에서 선택한 명령입니다. $\theta$는 신경망 가중치입니다. $\log$는 자연로그이며, `exp`는 그 역함수입니다. teacher action의 확률이 1이면 loss는 0이고, 확률이 0에 가까워질수록 loss는 커집니다. 처음에는 $-\log0.1\approx2.30$입니다. 학습 뒤 같은 action의 확률이 60%가 되면 $-\log0.6\approx0.51$로 줄어듭니다.
 
-이 loss에는 승리 여부가 직접 들어 있지 않습니다. 같은 observation에서 **teacher가 고른 action을 얼마나 낮게 평가했는가**를 셉니다. 여러 표본의 loss 평균을 줄이는 것이 BC의 학습 목표입니다. PPO는 teacher의 정답 대신 자기 선택의 결과를 학습 신호로 사용합니다.
+여기서 측정하는 것은 **모델이 teacher의 선택에 얼마나 낮은 확률을 줬는가**입니다. 승패는 이 식에 직접 들어가지 않습니다. BC의 학습 목표는 여러 표본에 대한 loss의 평균을 줄이는 것입니다. PPO에서는 policy가 스스로 고른 행동의 결과를 학습에 씁니다.
 
 ### Logits·softmax·gradient의 계산 예제
 
@@ -116,15 +116,15 @@ p_i&=\frac{e^{z_i}}{\sum_k e^{z_k}},\\
 \end{aligned}
 $$
 
-$y_i$는 teacher action이면 1, 나머지는 0입니다. teacher가 첫 action을 골랐으므로 정답 벡터는 `[1, 0, 0]`입니다. 앞의 확률에서 시작하는 logits는 `log([0.1, 0.2, 0.7])`로 놓을 수 있습니다. softmax를 적용하면 원래 확률이 나옵니다.
+$y_i$는 teacher action이면 1, 나머지는 0입니다. teacher가 첫 action을 골랐으므로 정답 벡터는 `[1, 0, 0]`입니다. 앞의 확률을 얻으려면 logits를 `log([0.1, 0.2, 0.7])`로 놓을 수 있습니다. softmax를 적용하면 원래 확률이 나옵니다.
 
 $\partial L/\partial z_i$는 logit 하나를 조금 높였을 때 loss가 어느 방향으로 얼마나 움직이는지 나타내는 **gradient**입니다. 판매의 gradient −0.9는 판매 logit을 높이는 쪽이 loss를 줄인다는 뜻입니다. 확률에 −0.9를 바로 더하라는 명령이 아닙니다. 확률은 logits를 바꾼 뒤 softmax로 다시 계산합니다.
 
 | action | 정답 $y_i$ | 현재 $p_i$ | gradient $p_i-y_i$ | loss를 줄이는 logit 변화 |
 | --- | ---: | ---: | ---: | --- |
 | 밀 판매 | 1 | 0.1 | −0.9 | 높입니다 |
-| 밀 구매 | 0 | 0.2 | +0.2 | 낮춘다 |
-| 거래하지 않기 | 0 | 0.7 | +0.7 | 더 많이 낮춘다 |
+| 밀 구매 | 0 | 0.2 | +0.2 | 낮춥니다 |
+| 거래하지 않기 | 0 | 0.7 | +0.7 | 더 많이 낮춥니다 |
 
 <figure class="kaggriculture-rl-figure">
 <div class="rl-figure-wide">
@@ -159,11 +159,22 @@ print("after: ", [round(p, 4) for p in after])
 print("loss:  ", round(-math.log(after[target]), 4))
 ```
 
-출력은 `before: [0.1, 0.2, 0.7]`, `after: [0.1887, 0.2177, 0.5935]`, `loss: 1.6676`입니다. 판매 확률은 한 번에 60%가 된 것이 아니라 약 18.9%가 됐습니다. 구매 logit을 낮췄는데 구매 확률은 조금 높아졌다는 점도 보입니다. softmax의 확률은 다른 action들과 함께 정규화되므로 각 logit의 변화만 독립적으로 읽을 수 없습니다.
+출력은 `before: [0.1, 0.2, 0.7]`, `after: [0.1887, 0.2177, 0.5935]`, `loss: 1.6676`입니다. 판매 확률은 한 번 갱신한 뒤 약 18.9%가 됐습니다. 앞서 가정한 60%와는 차이가 있지요. 그런데 구매 logit은 내렸는데도 구매 확률이 올랐습니다. 왜 그럴까요?
+
+처음에 각 확률의 로그를 logit으로 썼으므로, 갱신 뒤 logit에 지수함수를 적용한 값은 원래 확률에 logit 변화량의 지수함수를 곱한 값입니다.
+
+| Action | Logit 변화 | 정규화하기 전 | 새 확률 |
+|---|---:|---:|---:|
+| 밀 판매 | +0.45 | 0.1 × exp(0.45) ≈ 0.1568 | 0.1887 |
+| 밀 구매 | −0.10 | 0.2 × exp(−0.10) ≈ 0.1810 | 0.2177 |
+| 거래하지 않기 | −0.35 | 0.7 × exp(−0.35) ≈ 0.4933 | 0.5935 |
+{: .article-example-table }
+
+세 값의 합은 약 0.8311입니다. 구매에 해당하는 값은 0.2에서 약 0.1810으로 줄었지만, 분모인 합이 더 큰 비율로 줄어 구매 확률은 약 0.2177로 올라갑니다.
 
 코드의 `target = 0`은 첫 action인 판매가 정답이라는 표시입니다. `(i == target)`은 정답 자리에서 1, 나머지에서 0이 되어 수식의 $y_i$ 역할을 합니다. `peak`를 빼는 것은 큰 수에 지수를 취할 때 넘치지 않게 하는 계산 방법이며, 모든 logit에서 같은 값을 빼도 softmax의 확률은 같습니다.
 
-이 코드는 **한 상태의 logits 자체**를 바꿉니다. 실제 BC에서는 logits를 만드는 신경망 가중치를 바꾸며, gradient가 여러 층을 거꾸로 전달됩니다. 같은 가중치를 공유하는 다른 상태의 action도 함께 달라집니다. 이 공유가 학습과 일반화를 가능하게 하지만 다른 운영을 망가뜨릴 가능성도 만듭니다.
+이 코드에서는 **한 상태의 logits 자체**를 바꿉니다. 실제 BC에서는 gradient를 여러 층에 걸쳐 거꾸로 전달하며 logits를 계산하는 신경망의 가중치를 갱신합니다. 같은 가중치를 쓰는 다른 상태에서도 action의 확률이 달라집니다. 덕분에 새 상황에 대처하는 법을 배울 수 있지만, 이전에 잘하던 행동이 달라질 수도 있습니다.
 
 gradient를 거꾸로 전달한다는 것은 “이 가중치가 출력 logit에 미친 영향”과 “그 logit이 loss에 미친 영향”을 이어 계산한다는 뜻입니다. 이를 **backpropagation**이라고 합니다. 사람이 모든 가중치를 조금씩 바꿔 loss를 재측정하는 대신, 미분 규칙에 따라 각 가중치의 영향을 계산합니다.
 
@@ -200,7 +211,7 @@ PPO에서는 BC policy로 **새 경기**를 치릅니다. 모델이 낸 확률�
 | reward | 게임 결과를 학습용 숫자로 바꾼 값 |
 | policy·상대·seed 식별자 | 누구의 경험이며 어떤 세계였나 |
 
-강자의 공개 replay에 우리 policy의 `old_logp`가 들어 있지는 않습니다. 그래서 공개 기록을 현재 policy가 만든 PPO 경험인 것처럼 넣는 대신, 먼저 BC 교재로 쓰고 그 policy로 새 경험을 만듭니다.
+다른 팀의 공개 replay에는 우리 policy가 action을 뽑을 당시의 `old_logp`가 없습니다. 그래서 공개 기록은 먼저 BC 학습에 쓰고, 이렇게 학습한 policy로 직접 경기를 치러 PPO에 필요한 경험을 모읍니다.
 
 한 turn에 여러 일손의 작업과 시장 주문을 내면, action 확률은 그 명령들을 함께 고를 확률입니다. 순서대로 선택한 조건부 확률들을 곱하고, 로그로 저장할 때는 각 log probability를 더합니다. 어떤 선택을 허용했는지에 따라 이 값이 달라지므로 mask도 확률 계산의 일부입니다.
 
@@ -214,9 +225,9 @@ $$
 
 6,000코인 앞서면 $+0.2$입니다. 30,000코인 이상 앞서면 모두 $+1$입니다. 승패만 사용하는 reward와 달리, 같은 승리라도 현금 차이가 클수록 더 높은 값을 받는 구간이 있습니다. 이 reward를 높인 변화가 실제 승점도 높이는지는 별도로 확인해야 합니다. 설정은 [`ppo_common.sh`](https://github.com/KawattaTaido/kaggriculture-release/blob/8aa34764564fa94848912a5abede8475ac48d3db/repro/ppo_common.sh)에 들어 있습니다.
 
-가령 critic이 어떤 농장 상태에서 $+0.05$를 예상했는데 실제 마지막 reward가 $+0.20$이었다면, 예상보다 $+0.15$ 좋았습니다. **advantage**는 이렇게 평소 기대와 비교해 선택 결과가 얼마나 좋았는지를 추정하는 학습 신호입니다. 기대치 역할을 하는 critic의 value를 여기서는 **baseline**으로 사용합니다.
+가령 마지막 action을 고르기 직전에 critic이 $+0.05$를 예상했고, 그 턴에 경기가 끝나면서 reward $+0.20$을 받았다면 예상보다 $+0.15$ 좋은 결과입니다. **Advantage**는 선택한 행동의 결과가 평소 기대보다 얼마나 좋았는지를 추정한 값입니다. 여기서는 critic의 value를 비교 기준인 **baseline**으로 씁니다.
 
-실제 PPO는 매 시점의 reward와 다음 value를 GAE라는 계산으로 연결합니다. 마지막 reward 하나를 모든 action에 똑같이 붙이거나, 승리한 경기의 모든 수를 정답이라고 선언하는 방법은 아닙니다.
+일반적으로 GAE는 reward와 다음 상태의 value를 이용해 advantage를 계산합니다. 단일 5090 사례는 $\gamma=\lambda=1$이고 마지막에만 reward를 줍니다. 경기가 끝날 때까지 더하면 중간 value가 모두 상쇄됩니다. 정규화 전에는 어느 시점이든 critic의 목표값이 마지막 reward $R$이고 advantage는 $R-V(s_t)$입니다. 뒤의 우승팀 예제에서는 $\lambda<1$이어서 중간 value도 영향을 줍니다.
 
 <figure class="kaggriculture-rl-figure">
 <div class="rl-figure-wide">
@@ -249,7 +260,7 @@ $$
 \operatorname{clip}(r_t,0.8,1.2)A_t\right).
 $$
 
-advantage의 부호에 따라 clip이 작동하는 방향이 달라집니다. 다음 표는 옛 확률 0.20을 기준으로 합니다. advantage가 양수인 action의 확률을 계속 높이거나, 음수인 action의 확률을 계속 낮춰도 **목적함수 값이 끝없이 좋아지지는 않도록** 합니다. 이 판단은 학습 신호의 추정에 따른 것입니다.
+다음 표에서 갱신 전 확률은 0.20입니다. Advantage가 양수이면 확률을 높일 때, 음수이면 확률을 낮출 때 clip이 작동합니다. 어느 쪽이든 **일정 범위를 넘어가면 해당 표본에서는 목적함수 값이 더 좋아지지 않습니다.**
 
 | $A$ | 새 확률 | 비율 $r$ | 원래 항 $rA$ | clipped 항 | 작은 쪽 $\ell$ |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -282,7 +293,7 @@ for advantage, new_p in [(1, .22), (1, .30), (-1, .10),
     print(advantage, new_p, round(term, 2))
 ```
 
-마지막 숫자는 차례로 `1.1, 1.2, -0.8, -1.5`입니다. clip은 확률을 강제로 0.16~0.24에 가두는 명령이 아닙니다. 신경망 가중치를 공유하는 다른 표본의 gradient나 다른 loss 항 때문에 그 범위를 벗어날 수 있습니다. 그래서 확률 분포의 변화를 재는 KL을 확인하고 갱신을 중단하는 장치도 사용합니다. 작은 평균 KL도 배포 때 가장 높은 확률의 action만 고르는 policy의 운영을 보존하지는 못합니다. [PPO 논문](https://arxiv.org/abs/1707.06347)과 [Spinning Up의 수식·해설](https://spinningup.openai.com/en/latest/algorithms/ppo.html#key-equations)이 이 구분을 설명합니다. 실제 5090 사례의 갱신은 [`ppo.py`](https://github.com/KawattaTaido/kaggriculture-release/blob/8aa34764564fa94848912a5abede8475ac48d3db/kaggri/train/ppo.py#L204-L274)에 있습니다.
+마지막 숫자는 차례로 `1.1, 1.2, -0.8, -1.5`입니다. clip은 확률을 강제로 0.16~0.24에 가두는 명령이 아닙니다. 신경망 가중치를 공유하는 다른 표본의 gradient나 다른 loss 항 때문에 그 범위를 벗어날 수 있습니다. 그래서 확률 분포의 변화를 재는 KL을 확인하고 갱신을 중단하는 장치도 사용합니다. 평균 KL이 작아도 배포할 때 확률이 가장 높은 action을 고르는 policy가 같은 행동을 한다고 보장할 수는 없습니다. Clip이 확률 자체가 아니라 목적함수에서 추가로 얻을 이득을 제한한다는 점은 [PPO 논문](https://arxiv.org/abs/1707.06347)과 [Spinning Up의 수식·해설](https://spinningup.openai.com/en/latest/algorithms/ppo.html#key-equations)에서 확인할 수 있습니다. 실제 5090 사례의 갱신은 [`ppo.py`](https://github.com/KawattaTaido/kaggriculture-release/blob/8aa34764564fa94848912a5abede8475ac48d3db/kaggri/train/ppo.py#L204-L274)에 있습니다.
 
 {% include interactive/article-lab.html id="kaggriculture-ppo" %}
 
@@ -294,7 +305,7 @@ for advantage, new_p in [(1, .22), (1, .30), (-1, .10),
 
 이때 “그 고용 하나가 승리의 원인이었다”는 증명이 생기지는 않습니다. 상점 추첨과 상대 action, 다른 수많은 선택이 섞여 있습니다. critic과 많은 새 경험으로 잡음을 줄이며 유리한 방향을 추정합니다. 긴 투자 연쇄를 연결해야 하는 게임에서 BC가 중요한 이유도 여기에 있습니다. 처음부터 합법 action을 무작위로 고르며 고용→확장→생산→수확→판매를 우연히 완성하기는 어렵습니다.
 
-단일 5090 사례도 PPO만 계속 돌리면 저절로 좋아진다고 가정하지 않았습니다. teacher 분포에서 급격히 벗어나지 않게 하는 KL, 작은 learning rate, 분포 변화 guard를 사용했습니다. 학습 경험을 재사용하는 횟수와 KL 중단도 관리했습니다.
+단일 5090 사례에서 KL의 기준이 되는 teacher는 PPO를 시작할 때 불러온 신경망 policy checkpoint입니다. 시범을 남긴 agent의 행동 기록만으로는 각 action의 확률을 알 수 없습니다. 작은 learning rate와 KL 제약으로 policy가 급격히 변하지 않도록 하고, 210 iteration마다 그때의 가중치로 기준을 갱신했습니다. 학습 경험을 재사용하는 횟수와 KL에 따른 조기 종료도 관리했습니다.
 
 여기까지의 한 주기는 `가중치 고정 → 새 rollout 수집 → 고정한 reward·value로 advantage 계산 → 같은 관측의 새 확률 재계산 → 가중치 갱신`입니다. PPO loss를 계산하기 위해 후보마다 경기를 다시 치르는 것은 아닙니다. 경기는 경험 수집 때 진행했고, 갱신할 때는 그 observation과 action을 신경망에 다시 넣습니다.
 
@@ -322,11 +333,11 @@ PPO를 더 오래 돌리는 방법은 현재 policy의 시도 안에서 좋은 �
 | `features` | `719 × 264 × 124` | 시점별 observation token과 feature |
 | `labels` | `719 × 30` | 유닛 최대 20칸과 시장 주문 10칸의 정답 |
 
-여기서 **token**은 문장 속 단어가 아니라 밭 한 칸이나 일손 하나처럼 정보를 담는 자리입니다. 각 자리에는 같은 길이인 124개의 feature, 즉 수치 특징을 넣습니다. `719 × 264 × 124`는 “719번의 결정마다 264자리의 정보를 124개 숫자로 표현했다”는 뜻입니다. `labels`의 30자리는 20개 유닛 action과 순서 있는 10개 시장 주문에 대응합니다. 없는 유닛과 무시할 label은 action cross-entropy 계산에서 제외합니다. 다만 실제 유닛과 시장 주문 10칸의 entropy·teacher KL은 해당 observation에서 계속 계산합니다. [Label과 regularization 처리](https://github.com/msdsm/kaggriculture-1st-solution/blob/84057a0fda4238ccdebc46f9bf5496c6c4b2e00d/docs/data.md#L35-L39)
+여기서 **token**은 밭 한 칸이나 일꾼 한 명에 관한 정보를 담는 단위입니다. Token마다 124개의 feature를 넣습니다. `719 × 264 × 124`는 719번의 의사결정 시점마다 token이 264개씩 있고 각 token을 숫자 124개로 나타낸다는 뜻입니다. `labels`의 30자리는 20개 유닛 action과 순서 있는 10개 시장 주문에 대응합니다. 없는 유닛과 무시할 label은 action cross-entropy 계산에서 제외합니다. 다만 실제 유닛과 시장 주문 10칸의 entropy·teacher KL은 해당 observation에서 계속 계산합니다. [Label과 regularization 처리](https://github.com/msdsm/kaggriculture-1st-solution/blob/84057a0fda4238ccdebc46f9bf5496c6c4b2e00d/docs/data.md#L35-L39)
 
 264개 token은 두 농장의 칸 200개, 유닛 최대 40개, 전역 상태, 품목, 상대 재고 추정, 시장 주문 자리 등으로 나뉩니다. **attention**은 한 자리의 정보를 해석할 때 다른 자리 중 어디를 참고할지 학습하는 연산입니다. 일손의 action을 정할 때 가까운 작물과 시장 수요를 함께 참고하는 식입니다. Transformer는 이 연산을 반복하는 신경망 구조입니다. 상대의 실제 숨은 재고를 입력하는 대신 observation의 변화에서 추정한 값을 사용합니다.
 
-데이터 정렬도 중요합니다. 기록의 `steps[t]` observation에는 `steps[t+1]`에 저장된 action을 붙입니다. action이 실행된 다음 행에 기록되기 때문입니다. 이 한 칸을 잘못 맞추면 “action 전에 무엇을 보고 결정했나”라는 학습 문제가 깨집니다.
+경기 기록에서 `steps[t]`의 observation과 `steps[t+1]`의 action을 짝짓습니다. 명령을 실행한 뒤 다음 행에 그 명령을 기록하기 때문입니다. 같은 행끼리 짝지으면 행동을 정할 때 보지 못한 결과를 입력으로 쓰게 됩니다.
 
 정답도 명령 원문을 모두 그대로 쓰지는 않습니다. 효과가 없던 실패 명령은 action cross-entropy에서 제외하고, 판매는 실제 체결 수량을 label로 만듭니다. 주문은 순서를 보존합니다. 반대로 모든 구매 명령의 수량을 체결 수량으로 바꾼다고 일반화해서는 안 됩니다. 구매와 판매의 label 처리에는 차이가 있습니다. [`label_actions()`와 합법성 처리](https://github.com/msdsm/kaggriculture-1st-solution/blob/84057a0fda4238ccdebc46f9bf5496c6c4b2e00d/python/kaggriculture/data/prepare_replays.py#L30-L72)는 이런 작은 구현 차이를 명시합니다.
 
@@ -393,7 +404,7 @@ print("new value:", [round(v, 4) for v in predictions])
 
 실제 학습에서는 저장한 observation 묶음을 현재 신경망에 다시 넣어 **현재 action 확률과 value**를 함께 계산합니다. actor loss에는 현재 확률·옛 확률·고정 advantage를 사용하고, critic loss에는 현재 value와 고정 정답의 차이를 사용합니다. 두 loss를 가중합하고 backpropagation으로 gradient를 구해 출력층과 공유 본체의 가중치를 바꿉니다. 그 가중치로 다음 rollout을 모으므로, 앞서 계산한 확률비와 예측 오차가 실제 농장의 다음 선택에 영향을 줍니다.
 
-목적함수는 PPO policy 항, value 예측 오차, 고정 teacher와의 KL, action entropy를 결합합니다. `jax.value_and_grad`와 Adam이 많은 가중치를 동시에 바꿉니다. teacher는 공개 기본 루프에서 주로 **action 분포를 보존하는 기준**입니다. 현재 policy의 양쪽 복사본이 싸우는 self-play와, 고정 teacher의 KL 기준을 혼동하면 안 됩니다. [`objectives.py`](https://github.com/msdsm/kaggriculture-1st-solution/blob/84057a0fda4238ccdebc46f9bf5496c6c4b2e00d/python/kaggriculture/training/objectives.py#L649-L718)
+목적함수는 PPO policy 항, value 예측 오차, 고정 teacher와의 KL, action entropy를 결합합니다. `jax.value_and_grad`와 Adam이 많은 가중치를 동시에 바꿉니다. 우승팀의 공개 기본 루프에서는 **가중치를 고정한 신경망 policy checkpoint**가 teacher입니다. 같은 observation을 이 checkpoint에 넣어 기준 확률 분포를 얻습니다. 현재 policy의 양쪽 복사본이 싸우는 self-play와, 고정 teacher의 KL 기준을 혼동하면 안 됩니다. [`objectives.py`](https://github.com/msdsm/kaggriculture-1st-solution/blob/84057a0fda4238ccdebc46f9bf5496c6c4b2e00d/python/kaggriculture/training/objectives.py#L649-L718)
 
 ### Entropy·teacher KL·old/new KL의 차이
 
@@ -454,7 +465,7 @@ Plan: 오늘의 농장 운영 후보
 
 ## 6. 초반 투자안 구성: 고용·토지·작물의 동시 변경
 
-이제 코드의 비용 규칙을 사용하는 가상 상태를 놓습니다. 날짜는 0부터 세므로 코드의 `day=4`는 다섯째 날입니다. 그날의 초기 고용이 끝나 농부 포함 4명이 있고, 현금은 4,000코인입니다. 다음 구획의 가격은 1,000코인이며, 새 작물 씨앗은 없습니다. 기존 농장을 유지하는 작업도 수행해야 합니다.
+코드에 구현된 비용 규칙을 가상의 농장에 적용해 보겠습니다. 날짜는 0부터 세므로 코드의 `day=4`는 다섯째 날입니다. 그날의 초기 고용이 끝나 농부 포함 4명이 있고, 현금은 4,000코인입니다. 다음 구획의 가격은 1,000코인이며, 새 작물 씨앗은 없습니다. 기존 농장을 유지하는 작업도 수행해야 합니다.
 
 | 후보 | 오늘의 총인력 | 토지 확장 | 새 토마토 | 새 딸기 |
 | --- | ---: | --- | ---: | ---: |
@@ -553,7 +564,7 @@ $$
 
 이 인력에는 처음부터 있는 농부가 이미 포함됩니다. 여기에 농부 한 명을 다시 더하면 임금을 과대평가합니다. 필요한 인력이 정수가 아니면 양옆 정수 인력의 누적 임금을 선형 보간합니다. 예를 들어 전체 예상 작업량이 385면 3.5명입니다. 총인력 3명의 임금 2와 4명의 임금 4 사이에서 비용 3을 사용합니다.
 
-오늘은 실제 경로와 실제 고용비로 실행 가능성을 확인하고, 미래는 예상 노동량과 근사 임금으로 많은 후보를 빠르게 비교하는 구분입니다. [`미래 노동 비용`](https://github.com/msdsm/kaggriculture-1st-solution/blob/84057a0fda4238ccdebc46f9bf5496c6c4b2e00d/python/kaggriculture/search/future_methods.inc#L141-L161)
+오늘 작업은 실제 이동 경로와 고용비로 실행할 수 있는지 확인합니다. 내일부터는 작업량과 임금을 근사해 많은 후보를 빠르게 비교합니다. [`미래 노동 비용`](https://github.com/msdsm/kaggriculture-1st-solution/blob/84057a0fda4238ccdebc46f9bf5496c6c4b2e00d/python/kaggriculture/search/future_methods.inc#L141-L161)
 
 ## 8. 생산량과 가격 변화를 함께 고려한 수익 추정
 
@@ -634,7 +645,7 @@ def evaluate(plan):
     cost = {4: 4, 6: 12}[workers] - 4
     if plots:
         cost += 1000 + 50 * tomatoes + 100 * strawberries
-    if cost + 75 > 4000:
+    if plots and cost + 75 > 4000:
         return float("-inf")
     q_tomato = [3 * tomatoes, 3 * tomatoes]
     q_strawberry = [0, 4 * strawberries]
@@ -676,7 +687,7 @@ for name, plan in plans.items():
 
 고정 비용에는 별도의 함정이 있습니다. 새 구획의 첫 칸에 토마토를 심을 때 1,000코인을 전부 부담시키면 대부분 손해처럼 보입니다. 첫 칸이 기각되면 두 번째부터 여섯 번째 칸은 검사조차 못 합니다.
 
-`repair()`는 **계획에 작업을 하나씩 넣는 동안** 새 토지 비용을 일시적으로 보정합니다. 첫 작물 하나 때문에 확장안을 버리지 않고 다음 작업도 붙여 볼 기회를 주는 것입니다. 완성된 계획의 평가값에는 토지 비용이 포함됩니다. 땅을 공짜로 사는 것으로 계산하는 것이 아니라, 일부만 만든 계획을 너무 일찍 버리지 않게 하는 장치입니다. [`농장 전체 평가값을 이용한 작업 추가`](https://github.com/msdsm/kaggriculture-1st-solution/blob/84057a0fda4238ccdebc46f9bf5496c6c4b2e00d/python/kaggriculture/search/terminal_search.cpp#L877-L909)
+`repair()`는 **계획에 작업을 하나씩 넣는 동안** 새 토지 비용을 일시적으로 보정합니다. 첫 작물 하나 때문에 확장안을 버리지 않고 다음 작업도 붙여 볼 기회를 주는 것입니다. 완성된 계획의 평가값에는 토지 비용이 포함됩니다. [`농장 전체 평가값을 이용한 작업 추가`](https://github.com/msdsm/kaggriculture-1st-solution/blob/84057a0fda4238ccdebc46f9bf5496c6c4b2e00d/python/kaggriculture/search/terminal_search.cpp#L877-L909)
 
 이처럼 후보 생성 단계에는 부분 계획을 완성할 수 있는 설계가 필요합니다. 완성된 전략의 점수를 정확하게 읽는 것만으로는 해결되지 않는 문제입니다.
 
@@ -718,7 +729,7 @@ return best를 오늘의 실행 명령으로 변환
 
 예상 가격도 한 번 정하고 끝내지 않습니다. `continuation_prices()`는 특정 날짜에 생산물이 **한 개 더 나왔을 때 우리와 상대의 예상 현금 차이가 얼마나 변하는지**를 계산합니다. 이 변화량과 기존 예상 가격을 50:50으로 섞고, 그 가격으로 칸별 작업을 다시 고릅니다. 한 작물을 너무 많이 생산해도 계속 같은 가격에 팔릴 것처럼 평가한 계획을 조정할 수 있습니다. [`추가 생산량의 영향과 작업 계획 재계산`](https://github.com/msdsm/kaggriculture-1st-solution/blob/84057a0fda4238ccdebc46f9bf5496c6c4b2e00d/python/kaggriculture/search/future_methods.inc#L208-L282)
 
-이 미래 모델이 남은 30일의 모든 투자를 설계하는 것은 아닙니다. 오늘의 투자로 만들어질 농장을 기준으로 관리·수확·일부 작물 갱신을 계산합니다. 내일 모든 빈칸에 새 토마토·딸기 투자를 할 수 있다고 가정하지는 않습니다. 다음 새벽의 실제 observation을 받으면 다시 계획합니다. **오늘 실행 가능한 작업을 자세히 계산하고, 그 이후는 빠른 근사로 비교하는 방식**입니다.
+30일 시즌의 남은 기간에 어떤 투자를 할지 오늘 모두 정해 두지는 않습니다. 오늘의 투자로 만들어질 농장을 기준으로 관리·수확·일부 작물 갱신을 계산합니다. 내일 모든 빈칸에 새 토마토·딸기 투자를 할 수 있다고 가정하지는 않습니다. 다음 새벽의 실제 observation을 받으면 다시 계획합니다. **오늘 실행 가능한 작업을 자세히 계산하고, 그 이후는 빠른 근사로 비교하는 방식**입니다.
 
 ## 11. 내부 평가와 실제 대전 성능의 차이
 
@@ -737,7 +748,7 @@ PPO도 마찬가지입니다. 같은 policy끼리 싸운 결과를 양 좌석 �
 
 ## 12. Planner의 운영 기록을 이용한 BC 재학습
 
-우승팀의 마지막 BC 자료는 공개 강자의 경기에서 가져온 849좌석과 planner로 생성한 600좌석이었습니다. 뒤의 600개는 planner가 운영한 300경기의 양쪽 좌석으로, 승리한 쪽만 고른 자료가 아닙니다.
+우승팀이 마지막 BC 학습에 쓴 자료에는 공개된 상위권 경기에서 얻은 849개 좌석의 기록과 planner로 만든 600개 좌석의 기록이 들어 있습니다. Planner가 치른 300경기에서는 승패와 관계없이 양쪽 좌석을 모두 사용했습니다.
 
 | 시범을 만든 상점 조건 | 경기 수 | 해결하려는 문제 |
 | --- | ---: | --- |
@@ -757,7 +768,7 @@ planner가 만든 observation–action 쌍으로 BC를 다시 학습하면, 신�
 
 teacher 데이터를 만들 때는 탐색 policy가 0일부터 29일까지 운영합니다. 매일 새 observation으로 하루 계획을 만들고 실행합니다. 반면 최종 Agent A는 신경망을 기본으로 쓰다가 코드의 `day=29`, 즉 마지막 날에 탐색 제어기로 넘깁니다. 하루 전 라이브러리를 미리 읽고, 탐색 시작 시 남은 초과시간이 부족하거나 실패하면 신경망으로 돌아갑니다. [`SearchHandoff`](https://github.com/msdsm/kaggriculture-1st-solution/blob/84057a0fda4238ccdebc46f9bf5496c6c4b2e00d/python/kaggriculture/heuristics/handoff.py#L16-L65)
 
-그래서 “우승팀은 마지막 날 수확만 최적화해서 전체 운영을 배웠다”는 해석은 틀립니다. 초반 투자와 중반 생산의 교재를 만든 탐색은 전체 시즌에 사용됐습니다. “최종 A가 매일 큰 C++ 탐색으로 농장을 운영했다”는 해석도 맞지 않습니다.
+초반 투자와 중반 생산을 어떻게 할지 보여 주는 시범을 만들 때는 시즌 내내 탐색했습니다. 반면 제출한 Agent A가 이 탐색기로 직접 행동을 고르는 시점은 마지막 날로 한정했습니다.
 
 Agent B에는 또 다른 실행 개선이 있습니다. 여러 일손이 씨앗 하나를 동시에 쓰려 하거나 같은 칸에 같은 작업을 중복 선택하지 않도록, 앞서 고른 action이 소비한 자원을 다음 일손의 mask에 반영합니다. rollout과 확률 재계산, 제출 추론에서 이 순차 제약이 맞아야 합니다. action을 뽑은 분포와 학습에 사용하는 분포가 다르면 PPO 확률비부터 틀어집니다. [`순차 행동 선택`](https://github.com/msdsm/kaggriculture-1st-solution/blob/84057a0fda4238ccdebc46f9bf5496c6c4b2e00d/python/kaggriculture/actions/sequential.py#L35-L93)
 
@@ -777,7 +788,7 @@ PPO에 저장할 첫 경우의 log probability는 `log(0.6) + log(1)`입니다. 
 
 ## 14. 실패를 해결하는 데 필요한 전략 변경 범위
 
-우리도 기존 전략을 바꾸려 했고, 기록에서 작은 개선을 찾았으며, 여러 대안 중 더 유리한 것을 고르는 학습을 구현했습니다. 부족했던 것은 바꿔야 한다는 생각이 아니었습니다. **프로그램이 시도할 수 있는 변경의 범위가 좁았고, 그 범위를 넓힐 생성기와 학습 과정이 충분히 연결되지 않았습니다.**
+저도 경기 기록에서 개선할 점을 찾아 여러 대안 중 하나를 고르는 모델을 학습했습니다. 문제는 **프로그램이 시도할 수 있는 변화가 제한적이었고, 새로운 대안을 만드는 과정이 학습과 충분히 연결되지 않았다는 점**입니다.
 
 준비된 경로를 고르는 모델은 어느 경로를 선택할지 배웁니다. 경로에 없는 초반 투자와 새 작업 배치까지 만들지는 못합니다. 비료나 씨앗 구매를 한 번 바꾸는 보정 규칙도 해당 상황을 개선할 수는 있지만, 일손·토지·작물 전환을 함께 다시 계획하지는 못합니다.
 

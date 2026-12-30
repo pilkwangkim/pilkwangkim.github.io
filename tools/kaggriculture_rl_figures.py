@@ -423,10 +423,12 @@ def clipping(mobile):
             d.line([(X(r),y),(X(r),y+ph)],GRID,1);d.text(X(r),y+ph+23,str(r),17,anchor='center')
         d.line([(x,y),(x,y+ph),(x+pw,y+ph)],MUTED,1.5)
         for value in ([.5,1,1.5] if positive else [-1.5,-1,-.5]):d.text(x-27,Y(value),f'{value:g}',17,anchor='center')
-        raw=[];clipped=[]
+        A=1 if positive else -1
+        raw=[(X(.5),Y(.5*A)),(X(1.5),Y(1.5*A))]
+        clipped=[]
         for k in range(101):
-            r=.5+k/100;A=1 if positive else -1
-            raw.append((X(r),Y(r*A)));clipped.append((X(r),Y(min(r*A,min(1.2,max(.8,r))*A))))
+            r=.5+k/100
+            clipped.append((X(r),Y(min(r*A,min(1.2,max(.8,r))*A))))
         d.line(raw,'#8b9ca8',2,dashed=True);d.line(clipped,'#b47726',3)
         d.text(x+pw/2,y+ph+61,'Probability ratio: new / old',18,anchor='center')
     by=origins[-1][1]+ph+116

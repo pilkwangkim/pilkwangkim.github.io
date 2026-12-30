@@ -229,7 +229,7 @@ def charge_mode(s, omega_tau):
                 damped_frequency_tau=frequency, regime=regime)
 
 
-def charge_profile(x_over_length, s, omega_tau, initial_fraction=.05):
+def charge_profile(x_over_length, s, omega_tau, initial_fraction=.0005):
     """Periodic qL=2pi; fixed positive background; no diffusion or contacts.
 
     delta_n/n0=initial_fraction*a*cos(qx), E/Escale=-a*sin(qx),
@@ -242,11 +242,8 @@ def charge_profile(x_over_length, s, omega_tau, initial_fraction=.05):
         raise ValueError("Use a small perturbation (<= 0.1)")
     mode = charge_mode(s, omega_tau)
     c, sn = np.cos(2 * pi * x), np.sin(2 * pi * x)
-    derivative_n = mode["derivative"] * c
-    derivative_j = mode["derivative"] * c
     return dict(delta_density_fraction=fraction*mode["a"]*c, field_scaled=-mode["a"]*sn,
-                current_scaled=mode["derivative"]*sn,
-                continuity_residual=-derivative_n+derivative_j)
+                current_scaled=mode["derivative"]*sn)
 
 
 if __name__ == "__main__":

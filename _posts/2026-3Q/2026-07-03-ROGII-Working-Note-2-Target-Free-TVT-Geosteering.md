@@ -94,9 +94,9 @@ This note revisits the EDA from Series 1 and adds three layers:
 
 | Axis | Question | Current reading |
 |---|---|---|
-| datum | At what TVT level does the hidden tail begin? | Recoverable for many wells through prefix and heel calibration, but costly when missed. |
+| datum | At what TVT level does the hidden tail sit? | Recoverable for many wells through prefix and heel calibration, but costly when missed. |
 | mode | Which stratigraphic bundle are we in? | GR cost margin is often too weak for a hard decision; posterior-mean hedging is more natural. |
-| shape | After datum is fixed, how do slope and curvature continue? | Real and important, but smaller than residual datum miss in recoverable MSE mass. |
+| shape | After datum is fixed, how do slope and curvature continue? | The share attributed to shape depends on the order of corrections. |
 
 This is not another final submission recipe. It is almost the opposite: a note about stopping score reforks and asking which errors are recoverable, which ones should be hedged, and which ones should be left to a more structured model.
 
@@ -229,7 +229,7 @@ RMSE_{row}
 }.
 $$
 
-So there is no contradiction between "80% of wells are roughly localized" and "residual datum misses dominate MSE." A few hard wells can replicate a large offset over long tails, and squared error mass then concentrates there.
+So there is no contradiction between "80% of wells are roughly localized" and "tail-mean offsets account for a large share of MSE." A few hard wells can replicate a large offset over long tails, and squared error mass then concentrates there.
 
 ---
 
@@ -247,8 +247,8 @@ $$
 C_w(\delta)
 =
 \left[
-\frac{1}{|\mathcal P_w|}
-\sum_{i\in\mathcal P_w}
+\frac{1}{|\mathcal P_w(\delta)|}
+\sum_{i\in\mathcal P_w(\delta)}
 \left(
 GR^h_{w,i}
 -
@@ -257,13 +257,17 @@ GR^{tw}_w(T^{input}_{w,i}+\delta)
 \right]^{1/2}.
 $$
 
+$\mathcal P_w(\delta)$ includes only prefix rows with both GR values available and shifted TVT inside the typewell range. The notebook also clips residuals to [−75, 75] before squaring.
+
 If the cost is low near $\delta=0$, the prefix GR is consistent with the typewell reference. But that is not the end of the problem, because the cost landscape can be multimodal.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-07-03-rogii-working-note-target-free-tvt-geosteering/fig-05-prefix-gr-shift-landscape.png" alt="Prefix GR shift landscape" width="94%">
 </p>
 
-GR matching is not a label. It is a likelihood signal. A better representation is not a single argmin, but a posterior-like weight:
+On the prefix, the known alignment is $\delta=0$. The optimum fell within 2 ft of zero in 752 of 773 wells, and only 15 wells missed by more than 5 ft. This scan checks agreement between the horizontal GR and the typewell at known depths.
+
+The tail can traverse a much shorter interval of TVT, giving us less pattern to match. To hedge across modes there, choose a base path $T^{base}\_{w,i}$ and compare observed tail GR against $GR^{tw}\_w(T^{base}\_{w,i}+\delta)$. Use the resulting **tail** cost $C\_w$ in the weighting rule below.
 
 $$
 q_w(\delta)
@@ -292,18 +296,27 @@ The claim that GR is a likelihood landscape rather than a label can be checked w
 
 ```python
 SHIFT_GRID = np.linspace(-40.0, 40.0, 321)
+tw = typewell[["TVT", "GR"]].dropna().sort_values("TVT")
+pairs = prefix[["TVT_input", "GR"]].dropna()
+if len(tw) < 8 or len(pairs) < 80:
+    raise ValueError("Insufficient typewell or prefix data")
+if len(pairs) > 1400:
+    idx = np.linspace(0, len(pairs) - 1, 1400).round().astype(int)
+    pairs = pairs.iloc[idx]
 
-def typewell_gr_at(typewell, tvt):
-    tw = typewell[["TVT", "GR"]].dropna().sort_values("TVT")
-    return np.interp(tvt, tw["TVT"], tw["GR"])
+tvt = pairs["TVT_input"].to_numpy()
+obs = pairs["GR"].to_numpy()
+cost = np.full(len(SHIFT_GRID), np.inf)
+for i, delta in enumerate(SHIFT_GRID):
+    ref = np.interp(tvt + delta, tw["TVT"], tw["GR"],
+                    left=np.nan, right=np.nan)
+    valid = np.isfinite(obs) & np.isfinite(ref)
+    if valid.sum() >= 80:
+        residual = np.clip(obs[valid] - ref[valid], -75.0, 75.0)
+        cost[i] = np.sqrt(np.mean(residual ** 2))
 
-cost = []
-for delta in SHIFT_GRID:
-    ref = typewell_gr_at(typewell, prefix["TVT_input"].to_numpy() + delta)
-    obs = prefix["GR"].to_numpy()
-    cost.append(np.sqrt(np.nanmean((obs - ref) ** 2)))
-
-cost = np.asarray(cost)
+if not np.any(np.isfinite(cost)):
+    raise ValueError("No shift has enough overlap")
 best_delta = SHIFT_GRID[np.argmin(cost)]
 ```
 
@@ -314,7 +327,9 @@ margin_w=C_{w,(2)}-C_{w,(1)},\qquad
 q_w(\delta)\propto \exp\{-C_w(\delta)^2/\tau\}.
 $$
 
-If the margin is small, or if the entropy of $q_w$ is large, the well is not safely localized by one GR minimum. In that case, mode uncertainty is more important than the best shift itself.
+$C_{w,(1)}$ is the global minimum. $C_{w,(2)}$ is the lowest local minimum at least 8 ft away. Without such a candidate the margin is undefined. Adjacent samples on the 0.25 ft grid can have nearly equal costs even for a single distinct minimum.
+
+A small margin computed on the tail or high entropy in the tail weights $q_w$ warns against relying on a single shift.
 
 ---
 
@@ -335,7 +350,7 @@ These numbers do not indicate one wall. They indicate multiple layers of error m
 
 | Interval | Meaning |
 |---|---|
-| 15.9 -> 9.0 | effect of fixing well-level datum / offset |
+| 15.9 -> 9.0 | effect of matching the tail mean, including the mean component of drift |
 | 9.0 -> 6-7 | effect of reading slope / dip |
 | 6-7 -> 5.x | effect of wiggle, break, and piecewise structure |
 | 5.x -> 3.x | remaining ceiling suggested by oracle-like smooth shape |
@@ -343,7 +358,7 @@ These numbers do not indicate one wall. They indicate multiple layers of error m
 The initial intuition was close to "GR fit failure is the wall." The later reading is more precise:
 
 1. datum is recoverable for many wells using legal evidence;
-2. a small number of wrong-datum wells dominate MSE;
+2. errors in the datum of a few long wells can dominate MSE;
 3. mode ambiguity is hard to resolve from GR cost margin alone;
 4. shape and slope remain important, but they are not the whole remaining MSE mass.
 
@@ -362,16 +377,15 @@ The core idea is to stop treating error as one number.
 Conceptually:
 
 $$
+\begin{aligned}
 T_w(s)-\hat T_w(s)
-=
-\underbrace{(D_w-\hat D_w)}_{\text{datum}}
-+
-\underbrace{(M_w-\hat M_w)}_{\text{mode}}
-+
-\underbrace{(\phi_w(s)-\hat\phi_w(s))}_{\text{shape}}.
+&=\underbrace{D_w^{(m)}-D_w^{(\hat m)}}_{\text{mode}}\\
+&\quad+\underbrace{D_w^{(\hat m)}-\hat D_w}_{\text{within-mode datum}}\\
+&\quad+\underbrace{\phi_w(s)-\hat\phi_w(s)}_{\text{shape}}.
+\end{aligned}
 $$
 
-Here $M_w$ is less a scalar than a stratigraphic mode or bundle choice. This is not meant as a rigorous orthogonal decomposition. It is a map of responsibilities: which part of the system should handle which kind of error?
+Here $m$ denotes the true bundle, $\hat m$ the chosen one and $D_w^{(k)}$ the datum for bundle $k$. Assuming a common shape across bundles, choosing the wrong mode shifts the entire tail by the difference in datums. The components need not be orthogonal, so their individual squared errors cannot simply be added.
 
 | Error component | Failure mode | Response |
 |---|---|---|
@@ -385,7 +399,7 @@ The important point is that these errors are not fixed by the same mechanism. Tr
 
 ## 7. MSE Split: Shape Is Not the Only Thing Left
 
-The shape/slope decomposition quantifies the previous section.
+The baseline carries the last known TVT through the entire tail. Each oracle below uses the true tail to fit a simpler or richer approximation.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-07-03-rogii-working-note-target-free-tvt-geosteering/fig-07-shape-slope-decomposition.png" alt="Shape and slope decomposition" width="88%">
@@ -395,7 +409,7 @@ The main rungs are:
 
 | Model | Pooled RMSE |
 |---|---:|
-| datum only | 15.9018 |
+| carry-last (`datum_only`) | 15.9018 |
 | oracle constant | 9.0354 |
 | prefix slope | 76.3878 |
 | oracle slope through datum | 8.5008 |
@@ -417,7 +431,7 @@ $$
 Split this into two pieces:
 
 $$
-MSE_{\text{datum residual}}
+MSE_{\text{tail-mean shift}}
 =
 RMSE_{\text{datum}}^2
 -
@@ -425,25 +439,27 @@ RMSE_{\text{constant oracle}}^2,
 $$
 
 $$
-MSE_{\text{pure shape}}
+MSE_{\text{remaining shape}}
 =
 RMSE_{\text{constant oracle}}^2
 -
 RMSE_{\text{smooth oracle}}^2.
 $$
 
-The recomputed recoverable-MSE split is roughly:
+Squaring the reported RMSE values and taking successive differences gives about 171.23 for the tail-mean shift and 72.36 for the remaining shape. Dividing each by the total reduction of 243.59 gives the shares below.
 
 | Component | Share of recoverable MSE |
 |---|---:|
-| residual datum miss | 70.3% |
-| pure shape | 29.7% |
+| tail-mean offset from the anchor | 70.3% |
+| remaining shape after removing the mean | 29.7% |
 
-This does not mean shape is unimportant. Shape is one of the signals needed to move below the public fork cluster. But by error mass, residual datum miss is still the larger component. So the simple statement "shape is the remaining frontier" is incomplete. A more accurate statement is:
+The shares depend on this order of oracle corrections. They describe the gap between these reference predictors and do not guarantee the same gains from a deployable model. Consider a linear drift from a correct anchor, increasing uniformly from $0$ to $a$. Its mean square is $a^2/3$ and its squared mean is $a^2/4$. Subtracting the mean alone removes 75% of the error, leaving 25%.
+
+In the actual table, fitting a line through the anchor first gives an RMSE of 8.5008 ft and accounts for 74.1% of the total reduction. The 70.3% share cannot establish how often the datum itself was wrong.
 
 ```text
-After datum recovery, shape is the modeling frontier,
-but residual datum misses still dominate recoverable MSE.
+The carry-last error includes both a mean shift and a trend.
+Their shares depend on which oracle is fitted first.
 ```
 
 The notebook computes this split directly from the RMSE ladder rather than hard-coding the percentages:
@@ -461,7 +477,7 @@ datum_share = datum_residual_mse / recoverable_mse
 shape_share = pure_shape_mse / recoverable_mse
 ```
 
-This matters because RMSE differences can visually overemphasize the shape/slope ladder. In squared-error mass, a missed datum copied through a long tail is much more expensive.
+The calculation pools squared errors across rows. Long tails therefore carry more weight than short ones.
 
 ---
 
@@ -485,7 +501,7 @@ $$
 \operatorname{Var}(T\mid a,b,p)=p(1-p)(a-b)^2.
 $$
 
-If the evidence cannot distinguish the mode, then $p\approx 1/2$, and a midpoint hedge is natural. This connects to souldrive's tie analysis: if the cost-margin correlation is only about $r=+0.054$, then the GR cost margin is a very weak discriminator. A hard choice in that situation is overconfidence.
+If the two modes have similar prior probabilities and the observations barely distinguish them, $p\approx 1/2$ and a midpoint hedge is natural. In souldrive’s tie analysis, a cost-margin correlation of $r=+0.054$ offers little linear evidence for committing to one mode.
 
 The nuance is:
 
@@ -616,7 +632,7 @@ If the score difference is inside the stochastic refork band,
 it is not yet evidence of a better method.
 ```
 
-In ROGII, PF, beam search, selector logic, stochastic sampling, public/private overlap, and Kaggle execution variance all interact. The same code, or almost the same code, can move by a few hundredths. A difference between 7.20 and 7.25 is not always a strategy difference.
+In ROGII, PF, beam search, selector logic, stochastic sampling, overlap between training and public test wells, and Kaggle execution variance all interact. The same code, or almost the same code, can move by a few hundredths. A difference between 7.20 and 7.25 is not always a strategy difference.
 
 The better questions are:
 
@@ -651,8 +667,8 @@ The current answer is:
 3. **Tie wells should be hedged.**  
    When hard mode-selection evidence is weak, the squared-loss answer is the posterior mean.
 
-4. **Shape is real but secondary in MSE mass.**  
-   Slope, curvature, and piecewise surfaces matter for top solutions. But in the recoverable-MSE split, residual datum miss is the larger part.
+4. **The order of corrections matters.**<br>
+   The split between offset and slope depends on which is removed first. Measure the mean error and variance within each well on the current model’s own residuals.
 
 5. **Validation must be composed.**  
    Measuring selector, projection, guard, correction, and postprocessing in isolation can be misleading. The complete inference path should be evaluated.

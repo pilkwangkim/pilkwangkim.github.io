@@ -181,7 +181,9 @@ A bulk semiclassical BTE with continuous transverse momenta and classical wall r
 
 Take a rectangular wire connected to two large electron reservoirs. The transport direction is $x$, the transverse coordinates are $y,z$, and the contact separation is $L$. In the numerical transport example, its cross-section and prescribed potential energy are constant along $x$. The electrons do not change that potential; their occupations can still vary because of contact injection and scattering.
 
-Use an illustrative **effective mass** $m^*=0.19m_0$ in all directions; $m_0$ is the free-electron mass. There are two spin states with the **same energies and occupations**, with no spin splitting, spin-selective injection, or spin flips. This permits a spin factor of two. The semiconductor model retains one parabolic conduction-band minimum, rather than a complete silicon band structure.
+Use an illustrative **effective mass** $m^*=0.19m_0$ in all directions; $m_0$ is the free-electron mass. There are two spin states with the **same energies and occupations**, with no spin splitting, spin-selective injection, or spin flips. This permits a spin factor of two. The model has one isotropic parabolic conduction-band minimum.
+
+[Unstrained bulk silicon](https://www.iue.tuwien.ac.at/phd/ungersboeck/node28.html) has six equivalent valleys. Each has a transverse effective mass of about $0.19m_0$ and a longitudinal mass of about $0.92m_0$. The subband edges and currents calculated below therefore do not directly predict those of a silicon wire.
 
 Within an **effective-mass model**, the rapidly varying atomic potential is accounted for through a smooth energy–momentum relation and the parameter $m^{\ast}$. The wavefunction below describes the slowly varying **envelope**, not its additional atomic-scale oscillations inside a crystal. The same $m^{\ast}$ in each direction is the isotropic approximation. For a uniform wire with hard walls at $y=0,W$ and $z=0,H$, the effective Hamiltonian inside the wire is
 
@@ -309,7 +311,11 @@ The **trace** is the sum of diagonal entries. Here it checks total probability. 
 
 By contrast, replacing $M$ by its diagonal part $D$ discards off-diagonal information. It keeps the current populations in that basis but generally changes the state and can change future dynamics. Calling this “a change of basis” would hide a physical approximation.
 
-A population kinetic model needs a reason why those coherences do not affect the observables being calculated. Weak coherent coupling can limit the generation of new coherence, but does not erase coherence already present in the initial state or injected by a contact. The preparation and contact model must also be compatible with a population description; dephasing or a justified averaging procedure may be needed. Transition-rate models usually make another assumption about scattering memory: a **Markov approximation** makes the change depend on the present distribution rather than its full history. Neither condition follows from confinement alone. [Milovanović, Sec. 4.2.1][kinetics]; [Fischetti et al., Sec. II][closure]
+A population kinetic model needs a reason why those coherences do not affect the observables being calculated. Weak coherent coupling can limit the generation of new coherence, but does not erase coherence already present in the initial state or injected by a contact. The preparation and contact model must also be compatible with a population description; dephasing or a justified averaging procedure may be needed.
+
+The energy resolution also matters. Scattering shortens the single-particle lifetime $\tau_q$, giving a level broadening of order $\hbar/\tau_q$. Separate subbands are easiest to resolve when this width is small compared with the relevant subband spacings. Near a subband edge, the width can rival the longitudinal kinetic energy. In that regime, check whether rates between sharp energy states, as in Eq. (25), are still an adequate approximation.
+
+Transition-rate models usually make another assumption about scattering memory: a **Markov approximation** makes the change depend on the present distribution rather than its full history. Confinement alone does not guarantee these conditions. [Milovanović, Sec. 4.2.1][kinetics]; [Fischetti et al., Sec. II][closure]
 
 ### Keeping only a finite number of modes is a separate truncation
 
@@ -363,7 +369,7 @@ The practical reduction has several ingredients: quantum transverse states suppl
 <details markdown="1">
 <summary>Where did the longitudinal quantum amplitudes go?</summary>
 
-In an $x$-independent transverse basis, a quantum one-particle density matrix has elements $\rho_{nm}(x,x',t)$. For a device, its trace counts electrons per spin; it need not be one like the single-electron toy above. Two position arguments retain coherence between different locations, in addition to coherence between modes $n,m$. One can re-express the relative coordinate $\xi=x-x'$ by a Fourier transform:
+In an $x$-independent transverse basis, a quantum one-particle density matrix has elements $\rho_{nm}(x_1,x_2,t)$. For a device, its trace counts electrons per spin; it need not be one like the single-electron toy above. Two position arguments retain coherence between different locations, in addition to coherence between modes $n,m$. Introduce the midpoint $x=(x_1+x_2)/2$ and the relative coordinate $\xi=x_1-x_2$, then take the Fourier transform over $\xi$.
 
 $$
 \begin{aligned}
@@ -493,6 +499,17 @@ The current examples use $I_e$ for electron flow; the injection lab also reports
 For a counting example, suppose a $k$ interval contains 20 states per spin in a $1\,\mu\mathrm m$ normalization length, each with occupation 0.25. Its mean electron number is $2\times20\times0.25=10$, not 0.25; its line density is $10\,\mu\mathrm m^{-1}$. Multiplying a right-moving line-density contribution by its speed gives the number crossing a section each second: during $dt$, the electrons in a length $v\,dt$ pass that section. This is the velocity factor in Eq. (17).
 
 If $f_n(k)=f_n(-k)$, density can be large while current is zero: the velocities cancel. Current measures a **directional imbalance**, not just how many electrons are present.
+
+Consider two populations moving at the same speed $v$ in opposite directions. Let $N_+$ and $N_-$ be their right- and left-moving line densities. Their sum gives the total line density, $N=N_++N_-$. Their difference determines the net flux, $\Phi/v=N_+-N_-$.
+
+| $N_+$ | $N_-$ | $N$ | $\Phi/v$ |
+|---:|---:|---:|---:|
+| 5 | 5 | 10 | 0 |
+| 6 | 4 | 10 | 2 |
+| 4 | 6 | 10 | −2 |
+{: .article-example-table }
+
+All entries are in $\mu\mathrm m^{-1}$. From the first row to the second, one unit of line density reverses direction. Removing one left-moving contribution and adding one right-moving contribution changes the difference by two units.
 
 <details markdown="1">
 <summary>How does line density become a three-dimensional charge density?</summary>
@@ -1005,7 +1022,7 @@ assert errors[2] < errors[1] < errors[0]
 
 {% include interactive/article-lab.html id="msbte-scattering" %}
 
-Keep the total energy below the second edge, then raise it above the edge: the second pair of branches appears only when propagating states exist. The energy-shell panel shows the selected total energy and its intersections with the subband parabolas. Within an interval with the same available branches, changing energy leaves the occupation profiles unchanged in this particular constant-coefficient model: the speed cancels in Eq. (32). The intersections move because the longitudinal kinetic energies and speeds do change. This separates a real energy dependence from one the collision model does not contain.
+Keep the total energy below the second edge, then raise it above the edge: the second pair of branches appears only when propagating states exist. The energy-shell panel shows the selected total energy and its intersections with the subband parabolas. Within an interval with the same available branches, changing energy at fixed incoming occupations leaves the occupation profiles unchanged in this particular constant-coefficient model: the speed cancels in Eq. (32). The intersections move because the longitudinal kinetic energies and speeds do change. With thermal reservoirs, the inflows $f_L(E)$ and $f_R(E)$ vary with energy, so the profiles can change even when the same branches remain open.
 
 Compare zero coupling, only intra-subband reversal, and added inter-subband coupling. The flux axis remains fixed; individual mode fluxes may exchange particles while their sum stays constant. The points on the occupation curve are cell-centre samples, not individual electrons. Increasing the cell count changes their spacing and reduces spatial discretization error. Controls that require a second propagating mode are disabled below its threshold, with their settings retained for when it becomes available again. A common shift in all directional occupations need not change the net flux.
 
@@ -1060,7 +1077,7 @@ def ballistic_current_A(edge_values_eV, mu_left_eV, mu_right_eV, T=300.0):
 print("three-mode I_e:", 1e6 * ballistic_current_A(edges, .150, .100), "uA")
 assert ballistic_current_A(edges, .150, .150) == 0
 assert np.isclose(ballistic_current_A(edges, .150, .100),
-                  -ballistic_current_A(edges, .100, .150))
+                  -ballistic_current_A(edges, .100, .150), atol=0)
 ```
 
 The two factors of $e$ have different jobs: one converts electron flux to amperes; the other converts an eV energy integral to joules. Omitting either changes the result by an enormous factor.
@@ -1102,7 +1119,8 @@ ballistic_grid = current_from_shells_A(edges, .150, .100, beta=0, gamma=0)
 scattered_grid = current_from_shells_A(edges, .150, .100)
 print("I_e, ballistic / elastic model (uA):",
       1e6 * ballistic_grid, 1e6 * scattered_grid)
-assert np.isclose(ballistic_grid, ballistic_exact, rtol=3e-4)
+# At microampere scale the default atol=1e-8 A would dominate the relative tolerance.
+assert np.isclose(ballistic_grid, ballistic_exact, rtol=3e-4, atol=0)
 assert 0 < scattered_grid < ballistic_grid
 ```
 
@@ -1139,12 +1157,12 @@ The model and its discretization have different obligations. These tests separat
 | Elastic exchange | Sum of DOS-weighted collision changes is zero | Confusing occupation with particle count |
 | Single subband | Approach Eq. (36) and Eq. (37) with grid refinement | Conserving but inaccurate transport |
 | Every cell face | Same summed electron flux at stationarity | Artificial particle sources or sinks |
-| Occupation bounds | Stay between the minimum and maximum of all prescribed inflow occupations | Sign or assembly errors |
+| Occupation bounds | In this elastic model the bounds are the minimum and maximum inflow occupations at the same total energy. With inelastic scattering the general bounds are $0\le f\le 1$. | Sign or assembly errors |
 | Ballistic energy integral | Match Eq. (41) | Spin, eV/J conversion, energy quadrature |
 | More cells, energies, modes | Stable observables within a stated tolerance | False convergence in only one direction |
 {: .msbte-table }
 
-The [reference Python file]({{ site.baseurl }}/assets/code/multi-subband-bte.py) returns diagnostic arrays rather than only a final current. Its checks include the discrete one-subband formula as well as the continuum limit. A **residual** is the mismatch left when the computed values are substituted into the discretized equations. Residuals, flux continuity, and an analytic benchmark answer different questions; a small linear-system residual alone does not validate the physics.
+In the [reference Python file]({{ site.baseurl }}/assets/code/multi-subband-bte.py), `solve_shell` returns cell occupations, per-mode face fluxes and the maximum absolute residual. For a single subband with unequal inflows, divide the face flux by $f_L-f_R$ and compare the resulting transmission with Eq. (39). As the grid is refined, the face flux should approach the continuum value from `single_mode_exact`. A **residual** is the mismatch left when the computed values are substituted into the discretized equations. Residuals, flux continuity, and an analytic benchmark answer different questions; a small linear-system residual alone does not validate the physics.
 
 The notebook executes the teaching snippets in order with Python 3.9+ and NumPy. The browser examples run fixed, bounded models; full code editing belongs in the notebook or downloaded module.
 

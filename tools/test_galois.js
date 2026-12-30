@@ -86,6 +86,13 @@ for (const [id, factory] of factories) for (const ko of [false, true]) {
     const invalid = JSON.parse(baseline); invalid.fields[i] = fields[i].type === 'checkbox' ? 'true' : '__invalid__'; reject(invalid);
   }
   if (id === 'galois-quadratic') {
+    assert.equal(state.write({ ...saved, fields: ['1', '2', '3', '4'] }), true); stateChecks++;
+    const cards = ctx.view.children[0].children.map(card => card.children.map(item => visibleText(item).trim()));
+    const outputs = Object.fromEntries(cards);
+    assert.equal(outputs['σ(v)'], '3 − 4√2'); stateChecks++;
+    assert.equal(outputs['σ(u × v)'], '19 − 10√2'); stateChecks++;
+    assert.equal(outputs['σ(u) × σ(v)'], outputs['σ(u × v)']); stateChecks++;
+    assert.equal(state.write(saved), true); stateChecks++;
     for (const bad of ['', ' ', '0x1', '0b1', '0o1', '+1', '1.', '1e', 'NaN', 'Infinity', '-10', '10', '0.5']) {
       const invalid = JSON.parse(baseline); invalid.fields[1] = bad; reject(invalid);
     }
@@ -104,6 +111,9 @@ for (const [id, factory] of factories) for (const ko of [false, true]) {
   if (id === 'galois-quintic') {
     for (const bad of [-1, 41, .5, '1', null]) reject({ ...saved, steps: bad });
     reject({ ...saved, fields: ['radical', '1'] });
+    assert.equal(state.write({ ...saved, fields: ['radical', '0'] }), true); stateChecks++;
+    assert(visibleText(ctx.view).includes(ko ? '실수가 아닌 복소수' : 'four roots are nonreal')); stateChecks++;
+    assert.equal(state.write(saved), true); stateChecks++;
     for (let i = 0; i < 100; i++) buttons[1]();
     assert.equal(state.read().steps, 40); stateChecks++;
     const bracket = g.bisection('obstruction', 0, 40);

@@ -21,7 +21,7 @@ kaggriculture-paired:
 kaggriculture-harvest:
   bundle: kaggriculture
   title: {en: "Can the crop pay back before the season ends?", ko: "시즌이 끝나기 전에 작물값을 회수할 수 있을까?"}
-  note: {en: "Uses the crop table’s seed cost, base price, first-yield delay and cadence. One base unit per yield; planting day is 0-based. Assumes immediate harvest and sale, constant prices and perfect daily care. Labor, travel, bonuses, stock capacity and market effects are omitted. Revenue is a teaching calculation, not a game forecast.", ko: "본문 표의 씨앗 비용·기준 가격·첫 수확 기간·생산 주기를 사용합니다. 매 수확의 기본 생산량은 1, 파종일은 0부터 셉니다. 즉시 수확·판매, 고정 가격, 완전한 일일 관리를 가정하며 노동·이동·보너스·창고 한도·시장 효과는 생략합니다. 게임 결과를 예측하는 값은 아닙니다."}
+  note: {en: "Day 0 is the first day. With daily watering and no fertilizer, harvest wheat on day 4 after planting (4 units), carrots on day 3 (3), melons on day 10 (6). Tomatoes and strawberries yield one unit at a time, up to four times. Sell immediately at base price. Net cash deducts only seed cost, with no replanting.", ko: "첫날은 0일차입니다. 비료 없이 매일 물을 주고, 파종 후 밀은 4일차에 4개, 당근은 3일차에 3개, 멜론은 10일차에 6개를 수확합니다. 토마토와 딸기는 한 번에 하나씩 최대 네 번 수확합니다. 수확 즉시 기준가로 팔고 다시 심지 않습니다. 순현금은 매출에서 씨앗값만 뺀 금액입니다."}
 kaggriculture-wages:
   bundle: kaggriculture
   title: {en: "The thirteenth worker’s price", ko: "열세 번째 일꾼의 가격"}
@@ -29,4 +29,4 @@ kaggriculture-wages:
 kaggriculture-plans:
   bundle: kaggriculture
   title: {en: "Which complete farm plan clears the costs?", ko: "어떤 완성된 농장 계획이 비용을 넘길까?"}
-  note: {en: "Recalculates the article’s four-plan, two-period toy evaluator: discounts [0.9, 0.81], three fixed price scenarios, 75 operating reserve, new-land cost 1000. J = mean(future flow) − penalty × population standard deviation − today’s cost. The strawberry multiplier changes all scenario strawberry prices. Routing, market feedback and the actual planner are omitted.", ko: "본문의 네 계획·두 기간 toy evaluator를 다시 계산합니다. 할인율 [0.9, 0.81], 고정된 가격 시나리오 세 개, 운영 예비금 75, 새 토지 비용 1000을 사용합니다. J = 미래 흐름 평균 − 페널티 × 모집단 표준편차 − 당일 비용입니다. 딸기 배수는 모든 시나리오의 딸기 가격에 적용합니다. 경로·시장 피드백·실제 planner는 생략합니다."}
+  note: {en: "Recalculates the article’s four-plan, two-period toy evaluator: discounts [0.9, 0.81], three fixed price scenarios, 75 operating reserve for new investments only, new-land cost 1000. J = mean(future flow) − penalty × population standard deviation − today’s cost. The strawberry multiplier changes all scenario strawberry prices. Routing, market feedback and the actual planner are omitted.", ko: "본문의 네 계획·두 기간 toy evaluator를 다시 계산합니다. 할인율 [0.9, 0.81], 고정된 가격 시나리오 세 개, 새 투자가 있는 계획에만 운영 예비금 75, 새 토지 비용 1000을 사용합니다. J = 미래 흐름 평균 − 페널티 × 모집단 표준편차 − 당일 비용입니다. 딸기 배수는 모든 시나리오의 딸기 가격에 적용합니다. 경로·시장 피드백·실제 planner는 생략합니다."}

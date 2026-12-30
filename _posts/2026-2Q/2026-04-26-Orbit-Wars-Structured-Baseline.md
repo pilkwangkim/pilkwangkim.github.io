@@ -155,8 +155,9 @@ The baseline is easier to understand by first naming the physical constraints th
 | -------------------------------------------- | ----------------------------------------------------------------------------- |
 | Fleets travel in straight lines after launch | No waypoint path or curved detour can be assumed                              |
 | A fleet touching the sun is destroyed        | Every candidate launch needs sun-safety filtering                             |
+| Fleets that collide with a planet fight there | Check intervening planets along the route |
 | Inner planets may rotate                     | Target position at arrival can differ from target position now                |
-| Outer planets are effectively static         | A blocked static shot usually stays blocked unless the source or send changes |
+| Outer planets are effectively static         | Send size cannot clear a sun-blocked shot. The source must move or change |
 | Comets behave like temporary moving planets  | Comet value must be short-horizon and timing-aware                            |
 | Fleet speed depends on ship count            | A 10-ship launch and a 20-ship launch can have different ETAs                 |
 | Same-turn arrivals are grouped by owner      | Ownership need must resolve owner-aware combat, not just add raw ships        |
@@ -267,6 +268,8 @@ $$
 
 where `a` is the launch point and `b` is the predicted hit point.
 
+A fleet that collides with another planet first fights there. For each turn before the hit, let the fleet move from $q_{k-1}$ to $q_k$ and planet $j$ from $p_j(k-1)$ to $p_j(k)$. The distance from the origin to the segment joining $q_{k-1}-p_j(k-1)$ and $q_k-p_j(k)$ must exceed the radius $r_j$ of each intervening planet. The baseline below checks only the sun and can miss such collisions.
+
 Ship count changes fleet speed, so the baseline cannot reuse one ETA for all send sizes.
 The notebook mirrors the game speed curve with:
 
@@ -281,7 +284,7 @@ $$
 Then the estimated arrival turn is:
 
 $$
-T(s,t,n) = \left\lceil \frac{D(s,t)}{v(n)} \right\rceil
+T(s,t,n) = \max\left(1, \left\lceil \frac{D(s,t)}{v(n)} \right\rceil\right)
 $$
 
 This formula explains a large part of the code structure.
@@ -346,7 +349,7 @@ It computes launch and hit geometry from the source boundary to the target circl
 Moving targets add another complication.
 A rotating planet or comet may not be where it is now by the time a fleet arrives.
 The notebook handles this by searching future direct intercept windows instead of treating motion as a small visual detail.
-Static targets are handled differently: if the direct segment is blocked by the sun, the strategy should not imagine that time will magically solve it.
+For a static target, fleet size changes speed but leaves the segment unchanged. If the sun blocks it, waiting helps only if the source moves, as on an orbiting planet or a captured comet.
 
 This design principle is:
 
@@ -364,7 +367,7 @@ That is why the notebook re-aims the final send instead of assuming a route foun
 | ☀️ Sun safety    | `dist(c, segment) >= R_blocked` | unsafe launches are rejected                |
 | 🚀 Fleet speed   | `v(n)`                          | send size changes ETA                       |
 | 🔄 Moving target | `p_t(T)`                        | rotating targets require intercept search   |
-| 🪨 Static target | `rho + r >= 50`                 | waiting does not open the same blocked shot |
+| 🪨 Static target | `rho + r >= 50`                 | waiting may help only if the source moves |
 
 <details markdown="1">
 <summary>Show the routing and moving-target helpers</summary>
@@ -625,6 +628,8 @@ $$
 and ownership flips only when this value becomes negative.
 That is the detail that makes simple estimates such as `current ships + 1` unreliable.
 
+Suppose a planet has 8 ships after production and two rivals arrive with 13 and 5 ships on the same turn. The larger fleet has 13 − 5 = 8 ships left. The garrison falls to zero, so the incumbent keeps the planet. If the first rival instead lands 14 on that turn, it captures the planet with 14 − 5 − 8 = 1 ship left.
+
 This matters because several superficially different missions share the same underlying contract:
 
 | Mission     | World-Model Question                                               |
@@ -655,9 +660,9 @@ where:
 - `i` is the target planet,
 - `T` is the arrival turn,
 - `a` is the attacking owner,
-- \(\mathcal{A}_i\) is the already-known arrival ledger for that planet.
+- $\mathcal{A}_i$ is the already-known arrival ledger for that planet.
 
-The notebook computes this by simulation and binary search rather than by a closed-form shortcut.
+The notebook combines simulation with binary search. This gives the minimum if ownership is monotone in the number sent, as it is on the arrival turn. Later arrivals before evaluation can break monotonicity, so the search can miss a smaller feasible send.
 That choice is important because same-turn combat, production, planned commitments, and multi-owner arrivals interact in ways that are easy to get wrong by hand.
 
 Reinforcement uses a related but stricter question.
@@ -869,6 +874,8 @@ def reinforcement_needed_to_hold_until(
                 return False
         return True
 
+    if holds_with_reinforcement(0):
+        return 0
     hi = max(1, int(upper_bound)) if upper_bound is not None else 1
     search_cap = self._ownership_search_cap(hold_until)
     while hi <= search_cap and not holds_with_reinforcement(hi):
@@ -901,13 +908,12 @@ $$
 The mission is considered only if its route and ownership constraints are satisfied:
 
 $$
-m \in \mathcal{M}_{valid}
-\quad \Longleftrightarrow \quad
-\operatorname{Legal}(m)
-\land
-\operatorname{TemporalCondition}(m)
-\land
-\operatorname{OwnershipCondition}(m)
+\begin{gathered}
+m \in \mathcal{M}_{valid}\\
+\Longleftrightarrow\ \operatorname{Legal}(m)\\
+\land\ \operatorname{TemporalCondition}(m)\\
+\land\ \operatorname{OwnershipCondition}(m)
+\end{gathered}
 $$
 
 After validity filtering, missions are ranked by a value-minus-cost view:
@@ -968,8 +974,6 @@ def settle_plan(
     policy,
     mission="capture",
     eval_turn_fn=None,
-    anchor_turn=None,
-    anchor_tolerance=None,
     max_iter=4,
 ):
     seed_hint = max(1, min(src_cap, int(send_guess)))
@@ -1131,13 +1135,17 @@ Since ship count changes speed, two smaller synchronized launches can have a dif
 <details markdown="1">
 <summary>Show commitment-aware mission acceptance</summary>
 
+In the source, `rescue` checks ownership at `mission.turns`, while `reinforce` uses `settle_reinforce_plan` to check every turn from arrival through the hold horizon. This excerpt skips both branches and omits mission-specific timing constraints.
+
 ```python
 missions.sort(key=lambda item: -item.score)
 
 for mission in missions:
     target = world.planet_by_id[mission.target_id]
 
-    if mission.kind in ("single", "snipe", "rescue", "recapture", "reinforce", "crash_exploit"):
+    if mission.kind in ("rescue", "reinforce"):
+        continue  # Separate defensive branches omitted here.
+    if mission.kind in ("single", "snipe", "recapture", "crash_exploit"):
         option = mission.options[0]
         src = world.planet_by_id[option.src_id]
         left = source_attack_left(option.src_id)
@@ -1163,10 +1171,8 @@ for mission in missions:
             continue
 
         sent = append_move(option.src_id, angle, send)
-        if sent < need:
-            continue
-
-        planned_commitments[target.id].append((turns, world.player, int(sent)))
+        if sent > 0:
+            planned_commitments[target.id].append((turns, world.player, int(sent)))
         continue
 
     limits = []
@@ -1225,13 +1231,14 @@ for mission in missions:
     if owner_after != world.player:
         continue
 
+    if any(send > source_attack_left(src_id) for src_id, _, _, send in reaimed):
+        continue
     committed = []
     for src_id, angle, turns, send in reaimed:
         actual = append_move(src_id, angle, send)
         if actual > 0:
             committed.append((turns, world.player, int(actual)))
-    if sum(item[2] for item in committed) >= missing:
-        planned_commitments[target.id].extend(committed)
+    planned_commitments[target.id].extend(committed)
 ```
 
 </details>
@@ -1242,7 +1249,7 @@ The policy relies on the following consistency contracts:
 
 | Contract     | Definition                                                           |
 | ------------ | -------------------------------------------------------------------- |
-| 🧭 Route      | direct launch, sun-safe segment, predicted ETA                       |
+| 🧭 Route      | direct launch, sun and planet clearance, predicted ETA                       |
 | 🌍 State      | projected owner and garrison at a specified turn                     |
 | 🏴 Ownership  | minimum ships needed to own at or by a specified turn                |
 | 🛡️ Hold       | minimum reinforcement needed to preserve ownership through a horizon |
@@ -1254,7 +1261,7 @@ The verification checks follow the same decomposition:
 
 | Check                            | Contract Tested                          |
 | -------------------------------- | ---------------------------------------- |
-| ☀️ sun-safe routing               | 🧭 route legality                         |
+| ☀️ sun and planet avoidance               | 🧭 route legality                         |
 | 🔄 moving-target prediction       | ⏱️ ETA-aware target position              |
 | ⚔️ same-turn combat               | 🏴 owner-aware arrival resolution         |
 | 🛡️ hold semantics                 | 🛟 reinforce/rescue/recapture distinction |
@@ -1291,10 +1298,10 @@ The final policy should preserve the following invariants:
 
 | Invariant                | Formal Requirement                                                      |
 | ------------------------ | ----------------------------------------------------------------------- |
-| ☀️ Route legality         | every launch satisfies `Legal(source, target, ships)`                   |
+| ☀️ Route legality         | `Legal(source, target, ships)` requires clearing the sun and intervening planets                   |
 | ⏱️ ETA consistency        | target state is queried at the same `T` implied by the final ship count |
 | 🏴 Ownership validity     | offensive missions satisfy `N_i(T, player) <= ships_sent`               |
-| 🛡️ Hold validity          | defensive missions satisfy `H_i(tau, L) <= reinforcement_sent`          |
+| 🛡️ Hold validity          | reinforce-to-hold missions satisfy `H_i(tau, L) <= reinforcement_sent`          |
 | 📦 Budget validity        | each source sends at most its available budget `B_s`                    |
 | 🔁 Commitment consistency | later forecasts include all accepted planned arrivals                   |
 

@@ -4532,8 +4532,8 @@
       "seed_index": null,
       "label": "Pech · 2025",
       "topic": "mode-coupling",
-      "summary": "Mode coupling을 유지하면 기준 계산을 잘 재현하며, uncoupled 계산은 접합부 전하와 전류를 잘못 나타낼 수 있다. 모델링한 constricted GAAFET의 전류는 달라도, 선택한 동작점에 맞춰 비교한 amplifier 거동은 비슷하게 나타난다.",
-      "limitation": "방법을 보이는 ballistic 계산이며 mode 수를 제한하고 amplifier 해석에서 displacement current를 생략했다. 이 소자의 유사한 RF 거동을 모든 RF·logic 설계에 일반화할 수는 없다.",
+      "summary": "Mode coupling을 고려하면 기준 계산과 결과가 잘 맞지만, 이를 생략하면 접합부의 전하와 전류를 잘못 추정할 수 있다. Undoped channel 구간의 폭만 줄인 GAAFET은 폭이 일정한 소자에 비해 drain 전류가 절반 미만이었다. 각 소자의 threshold voltage보다 0.25 V 높은 지점에서 비교한 gain도 절반에 못 미쳤다. Linearity는 비슷했고 second harmonic은 조금 더 강했다.",
+      "limitation": "Ballistic 조건에서 유한한 수의 mode를 사용했고 amplifier 해석에서는 displacement current를 생략했다. 이 조건에서 linearity가 비슷해도 전류와 gain은 절반 미만으로 줄었다. 다른 RF·logic 소자에서도 같은 결과가 나온다고 볼 수는 없다.",
       "title": "Coupled mode effects in the stationary and transient behavior of squeezed channel field-effect transistors",
       "year": 2025,
       "doi": "10.1063/5.0287928",
@@ -4607,14 +4607,14 @@
         "en": {
           "label": "Pech · 2025",
           "topic": "mode-coupling",
-          "summary": "Retaining mode coupling reproduces the reference calculations, whereas uncoupled calculations can misrepresent junction charge and current. The modeled constricted GAAFETs have different currents, but show similar amplifier behavior when compared at the chosen operating points.",
-          "limitation": "The concept demonstration is ballistic, uses a finite mode basis, and neglects displacement currents in the amplifier analysis. Similar behavior for these modeled devices does not establish that constriction is harmless in arbitrary RF or logic devices."
+          "summary": "Retaining mode coupling reproduces the reference calculations. Omitting it can distort junction charge and current. The GAAFET with a constriction in the undoped section carried less than half the drain current of the uniform device in the transfer curves. With each device biased 0.25 V above threshold, its gain was also less than half. Linearity was similar, with a slightly stronger second harmonic.",
+          "limitation": "The ballistic model retains a finite set of modes and omits displacement current in the amplifier analysis. Similar linearity coexists with reductions of more than half in current and gain. The comparison is specific to these devices and biases."
         },
         "ko": {
           "label": "Pech · 2025",
           "topic": "Time-dependent mode coupling",
-          "summary": "Mode coupling을 유지한 계산은 기준 결과를 재현하지만, uncoupled 계산은 junction의 전하와 전류를 잘못 계산할 수 있다. 모델링한 constricted GAAFET들은 steady-state 전류가 서로 달라도, 선택한 operating point를 맞춰 비교하면 amplifier 특성은 비슷하다.",
-          "limitation": "방법을 시연한 ballistic 계산이며, 유한한 mode basis를 쓰고 amplifier 분석에서 displacement current를 생략했다. 이 소자들에서 RF 특성이 비슷하다는 결과를 모든 RF·logic 설계에 적용할 수는 없다."
+          "summary": "Mode coupling을 고려하면 기준 계산과 결과가 잘 맞지만, 이를 생략하면 접합부의 전하와 전류를 잘못 추정할 수 있다. Undoped channel 구간의 폭만 줄인 GAAFET은 폭이 일정한 소자에 비해 drain 전류가 절반 미만이었다. 각 소자의 threshold voltage보다 0.25 V 높은 지점에서 비교한 gain도 절반에 못 미쳤다. Linearity는 비슷했고 second harmonic은 조금 더 강했다.",
+          "limitation": "Ballistic 조건에서 유한한 수의 mode를 사용했고 amplifier 해석에서는 displacement current를 생략했다. 이 조건에서 linearity가 비슷해도 전류와 gain은 절반 미만으로 줄었다. 다른 RF·logic 소자에서도 같은 결과가 나온다고 볼 수는 없다."
         }
       },
       "rich": {
@@ -4626,13 +4626,13 @@
             "A coupled-mode tight-binding Hamiltonian is inserted into a density-matrix equation of motion, with self-consistent electrostatics and open boundaries. Stationary results are compared with real-space and coupled-mode NEGF."
           ],
           "findings": [
-            "Retaining mode coupling reproduces the reference calculations, whereas uncoupled calculations can misrepresent junction charge and current. The modeled constricted GAAFETs have different currents, but show similar amplifier behavior when compared at the chosen operating points."
+            "Retaining mode coupling reproduces the reference calculations. Omitting it can distort junction charge and current. The GAAFET with a constriction in the undoped section carried less than half the drain current of the uniform device in the transfer curves. With each device biased 0.25 V above threshold, its gain was also less than half. Linearity was similar, with a slightly stronger second harmonic."
           ],
           "constriction": [
             "Interpretation: an observable current difference caused by constriction is not identical to a degradation of every circuit metric. The mode basis, electrostatic solution, and operating-point matching must all be specified when translating geometry effects into an RF implication."
           ],
           "limits": [
-            "The concept demonstration is ballistic, uses a finite mode basis, and neglects displacement currents in the amplifier analysis. Similar behavior for these modeled devices does not establish that constriction is harmless in arbitrary RF or logic devices."
+            "The ballistic model retains a finite set of modes and omits displacement current in the amplifier analysis. Similar linearity coexists with reductions of more than half in current and gain. The comparison is specific to these devices and biases."
           ],
           "reading_scope": [
             "Author-paper full-text sections on stationary validation and GAAFET amplifier operation were inspected, together with the publisher abstract."
@@ -4646,13 +4646,13 @@
             "Coupled-mode tight-binding Hamiltonian을 density-matrix equation of motion에 넣고, self-consistent electrostatics와 open boundary를 함께 적용한다. Stationary 결과를 real-space NEGF 및 coupled-mode NEGF와 비교한다."
           ],
           "findings": [
-            "Mode coupling을 유지한 계산은 기준 결과를 재현하지만, uncoupled 계산은 junction의 전하와 전류를 잘못 계산할 수 있다. 모델링한 constricted GAAFET들은 steady-state 전류가 서로 달라도, 선택한 operating point를 맞춰 비교하면 amplifier 특성은 비슷하다."
+            "Mode coupling을 고려하면 기준 계산과 결과가 잘 맞지만, 이를 생략하면 접합부의 전하와 전류를 잘못 추정할 수 있다. Undoped channel 구간의 폭만 줄인 GAAFET은 폭이 일정한 소자에 비해 drain 전류가 절반 미만이었다. 각 소자의 threshold voltage보다 0.25 V 높은 지점에서 비교한 gain도 절반에 못 미쳤다. Linearity는 비슷했고 second harmonic은 조금 더 강했다."
           ],
           "constriction": [
             "constriction 때문에 전류가 달라졌다고 해서 모든 회로 성능 지표가 나빠지는 것은 아니다. 형상에 따른 변화를 RF 성능과 연결하려면 mode basis, electrostatic solution, 비교할 operating point를 어떻게 맞췄는지 함께 명시해야 한다."
           ],
           "limits": [
-            "방법을 시연한 ballistic 계산이며, 유한한 mode basis를 쓰고 amplifier 분석에서 displacement current를 생략했다. 이 소자들에서 RF 특성이 비슷하다는 결과를 모든 RF·logic 설계에 적용할 수는 없다."
+            "Ballistic 조건에서 유한한 수의 mode를 사용했고 amplifier 해석에서는 displacement current를 생략했다. 이 조건에서 linearity가 비슷해도 전류와 gain은 절반 미만으로 줄었다. 다른 RF·logic 소자에서도 같은 결과가 나온다고 볼 수는 없다."
           ],
           "reading_scope": [
             "저자가 공개한 원문에서 stationary 검증과 GAAFET amplifier 동작을 다룬 절을 확인하고, 출판사 초록도 대조했다."

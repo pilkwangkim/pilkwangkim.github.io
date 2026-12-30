@@ -299,7 +299,7 @@ def flag_regions(ax, y, mobile, title=True):
         x, r = left+width*ratios[j], left+width*ratios[j+1]
         ax.add_patch(Rectangle((x, y), r-x, 65, fc=cols[j], alpha=.12, ec=cols[j], lw=2))
         text(ax, (x+r)/2, y+32.5, names[j], color=cols[j], weight="bold")
-    for ratio, label in zip([.22, .44, .78], ["low", "mid", "hi + 1"]):
+    for ratio, label in zip([.22, .44, .78], ["low", "mid", "high + 1"]):
         x = left+width*ratio
         down(ax, x, y-48, y-7, MUTED)
         text(ax, x, y-71, label, color=MUTED, size=16 if mobile else 19)

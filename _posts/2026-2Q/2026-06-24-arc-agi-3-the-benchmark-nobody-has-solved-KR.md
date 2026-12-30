@@ -27,7 +27,7 @@ image:
 
 > **2026-07-23 기준.** 6월 24일 첫 기록 이후 Milestone #1 결과가 나왔습니다. Kaggle CLI와 ARC Prize 공식 발표, 상위권의 공개 코드, 관련 논문을 대조했습니다. 대회가 진행 중이어서 leaderboard 순위와 점수에는 각각 확인한 날짜를 표시했습니다.
 >
-> **업데이트 메모 (2026-08-04).** 직접 제출을 반복하고 대회에 동봉된 채점 엔진 소스를 뜯어본 뒤, 채점 수식 두 곳을 정정했습니다. 첫째, 1.15 cap은 비율이 아니라 **제곱한 값**에 적용됩니다. 둘째, 이전 판에 있던 "human baseline의 5배를 넘기면 0점" cutoff는 **현행 채점기에 존재하지 않습니다**. 완료한 레벨은 $(h/a)^2$로 연속 감쇠할 뿐입니다. 그 밖에 8월 4일 기준 leaderboard 상위는 1.86 / 1.69 / 1.64로 이동했고, 100위 컷은 1.24에서 1.29로 올라왔습니다. 이 사이에 겪은 시행착오와 전략의 변화는 2편에 정리했습니다.
+> **업데이트 메모 (2026-08-04).** 직접 제출을 반복하고 대회에 동봉된 채점 엔진 코드를 확인한 뒤, 채점 수식 두 곳을 정정했습니다. 첫째, 1.15 cap은 비율이 아니라 **제곱한 값**에 적용됩니다. 둘째, 이전 판에 있던 "human baseline의 5배를 넘기면 0점" cutoff는 **현행 채점기에 존재하지 않습니다**. 레벨을 완료했다면 action 수가 늘어날수록 점수는 $(h/a)^2$에 따라 줄어듭니다. 그 밖에 8월 4일 기준 leaderboard 상위는 1.86 / 1.69 / 1.64로 이동했고, 100위 점수는 1.24에서 1.29로 올랐습니다. 이 사이에 겪은 시행착오와 전략의 변화는 2편에 정리했습니다.
 
 대회<br>
 [ARC Prize 2026 - ARC-AGI-3](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3)
@@ -40,10 +40,10 @@ image:
 
 <figure class="arc-agi-figure arc-agi-hero">
   <img src="{{ site.baseurl }}/assets/img/arc-agi-3/arc-agi-3-banner.jpg" alt="작은 grid game 환경들이 모인 배경 위에 ARC-AGI-3 제목이 적힌 배너 이미지">
-  <figcaption>ARC-AGI-3는 ARC 계열 benchmark를 정적인 grid 변환 문제에서, 설명서 없는 interactive game 환경으로 옮겨 놓은 대회입니다.</figcaption>
+  <figcaption>ARC-AGI-3에서는 설명서가 없는 interactive game을 플레이합니다. Agent는 직접 행동한 뒤 grid의 변화를 관찰해 규칙을 추론합니다.</figcaption>
 </figure>
 
-> **한 문단 요약.** ARC-AGI-3는 "reasoning"을 정답으로 출력하는 능력이 아니라, 실제 환경 안에서 *행동으로 증명하는 능력*을 묻습니다. agent는 설명서 없는 낯선 2D grid 게임에 들어가고, 얼마나 적은 시행착오로 규칙을 배워 이기는지로 평가됩니다. Milestone #1 이후에는 한 가지 사실이 분명해졌습니다. Open-weight LLM을 Kaggle notebook 안에서 직접 실행하는 방식은 허용되며, 실제로 Tufa Labs가 이 접근법으로 우승했습니다. 그런데도 7월 23일 Kaggle 최고 점수는 여전히 **1.86%**에 불과했습니다. 반면 훨씬 큰 frontier model은 공개 게임에서 두 자릿수, 일부 자가보고는 90%대까지 올라갔습니다. 이제 이 benchmark는 낯선 세계를 행동으로 배우는 능력뿐 아니라, 인터넷이 차단된 9시간짜리 실행 환경에서 처음 보는 게임까지 일반화하는 능력을 함께 드러내고 있습니다.
+> **조작법을 모르는 게임에서 몇 수 만에 규칙을 알아낼 수 있을까요?** ARC-AGI-3에서는 처음 보는 2D grid 게임을 끝내기까지 agent가 선택한 action 수를 사람의 기록과 비교합니다. Milestone #1에서 Tufa Labs는 Kaggle notebook 안에서 open-weight LLM을 직접 실행해 우승했습니다. 7월 23일 Kaggle 최고 점수는 **1.86%**였습니다. 훨씬 큰 frontier model의 공개 게임 점수는 두 자릿수까지 올랐고, 일부 참가자는 90%대의 점수를 보고했습니다. 이 결과를 비교하려면 인터넷이 차단된 Kaggle에서 9시간 안에 처음 보는 게임을 풀어야 한다는 조건부터 따져야 합니다.
 
 ## ARC-AGI-3 점수를 비교할 때 필요한 조건
 {: id="왜-이-글을-쓰는가" }
@@ -54,22 +54,22 @@ ARC-AGI-1과 ARC-AGI-2에서는 주어진 예시에서 변환 규칙을 찾아�
 
 ### 처음 읽는 사람을 위한 안내도
 
-먼저 용어부터 맞추겠습니다. ARC-AGI-3는 이름부터 낯섭니다. 하지만 핵심은 어렵지 않습니다.
+같은 grid에서 출발해도 agent가 무엇을 관찰하고 어떤 action을 선택하느냐에 따라 다음 화면이 달라집니다.
 
 | 용어 | 쉽게 말하면 |
 |---|---|
 | **ARC** | 색이 칠해진 작은 grid를 사용하는 reasoning benchmark 계열입니다. 자연어 상식 문제라기보다, 보드 위의 규칙을 추론하는 문제에 가깝습니다. |
-| **AGI** | 여기서는 거창한 선언이 아닙니다. "새로운 기술을 얼마나 효율적으로 습득하는가"를 측정하려는 좁은 의미로 쓰입니다. |
+| **AGI** | 이 benchmark에서는 처음 접하는 문제를 푸는 데 필요한 기술을 얼마나 효율적으로 익히는지에 초점을 둡니다. |
 | **Task / game / environment** | 저마다 숨은 규칙을 가진 작은 세계입니다. agent는 grid를 보고 action을 선택합니다. |
 | **Level** | 한 game을 구성하는 단계입니다. 보통 뒤쪽 level로 갈수록 앞에서 배운 mechanic이 조합됩니다. |
 | **Agent** | 제출하는 프로그램입니다. 현재 frame을 보고 다음 action을 고릅니다. |
 | **Action** | 위/아래/왼쪽/오른쪽 이동, interact, 좌표 클릭, undo, reset 같은 환경 입력입니다. |
-| **World model** | "이 action을 하면 무엇이 바뀌는가"에 대한 agent 내부의 모델입니다. |
-| **Generalization** | 공개된 25개 게임을 외우는 것이 아니라, 처음 보는 hidden game에서도 잘하는 능력입니다. |
-| **Human baseline** | 같은 game을 처음 본 사람이 몇 action으로 level을 깼는지에 대한 기준값입니다. ARC-AGI-3 점수는 이 기준과 비교됩니다. |
+| **World model** | agent가 특정 action을 선택했을 때 환경이 어떻게 달라질지 예측하는 모델입니다. |
+| **Generalization** | 공개 게임 25개에서 익힌 원리를 처음 보는 hidden game에도 적용하는 능력입니다. |
+| **Human baseline** | 게임을 처음 접한 사람들이 한 level을 끝내는 데 사용한 action 수에서 구한 기준값입니다. |
 | **Scorecard / replay** | agent가 어떤 game에서 어떤 action을 했고, 어떤 score를 받았는지 기록한 실행 결과입니다. |
 
-가장 쉬운 비유는 이렇습니다. 설명서 없는 퍼즐 게임을 처음 열었다고 해 보겠습니다. 키를 눌러 보고, 무엇이 움직이는지 보고, 규칙을 추측하고, 목표를 짐작한 뒤, 적은 행동 수로 클리어합니다. ARC-AGI-3는 AI에게 바로 그 일을 시킵니다.
+설명서 없는 퍼즐 게임을 처음 실행했다고 해 보세요. 키 하나를 누르자 빨간 사각형이 오른쪽으로 움직입니다. 이제 다른 키를 눌러 사각형이 위아래로도 움직이는지 시험할 수 있습니다. 이런 식으로 조작법과 목표를 추론하는 동안에도 action 수는 계속 늘어납니다.
 
 ### 필요한 배경지식
 {: id="어떤-배경-지식이-필요한가" }
@@ -134,13 +134,13 @@ Kaggle은 여기서 실행 플랫폼 역할을 합니다. 참가자는 코드를
 - **ARC-AGI-2 (2025)** — 여전히 정적이지만 더 어렵고 조합적입니다. 여러 규칙이 함께 작동하고, 문맥에 따라 규칙이 달라집니다.
 - **ARC-AGI-3 (2026)** — interactive입니다. 이제 output grid 하나를 맞히는 문제가 아닙니다. agent가 직접 환경을 탐색하고, 규칙을 배우고, 목표를 추론하고, action sequence를 계획해야 합니다.
 
-세 버전의 차이를 숫자까지 포함해서 보면 이렇습니다. 단, 아래 점수들은 서로 다른 평가 맥락에서 나온 값이라 정밀한 사과 대 사과 비교는 아닙니다. 여기서 봐야 할 것은 방향성입니다.
+세 버전에서 제시하는 정보와 채점 기준은 다음과 같이 달라졌습니다. 평가 조건이 달라서 표의 점수만으로 버전별 난이도를 비교하기는 어렵습니다.
 
 | 항목 | ARC-AGI-1 (2019) | ARC-AGI-2 (2025) | ARC-AGI-3 (2026) |
 |---|---|---|---|
 | Format | static grid puzzle | 더 어렵고 조합적인 static grid puzzle | interactive game environment |
 | Instructions | input-output demo pair | input-output demo pair | 자연어 설명 없이 interaction으로 규칙을 발견해야 함 |
-| Best reported AI score | o3가 semi-private set에서 public compute 기준 75.7%, high-compute 기준 87.5%를 기록했고, public eval report에서는 90%를 넘었습니다. | ARC Prize 2025 Kaggle private top score 24.03% | 서로 직접 비교할 수 있는 숫자는 아닙니다. 3-game preview 1위는 12.58%, full competition의 Milestone #1 우승은 1.21%, 공식 Sol Max 평가는 public 13.33% / semi-private 7.78%였습니다. |
+| 평가 조건별 대표 AI 점수 | o3가 semi-private set에서 public compute 기준 75.7%, high-compute 기준 87.5%를 기록했고, public eval report에서는 90%를 넘었습니다. | ARC Prize 2025 Kaggle private top score 24.03% | 서로 직접 비교할 수 있는 숫자는 아닙니다. 3-game preview 1위는 12.58%, full competition의 Milestone #1 우승은 1.21%, 공식 Sol Max 평가는 public 13.33% / semi-private 7.78%였습니다. |
 | Human reference | 원래 private task에서 human tester가 각각 97-98%를 풀었고, 둘을 합치면 100%를 풀었습니다. 요약 자료에서는 예전 rough benchmark로 ~85%가 자주 쓰입니다. | public eval sample의 average human performance는 66%였습니다. 선별된 evaluation task들은 human-solvable 조건을 통과했습니다. | 포함된 environment는 사람이 100% 풀 수 있도록 calibration되었습니다. AI 점수는 human action baseline 대비 효율로 계산됩니다. |
 | Scoring | task accuracy, 대체로 solved/not solved | accuracy에 cost-per-task reporting이 함께 중요해짐 | Relative Human Action Efficiency. 사람 대비 action efficiency가 핵심 |
 | Dataset scale | 400 public train, 400 public eval, 100 semi-private, 100 private | 1,000 public train, 120 public eval, 120 semi-private, 120 private | 25개 public demo environment, 55개 semi-private, 55개 fully private. 각 environment 안에 여러 level이 있음 |
@@ -242,7 +242,7 @@ frame 2:   파란 문이 사라짐
 | 2 | agent가 memory를 갱신합니다. 이전 frame과 무엇이 달라졌는지 확인합니다. |
 | 3 | agent가 action 하나를 고릅니다. 예를 들어 `ACTION1` 또는 좌표가 붙은 `ACTION6`입니다. |
 | 4 | 환경이 action을 적용하고 새 frame을 돌려줍니다. |
-| 5 | level을 클리어하거나, game over가 되거나, action budget이 끝날 때까지 반복합니다. |
+| 5 | 모든 level을 마치거나 action budget을 다 쓸 때까지 진행합니다. `GAME_OVER` 뒤에는 `RESET`으로 현재 level을 다시 시작합니다. |
 
 어려운 점은 action 이름이 game마다 구체적으로 설명되지 않는다는 것입니다. `ACTION5`는 어떤 game에서는 "줍기"일 수 있고, 다른 game에서는 "회전"일 수 있습니다. `ACTION6`은 좌표 클릭이지만, 어느 좌표가 의미 있는지는 알려주지 않습니다. 그래서 처음 해야 할 일은 puzzle solution을 찾는 것이 아니라 **control discovery**, 즉 조작법을 알아내는 일입니다.
 
@@ -265,9 +265,16 @@ bundle = post("/api/cmd/RESET", {
 })
 
 guid = bundle["guid"]
-
-while bundle["state"] == "NOT_FINISHED":
-    action = choose_action(bundle, memory)
+memory = {"outcome": {}, "no_ops": set(), "tries": {},
+          "reset_from": set(), "hud_mask": set()}
+actions_used, max_actions = 0, 1000  # illustrative local budget
+while bundle["state"] != "WIN" and actions_used < max_actions:
+    if bundle["state"] == "GAME_OVER":
+        action = {"id": 0, "name": "RESET"}
+    else:
+        action = choose_action(bundle, memory)
+        if action is None:
+            break  # no legal candidate, even after a retry
 
     payload = {
         "game_id": game_id,
@@ -281,6 +288,7 @@ while bundle["state"] == "NOT_FINISHED":
     next_bundle = post(f"/api/cmd/{action['name']}", payload)
     update_memory(memory, bundle, action, next_bundle)
     bundle = next_bundle
+    actions_used += 1
 ```
 
 돌아오는 값도 교과서적인 `(observation, reward, done)` 한 줄이 아닙니다. 실제로는 이런 bundle에 가깝습니다.
@@ -289,10 +297,10 @@ while bundle["state"] == "NOT_FINISHED":
 {
     "game_id": "ls20-016295f7601e",
     "guid": "2fa5332c-2e55-4825-b5c5-df960d504470",
-    "frame": [[0, 0, 0, ...], [0, 3, 3, ...], ...],
+    "frame": [[[0, 0, 0, ...], [0, 3, 3, ...], ...]],
     "state": "NOT_FINISHED",
     "levels_completed": 0,
-    "win_levels": 254,
+    "win_levels": 7,  # example for a seven-level game
     "action_input": {"id": 6, "data": {"x": 12, "y": 34}},
     "available_actions": [1, 2, 3, 4, 6],
     "score": 0.0,  # API/toolkit response에 포함되는 경우가 많다
@@ -303,7 +311,7 @@ while bundle["state"] == "NOT_FINISHED":
 
 | Field | 확인할 수 있는 것 | 확인할 수 없는 것 |
 |---|---|---|
-| `frame` | 눈에 보이는 grid | object의 의미, 목표, 물리 규칙, 클릭할 만한 좌표 |
+| `frame` | 이번 action에서 나온 64×64 grid의 목록. 마지막이 안정된 화면입니다. | object의 의미, 목표, 물리 규칙, 클릭할 만한 좌표 |
 | `available_actions` | 지금 쓸 수 있는 action id | `ACTION6`에서 유용한 `(x, y)` 좌표 |
 | `state` | 진행 중인지, 이겼는지, 끝났는지 | 얼마나 이기기에 가까운지 |
 | `levels_completed` | 완료한 level 수 | 어떤 mechanic을 배웠는지, 왜 진행됐는지 |
@@ -316,15 +324,24 @@ while bundle["state"] == "NOT_FINISHED":
 처음 디버깅할 때의 느낌은 대략 이렇습니다. agent가 `ACTION6`을 `(12, 34)`에 보냈습니다. 그런데 다음 bundle을 보니 `frame`도 그대로이고, `levels_completed`도 그대로이고, `state`도 여전히 `NOT_FINISHED`입니다. 그럼 무엇을 배운 걸까요?
 
 ```python
+def settled_grid(bundle):
+    return bundle["frame"][-1]
+
+def board(bundle, memory):
+    mask = memory["hud_mask"]  # known (x, y) status cells, empty by default
+    return [[-1 if (x, y) in mask else value for x, value in enumerate(row)]
+            for y, row in enumerate(settled_grid(bundle))]
+
 def update_memory(memory, prev, action, nxt):
-    prev_grid = prev["frame"]
-    next_grid = nxt["frame"]
+    prev_grid = board(prev, memory)
+    next_grid = board(nxt, memory)
 
     changed = prev_grid != next_grid
     progress = nxt.get("levels_completed", 0) - prev.get("levels_completed", 0)
     state_changed = nxt["state"] != prev["state"]
 
     key = (hash_grid(prev_grid), canonical_action(action))
+    memory["tries"][key] = memory["tries"].get(key, 0) + 1
     memory["outcome"][key] = {
         "changed": changed,
         "progress": progress,
@@ -340,33 +357,43 @@ def update_memory(memory, prev, action, nxt):
 
 ```python
 def choose_action(bundle, memory):
-    grid = bundle["frame"]
+    grid = settled_grid(bundle)
     legal = bundle["available_actions"]
-    state_hash = hash_grid(grid)
+    state_hash = hash_grid(board(bundle, memory))
 
     candidates = []
     for action_id in legal:
         if action_id == 6:
-            for x, y in candidate_clicks(grid):
+            clicks = [(x, y) for x, y in candidate_clicks(grid)
+                      if (x, y) not in memory["hud_mask"]]
+            if not clicks:
+                clicks = [(x, y) for y in range(4, 64, 8) for x in range(4, 64, 8)
+                          if (x, y) not in memory["hud_mask"]]
+            for x, y in clicks:
                 candidates.append({"id": 6, "name": "ACTION6", "x": x, "y": y})
         else:
             candidates.append({"id": action_id, "name": f"ACTION{action_id}"})
 
-    candidates = [
-        a for a in candidates
-        if (state_hash, canonical_action(a)) not in memory["no_ops"]
-    ]
-
-    return rank_candidates(candidates, bundle, memory)[0]
+    fresh = [a for a in candidates
+             if (state_hash, canonical_action(a)) not in memory["no_ops"]]
+    if fresh:
+        return rank_candidates(fresh, bundle, memory)[0]
+    if state_hash not in memory["reset_from"]:
+        memory["reset_from"].add(state_hash)
+        return {"id": 0, "name": "RESET"}
+    return min(candidates, default=None, key=lambda a:
+               memory["tries"].get((state_hash, canonical_action(a)), 0))
 ```
+
+`RESET`도 action을 하나 씁니다. 모든 후보가 no-op이면 같은 화면에서 한 번만 초기화하고, 다시 그 화면을 만나면 가장 적게 시도한 행동을 고릅니다.
 
 작은 model을 학습시킨다면 training data도 이런 transition에서 나옵니다. 예를 들어 StochasticGoose 계열의 action learning은 처음부터 최종 goal을 예측하려 하지 않습니다. 더 작은 문제부터 잡습니다.
 
 ```python
 training_example = {
-    "grid_before": prev["frame"],
+    "grid_before": board(prev, memory),
     "action": encode_action(action),
-    "label_changed": int(prev["frame"] != nxt["frame"]),
+    "label_changed": int(board(prev, memory) != board(nxt, memory)),
     "label_progress": int(nxt["levels_completed"] > prev["levels_completed"]),
 }
 ```
@@ -432,18 +459,18 @@ ARC-AGI-3에서 agent는 각 game의 level을 순서대로 진행합니다. 환�
 
 | State | 의미 |
 |---|---|
-| `NOT_FINISHED` | 아직 level이 진행 중입니다. agent가 다음 action을 골라야 합니다. |
-| `WIN` | 현재 level의 objective를 만족했습니다. 이 level은 완료로 기록됩니다. |
-| `GAME_OVER` | action budget이 끝났거나, game이 실패 상태에 들어갔습니다. 보통 `RESET`만 의미 있는 action입니다. |
+| `NOT_FINISHED` | 게임이 진행 중입니다. 마지막을 제외한 각 level을 마치면 이 상태를 유지하고 `levels_completed`가 1 늘어납니다. |
+| `WIN` | `levels_completed`가 `win_levels`에 도달해 게임 전체를 이겼습니다. |
+| `GAME_OVER` | 이번 시도가 끝났습니다. 같은 `guid`로 `RESET`을 보내 현재 level을 다시 시작합니다. 실패한 시도와 level 초기화에 쓴 action도 누적됩니다. |
 
-초심자가 헷갈리기 쉬운 지점은 이것입니다. ARC-AGI-3의 objective는 자연어로 주어지지 않습니다. 환경은 "초록 버튼을 눌러 파란 문을 열고 빨간 block을 목표 지점에 놓으세요"라고 말해주지 않습니다. agent는 frame 변화와 score/state 변화만 보고 어떤 조건이 `WIN`으로 이어지는지 추론해야 합니다.
+초심자가 헷갈리기 쉬운 지점은 이것입니다. ARC-AGI-3의 objective는 자연어로 주어지지 않습니다. 환경은 "초록 버튼을 눌러 파란 문을 열고 빨간 block을 목표 지점에 놓으세요"라고 말해주지 않습니다. agent는 frame 변화와 score/state 변화만 보고 어떤 조건이 level 완료로 이어지는지 추론해야 합니다.
 
 따라서 "클리어"에는 두 층이 있습니다.
 
-1. **환경상의 클리어**: game state가 `WIN`이 됩니다.
-2. **점수상 의미 있는 클리어**: human baseline에 비해 너무 많은 action을 쓰지 않고 `WIN`에 도달합니다.
+1. **환경상의 클리어**: `levels_completed`가 1 늘어납니다. 모든 level을 완료하면 state가 `WIN`이 됩니다.
+2. **점수상 의미 있는 클리어**: human baseline에 비해 너무 많은 action을 쓰지 않고 level을 완료합니다.
 
-두 번째가 중요합니다. brute-force로 500번 헤매다가 `WIN`에 도달했다면, 사람 기준으로는 "깼다"고 말할 수 있어도 ARC-AGI-3 점수에서는 거의 의미가 없을 수 있습니다. 이 대회는 "언젠가 맞혔는가"가 아니라 "처음 보는 규칙을 얼마나 효율적으로 습득했는가"를 묻기 때문입니다.
+두 번째가 중요합니다. brute-force로 500번 헤매다가 level을 완료했다면, 사람 기준으로는 "깼다"고 말할 수 있어도 ARC-AGI-3 점수에서는 거의 의미가 없을 수 있습니다. 이 대회는 "언젠가 맞혔는가"가 아니라 "처음 보는 규칙을 얼마나 효율적으로 습득했는가"를 묻기 때문입니다.
 
 ### Public과 private split
 
@@ -526,39 +553,41 @@ def grid_changed(prev_grid, next_grid):
     return prev_grid != next_grid
 ```
 
+일부 게임은 화면 가장자리의 막대로 남은 step 수를 표시합니다. 제자리에서 벽을 향해 움직여도 막대가 줄어든다면 전체 화면을 비교할 때 매번 새 상태로 인식합니다. 행동과 관계없이 길이가 일정한 방향으로 변하는 막대를 확인한 뒤, 그 좌표만 `hud_mask`에 넣어 비교와 hash, 클릭 후보에서 제외합니다.
+
 실제 코드에서는 array comparison을 제대로 써야 하고, metadata를 어디까지 포함할지도 신중히 정해야 합니다. 하지만 아이디어는 단순합니다. 이 state에서 `ACTION1`을 했는데 같은 state가 나왔다면, 같은 state에서 `ACTION1`을 계속 고르지 않도록 막는 것입니다.
 
 이건 사소해 보이지만 무작위 agent가 action budget을 날리는 가장 큰 이유 중 하나를 줄여 줍니다. random exploration은 "무언가를 배웠다"와 "벽에 또 부딪혔다"를 구분하지 못합니다.
 
 ## 4. Scoring: RHAE
 
-ARC-AGI-3의 점수는 **Relative Human Action Efficiency**, 줄여서 **RHAE**입니다. 한 level $\ell$에 대한 기본 score는 다음과 같습니다.
+ARC-AGI-3의 점수는 **Relative Human Action Efficiency**, 줄여서 **RHAE**입니다. 완료한 level $\ell$에 대한 기본 score는 다음과 같습니다.
 
 $$
 s_\ell \;=\; \min\!\left(\left(\frac{h_\ell}{a_\ell}\right)^{2},\; 1.15\right)
 $$
 
-여기서 $h_\ell$은 human baseline action count이고, $a_\ell$은 agent가 그 level을 클리어하는 데 쓴 action 수입니다.
+여기서 $h_\ell$은 human baseline의 action 수이고, $a_\ell$은 agent가 그 level을 클리어하는 데 쓴 action 수입니다.
 
-human baseline은 대충 정한 숫자가 아닙니다. 공식 scoring methodology는 처음 보는 human player들의 action count를 기준으로 삼습니다. 평균이 아니라 upper median 계열의 기준을 쓰는 이유는, 한 명의 운 좋은 speedrun이나 한 명의 극단적으로 느린 run에 benchmark가 흔들리지 않게 하려는 것입니다. 즉, 이 기준은 "이론상 최단 경로"가 아니라 **처음 본 사람이 능숙하게 풀었을 때의 현실적인 효율**에 가깝습니다.
+human baseline은 게임을 처음 접한 사람들이 해당 level을 끝내기까지 쓴 action 수로 정합니다. 공식 scoring methodology에서 upper median을 쓰면 유난히 적거나 많은 action을 쓴 한 사람의 기록에 평균보다 덜 민감합니다. 따라서 이 값은 이론적으로 가능한 최단 경로와 다를 수 있습니다.
 
-중요한 설계 선택이 세 가지 있습니다.
+이 식을 적용할 때는 세 가지에 주의해야 합니다.
 
-- **제곱합니다.** agent가 사람보다 2배 느리면 ratio는 0.5지만, score는 $0.5^2 = 0.25$입니다. 절반이 아니라 25%만 인정됩니다.
-- **1.15 cap이 있습니다.** cap은 비율이 아니라 **제곱한 값**에 적용됩니다. 사람이 10 action에 푼 level을 agent가 2 action에 exploit처럼 풀어도, 그 level의 점수는 1.15에서 잘립니다.
-- **cutoff는 없습니다.** 이 글의 이전 판에는 "$5h$를 넘기면 0점"이라는 cutoff 규칙이 있었는데, 대회에 동봉된 채점 엔진(v0.9.8)을 직접 확인해 보니 그런 규칙은 없습니다. 완료하지 못한 level이 0점일 뿐, 완료한 level은 아무리 느려도 $(h/a)^2$로 연속 감쇠합니다. $5h$면 4%, $10h$면 1%입니다.
+- **제곱합니다.** agent가 사람이 쓴 action 수의 2배를 쓰면 ratio는 0.5지만, score는 $0.5^2 = 0.25$입니다. 절반이 아니라 25%만 인정됩니다.
+- **1.15 cap이 있습니다.** cap은 비율이 아니라 **제곱한 값**에 적용됩니다. 사람이 10 action에 푼 level을 agent가 2 action 만에 풀어도, 그 level의 점수는 1.15에서 잘립니다.
+- **Kaggle 채점기에는 cutoff가 없습니다.** 이 글의 이전 판에는 "$5h$를 넘기면 0점"이라는 cutoff 규칙이 있었는데, 대회에 동봉된 채점 엔진(v0.9.8)을 직접 확인해 보니 그런 규칙은 없습니다. 완료하지 못한 level이 0점일 뿐, 완료한 level은 action 수가 늘수록 $(h/a)^2$로 연속 감쇠합니다. $5h$면 4%, $10h$면 1%입니다. 반면 기술 보고서 4.3절에 나온 ARC Prize 자체 frontier model 평가에서는 API 비용을 줄이기 위해 한 level에서 $5h$에 도달하면 실행을 끝냈습니다.
 
-이 설계는 꽤 의도적입니다.
+각 규칙은 다음과 같은 행동을 점수에 반영합니다.
 
 | 설계 | 왜 필요한가 |
 |---|---|
 | Completion을 봅니다. | level을 실제로 끝내지 못한 agent가 높은 점수를 받으면 안 됩니다. |
 | Efficiency를 봅니다. | random search로 언젠가 맞히는 것은 인간 수준의 skill acquisition이 아닙니다. |
-| 제곱합니다. | 사람보다 조금 느린 것과 10배 느린 것을 강하게 구분합니다. |
-| 1.15 cap을 둡니다. | 한 level에서 exploit성 초고속 solve가 전체 평균을 왜곡하지 못하게 합니다. |
+| 제곱합니다. | 사람보다 action을 조금 더 쓴 경우와 10배나 쓴 경우의 점수 차이가 커집니다. |
+| 1.15 cap을 둡니다. | 한 level을 극히 적은 action으로 풀어도 전체 평균에 미치는 영향은 제한됩니다. |
 | 뒤 level에 더 큰 weight를 둡니다. | 앞 level은 tutorial에 가깝고, 뒤 level은 mechanic 조합과 transfer를 묻기 때문입니다. |
 
-game score는 level index로 가중한 평균입니다. 뒤 level일수록 더 중요하게 계산됩니다. 한 game에 $n$개 level이 있고, agent가 앞에서부터 $k$개 level을 순서대로 클리어했다면:
+game score는 level index로 가중한 평균입니다. 뒤로 갈수록 가중치가 커집니다. 한 game에 $n$개 level이 있고, agent가 앞에서부터 $k$개 level을 순서대로 완료했다면 다음과 같이 계산합니다.
 
 $$
 S_g
@@ -571,9 +600,9 @@ S_g
 S \;=\; \frac{1}{G}\sum_{g=1}^{G} S_g .
 $$
 
-첫 번째 항은 environment cap입니다. 앞 level 몇 개를 아주 빠르게 풀었다고 해도, 뒤 level을 못 푼 agent가 높은 game score를 받지 못하게 막는 장치입니다.
+첫 번째 항은 **environment cap**입니다. 완료한 level의 가중치 합을 전체 가중치 합으로 나눈 값입니다. 두 번째 항은 각 level에서 실제로 얻은 점수의 가중 평균입니다. 미완료 level은 0점으로 계산하고, 두 항 중 작은 값을 게임 점수로 정합니다. 마지막으로 $G$개 게임의 점수를 똑같은 비중으로 평균냅니다.
 
-Python으로 쓰면 대략 이런 모양입니다.
+이를 Python으로 구현하면 다음과 같습니다.
 
 ```python
 def rhae_score(games):
@@ -605,28 +634,28 @@ def rhae_score(games):
 |---|---|---|
 | Level score | 사람이 쓴 action 수 `h`와 agent가 쓴 action 수 `a`를 비교해 `min((h / a)^2, 1.15)`를 계산합니다. 완료하지 못한 level은 0점입니다. | "깼다"만으로는 부족하고, 사람에 비해 얼마나 효율적으로 깼는지를 반영합니다. |
 | Game score | 뒤쪽 level일수록 더 큰 weight를 주어 level score를 평균냅니다. | 쉬운 앞부분만 풀고 멈추는 agent가 과대평가되지 않도록 합니다. |
-| Completion cap | sequential하게 완료한 level까지만 점수 상한을 인정합니다. | 초반을 건너뛰고 운 좋게 뒤쪽 일부만 맞히는 shortcut을 막습니다. |
+| Completion cap | 순서대로 완료한 level의 가중치 비율로 점수의 상한을 정합니다. | 초반 level에서 얻은 보너스로 미완료 level의 점수를 대신할 수 없습니다. |
 | Benchmark score | hidden game들의 game score를 평균내고 0-100% scale로 보고합니다. | 특정 environment 하나에 overfit한 agent보다 넓게 일반화하는 agent를 높게 봅니다. |
 
 ### 숫자로 보는 예시
 
-human baseline이 10 action인 level이 있다고 해 보겠습니다.
+사람이 action 10번으로 끝낸 level에서 agent의 action 수만 달라지면 어떻게 될까요?
 
 | Agent action 수 | Ratio $h/a$ | 제곱 후 score | 의미 |
 |---:|---:|---:|---|
-| 8 | 1.25 | 1.15 (cap) | 사람보다 빨라도 제곱값은 1.15에서 잘립니다. |
+| 8 | 1.25 | 1.15 (cap) | 사람보다 적게 움직여도 1.15점까지만 받습니다. |
 | 10 | 1.00 | 1.00 | 사람과 같은 효율입니다. |
-| 20 | 0.50 | 0.25 | 2배 느리면 25%만 인정됩니다. |
-| 50 | 0.20 | 0.04 | 5배 느리면 4%만 인정됩니다. |
+| 20 | 0.50 | 0.25 | action을 2배 쓰면 25%만 인정됩니다. |
+| 50 | 0.20 | 0.04 | action을 5배 쓰면 4%만 인정됩니다. |
 | 100 | 0.10 | 0.01 | cutoff는 없지만, 여기까지 오면 사실상 0에 가깝습니다. |
 
-여기서 직관이 한 번 꺾입니다.
+표의 두 번째 행과 네 번째 행은 모두 level을 완료한 경우입니다.
 
-> **풀었다고 충분하지 않습니다.**
+> **같은 level을 끝냈는데도 두 점수는 25배나 차이 납니다.**
 
-랜덤 탐색으로 언젠가 클리어하는 agent는 level을 "완료"했을 수 있습니다. 하지만 사람이 10 action에 푼 것을 50 action에 풀면 4%만 인정됩니다. 이 대회가 묻는 것은 "결국 이겼나"가 아니라 "처음 본 문제를 얼마나 효율적으로 배웠나"입니다.
+사람이 10 action으로 끝낸 level을 agent가 50 action 만에 풀면 기준 점수의 4%만 받습니다. 이때 action 하나를 실행하는 데 걸린 시간은 점수식에 들어가지 않습니다.
 
-game cap도 중요합니다. 5-level game에서 agent가 level 1과 2만 완벽하게 풀었다고 해 보겠습니다. 그러면 최대 game score는:
+이번에는 level이 5개인 게임에서 agent가 level 1과 2만 풀었다고 해 보겠습니다. 이 게임의 environment cap은 다음과 같습니다.
 
 $$
 \frac{1 + 2}{1 + 2 + 3 + 4 + 5}
@@ -636,7 +665,7 @@ $$
 20\%.
 $$
 
-뒤 level을 못 풀면 앞 level을 아무리 빨리 풀어도 game 전체 점수는 높아지지 않습니다. 뒤 level이야말로 mechanic을 정말 이해했는지를 묻는 곳이기 때문입니다.
+두 level에서 모두 1.15점을 받았다면 가중 평균은 $1.15\times3/15=23\%$입니다. 이때는 environment cap이 적용돼 게임 점수가 20%로 제한됩니다. 반대로 두 level에서 각각 0.25점씩 받았다면 가중 평균은 $0.25\times3/15=5\%$입니다. 상한보다 낮으므로 5%가 그대로 게임 점수입니다.
 
 {% include interactive/article-lab.html id="arc-rhae" %}
 
@@ -649,8 +678,8 @@ human baseline이 20 action인 level을 두 agent가 모두 풀었다고 해 보
 
 | Agent | 사용한 action 수 | Level score | 해석 |
 |---|---:|---:|---|
-| A | 24 | $(20/24)^2 = 0.694$ | 조금 느리지만 의미 있는 클리어입니다. |
-| B | 90 | $(20/90)^2 = 0.049$ | 풀긴 했지만 action budget을 거의 태운 결과입니다. |
+| A | 24 | $(20/24)^2 = 0.694$ | 기준보다 action을 4번 더 썼습니다. |
+| B | 90 | $(20/90)^2 = 0.049$ | 기준보다 action을 70번 더 썼습니다. |
 
 completion count만 보면 A와 B는 같아 보입니다. RHAE에서는 전혀 다릅니다. 그래서 local report에는 최소한 다음이 들어가야 합니다.
 
@@ -684,7 +713,7 @@ public games
 | Holdout | candidate를 비교합니다. | 매 결과를 본 뒤 바로 tuning하지 않습니다. |
 | Final sanity | accidental overfit을 확인합니다. | 실제 submission 전에만 봅니다. |
 
-public game이 25개뿐이라 통계적으로 강한 split은 아닙니다. 그래도 모든 public game을 매번 tuning에 쓰는 것보다는 훨씬 낫습니다. development game에서는 좋아졌는데 holdout game에서 무너지면, Kaggle submission을 쓰기 전에 봐야 할 경고를 본 것입니다.
+public game이 25개뿐이라 통계적으로 강한 split은 아닙니다. 그래도 모든 public game을 매번 tuning에 쓰는 것보다는 훨씬 낫습니다. development game에서는 좋아졌는데 holdout game에서 무너지면, Kaggle에 제출하기 전에 과적합을 의심해 볼 수 있습니다.
 
 초심자용 report는 이렇게 단순해도 됩니다.
 
@@ -705,21 +734,22 @@ holdout:
   repeated_state_rate: 0.44
 ```
 
-이건 leaderboard에 올릴 만한 agent는 아닙니다. 하지만 디버깅 가능한 agent입니다. development game에서 배운 public game 전용 prior가 holdout으로 옮겨가지 않았고, holdout 실패의 주된 원인이 no-op과 loop라는 점을 보여줍니다. 단순한 `score = 0.00`보다 훨씬 쓸모 있는 신호입니다.
+이 기록을 보면 agent가 어디에서 막혔는지 알 수 있습니다. Development game에서 얻은 prior는 holdout에서 통하지 않았고, 특히 no-op과 loop가 자주 나타났습니다. 단순한 `score = 0.00`보다 훨씬 쓸모 있는 신호입니다.
 
-candidate를 비교할 때도 단일 metric 하나만 보지 않는 편이 좋습니다. 초반 local objective는 이런 식으로 잡을 수 있습니다.
+두 agent가 같은 수의 level을 풀었다면 무엇으로 차이를 가릴까요? 예를 들어 개발 초기에는 다음과 같은 local objective로 후보를 비교할 수 있습니다.
 
 $$
+\begin{aligned}
 J_{\text{local}}
-=
-0.35 \cdot \text{completed\_level\_rate}
-+ 0.25 \cdot \widehat{\text{RHAE}}
-+ 0.20 \cdot \text{late\_level\_reach}
-- 0.10 \cdot \text{no\_op\_rate}
-- 0.10 \cdot \text{repeat\_state\_rate}.
+&=0.35 \cdot \text{completed\_level\_rate}\\
+&\quad +0.25 \cdot \widehat{\text{RHAE}}\\
+&\quad +0.20 \cdot \text{late\_level\_reach}\\
+&\quad -0.10 \cdot \text{no\_op\_rate}\\
+&\quad -0.10 \cdot \text{repeat\_state\_rate}.
+\end{aligned}
 $$
 
-이 수식이 정답이라는 뜻은 아닙니다. 중요한 것은 어떤 agent를 고를 때 "많이 풀었나"만 보지 말고, "효율적으로 풀었나", "뒤 level까지 갔나", "action을 낭비하지 않았나"를 같이 보자는 것입니다. 나중에는 game별, level별로 weight를 다르게 줄 수 있지만, 처음에는 이런 단순한 composite score만으로도 후보 비교가 훨씬 안정됩니다.
+이 예시에서는 같은 수의 level을 풀더라도 action을 적게 쓰고 뒤쪽 level까지 도달한 agent가 유리합니다. 아무 변화도 일으키지 못한 action과 같은 상태를 반복한 비율은 감점합니다. 가중치는 개발 단계에서 정한 값이며 공식 채점식과는 다릅니다.
 
 ## 5. 대회 구조: 규칙, 상금, 마감
 
@@ -729,15 +759,16 @@ ARC-AGI-3는 **ARC Prize 2026**의 핵심 track 중 하나입니다. Kaggle code
 - **상금을 받으려면 open-source 공개가 필요합니다.** 정확한 milestone claim 절차는 주최 측 clarification을 봐야 하지만, prize-eligible solution은 공개되어야 합니다.
 - **Notebook-only submission입니다.** Kaggle overview 기준으로 CPU/GPU notebook runtime은 최대 9시간입니다. ARC Prize docs는 local starter kit도 제공합니다.
 - **Timeline**: 2026년 3월 25일 시작, 6월 30일과 9월 30일 milestone, 11월 2일 final submission, 11월 8일 paper due, 12월 4일 결과 발표입니다.
-- **ARC-AGI-3 prize pool**: 총 $850K입니다. 100% 에이전트를 위한 $700K Grand Prize, 확정 상금인 $75K Top Score Award, $75K milestone prize가 있습니다.
+- **ARC-AGI-3 prize pool**: 총 85만 달러입니다. 100%를 달성한 agent에 주는 Grand Prize가 70만 달러, Top Score Award와 milestone 상금이 각각 7만 5천 달러입니다.
 
 확정 상금은 다음처럼 나뉩니다.
 
-| Pool | Distribution |
+| Pool | Distribution (USD) |
 |---|---|
-| Top Score Award | $40K / $15K / $10K / $5K / $5K |
-| Milestone #1 | $25K / $10K / $2.5K |
-| Milestone #2 | $25K / $10K / $2.5K |
+| Top Score Award | 40,000 / 15,000 / 10,000 / 5,000 / 5,000 |
+| Milestone #1 | 25,000 / 10,000 / 2,500 |
+| Milestone #2 | 25,000 / 10,000 / 2,500 |
+{: .article-example-table }
 
 Kaggle code competition이 처음이라면 핵심 차이는 이것입니다.
 
@@ -873,9 +904,9 @@ Kaggle leaderboard가 여전히 2% 아래인데 public notebook과 연구 보고
 *장점:* public game에서는 매우 강합니다. 어떤 action이 실제로 frame을 바꾸는지 미리 scan하고, `_get_valid_actions()` 같은 내부 helper로 클릭할 좌표까지 추릴 수 있으면 search가 훨씬 쉬워집니다.<br>
 *한계:* 이 방식은 public source와 내부 구현에 기대는 부분이 많습니다. hidden/private game에서도 같은 방식의 source introspection이 가능하다고 가정하면 위험합니다. 따라서 이런 notebook은 "final solution"이라기보다, 어떤 search 장치가 도움이 되는지 배우는 참고 자료로 보는 편이 안전합니다.
 
-초심자에게 더 중요한 교훈은 "이 중 하나를 복사하라"가 아닙니다. 각 접근이 무엇을 가르쳐 주고, 어디서 실패하는지를 보는 것입니다.
+어떤 접근법을 고를지는 agent가 어디에서 막히는지에 따라 달라집니다. 관찰한 상태를 반복하는 문제와, 아직 보지 못한 상태를 예측하는 문제에는 각각 다른 정보가 필요합니다.
 
-| 접근 | 먼저 가르쳐 주는 것 | 먼저 실패하는 것 |
+| 접근법 | 잘하는 일 | 한계가 드러나는 지점 |
 |---|---|---|
 | Action-prediction RL | 어떤 action이 의미 있는 변화를 만드는가 | 그 변화가 왜 중요한가 |
 | State graph search | 같은 state를 반복하지 않는 법 | 아직 안 가본 state를 상상하는 법 |
@@ -1058,24 +1089,24 @@ score = (
 
 ## 8. Meta-game: scoring의 함정과 남은 질문
 
-이 부분은 forum을 읽어야만 알게 되는 실전 함정입니다.
+같은 agent를 평가해도 실행 설정에 따라 점수가 달라질 수 있습니다. 대회 forum에서 논의된 사례들입니다.
 
 - **`env.make()`를 여러 번 호출하면 위험할 수 있습니다.** 특히 parallelization 과정에서 process마다 scorecard를 열면 점수가 0이 되는 식의 문제가 생길 수 있습니다. main thread에서 한 번만 여는 방식을 지키는 것이 중요합니다.
-- **`MAX_ACTIONS = ∞` 같은 설정은 위험합니다.** recording이 커져 Kaggle storage quota를 터뜨릴 수 있습니다. logic error가 아니라 storage failure로 실패할 수 있습니다.
-- **agent가 human baseline을 볼 수 있나요?** `environment_info.baseline_actions` 같은 정보가 test game에서 의도적으로 노출되는지, 실제로 활용할 수 있는지는 2026년 6월 기준으로 조심스럽게 다뤄야 합니다. 확정된 사실처럼 쓰면 안 됩니다.
+- **`MAX_ACTIONS = ∞` 같은 설정은 위험합니다.** recording 파일이 커져 Kaggle storage quota를 초과하면 올바른 코드도 실행을 마치지 못할 수 있습니다.
+- **agent가 human baseline을 볼 수 있나요?** `environment_info.baseline_actions` 같은 정보가 test game에서 의도적으로 노출되는지, 실제로 활용할 수 있는지는 2026년 6월 기준으로 조심스럽게 다뤄야 합니다. 따라서 hidden game의 기준값을 미리 안다고 가정하기는 어렵습니다.
 - **코드 공개를 둘러싼 딜레마는 실제로 벌어졌습니다.** Duck이 공개된 뒤 복제본과 가벼운 변형이 leaderboard에 빠르게 늘었습니다. 주최 측도 Milestone #2에 가장 빨리 진입하는 방법으로 공개 template이나 submission을 복사해 수정하라고 안내합니다. 전체 baseline이 빠르게 좋아진다는 장점은 있지만, 점수만으로는 새로운 방법을 만든 팀과 공개 harness의 prompt를 바꾼 팀을 구분하기 어려워졌습니다.
-- **variance가 있습니다.** 같은 코드도 run-to-run 점수가 달라질 수 있습니다. 특히 낮은 점수대에서는 작은 차이가 순위를 크게 흔듭니다.
+- **실행할 때마다 점수가 달라질 수 있습니다.** 특히 낮은 점수대에서는 작은 차이로도 순위가 크게 달라집니다.
 
-작지만 중요한 실전 정보도 있습니다.
+실험할 때는 어떤 기록을 남겨야 하는지에 따라 실행 환경을 고릅니다.
 
 | 항목 | 의미 |
 |---|---|
-| Local offline | 빠릅니다. development와 분해 실험에 씁니다. online scorecard/replay는 없지만 iteration이 빠릅니다. |
-| Online API | scorecard와 replay를 남길 수 있습니다. 다만 rate limit과 API key 관리가 있습니다. |
+| Local offline | online scorecard와 replay는 없지만 짧은 시간에 조건을 바꿔 가며 비교할 수 있습니다. |
+| Online API | scorecard와 replay를 남길 수 있습니다. rate limit을 확인하고 API key를 관리해야 합니다. |
 | Kaggle submission | 실제 leaderboard scoring입니다. 제출 횟수와 runtime 예산이 제한되어 있으므로 마지막 확인용으로 써야 합니다. |
 | Scorecard | 여러 game run의 결과를 묶어 보는 기록입니다. 실패 원인을 추적하려면 scorecard보다 더 자세한 local log가 필요합니다. |
 | Replay | action sequence와 frame 변화를 다시 볼 수 있는 자료입니다. 사람이 실패를 이해하는 데 매우 중요합니다. |
-| Public notebook score | stale metric과 exploit history 때문에 그대로 믿으면 안 됩니다. |
+| Public notebook score | 당시 적용된 metric과 이후 대회 규칙이 달라졌는지 확인해야 합니다. |
 | Private leaderboard | 최종 standing의 핵심입니다. public game overfit은 여기서 드러납니다. |
 
 초심자가 가장 많이 하는 실수는 Kaggle submission을 local debugger처럼 쓰는 것입니다. 이 대회에서는 반대로 해야 합니다. local/offline에서 수백 번 망하고, 그 망한 이유를 log로 설명할 수 있을 때만 Kaggle submission을 써야 합니다.
@@ -1294,7 +1325,7 @@ while not done:
         goal_value = goal_heuristic(predicted)
         scored.append((novelty + uncertainty + goal_value, action))
 
-    action = max(scored)[1]
+    action = max(scored, key=lambda item: item[0])[1]
     next_state = step(action)
     memory.add(state, action, next_state)
     model.update(state, action, next_state)
@@ -1308,7 +1339,7 @@ while not done:
 - **Paper Prize track** — 점수뿐 아니라 방법론을 설명하는 paper도 별도 보상을 받을 수 있습니다.
 - **Kaggle medal/ranking** — portfolio 관점에서 의미가 있을 수 있습니다.
 - **진짜 open problem에 기여** — public game은 빠르게 풀리고 있지만, Kaggle 제약 안에서 hidden game에 일반화하는 성능은 여전히 바닥에 가깝습니다. 새 아이디어가 기여할 공간이 충분합니다.
-- **RL, world models, program induction 사이의 포지셔닝** — 학습 주제로도 매우 좋습니다.
+- **RL, world models, program induction의 관계** — 학습 주제로도 매우 좋습니다.
 
 ## 11. 제 생각
 
@@ -1318,13 +1349,13 @@ Milestone #1 결과를 보고 이 글의 이전 결론 하나를 분명히 정�
 
 현재 제가 가장 가능성 있게 보는 조합은 **local LLM harness + exact transition memory + 검증 가능한 executable hypothesis + disagreement-driven exploration + shortest-path replay**입니다. Learned action prior나 neural transition model도 이 구조 안에 들어갈 수 있습니다. 다만 환경에서 이미 정확히 확인한 사실까지 neural model의 불완전한 기억에 맡길 이유는 없습니다.
 
-7월 23일 기준 Kaggle leaderboard는 여전히 2% 아래인데, 공개 game은 더 큰 model과 더 많은 compute를 사용해 훨씬 높은 비율로 풀리고 있습니다. 이 간격은 변명해야 할 이상 현상이 아니라 이 대회의 연구 문제 그 자체입니다. 제한된 action과 compute 안에서, 처음 보는 세계를 상대로 과학자처럼 가설을 세우고 검증하는 과정을 어떻게 self-contained agent 안에 압축할 것인가요?
+7월 23일 기준 Kaggle leaderboard는 여전히 2% 아래지만, 공개 게임에서는 더 큰 model과 많은 compute를 사용해 훨씬 높은 점수를 얻었습니다. 이 차이가 제가 풀고 싶은 문제입니다. 제한된 action과 compute 안에서 self-contained agent가 스스로 가설을 세우고 검증하려면 무엇을 기억해야 할까요?
 
-이 대회의 질문은 "어떤 trick이 지금 leaderboard를 조금 올리는가"가 아닙니다. 더 근본적으로는:
+실제로 플레이를 지켜보면 다음 질문으로 돌아오게 됩니다.
 
 > 처음 보는 작은 세계 안에서, 시스템이 어떻게 실험하고, 기억하고, 모델을 만들고, 목표를 세우고, 계획하나요?
 
-그 질문이 좋아서 이 문제를 붙잡고 있습니다. 구축 과정도 계속 정리해 볼 생각입니다.
+그 질문이 좋아서 이 문제를 붙잡고 있습니다.
 
 ---
 

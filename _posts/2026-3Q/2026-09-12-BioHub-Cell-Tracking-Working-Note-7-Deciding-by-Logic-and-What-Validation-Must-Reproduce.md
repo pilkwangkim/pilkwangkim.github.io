@@ -200,7 +200,7 @@ False positives rose from $$19$$ to $$96$$, yet the simultaneous TP increase out
 ### 1.2 The Sanity Check on Public
 
 The Public sanity check tested the local decision on unseen embryos. Its reading was written before the score: $$0.947$$ or more would support the labels, $$0.944$$ to $$0.946$$ would be neutral, and below $$0.944$$ would mean the hand rows or the lower threshold hurt.
-It returned $$0.939$$, a loss of $$0.005$$ and below the adverse line written for that submission. It also lies outside the $$\pm0.002$$ tie band formalized on September 5–6 (Section 3). The band was a project reading rule, not the mathematical resolution of the rounded score.
+It returned $$0.939$$, a loss of $$0.005$$ and below the adverse line written for that submission. It also lies outside the $$\pm0.002$$ tie band formalized on September 5–6 (Section 3). The project set this band independently of the display precision.
 
 On the four example movies, which hold only three annotated divisions, v85's edge counts were exactly v83's. That made hidden division precision a plausible explanation, without measuring either hidden metric term.
 
@@ -213,7 +213,16 @@ J_{\mathrm{div}}=\frac{TP}{TP+FP+FN}.
 $$
 
 For additions that leave existing event matches unchanged, recover missed true divisions, and add counted false divisions, the division term improves when the added precision exceeds $$J_{\mathrm{div}}/(1+J_{\mathrm{div}})$$. This calculation holds the rest of the graph fixed. A real fork edit can also alter matching and edges, so the condition alone does not predict its total score effect.
-Locally the term is dominated by misses: $$J_{\mathrm{div}}$$ sat between $$0.06$$ and $$0.10$$, with $$127$$ of $$151$$ events missed, so its break-even precision was low, but not zero.
+Of $$151$$ local events, v83 missed $$143$$ and v85 missed $$127$$. Before the additions, v83 had $$J_{\mathrm{div}}=8/170\approx0.047$$, so the break-even precision was about $$0.045$$. After the additions, v85 had $$J_{\mathrm{div}}=24/247\approx0.097$$, raising the bar for further additions to about $$0.089$$.
+The denominator explains the cutoff. Write $D=TP+FP+FN$ and let $a$ count recovered misses and $b$ count additional false positives. The $a$ recovered events move from FN to TP, so only $b$ increases the denominator.
+
+$$
+\frac{TP+a}{D+b}>\frac{TP}{D}
+\iff aD>TP\,b.
+$$
+
+This gives $a>J_{\mathrm{div}}b$. Dividing by the number of newly scored predictions $a+b>0$ and rearranging yields the precision cutoff above.
+
 Note 6's probe would imply hidden division Jaccard near $$0.32$$ only if the hidden edge effect were negligible. The following calculation explores that hypothetical starting point.
 
 Start with hypothetical counts of 32 TP, 20 FP and 48 FN, giving $$J=0.32$$. The local additions had precision $$p=16/(16+77)\approx0.172$$. At the same precision, recovering 8 more true divisions would add about $$8(1-p)/p=38.5$$ false divisions. Jaccard would fall to $$40/(40+58.5+40)\approx0.289$$, a weighted score change of about $$-0.0031$$ if edges stayed unchanged. A larger loss near $$-0.01$$ would require worse precision: for example, 80 extra FP for the same 8 TP would give $$40/(40+100+40)\approx0.222$$.
@@ -236,7 +245,7 @@ And I withdrew Note 6's working expectation that division changes are not damped
 ### 2.1 A Second Batch, at the Precision Frontier
 
 If false divisions were the loss, the labels could still help at a stricter operating point.
-A second batch of $$500$$ items gave $$253$$ positives, and v86 shipped them at threshold $$0.90$$, scoring $$0.7591$$ locally with $$18$$ true and $$25$$ false divisions.
+The second batch of $$500$$ items added $$79$$ positives and $$186$$ negatives to the training table. Together with the original $$174$$ positives, that made $$253$$ positives. At a threshold of $$0.90$$, v86 scored $$0.7591$$ locally with $$18$$ true and $$25$$ false divisions.
 A simple heuristic favored v86: it weighted added forks by the precision of my labels in each score band ($$2{,}324$$ picks at an estimated $$0.825$$, versus $$2{,}242$$ at $$0.41$$ for v83). That estimate described my candidate judgments, not the scorer's matched events. It could motivate the test but could not predict official Jaccard without knowing which forks would count.
 The board returned $$0.943$$, a tie with v83, the kernel without hand labels: most of v85's loss was gone, and no gain showed.
 v85 and v86 had each changed the label table and the threshold together, so neither reading can say which change did what (clause C16).
@@ -267,7 +276,7 @@ v86 read $$0.943$$, $$0.001$$ from v83 on Public's $$29\%$$ share of the test, s
 I set the condition aside after its input was known and submitted v87.
 
 v87 returned $$0.946$$: $$+0.003$$ over v86, at the project's threshold for investigating a Public difference, and a tie with v83.
-If that single-axis step is real, it belongs to the runtime features, which locally did nothing without the labels ($$0.7489$$ on the old table, no true divisions).
+If that single-axis step is real, it belongs to the runtime features, which made little difference locally without the hand labels. On the original table at threshold $$0.75$$, the score was $$0.7536$$ ($$8$$ TP, $$18$$ FP) with the features and $$0.7535$$ ($$8$$ TP, $$19$$ FP) without them. Raising the threshold to v87’s $$0.90$$ with the features yielded no true divisions and scored $$0.7489$$, level with the unbranched base.
 
 The written rule of 2026-08-28, a response to a long stall, still named the board as the objective, though every selection of the previous week had been made locally.
 Over 2026-09-05 and 2026-09-06 I rewrote it:
@@ -292,7 +301,7 @@ On 2026-09-06 I wrote a plan with four lanes, each with a gate written before it
 The first three concern mechanisms the replay measures directly; each closed within two days on its own gate.
 
 **The association head missed its discrimination gate.**
-The AUC of the deployed heads' score margin between the two cases was $$0.610$$ and $$0.683$$, against a gate of $$0.70$$; a head trained with more than ten thousand real zebrafish divisions reached $$0.643$$, no better.
+The test asked whether a cell assigned to a neighboring track was actually the second daughter of a dividing cell or a neighbor that had moved in. The two deployed heads’ score margins yielded AUCs of $$0.610$$ and $$0.683$$, against a gate of $$0.70$$; a head trained with more than ten thousand real zebrafish divisions reached $$0.643$$, no better.
 The lane closed within hours of its pilot.
 
 **Rival-parent features did not improve the runtime verifier enough.**
@@ -366,7 +375,7 @@ where $$P$$ is the primary's field, $$S$$ the secondary's, and $$\mu$$, $$\sigma
 The formula treats differences in whole-frame mean and spread as calibration differences. Dense pseudo-label training also changes how much foreground a detector predicts, so this correction can move real peaks along with the background.
 On a bright example movie, the kernel's primary, an older all-train model, averages $$-14.7$$ over the frame.
 The student, trained on dense pseudo-labels, fires on $$10$$ to $$16\%$$ of voxels against $$3\%$$ for the primary, and averages $$-5.0$$: its whole-frame mean is about ten higher. Different foreground coverage and background logits can both affect that mean.
-Sliding it down by about ten drags its real peaks below the threshold too (Figure 2).
+Alignment lowers the student mean by about ten and scales deviations from it by $$\operatorname{clip}(\sigma_P/\sigma_S,0.5,2)$$. On the frame in Figure 2, this factor was about $$0.869$$ and every aligned student peak fell below the threshold.
 
 ![Peaks on one frame: primary 281, with the old secondary 253, student 644, aligned student 0, primary with student 25]({{ site.baseurl }}/assets/img/posts/2026-09-12-biohub-working-note-7/fig-02-alignment-peaks.png)
 _Figure 2. Peaks on one frame of a bright example movie, through the deployed path. Aligned by whole-frame statistics, the new detector left $$25$$ peaks where the primary alone had $$281$$. This is a mechanism on one frame, not a recall measurement._
@@ -377,8 +386,8 @@ _Figure 2. Peaks on one frame of a bright example movie, through the deployed pa
 
 The deployed-stack replay runs the deployed code with embryo-out weights, whose primaries sit at mean logits of about $$-6$$ to $$-9$$; in those tested compositions the aligned student added recall. That did not guarantee benign alignment for other weights.
 Local evaluation had never used the deployed primary. The submitted pair—the old all-train primary and the new student—therefore had no measured score before release.
-The regimes disagreed even on a movie's cell count: on one example movie with a supplied estimate of $$32{,}795$$ cells, the kernel produced $$18{,}423$$ nodes, a ratio of $$0.56$$, and the replay $$47{,}740$$, a ratio of $$1.46$$.
-Changes sensitive to node counts had thus been evaluated on graphs with excess detections in a movie where the submitted model pair missed many detections.
+The regimes disagreed even on a movie's cell count: on one example movie with a supplied estimate of $$32{,}795$$ cells, the v87 kernel produced $$18{,}423$$ nodes, a ratio of $$0.56$$, and the replay $$47{,}740$$, a ratio of $$1.46$$.
+Changes sensitive to node counts had thus been evaluated on graphs with excess detections on this movie, where v87 produced fewer nodes than the supplied estimate.
 
 Rerunning the kernel's own snapshot, command and environment without the repairs reproduced its output within a few nodes, making the validity repairs unnecessary to explain the collapse. The student alone over-detects ($$61{,}553$$ nodes on that movie), and only the blend collapses.
 Note 6 had found local validation replaying different code from the submission; this was the same gap one level down, because kernel-faithful had described the code, not the weights.
@@ -446,7 +455,7 @@ The control changed the teacher and used a standalone model on four movies at a 
 
 The proposed alignment fixes replaced whole-frame mean matching. I tested them first with the actual all-train weights on the four kernel-regime examples (C14).
 
-Four example movies in the kernel regime, using the deployed weights.
+The base in this separate CPU run scored about $$0.0004$$ above the v87 and v90 notebook outputs ($$0.889473$$), comparable to changing a single edge in the aggregate in Section 6.3. All deltas below use the base in this table.
 
 | Composition | Official score | Paired delta |
 | --- | ---: | ---: |

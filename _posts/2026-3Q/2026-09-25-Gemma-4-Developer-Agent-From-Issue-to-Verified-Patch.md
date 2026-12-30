@@ -91,9 +91,9 @@ article .content .mermaid * {
 }
 @media (max-width: 600px) {
   article .content .table-wrapper { overflow-x: auto; }
-  article .content table:not(.rouge-table) { min-width: 600px; }
-  article .content table:not(.rouge-table) th,
-  article .content table:not(.rouge-table) td { min-width: 110px; }
+  article .content table:not(.rouge-table, .article-example-table) { min-width: 600px; }
+  article .content table:not(.rouge-table, .article-example-table) th,
+  article .content table:not(.rouge-table, .article-example-table) td { min-width: 110px; }
 }
 </style>
 
@@ -257,8 +257,10 @@ example_service/
 An agent could search for `limit`, obtain dozens of matches, and edit the first promising
 one. It might insert a special case in `routes.py`. That could fix the web endpoint while
 leaving the command-line entry point broken, because both eventually call `limits.py`.
-Alternatively, it could change the shared helper too broadly and alter how empty strings
-are handled, even though the report says nothing about strings.
+A change to the shared helper can also affect inputs the report never mentions. Even the diff above
+relies on the assumption that the helper receives only `None` or an integer. For an empty string,
+the old code returned 10 and the new code returns the empty string. Check what each caller passes
+before changing a shared helper.
 
 The useful investigation follows the value. Where does the explicit zero enter? Where is
 it converted? At what point does it become ten? Which layer owns the distinction between
@@ -617,6 +619,16 @@ Suppose each conditional success rate is an illustrative 0.8. Then $0.8^4=0.4096
 or about 41%. Out of 100 starting attempts, about 80 complete the first stage, 64 the
 second, 51 the third, and 41 all four.
 
+| Stage | Overall pass rate | Expected out of 100 |
+|---|---:|---:|
+| Locate the code | 80% | 80 |
+| Choose an edit | 64% | 64 |
+| Apply the edit | 51.2% | About 51 |
+| Verify in a fresh setup | 40.96% | About 41 |
+{: .article-example-table }
+
+At stage three, 51.2% refers to all starting attempts. Among attempts that got through stage two, the same result gives $51.2/64=0.8$. The denominator determines which question the rate answers.
+
 The example shows why a model that often seems to understand the issue can still have a
 disappointing final score. Several opportunities to fail sit between understanding and
 verification. It also explains why traces matter: without them, a lower score does not
@@ -909,7 +921,7 @@ name from the issue and expand only after identifying relevant source or an inde
 |---|---|
 | Where is this API name, error text, or field used? | Text search in source files; no graph entry is required. |
 | Which indexed symbols are connected to this one? | `get_code_neighbors`; inspect the returned relationships. |
-| What is the connected code around these indexed symbols? | `get_code_subgraph`; select a bounded region. |
+| How do the selected symbols connect to one another? | `get_code_subgraph` returns only the listed symbols and the edges among them. To include surrounding code, first collect neighbors with `get_code_neighbors` and add them to the list. |
 | Which indexed code items resemble a known symbol? | `search_similar_code`; start from an existing embedding key or suffix. |
 {: .quick-summary }
 
@@ -929,6 +941,11 @@ to the handling of task-name and commit-name hard links, and also reports missin
 The zero-byte file sizes were checked against that listing; the async coverage measurements are
 the participant's findings. At that date, the host had acknowledged the report and was
 investigating.
+
+The same participant reported that the tools might be unavailable for empty files. In the
+released v22 `swegemma` source, the harness includes graph tool instructions in the prompt only
+if it finds at least one graph file and one embedding file each larger than 100 bytes. This check
+alone does not establish which tools the agent can actually call.
 
 That makes a useful first design requirement: **the agent must still navigate when graph
 lookup fails or an expected symbol is absent.** Ordinary file inspection, text search, and
@@ -1553,9 +1570,15 @@ Download and extract the host package wheelhouse, about 880.83 MB in the inspect
 
 ```bash
 mkdir -p wheelhouse
-kaggle datasets download metric/gemma-4-developer-agent-wheelhouse \
+kaggle datasets download metric/gemma-4-developer-agent-wheelhouse/21 \
   -p wheelhouse --unzip
+sha256sum wheelhouse/*.whl > results/wheelhouse.sha256
 ```
+
+The suffix `/21` selects the release available on the morning of September 25 (KST). Omitting it
+fetches the latest release. Version 29, released on October 8 (UTC), replaced `swegemma` 0.2.7
+with 0.2.10, so its wheels cannot satisfy the pin below. Several builds shared the 0.2.7 version
+number. Save the hashes as well to identify the exact files.
 
 Use a fresh environment on the GPU host. Install the organizer's packages with dependencies resolved for that host;
 do not install every wheel indiscriminately, since several are tied to a Python ABI and
@@ -1959,7 +1982,9 @@ success should not become a general claim.
 
 An **ablation** is a comparison that removes or changes one component to find out what it
 contributes. Turn graph tools on while keeping the prompt, base model, task set, and budget
-fixed, and the result can say something about graph access. Change all four at once, and
+fixed, and the result can say something about graph access. Before comparing, check the graph and
+embedding file sizes for each task and the tool list in its trace to verify that graph access was
+actually available. Change all four at once, and
 even a better score gives little guidance about which change helped. If the budget itself
 is the experimental variable, report the quality and time tradeoff explicitly rather
 than describing the conditions as identical.
@@ -2068,8 +2093,16 @@ as a model-backed tool called an `AgentTool`. A useful first role for a second a
 read-only investigation: identify likely files, explain a call path, and return a concise
 finding to the agent that edits.
 
-An `AgentTool` with `skip_summarization: true` is illustrated in the organizer's `sample_submission`. It can keep
-intermediate exploration out of the main agent's conversation history. It also introduces
+An `AgentTool` with `skip_summarization: true` is illustrated in the organizer's `sample_submission`. The child runs
+in a separate session regardless of that flag. `AgentTool` returns the last response without adding
+the intermediate conversation to the parent’s history. Changes to shared state can propagate separately.
+
+The flag skips the parent model call that would normally follow the tool result. Stock ADK 1.36.1
+treats the result as a final response, which can end the parent’s run there. If the parent needs to
+read the findings and edit the code, start with an explicit `skip_summarization: false` and check
+the trace for the edit step.
+
+Delegation also introduces
 another model invocation and another chance to misunderstand the task. Restrict its tools
 to its intended role, use the same permitted base model, and compare it against the one-agent
 control before increasing the hierarchy.

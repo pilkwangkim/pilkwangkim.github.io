@@ -79,9 +79,7 @@
   function cashLine(state) {
     const values = [[0, INITIAL_CASH]];
     for (const row of state.ledger) {
-      const day = row.type === 'end' ? row.day + 1 : row.day;
-      if (values.at(-1)[0] === day) values[values.length - 1][1] = row.cash;
-      else values.push([day, row.cash]);
+      if (row.type === 'end') values.push([row.day + 1, row.cash]);
     }
     return values;
   }

@@ -10,7 +10,7 @@ lang: ko
 translation_key: pokemon-tcg-working-note-1
 image:
   path: /assets/img/technical-covers/pokemon-tcg-working-note-1/cover.webp
-  alt: "replay로 학습한 행동 모방 모델과 규칙 기반 대안이 공개된 카드판을 보고 합법적 선택지를 평가하며, 이후 전체 게임으로 파일럿을 검증합니다."
+  alt: "공개된 게임 상태에서 가능한 행동을 학습 모델과 규칙 기반 pilot이 평가하고, 전체 경기를 치러 두 정책을 비교하는 과정"
   hide_caption: true
 interactive_labs: [games]
 ---
@@ -97,7 +97,7 @@ Meta Snapshot notebook의 덱 점유율 그래프와 날짜별 대진 기록을 
 
 #### 3.1 이 게임에서는 모든 정보를 볼 수 없다
 
-상대의 손패, 프라이즈 카드, 덱에 남은 카드까지 전부 확인할 수는 없습니다. 그래서 이 게임은 MDP보다 **partially observable Markov decision process(POMDP)**로 설명하는 편이 적절합니다. agent는 게임 상태의 일부만 보고 행동을 골라야 하기 때문입니다.
+상대의 손패와 프라이즈 카드, 덱에 남은 카드를 모두 확인할 수는 없습니다. Agent는 게임 상태를 일부만 관측하고 다음 행동을 골라야 합니다. 이런 상황을 **partially observable Markov decision process(POMDP)**로 나타낼 수 있습니다.
 
 | 용어 | 이 프로젝트에서의 뜻 |
 |---|---|
@@ -108,12 +108,12 @@ Meta Snapshot notebook의 덱 점유율 그래프와 날짜별 대진 기록을 
 | 보상 $r_t$ | 행동 뒤에 받는 학습 신호. 실제 목표는 최종 승패입니다. |
 | 상태 가치 $V(o)$ | 지금 상황에서 앞으로 얻을 것으로 기대하는 결과 |
 | 행동 가치 $Q(o,a)$ | 지금 특정 행동을 골랐을 때 기대하는 결과 |
-| advantage $A(o,a)$ | 그 행동이 현재 상황의 평균적인 선택보다 얼마나 나은지 나타내는 값 |
+| advantage $\mathrm{Adv}(o,a)$ | 그 행동이 현재 상황의 평균적인 선택보다 얼마나 나은지 나타내는 값 |
 
 #### 3.2 behavior cloning이 좋은 출발점인 이유
 {: id="32-행동-복제는-rl이-아니라-좋은-출발점이다" }
 
-Behavior cloning(BC)는 replay에 기록된 행동을 정답으로 삼아 기존 pilot의 선택을 모방하는 supervised learning 방법입니다.
+Replay에 기록된 행동을 정답으로 삼아 기존 pilot의 선택을 모방하는 supervised learning 방법을 **behavior cloning(BC)**이라고 합니다.
 
 $$
 \mathcal L_{BC}
@@ -127,7 +127,7 @@ BC는 보상을 직접 최적화하지 않으므로 엄밀히 말하면 RL에 �
 - 선택지의 형태와 특징 추출이 제대로 연결됐는지 빠르게 확인할 수 있습니다.
 - 이후 가치 학습, offline RL, self-play를 시작할 초기 정책으로 쓸 수 있습니다.
 
-제가 가장 먼저 할 일은 **policy를 학습할 수 있는 형태로 표현하고, 학습한 policy끼리 공정하게 비교할 방법을 갖추는 것**이었습니다.
+그래서 먼저 **행동을 고르는 규칙을 모델이 배울 수 있는 형태로 표현하고, 학습한 policy끼리 같은 조건에서 비교할 수 있도록 했습니다.**
 
 
 ---
@@ -147,19 +147,28 @@ features = steps[i][player].observation
 label    = steps[i + 1][player].action
 ```
 
-둘을 잘못 맞추면 모델은 엉뚱한 선택을 정답으로 배웁니다. 더 위험한 점은 이렇게 틀린 데이터로도
-정확도가 그럴듯하게 나올 수 있다는 것입니다. parser는 반드시 다음 조건을 확인해야 합니다.
+두 시점이 어긋나면 모델은 엉뚱한 행동을 정답으로 배웁니다. 이런 자료로도 겉보기에는 정확도가 높게 나올 수 있습니다.
+그래서 parser가 다음 조건을 확인하도록 했습니다.
 
 ```python
-select = steps[i][player]["observation"].get("select")
-action = steps[i + 1][player].get("action")
+def read_choice(steps, i, player):
+    state = steps[i][player]
+    if state.get("status") != "ACTIVE":
+        return None
+    select = state["observation"].get("select")
+    action = steps[i + 1][player].get("action")
+    if not select or not select.get("option") or action is None:
+        return None
 
-if not select or not select.get("option") or not action:
-    return None
-
-n_options = len(select["option"])
-assert all(0 <= idx < n_options for idx in action)
+    lo, hi = select["minCount"], select["maxCount"]
+    assert lo <= len(action) <= hi
+    assert len(set(action)) == len(action)
+    assert all(0 <= idx < len(select["option"]) for idx in action)
+    return select, action
 ```
+
+`minCount`가 0이면 빈 목록 `[]`도 ‘아무것도 고르지 않는다’는 뜻의 정답입니다. 상대 차례에는 이전 메뉴와
+기본값 `[]`가 남아 있을 수 있으므로 `status`가 `ACTIVE`인 행만 읽습니다.
 
 agent가 첫 호출에서 돌려주는 60장 덱 목록도 게임 중 행동과 따로 처리해야 합니다. 카드 ID 60개를
 선택지 인덱스로 착각하면 데이터 전체가 오염됩니다.
@@ -298,9 +307,11 @@ class OptionRanker(nn.Module):
 이 구조를 쓰면 선택지가 표시되는 순서가 바뀌어도 판단 기준은 그대로 유지됩니다. 선택지 수가 달라지는
 문제는 mask로 처리할 수 있습니다.
 
-여러 장을 골라야 할 때도 답을 고정 길이 벡터로 한꺼번에 내지 않습니다. 하나를 고르면 그 항목을 다음
-계산에서 빼고, `minCount`와 `maxCount`를 채울 때까지 점수를 다시 계산합니다. 학습 자료도 같은
-순서로 풀어 저장해야 학습할 때와 실제 게임에서 선택할 때의 과정이 어긋나지 않습니다.
+여러 장을 고를 때는 한 장씩 선택하고 이미 고른 카드는 mask로 제외한 뒤 나머지 카드의 점수를 다시 계산합니다.
+`minCount`만큼 골랐으면 그때부터는 선택을 끝내는 STOP도 후보에 넣습니다. STOP의 점수가 가장 높거나
+`maxCount`만큼 고르면 멈춥니다. 학습 자료에서도 선택 과정을 한 단계씩 풀어 쓰고, `maxCount`보다 적게
+고른 경우에만 마지막 정답으로 STOP을 넣습니다. 순서가 중요하지 않은 메뉴라면 정답에 속한 카드 중 아직
+고르지 않은 카드는 어느 것이든 다음 단계의 정답으로 인정합니다.
 
 #### 상태 특징
 
@@ -341,7 +352,7 @@ holdout    : 후보를 확정한 뒤 처음 도착한 미래 날짜
 
 팀은 하루 사이에도 코드를 바꿀 수 있습니다. 그래서 같은 팀과 덱 hash가 이어지더라도 약 100개 게임씩
 연속 구간(epoch)으로 나눠 보기도 했습니다. 이것으로 실제 코드 변경 시점을 정확히 알아낼 수는 없습니다.
-다만 서로 다른 운영 방식이 학습과 검증에 마구 섞이는 위험은 줄일 수 있습니다.
+다만 서로 다른 방식으로 운용한 경기가 학습과 검증에 뒤섞일 가능성은 줄어듭니다.
 
 #### 8.2 이긴 플레이어의 행동만 배우면 생기는 문제
 
@@ -381,7 +392,7 @@ opponent and phase accuracy
 mean chosen rank
 ```
 
-결국 전체 정확도 하나만 보고서는 pilot을 제대로 평가할 수 없었습니다.
+예를 들어 판단 100건 중 80건에서는 선택지가 하나뿐이고 나머지 20건 중 8건에서만 기존 pilot과 같은 행동을 골랐다고 합시다. 전체 top-1 정확도는 88%이지만, 실제로 선택의 여지가 있던 장면에서의 정확도는 8 / 20 = 40%입니다. 여기에 경기의 승패를 가른 결정이 얼마나 포함되는지는 따로 확인해야 합니다.
 
 
 ---
@@ -396,8 +407,7 @@ mean chosen rank
 가장 큰 착각은 offline top-1 정확도가 높으면 실제 pilot도 강할 것이라고 믿은 것이었습니다.
 
 Dragapult의 한 60장 덱은 로그에서 강한 상대를 만나고도 좋은 성적을 냈습니다. 이 덱으로 학습한
-pilot 역시 holdout top-1 정확도가 60%를 넘었습니다. 그런데 전체 게임을 충분히 돌려 보니 두 정책의
-승률은 각각 약 17.5%와 18.8%에 그쳤습니다.
+pilot 역시 holdout top-1 정확도가 60%를 넘었습니다. 그런데 전체 게임을 충분히 돌려 보니 두 정책의 score rate는 각각 약 17.5%와 18.8%에 그쳤습니다.
 
 왜 이런 일이 생겼을까요?
 
@@ -415,8 +425,8 @@ pilot 역시 holdout top-1 정확도가 60%를 넘었습니다. 그런데 전체
 
 > 모델이 자기 실수로 만들어낸 상태에서도 게임을 끝까지 잘 운영하나요?
 
-이것이 behavior cloning에서 말하는 distribution shift과 누적 오차입니다. DAgger가 현재 정책이 실제로 들어간 상황을
-다시 모아 학습하는 이유도 여기에 있습니다.
+행동 하나가 달라지면 다음에 마주치는 상황도 달라집니다. 이런 distribution shift가 누적되면 처음에는 작았던 실수가 뒤의 선택에 계속 영향을 줍니다.
+DAgger는 현재 policy가 실제로 방문한 상태에서 전문가에게 어떤 행동을 고를지 묻고 그 답을 학습 자료에 추가합니다.
 
 
 ### 10. 두 번째 오답노트: 아키타입 평균 정책은 특정 60장 덱의 운영법이 아니다
@@ -509,7 +519,7 @@ matchup의 우열이 거꾸로 나오면 benchmark 상대로 쓰지 않습니다
 ### 13. 네 번째 오답노트: 같은 데이터로 고르고 검증하면 holdout이 아니다
 {: id="13-네-번째-오답노트-같은-데이터로-고르고-검증하면-홀드아웃이-아니다" }
 
-여러 모델과 규칙 혼합 비율을 시험한 뒤 최고값만 고르면, 그 숫자에는 실력뿐 아니라 운도 섞입니다.
+여러 모델과 규칙을 섞는 비율을 바꿔 가며 시험한 뒤 최고 점수만 고르면, 우연히 좋은 결과를 낸 후보가 선택될 가능성도 커집니다.
 
 $$
 \hat p_{selected}=\max_i(p_i+\epsilon_i)
@@ -540,13 +550,15 @@ BC의 약점을 보완하려고 학습한 모델과 기존 규칙이 맡을 일�
 
 ### 14. 안전한 실전 정책: 학습 모델과 규칙을 섞는다
 
-실전에 제출할 때는 세 가지 점수를 가중 평균해 행동을 고릅니다.
+세 가지 점수는 척도가 달라 그대로 더하면 점수의 범위가 큰 쪽이 유리합니다. 먼저 같은 메뉴 안에서
+세 종류의 점수를 각각 순위나 softmax로 정규화합니다. softmax를 쓴다면 검증 데이터로 모델마다
+temperature를 따로 정합니다. 이렇게 얻은 점수 $\tilde s$를 가중 평균하며, 세 가중치의 합은 1입니다.
 
 $$
 s_{final}
-=w_e s_{expert}
-+w_g s_{global}
-+w_r s_{rule}
+=w_e\tilde s_{expert}
++w_g\tilde s_{global}
++w_r\tilde s_{rule}
 $$
 
 - `expert`: 특정 판단 유형, 게임 단계, 추정 상대에 맞춘 전문 모델
@@ -556,16 +568,19 @@ $$
 비슷한 장면을 충분히 학습했고 선택지 사이의 점수 차이도 뚜렷할 때만 모델의 비중을 높입니다. 상대를
 아직 파악하지 못했거나, 비슷한 학습 예시가 적거나, 점수 차이가 작으면 검증된 규칙으로 돌아갑니다.
 
+아래 예시는 한 가지만 고르는 메뉴입니다. 여러 개를 고를 때는 7절처럼 한 번 고를 때마다 점수를 다시 계산합니다.
+
 ```python
 if route_coverage < coverage_floor:
     return rule_choice(options)
 
-scores = w_model * model_scores + w_rule * rule_scores
+e, g, r = (menu_normalize(x) for x in (expert_scores, global_scores, rule_scores))
+scores = w_e * e + w_g * g + w_r * r
 
 if confidence(scores) < confidence_floor:
     return rule_choice(options)
 
-return legal_top_k(scores, min_count, max_count)
+return legal_top_k(scores, 1, 1)
 ```
 
 제출용 wrapper가 지켜야 할 조건은 다음과 같습니다.
@@ -592,12 +607,18 @@ matchup마다 다른 전문 모델을 쓰려면 먼저 상대 덱을 추정해�
 
 $$
 P(z\mid x_{visible})
-\propto P(z)\prod_{c\in x_{visible}}P(c\mid z)
+\propto P(z)P(x_{visible}\mid z)
+\approx P(z)\prod_{c\in x_{visible}}P(c\mid z)
 $$
 
 $z$는 상대 archetype이고, $x_{visible}$은 액티브와 벤치, 버린 카드, 붙은 에너지처럼 현재까지
 드러난 정보를 뜻합니다. 게임 초반에는 현재 ladder의 덱 비중을 사전확률로 쓰고, 카드가 새로 보일 때마다
 archetype별 확률을 갱신합니다.
+
+마지막 단계에서 각 카드의 확률을 곱한 것은 naive Bayes 근사입니다. 상대의 archetype을 알면
+어떤 카드가 공개될지가 다른 카드의 공개 여부와 무관하다고 가정한 셈입니다. 실제로는 같은 진화 계열의
+카드나 특정 카드를 찾아오는 카드가 함께 나오는 일이 많아, 같은 단서를 여러 번 반영하면서 확률을
+지나치게 높게 잡을 수 있습니다. 이후 날짜에 치른 경기로 확률을 보정한 뒤 router의 기준값을 정합니다.
 
 router는 다음 지표로 검증합니다.
 
@@ -684,14 +705,16 @@ $$
 \mathcal L_{AWR}
 =-w_t\log\pi_\theta(a_t\mid o_t,A_t),
 \qquad
-w_t=\min\left(w_{max},\exp\frac{\hat A_t}{\beta}\right)
+w_t=\min\left(w_{max},\exp\frac{\widehat{\mathrm{Adv}}_t}{\beta}\right)
 $$
+
+$\widehat{\mathrm{Adv}}_t=\hat R_t-\hat V(o_t)$는 실제로 얻은 return에서 그 상태의 예상 가치를 뺀 값입니다.
 
 [Advantage-Weighted Regression](https://arxiv.org/abs/1910.00177)은 먼저 value function을
 추정하고, 평균보다 좋았다고 판단한 행동을 더 큰 비중으로 따라 배우는 방법입니다. 기존 BC 학습 구조를
 거의 그대로 쓰면서도 게임 결과를 반영할 수 있어, 지금 구조에서 무리 없이 시도할 만한 다음 단계입니다.
 
-다만 $\hat A_t$를 단순히 "이긴 게임이면 +1"로 두면 안 됩니다. 다음을 함께 고려해야 합니다.
+다만 $\widehat{\mathrm{Adv}}_t$를 단순히 "이긴 게임이면 +1"로 두면 안 됩니다. 다음을 함께 고려해야 합니다.
 
 ```text
 최종 승패
@@ -755,8 +778,12 @@ $$
 가능하면 potential function $\Phi(o)$의 차이를 이용해 중간 보상을 만듭니다.
 
 $$
-r'_t=r_t+\gamma\Phi(o_{t+1})-\Phi(o_t)
+r'_t=r_t+\gamma\Phi(o_{t+1})-\Phi(o_t),\qquad \Phi(o_T)=0
 $$
+
+학습 목표와 같은 할인율 $\gamma$를 쓰고 게임이 끝났을 때 $\Phi$를 0으로 두면, 추가한 보상의 할인합에서
+중간 항은 서로 상쇄되고 $-\Phi(o_0)$만 남습니다. 이 값은 처음 상태가 같으면 어떤 행동을 하든 같으므로
+최적 정책이 바뀌지 않습니다. 마지막에도 프라이즈 차이를 그대로 쓰면 승패 외에 그 차이까지 보상하게 됩니다.
 
 potential function에는 프라이즈 차이, 당장 KO를 당할 위험, 다음 턴 공격 준비도, 자원 고갈 위험 같은 요소를
 작은 비중으로 섞을 수 있습니다. 그래도 다음 검사는 반드시 통과해야 합니다.
@@ -842,8 +869,8 @@ self-play를 시작한다면 상대를 한 정책으로 고정하지 않고, 여
 | 메타 변화 | 제출 뒤 상대 분포가 바뀜 | 날짜별 변화를 분리해 봅니다. |
 | 실행 문제 | 에러, 대체 행동, 시간 초과가 실제 ladder에서 증가 | 자체 대전 기록과 package 로그를 확인합니다. |
 
-핵심은 **고치기 전에 무엇이 잘못됐는지부터 재는 것**입니다. pilot이 원인이 아닌데 pilot만 계속
-다듬으면 로컬 점수만 오르고 실제 ladder와의 간격은 그대로 남습니다.
+먼저 **어떤 조건에서 로컬 경기와 실제 ladder의 결과가 달라지는지** 확인해야 합니다.
+상대 구성이 문제라면 pilot만 계속 바꿔도 로컬 점수와 실제 성적 사이의 차이는 그대로 남을 수 있습니다.
 
 
 ---
@@ -868,10 +895,10 @@ self-play를 시작한다면 상대를 한 정책으로 고정하지 않고, 여
 -> 한 번만 쓰는 미래 홀드아웃 평가와 결과 기록
 ```
 
-최근 하루치 로그에서는 양쪽 플레이어가 내린 판단 약 58만 건을 추출했습니다. 그중 60장 구성이 정확히
+최근 하루치 로그에서는 양쪽 플레이어가 내린 판단 약 58만 8천 건을 추출했습니다. 그중 60장 구성이 정확히
 같은 덱끼리 묶어 만든 학습 자료는 다음과 같습니다.
 
-| 대상 | 의사결정 수 | 날짜·정책 구간 분리 top-1 | 현재 해석 |
+| 대상 | 의사결정 수 | holdout top-1 (날짜 또는 정책 구간으로 분리) | 현재 해석 |
 |---|---:|---:|---|
 | 새 Spidops 60장 덱 | 12,228 | 54.9% | 여러 날짜를 묶어 다시 학습해야 합니다. |
 | Festival 60장 덱 A | 19,372 | 71.8% | 같은 날 데이터에는 잘 맞지만 이후 날짜의 데이터로는 아직 검증하지 않았습니다. |
@@ -1028,6 +1055,5 @@ RL을 처음 접한 시점으로 돌아간다면 다음 순서로 구현하겠�
 강한지, pilot이 강한지, 상대가 약한지, 같은 자료를 되풀이해 본 것인지 가려내지 못하면 어떤 점수든
 쉽게 잘못 읽게 됩니다.
 
-다음 Working Note에서는 여러 날짜에 걸친 같은 덱의 행동을 합치는 법, 중요한 판단의 표본을 늘리는
-법, 여러 teacher policy를 함께 쓰는 법, 날짜를 나눠 pilot을 검증하는 과정을 실제 실험 단위로 더 자세히
-다룰 예정입니다.
+같은 덱으로 여러 날에 걸쳐 쌓은 기록을 합칠 때는 중요한 판단이 충분히 포함됐는지, 서로 다른 teacher policy의 행동이 섞여 있지는 않은지 확인해야 합니다.
+Pilot이 실제 상대의 행동을 얼마나 잘 재현하는지는 학습에 쓰지 않은 이후 날짜의 경기에서 확인할 수 있습니다.

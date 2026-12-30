@@ -88,7 +88,7 @@ $$
 $$
 
 For this competition, `K = 3`.
-The score is therefore an average of recall for `GALAXY`, `QSO`, and `STAR`.
+The score is therefore an average of recall for `GALAXY`, `QSO`, and `STAR`. Predicting galaxy for every training row gives about 65.4% accuracy. With recall of 1 for galaxies and 0 for both other classes, balanced accuracy is (1 + 0 + 0) / 3 ≈ 33.3%.
 
 This changes the optimization target from row-level correctness to **class-wise coverage**.
 Class-weighted training and OOF class-multiplier search follow directly from this objective.
@@ -116,7 +116,7 @@ The raw input table is compact:
 | categorical context | `spectral_type`, `galaxy_population` |
 
 The statistical reading does not treat all columns as generic tabular fields.
-Each column is interpreted by the physical information it carries.
+Both categorical fields can be recovered from magnitude differences, or colors. Bin g−r at 0, 0.5 and 1 to recover `spectral_type`. For `galaxy_population`, u−r at or below 2.2 gives `Blue_Cloud` and larger values give `Red_Sequence`. These rules (competition discussion 703535) reproduce every train and test row.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-02-pg-s6e6-eda-gbdt-artifact-blend/fig-01-executive-dashboard.png" alt="PG S6E6 executive EDA dashboard" width="90%">
@@ -145,14 +145,14 @@ $$
 $$
 
 So `redshift` is not merely correlated with the target.
-It explains a large share of class-separating variation.
+Differences between class means account for about 55% of the total variation in redshift.
 
 The second signal is categorical purity.
-The strongest categorical field, `spectral_type`, reaches a maximum support-filtered class purity of about `0.94956`.
+Among categories with enough observations, `spectral_type` reaches a maximum class purity of about `0.94956`.
 `galaxy_population` reaches about `0.90285`.
 
-These values do not mean the categorical variables solve the problem.
-They mean the tree models should be allowed to exploit categorical splits, and the feature engineering should preserve interactions between categorical context and photometric/redshift behavior.
+Several classes still occur in the same bin.
+If the colors are already available, an ablation can test whether the bins and their interactions with redshift help.
 
 ## **3. Redshift Is A Separator, Not A Complete Rule**
 
@@ -170,7 +170,7 @@ The class medians tell the story:
 | `GALAXY` | `0.48196` |
 | `QSO` | `1.79889` |
 
-The intuition is:
+For `STAR`, a median of 0.05649 would correspond to roughly 16,500 km/s under a purely radial Doppler interpretation, implausible for a typical Galactic star. The sharp peak near zero in the SDSS17 reference appears to have spread out during data generation. Read these ranges relative to the other classes in the competition data.
 
 ```text
 STAR   -> near-zero redshift
@@ -210,15 +210,15 @@ $$
 m_a - m_b
 $$
 
-Because astronomical magnitude relates to flux by:
+Magnitude compares the measured flux with a reference flux on a logarithmic scale.
 
 $$
 m
-\propto
--2.5\log_{10}(F)
+=
+-2.5\log_{10}(F/F_0)
 $$
 
-a magnitude difference is equivalent to a flux ratio:
+With a common flux reference, subtracting magnitudes cancels the reference term. If the passbands use different references, the ratio below is between fluxes normalized to their respective references.
 
 $$
 \frac{F_a}{F_b}
@@ -226,7 +226,7 @@ $$
 10^{-0.4(m_a - m_b)}
 $$
 
-The feature set therefore contains both:
+Alongside both features below, the code tries magnitude ratios such as `u_div_g`. Magnitudes are logarithmic. The pairs 19 and 18, and 22 and 21, both give a flux ratio of about 0.398, yet 19/18 differs from 22/21.
 
 ```text
 u_minus_g, g_minus_r, r_minus_i, i_minus_z, ...
@@ -298,7 +298,7 @@ for a, b in color_pairs:
 
 ## **5. Why Redshift Is Expanded**
 
-`redshift` has the strongest raw effect size, but a single real-valued feature can still be awkward for tree models and neural artifacts.
+`redshift` has the strongest raw effect size.
 It is expanded into several forms:
 
 | Feature | Role |
@@ -307,26 +307,25 @@ It is expanded into several forms:
 | `redshift_sq` | amplify high-redshift regimes |
 | `redshift_log1p` | compress long right tail |
 | `redshift_signed_log1p` | preserve sign while compressing scale |
-| `near_zero_redshift` | mark likely stellar or local objects |
+| `near_zero_redshift` | mark a region enriched in `STAR` |
 | `high_redshift` | mark quasar-like regimes |
 | `very_high_redshift` | isolate extreme QSO-like cases |
 
-Conceptually, this is a basis expansion:
+The basis expansion keeps the original value alongside seven transforms, with $x_+=\max(x,0)$.
 
 $$
 x
 \rightarrow
 \phi(x)
 =
-\left[
-x,\ |x|,\ x^2,\ \log(1+x_+),\ \mathbf{1}(|x|<0.1),\ \mathbf{1}(x>1),\ \mathbf{1}(x>2)
-\right]
+\left[\begin{gathered}
+x,\ |x|,\ x^2,\ \log(1+x_+),\\
+\operatorname{sgn}(x)\log(1+|x|),\\
+\mathbf{1}(|x|<0.1),\ \mathbf{1}(x>1),\ \mathbf{1}(x>2)
+\end{gathered}\right]
 $$
 
-This lets different model families use the same physical feature in different ways.
-A tree can split on `high_redshift`.
-A neural artifact can use the smooth transformed value.
-A blend can benefit from both.
+A strictly increasing transform preserves the candidate partitions of an exact, axis-aligned tree. A split on `high_redshift` is already possible in one step on the raw value. Absolute value can instead isolate a two-sided interval around zero in one split. These features describe the GBDTs trained here. The imported RealMLP artifact may use different inputs.
 
 The feature space also includes interactions such as:
 
@@ -343,7 +342,7 @@ That is the right interpretation for a mixed stellar/galaxy/quasar classificatio
 ## **6. Astronomy-Oriented EDA Geometry**
 
 Astronomy-oriented EDA geometry sits closer to the measurement process than a plain feature-importance table.
-The useful signals are not just "which column is strong"; they are **where the class boundary bends** and **which feature families should be trusted as priors rather than labels**.
+The useful signals are not just "which column is strong"; they are **where the class boundary bends** and **how much the classes overlap within each color bin**.
 
 Categorical association can be summarized with Cramer's `V`:
 
@@ -361,17 +360,17 @@ The two categorical fields are not decorative:
 
 | Feature | Cramer's `V` With Class | Modeling Meaning |
 |---|---:|---|
-| `galaxy_population` | `0.59349` | strong population prior |
-| `spectral_type` | `0.52480` | strong spectral prior |
+| `galaxy_population` | `0.59349` | u−r binned at 2.2 |
+| `spectral_type` | `0.52480` | four bins of g−r |
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-02-pg-s6e6-eda-gbdt-artifact-blend/fig-05-astro-categorical-class-rates.png" alt="PG S6E6 categorical class-rate heatmaps" width="92%">
 </p>
 
-The heatmap explains why categorical variables are preserved and crossed with redshift flags.
+The heatmap shows the class mix within each color bin.
 `M` is almost entirely `GALAXY`; `O/B` leans heavily toward `QSO`; `Red_Sequence` is mostly `GALAXY`.
-But `Blue_Cloud` remains mixed, and several spectral groups still contain nontrivial minority classes.
-So these fields should act as **high-quality priors**, not deterministic replacement labels.
+But `Blue_Cloud` remains mixed, and several color bins still contain nontrivial minority classes.
+Here `M` means g−r ≥ 1 and `O/B` means g−r < 0. These are color bins, which explains why galaxies can dominate a group named after a stellar spectral type.
 
 The color-color plane then shows why the magnitude features are expanded into multiple color differences instead of reduced to one brightness score.
 
@@ -417,7 +416,7 @@ The dataset-level ECDF view separates competition drift from original-reference 
 </p>
 
 Train and test nearly overlap for `redshift`, `u-g`, `g-r`, and `u-z`.
-The original reference table is visibly different, especially in redshift and some photometric tails.
+The largest gap from the original is near zero redshift. For g−r and u−z the curves separate in the interior and converge again at the ends. The u−g curves nearly coincide.
 The raw diagnostic table also shows `-9999` sentinel values in original `u`, `g`, and `z`, while competition train/test have no such sentinel counts.
 That makes the original data useful for physical intuition, but risky as an unweighted validation proxy.
 
@@ -427,7 +426,7 @@ Finally, `alpha` and `delta` should be treated as sky geometry rather than ordin
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-02-pg-s6e6-eda-gbdt-artifact-blend/fig-09-astro-sky-projection.png" alt="PG S6E6 Mollweide projection of sky coordinates" width="84%">
 </p>
 
-The projection shows a survey footprint, not a uniformly sampled sphere.
+The survey covers only part of the sky. The horizontal ticks give right ascension α. The projection uses α − 180°, placing 180° at the center.
 Coordinate position may encode selection effects, but right ascension also wraps at `0 degrees / 360 degrees`.
 Periodic and spherical encodings are safer than raw-angle-only splits:
 
@@ -465,7 +464,7 @@ The full modeling consequence is:
 
 | EDA Geometry | Feature Consequence |
 |---|---|
-| categorical class-rate heatmaps | keep categorical features and use categorical crosses |
+| categorical class-rate heatmaps | test color bins crossed with redshift flags |
 | color-color overlap | use many color differences and flux-ratio transforms |
 | class-wise redshift ECDF | add redshift basis expansion and threshold flags |
 | train/test ECDF alignment | trust competition OOF more than original-reference validation |
@@ -585,6 +584,7 @@ for fold in range(N_FOLDS):
     trn_idx = np.where(fold_id != fold)[0]
     val_idx = np.where(fold_id == fold)[0]
 
+    # Omitted here: CatBoost auto_class_weights and sample_weight for the other GBDTs.
     model.fit(X_train.iloc[trn_idx], y[trn_idx])
 
     oof[val_idx] = normalize_probs(
@@ -716,21 +716,17 @@ This is an explicit correction for the metric.
 `STAR` is the smallest class, so it is promoted.
 
 That does not mean the model is pretending `STAR` is more common.
-It means the final decision rule is tuned for equal class recall rather than maximum raw accuracy.
+The decision rule targets the mean of class recalls. It gives each class equal weight in the metric without requiring identical recall values.
 
-This is the difference between probability estimation and metric-optimal classification:
-
-$$
-p(y=c \mid x)
-\quad \text{estimates class probability}
-$$
-
-but:
+For posterior probabilities calibrated to the training distribution, the balanced-accuracy rule divides by the class prevalence $\pi_c$ before choosing a label.
 
 $$
-\arg\max_c \lambda_c p(y=c \mid x)
-\quad \text{chooses the label under the target metric}
+\hat y=\arg\max_c \frac{p(y=c\mid x)}{\pi_c}
 $$
+
+This would give `STAR` about 4.56 times the multiplier for `GALAXY`. But the optimum of class-weighted cross-entropy is proportional to $w_c\,p(y=c\mid x)$. Our GBDTs already upweight rare classes during training. That may partly explain the smaller ratio of about 1.65 chosen on OOF data, although the training weights of the imported RealMLP are unknown. Treat the blended outputs as decision scores.
+
+Suppose the scores for galaxy, quasar and star are 0.50, 0.15 and 0.35. Galaxy initially has the highest score. After multiplication, the scores are approximately 0.385, 0.153 and 0.446, so the submitted label is star. These scores need not sum to 1.
 
 The final submission class share reflects this:
 
@@ -740,7 +736,7 @@ The final submission class share reflects this:
 | `QSO` | `0.202899` | `0.208047` |
 | `STAR` | `0.143283` | `0.159731` |
 
-The shift is not arbitrary. It is a consequence of optimizing recall balance.
+Relative to the training labels, the submissions contain a smaller share of the most common class and a larger share of the rarest. Label shares alone cannot reveal how recall changed.
 
 {% include interactive/article-lab.html id="predictive-multipliers" %}
 
@@ -786,7 +782,7 @@ The feature evidence explains **why** the transformations exist:
 | magnitudes are logarithmic | use color differences and flux ratios |
 | color-color and redshift ECDF geometry are class-conditional | use nonlinear local learners rather than one-threshold rules |
 | sky coordinates have survey-footprint structure | encode angular geometry instead of only raw degrees |
-| categorical purity is high | preserve categorical splits and crosses |
+| categorical purity is high | ablate bins and crosses against the original colors |
 | train/test raw drift is small | trust fold-based competition OOF more than original-reference assumptions |
 | class prior is imbalanced | optimize balanced accuracy, not ordinary accuracy |
 
@@ -806,7 +802,7 @@ $$
 $$
 
 On a strong tabular baseline, most remaining gain comes from small residual error corrections.
-The improvement is modest, but it is backed by OOF evidence rather than by a blind average.
+We used the same OOF rows to choose blend weights, class multipliers and the final candidate `dirichlet_blend_22`. Both the score of 0.969191 and the gain of 0.001062 may therefore be optimistic.
 
 ## **15. Summary**
 

@@ -73,7 +73,7 @@ def bte_streaming(mobile=False):
     f.line(X(0),Y(.5),X(4),Y(.5),MUTED,1.7,dash=True)
     for which,color in ((0,BLUE),(1,GOLD)):
         f.path([(X(t),Y(relaxed_occupations(t)[which])) for t in ts],color,3.8)
-    f.text(X(2.1),Y(.74),"Equilibrium 0.5",24,MUTED)
+    f.text(X(1.75),Y(.74),"Conserved mean 0.5",24,MUTED)
     footer=1285 if mobile else 650
     if mobile:
         # Keep the legends outside the centered time-axis label at this baseline.

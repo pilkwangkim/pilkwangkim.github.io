@@ -370,11 +370,25 @@ article > header .responsive-cover,
 
 @media (max-width: 575.98px) {
   .technical-article .content {
-    table:has(thead th:nth-child(3)) { min-width: 32rem; }
-    table:has(thead th:nth-child(4)) { min-width: 40rem; }
+    table:where(:not(.article-example-table)):has(thead th:nth-child(3)) { min-width: 32rem; }
+    table:where(:not(.article-example-table)):has(thead th:nth-child(4)) { min-width: 40rem; }
     table:not(.rouge-table) th,
     table:not(.rouge-table) td { padding: 0.55rem 0.7rem; }
   }
+}
+
+/* Keep short examples together without squeezing larger results tables. */
+.content .table-wrapper > table.article-example-table {
+  width: 100%;
+  min-width: 0;
+  :is(th, td) {
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    vertical-align: middle;
+    @media (max-width: 575.98px) { padding: 0.5rem 0.35rem; }
+  }
+  code { white-space: normal; }
 }
 
 .series-nav .series-nav-label { display: block; color: var(--text-muted-color); font-size: 0.85rem; }

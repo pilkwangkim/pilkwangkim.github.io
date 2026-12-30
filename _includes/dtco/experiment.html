@@ -1,0 +1,13 @@
+{% assign exp_key = include.lab | default: page.dtco_id %}
+{% assign dtco_exp = site.data.dtco.articles[exp_key] %}
+<section id="lab-dtco-{{ exp_key }}" class="dtco-lab tex2jax_ignore" data-dtco="{{ exp_key }}" data-language="{{ page.lang }}" data-local-editor-skip aria-labelledby="experiment-title-{{ exp_key }}">
+  <h3 id="experiment-title-{{ exp_key }}" data-toc-skip>{{ dtco_exp.title[page.lang] | escape }}</h3>
+  <p class="dtco-lead">{{ dtco_exp.lead[page.lang] | escape }}</p>
+  <div class="dtco-desk">
+    <div class="dtco-controls"></div>
+    <div class="dtco-live"><div class="dtco-charts">{% for plot in dtco_exp.plots %}<img loading="lazy" alt="{{ dtco_exp.title[page.lang] | escape }} · {{ forloop.index }}" src="{{ plot.src | relative_url }}" width="560" height="{{ plot.height }}">{% endfor %}</div>
+    <output aria-live="polite">{{ dtco_exp.initial[page.lang] | escape }}</output></div>
+  </div>
+  <p class="dtco-note">{{ dtco_exp.note[page.lang] | escape }}</p>
+  <noscript>{% if page.lang == 'ko' %}기본 조건의 결과입니다. 직접 값을 바꾸려면 JavaScript를 켜 주세요.{% else %}Default result. Enable JavaScript to change the inputs.{% endif %}</noscript>
+</section>

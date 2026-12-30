@@ -59,8 +59,7 @@ for (const w of [0, .1, .49, .5 - 1e-12, .5, .5 + 1e-12, .51, 1, 3]) {
       close((plus.a - minus.a) / (2 * h), p.derivative, 1e-8);
       close((plus.derivative - minus.derivative) / (2 * h) + p.derivative + w ** 2 * p.a, 0, 2e-8);
       const x = .23, xp = m.chargeProfile(x + h, s, w), xm = m.chargeProfile(x - h, s, w), tp = m.chargeProfile(x, s + h, w), tm = m.chargeProfile(x, s - h, w);
-      close(-(tp.densityFraction - tm.densityFraction) / (.05 * 2 * h) + (xp.current - xm.current) / (4 * Math.PI * h), 0, 2e-8);
-      close(m.chargeProfile(x, s, w).continuityResidual, 0);
+      close(-(tp.densityFraction - tm.densityFraction) / (.0005 * 2 * h) + (xp.current - xm.current) / (4 * Math.PI * h), 0, 2e-8);
     }
   }
 }
@@ -68,7 +67,11 @@ for (const s of [0, 1, 12, 100]) { close(m.chargeMode(s, .5).a, Math.exp(-s / 2)
 for (const omega of [.1, .5, 1, 3]) {
   const u=m.chargeUnits(omega);
   close(u.density*m.E**2/(u.permittivity*u.mass),(omega/u.tau)**2,1e12);
-  close(u.initialAmplitude/u.density,.05);
+  close(u.initialAmplitude/u.density,.0005);
+  close(m.chargeProfile(0, 0, omega).densityFraction, .0005);
+  close(u.length, 10e-6, 1e-16);
+  close(u.pressureRatio, .009473765728943724 / omega);
+  check(u.pressureRatio < .095);
   close(u.q*u.length,2*Math.PI);
   close(u.fieldScale*u.permittivity*u.q/(m.E*u.initialAmplitude),1);
   close(u.currentScale*u.q*u.tau/(m.E*u.initialAmplitude),1);
@@ -173,13 +176,15 @@ for (const id of factories.keys()) for (const ko of [false, true]) {
     roundTrip(lab, id, ko); lifecycle++;
   }
   if (id === 'drude-charge') for (const omega of [.1, .45, .5, .55, 1, 3]) for (const time of [0, .1, 2, 12]) {
-    assert.equal(lab.state.write({ omega, time }), true); assert.equal(Number(lab.metrics[4].textContent), 0); roundTrip(lab, id, ko);
+    assert.equal(lab.state.write({ omega, time }), true); roundTrip(lab, id, ko);
+    assert.equal(lab.metrics[3].textContent, omega > .5 ? Math.sqrt(omega ** 2 - .25).toFixed(4) : '—');
+    assert.equal(lab.metrics[4].textContent, (.009473765728943724 / omega).toFixed(4));
     const charts=lab.ctx.view.children.slice(0,4).map(e=>e.attrs.spec), u=m.chargeUnits(omega), p=m.chargeMode(time,omega);
-    assert.deepEqual(JSON.parse(JSON.stringify(charts.map(c=>[c.x,c.y]))),[[[0,1.2],[-3.5,3.5]],[[0,100],[-3.5,3.5]],[[0,100],[-1,1]],[[0,100],[-3,3]]]);
-    close(charts[0].markers[0].x,time/10); close(charts[0].markers[0].y,u.initialAmplitude/1e22*p.a);
-    charts[1].series[0].points.forEach(([x,y])=>close(y,u.initialAmplitude/1e22*p.a*Math.cos(2*Math.PI*x/100)));
-    charts[2].series[0].points.forEach(([x,y])=>close(y,u.fieldScale/1e6*m.chargeProfile(x/100,time,omega).field));
-    charts[3].series[0].points.forEach(([x,y])=>close(y,u.currentScale/1e9*m.chargeProfile(x/100,time,omega).current));
+    assert.deepEqual(JSON.parse(JSON.stringify(charts.map(c=>[c.x,c.y]))),[[[0,1.2],[-3.5,3.5]],[[0,10],[-3.5,3.5]],[[0,10],[-1,1]],[[0,10],[-3,3]]]);
+    close(charts[0].markers[0].x,time/10); close(charts[0].markers[0].y,u.initialAmplitude/1e20*p.a);
+    charts[1].series[0].points.forEach(([x,y])=>close(y,u.initialAmplitude/1e20*p.a*Math.cos(2*Math.PI*x/10)));
+    charts[2].series[0].points.forEach(([x,y])=>close(y,u.fieldScale/1e6*m.chargeProfile(x/10,time,omega).field));
+    charts[3].series[0].points.forEach(([x,y])=>close(y,u.currentScale/1e9*m.chargeProfile(x/10,time,omega).current));
   }
   if (id === 'drude-quiz') {
     for (let question = 0; question < 5; question++) for (let selected = -1; selected < 3; selected++) {

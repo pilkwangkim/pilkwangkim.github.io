@@ -165,7 +165,7 @@ def plot_bookkeeping(data, destination, mobile=False):
         ax.axvspan(data["mu_right"], data["mu_left"], color="gold", alpha=0.18,
                    label=r"$[\mu_R,\mu_L]$" if ax is available else "_nolegend_")
         ax.axvline(data["selected_energy"], color="#7d3c98", ls="--", lw=1.5,
-                   label=r"Selected $E_\star$" if ax is available else "_nolegend_")
+                   label=r"Selected $E_{\mathrm{res}}$" if ax is available else "_nolegend_")
         ax.set_xlabel("Energy E (eV)")
         ax.set_xlim(0, data["energy"][-1])
         ax.set_ylim(ymin, ymax)
@@ -250,7 +250,7 @@ def plot_summary(data, visual, destination, mobile=False):
     current_ax.axvspan(data["mu_right"], data["mu_left"], color="gold", alpha=0.15,
                        label=r"$[\mu_R,\mu_L]$")
     current_ax.axvline(data["selected_energy"], color="#7d3c98", ls="--", lw=1.2,
-                       label=r"Selected $E_\star$")
+                       label=r"Selected $E_{\mathrm{res}}$")
     current_ax.text(0.97, 0.97,
                     (rf"area $=I={data['current_nA']:.4f}$ nA" "\n"
                      rf"$\Delta I_{{\rm bond}}/\bar I={data['bond_relative_spread']:.2e}$"),

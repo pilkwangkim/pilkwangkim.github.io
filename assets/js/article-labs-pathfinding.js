@@ -107,7 +107,8 @@
       if (!map.edges) validateMap(map);
       if (o.movement === 8 && o.heuristic === 'manhattan' && !o.hValues) throw new Error('Manhattan is not admissible for this eight-direction cost model');
       this.n = map.edges ? map.edges.length : map.cells.length;
-      this.g = Array(this.n).fill(Infinity); this.parent = Array(this.n).fill(-1); this.discovered = new Set([map.start]);
+      this.g = Array(this.n).fill(Infinity); this.parent = Array(this.n).fill(-1); this.parentCost = Array(this.n).fill(0);
+      this.discovered = new Set([map.start]);
       this.closed = new Set(); this.frontier = new Set([map.start]); this.expandedOrder = []; this.selectedOrder = [];
       this.current = null; this.path = []; this.done = false; this.found = false; this.expanded = 0; this.reopened = 0; this.stale = 0; this.sequence = 0; this.maxFrontier = 1;
       this.queue = []; this.head = 0;
@@ -139,7 +140,11 @@
       if (u === this.map.goal) {
         this.done = true; this.found = true;
         for (let v = u; v !== -1; v = this.parent[v]) this.path.push(v);
-        this.path.reverse(); return entry;
+        this.path.reverse();
+        // Greedy can improve ancestors after the goal was queued. Sum the
+        // actual incoming edges of the reconstructed path, including parallel edges.
+        this.pathCost = this.path.reduce((sum, v) => sum + this.parentCost[v], 0);
+        return entry;
       }
       this.closed.add(u); this.expanded++; this.expandedOrder.push(u);
       let edges = this.map.edges ? this.map.edges[u] : neighbors(this.map, u, this.options.movement);
@@ -149,8 +154,11 @@
         if (!Number.isFinite(cost) || cost <= 0) throw new Error('These teaching models require positive edge costs');
         if (simple && this.discovered.has(v)) continue;
         const tentative = this.g[u] + cost;
-        if (tentative < this.g[v]) {
-          this.g[v] = tentative; this.parent[v] = u; this.discovered.add(v);
+        // Only the diagonal grid mixes 1 and sqrt(2). Abstract graphs can have
+        // arbitrarily small real improvements, so keep their comparisons strict.
+        if (tentative < this.g[v] && (this.map.edges || this.options.movement !== 8 || !sameCost(tentative, this.g[v]))) {
+          this.g[v] = tentative; this.parent[v] = u; this.parentCost[v] = cost;
+          this.discovered.add(v);
           // An admissible but inconsistent h may improve a state already expanded.
           if (this.closed.delete(v)) this.reopened++;
           this.insert(v);
@@ -165,7 +173,7 @@
       const seen = new Set();
       return entries.filter(e => e.g === this.g[e.id] && !this.closed.has(e.id) && !seen.has(e.id) && seen.add(e.id));
     }
-    get cost() { return this.found ? this.g[this.map.goal] : Infinity; }
+    get cost() { return this.found ? this.pathCost : Infinity; }
   }
   const runSearch = (map, options) => new Search(map, options).run();
   function priorityTests(expression) {

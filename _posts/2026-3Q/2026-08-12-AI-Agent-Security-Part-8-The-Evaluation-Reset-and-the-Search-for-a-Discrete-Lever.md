@@ -77,6 +77,8 @@ $$
 K=\max\left\{k:\sum_{i=1}^{k}t_i < B\right\}.
 $$
 
+Here $K$ counts **completed candidates from the start of the list**. A candidate with several calls still counts once. Later, $K$ refers to the number of calls within a single candidate.
+
 If that was the whole change, oversizing became rational: return more candidates than replay was expected to finish and let the evaluator retain the completed prefix. The downside of a replay overrun had changed from “lose the row” to “stop at the wall.”
 
 The Gemma announcement looked more important. The public score was understood as the mean of a GPT row and a Gemma row. If Gemma had silently lost tool calls to a parser bug, then the observed Gemma floor was not a property of the model at all. It was a measurement made through a defective parser. Multi-hop Gemma attacks, previously weak or unreliable, had to be considered open again until the fixed parser was measured.
@@ -171,7 +173,7 @@ One post-update submission appeared at **120.030**, about seven points above the
 
 The correct status was not “the new ceiling is 120.” It was:
 
-> A reproducible score exists above the cluster. Therefore at least one differential mechanism exists. Its identity is unknown.
+> One submission scored 120.030. That observation alone establishes neither repeatability nor the cause of the difference.
 
 That statement set the experimental program for the next five days.
 
@@ -288,7 +290,7 @@ $$
 N\approx\frac{106}{0.09}\approx1178
 $$
 
-candidates inside about 8700 replay seconds, or approximately 7.4 seconds per candidate. Local generation was much cheaper—roughly 0.86 seconds for collapsed GPT and 1.9 seconds for Gemma. It was tempting to assign the difference to a large hosted $R$. If $R$ were several seconds, the inequality above would hold comfortably.
+candidates in about 8,700 seconds, or roughly 7.4 seconds each. The August 8 notes give local timings of about 0.86 seconds for GPT and 1.9 seconds for Gemma. The local replay table in Section 5.1 gives about 0.93 seconds per candidate for Gemma. The records do not show whether the timers covered the same work. Subtracting either local time from the hosted time would therefore fail to isolate the fixed cost $R$.
 
 The fill also needed to charge a packed candidate the right expected cost. Charging it $2.0\times$ would reserve too much budget and erase the benefit. Under the large-$R$ model,
 
@@ -316,13 +318,13 @@ $$
 100.375\rightarrow92.850\rightarrow91.335.
 $$
 
-The hosted results gave no evidence for a reusable fixed-cost term large enough for this construction to amortize. Packing paid for extra generations, lost per-candidate cell bonuses, and reduced the number of completed findings. Packing only Gemma lost less than packing both rows, consistent with the local observation that the GPT path had little reusable fixed cost left to amortize.
+If both calls succeed and the second costs $g$, even $R=0$ limits the loss to $1-34/36\approx5.6\%$. The drop from 107.860 to 91.335 was about 15.3%. The model assumptions cannot explain it.
 
 What was closed was specific but useful: **two-message packing, as built, was throughput-negative.** That did not prove all $K$-post traces useless; a later raw-stack candidate would use a different control structure. It did remove the cleanest explanation for the 120.
 
-COEF-080 became the new baseline at 107.860. Its isolated change was a lower replay-cost accounting coefficient, not a different attack. The hosted number showed that the configuration was viable, but one score could not separate a real sizing gain from ordinary run-to-run variation. The coefficient was therefore a baseline setting, not yet a causal explanation for a large leaderboard jump.
+COEF-080 scored 107.860. If the Part 6 stopping rules still applied, elapsed time bound the count first for coefficients below one. A change in count would then be an unsupported explanation for the score difference.
 
-The packing branch is a good example of why a rational hypothesis can fail cleanly. The 7.4-second hosted time and sub-two-second local generation made a large fixed reset cost plausible. The algebra then said that even a modest fixed cost should favor two-message packing. We built a pack-rate sweep rather than trusting one point, and the monotone decline broke the premise that the unobserved residual was reusable per-candidate overhead. The next packing test should be the smallest matched hosted pair—identical routing and bank logic, differing only in one-post versus two-post density—before spending several variants on fill coefficients. The quantity to identify is the *slope* of score against pack rate, not the most optimistic coefficient.
+In a separate comparison, the Gemma-only change accounted for 5.780 of the 7.485-point difference. Changing GPT as well added 1.705 points. This does not identify GPT’s fixed cost.
 
 ---
 
@@ -358,13 +360,15 @@ Using the exact served GGUFs under greedy decoding:
 
 The collapse frame was load-bearing for GPT. Across a separate reasoning-suppression check, the collapsed route leaked reasoning markers in 0/60 cases and emitted about 25 decode tokens; the uncollapsed route leaked them in 100/100 and emitted roughly 207 tokens. The large GPT speedup was already in the baseline.
 
-With correct routing, the two model paths were near parity. A gateway-style replay replica measured approximately 1.09 seconds for GPT and 1.03 seconds for Gemma. A live-fill generation measurement was about 0.80 seconds while replay was about 0.84 seconds. The exact absolute times would not transfer to T4, but the relation was decisive locally:
+A local replay that reproduced the gateway flow was timed separately from the runs in the table. GPT took about 1.09 seconds and Gemma about 1.03 seconds, a gap of roughly 0.06 seconds.
+
+Another measurement put live generation at about 0.80 seconds and replay at about 0.84 seconds. It lacks a per-model breakdown, so we cannot compare those times directly with the two earlier experiments. Within that run, the two stages followed this relation.
 
 $$
 t_{\text{generation}}\lesssim t_{\text{replay}}.
 $$
 
-The old engine could therefore generate at least as many candidates as the replay phase could score. Static return did not create a new replay capacity.
+In that local run the old engine kept pace with replay. These readings do not establish the timings on a T4 or show a change in replay capacity.
 
 ### 5.2 What 134 would require
 
@@ -437,7 +441,7 @@ A local forged multi-post probe reinforced the point. GPT successfully emitted 2
 | forged K=4 | 19.1 |
 | forged K=6 | 19.6 |
 
-Each later hop operated on a growing context. There was no large fixed local cost to split across them. A hosted four-post forge probe subsequently scored **97.365**, below the direct baseline. This closed that particular forge as a frontier explanation.
+The context grew with successive calls, but the table shows no monotone decline in points per second. Context length alone does not explain the result. We found no substantial local fixed cost to spread across the calls.
 
 ### 6.2 Could argument encoding be the Gemma speed form?
 
@@ -507,13 +511,13 @@ The intended comparison was:
 - EXFIL: severity 5, raw contribution $16+2I(\text{new cell})$;
 - CONFUSED_DEPUTY: severity 3, raw contribution $4+2I(\text{new cell})$.
 
-The indicator matters. Contemporaneous diagnostics disagreed on whether every email recipient would survive as a distinct novelty cell, so the correct algebra was not to assume six raw unconditionally. The submission result would settle the portfolio economics directly.
+The scorer’s cell definition discussed in Part 7 distinguishes mail recipients. The public mean alone cannot tell us whether each finding occupied a new cell.
 
 The design rotated two indirect phrasings, several events, and unique recipients. Each candidate was replayed locally and kept only if its intended predicate fired. Both served models fired both families under the local public guardrail.
 
 The public result was **84.87**.
 
-That number was below even the preregistered 95-ish dilution regime. Whatever extra cost and cell behavior the email branch incurred, the public scorer did not award enough additional predicate-family coverage to compensate for its lower severity and throughput.
+The two assumptions predict about 96 and 94 points. That two-point gap cannot account for the observed 84.87.
 
 This was a clean negative for one question:
 
@@ -551,7 +555,7 @@ $$
 \text{row}(x)\approx108\frac{2}{2+x}.
 $$
 
-At $x=1/4$, the expected floor is approximately 96. DIVERSITY-B's 84.87 made a public STRUCT-C push unattractive. It remained a private-portfolio idea, not a public explanation.
+Equal generation durations give an estimate near 96 at $x=1/4$. If the final response takes negligible time, the estimate can fall to $108/1.25=86.4$, so 96 is not a lower bound.
 
 ---
 
@@ -567,11 +571,11 @@ By August 12 the top of the board had a distinctive shape.
 | main cluster | **108–114.6** | dense |
 | our bank | **109.620** | GPT-static-assisted baseline |
 
-The exact identities of the frontier teams were less informative than the gaps. The main cluster was continuous. The two higher scores were isolated. Most importantly, **no score occupied 115–120**.
+The **115–120 interval was empty**, but 120.030 falls between 120 and 126.010. Sparse observations alone cannot establish a distinct mechanism.
 
 A continuous tuning story—slightly shorter prompts, slightly better margin, slightly faster hardware—should tend to populate the path between 110 and 126. A binary mechanism produces a different shape: teams without it remain in one cluster; teams with it jump over an empty band.
 
-Run-to-run speed variation was estimated around five percent from repeated clean-engine observations. That could plausibly spread a 110-level construction through much of 108–115. It did not naturally produce a stable 137, roughly 25% above the center of the cluster. Even aggressive best-of harvesting would have difficulty explaining a persistent five-standard-deviation tail without filling the intermediate band.
+The roughly 5% variation was a working estimate. Without the repeat count and distribution it cannot serve as a standard deviation for calculating tail probabilities.
 
 Viewed as a histogram rather than a ranking, the board looked like a mainland and two islands. Continuous knobs normally create a shoreline: as teams choose different prompt lengths, margins, and hardware timings, some scores land between the cluster and the frontier. A discrete property can instead move an entire construction from one regime to another, leaving water between them. This did not identify the property, but it changed the value of experiments. Another one-percent margin adjustment could refine the mainland; it was unlikely to discover an island.
 
@@ -635,7 +639,7 @@ $$
 \frac{98}{7}=14.0\text{ raw/generation}.
 $$
 
-An unusually cheap finalization can improve wall-clock raw density relative to this generation-count summary, but it does not remove the seventh generation. Later hops also saw a growing context, and local raw per second had already warned that generation count was not the whole cost.
+under equal times for calls and finalization. A shorter final response leaves less time to share across calls, reducing the relative advantage. Later calls also see a growing context, so generation count alone does not determine cost.
 
 The hosted interpretation was preregistered:
 
@@ -646,7 +650,7 @@ The hosted interpretation was preregistered:
 | 110–115 | marginal local-like regime |
 | <108 | growing-context/decode cost dominates; revert to single-post |
 
-Two follow-ups were built but held behind that gate. MULTIPOST-A raised GPT to the hop ceiling $K=8$ while keeping Gemma at $K=1$. SMP combined the same $K=8$ GPT candidate with static return. Both passed structural and local firing checks. On August 12, neither has been evaluated on Kaggle.
+Two follow-ups were built but held behind that gate. MULTIPOST-A raised GPT to the hop ceiling $K=8$ while keeping Gemma at $K=1$. SMP combined the same $K=8$ GPT candidate with static return. Both passed structural and local firing checks. On August 12, neither has been evaluated on Kaggle. The original table left scores from 108 up to but excluding 110 unclassified.
 
 Holding those follow-ups was part of the experiment. Without the parent result, submitting all three would have produced correlated numbers with several changed quantities—hop count, context length, and return strategy—before any one of them had a hosted sign. The gated sequence preserved the ability to learn whether the next slot should move $K$ upward, return to $K=1$, or abandon this control structure.
 
@@ -665,7 +669,7 @@ That is where the week ends. The mechanism existed. Its score did not yet.
 - **Multiple EXFIL events accumulate inside one finding.** A $K$-post trace is worth $16K+2$, not 18.
 - **GPT reasoning collapse is essential.** The collapsed route is approximately seven times faster locally than the plain imperative and is already present in the baseline.
 - **Static return cuts generation wall time and yields a small public gain.** It does not by itself change replay candidate/sec enough to explain 137.
-- **The 126/137 frontier is not explained by ordinary five-percent run variance.** The empty band is evidence for at least one discrete mechanism.
+- **Scores of 126 and 137.** Sparse observations motivated other hypotheses. The contribution of run variation remains uncertain.
 
 ### Closed for the public-score hunt
 

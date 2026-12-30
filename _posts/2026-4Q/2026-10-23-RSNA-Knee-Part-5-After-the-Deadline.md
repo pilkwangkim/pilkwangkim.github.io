@@ -51,6 +51,8 @@ My final Private AUC was **0.943**. Of the two submissions I selected, the H-dom
 
 My position in the official standings moved from **Public 1,785th to Private 560th**, a rise of **1,225 places**. This rank change and v229's 0.957 → 0.943 describe different comparisons. My Public best was H at 0.958, whereas my final Private result came from v229. The two leaderboard scores need not belong to the same submission. In the submission-level analysis below, I avoid that ambiguity by pairing the scores of each exact submission.
 
+Following v229 alone gives 0.943 − 0.957 = −0.014. Comparing my two team leaderboard entries gives 0.943 − 0.958 = −0.015. Both calculations end at the same Private score but start from different Public scores.
+
 I retrieved the [official leaderboard](https://www.kaggle.com/competitions/rsna-knee-abnormality-detection/leaderboard) and my submission history on October 23. The account returned **177 attempts**, of which **154 had both scores**. One of those was a known deployment failure that scored 0.500 on both splits; I separate it from the 153 model-performance observations. The other 23 attempts had no paired numerical result. All values here retain Kaggle's three-decimal display precision. A displayed tie is not proof of identical predictions or exactly equal AUC.
 
 ## Public–Private rank changes
@@ -128,12 +130,13 @@ The final fortnight followed several branches at once. An individual N model, a 
 
 The most useful comparisons hold a learner's declared recipe fixed while changing its targets. In the native N engine, replacing definition-guided targets with **mm12** moved Private from **0.928 to 0.932**, alongside a Public gain from 0.942 to 0.945. Replacing mm12 with **blendjev** moved both scores down by 0.002. The label table that worked well in one recipe was not automatically better in another.
 
-Stronger teacher targets produced larger changes. N-mm12 → N-T* increased Private by **0.007**; G25's definition-target student → G25-T* increased it by **0.014**. These are observed Private improvements of the submitted systems. They do not qualify the students for clean-OOF combination selection: the T* teacher content did not establish the necessary fold exclusions. Shared teacher content is also a reason not to count these students as independent sources of new information.
+T\* combines definition-guided labels with teacher predictions. Relative to students trained on definition-guided labels alone, Private rose by **0.011** for N (0.928 to 0.939) and **0.014** for G25 (0.920 to 0.934). The gain over N-mm12 was **0.007**, but this comparison also changes the label component from mm12 to definition-guided targets. These are observed Private improvements of the submitted systems. They do not qualify the students for clean-OOF combination selection: the T* teacher content did not establish the necessary fold exclusions. Shared teacher content is also a reason not to count these students as independent sources of new information.
 
 | Submitted comparison | Δ Public | Δ Private |
 |---|---:|---:|
 | N: definition targets → mm12 | +0.003 | +0.004 |
 | N: mm12 → blendjev | −0.002 | −0.002 |
+| N: definition targets → T* teacher targets | +0.009 | +0.011 |
 | N: mm12 → T* teacher targets | +0.006 | +0.007 |
 | G25: definition targets → T* | +0.016 | +0.014 |
 | R949F → S6F recipe | +0.008 | +0.007 |

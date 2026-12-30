@@ -398,9 +398,9 @@ Return to the **800 ps** period in [Figure 1C](#two-samples). The right register
 
 The right D can switch from 0 to 1 **between 75 and 800 ps**, in the gap between those two intervals.
 
-Take the unbuffered path, the red trace in [Figure 1D](#first-edge). To isolate the effect of data delay, keep both clock arrivals fixed. Suppose the same path delivers data as early as **65 ps** under one operating condition and as late as **770 ps** under another.
+Consider the unbuffered case in [Figure 1D](#first-edge). Two paths end at the right D. They start at different registers that receive the clock at the same time. Keep launch and capture clock arrivals fixed. New data arrives at **65 ps** via a short path with little logic and at **770 ps** via a long path through logic and long wires.
 
-**Why check both extremes?** Looking only at 770 ps, we might conclude that the old 0 is safe well past 75 ps. Yet under the faster condition it lasts only 65 ps, 10 ps too little. Compare the **earliest arrival with the lower bound (75 ps)** and the **latest with the upper bound (800 ps)**.
+**Why check both extremes?** Looking only at 770 ps, we might conclude that the old 0 is safe well past 75 ps. Yet the short path preserves it for only 65 ps, 10 ps too little. Compare the **earliest arrival with the lower bound (75 ps)** and the **latest with the upper bound (800 ps)**.
 
 Reports that start the clock at its source, as in [Figure 1B](#clock-routes), use different timestamps. Add the 100 ps it takes the clock to reach the left CK to every time above. The window becomes **175–900 ps** and the two arrivals become **165 ps and 870 ps**. The early arrival still misses by 10 ps. In Figure 6, **Logic + RC** denotes the gates and wiring between the registers.
 
@@ -459,7 +459,7 @@ $$
 
 </details>
 
-Suppose a buffer adds b ps to both the earliest and latest arrivals. Each extra picosecond adds 1 ps to hold slack and subtracts 1 ps from setup slack. With times in ps, both slacks need to stay at or above zero.
+Suppose a shared buffer just before D adds b ps to both the earliest and latest arrivals. Each extra picosecond adds 1 ps to hold slack and subtracts 1 ps from setup slack. With times in ps, both slacks need to stay at or above zero.
 
 $$
 \begin{aligned}
@@ -525,7 +525,7 @@ An extra 8 ps still leaves hold 2 ps short. An extra 20 ps leaves 10 ps on both 
 
 </details>
 
-So far we have delayed both extremes on the same path by the same amount. In a larger circuit, the short path that fails hold may branch away from the long path that barely meets setup. A buffer after the fork can target just the short branch. To find that branch, we need to compare arrival times along different paths.
+So far we have delayed both paths at their shared endpoint by the same amount. In a larger circuit, the short path that fails hold may branch away from the long path that barely meets setup. A buffer after the fork can target just the short branch. To find that branch, we need to compare arrival times along different paths.
 
 <details class="ispd-proof" markdown="1">
 <summary>When the simple skew equation is insufficient</summary>
@@ -610,11 +610,11 @@ The [contest rules][rules] allow three kinds of data-path edits. We can insert o
 
 **Gate sizing** means choosing among cells that compute the same logic function. Why can two such cells run at different speeds? Even the step from 0 to 1 drawn as a vertical line in a timing diagram takes time on a chip. Raising the voltage on a wire requires supplying charge. Lowering it requires removing charge. The greater the **capacitance**, the more charge it takes to change the voltage by the same amount.
 
-A **transistor** inside a cell acts as a voltage-controlled switch. A lower **threshold voltage (VT)** usually helps it turn on sooner, but more current can leak through when it is off. A cell with greater **drive strength** can supply or remove more charge in a given time. The ×2 label in Figure 10 indicates a drive strength. It does not guarantee half the delay. How much delay it saves depends on the load from the wires and input pins it drives.
+A **transistor** inside a cell acts as a voltage-controlled switch. A lower **threshold voltage (VT)** usually lets it turn on sooner and carry more current once on. The load charges or discharges faster, at the cost of higher off-state leakage. A cell with greater **drive strength** can supply or remove more charge in a given time. The ×2 label in Figure 10 indicates a drive strength. It does not guarantee half the delay. How much delay it saves depends on the load from the wires and input pins it drives.
 
 | Edit | Why it can help | First thing to recheck |
 |---|---|---|
-| Change threshold voltage, VT | A lower threshold often reduces delay but increases leakage power. | Hold margin under fast conditions and leakage power across normal operating conditions |
+| Change threshold voltage, VT | A lower threshold often reduces delay but increases leakage power. | Hold margin at every corner and leakage power across normal operating conditions |
 | Change drive strength | A stronger output stage can charge a large load faster. | Input capacitance seen by the previous driver, cell width and available space |
 | Add, remove or replace a data repeater | Divide a long wire or move some receivers onto a separate net. A weak buffer can also delay an early arrival. | Polarity, transition time on each branch, placement and routing space |
 | Swap equivalent inputs | Connect the later signal to the pin with the shorter delay to the output. | Pin capacitances, routing access, delays on other arcs and logical equivalence at every output |
@@ -705,7 +705,7 @@ For a quick comparison, square and add the length fractions. The two positions g
 
 </details>
 
-If a path fails setup and there is no room for a buffer, try a faster cell that fits in the same place. Consider a two-input NAND gate in the contest’s [ASAP7 library][asap7]. Hold the input slew at 15 ps and the output load at 4.32 fF. With B high, a falling A makes Y rise. Lowering VT cuts the delay of this transition by **about 5.34 ps under slow conditions and 2.12 ps under fast conditions**. The same swap can add more setup margin than it takes away from hold.
+If a path fails setup and there is no room for a buffer, try a faster cell that fits in the same place. Consider a two-input NAND gate in the contest’s [ASAP7 library][asap7]. Hold the input slew at 15 ps and the output load at 4.32 fF. With B high, a falling A makes Y rise. Lowering VT cuts the delay of this transition by **about 5.34 ps under slow conditions and 2.12 ps under fast conditions**. If setup is tightest at the slow corner and hold at the fast corner, the two checks draw on different entries.
 
 <details class="ispd-proof" markdown="1">
 <summary>Lab · How many picoseconds does one ASAP7 NAND swap buy?</summary>
@@ -719,7 +719,7 @@ Open the [ASAP7 NLDM libraries][nldm] whose names contain `SIMPLE_RVT_SS` and `S
 | 10 ps | 21.4107 | 30.8339 | 17.2274 | 24.7196 |
 | 20 ps | 24.9434 | 34.3372 | 20.3672 | 27.8371 |
 
-All table entries are in ps. At the slow SS corner the estimated delay goes from 27.8813 to 22.5378 ps, a **5.3435 ps** saving. Repeat the calculation at the same slew and load in the files containing `SIMPLE_RVT_FF` and `SIMPLE_LVT_FF`. The estimate goes from about 15.0301 to 12.9096 ps, a **2.1205 ps** saving. The first number suggests a possible setup gain. The second tells us how much hold margin we might lose. Real input slew differs between corners, and a change in input capacitance requires updating the upstream driver first.
+All table entries are in ps. At the slow SS corner the estimated delay goes from 27.8813 to 22.5378 ps, a **5.3435 ps** saving. Repeat the calculation at the same slew and load in the files containing `SIMPLE_RVT_FF` and `SIMPLE_LVT_FF`. The estimate goes from about 15.0301 to 12.9096 ps, a **2.1205 ps** saving. With all other delays fixed, setup gains about 5.3 ps at SS and hold loses about 2.1 ps at FF. A short path through the same arc and transition also loses about 5.3 ps of hold margin at SS. Check hold at every corner. Real input slew differs between corners, and a change in input capacitance requires updating the upstream driver first.
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/nand-grid.svg" alt="Two NAND2 delay tables bracket the midpoint at 15 ps input slew and 4.32 fF output load, with B held high." width="540" height="580">
@@ -772,7 +772,7 @@ $$
 ### Which buffer gives the better PPA trade-off?
 {: #ppa }
 
-**Choose the small buffer for F/D in Figure 15.** Assume this path starts with the same timing as the [Section 3 lab](#timing). At a period of 800 ps (1.25 GHz) and skew of 40 ps, setup slack is +30 ps and hold slack is −10 ps. Suppose the earliest and latest arrivals shift by the same amount. We need at least 10 ps of extra delay to meet hold and can afford at most 30 ps before setup fails. If the small buffer adds 20 ps of path delay and the stronger one adds 8 ps, including load and wiring changes, only the small one fits that range.
+**Choose the small buffer for F/D in Figure 15.** Assume the earliest and latest arrivals at F/D are the same as the [Section 3 lab](#timing). At a period of 800 ps (1.25 GHz) and skew of 40 ps, setup slack is +30 ps and hold slack is −10 ps. Suppose the earliest and latest arrivals shift by the same amount. We need at least 10 ps of extra delay to meet hold and can afford at most 30 ps before setup fails. If the small buffer adds 20 ps of path delay and the stronger one adds 8 ps, including load and wiring changes, only the small one fits that range.
 
 **PPA** stands for **power, performance and area**. How much performance does one faster path buy? Suppose the small buffer leaves 10 ps of setup slack at F/D. That path alone could tolerate reducing the clock period from 800 to 790 ps. If another path on the same clock has just 3 ps of setup slack, **the period must be at least 797 ps**. Speeding up F/D again leaves that bound unchanged.
 
@@ -883,7 +883,7 @@ The [six public cases][bench] use the same standard cell library from [ASAP7][as
 
 In the first row, AES has 248 ps between rising edges at BC and 429 ps at WC. BC has faster cells but also 181 ps less time per cycle. To find the larger setup margin, compare the path delay with the deadline at each corner. Check both setup and hold in every scene.
 
-The **hold uncertainty** in the table and the **10 ps scoring tolerance** enter at different stages. Clock edges can arrive slightly earlier or later than expected, so STA reserves an extra 55 ps in the hold check for AES. The scorer then applies the 10 ps tolerance to the resulting **hold WNS** to determine the penalty. Adding that 10 ps to the circuit’s timing constraint would understate slack by 10 ps.
+The **hold uncertainty** in the table and the **10 ps scoring tolerance** enter at different stages. A common shift of the same clock edge cancels in the arrival-time difference. The AES constraints add 55 ps to the hold requirement to allow for uncertainty in that difference. The public designs specify 0 ps for setup and 35–55 ps for hold. The scorer then applies the 10 ps tolerance to the resulting **hold WNS** to determine the penalty. Adding that 10 ps to the circuit’s timing constraint would understate slack by 10 ps.
 
 ### What scan changes
 
@@ -1557,16 +1557,18 @@ Open the two [OpenSTA][sta] reports under `$root/input/final_timing` to locate a
 
 In `BC_min_paths.rpt` compare `Endpoint:` and `Startpoint:` with columns 3 and 4 of the row with the worst slack. The header may name a register, so also check the pins along the path and its final slack. Read past line 70 if necessary. The [evaluator][tcl] requests at most 20 paths per group in the detailed report. Ties and truncation can change which path appears.
 
-Read `Incr` as **time spent on one segment** and `Path` as **arrival time up to that point**. Sum only the increments from the launch register’s clock-to-Q through the receiving D to get the data delay. Add the launch clock arrival once to get the data arrival time. Summing the `Path` column would count earlier segments several times.
+Read `Delay` as **time spent on one segment** and `Time` as **arrival time up to that point**. Sum only the increments from the launch register’s clock-to-Q through the receiving D to get the data delay. Add the launch clock arrival once to get the data arrival time. Summing the `Time` column would count earlier segments several times.
 
-For Figures 33 and 33A, let’s set AES aside and return to the small circuit where we can trace every number by hand. Start with the late path in [Figure 7](#ispd-slack-window). In the slow case from [Section 3](#timing), clock-to-Q takes 80 ps. Including the next three segments brings the **data delay to 770 ps**. Adding the 100 ps launch time gives an **arrival time of 870 ps**.
+The evaluator’s `.rpt` files omit intermediate cell inputs. The `Delay` at each output therefore includes the incoming wire delay as well as the cell delay. To see the two separately, rerun the report with `input_pins` in `-fields`, as in the example below.
+
+For Figures 33 and 33A, let’s set AES aside and return to the small circuit where we can trace every number by hand. Start with the late path in [Figure 7](#ispd-slack-window). On the long path from [Section 3](#timing), clock-to-Q takes 80 ps. Including the next three segments brings the **data delay to 770 ps**. Adding the 100 ps launch time gives an **arrival time of 870 ps**.
 
 <figure class="ispd-plot" id="path-ledger">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/path-ledger.svg" alt="Clock reaches L at 100 ps. The path reaches L/Q, U/A, U/Y and R/D at 180, 290, 610 and 870 ps." width="540" height="490">
 <figcaption>Figure 33. The two blue wires contribute 110 and 260&nbsp;ps. The green gate contributes 320&nbsp;ps. Include the 80&nbsp;ps from the launch clock pin to Q to recover the 770&nbsp;ps data delay.</figcaption>
 </figure>
 
-For example, the signal reaches `U/A` at 290 ps. Crossing the cell to `U/Y` takes 320 ps, so the row for `U/Y` reads `Incr` = 320 ps and `Path` = 290 + 320 = 610 ps. The wire to `R/D` adds 260 ps.
+For example, the signal reaches `U/A` at 290 ps. Crossing the cell to `U/Y` takes 320 ps, so the row for `U/Y` reads `Delay` = 320 ps and `Time` = 290 + 320 = 610 ps. The wire to `R/D` adds 260 ps. Without the `U/A` row, the default report gives a `Delay` of 110 + 320 = 430 ps at `U/Y`.
 
 $$
 \begin{aligned}
@@ -1623,7 +1625,7 @@ foreach scene {BC TC WC} {
         report_checks -scenes $scene -path_delay $kind \
             -group_path_count 10 -endpoint_path_count 1 \
             -format full_clock_expanded -digits 6 \
-            -fields {slew capacitance fanout}
+            -fields {slew capacitance fanout input_pins}
     }
 }
 ```
@@ -1654,7 +1656,7 @@ Consider two paths to S and H through the NAND in Figure 34. Suppose the swap fr
 
 <figure class="ispd-plot">
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/vt-trial.svg" alt="The same NAND drives a long path to S and a short path to H. Both arrivals move earlier after a faster cell replaces it." width="540" height="484">
-<figcaption>Figure 34. Replacing U advances both arrivals. S gains setup margin and H loses hold margin. In this drawing H starts with enough slack to keep passing hold after the change.</figcaption>
+<figcaption>Figure 34. Replacing U advances both arrivals. S now meets its setup deadline. H loses hold margin. In this drawing H starts with enough slack to keep passing hold after the change.</figcaption>
 </figure>
 
 Use the following screening rule for this first experiment. **The design must pass legality checks, the overall setup score must improve, and no scene may show an increase in the hold penalty or electrical violations.** Even a swap that passes this screen can lose points on power or runtime. Section 9.3 checks the full score.
@@ -1737,7 +1739,7 @@ bash evaluator/eval.sh aes "$root/recheck" \
 
 </details>
 
-Put your optimizer, `setup.sh` and `run.sh` in `/work/solution`. Run `(cd /work/solution && bash setup.sh)` once in the container. The parentheses limit the directory change to installation. The next line shows how the [launcher][launcher] invokes `run.sh` after setting the environment. It fills in the four arguments for you, so skip typing this line.
+Put your optimizer, `setup.sh` and `run.sh` in `/work/solution`. Run `(cd /work/solution && bash setup.sh)` once in the container. The parentheses limit the directory change to installation. Rerun `setup.sh` in each new container because packages installed outside `/work` disappear on exit. The next line shows how the [launcher][launcher] invokes `run.sh` after setting the environment. It fills in the four arguments for you, so skip typing this line.
 
 ```text
 run.sh <input_dir> <platform_dir> <output_dir> <top_module>
@@ -2074,7 +2076,9 @@ The DEF and Verilog in [Section 1](#contest-task) are **the outputs of a single 
 | Jan 11, 2027 | Alpha | One independent algorithm that finishes legally from a fresh install |
 | Feb 15, 2027 | Beta | Revisit the scoring configuration, test larger cases and compare policies under the same budget |
 | Mar 20, 2027 | Final, hard deadline, Anywhere on Earth | Freeze a tested archive early enough to repeat installation and check the exact bytes |
-| Mar 31, 2027 | Results announcement | Reconcile the hidden results with the predictions made before submission |
+| Apr 2, 2027 | Results announcement | Reconcile the hidden results with the predictions made before submission |
+
+The [December 15 README update](https://github.com/ABKGroup/ISPD27-Contest/commit/18ef4478ee634419672158ca2b848cf6133cca28) moved the results announcement from March 31 in the contest description to April 2.
 
 The [submission guidelines][rules] specify the supplied environment. For the final evaluation, the organizers will use **Apptainer**, a container runtime that starts the tool inside a packaged software environment. Plan around **16 physical CPU cores/threads, 64 GB memory, one 40 GB NVIDIA A100 and 200 GB disk**. Additional setup must finish in under two hours. The stated tool limit is seven hours. After Alpha, check the revised limits for both tool time and total flow time.
 

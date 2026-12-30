@@ -18,15 +18,17 @@ published: false
 
 넓은 source에서 좁은 channel로 electron이 들어갈 때는 channel 안에서 별도의 scattering이 일어나지 않아도 electron wave가 반사될 수 있습니다. 두 영역의 confinement 조건이 다르면 허용되는 transverse quantum state, 즉 **mode**가 달라지고 mode끼리 연결되는 방식도 바뀌기 때문입니다. Reservoir에서 channel로 electron을 주입할 때 이런 quantum transport의 제약으로 생기는 저항을 **quantum access resistance**라고 합니다. 실제 transistor에서는 doping, electrostatic potential, contact, collision도 전류에 영향을 주므로 이 조건에 따라 저항의 크기가 달라집니다.
 
-이 지도에는 출발점이 된 **논문 6편**을 포함해 **논문 {{ site.data.quantum_access_literature.nodes.size }}편**과 **인용 관계 {{ site.data.quantum_access_literature.edges.size }}개**를 담았습니다. 연도순으로 따라가면 연구자들이 어떤 질문을 던졌고 계산 방법은 어떻게 달라졌는지 볼 수 있습니다. 선별한 문헌만 포함했으므로 연도별 논문 수가 이 분야 전체의 성장 추세를 나타내지는 않습니다.
+출발점으로 삼은 **논문 6편**을 비롯해 지도에는 **논문 {{ site.data.quantum_access_literature.nodes.size }}편**과 **인용 관계 {{ site.data.quantum_access_literature.edges.size }}개**를 담았습니다. 연도순으로 따라가면 연구자들이 어떤 질문을 던졌고 계산 방법은 어떻게 달라졌는지 볼 수 있습니다. 일부 문헌을 골라 만든 지도이므로 연도별 편수만으로 이 분야가 얼마나 빨리 성장했는지 판단하기는 어렵습니다.
 
 {% include interactive/quantum-access-literature.html %}
 
 ## 인용 관계와 공통 참고문헌
 
-지도에서 **인용 관계**를 따라가 보세요. A에서 B로 향한 화살표는 A가 B를 인용했다는 뜻입니다. A가 B의 방법을 썼는지, 두 결과를 비교했는지, B의 해석에 이견을 제시했는지는 인용한 대목을 읽어야 알 수 있지요.
+**인용 관계** 화면에서 화살표가 A에서 B로 향하면 A가 B를 인용한 것입니다. A가 B의 방법을 썼는지, 두 결과를 비교했는지, B의 해석에 이견을 제시했는지는 인용한 대목을 읽어야 알 수 있지요.
 
 **공통 선행연구** 화면에서는 두 논문이 어떤 참고문헌을 공유하는지 볼 수 있습니다. A와 B가 서로 인용하지 않더라도 둘 다 R을 인용하면 **A → R ← B**로 연결됩니다. 이를 **bibliographic coupling**이라고 합니다. 예를 들어 Venugopal2004와 Laux2004는 DOI로 확인한 참고문헌 4편을 공유합니다. QDAME2002, real space와 mode space를 비교한 Venugopal2002, Svizhenko2002, Datta2000입니다. 두 논문이 어떤 방법과 개념을 공유하는지는 알 수 있지만, 물리적 해석과 결론까지 모두 같다는 뜻은 아닙니다.
+
+공통 참고문헌 수는 같은 논문을 몇 번 언급했는지와도 다릅니다. A가 R을 여러 번 인용해도 B와 공유하는 DOI가 R 하나뿐이면 공통 참고문헌은 한 편입니다. 반대로 A가 B를 직접 인용하더라도 두 논문의 참고문헌 목록에는 겹치는 DOI가 없을 수 있습니다.
 
 출판사가 등록한 참고문헌 중 DOI가 정확히 일치하는 항목만 공통 참고문헌으로 세었습니다. DOI가 없는 항목은 제외했으므로, 0은 등록된 기록에서 공통 DOI를 찾지 못했다는 뜻입니다. 지도에서 논문을 선택하면 연구 질문, 계산 방법, 결과, 설계상 의미와 함께 어떤 자료까지 확인했는지 볼 수 있습니다. 연구 흐름에서 항목을 선택하면 해당 시기의 논문으로 이동합니다.
 
@@ -91,17 +93,17 @@ Hung et al.은 doping이 부족한 source/drain extension에 생기는 secondary
 
 Pourghaderi et al.은 **electrostatic potential을 같게 맞춘 뒤** transmission을 비교해 mode mismatch의 영향을 살펴봅니다. **공개 초록**에 따르면 **nominal overlap junction**에서는 transmission에 미치는 영향이 매우 작습니다. 확인한 자료가 초록에 한정되므로 이 결과도 초록에 명시된 비교 조건 안에서 해석해야 합니다. 모든 doping profile이나 junction 설계에서 constriction 효과가 사라진다는 근거로 확대할 수는 없습니다. [공개 초록](https://www.researchgate.net/publication/403634150_On_effectiveness_of_constriction_barrier_in_nanotransistors)
 
-어떤 성능을 비교하느냐에 따라서도 결론이 달라집니다. Pech와 Schulz(2025)는 time-dependent coupled-mode density-matrix 계산법을 제시하고 NEGF 결과와 비교합니다. Ballistic 조건에서 channel 폭을 일부 구간에서만 줄인 소자는 폭이 일정한 소자와 steady-state 전류가 다릅니다. 하지만 operating point를 맞추면 amplifier의 거동은 비슷합니다. 이 RF 결과가 뒷받침하는 범위는 해당 operating point와 amplifier 지표의 비교이며, 모든 geometry 효과가 작다는 뜻은 아닙니다. [Pech and Schulz](https://pubs.aip.org/jap/article/138/12/125705/3364353/Coupled-mode-effects-in-the-stationary-and)
+어떤 성능을 비교하느냐에 따라서도 결론이 달라집니다. Pech와 Schulz(2025)는 time-dependent coupled-mode density-matrix 계산법을 제시하고 NEGF 결과와 비교합니다. Ballistic 조건에서 undoped channel 구간의 폭만 줄여 GAAFET의 transfer curve를 계산해 보니, drain 전류가 폭이 일정한 소자의 절반에도 미치지 못했습니다. 두 소자의 operating point를 각각의 threshold voltage보다 0.25 V 높게 잡고 비교해도, 폭을 줄인 소자의 amplifier gain은 절반 미만이었습니다. 반면 linearity는 비슷했고 second harmonic은 조금 더 강했습니다. [Pech and Schulz](https://pubs.aip.org/jap/article/138/12/125705/3364353/Coupled-mode-effects-in-the-stationary-and)
 
 Hung et al.의 2026년 p-type nanosheet 연구는 부족한 extension doping, stress relaxation, inner-spacer interface trap이 injection에 미치는 영향을 함께 다룹니다. 연구 대상 소자가 injection-limited regime에 들어가면 이 효과들의 영향이 더 커집니다. 특정 소자에서 여러 mechanism이 결합한 결과이므로, 모든 전류 손실을 coherent geometric reflection만으로 설명할 수는 없습니다. [저자 소속 기관의 설명](https://www.globaltcad.com/performance-degradation-mechanisms-in-p-type-nanosheet-fets-role-of-source-draindoping-stress-and-inner-spacer-interface-traps/)
 
 ## 비교 조건에 따라 답할 수 있는 질문
 
-연구마다 어떤 조건을 고정하고 무엇을 바꿨는지 살펴보면 전류 차이를 설명할 수 있는 요인을 가려낼 수 있습니다.
+두 계산에서 전류가 다를 때는 먼저 무엇을 고정하고 무엇을 바꿨는지 확인해야 합니다. 그래야 어느 요인으로 그 차이를 설명할 수 있는지 판단할 수 있습니다.
 
 | 비교 | 맞추거나 명시할 조건 | 비교로 확인할 수 있는 것 |
 |:--|:--|:--|
-| Coupled mode space와 real space | 같은 Hamiltonian, grid, boundary condition과 충분한 mode 수 | 계산 차이가 수치적 차원 축소에서 생기는가 |
+| Coupled mode space와 real space | 같은 Hamiltonian, grid, boundary condition과 충분한 mode 수 | 계산에 쓰는 basis의 차원을 줄이면서 얼마나 오차가 생기는가 |
 | 같은 potential에서 constricted·uniform 형상 비교 | Electrostatic potential과 injection 조건 | Confinement 변화를 포함한 geometry·mode mismatch가 transmission에 얼마나 기여하는가 |
 | Self-consistent 계산에서 constricted·uniform 형상 비교 | Bias와 물질·doping 가정은 동일, potential은 형상에 따라 변화 | Geometry와 electrostatics가 함께 전류를 어떻게 바꾸는가 |
 | Ballistic 계산과 scattering을 포함한 계산 | Geometry, band model, bias, dopant | Relaxation이 injection과 geometry 의존성을 어떻게 바꾸는가 |

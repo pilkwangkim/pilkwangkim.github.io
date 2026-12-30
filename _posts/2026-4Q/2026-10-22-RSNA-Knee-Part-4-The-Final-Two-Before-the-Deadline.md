@@ -82,7 +82,9 @@ $$
 
 Here $z_m$ is an S6F checkpoint's logit. $B_{10}$ combines two seeds across five folds each. N and V3 are their respective five-fold probability means. The earlier **K-W, v231**, used $B_5$ with the same outer weights. Adding an S6F seed changed the estimate inside a family while leaving its final weight at one half. These expressions describe hidden inference. For a local OOF study, I use only the held-out checkpoint from each seed, comparing $q=1$ with $q=2$ inside the S6F block.
 
-This nesting is important. Sigmoid of mean logits is not mean probability; averaging twenty checkpoint predictions with equal weights would also give a different answer. A checkpoint count describes computational work, not its final vote. These exact operators define what the comparison between K-W and K-W2 can tell me.
+This nesting is important. The sigmoid of the mean logit can differ from the mean probability. In K-W2 the 10, 5 and 5 checkpoints give the same proportions as the outer weights of 0.50, 0.25 and 0.25. Any difference from an equal average of the twenty probabilities comes solely from averaging S6F logits first. In K-W, each family has five checkpoints but S6F gets half the weight. Averaging all fifteen probabilities equally would cut its share to one third. Checkpoint counts alone cannot tell us the weight of a family. These exact operators define what the comparison between K-W and K-W2 can tell me.
+
+Suppose two checkpoints predict 0.5 and 0.9. Their mean probability is 0.7. The corresponding odds are 1 and 9. Since a logit is the logarithm of the odds, averaging logits gives the geometric mean of the odds after exponentiation, here 3. The resulting probability is 3 / (1 + 3) = 0.75.
 
 | Comparison | v229 | v236, K-W2 |
 |---|---|---|

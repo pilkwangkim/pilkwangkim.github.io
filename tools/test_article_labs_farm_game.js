@@ -57,6 +57,8 @@ for (let hire = 0; hire < 3; hire++) state = apply(state, { type: 'hire' });
 assert.equal(state.cash, 56); assert.equal(state.labor, 5); immutableFailure(state, { type: 'hire' }, 'hires');
 state = end(state); assert.equal(state.hires, 0); assert.equal(state.labor, 2);
 state = plant(plant(m.initial(), 0), 1);
+assert.deepEqual(m.cashLine(state), [[0, 60]]);
+assert.deepEqual(m.cashLine(end(state)), [[0, 60], [1, 40]]);
 immutableFailure(state, { type: 'plant', plot: 2, crop: 'wheat' }, 'labor');
 state = apply(state, { type: 'hire' }); state = plant(state, 2); assert.equal(state.labor, 0);
 // Dry-day neglect pauses growth; extra cash cannot create time or a free harvest.

@@ -285,6 +285,8 @@ $$
 
 There is no contradiction: the implicit state space itself can grow exponentially with depth. BFS's broad frontier makes memory a practical limitation.
 
+Equation (4) counts states only through depth $d$. The `bfs` above tests for the goal on removal. Each depth-$d$ state ahead of the goal can add successors at depth $d+1$ to the queue. For $b=10$ and $d=3$, a goal last in its layer means 9,990 more states at depth 4 on top of the 1,111 through depth 3. The number of generated states and the memory requirement can both reach $O(b^{d+1})$. Testing on discovery keeps both at $O(b^d)$.
+
 Here the **branching factor** is the number of successors per search-tree node in the simplified full-tree count. Two choices at each step give 1 candidate at depth zero, 2 at depth one, 4 at depth two, and so on. A real graph can merge branches or have fewer successors; the formula explains the potential growth, not an exact count for every map. The visible BFS frontier is the waiting boundary between processed layers and layers not yet reached.
 
 <div class="astar-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-02-dfs-bfs.svg" alt="DFS follows a deep branch with a stack; BFS processes distance layers with a queue." width="1512" height="658"></div>
@@ -789,6 +791,17 @@ Reopening therefore requires more than changing A's displayed number. Set A's be
 
 *Figure 5. Admissibility alone does not justify a permanent closed set. The next implementation permits every strict cost improvement to reenter the queue.*
 
+**When to stop** and **whether to reopen a state** are independent choices here.
+
+| Stop when | Revisit A | Cost returned |
+|---|---|---:|
+| G is first discovered | No opportunity | 6 |
+| G is popped | Never | 6 |
+| G is popped | On a cheaper path | 5 |
+{: .astar-worked-table }
+
+The first two runs agree for different reasons. The first stops before inspecting B. The second inspects B but discards the improvement it finds.
+
 ### 9.2 Heuristic detective: catch the broken guarantee
 
 {% include interactive/article-lab.html id="search-astar-detective" %}
@@ -1104,7 +1117,7 @@ In the one-move-away board, counting both tile 8 and the blank would give 2 alth
 
 ### 12.1 The optimal-cost boundary
 
-Suppose the optimal route costs 16. A candidate with recorded prefix cost 7 and remaining lower bound 4 has priority 11. It might still lead to a route cheaper than 16, so the lower bound does not rule it out. It does **not** assert that an 11-cost complete route exists. A candidate with prefix cost 12 and lower bound 6 has priority 18; it can wait while a goal costing 16 is available. A\* does not know the optimal cost 16 in advance: the optimal-prefix frontier argument explains why the cheaper possibility stays ahead of an expensive goal.
+Suppose the optimal route costs 16. A candidate with recorded prefix cost 7 and remaining lower bound 4 has priority 11. That 11 is a lower bound on the cost of completing the route through this candidate. Since 11 is below 16, the prefix could still be part of an optimal route. A candidate with prefix cost 12 and lower bound 6 has priority 18; it can wait while a goal costing 16 is available. A\* does not know the optimal cost 16 in advance: the optimal-prefix frontier argument explains why the cheaper possibility stays ahead of an expensive goal.
 
 Before an optimal goal is removed, an admissible A\* frontier contains an optimal-prefix entry with $f\le C^{\ast}$. Thus it does not need to select a candidate with $f>C^{\ast}$ before returning an optimal answer. Under a consistent heuristic, reachable states with $g^{\ast}(n)+h(n)<C^{\ast}$ are expanded; states on the equality boundary depend on tie-breaking and when the goal is removed.
 
@@ -1257,7 +1270,7 @@ The second inequality uses $g^{\ast}(n)\ge0$. When a valid goal is removed, its 
 <div class="astar-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-08-weighted-astar.svg" alt="Measured route cost and search effort across heuristic weights; the dashed line marks the optimal cost of 16." width="1512" height="672"></div>
 <div class="astar-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-08-weighted-astar-mobile.svg" alt="Changing heuristic weight trades exact optimality for a conditional bounded-cost guarantee; measured counts need not vary monotonically." width="700" height="1344"></div>
 
-*Figure 8. Each weight starts a fresh search on the same map. The $wC^{\ast}$ ceiling is a theorem under the stated assumptions, not a prediction of the actual returned cost.*
+*Figure 8. Each weight starts a fresh search on the same map. The dashed line in (a) marks the optimum $C^{\ast}=16$. The upper bound $wC^{\ast}$ is omitted. At $w=3$ the measured cost of 32 is below the bound of 48, and at $w=5$ the cost of 38 is below the bound of 80.*
 
 ### 13.1 Write a priority rule and test it
 

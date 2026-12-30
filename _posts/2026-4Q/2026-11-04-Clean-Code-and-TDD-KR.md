@@ -21,9 +21,9 @@ image:
 
 [Python + pytest 실습 프로젝트 ZIP]({{ site.baseurl }}/assets/code/clean-code-tdd-workshop.zip) · [핵심 구현 코드]({{ site.baseurl }}/assets/code/clean-code-tdd/workshop.py) · [실제 테스트 실행 기록]({{ site.baseurl }}/assets/data/cleancode/tdd-runs.json)
 
-지금은 제대로 작동하는 프로그램도 기능 하나를 추가하려고 보면 어디를 고쳐야 할지 막막할 때가 있습니다. 정원이 두 명인 워크숍에 A와 B가 참가를 확정했고 C와 D가 차례로 대기 중입니다. A가 취소하면 B와 C가 확정 명단에 남고 D는 계속 기다려야 합니다. 코드에서 이 규칙을 어디서 찾을 수 있을까요? 규칙을 바꾸면 또 어떤 동작이 달라질까요? 무엇을 확인해야 안심하고 코드를 고칠 수 있을까요?
+정원이 두 명인 워크숍에 A와 B가 참가를 확정했습니다. C와 D는 신청한 순서대로 기다리고 있습니다. A가 취소하면 누가 빈자리를 채워야 할까요? B와 C가 확정 명단에 남고 D는 계속 기다려야 합니다. 말로는 한 줄이면 충분한 규칙도 코드 여러 곳에 흩어져 있으면 고치기 어렵습니다. 어디를 고치고, 무엇을 확인해야 다른 동작까지 바뀌지 않았다고 안심할 수 있을까요?
 
-**Clean code**는 코드가 어떻게 동작하고 각 부분이 어떤 역할을 하며, 무엇을 바꿀 때 어디를 고쳐야 하는지 쉽게 알 수 있는 코드를 뜻합니다. **Test-driven development**, 줄여서 **TDD**는 작은 동작 하나를 골라 먼저 테스트로 표현하고, 그 테스트를 통과하도록 구현하는 개발 방식입니다. 테스트를 통과하면 동작을 유지하면서 구조를 개선할 여지가 있는지 살펴봅니다. Clean code가 목표라면 TDD는 그 목표에 다가가는 한 가지 방법입니다. [Kent Beck, *Canon TDD*](https://newsletter.kentbeck.com/p/canon-tdd), [Martin Fowler, *Test Driven Development*](https://martinfowler.com/bliki/TestDrivenDevelopment.html).
+**Clean code**는 읽는 사람이 각 부분의 역할을 파악하고, 동작을 바꾸려면 어디를 고쳐야 할지 쉽게 찾을 수 있는 코드입니다. **Test-driven development**, 줄여서 **TDD**는 작은 동작 하나를 골라 먼저 테스트로 표현하고, 그 테스트를 통과하도록 구현하는 개발 방식입니다. 테스트를 통과하면 동작을 유지하면서 구조를 개선할 여지가 있는지 살펴봅니다. Clean code가 목표라면 TDD는 그 목표에 다가가는 한 가지 방법입니다. [Kent Beck, *Canon TDD*](https://newsletter.kentbeck.com/p/canon-tdd), [Martin Fowler, *Test Driven Development*](https://martinfowler.com/bliki/TestDrivenDevelopment.html).
 
 Tim Peters는 *The Zen of Python*에서 다음과 같이 썼습니다.
 
@@ -73,7 +73,7 @@ state = {
 
 이전 상태를 그대로 남겨 두면 처리 전후를 비교할 수 있습니다. 반환된 list도 따로 만들기 때문에, 나중에 결과를 수정하더라도 이전 명단은 바뀌지 않습니다.
 
-**FIFO**는 *first in, first out*의 약자입니다. 먼저 들어온 항목을 먼저 꺼낸다는 뜻입니다. C가 D보다 먼저 기다렸으므로 C를 먼저 승급하고, 나머지 참가자들의 상대적인 순서는 유지합니다. A를 취소했을 때 기대하는 상태는 다음과 같습니다.
+**FIFO**는 *first in, first out*의 약자입니다. 먼저 들어온 항목을 먼저 꺼낸다는 뜻입니다. C가 D보다 먼저 신청했으므로 C를 먼저 승급하고, 나머지 참가자들의 상대적인 순서는 유지합니다. A가 신청을 취소했을 때 기대하는 상태는 다음과 같습니다.
 
 ```python
 expected = {
@@ -161,13 +161,13 @@ def test_cancelling_confirmed_promotes_first_waiting():
 **pytest**는 test runner입니다. 테스트 함수를 찾아 실행하고, 실패한 부분을 보여 줍니다. 프로젝트를 내려받아 압축을 푼 뒤 `workshop.py`와 `pytest.ini`가 있는 폴더에서 terminal을 열고 실행합니다.
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pytest -q
 ```
 
-둘째 명령은 macOS와 Linux에서 가상환경을 활성화합니다. Windows PowerShell에서는 `.\.venv\Scripts\Activate.ps1`를 씁니다. **가상환경**은 프로젝트에서 설치한 Python 패키지를 다른 프로젝트와 분리합니다. [Python, `venv`](https://docs.python.org/3/library/venv.html#how-venvs-work).
+macOS와 Linux에서는 보통 `python3`로 가상환경을 만들고 두 번째 명령으로 활성화합니다. 활성화한 뒤에는 `python`이 가상환경의 interpreter를 가리킵니다. Windows에서는 첫 줄을 `py -m venv .venv` 또는 `python -m venv .venv`로 실행합니다. PowerShell에서 활성화할 때는 `.\.venv\Scripts\Activate.ps1`를 씁니다. **가상환경**은 프로젝트에서 설치한 Python 패키지를 다른 프로젝트와 분리합니다. [Python, `venv`](https://docs.python.org/3/library/venv.html#how-venvs-work).
 
 `python -m pytest`는 선택한 Python interpreter로 pytest를 실행합니다. 실습 프로젝트는 pytest 8.4.2를 사용합니다.
 
@@ -222,7 +222,9 @@ clean-code-tdd/
 
 {% include interactive/article-lab.html id="cleancode-tdd" %}
 
-이 단계별 실습은 각 Python 코드 버전을 실제로 실행해 저장한 기록을 보여 줍니다. Red 단계마다 테스트를 하나 추가하고, 다음 Green 단계에서 그 동작을 구현합니다. 대기자 취소를 먼저 구현한 뒤, 확정 참가자를 취소했을 때 FIFO 순서로 승급하는 경우를 추가합니다. 마지막 Refactor 단계에서는 직전 Green 단계와 같은 테스트 다섯 개로 구조 변경을 확인합니다.
+이 단계별 실습은 각 Python 코드 버전을 실제로 실행해 저장한 기록을 보여 줍니다. Red 단계마다 테스트를 하나 추가하고, 다음 Green 단계에서 그 동작을 구현합니다. 대기자 취소를 먼저 구현한 뒤, 확정 참가자를 취소했을 때 FIFO 순서로 승급하는 경우를 추가합니다. 마지막 Refactor 단계에서는 직전 Green 단계에서 통과한 테스트 다섯 개를 다시 실행합니다.
+
+이 다섯 테스트는 반환값만 비교합니다. `copy_state`가 list를 복사하지 않고 입력을 그대로 돌려줘도 모두 통과합니다. 입력이 그대로 남는지, 결과의 list를 바꿔도 입력과 독립적으로 동작하는지는 완성본의 `tests/test_workshop.py`에 있는 `test_operations_preserve_input_and_return_independent_lists`에서 따로 검사합니다.
 
 추가한 테스트와 구현, 실패 이유를 함께 비교해 보세요. 기록에 담긴 코드 버전은 유효한 입력이 들어온다고 가정합니다. 완성본 `workshop.py`는 contract에 명시한 입력 조건도 검사합니다. 브라우저는 저장된 기록을 보여 주며 Python이나 pytest를 직접 실행하지 않습니다. [실행 기록 파일]({{ site.baseurl }}/assets/data/cleancode/tdd-runs.json)에는 사용한 명령, 버전, 결과, 코드가 들어 있습니다.
 
@@ -243,7 +245,7 @@ def test_first_registration():
     }
 ```
 
-처음에는 모든 요청을 `confirmed`에 추가하는 구현으로도 이 테스트를 통과할 수 있습니다. 하지만 중복 신청과 정원 초과에서는 틀린 결과가 나옵니다. 다음 테스트에는 참가자 이름만 바꾸기보다, 아직 구현하지 않은 중복 신청이나 정원 초과 상황을 넣는 편이 도움이 됩니다.
+처음에는 모든 요청을 `confirmed`에 추가하는 구현으로도 이 테스트를 통과할 수 있습니다. 하지만 중복 신청과 정원 초과에서는 틀린 결과가 나옵니다. 다음 테스트에서는 중복 신청이나 정원 초과처럼 아직 구현하지 않은 동작을 다룹니다. 아래에 테스트 세 개를 모아 두었지만, 실습할 때는 하나씩 추가하세요. 각 테스트가 예상한 이유로 실패하는지 확인하고, 통과하도록 구현을 고친 뒤 다음 테스트로 넘어갑니다.
 
 ```python
 from workshop import new_workshop, register
@@ -521,6 +523,8 @@ def register_with_storage(participant_id, load, save):
 <details markdown="1">
 <summary>일반 함수로 만드는 test double</summary>
 
+아래 테스트는 앞에서 정의한 `register_with_storage`와 같은 파일에 두세요. 내려받은 프로젝트에는 이 함수가 들어 있지 않습니다.
+
 ```python
 from workshop import new_workshop
 
@@ -620,9 +624,11 @@ def test_executes_but_checks_nothing():
 <details markdown="1">
 <summary>구체적인 예와 함께 검사할 수 있는 property</summary>
 
-**Property**는 여러 입력에서 공통으로 성립해야 하는 성질입니다. 같은 ID를 두 번 신청해도 한 번 신청한 결과와 값이 같아야 한다는 것이 한 예입니다. 이 성질을 **idempotent**하다고 합니다. 그렇다고 이 성질이나 인원수 제한만으로 FIFO 예제를 대신할 수는 없습니다.
+**Property**는 여러 입력에서 공통으로 성립해야 하는 성질입니다. 예를 들어 같은 ID로 두 번 신청하더라도 첫 신청 때와 명단이 같아야 합니다. 이처럼 연산을 다시 적용해도 결과가 같으면 그 연산을 **idempotent**하다고 합니다. 중복 신청과 정원 제한을 모두 검사해도 대기자 순서까지 확인할 수는 없습니다.
 
-ID를 몇 개로 제한해 가능한 유효 상태를 모두 나열하고, 각 연산 뒤 invariant가 유지되는지 검사할 수도 있습니다. 이 결과는 정해 둔 유한 입력 범위에 대한 것입니다.
+ID를 몇 개만 골라 규칙에 맞는 상태를 모두 나열하고, 각 연산 뒤 invariant가 유지되는지 검사할 수도 있습니다. 검사에 쓴 ID로 만들 수 있는 상태까지만 이 결과를 보장할 수 있습니다.
+
+대기자가 C, D인 상태와 D, C인 상태에서 각각 A의 신청을 취소해 보세요. 두 실행에서 정원과 남은 대기자 수는 같아야 하지만, 새로 확정되는 사람은 각각 C와 D여야 합니다. ID를 기준으로 정렬한 뒤 첫 사람을 뽑는 구현이라면 첫 테스트만 통과합니다.
 
 </details>
 

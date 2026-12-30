@@ -170,7 +170,7 @@ After the August fold audit, the period ran under a charter that took the leader
 
 > Public leaderboard values are transfer observations, not the model-selection objective. Fold-pure local OOF and exact graph replay remain the promotion authority.
 
-About 160 submissions had gone to the board, many of them one-axis sweeps, and a displayed tie on its rounded 29% slice does not order two models; $$0.970$$ on Public remained the target on paper.
+About 160 submissions had gone to the board, many of them one-axis sweeps, and a tie at three decimals on the 29% Public subset does not order two models; $$0.970$$ on Public remained the target on paper.
 
 ### 0.2 One pipeline, grown one component at a time
 
@@ -229,9 +229,9 @@ For the detector seed, my first summary quoted only the positive fold ($$+5.6\ti
 ### 1.1 The one positive, and its sanity check
 
 The retrained matcher gained $$+0.0006685607$$ over the pre-matcher graph ($$0.6006730$$), $$+0.0014526$$ on one prefix and $$+0.0005501$$ on the other, across 3,207 edits, with the division false-positive count unchanged.
-Its last successor, released through a notebook that had to reproduce the local replay's prediction bytes, became the comparator.
+A later version, ShiftCorr E15, shipped as v78 through a notebook required to reproduce the local replay predictions byte for byte. Its comparator scored $$0.6013708666$$, about $$+0.0006979$$ over the pre-matcher graph.
 
-Shipped on 08-22 as a sanity check—a Public submission testing a local decision on unseen embryos—v78 scored $$0.921$$. The unchanged displayed score neither established nor refuted a local gain of $$+0.0006686$$. After repeated nulls and small gains, I next asked how many errors the repair procedure could reach at all.
+Shipped on 08-22 as a sanity check—a Public submission testing a local decision on unseen embryos—v78 scored $$0.921$$. The unchanged displayed score neither established nor refuted transfer of the roughly $$+0.0006979$$ local gain. After repeated nulls and small gains, I next asked how many errors the repair procedure could reach at all.
 
 ### 1.2 Three representations, zero actions
 
@@ -266,6 +266,8 @@ A separate replay reconstructed 58,427 candidate edges using the available gener
 
 ![Missing ground-truth edges and their coverage by the reconstructed swap generator]({{ site.baseurl }}/assets/img/posts/2026-08-28-biohub-working-note-5/fig-01-edge-swap-inventory.png)
 _Figure 1. Coverage of one reconstructed candidate generator: $$183$$ of $$38{,}060$$ missing edges had a replacement, at most $$115$$ a legal swap. This inventory does not include node insertion or division edits, and does not prove the contents of every historical candidate table._
+
+The denominator changes the interpretation. Among missing edges with a replacement, at most 115 / 183 ≈ 62.8% could pass the structural constraints. Among all missing edges, that ceiling is 115 / 38,060 ≈ 0.30%. The latter measures the potential coverage of this generator.
 
 A better ranker cannot select an absent candidate. This inventory therefore explained why improving the ranking signal alone might do little for the current generator.
 
@@ -459,8 +461,8 @@ On 08-28 I made the board the objective as an anti-stall rule, in tension with C
 
 | decision | reason at the time | what came back | what it changed |
 | --- | --- | --- | --- |
-| A frozen embryo-out comparator (0.6013708666) as the objective, on the one-graph design of 08-05 and 08-11 | after the fold leak, a stable comparator for paired local measurements | nulls or deltas below 10⁻⁴ | what could it pay? |
-| Ship the matcher gain (+0.0006686) as v78 (08-22) | sanity check on unseen embryos | 0.921, a tie | the displayed tie cannot establish the local gain's transfer |
+| A frozen embryo-out comparator (0.6013708666) as the objective, on the one-graph design of 08-05 and 08-11 | after the fold leak, a stable comparator for paired local measurements | Most changes were zero or under 10⁻⁴ in magnitude. Exceptions were the gap-filling pilot (−0.0003537) and retrained matcher (+0.0006686) | what could it pay? |
+| Ship ShiftCorr E15 (about +0.0006979 locally) as v78 (08-22) | sanity check on unseen embryos | 0.921, a tie | the displayed tie cannot establish the local gain's transfer |
 | Filter selected actions and inspect candidate coverage (08-24) | after a run of nulls: was there room at all? | +0.000365; 115 of 38,060 missing edges swappable | C10 |
 | Look outside the frozen graph (08-20, 08-26) | where else was the room? | imports negative or inert; shared-node Jaccard 0.9978; two-child parents 384 to 37 | node and division differences deserved separate tests |
 | Native detector behind readiness floors | a detector that cannot find cells should not spend a scoring run | recall 0.179 and 0.036; neither a score nor a closure | C11 |
@@ -494,7 +496,7 @@ On 08-28 I made the board the objective as an anti-stall rule, in tension with C
 
 1. A ground-truth filter over the comparator's 3,178 selected actions was worth $$+0.0003654588$$, all in one prefix, and only 115 of 38,060 missing ground-truth edges (0.30%) had a topology-legal swap.
 2. The design of 08-05 and 08-11 kept one detector's graph as the common universe and scored every other family by its marginal value to it.
-3. The matcher ($$+0.0006686$$) tied on the board, three representation families selected zero actions, and every fixed-node import of an external model was negative or inert.
+3. ShiftCorr E15 in v78 (about $$+0.0006979$$ locally) tied on the board, three representation families selected zero actions, and every fixed-node import of an external model was negative or inert.
 4. On four movies, an independent pipeline matched ours on shared nodes (edge Jaccard $$0.9978$$) but differed in which nodes exist (103 annotated cells to our 19) and in two-child parents (384 to 37).
 5. A native detector stopped twice at readiness floors that counted as neither a result nor a closure, and the shelved association composition measured $$-0.0008$$ against the closer, still imperfect v78 replay.
 6. Of 151 ground-truth divisions, 107 were fully recoverable, and 2 of 849 forks at annotated parents sat on a true division parent; a reparent-enabled oracle was worth $$+0.0557$$, and a prefix-pure verifier reached $$+0.0053$$ in one day.

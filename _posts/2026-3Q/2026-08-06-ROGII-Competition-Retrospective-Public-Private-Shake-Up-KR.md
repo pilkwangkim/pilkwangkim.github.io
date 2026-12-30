@@ -18,7 +18,7 @@ series_order: 3
 
 # ROGII 대회 회고: Silver Medal까지의 여정과 Public/Private 격차의 교훈
 
-ROGII Wellbore Geology Prediction 대회를 **210위, Silver Medal**로 마쳤습니다. 두 달 동안 Public RMSE를 꾸준히 낮췄지만, 마지막에 Private 순위가 공개되자 기대보다 한참 낮은 성적을 받았습니다. 지층의 기준 위치를 맞추고 궤적을 보정하는 과정에서 어떤 개선이 새 well에도 통했는지, 제출 기록을 다시 확인했습니다.
+ROGII Wellbore Geology Prediction 대회를 **210위, Silver Medal**로 마쳤습니다. 석 달 동안 Public RMSE를 꾸준히 낮췄지만, 마지막에 Private 순위가 공개되자 기대보다 한참 낮은 성적을 받았습니다. 지층의 기준 위치를 맞추고 궤적을 보정하는 과정에서 어떤 개선이 새 well에도 통했는지, 제출 기록을 다시 확인했습니다.
 
 이전 글:
 
@@ -51,7 +51,7 @@ English version:
 | 개인 API 기록 | 339개 |
 | Public/Private가 모두 기록된 제출 | 301개 |
 
-RMSE는 낮을수록 좋습니다. 제 Private RMSE는 Public보다 `2.245` 높았습니다. 다른 팀에서도 비슷한 차이가 나타났습니다.
+RMSE는 낮을수록 좋습니다. 팀의 Private RMSE는 Public보다 `2.245` 높았습니다. 두 점수는 서로 다른 제출에서 나왔습니다. Public 최고 기록은 PS1, 최종 Private 기록은 PS3입니다. PS3 하나만 놓고 비교하면 차이는 8.197 − 5.998 = 2.199입니다. 다른 팀의 순위도 크게 변했습니다.
 
 - 전체 6,191개 팀에서 점수 차이의 중앙값은 **+1.929**였습니다.
 - Public 상위 10개 팀 중 Private에서도 상위 10위에 남은 팀은 **1팀**뿐이었습니다.
@@ -93,20 +93,20 @@ $$
 - $\widehat D_w$는 well 전체를 지층 단면의 어느 높이에 놓을지 정하는 **datum**이고,
 - $\widehat\phi_w(s)$는 그 위치에서 숨겨진 구간이 어떻게 움직이는지를 나타내는 **shape**입니다.
 
-이렇게 문제를 쓰자 작업 방향도 달라졌습니다. `GR`을 단순한 입력 변수 하나로 넣는 대신 typewell 좌표계와의 정렬을 구했고, 관측된 `TVT_input` 구간을 기준점으로 삼았습니다. 반복되는 지층 무늬 때문에 깊이 후보가 둘로 갈릴 때는 하나를 억지로 고르기보다 두 가능성을 함께 남겨 두는 방법을 고민하게 됐습니다.
+예측할 대상을 지층의 위치로 정의하니 입력값을 쓰는 방식도 달라졌습니다. `GR`을 단순한 입력 변수 하나로 넣는 대신 typewell 좌표계와의 정렬을 구했고, 관측된 `TVT_input` 구간을 기준점으로 삼았습니다. 반복되는 지층 무늬 때문에 깊이 후보가 둘로 갈릴 때는 하나를 억지로 고르기보다 두 가능성을 함께 남겨 두는 방법을 고민하게 됐습니다.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-07-03-rogii-working-note-target-free-tvt-geosteering/fig-02-data-contract.png" alt="ROGII visible prefix and hidden tail data contract" width="94%">
 </p>
 
-well $w$에서 TVT가 보이는 앞부분과 숨겨진 뒷부분을 각각
+Well $w$에서 TVT를 관측한 앞부분과 정답이 숨겨진 뒷부분의 행을 다음처럼 구분합니다.
 
 $$
 \mathcal P_w=\{i:T^{input}_{w,i}\ \text{is observed}\},\qquad
 \mathcal H_w=\{i:T^{input}_{w,i}\ \text{is missing}\}
 $$
 
-로 두면, 허용되는 추론기는 다음 정보만 사용할 수 있습니다.
+추론할 때는 다음 정보만 사용합니다.
 
 $$
 \widehat T_{w,\mathcal H}
@@ -124,9 +124,9 @@ $$
 ## 점수 변화와 RMSE 감소 폭 — Public 8.336 ft, Private 5.546 ft
 {: id="점수-진행-public-rmse는-8336-ft-private-rmse는-5546-ft-줄었다" }
 
-첫 제출의 Public 점수는 `14.288`이었습니다. 마지막 최고 기록은 `5.952`였습니다. 두 달 동안 Public RMSE를 **8.336 ft** 줄였습니다.
+첫 제출의 Public 점수는 `14.288`이었습니다. 마지막 최고 기록은 `5.952`였습니다. 석 달 동안 Public RMSE를 **8.336 ft** 줄였습니다.
 
-대회가 끝난 뒤 동일한 제출 기록끼리 Private 점수를 짝지어 보니 이야기가 조금 달랐습니다. 첫 제출은 `13.743`, 최종 선택 제출은 `8.197`이었습니다. Private에서도 **5.546 ft**를 줄였습니다. 따라서 두 달간의 작업을 전부 Public overfitting이라고 볼 수는 없습니다. 다만 Public에서 줄인 8.336 ft 가운데 Private로 이어진 폭은 5.546 ft였습니다.
+첫 제출의 Private RMSE는 `13.743`이었습니다. 같은 제출끼리 비교하면 Public 최고였던 PS1은 Public에서 8.336 ft, Private에서 5.220 ft를 줄였습니다. 최종 성적을 정한 PS3는 Public에서 8.290 ft(14.288→5.998), Private에서 5.546 ft(13.743→8.197)를 줄였습니다.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-08-06-rogii-competition-retrospective/fig-01-score-journey.png" alt="ROGII personal public score journey and paired private transfer" width="96%">
@@ -148,9 +148,9 @@ Public 최고 기록이 바뀐 주요 시점은 다음과 같습니다.
 | 8월 3일 | 6.001 | 8.823 | 쿼리 시계열 잔차 경로 |
 | 8월 5일 | 5.952 | 8.523 | 제한된 잔차 + 구조장, PS1 |
 
-이 표에서 가장 중요한 구간은 6월 초입니다. target-free 정렬을 도입하자 Public은 크게 좋아졌지만 Private는 거의 움직이지 않았습니다. 공개 test의 중복 관계나 공개 쿼리에 특화된 신호와, 처음 보는 well에서도 통하는 신호가 이때부터 갈라지기 시작했습니다.
+6월 초에 target-free 정렬을 도입하자 Public RMSE는 크게 낮아졌지만 Private RMSE는 거의 달라지지 않았습니다. Public 채점 well에 특화된 신호를 이용하는 방법과 처음 보는 well에서도 통하는 방법이 이때부터 서로 다른 결과를 내기 시작했습니다.
 
-반대로 7월 말에 만든 시계열·구조 모델은 학습과 추론에서 같은 정보원을 사용했고, Public에서의 변화는 작았지만 Private를 `9.4` 부근에서 `8점대`까지 낮췄습니다. 후반부의 학습 모델이 헛수고였던 것은 아닙니다. 다만 여러 보정을 겹쳐 넣었을 때 각 효과가 Public에서 기대했던 만큼 고스란히 더해지지는 않았습니다.
+7월 말에는 입력 일치 검증 궤적 전이를 추가하고 시계열·구조 모델이 학습과 추론에서 같은 정보에 접근하도록 맞췄습니다. Public에서의 변화는 작았지만 Private RMSE는 `9.4` 부근에서 `8점대`까지 내려갔습니다. 다만 여러 보정을 한꺼번에 적용했을 때는 각각을 따로 시험한 결과만큼 효과가 더해지지 않았습니다.
 
 ---
 
@@ -172,28 +172,29 @@ $$
 
 여기서 $\Delta$는 well 전체에 적용할 datum 이동량이고, $\rho$는 일부 큰 오차가 비용함수를 지배하지 못하게 막는 강건 loss function입니다. 구현의 핵심만 추리면 다음과 같습니다.
 
+typewell에서 결측을 제거하고 TVT 순으로 정렬합니다. $M_w$는 horizontal GR이 관측됐고 이동한 위치가 typewell 범위 안에 있는 행입니다. 예제에서는 관측 행의 80% 이상이 겹치는 후보만 쓰고, 없으면 이동하지 않습니다.
+
 ```python
 def alignment_cost(tvt_path, hw_gr, tw_tvt, tw_gr, scale):
-    ref_gr = np.interp(tvt_path, tw_tvt, tw_gr)
-    z = (hw_gr - ref_gr) / max(scale, 1e-6)
-    huber = np.where(np.abs(z) <= 2.0,
-                     0.5 * z**2,
-                     2.0 * np.abs(z) - 2.0)
+    ref = np.interp(tvt_path, tw_tvt, tw_gr, left=np.nan, right=np.nan)
+    observed = np.isfinite(hw_gr)
+    valid = observed & np.isfinite(ref)
+    if valid.sum() < max(1, 0.8 * observed.sum()):
+        return np.inf
+    z = (hw_gr[valid] - ref[valid]) / max(scale, 1e-6)
+    huber = np.where(np.abs(z) <= 2.0, 0.5 * z**2, 2.0 * np.abs(z) - 2.0)
     return float(np.mean(huber))
 
-best_shift = min(
-    candidate_shifts,
-    key=lambda d: alignment_cost(
-        base_tvt + d, hw_gr, tw_tvt, tw_gr, gr_scale
-    ),
-)
+costs = [alignment_cost(base_tvt + d, hw_gr, tw_tvt, tw_gr, gr_scale)
+         for d in candidate_shifts]
+best_shift = candidate_shifts[np.argmin(costs)] if np.isfinite(costs).any() else 0.0
 ```
 
 이 계산에는 hidden `TVT`가 들어가지 않습니다. typewell과 horizontal well에서 관측된 GR 곡선만으로 가능한 datum 후보를 비교합니다.
 
 이 변화로 Public 점수는 `8.072`까지 내려갔습니다. 여기에 ridge artifact, particle filter, beam search, 저차수 투영을 결합하면서 `7.747`까지 더 줄였습니다.
 
-그러나 대회가 끝난 뒤 Private 점수를 확인해 보니 이 단계의 개선은 거의 이어지지 않았습니다. GR이 가장 잘 맞는 위치가 실제 깊이라는 보장이 없고, 공개 test의 몇 개 well에서 잘 작동한 정렬이 새로운 well에서도 같은 방식으로 통한다는 보장도 없었습니다.
+그러나 대회가 끝난 뒤 Private 점수를 확인해 보니 이 단계의 개선은 거의 이어지지 않았습니다. GR이 가장 잘 맞는 위치가 실제 깊이라는 보장이 없고, Public 채점 well에서 잘 작동한 정렬이 새로운 well에서도 같은 방식으로 통한다는 보장도 없었습니다.
 
 ---
 
@@ -232,6 +233,8 @@ if branch_mass >= 0.25 and 4.0 <= separation <= 40.0:
     shift = np.clip(0.60 * (midpoint - weighted_path), -2.0, 2.0)
     prediction[eval_mask] += shift
 ```
+
+GR 비용에서 얻은 가중치는 확률로 보정하지 않았습니다. midpoint 쪽으로 더 이동하면 두 경로의 가중치가 각각 1/2에 가까워집니다. 가중치가 이미 정확한 확률이라면 이 조정은 기대 제곱오차를 키울 수 있습니다.
 
 분기가 실제로 두 갈래로 나뉘고 각 후보에 충분한 질량이 있을 때만 움직이며, 한 번에 이동할 수 있는 폭도 2 ft로 제한했습니다.
 
@@ -282,17 +285,18 @@ $$
 \widehat R_{pub}(\theta)
 $$
 
-를 고르면, 가장 좋은 모델뿐 아니라 우연히 $\varepsilon_{sample}$이 가장 유리했던 모델도 함께 선택됩니다. 최종 차이는 다음 두 항으로 나뉩니다.
+를 고르면, 가장 좋은 모델뿐 아니라 우연히 $\varepsilon_{sample}$이 가장 유리했던 모델도 함께 선택됩니다. 관측한 점수 차이는 다음 세 항으로 나뉩니다.
 
 $$
-R_{priv}(\widehat\theta)-\widehat R_{pub}(\widehat\theta)
-=
-\underbrace{R_{priv}(\widehat\theta)-R_{pub}(\widehat\theta)}_{\text{distribution shift}}
-+
-\underbrace{R_{pub}(\widehat\theta)-\widehat R_{pub}(\widehat\theta)}_{\text{selection optimism}}.
+\begin{aligned}
+&\widehat R_{priv}(\widehat\theta)-\widehat R_{pub}(\widehat\theta)\\
+&=\underbrace{\widehat R_{priv}(\widehat\theta)-R_{priv}(\widehat\theta)}_{\text{private sampling error}}\\
+&\quad+\underbrace{R_{priv}(\widehat\theta)-R_{pub}(\widehat\theta)}_{\text{distribution shift}}\\
+&\quad+\underbrace{R_{pub}(\widehat\theta)-\widehat R_{pub}(\widehat\theta)}_{\text{selection optimism}}.
+\end{aligned}
 $$
 
-후보의 측정 오차가 독립적인 정규분포라는 단순한 근사에서는 두 번째 항을 만드는 선택 편향의 크기가 대략
+후보의 측정 오차가 독립적인 정규분포라는 단순한 근사에서는 세 번째 항에 들어가는 선택 편향의 크기가 대략
 
 $$
 \mathbb E\!\left[
@@ -304,7 +308,7 @@ $$
 
 처럼 커집니다. 실제 후보들은 서로 강하게 상관되어 있으므로 $K_{eff}$는 제출 횟수보다 작습니다. 그러나 중요한 점은 $K_{eff}$가 제 실험 횟수로 끝나지 않는다는 것입니다. 한 사람이 좋은 Public 조합을 공개하면 수많은 참가자가 그 주변을 다시 탐색하고, 그 결과가 다음 공용 notebook의 시작점이 됩니다. **Public LB는 개인의 validation set을 넘어 참가자 전체가 반복해서 조회한 공동 탐색셋**이 되었습니다.
 
-이번 대회에서는 검증 표본의 겉보기 크기와 실제 크기도 크게 달랐습니다. Public 쿼리는 14,151개 행이었지만 well은 3개였습니다. 각 행의 오차를 well별 datum 오차 $\delta_w$와 국소 shape 오차 $s_{w,i}$로 쓰면
+내려받은 test 파일의 14,151행은 train에서 가져온 well 세 개의 예시입니다. 실제 채점에서는 약 200개의 hidden well로 교체하며 그중 일부로 Public 점수를 계산합니다. 어떤 well이 Public에 속하는지는 공개되지 않았습니다. 각 행의 오차를 well별 datum 오차 $\delta_w$와 국소 shape 오차 $s_{w,i}$로 쓰면
 
 $$
 RMSE^2
@@ -316,7 +320,7 @@ RMSE^2
 \right).
 $$
 
-즉 datum을 한 번 잘못 잡으면 $\delta_w^2$가 그 well의 긴 tail 전체에 복사됩니다. 행이 많아도 독립적인 well이 세 개뿐이면 이런 오차가 평균화되지 않습니다. 한 Public well에 잘 맞는 parameter가 순위를 크게 끌어올리고, 다른 성격의 Private well 하나가 그 순서를 뒤집을 수 있었습니다. **작은 집단 수, well 단위의 강한 상관, RMSE의 큰 오차 민감도, 공동체 차원의 반복 탐색**이 한꺼번에 겹쳤다는 점에서 이번 대회의 shake-up은 특히 컸습니다.
+즉 datum을 한 번 잘못 잡으면 $\delta_w^2$가 그 well의 긴 tail 전체에 복사됩니다. 행이 많아도 독립적인 well이 적으면 이런 오차가 평균화되지 않습니다. 일부 Public well에 잘 맞는 parameter가 순위를 크게 끌어올리고, 다른 성격의 일부 Private well이 그 순서를 뒤집을 수 있었습니다. **작은 집단 수, well 단위의 강한 상관, RMSE의 큰 오차 민감도, 공동체 차원의 반복 탐색**이 한꺼번에 겹쳤다는 점에서 이번 대회의 shake-up은 특히 컸습니다.
 
 최종 순위 변동은 이 현상을 극단적으로 보여줬습니다. `Herra Huu` 팀은 Public **1,591위(6.501)**에서 Private **15위(6.346)**로 **1,576계단** 올라 Gold Medal을 받았습니다. 절대 점수는 0.155 좋아졌지만 순위는 거의 1,600등 움직였습니다. 이는 한 팀이 Private에서 갑자기 1,600등어치의 마법 같은 개선을 얻었다는 뜻이 아닙니다. Public에서 앞서 있던 많은 팀이 비슷한 계열의 오차를 함께 안고 있었고, Private에서 그 군집이 한꺼번에 재배열됐다는 뜻에 가깝습니다. 점수가 촘촘한 구간에서는 작은 절대 차이도 수백, 수천 계단의 순위 차이로 확대됐습니다.
 
@@ -460,13 +464,13 @@ selector는 128개 seed의 PF likelihood ensemble과 14개 설정의 beam ensemb
 
 ### 2. 지층면 투영
 
-TVT와 수직 좌표를 합친
+TVT와 수직 좌표를 더해 새 좌표를 정의했습니다.
 
 $$
 U_i=T_i+Z_i
 $$
 
-를 낮은 차수의 함수로 근사했습니다.
+이 좌표를 낮은 차수의 함수로 근사했습니다.
 
 $$
 T_i^{proj}
@@ -491,6 +495,8 @@ u_fit = anchor_u + robust_polyfit(s, (tvt + z) - anchor_u)
 tvt_projected = 0.25 * tvt + 0.75 * (u_fit - z)
 ```
 
+`np.polyfit`은 잔차에 `weight`를 곱한 뒤 제곱합니다. 따라서 제곱오차에는 `weight**2`가 적용됩니다.
+
 큰 잔차의 가중치를 반복해서 낮추기 때문에 잘못된 후보 경로의 일부 점이 전체 곡선을 끌고 가는 현상을 줄일 수 있었습니다.
 
 ### 3. 입력 일치 검증 궤적 전이
@@ -506,18 +512,28 @@ $$
 
 최종 공개 쿼리의 세 well에서는 donor와 입력 행이 정확히 일치하는 관계가 발견됐습니다. 다만 파일이나 ID가 같다는 이유만으로 덮어쓰지는 않았습니다. 관측된 prefix에서도 궤적이 충분히 잘 맞는지를 다시 확인했습니다.
 
-```python
-known = test_well[test_well["TVT_input"].notna()]
-candidate = interpolate_donor(donor_tvt, known["MD"])
-prefix_rmse = rmse(known["TVT_input"], candidate)
+입력이 일치하는 donor를 찾은 뒤 적용하는 exact-copy 분기입니다. MD가 겹치는 prefix에서 보정 후 RMSE와 절대오차의 95번째 백분위수를 확인합니다.
 
-if len(known) >= 50 and valid_physics_rows >= 100 and prefix_rmse <= 1.0:
-    prediction[hidden_rows] = interpolate_donor(donor_tvt, hidden_md)
-else:
-    prediction[hidden_rows] = parent_prediction[hidden_rows]
+```python
+def transfer_exact(md, observed, donor_md, donor_tvt, parent):
+    # Donor samples are finite, sorted by MD and deduplicated.
+    out = parent.copy()
+    if len(donor_md) < 2:
+        return out
+    covered = (md >= donor_md[0]) & (md <= donor_md[-1])
+    known = covered & np.isfinite(observed)
+    if known.sum() < 20:
+        return out
+    raw = np.interp(md, donor_md, donor_tvt)
+    bias = np.median(observed[known] - raw[known])
+    error = raw[known] + bias - observed[known]
+    if np.sqrt(np.mean(error**2)) < 1.0 and np.quantile(abs(error), 0.95) < 2.0:
+        use = covered & ~np.isfinite(observed)
+        out[use] = raw[use] + bias
+    return out
 ```
 
-이 경로는 Public에서 매우 강했습니다. 그러나 새로운 Private well에도 같은 donor 관계가 존재할지는 별개의 문제였습니다. 관측 구간에서 충분히 잘 맞을 때만 사용하도록 검증 조건을 둔 이유가 여기에 있습니다.
+이 경로를 추가한 7월 31일 제출에서는 Public이 0.356 ft, Private가 0.368 ft 줄었습니다. 함께 바뀐 다른 요인과 hidden well에서 실제로 donor를 쓴 횟수를 확인하지 못해 개선 폭을 이 경로의 효과로만 볼 수는 없습니다.
 
 ### 4. 시계열 위험도 라우터
 
@@ -546,7 +562,7 @@ move = alpha[:, None] * np.clip(raw_residual, -8.0, 8.0)
 prediction = content_parent + move
 ```
 
-학습 모델의 역할을 “새 궤적을 처음부터 만드는 것”이 아니라 “현재 궤적을 언제, 얼마나 고칠지 제안하는 것”으로 제한한 셈입니다.
+학습 모델은 기존 궤적의 어느 구간을 얼마나 보정할지 결정합니다.
 
 ### 5. 그래프, datum, BiMamba, 구조장
 
@@ -583,7 +599,7 @@ if not np.isfinite(values).all():
 audit["sha256_submission_csv"] = sha256_file(submission_path)
 ```
 
-행 수나 예측값 열 이름을 코드에 박아 두지 않았고, ID 순서와 모든 예측값의 유효성, 파일 SHA를 실행할 때마다 기록했습니다. 이 운영 계약은 최종 notebook에서 가장 재사용 가치가 높은 부분입니다.
+행 수나 예측값 열 이름을 코드에 고정하지 않고, ID 순서와 모든 예측값의 유효성, 파일 SHA를 실행할 때마다 기록했습니다. 이 운영 계약은 최종 notebook에서 가장 재사용 가치가 높은 부분입니다.
 
 ---
 
@@ -610,8 +626,8 @@ Public 순서는 `PS1 -> PS3 -> M3 -> M5 -> M4`였지만 Private에서는 `M5 ->
 
 더 중요한 문제는 `private-safe`라는 이름에 서로 다른 두 뜻을 넣었다는 점입니다. PS1과 PS3는 동적 스키마, 제한된 보정, 직접 관리하는 의존성, 숨겨진 정답을 쓰지 않는 계약을 지켰습니다. 실행과 재현의 관점에서는 안전했습니다. 그러나 이런 조건만으로 Private 분포에서 더 잘 일반화된다고 말할 수는 없습니다. 다음 대회에서는 두 개념을 처음부터 따로 관리해야 합니다.
 
-- **배포 안전성(deployment-safe)**: 재현 가능하고, leakage가 통제되며, 입력 형식 변화에도 견디나요?
-- **분포 강건성(distribution-robust)**: 실제와 비슷한 미관측 집단의 분포 이동에서도 성능이 유지되나요?
+- **배포 안전성(deployment-safe)**은 입력 형식이 달라져도 leakage 없이 예측을 재현할 수 있는지 묻습니다.
+- **분포 강건성(distribution-robust)**은 학습 때와 특성이 다른 well에서도 성능을 유지하는지 묻습니다.
 
 ---
 
@@ -624,7 +640,7 @@ Public 순서는 `PS1 -> PS3 -> M3 -> M5 -> M4`였지만 Private에서는 `M5 ->
 ### 1. 행 단위 회귀에서 well 전체의 궤적 추정으로
 {: id="1-행-단위-회귀를-well-전체의-궤적-추정-문제로-다시-정의했다" }
 
-가장 큰 전환은 행 단위 회귀에서 datum, mode, shape를 따로 보는 방식으로 옮겨간 일이었습니다. 그 뒤로는 “어떤 변수를 더 넣을까”보다 “well 전체의 높이가 틀렸는가, 두 지층 후보 가운데 잘못 골랐는가, 숨겨진 구간의 모양이 틀렸는가”를 따로 물을 수 있었습니다. Private도 초기 `13.743`에서 `8.197`까지 낮아졌으므로, 이 관점의 변화는 실제 개선으로 이어졌습니다.
+가장 큰 전환은 행 단위 회귀에서 datum, mode, shape를 따로 보는 방식으로 옮겨간 일이었습니다. 그 뒤로는 “어떤 변수를 더 넣을까”보다 “well 전체의 높이가 틀렸는가, 두 지층 후보 가운데 잘못 골랐는가, 숨겨진 구간의 모양이 틀렸는가”를 따로 물을 수 있었습니다. 다만 전체 Private 개선 폭 5.546 ft 중 3.870 ft는 정렬을 도입하기 전인 5월 10일까지 tabular ensemble로 얻었습니다. 5월 10일부터 7월 23일까지는 Public이 3.643 ft 줄어드는 동안 Private는 0.417 ft 줄었습니다. 7월 23일부터 8월 5일 PS1까지는 반대로 Private가 0.933 ft, Public이 0.565 ft 줄었습니다. 이 기간에는 donor 전이와 시계열·구조 모델이 함께 바뀌었습니다.
 
 ### 2. Prefix와 typewell을 근거로 활용한 방법
 {: id="2-prefix와-typewell을-정답이-아니라-근거로-사용했다" }
@@ -697,7 +713,7 @@ well 단위 그룹 분할로 행 사이의 leakage는 막았지만, 그것만으
 
 최종 notebook에는 많은 보정 단계가 들어갔습니다. 그러나 서로 다른 모델이 같은 기준 예측의 오차를 반복해서 읽는 경우도 많았습니다. 모델 수가 늘어도 정보원이 같으면 오차는 비슷한 방향으로 움직이고, ensemble 효과도 제한됩니다.
 
-M5가 PS1보다 Public 점수는 낮았지만 Private에서는 더 좋았던 이유도 이와 관련됐을 가능성이 큽니다. 작은 Public 이득보다 서로 다른 작동 원리와 보정 폭의 제한이 더 중요했습니다.
+M5의 Public RMSE는 6.066으로 PS1의 5.952보다 0.114 높았습니다. 반면 Private RMSE는 M5가 8.034로 PS1의 8.523보다 0.489 낮았습니다. 순위가 뒤집힌 이유를 이 비교만으로 특정하기는 어렵습니다. 작동 원리와 보정 폭을 따로 바꿔 가며 검증할 필요가 있었습니다.
 
 ### 5. 최종 선택에서 과소평가한 보정의 위험
 {: id="5-마지막-선택에서-보정의-위험을-충분히-벌점화하지-않았다" }
@@ -712,7 +728,7 @@ J_{final}
 +\lambda_3 D_{overlap}.
 $$
 
-여기서 $D_{overlap}$은 특정 쿼리의 중복 관계에 성능이 얼마나 기대는지를 나타냅니다. 즉 평균 OOF 개선뿐 아니라 보정값의 극단적인 꼬리, 기준 예측과의 중복, 특정 쿼리에 대한 의존성을 직접 벌점으로 줬어야 했습니다. 평균 0.05 ft를 줄이는 단계라도 일부 well을 3~4 ft 악화시킨다면 최종 portfolio에서는 빼는 편이 나을 수 있습니다.
+여기서 $D_{overlap}$은 성능이 특정 쿼리의 중복 관계에 얼마나 의존하는지를 나타냅니다. 즉 평균 OOF 개선뿐 아니라 보정값의 극단적인 꼬리, 기준 예측과의 중복, 특정 쿼리에 대한 의존성을 직접 벌점으로 줬어야 했습니다. 평균 0.05 ft를 줄이는 단계라도 일부 well을 3~4 ft 악화시킨다면 최종 portfolio에서는 빼는 편이 나을 수 있습니다.
 
 ---
 
@@ -735,19 +751,13 @@ $$
   <img src="{{ site.baseurl }}/assets/img/posts/2026-07-03-rogii-working-note-target-free-tvt-geosteering/fig-08-evidence-architecture-ladder.png" alt="Evidence to architecture ladder" width="94%">
 </p>
 
-더 바람직한 순서는 다음과 같습니다.
+다시 판단한다면 각 단계에서 다음 질문에 답한 뒤 넘어가겠습니다.
 
-$$
-\text{관측}
-\rightarrow
-\text{추정기}
-\rightarrow
-\text{분포 이동을 고려한 검증}
-\rightarrow
-\text{보정 폭이 제한된 배포 정책}
-\rightarrow
-\text{리더보드 확인}.
-$$
+1. **관측** — 예측 시점에 실제로 쓸 수 있는 값은 무엇인가?
+2. **추정** — 그 관측값으로 어느 구간의 오차를 줄였는가?
+3. **검증** — 데이터 분포가 달라져도 개선이 이어지는가?
+4. **배포** — 보정이 빗나갈 때 손실을 줄이도록 보정 폭을 제한했는가?
+5. **확인** — leaderboard에서도 예상한 방향으로 점수가 움직였는가?
 
 이번 대회에서는 내부 검증에서 나타난 개선이 leaderboard에서도 얼마나 이어질지 충분히 가늠하지 못했습니다.
 
@@ -794,14 +804,14 @@ $$
 
 ## 마치며
 
-최종 성적은 210위, Silver Medal이었습니다. Public 5.952를 기록했을 때 기대했던 순위에는 미치지 못했습니다. Private 8.197은 후반부에 얻은 개선 가운데 상당 부분이 새로운 분포에서는 유지되지 않았음을 보여줬습니다.
+최종 성적은 210위, Silver Medal이었습니다. Public 5.952를 기록했을 때 기대했던 순위에는 미치지 못했습니다. Private는 8.197이었습니다. 개선 폭의 대부분은 초반에 나왔고 마지막 2주에도 두드러지게 좋아졌습니다.
 
 그렇다고 이 과정을 실패로만 정리할 생각은 없습니다.
 
 - 초기 Private 13.743에서 8.197까지 실제로 개선했습니다.
 - 문제를 target-free geosteering 문제로 다시 표현했습니다.
 - datum, mode, shape의 오차 구조를 분리했습니다.
-- hidden target과 관측 covariate의 경계를 코드 계약으로 만들었습니다.
+- hidden target과 관측 covariate를 구분하는 기준을 코드에 반영했습니다.
 - 같은 정보원으로 만든 OOF와 동적 추론 경로를 연결했습니다.
 - 마지막에는 checkpoint 50개를 결합한 state-space model과 구조장 보정을 하나의 notebook에서 재현할 수 있게 만들었습니다.
 - 무엇보다 Public 점수와 Private 일반화 성능이 같은 말이 아니라는 사실을 숫자로 확인했습니다.

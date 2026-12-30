@@ -48,8 +48,9 @@ def main():
     opts = dict(local_files_only=True, trust_remote_code=False, revision=m.REVISION)
     tokenizer = m.AutoTokenizer.from_pretrained(m.MODEL, **opts)
     model = m.AutoModelForCausalLM.from_pretrained(
-        m.MODEL, dtype=m.torch.float32, attn_implementation="eager", **opts
+        m.MODEL, dtype=m.torch.bfloat16, attn_implementation="eager", **opts
     ).to("cpu").eval()
+    assert model.dtype == m.torch.bfloat16, model.dtype
     out = dict(model=m.MODEL, revision=m.REVISION, counts=m.M, packets={})
     for key, digit in [("original", "8"), ("changed", "9")]:
         record = source[key]

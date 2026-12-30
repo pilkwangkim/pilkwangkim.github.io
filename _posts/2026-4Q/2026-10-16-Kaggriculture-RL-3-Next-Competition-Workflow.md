@@ -283,7 +283,15 @@ In a game ranked by match outcomes, match score is an important final metric. Th
 | Baseline A | 90% | 30% |
 | Candidate B | 80% | 50% |
 
-With E:H at 80:20, A scores 78% and B scores 74%. At 20:80, A scores 42% and B scores 56%. The answer to which candidate is stronger changes because **the opponent distribution being optimized has changed**, not because the game results are wrong.
+With E:H at 80:20, A scores 78% and B scores 74%. At 20:80, A scores 42% and B scores 56%. **The stronger strategy depends on how often each opponent appears.**
+
+Let $w$ be the share of games against E. B scores 0.10 less than A against E and 0.20 more against H. The expected score difference is
+
+$$
+\Delta_{B-A} = -0.10w + 0.20(1-w) = 0.20 - 0.30w.
+$$
+
+The two tie at $w=2/3$. A leads above that share of games against E, and B leads below it.
 
 Recent encounter frequency in my own games is evidence for choosing weights. It need not equal the final evaluation mixture, so keep estimates based on recent frequencies separate from forecasts of the future field. If many opponents copy one public file, reflect that frequency, but also examine a summary with equal weight for each strategy family. Strength against frequent opponents and strength across diverse styles are different questions.
 
@@ -328,6 +336,8 @@ Suppose the baseline draws every game. Against E, the candidate converts one sea
 | 5–10 | (0.5, 0.5) | (0.5, 0.5) | 0 | (0.5, 0.5) | 0 |
 
 E's mean change is `4 × 0.25 / 10 = +0.10`; H's is `(+0.5 − 0.5) / 10 = 0`. The weighted change is therefore `0.7 × 0.10 + 0.3 × 0 = +0.07`. Equal weighting would give +0.05, so a results table must include the weights.
+
+The same weighting explains the world-level points in the figure. In the first two worlds both differences are +0.25, so the weighted difference is +0.25. In the third and fourth worlds it is 0.7 × 0.25 + 0.3 × (−0.25) = +0.10. The remaining six worlds contribute zero.
 
 <figure class="kaggriculture-rl-figure">
 <div class="rl-figure-wide">
@@ -685,7 +695,7 @@ The number of metrics can be overwhelming at first. **Return is the sum of rewar
 
 | Metric | Conditions to record | First question when it worsens |
 |---|---|---|
-| Mean return | Reward definition, collection policy, opponent versions and weights | Did opponents get easier, or did the policy change? |
+| Mean return | Reward definition, collection policy, opponent versions and weights | Did opponents get stronger or did the policy get weaker? When return rises, check whether opponents got easier. |
 | Critic error | Return targets in the same reward units and evaluation samples | Are reward units, termination, and next-value handling correct? |
 | Entropy | Action head and number of legal choices | Did choice collapse, or did the legal set shrink? |
 | KL from the previous policy | Identical observations and masks, comparison direction | Which states or actions changed most? |

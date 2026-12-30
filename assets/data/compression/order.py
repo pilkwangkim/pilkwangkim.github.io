@@ -66,12 +66,13 @@ def main():
     tokenizer = AutoTokenizer.from_pretrained(MODEL, **local)
     assert tokenizer.convert_tokens_to_ids('<|endoftext|>') == START
     model = AutoModelForCausalLM.from_pretrained(
-        MODEL, dtype=torch.float32, attn_implementation='eager', **local
+        MODEL, dtype=torch.bfloat16, attn_implementation='eager', **local
     ).to('cpu').eval()
+    assert model.dtype == torch.bfloat16, model.dtype
     config = dict(python=platform.python_version(), platform=platform.platform(),
                   torch=str(torch.__version__), transformers=transformers.__version__,
                   device='cpu', threads=torch.get_num_threads(), model_class=type(model).__name__,
-                  dtype='float32', attention='eager', vocabulary=model.config.vocab_size,
+                  dtype=str(model.dtype).removeprefix('torch.'), attention='eager', vocabulary=model.config.vocab_size,
                   normalization='float64 log-softmax over the full vocabulary',
                   chat_template=False)
     rows = []

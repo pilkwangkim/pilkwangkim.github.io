@@ -1,6 +1,6 @@
 ---
 title: "RSNA Knee, Part 6: 상위권 해법 종합 분석 — label·모델·검증·추론"
-description: "RSNA Knee 상위권 해법은 학습 label과 영상 입력을 어떻게 바꿨을까요? 각 팀의 검증 결과와 ensemble을 비교하고, 제 실험에서 놓친 대안을 짚어 봅니다."
+description: "RSNA Knee 상위권 팀들은 판독문에서 빠진 소견을 어떻게 학습에 반영했을까요? 영상 입력과 학습 label을 바꾼 실험을 비교하고, 검증 기준과 ensemble 구성에 따라 모델 순위가 엇갈린 이유를 짚습니다."
 date: 2026-10-25 15:00:00 +0900
 categories: [AI, Kaggle]
 tags: [kaggle, rsna-knee, cross-validation, knowledge-distillation, medical-imaging, roc-auc, weak-supervision]
@@ -25,18 +25,18 @@ RSNA Knee 상위권 팀들은 MRI 검사 한 건에서 학습 target을 만드�
 
 MRI study마다 열두 소견의 확률을 예측하는 대회였지만, 학습용 study 4,407건 중 전문가가 영상을 보고 직접 label을 붙인 검사는 58건뿐이었습니다. 나머지 대부분에는 여러 언어로 쓴 판독문이 주어졌습니다. 반면 test annotation은 영상의학과 전문의가 영상을 보고 작성했습니다. 따라서 판독문에서 정확히 추출한 label도 학습에는 유용하지만 test target과 일치한다고 볼 수는 없었습니다.
 
-대회 후 공개된 해법을 비교하면 이 차이가 왜 중요한지 알 수 있습니다. 21위 팀은 영상 learner를 그대로 두고 학습 label만 바꿔 표본이 큰 weak-label reference와 작은 전문가 패널 모두에서 성능을 높였습니다. 72위 팀은 학습한 site 관련 항을 inference에서 의도적으로 뺐습니다. 그러자 판독문 reference로 잰 pooled OOF는 떨어졌지만 Private 점수는 올랐습니다. 우승 팀은 study 단위 확률에 더해 anatomy·lesion annotation까지 feature aggregation에 활용했습니다. 외부 영상 추가, 반복적인 distillation, 더 많은 blend를 시도해도 별 효과가 없었다는 팀도 있었습니다. 각 실험에서 바꾼 조건이 다르므로 결과로 답할 수 있는 질문도 다릅니다.
+21위 팀은 영상 learner를 그대로 두고 학습 label만 바꿔 대규모 weak-label reference와 소규모 전문가 패널 양쪽에서 점수를 높였습니다. 72위 팀은 training loss에만 site별 bias를 넣고 inference에서는 뺐습니다. 이 bias 없이 학습한 모델과 비교하면 판독문 reference로 잰 pooled OOF는 떨어졌지만 Private 점수는 올랐습니다. 우승 팀은 study 단위 확률에 더해 anatomy·lesion annotation까지 feature aggregation에 활용했습니다. 외부 영상 추가, 반복적인 distillation, 더 많은 blend를 시도해도 별 효과가 없었다는 팀도 있었습니다. 각 실험에서 바꾼 조건이 다르므로 결과로 답할 수 있는 질문도 다릅니다.
 
-저도 multimodal labeling, 엉뚱한 영상을 넣은 대조군, native-field·local-view reader, teacher target, complete OOF family, whole-bank combination search를 갖췄습니다. 하지만 이들을 결합해 충분히 강한 예측을 만들지는 못했습니다. 마감 전에 완성한 자체 모델의 최고 조합은 Private 0.941, 공개 H 시스템은 0.942, 제가 선택한 혼합은 0.943이었습니다. 점수 변화와 대회를 마친 소감은 [마지막 회고]({% post_url /2026-4Q/2026-10-23-RSNA-Knee-Part-5-After-the-Deadline-KR %})에 남겼습니다. Learner에 더 나은 정보를 전달하고, 그 변화에 맞는 기준으로 평가한 뒤, 결과에 따라 다음 연구의 우선순위를 바꿨어야 했습니다.
+저도 multimodal labeling을 시험하고 다른 검사의 영상을 넣은 대조군과 비교했습니다. Native-field·local-view reader와 teacher target을 사용했고, 완전한 OOF 예측을 확보한 모델군을 모아 bank 전체에서 조합을 탐색했습니다. 하지만 이들을 결합해 충분히 강한 예측을 만들지는 못했습니다. 마감 전에 완성한 자체 모델의 최고 조합은 Private 0.941, 공개 H 시스템은 0.942, 제가 선택한 혼합은 0.943이었습니다. 점수 변화와 대회를 마친 소감은 [마지막 회고]({% post_url /2026-4Q/2026-10-23-RSNA-Knee-Part-5-After-the-Deadline-KR %})에 남겼습니다. Learner에 더 나은 정보를 전달하고, 그 변화에 맞는 기준으로 평가한 뒤, 결과에 따라 다음 연구의 우선순위를 바꿨어야 했습니다.
 
-수집한 해법 글은 36팀의 38편이며, 공개 notebook 소스 51묶음도 보관했습니다. 같은 우승 팀의 두 글은 팀원별 기여를 설명한 것입니다. 아래 ablation 수치는 원저자의 보고값입니다. 공개 코드를 읽어 일부 operator와 입력 경로를 확인했지만, 그 점수를 독립적으로 재현한 것은 아닙니다. Local label AUC, local student AUC, Public AUC, Private AUC는 끝까지 구분해서 읽어야 합니다.
+36개 팀이 공개한 해법 38편을 읽고 공개 notebook의 소스 코드 51묶음도 보관했습니다. 같은 우승 팀의 두 글은 팀원별 기여를 설명한 것입니다. 아래 ablation 수치는 원저자의 보고값입니다. 공개 코드를 읽어 일부 operator와 입력 경로를 확인했지만, 그 점수를 독립적으로 재현한 것은 아닙니다. Local label AUC, local student AUC, Public AUC, Private AUC는 끝까지 구분해서 읽어야 합니다.
 
 <details markdown="1">
 <summary>점수와 평가 자료를 읽는 방법</summary>
 
 Macro ROC AUC는 소견의 빈도와 관계없이 열두 소견에 같은 비중을 줍니다. 소견 하나의 AUC는 positive study가 negative study보다 높은 점수를 받는 비율이며, 동점에는 절반의 점수를 줍니다. Threshold 0.5에서의 분류 정확도가 아닙니다. AUC가 0.01 올랐다고 환자 1%를 더 정확하게 진단했다는 뜻도 아닙니다.
 
-Out-of-fold prediction은 평가할 study와 필요한 group을 학습에서 제외한 영상 모델의 예측입니다. 이를 채점하는 reference는 여전히 만들어진 weak label일 수 있습니다. Public과 Private는 서로 다른 숨겨진 평가 subset이며, 여기 인용한 Private 값은 마감 후에 공개됐습니다. 학습 데이터의 전문가 label 58건은 개발에 쓸 수 있는 자료이지 Private set이 아닙니다.
+Out-of-fold prediction은 평가할 study와 필요한 group을 학습에서 제외한 영상 모델의 예측입니다. 이 예측을 채점하는 reference로는 판독문 등에서 추출한 weak label을 쓸 수도 있습니다. Public과 Private는 서로 다른 숨겨진 평가 subset이며, 여기 인용한 Private 값은 마감 후에 공개됐습니다. 학습 데이터의 전문가 label 58건은 개발에 쓸 수 있는 자료이지 Private set이 아닙니다.
 
 같은 AUC라는 이름을 써도 무엇을 채점했는지는 다를 수 있습니다. label 표는 학습 target을 제공하고, 모델은 그 값으로 학습합니다. Evaluator는 reference 표에 threshold를 적용해 이진화한 뒤 AUC를 계산할 수 있으며, 최종 대회 평가는 전문가 annotation을 기준으로 합니다. 어느 한 단계에서 숫자가 높아졌다고 다른 단계도 자동으로 좋아지는 것은 아닙니다. 특히 열 개 소견의 label 평가와 열두 개 소견의 모델 점수, five-fold family와 full-data checkpoint 하나를 비교할 때 이 차이가 중요합니다.
 
@@ -48,7 +48,7 @@ Out-of-fold prediction은 평가할 study와 필요한 group을 학습에서 제
 ### 소견의 정의와 판독문 기반 label
 {: id="소견의-정의와-판독문-기반-라벨" }
 
-열두 finding은 각각 positive의 의미가 달랐습니다. ACL·MCL injury, medial·lateral meniscus tear, 세 compartment의 osteoarthritis, effusion, synovitis, Baker's cyst, contusion, fracture는 확인할 anatomy와 contrast, severity threshold가 서로 다릅니다. 판독문이 이상 소견을 정확히 기술해도 대회의 positive 기준에는 미치지 않을 수 있습니다. 반대로 대회 기준에 따라 영상을 다시 보면 임상 판독문에는 굳이 적지 않은 소견도 positive로 잡힐 수 있었습니다.
+열두 소견은 각각 어떤 경우를 positive로 볼지부터 달랐습니다. ACL·MCL injury, medial·lateral meniscus tear, 세 compartment의 osteoarthritis, effusion, synovitis, Baker's cyst, contusion, fracture는 확인할 anatomy와 contrast, severity threshold가 서로 다릅니다. 판독문이 이상 소견을 정확히 기술해도 대회의 positive 기준에는 미치지 않을 수 있습니다. 반대로 대회 기준에 따라 영상을 다시 보면 임상 판독문에는 굳이 적지 않은 소견도 positive로 잡힐 수 있었습니다.
 
 5위 팀의 분석은 이 차이를 잘 보여 줍니다. Host rubric에서 MCL injury는 급성 high-grade partial tear 또는 complete tear였지만, 초기 label은 low-grade MCL 변화를 적은 판독문 199건도 positive로 처리했습니다. 이 가운데 전문가 세트에 포함된 다섯 건은 모두 negative였습니다. 그 밖의 report-positive MCL은 열세 건 중 아홉 건이 전문가 positive였습니다. Effusion도 small effusion을 적은 판독문에서는 스물두 건 중 열 건, 나머지 report-positive 판독문에서는 스물여덟 건 중 스물네 건이 전문가 positive였습니다. 작은 집단의 관측값이므로 일반적인 임상 빈도로 볼 수는 없습니다. 다만 같은 진단 용어가 나왔다는 이유만으로 같은 target을 주면 severity 기준을 놓친다는 점은 분명합니다.[^S05][^S01]
 
@@ -84,13 +84,13 @@ $$
 
 2위는 용도를 나누어 외부 자료를 썼습니다. Encoder와 orientation pipeline의 일부에는 fastMRI·fastMRI+를, patellofemoral specialist에는 OAI MOAKS cartilage grade를 활용했습니다. 큰 dataset을 통째로 추가한 실험보다 무엇을 얻으려 했는지가 구체적입니다. 외부 clinical grade가 대회의 열두 target과 모두 일치하지 않더라도, 특정 finding을 위한 head에는 유용한 supervision이 될 수 있습니다.
 
-여러 해법에 공통적으로 나타난 변화는 더 강한 reader가 대회 MRI 자체를 판독하게 한 것이었습니다. Inference에서는 영상만 쓰는 classifier도 학습할 때는 판독문, VLM의 추론, 전문가 사례, spatial annotation을 활용할 수 있습니다. 이런 privileged training information은 hidden-test study마다 비싼 판독을 반복하는 대신 target을 만들 때 한 번 확보합니다.
+여러 팀이 성능이 더 좋은 reader에 대회 MRI를 직접 보여 주고 판독을 맡겼습니다. Inference에서는 영상만 쓰는 classifier도 학습할 때는 판독문, VLM의 추론, 전문가 사례, spatial annotation을 활용할 수 있습니다. 이런 privileged training information은 hidden-test study마다 비싼 판독을 반복하는 대신 target을 만들 때 한 번 확보합니다.
 
 제 image-assisted label도 이 방향을 제한적으로 시험한 결과였습니다. 같은 판독문을 다시 읽히면 번역·추출 오류는 줄일 수 있지만, 빠진 소견을 복구하려면 관련 영상을 확인하는 편이 직접적입니다. Teacher는 불확실한 target을 완화하고 영상 패턴을 반영할 수 있는 한편, 자신이 학습한 report-derived target의 오류도 물려줄 수 있습니다. 중요한 차이는 provider나 모델 이름보다 어떤 근거를 더하고 어떤 오류를 남기는가에 있었습니다.
 
 ### 영상 범위와 재확인, 판독문의 영향
 
-Image-assisted supervision은 annotation 시스템 전체의 설계에 달려 있었습니다. 어떤 영상을 보여 주는지, 어떻게 고르는지, target을 어떻게 정의하고 응답받는지, 판독문을 어느 정도 신뢰하게 하는지가 함께 작용했습니다. API만 바꿔서는 어떤 개입을 시험하는지 정해지지 않습니다.
+Image-assisted supervision은 annotation 시스템 전체의 설계에 달려 있었습니다. 영상의 선택 기준과 제시 방식, target의 정의와 응답 형식, 판독문에 어느 정도 의존하도록 지시했는지가 모두 영향을 줬습니다. API만 바꿔서는 어떤 개입을 시험하는지 정해지지 않습니다.
 
 2위의 첫 pilot은 134 slice 중 마흔네 장만 보여 줬고, 영상이 도움이 되지 않을 것이라는 결과가 나왔습니다. 후속 Astra 판독에는 모든 slice, study당 약 277장과 판독문·text reader의 답을 함께 줬습니다. 판독문은 누락이 있을 수 있는 동료의 판독으로 제시했습니다. 전문가 58건에 대한 label AUC는 report reading의 0.899에서 0.942로 올랐습니다. Effusion은 0.806에서 0.975, Baker's cyst는 0.803에서 0.979로 개선됐습니다. Reader와 입력 방식을 함께 바꿨으므로 완성된 annotation recipe의 비교입니다. Slice 수만 늘린 효과로 분리할 수는 없습니다.[^S04]
 
@@ -116,7 +116,7 @@ Image-assisted supervision은 annotation 시스템 전체의 설계에 달려 �
 
 65위는 모든 slice를 보여 주는 대신 finding에 맞는 입력을 골랐습니다. Anatomy별 group을 만들고 각 group에 열두 장에서 서른두 장의 slice를 렌더링했습니다. Effusion·synovitis에는 sagittal overview, sagittal zoom, axial zoom sheet를 줬습니다. Marrow group에는 edema를 볼 fluid-sensitive 영상과 fracture line을 볼 non-fat-suppressed 영상을 함께 넣었습니다. Lateral group은 sagittal의 외측 1/3과 coronal joint crop을 사용했습니다. 판독 전에 target에 필요한 공간 정보를 선별한 것입니다.[^S18]
 
-Finding 열 개를 한 번에 묻고 영상 아흔 장을 보내는 방식도 시험했습니다. 비용은 네다섯 배였는데 development 비교에서 lateral OA·patellofemoral OA는 각각 약 0.08 낮아졌습니다. 작은 target별 packet은 무관한 영상을 줄이고, 빽빽한 contact sheet에서 사라질 수 있는 detail을 보존했습니다. 이후 fracture에서는 모든 사례를 같은 방식으로 비싸게 읽히는 대신, 불확실한 study 748건에 local zoom과 box 판독을 집중했습니다.
+Finding 열 개를 한 번에 묻고 영상 아흔 장을 보내는 방식도 시험했습니다. 비용은 네다섯 배로 늘었지만 개발 단계에서 비교한 lateral OA와 patellofemoral OA의 점수는 각각 약 0.08 떨어졌습니다. 작은 target별 packet은 무관한 영상을 줄이고, 빽빽한 contact sheet에서 사라질 수 있는 detail을 보존했습니다. 이후 fracture에서는 모든 사례를 같은 방식으로 비싸게 읽히는 대신, 불확실한 study 748건에 local zoom과 box 판독을 집중했습니다.
 
 Reader의 단독 성능과 text를 보완하는 효과도 달랐습니다. Group마다 prompt reference 네 건을 제외한 전문가 54건에서 lateral OA AUC는 Astra 0.962, text 0.886, Opus 5.5 0.574였습니다. 반면 synovitis는 text 0.820, Astra 0.808, Opus 0.822였고, Opus와 text를 결합하면 0.883이었습니다. Provider의 종합 순위만 봤다면 이 조합을 놓쳤을 것입니다. 최종 선택에는 finding과 crop, 비용, 기존 text source에 더해지는 정보가 함께 반영됐습니다.
 
@@ -159,13 +159,14 @@ $$
 
 전역 보정 하나로 해결되지 않는 차이도 있었습니다. Hedged·low-grade finding에 준 약 0.75의 report-positive label은 전문가 확인율이 38%였습니다. Effusion에서 추정한 synovitis와 판독문이 직접 기술한 synovitis에는 모두 약 0.84를 줬지만, 확인율은 38%와 65%로 달랐습니다. 점수만 입력으로 쓰는 변환은 같은 값을 받은 두 사례를 group에 따라 다르게 처리할 수 없습니다. Group을 나누면 전역 보정만으로는 쓸 수 없던 정보를 활용할 수 있습니다.
 
-38위는 report statement를 rubric-positive, threshold 미달, uncertain, negative, unmentioned로 나누고 근거 문장과 severity를 붙였습니다. 확인한 gold study–finding pair 중 전문가 positive는 각각 unmentioned 9/144, explicit negative 9/197, mild·borderline 32/96, rubric-positive 128/150이었습니다. 여러 finding을 합쳐 센 진단용 빈도입니다. 독립 study 144건이나 모든 질환에 공통인 확률로 읽어서는 안 됩니다.[^S11]
+38위는 report statement를 rubric-positive, threshold 미달, uncertain, negative, unmentioned로 나누고 근거 문장과 severity를 붙였습니다. 확인한 gold study–finding pair 중 전문가 positive는 각각 unmentioned 9/144, explicit negative 9/197, mild·borderline 32/96, rubric 미달 positive 48/68, rubric을 충족한 positive 128/150이었습니다. 여러 finding을 합쳐 센 진단용 빈도입니다. 독립 study 144건이나 모든 질환에 공통인 확률로 읽어서는 안 됩니다.[^S11]
 
 | Report group | 관측된 전문가 positive pair | Target을 만들 때의 의미 |
 |---|---:|---|
 | Unmentioned | 9 / 144, 약 0.06 | 이 표본에서는 대체로 negative였지만 정확히 zero도, annotation 실패와 같은 상태도 아님 |
-| Explicit negative | 9 / 197, 약 0.05 | 모델의 추출 오류를 생각하기 전부터 negative 문구 자체가 완전하지 않음 |
+| Explicit negative | 9 / 197, 약 0.05 | 판독 누락, 전문가와의 판정 차이, LLM 분류 오류가 섞일 수 있음 |
 | Mild·borderline | 32 / 96, 약 0.33 | 낮은 중증도 표현만으로 대회의 definite positive를 만들 수 없음 |
+| Rubric에 미달한 positive | 48 / 68, 약 0.71 | 기준에 미달한 소견도 전문가가 positive로 판정한 경우가 다수 |
 | Rubric을 충족한 positive | 128 / 150, 약 0.85 | 모든 positive를 반복해서 낮추면 지나치게 보수적인 target이 될 수 있음 |
 
 Unmentioned에 0.05와 절반의 weight를 주는 실험은 열한 finding에만 적용했습니다. Entry의 84%가 unmentioned인 synovitis는 제외했습니다. Public은 0.909에서 0.921로 올랐습니다. Mild·borderline label을 약 0.33으로 둔 변경도 도움이 됐지만, 0.20으로 더 낮추면 나빠졌습니다. 같은 pipeline에서도 missingness가 특히 큰 synovitis를 따로 다뤘다는 점이 이 결과를 해석하는 조건입니다.
@@ -183,13 +184,13 @@ $$
 
 ### Matched student 비교와 12-slice 판독 실험
 
-의미 있는 student를 고정하고 target만 바꾸는 비교가 label의 유용성을 판단하는 데 가장 직접적입니다. 21위의 fixed-epoch 비교는 group split, 초기화, update budget, inference 설정을 동일하게 뒀습니다. Epoch 열여섯에서 training pool은 4,345 study였고, 3,613건을 image-label로 교체했습니다. 미리 정한 무작위 832-study 평가 subset은 image-assisted reference를 썼으며, 0.5를 넘으면 positive로 읽었습니다. 작은 전문가 세트는 두 번째 비교 기준이었습니다.[^S08]
+학습 label을 바꾼 효과는 같은 student를 두고 target만 바꿔 보면 직접 확인할 수 있습니다. 21위의 fixed-epoch 비교는 group split, 초기화, update budget, inference 설정을 동일하게 뒀습니다. 16 epoch 동안 학습에 쓴 검사 4,345건 중 3,613건의 label을 image-label로 교체했습니다. 미리 정한 무작위 832-study 평가 subset은 image-assisted reference를 썼으며, 0.5를 넘으면 positive로 읽었습니다. 작은 전문가 세트는 두 번째 비교 기준이었습니다.[^S08]
 
 <picture class="rsna-results-figure">
   <source media="(max-width: 620px)" srcset="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/label-transfer-mobile.png" width="760" height="1280">
   <img src="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/label-transfer.png" alt="ConvNeXt-Tiny와 Small에서 학습 label만 바꾼 matched 비교" width="1800" height="1050">
 </picture>
-_Figure 1. 21위의 fixed-epoch 비교. OOF는 미리 정한 무작위 832 study에서 image-assisted 확률이 0.5를 넘으면 positive로 두고 계산했습니다. Gold는 개발에 재사용한 전문가 사례 58건입니다. 두 패널의 scale은 다릅니다._
+_그림 1. 21위 팀이 epoch 수를 고정한 채 비교한 결과입니다. OOF는 미리 무작위로 뽑은 검사 832건에서 image-assisted 확률이 0.5를 넘는 경우를 positive로 보고 계산했습니다. Gold는 개발에도 사용한 전문가 판독 사례 58건입니다. 두 패널의 축척이 다릅니다._
 
 | Student와 학습 target | 832-study OOF AUC | Expert-58 AUC |
 |---|---:|---:|
@@ -222,7 +223,7 @@ Annotation 비용도 training 비용과 따로 봐야 합니다. 영상 스물�
 
 ### 물리 좌표와 영상의 범위·밀도
 
-MRI study는 고정된 장수의 사진 묶음이 아니라 공간적인 측정값의 집합입니다. 같은 array 크기라도 field of view가 다를 수 있고, 같은 slice 수라도 덮는 깊이가 다를 수 있습니다. Array에서 이웃한 두 slice의 물리적 간격도 일정하지 않을 수 있습니다. Classifier가 쓸 수 있는 근거는 preprocessing을 통과한 정보뿐입니다. Forward pass 전에 버린 meniscus 경계는 backbone 용량을 늘려도 복구되지 않습니다.
+MRI 영상은 k-space에서 수집한 신호로 재구성합니다. Array 크기가 같아도 field of view가 다르고, slice 수가 같아도 깊이 방향으로 포함하는 범위가 다를 수 있습니다. 연속된 두 slice 사이의 물리적 간격도 일정하다는 보장이 없습니다. 전처리에서 잘라 낸 meniscus 경계를 classifier가 직접 볼 수는 없습니다. Backbone의 용량을 키워도 마찬가지입니다.
 
 In-plane field of view가 $F$ mm이고 이를 $N$ pixel로 resize하면 nominal scale은 pixel당 $F/N$ mm입니다. 5위 시스템은 150 mm full-field 영상과 80 mm regional crop을 모두 384 pixel로 만들었습니다. 각각 약 **0.39와 0.21 mm/pixel**입니다. 2 mm 구조는 전자에서 약 5.1 pixel, 후자에서 9.6 pixel을 차지합니다. 선형 sampling density로는 거의 1.9배지만, interpolation으로 원래 acquisition에 없던 세부를 만드는 것은 아닙니다. 무릎 전체를 하나의 input grid에 압축할 때 이미 존재하는 국소 정보를 덜 잃는 것이 이점입니다.[^S05]
 
@@ -238,7 +239,7 @@ Native-field N은 최대 204.8 mm field에서 0.4 mm/pixel을 유지하고 얇�
   <source media="(max-width: 620px)" srcset="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/sampling-density-mobile.png" width="760" height="1350">
   <img src="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/sampling-density.png" alt="샘플링 범위와 slice density를 함께 바꿨을 때 보고된 점수 변화" width="1800" height="1050">
 </picture>
-_Figure 2. 977위의 기존 44-slice recipe는 0.926, 같은 44 slice로 범위를 2–98%까지 넓히면 0.917, 넓은 범위에서 64 slice를 쓰면 0.928이었습니다. 기존의 물리적 범위와 해당 점수가 Private인지는 원문에 명시되지 않았습니다._
+_그림 2. 977위 팀은 기존 44-slice 설정에서 0.926을 얻었습니다. 같은 44장으로 범위를 2–98%까지 넓히자 0.917로 떨어졌고, 넓힌 범위에서 64장을 쓰자 0.928로 올랐습니다. 원문에는 기존의 물리적 범위와 해당 점수가 Private인지 여부가 명시돼 있지 않습니다._
 
 2위는 초기 모델이 series당 영상 네 장만 읽는 입력 버그를 발견했습니다. 열다섯 장을 읽도록 고치자 **58-case development AUC가 0.033 개선**됐습니다. Private 이득도, sampling 증가만의 효과를 모두 분리한 값도 아니지만, 저자가 대부분의 architecture 변경보다 이 입력 수정을 중요하게 본 이유를 보여 줍니다. 74위의 초기 고정 장수 sampler도 특히 긴 series에서 손실이 컸고, 전체 slice의 약 **28%**를 놓쳤습니다. 이후 모든 slice를 읽는 방식으로 바꿨습니다. Coverage는 데이터 정리의 세부 사항이 아니라 모델이 학습할 정보를 결정하는 변수였습니다.[^S04][^S13]
 
@@ -254,7 +255,7 @@ Laterality normalization은 medial·lateral anatomy를 같은 방향으로 맞�
 
 22위의 side 판정은 tag, image position, 작은 image classifier를 차례로 사용해 충돌을 해결했습니다. ACL 가까이의 유용한 oblique coronal acquisition은 남기고, obliquity만을 이유로 제거하지 않았습니다. 반복 acquisition은 attribute로 deduplicate했으며, slot에는 아직 없는 sequence type을 우선 배정하고 빈자리는 남는 series로 채웠습니다. Three-slice window가 series 경계를 넘지 않도록 한 것도 같은 목적입니다. 각각 모델에 전달되는 anatomy와 contrast를 바꾸는 규칙입니다.
 
-Missing input에도 원인이 있습니다. 해당 acquisition이 없을 수도, selection이나 decoding이 실패했을 수도 있습니다. Missing role을 mask하는 것과 다른 contrast로 채우는 것은 다른 입력을 만듭니다. Sakaku의 모델은 slice의 유효성과 반복 여부를 표현하고 missing role을 mask했습니다. 22위는 특이한 weak-effusion group에 여러 inference-time 대체 방식을 적용해도 개선을 얻지 못했고, attribute-aware input도 격차의 일부만 회복했습니다. Expected shape의 tensor를 채우는 것만으로 필요한 view가 복구되는 것은 아닙니다.[^S03][^S09]
+입력이 비었다면 해당 sequence를 처음부터 촬영하지 않았는지, 영상을 고르거나 decoding하는 도중에 누락됐는지 구분해야 합니다. Missing role을 mask하는 것과 다른 contrast로 채우는 것은 다른 입력을 만듭니다. Sakaku의 모델은 slice의 유효성과 반복 여부를 표현하고 missing role을 mask했습니다. 22위는 특이한 weak-effusion group에 여러 inference-time 대체 방식을 적용해도 개선을 얻지 못했고, attribute-aware input도 격차의 일부만 회복했습니다. Expected shape의 tensor를 채우는 것만으로 필요한 view가 복구되는 것은 아닙니다.[^S03][^S09]
 
 ### Window 집합과 finding별 aggregation
 
@@ -324,7 +325,7 @@ $m$는 lesion이 있다는 표시가 아니라, supervision을 적용해도 된�
   <source media="(max-width: 620px)" srcset="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/spatial-supervision-mobile.png" width="760" height="1480">
   <img src="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/spatial-supervision.png" alt="Anatomy and lesion supervision of shared image features" width="1800" height="1200">
 </picture>
-_Figure 3. Anatomy ROI는 판독할 영역을 정하고 lesion evidence는 공간 target을 제공합니다. 사용할 수 없는 annotation은 mask합니다. Training에만 쓰는 spatial loss는 classifier feature를 재사용합니다. Inference에서도 detector를 쓰는 방식은 별도의 test-time 비용이 듭니다._
+_그림 3. Anatomy ROI는 판독할 영역을 정하고 lesion evidence는 공간 target을 제공합니다. 사용할 수 없는 annotation은 mask합니다. Training에만 쓰는 spatial loss는 classifier feature를 재사용합니다. Inference에서도 detector를 쓰는 방식은 별도의 test-time 비용이 듭니다._
 
 Tascj의 six-channel variant는 인접 slice 여섯 장을 넣은 모델이 아니었습니다. Plane과 fat suppression으로 정한 역할별 영상을 patient 좌표계에서 현재 series에 맞춰 resampling해, 한 번의 encoder 평가에 여러 contrast를 제공했습니다. 좌표 기준을 맞춰도 촬영 자세나 움직임 때문에 sequence 사이의 anatomy는 완전히 일치하지 않을 수 있습니다. 임의의 image 여섯 장을 이어 붙이는 것과 구분되는 설계이며, 작성자는 backbone만 다양하게 바꾸는 것보다 이 view 변경에서 더 큰 이득을 얻었다고 보고했습니다.[^S19]
 
@@ -353,7 +354,7 @@ EfficientNetV2-M은 새 label과 더 긴 training으로 Private **0.954**에 도
 
 73위의 KneeSplatNet 실험은 이런 구성 요소의 기여를 어디까지 주장할 수 있는지 잘 보여 줍니다. Stride-16 feature cell을 공통 knee 좌표계로 옮기고, 8 mm 간격의 12 × 12 × 12 grid에 feature를 splatting했습니다. Fat-suppressed 영상과 그 외 영상의 bank를 분리하고, anatomical anchor, hit mask, medial–lateral difference volume을 더해, 일반적인 2.5D pooling 옆에 거친 3D representation을 구성했습니다. 단순히 attention block을 하나 더 붙인 것과는 다른 구체적인 geometry 설계였습니다.[^S25]
 
-같은 checkpoint에서 inference component를 하나씩 끄고, 두 fold의 held-out study 477개를 LLM-derived reference로 평가했습니다. 3D path를 제거하면 macro AUC가 0.0049, geometry를 제거하면 0.0011, 앞 stage의 projection을 제거하면 0.0021 하락했습니다. 이 knockout은 학습된 network가 각 요소를 사용한다는 증거입니다. 같은 조건에서 학습한 단순한 모델보다 낫다는 증거는 아닙니다. 완성된 KneeSplatNet은 전체적으로 2.5D control을 이기지 못했습니다. Anterior compartment·PF OA의 개선과 함께 ACL·meniscus·contusion 성능은 낮아졌습니다.
+같은 checkpoint에서 inference component를 하나씩 끄고, 두 fold에서 학습에 쓰지 않은 검사 477건을 LLM-derived reference로 평가했습니다. 3D path를 제거하면 macro AUC가 0.0049, geometry를 제거하면 0.0011, 앞 stage의 projection을 제거하면 0.0021 하락했습니다. 이 knockout은 학습된 network가 각 요소를 사용한다는 증거입니다. 같은 조건에서 학습한 단순한 모델보다 낫다는 증거는 아닙니다. 완성된 KneeSplatNet은 전체적으로 2.5D control을 이기지 못했습니다. Anterior compartment·PF OA의 개선과 함께 ACL·meniscus·contusion 성능은 낮아졌습니다.
 
 최종 predictor는 2.5D ConvNeXt-Tiny 모델들과 patellofemoral close-up model을 결합했습니다. 3D-splat prototype의 knockout은 학습된 network가 무엇을 사용하는지 보여 줬고, matched simpler control은 그 사용이 전체 성능을 높였는지 시험했습니다. Finding별 이득은 specialist나 보완적인 branch를 검토할 근거가 될 수 있지만, 이 prototype이 최종 성능 개선을 입증한 것은 아니었습니다.
 
@@ -379,7 +380,7 @@ Label source가 좋아도 learner가 이를 충분히 학습해야 합니다. Sa
 
 다른 solution에서도 같은 구분을 볼 수 있습니다. 7위 ConvNeXt는 30-epoch schedule을 epoch 20에서 멈추고 후반 weight를 평균했습니다. 5위의 새 label 비교에서는 training을 17 epoch에서 25 epoch로 늘렸습니다. 22위는 mid-training score로 변경을 채택하지 않았고, 후반 weight를 평균했습니다. Residual Transformer도 기존 pooling의 초기 동작을 보존하도록 초기화해야 했습니다. 성공한 recipe는 짧게 학습한 checkpoint만 보고 architecture의 가능성을 판단하지 않았습니다. 실제 optimization이 어떻게 진행되는지를 중요하게 다루었습니다.[^S06][^S05][^S09]
 
-오래 학습하거나 모델을 키운다고 항상 좋아지지는 않았습니다. 7위는 더 큰 decoder, slice mixer, 강한 augmentation, 큰 backbone에서 반복해서 실패했습니다. 63위도 여러 대형 대안에서 비용에 맞는 이득을 찾지 못했습니다. Representation capacity가 부족한지, 입력이 불충분한지, 기존 feature를 충분히 adaptation하지 못했는지는 서로 다른 가설입니다. 짧은 architecture 교체 실험만으로는 이를 구분할 수 없습니다.
+오래 학습하거나 모델을 키운다고 항상 좋아지지는 않았습니다. 7위는 더 큰 decoder와 crop, slice-axis mixer, 더 강한 augmentation에서 이득을 얻지 못했습니다. 다만 backbone은 ConvNeXt-T(Private 0.957)보다 큰 ConvNeXt-S(0.958)의 점수가 조금 높았습니다. 63위는 여러 대형 대안에서 비용에 맞는 이득을 찾지 못했습니다. Representation capacity가 부족한지, 입력이 불충분한지, 기존 feature를 충분히 adaptation하지 못했는지는 서로 다른 가설입니다. 짧은 architecture 교체 실험만으로는 이를 구분할 수 없습니다.
 
 ### 계산 재사용과 runtime의 해석
 
@@ -401,7 +402,7 @@ $$
 
 중단과 실패를 어떻게 처리하는지도 runtime의 의미를 바꿉니다. 2위 kernel은 core prediction부터 기록하고, 각 budget 안에서 끝난 specialist를 추가합니다. 읽지 못한 study에는 default를 씁니다. 7위 notebook은 실패한 사례에 neutral rank를 남길 수 있습니다. 5위는 stage별 budget을 두고, 22위는 실패한 모델을 빼고 weight를 다시 정규화합니다. 제가 선언한 방식은 member, window, series를 조용히 줄이지 않고, 정한 composition 전체를 계산하거나 실패하는 것이었습니다. 이들의 decoding 공유와 효율적인 batching은 활용할 수 있습니다. 그러나 실행 중 구성을 바꾸는 fallback의 완료 기록만으로 제 고정된 전체 composition도 들어간다고 판단할 수는 없습니다.
 
-Inference 결과에는 정확한 operator와 execution policy가 함께 명시돼야 합니다. Sample pass는 visible case의 동작을, component estimate는 제안한 구성의 예상 비용을, full run은 실제 workload에서의 완료 가능성을 보여 줍니다. View를 효율적으로 계산하는 것과 그 view로 의도한 finding을 학습하는 것은 또 다른 문제입니다. Classifier가 판독 관행의 상관관계를 배우고 있을 가능성은 여전히 남습니다.
+Inference 결과를 해석하려면 어떤 연산을 어떤 순서로 실행했고 시간이 부족할 때 어떻게 처리했는지 알아야 합니다. 예시 입력으로는 해당 사례에서의 동작을, 구성 요소별로 추정한 시간으로는 예상 비용을 알 수 있습니다. 실제 작업량을 제한 시간 안에 처리할 수 있는지는 전체 실행에서 확인합니다. View를 효율적으로 계산하는 것과 그 view로 의도한 finding을 학습하는 것은 또 다른 문제입니다. Classifier가 판독 관행의 상관관계를 배우고 있을 가능성은 여전히 남습니다.
 
 ## 3. Report의 영향, validation, distillation
 
@@ -411,7 +412,7 @@ Report에서 만든 target에는 영상 소견뿐 아니라 판독 관행도 반
 
 38위 solution의 report-positive 비율은 language에 따라 **lateral OA 4.6–30.3%**, **PF OA 10.0–43.7%**, **synovitis 0.5–13.7%**였습니다. Language별 image model의 평균 예측과 report-positive 비율 사이의 correlation은 **lateral OA 0.99**, **medial OA 0.96**이었습니다. 33위 분석에서는 acquisition metadata만으로 report language를 **98% accuracy**로 예측했습니다. Majority-class baseline은 39%였습니다. 실제 prevalence가 달랐을 가능성은 남아 있습니다. 다만 이 결과는 image model이 판독 관행의 proxy를 학습할 수 있었다는 점을 보여 줍니다.[^S11][^S26]
 
-그 과정을 단순화해 보겠습니다. $Y$는 expert가 정의한 finding, $R$는 report에 그 finding이 기록되었는지, $X$는 MRI, $S$는 site라고 합시다. 다음과 같이 정의합니다.
+판독문이 만들어지는 과정을 간단한 모형으로 나타낼 수 있습니다. $Y$는 expert가 정의한 finding, $R$는 report에 그 finding이 기록되었는지, $X$는 MRI, $S$는 site라고 합시다. 다음과 같이 정의합니다.
 
 $$
 a_s=\Pr(R=1\mid Y=0,S=s),\qquad
@@ -431,7 +432,7 @@ $b_s>a_s$이면 한 site 안에서는 report probability가 disease probability�
   <source media="(max-width: 620px)" srcset="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/target-site-mobile.png" width="760" height="1120">
   <img src="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/target-site.png" alt="Image findings and site-dependent practice feed report-derived targets" width="1800" height="1050">
 </picture>
-_Figure 4. Report target에는 영상의 임상적 근거와 site별 report 관행이 함께 반영됩니다. Site는 acquisition의 외형과 실제 환자 구성에도 영향을 줍니다. Fold를 나누는 것만으로 이 작용들을 분리할 수는 없습니다._
+_그림 4. Report target에는 영상의 임상적 근거와 site별 report 관행이 함께 반영됩니다. Site는 acquisition의 외형과 실제 환자 구성에도 영향을 줍니다. Fold를 나누는 것만으로 이 작용들을 분리할 수는 없습니다._
 
 실제 target은 binary $R$가 아니라 report에서 추출한 soft probability였습니다. 그래도 질병의 근거와 판독 관행이 섞여 있다는 문제는 같습니다. Weight가 없는 expected BCE를 population 수준에서 최소화하고 model class에 제약이 없다고 가정하면, 최적 예측은 $\mathbb E[Q\mid X=x]$입니다. 여기서 $Q$는 만든 target입니다. Fold를 어떻게 나누어도 loss가 학습시키는 conditional expectation 자체는 바뀌지 않습니다.
 
@@ -449,7 +450,7 @@ $u$는 site table, $m_i$는 acquisition metadata, $g$는 선택적으로 넣는 
 
 판독 관행의 영향은 지역별 비율 차이보다 개입 실험에서 더 분명하게 드러났습니다. 33위 작성자는 **같은 checkpoint에서 acquisition-dependent component를 inference 때만 끄면** Public/Private가 **0.947/0.929에서 0.959/0.944**로 개선되는 것을 먼저 확인했습니다. 같은 checkpoint를 비교했으므로 training seed 차이는 없습니다. Acquisition component가 expert test label에서는 도움이 되지 않는 특성까지 학습하고 있었을 가능성을 보여 준 결과입니다.[^S26]
 
-그 뒤의 controlled training progression은 별개의 비교입니다.
+이후 모델을 순차적으로 학습하며 조건을 바꾼 실험은 앞선 비교와 구분해야 합니다.
 
 | OrthoFoundation-L recipe | Public | Private |
 |---|---:|---:|
@@ -460,7 +461,7 @@ $u$는 site table, $m_i$는 acquisition metadata, $g$는 선택적으로 넣는 
 
 Site term은 random effect로 regularization했고, acquisition MLP의 output은 0으로 초기화했습니다. 마지막 행에서는 target도 바뀌므로, 전체 progression에는 site 모델링과 target 재구성이 함께 들어 있습니다. 작성자는 같은 recipe를 CoAtNet backbone에도 적용해 **0.961/0.948**을 보고했습니다.
 
-38위는 바꾼 component를 되돌려 넣는 비교로 방향을 확인했습니다. Main label, recipe, seed를 유지하면서 language별 training offset을 넣자 **0.949/0.935에서 0.953/0.938**로 좋아졌습니다. 반대로 metadata로 예측한 site의 learned offset을 test에 다시 더하면 같은 checkpoint가 **0.950/0.936**으로 내려갔습니다. 이후 site key를 29개로 세분화한 결과는 **0.955/0.941**이었습니다. 처음 offset을 넣은 효과, test에서 복원한 효과, site 구분을 세분화한 효과는 별개입니다. 세 이득을 합산할 수는 없지만, 개입 방향을 되돌렸을 때 결과도 나빠졌다는 점은 중요한 근거입니다.[^S11]
+38위는 바꾼 component를 되돌려 넣는 비교로 방향을 확인했습니다. Main label, recipe, seed를 유지하면서 language별 training offset을 넣자 **0.949/0.935에서 0.953/0.938**로 좋아졌습니다. 반대로 metadata로 예측한 site의 learned offset을 test에 다시 더하면 같은 checkpoint가 **0.950/0.936**으로 내려갔습니다. 이후 site key를 29개로 세분화한 결과는 **0.955/0.941**이었습니다. 처음 offset을 넣은 효과, test에서 복원한 효과, site 구분을 세분화한 효과는 별개입니다. 세 점수 차이를 더할 수는 없습니다. 같은 checkpoint에서 offset을 복원하자 점수가 떨어져, 처음 개입의 효과를 반대 방향에서도 확인할 수 있었습니다.[^S11]
 
 72위는 두 해상도에서 같은 개입을 반복했습니다.
 
@@ -490,13 +491,23 @@ $$
 
 Pooled AUC에는 site 안의 순서와 site 사이의 offset이 모두 반영됩니다. Mean within-site AUC는 $s\ne t$인 비교를 제외하고, 정한 방식에 따라 site별 결과를 합칩니다. 그러므로 두 metric은 다른 질문에 답합니다. 실제 prevalence가 높은 집단을 잘 구분하던 모델도 within-site 평가에서는 불리해질 수 있습니다. 반대로 report 관행에 기대던 모델이라면, 점수 하락이 없애려던 shortcut이 줄어든 결과일 수도 있습니다. 점수 하나만으로 두 설명을 구분할 수는 없습니다.
 
+가상의 두 site에서 모델이 검사 영상을 구분하지 않고 site에 따라 같은 점수만 준다고 합시다.
+
+| Site | Positive | Negative | 예측값 |
+|---|---:|---:|---:|
+| A | 9 | 1 | 0.9 |
+| B | 1 | 9 | 0.1 |
+{: .article-example-table }
+
+각 site 안에서는 모든 쌍이 동점이어서 AUC가 0.5입니다. 전체를 합치면 양성 10건과 음성 10건으로 100쌍이 생깁니다. A의 양성과 B의 음성을 짝지은 81쌍은 순서가 맞고, 반대 방향의 한 쌍은 틀립니다. 같은 site에서 나온 18쌍은 동점이므로 pooled AUC는 (81 + 18 / 2) / 100 = 0.90입니다. 영상 간 차이를 전혀 구분하지 못해도 site별 양성 비율이 다르면 이만큼 차이가 날 수 있습니다.
+
 72위의 실험에서 site bias를 추가하면 pooled report-reference OOF는 **0.912 → 0.906**으로 떨어졌지만, mean within-site OOF는 **0.906 → 0.907**로 거의 같았습니다. Public은 0.006 좋아졌고, 종료 후 공개된 Private도 0.007 좋아졌습니다. 작성자가 나중에 single model 26개를 대상으로 구한 Private와의 Spearman correlation은 **pooled report OOF −0.83**, **within-site OOF +0.56**, **gold-58 +0.78**, **Public +0.94**였습니다.[^S17]
 
 <picture class="rsna-results-figure">
   <source media="(max-width: 620px)" srcset="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/site-ablation-mobile.png" width="760" height="1280">
   <img src="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/site-ablation.png" alt="Opposite local and competition changes after a site-bias intervention" width="1800" height="990">
 </picture>
-_Figure 5. 72위의 report-reference 진단과 정확한 288-pixel site-only competition 비교. Pooled/within-site local reference는 competition의 expert annotation과 다릅니다. Private는 마감 후 공개되었습니다._
+_그림 5. 72위 팀의 판독문 기준 검증 결과와 288-pixel 설정에서 site 항만 바꾼 대회 점수입니다. Pooled AUC와 within-site AUC는 판독문을, 대회 점수는 전문가 annotation을 기준으로 삼았습니다. Private는 마감 후 공개됐습니다._
 
 후속 pseudo-label 결과는 within-site 평가의 한계도 드러냈습니다. 작성자의 within-site 최고 모델은 OOF가 부풀려진 계보를 사용했고, Private는 **0.942**로 final model보다 낮았습니다. Within-site로 채점하더라도 label ancestry가 맞는 비교여야 했습니다. 점수 집계 방식을 바꾼다고 prediction에 들어간 leakage까지 없어지지는 않습니다.
 
@@ -529,7 +540,7 @@ Gold는 label 해석이 크게 다른 경우를 구분하고, 확신에 찬 오�
 
 외부 expert set도 조건부 근거였습니다. 246위는 **OAI knee 2,399개**와 OAI를 학습하지 않은 모델 세 개로 OA decorrelation을 평가했습니다. 반대 방향의 control과 사전에 정한 규칙도 사용했습니다. 방향은 재현되었지만, raw OAI는 transfer를 과대평가했습니다. OAI의 compartment 사이 coupling이 competition expert case보다 훨씬 약했기 때문입니다. Coupling에 맞춰 reweighting하면 예상 효과의 크기가 크게 달라졌습니다. 21위도 OAI MOAKS, WORMS, KneeMRI 평가를 따로 다루었고, competition의 열두 label을 그대로 한 번 더 얻은 것처럼 취급하지 않았습니다.[^S28][^S08]
 
-Training에서 제외했다는 것과 selection에 영향을 주지 않았다는 것은 별개입니다. 외부 panel이 training과 독립적이려면 모델과 그 ancestor가 모두 해당 panel을 학습하지 않았어야 합니다. *선택 과정*에는 그 panel의 feedback으로 다음 선택을 바꾸는 순간부터 영향을 줍니다. Local score를 같은 양의 추정치처럼 합치기보다 출처와 사용 이력을 구분해야 각각의 진단 가치를 살릴 수 있습니다.
+검사를 학습에서 제외해도 모델 선택에 미친 영향까지 사라지지는 않습니다. 외부 panel이 학습 데이터와 독립적이려면 모델 자체는 물론 그 모델을 만드는 데 사용한 이전 모델들도 해당 panel을 학습에 쓰지 않았어야 합니다. 반면 panel의 평가 결과를 보고 다음 후보를 정했다면 이미 *선택 과정*에 사용한 셈입니다. 따라서 local 점수를 해석할 때는 panel별 출처와 사용 이력을 함께 살펴야 합니다.
 
 ### 모델 간 비교의 불확실성
 
@@ -543,7 +554,7 @@ $$
 +\operatorname{Var}_U\!\left(\mathbb E[D\mid U]\right).
 $$
 
-학습이 끝난 candidate와 control 하나씩으로 하는 bootstrap은 두 fitted model을 고정한 상태에서 첫 번째 항을 다룹니다. Training draw가 달라졌을 때 두 모델의 차이가 얼마나 바뀌는지는 추정하지 않습니다. 반대로 같은 expert panel에서 seed를 두 번 바꿔도 새 panel로 transfer하는지는 확인되지 않습니다. 이 식은 빠진 불확실성을 구분해 줍니다. 서로 다른 solution이 보고한 표준편차를 제곱해 더해도 된다는 근거는 아닙니다.
+학습을 마친 candidate와 control 한 쌍의 예측으로 bootstrap을 하면 두 모델을 고정한 채 첫 번째 항만 추정합니다. Training draw가 달라졌을 때 두 모델의 차이가 얼마나 바뀌는지는 추정하지 않습니다. 반대로 같은 expert panel에서 seed를 두 번 바꿔도 새 panel로 transfer하는지는 확인되지 않습니다. 이 식은 빠진 불확실성을 구분해 줍니다. 서로 다른 solution이 보고한 표준편차를 제곱해 더해도 된다는 근거는 아닙니다.
 
 Resampling 단위도 중요합니다. AUC는 positive–negative pair를 평균하지만, 한 환자가 여러 비교에 등장하므로 pair term은 독립적이지 않습니다. Positive가 아홉 개라면 의심스러운 positive study 하나가 모든 negative와의 비교에 영향을 줍니다. Pair 수를 독립적인 임상 관측 수처럼 취급하면 정밀도가 실제보다 훨씬 높아 보입니다. 21위의 continuation 비교는 patient/report group 단위로 resampling해, split에서 지키려 했던 의존 관계를 유지했습니다. Finding별 분석에서도 필요한 grouping을 보존해야 하며, resample에서 한 class가 사라져 AUC를 정의할 수 없을 때 어떻게 처리했는지 밝혀야 합니다.
 
@@ -571,7 +582,7 @@ Student도 $T_k$ 안에서만 학습했고, 두 모델 모두 $V_k$를 학습에
   <source media="(max-width: 620px)" srcset="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/distillation-folds-mobile.png" width="760" height="1600">
   <img src="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/distillation-folds.png" alt="Self-distillation에서 outer training과 validation을 분리한 구조" width="1800" height="1050">
 </picture>
-_Figure 6. 21위의 teacher는 자신이 학습한 outer-training row를 예측합니다. Teacher와 student 모두 outer validation fold를 제외하고, 평가는 원래 LLM reference를 사용합니다. 그 이전의 annotation과 선택 과정에서 어떤 사례를 봤는지는 별도로 구분해야 합니다._
+_그림 6. 21위의 teacher는 자신이 학습한 outer-training row를 예측합니다. Teacher와 student 모두 outer validation fold를 제외하고, 평가는 원래 LLM reference를 사용합니다. 그 이전의 annotation과 선택 과정에서 어떤 사례를 봤는지는 별도로 구분해야 합니다._
 
 저자는 같은 checkpoint에서 두 epoch를 더 학습하되, 한 arm은 LLM target을 유지하고 다른 arm은 distillation target을 쓰도록 조건을 맞췄습니다. Distillation의 추가 OOF 이득은 보고값 **0.000477**, patient/report-group bootstrap interval은 **[0.000112, 0.000900]**이었습니다. 보고된 delta를 그대로 인용했습니다. 표시된 두 점수의 차는 0.000478로 마지막 자리가 다릅니다. Gold 변화는 작았습니다. 반면 처음부터 다시 학습한 student는 **LLM-reference OOF 0.958492 / gold 0.940240 / Public 0.963**이었고, LLM-only continuation은 **0.960760 / 0.943083 / 0.962**였습니다. Local에서 더 좋았던 continuation이 Public에서도 더 좋은 모델은 아니었습니다.
 
@@ -595,7 +606,7 @@ $$
   <source media="(max-width: 620px)" srcset="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/teacher-anchor-mobile.png" width="760" height="1350">
   <img src="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/teacher-anchor.png" alt="고정 원본을 쓰는 distillation과 재귀적으로 target을 섞는 distillation의 원본 직접 계수" width="1800" height="1050">
 </picture>
-_Figure 7. Teacher 바깥에서 원본에 직접 곱하는 계수는 원본을 고정하면 매 라운드 0.6입니다. 직전 target을 재귀적으로 섞으면 0.6의 라운드 수 제곱으로 줄어듭니다. 이 값이 전체 계보에서 원본의 영향력을 나타내는 것은 아닙니다. Teacher도 원본 정보를 간접적으로 전달할 수 있습니다._
+_그림 7. 매번 원래 target을 섞으면 원본에 직접 곱하는 계수는 0.6으로 유지됩니다. 직전 라운드의 target을 섞으면 이 계수는 0.6, 0.36, 0.216 순으로 줄어듭니다. Teacher를 통해 원본 정보가 간접적으로 전달될 수도 있어, 이 계수만으로 원본의 전체 영향을 알 수는 없습니다._
 
 Teacher 반복의 효과는 recipe마다 달랐습니다.
 
@@ -670,9 +681,9 @@ $$
   <source media="(max-width: 620px)" srcset="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/pairwise-complementarity-mobile.png" width="760" height="2100">
   <img src="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/pairwise-complementarity.png" alt="네 study의 순위 오류가 서로 보완되는 경우와 같은 오류를 공유하는 경우" width="1800" height="1200">
 </picture>
-_Figure 8. 앞의 두 study가 positive, 뒤의 두 study가 negative인 binary 예입니다. 두 예 모두 각 component의 AUC는 0.75입니다. Raw score 평균은 1.0까지 오르거나 0.5로 내려갈 수 있으며, operator를 바꾸면 이 결과도 달라질 수 있습니다._
+_그림 8. 두 예시에서 각각 앞의 두 검사는 positive, 뒤의 두 검사는 negative입니다. 두 모델의 AUC는 각각 0.75로 같지만 raw score를 평균한 예측의 AUC는 한 예에서 1.0, 다른 예에서 0.5입니다. 결합 방식을 바꾸면 결과도 달라질 수 있습니다._
 
-제 complete OOF bank가 있었기 때문에 학습 캠페인을 다시 돌리지 않고 margin, fold, target, 대체 조합을 비교할 수 있었습니다. 하지만 bank의 규모가 충분히 강하거나 서로 보완되는 정보원을 보장하지는 않았습니다. 같은 teacher의 student를 반복해 만들면 prediction file은 늘어나도 hard-negative 구조는 상당 부분 남을 수 있습니다.
+모델별 OOF 예측을 모두 저장해 둔 덕분에 모델을 다시 학습하지 않고 margin, fold, target, 대체 조합을 비교할 수 있었습니다. 하지만 bank의 규모가 충분히 강하거나 서로 보완되는 정보원을 보장하지는 않았습니다. 같은 teacher의 student를 반복해 만들면 prediction file은 늘어나도 hard-negative 구조는 상당 부분 남을 수 있습니다.
 
 ### Probability·logit·rank 혼합
 
@@ -703,7 +714,7 @@ $$
 
 공개 시스템의 최종 operator도 서로 달랐습니다. 21위는 자체 family 안에서 fold logit을 평균하고 sigmoid를 적용한 뒤, 두 family와 public contribution의 확률을 각각 0.45, 0.45, 0.10으로 섞었습니다. 302위는 자체 모델을 공개 base에 더할 때 percentile rank 대신 standardized logit을 썼습니다. 반면 다른 public-stack 확장들은 여러 단계에 rank를 적용했습니다. 같은 architecture family를 사용해도 최종 estimator는 다릅니다.[^S08][^S31]
 
-Rank 혼합에는 구현상의 조건이 하나 더 있습니다. Rank를 매기는 study 집합에 의존한다는 점입니다. 전체 cohort의 rank를 사용하는 predictor를 몇 사례씩 따로 실행한 뒤, 그 혼합값을 그대로 비교할 수 있다고 가정해서는 안 됩니다. 각 component의 상대 rank가 cohort에 따라 달라지고, 혼합은 바로 그 상대 위치를 사용하기 때문입니다. 499위 팀은 100 row가 넘을 때 작동하는 production rank branch를 확인하려고 전문가 study 58건과 다른 study 46건을 합친 104건을 실행했습니다. 이렇게 하면 구현 경로에 더 가까운 replay가 되지만, 전문가 58건은 여전히 여러 번 사용한 development panel이었습니다.[^S32]
+Rank를 섞을 때는 어느 검사 집합 안에서 순위를 매기는지도 중요합니다. 전체 cohort의 rank를 사용하는 predictor를 몇 사례씩 따로 실행한 뒤, 그 혼합값을 그대로 비교할 수 있다고 가정해서는 안 됩니다. 각 component의 상대 rank가 cohort에 따라 달라지고, 혼합은 바로 그 상대 위치를 사용하기 때문입니다. 499위 팀은 100 row가 넘을 때 작동하는 production rank branch를 확인하려고 전문가 study 58건과 다른 study 46건을 합친 104건을 실행했습니다. 이렇게 하면 구현 경로에 더 가까운 replay가 되지만, 전문가 58건은 여전히 여러 번 사용한 development panel이었습니다.[^S32]
 
 저장한 CSV에도 모델 이름 이상의 정보가 필요합니다. Raw probability인지, logit 평균에 sigmoid를 적용한 값인지, percentile인지, 이미 rank를 섞은 결과인지 구분해야 합니다. Rank를 calibrated probability처럼 취급하면 학습과 조합이 달라집니다. 이 구분을 놓치면 whole-bank search가 의도와 다른 대상을 정교하게 최적화하게 됩니다.
 
@@ -737,7 +748,7 @@ $$
   <source media="(max-width: 620px)" srcset="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/composition-placement-mobile.png" width="760" height="1500">
   <img src="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/composition-placement.png" alt="Branch 안에 S6를 넣는 경우와 전체 조합 뒤에 추가하는 경우의 비중 차이" width="1800" height="1080">
 </picture>
-_Figure 9. Outer re-ranking 전에 단순화한 두 arm의 직접 계수입니다. R6 안의 S6 weight 0.3은 R6 비중의 0.3배가 되며, 조합 뒤에 weight 0.2로 추가하는 것은 다른 배분입니다. 이 식의 비교에서는 소량의 reader를 제외했습니다._
+_그림 9. S6를 어느 단계에 넣느냐에 따라 직접 곱하는 계수가 달라집니다. R6 안의 계수는 마지막으로 순위를 매기기 전의 점수에, 조합 뒤의 계수는 rank로 변환한 점수에 곱합니다. 두 계수의 크기만으로 영향력을 비교할 수는 없습니다. R6 안에서 S6에 0.3을 주면 S6의 직접 계수는 R6 비중의 0.3배입니다. 전체 조합에 S6를 0.2만큼 따로 넣을 때와 배분이 다릅니다. 비중이 작은 reader는 계산에서 제외했습니다._
 
 Northstar 팀은 R6 쪽 내부에 S6를 넣어 표시 Private 0.942를 얻었습니다. 412위 팀은 S6를 outer rank arm으로 0.20 또는 0.35만큼 추가해 0.943을 얻었습니다. 후자는 Northstar가 훨씬 큰 비중에서만 시험했던 소량의 reader도 유지했습니다. 따라서 두 팀의 차이를 S6 위치만의 효과로 해석할 수는 없습니다. 더 적절한 근거는 412위 자체 control입니다. 같은 public recipe에 S6 arm을 뒤에 붙였을 때 0.942에서 0.943으로 올랐습니다.[^S34][^S33]
 
@@ -745,7 +756,7 @@ Northstar 팀은 R6 쪽 내부에 S6를 넣어 표시 Private 0.942를 얻었습
 
 ### 공개 stack에 모델을 추가한 결과
 
-중위권의 여러 해법은 익숙한 공개 parent에서 시작하므로 비교할 가치가 있습니다. 별도로 학습한 predictor를 추가하는 방법이 언제 유용했고, 어디까지 개선됐는지 보여 줍니다.
+여러 중위권 팀이 같은 공개 parent에서 출발했습니다. 이들의 결과를 나란히 놓고 보면 직접 학습한 predictor를 추가했을 때 어느 조건에서 얼마나 개선됐는지 비교할 수 있습니다.
 
 | 사례 | 자체 성분 또는 새 arm | 대응 Private 결과 |
 |---|---|---|
@@ -794,7 +805,7 @@ $$
 
 앞의 기술적 차이들은 다음에 무엇을 연구할지에도 직접 영향을 줍니다. Target을 개선하면 inference 경로를 늘리지 않고도 모델을 강화할 수 있습니다. 입력 범위를 바꾸면 backbone을 키워도 복구할 수 없던 근거를 제공할 수 있습니다. Report shortcut이 원인이라면 local 점수가 높아지는 것 자체가 잘못된 방향을 가리킬 수도 있습니다. 최종 결과가 나오기 전에도 연구 방향을 다시 검토할 신호는 있었습니다. 저는 그 불확실성을 시험하기보다 기존 pipeline을 더 잘 작동시키는 데 머무를 때가 많았습니다.
 
-반복된 문제는 관측한 결과로 판단할 수 있는 범위를 넘어 더 큰 결정을 내린 것이었습니다. Prediction이 clean하다고 채점 target까지 타당한 것은 아닙니다. Pilot이 실패했다고 가능한 모든 구현이 실패한 것은 아닙니다. Bank가 커졌다고 독립적인 정보가 늘어난 것도 아닙니다. 이 구분을 지켰다면 다음 비교뿐 아니라 그 때문에 뒤로 미룰 작업도 달라졌을 것입니다.
+저는 실험에서 직접 확인한 범위를 넘어 결론을 내리는 실수를 반복했습니다. Prediction이 clean하다고 채점 target까지 타당한 것은 아닙니다. Pilot이 실패했다고 가능한 모든 구현이 실패한 것은 아닙니다. Bank가 커졌다고 독립적인 정보가 늘어난 것도 아닙니다. 이 구분을 지켰다면 다음 비교뿐 아니라 그 때문에 뒤로 미룰 작업도 달라졌을 것입니다.
 
 ### 학습 target의 정의와 검증
 
@@ -822,7 +833,7 @@ H1c는 이미 대조군을 갖춘 image-assisted 실험이었습니다. Report-o
 
 골라 놓은 실패 사례만 해결했다고 전체 corpus를 annotation할 근거가 생기지는 않습니다. 두 표본에서 믿을 만한 결과가 나오고 student에도 도움이 된다면 확대할 수 있습니다. 충분한 coverage와 적절한 student를 갖추고도 실패한다면 해당 경로를 중단하거나 정보원을 바꿀 근거가 됩니다.
 
-이렇게 해야 pilot의 중단 기준을 세우면서도 초기 실패 하나를 방법 전체에 대한 기각으로 확대하지 않을 수 있습니다. 복구할 수 없는 geometry, 쓸 수 없는 영상, 신호를 받아들이지 못하는 learner, 기한 안에 감당할 수 없는 전체 비용은 그 경로를 중단할 이유입니다. 학습 체계가 다르다면 초기 checkpoint가 incumbent보다 낮다는 이유만으로 기각하기는 어렵습니다. 두 체계에서 초기 성능과 최종 성능의 관계가 비교 가능한지 먼저 확인해야 합니다. 약한 retriever와 잘린 문서로 시험한 뒤 retrieval 전체를 기각하는 경우에도 같은 오류가 생깁니다. 실패한 설정은 확인했지만 더 넓은 주장은 아직 시험하지 않은 것입니다.
+이렇게 하면 pilot을 중단해야 할 상황과 접근법 자체를 포기해야 할 상황을 구별할 수 있습니다. 복구할 수 없는 geometry, 쓸 수 없는 영상, 신호를 받아들이지 못하는 learner, 기한 안에 감당할 수 없는 전체 비용은 그 경로를 중단할 이유입니다. 학습 체계가 다르다면 초기 checkpoint가 incumbent보다 낮다는 이유만으로 기각하기는 어렵습니다. 두 체계에서 초기 성능과 최종 성능의 관계가 비교 가능한지 먼저 확인해야 합니다. 약한 retriever와 잘린 문서로 시험한 뒤 retrieval 전체를 기각하는 경우에도 같은 오류가 생깁니다. 실패한 설정은 확인했지만 더 넓은 주장은 아직 시험하지 않은 것입니다.
 
 ### 부분 교체 실험과 전체 recipe의 구분
 
@@ -853,7 +864,7 @@ e_m(x)=b(x)+u_m(x),\qquad
 \bar e(x)=b(x)+\frac{1}{K}\sum_{m=1}^{K}u_m(x).
 $$
 
-평균은 두 번째 항을 바꾸지만 이 분해에서 공통 성분은 남습니다. 실제 성분을 관측한 것도, AUC를 예측하는 식도 아닙니다. 앞의 pair-order 예제가 시사한 한계를 표현한 것입니다. 예측값이 서로 달라도 같은 소견을 놓치거나 같은 hard negative에서 실패할 수 있습니다. Seed, 비슷한 label 혼합, 같은 teacher의 student는 근사 성능을 높이면서도 새로운 정보원을 제공하지 않을 수 있습니다.
+평균을 내면 두 번째 항은 바뀌지만 모든 모델이 공유하는 성분은 그대로 남습니다. 이 식은 앞에서 두 검사 사이의 순서를 비교할 때 생긴 한계를 설명합니다. 실제 성분을 측정하거나 AUC를 추정한 결과는 아닙니다. 예측값이 서로 달라도 같은 소견을 놓치거나 같은 hard negative에서 실패할 수 있습니다. Seed, 비슷한 label 혼합, 같은 teacher의 student는 근사 성능을 높이면서도 새로운 정보원을 제공하지 않을 수 있습니다.
 
 따라서 다음 투자에는 두 비교가 필요했습니다. 가장 강한 standalone family와의 비교, 그리고 실제로 배포할 parent에 더했을 때의 비교입니다. 더 나은 target, 놓친 해부 구조를 보여 주는 view, 더 강해질 근거가 있는 전체 learner는 단일 family의 성능을 높이거나, 다른 오류를 보완하거나, 비용을 낮추거나, 교체를 가능하게 할 수 있습니다. Global correlation이 낮다는 것만으로는 어느 기여도 입증되지 않습니다. 강한 standalone과 약하지만 보완적인 모델은 둘 다 whole-bank search에 남길 가치가 있습니다.
 
@@ -879,7 +890,7 @@ Reader 점수는 조건부 진단 자료로 남겨야 했습니다. 출처, 제�
 
 두 target을 더 강한 matched student로 시험하거나, target 정의가 어긋난 사례를 조사하거나, teacher 정보의 효과를 일반적인 smoothing과 비교할 수 있었습니다. 각각 때문에 미뤄야 할 작업도 명시해야 했습니다. 입력이나 capacity 때문에 바뀐 target을 활용하지 못하는 약한 learner를 반복하면 계속 판단하기 어려울 수 있습니다.
 
-사전 규칙에는 확대, 중단·재설계, 판단 보류의 후속 행동이 있어야 합니다. 보류라면 원인을 구분할 비교를 더 할지, 어떤 기한과 조건으로 임시 default를 유지할지, 기회비용 때문에 더 조사하지 않을지 정해야 합니다. 전환 비용이 크거나 시간이 부족하면 incumbent를 유지할 수 있습니다. 그것은 위험과 일정에 대한 선택이지 두 방법이 동등하다는 통계적 결론이 아닙니다. Threshold로 반응적인 tuning을 줄이더라도 incumbent에 무제한 연구 시간을 줄 수는 없습니다. 남은 개선 여지, 필요한 근거, 대신 할 수 있는 연구를 함께 따져야 합니다.
+실험을 확대하거나 중단·재설계할 때, 또는 판단을 보류할 때 각각 무엇을 할지도 미리 정해야 합니다. 보류라면 원인을 구분할 비교를 더 할지, 어떤 기한과 조건으로 임시 default를 유지할지, 기회비용 때문에 더 조사하지 않을지 정해야 합니다. 전환 비용이 크거나 시간이 부족하면 incumbent를 유지할 수 있습니다. 그것은 위험과 일정에 대한 선택이지 두 방법이 동등하다는 통계적 결론이 아닙니다. Threshold로 반응적인 tuning을 줄이더라도 incumbent에 무제한 연구 시간을 줄 수는 없습니다. 남은 개선 여지, 필요한 근거, 대신 할 수 있는 연구를 함께 따져야 합니다.
 
 ### 전문가 사례의 반복 사용과 개발 feedback
 {: id="전문가-사례의-반복-사용과-개발-피드백" }
@@ -913,7 +924,7 @@ Provenance에 따라 역할을 정하는 것이 맞았습니다. Final-only 공�
 
 제출 전에 두 결과의 다음 행동을 정해야 했습니다. 도움이 안 되면 H를 유지하고 그 비교를 끝낼 수 있었습니다. Clean OOF 자산까지 버릴 필요는 없습니다. 도움이 되더라도 weight를 조금 더 바꾸는 것이 최종 선택을 바꿀 이유가 있어야 다음 제출을 쓸 수 있습니다. 어느 결과에도 같은 행동을 할 것이라면 모델 선택을 위한 비교로서 당장의 가치는 작습니다. 새로운 source나 기전이 생기면 그때 다시 검토할 수 있습니다.
 
-Comparator는 기준이지 필수 member가 아닙니다. 점수가 있는 fallback을 유지하면서 교체 조합을 검토하면 이전 자산을 보존할 수 있습니다. 이미 들인 노력을 정당화하려고 최종 predictor를 고를 필요도 없습니다.
+비교 기준으로 삼은 모델을 최종 ensemble에도 꼭 포함할 필요는 없습니다. 이미 점수를 받은 구성을 fallback으로 남겨 두면, 그 결과를 잃지 않으면서 기존 모델을 교체한 조합도 시험할 수 있습니다. 최종 predictor를 고를 때도 지금까지 들인 노력에 얽매이지 않아도 됩니다.
 
 ### 추론 시간 상한과 실행 가능한 선택지
 
@@ -969,13 +980,13 @@ Complete clean OOF, 변하지 않는 model identity, whole-bank replacement sear
 
 ### 실험 결과별 후속 판단
 
-실행 자체가 잘못된 경우, 해당 조건에서 실제로 개선이 없었던 경우, 근거가 서로 충돌하는 경우, 내려야 할 결정에 직접 답하는 비교를 구분해야 합니다.
+실험이 잘못 실행됐는지, 제대로 실행했지만 개선이 없었는지, 서로 다른 근거가 엇갈리는지, 아니면 다음 결정을 내릴 만큼 결과가 명확한지 구분해야 합니다.
 
 <picture class="rsna-results-figure">
   <source media="(max-width: 620px)" srcset="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/result-to-decision-mobile.png" width="760" height="2100">
   <img src="{{ site.baseurl }}/assets/img/posts/rsna-knee-solutions/result-to-decision.png" alt="Four kinds of research result, the conclusion each supports, and the corresponding next action" width="1800" height="1250">
 </picture>
-_Figure 10. 모든 실험이 순서대로 통과해야 할 단계가 아니라 서로 다른 유형의 증거입니다. 더 넓은 주장을 하려면 그에 맞는 비교가 필요합니다. 해결할 수 있고 아직 확인되지 않은 병목이라면 추가 비교를 할 이유가 있지만, 비용이 지나치게 크거나 필요한 조건이 성립하지 않는다면 중단할 이유도 있습니다._
+_그림 10. 실험 결과에 따라 다음 판단이 달라집니다. 병목이 의심되고 해결 가능성이 있다면 비교를 한 번 더 해 볼 수 있습니다. 비용이 지나치게 크거나 필요한 조건을 만족하지 못한다면 멈출 이유가 생깁니다._
 
 입력이나 output이 유효하지 않았다면 고치고, 올바르게 완료한 부분을 재사용해 이어가면 됩니다. 적절한 전체 비교에서 이득이 없었다면 구체적인 미해결 기전 때문에 추가 시험이 필요한 경우가 아닌 한 해당 실험군을 줄이거나 방향을 바꿔야 합니다. 근거가 제한적이라면 무엇을 구분하지 못했는지 적고 그 확인 비용이 타당한지 판단해야 합니다. Local과 transfer가 충돌했다면 metric 하나를 언제나 옳다고 정할 것이 아니라 불일치의 원인을 조사해야 합니다.
 
@@ -1001,7 +1012,7 @@ Target 순서, split의 제외 조건, input identity, 선언한 inference 동�
 
 세 역할이 함께 필요합니다. 현재 쓸 수 있는 predictor, 그 성능을 제한하는 기전을 바꾸려는 본격적인 시도, 그 시도를 해석하는 데 필요한 진단입니다. 배분은 고정 비율이 아니라 병목과 준비 상태에 따라 달라져야 합니다. 긴 전체 학습 하나에 대부분의 compute를 쓰는 것이 맞을 수 있고, 다른 시점에는 작은 annotation 연구가 그 학습을 준비하는 가장 유용한 작업일 수 있습니다.
 
-연구 단계를 바꾸는 기준도 몇 주 차인지보다 근거여야 합니다. Baseline이 작동하면 target과 view가 충분한지 묻습니다. 유용한 전체 recipe가 나오면 complete OOF를 확보하고 실제 parent에 대한 기여를 시험합니다. 후속 모델의 개선이 정체되면 bank를 보존하면서 다음 큰 투자를 다른 정보원이나 기전으로 옮깁니다. 유용한 공개 시스템이 나오면 fork 목록을 더 만드는 대신 그 역할과 전체 재현·통합 비용을 정합니다.
+다음 단계로 넘어갈 시점은 몇 주가 지났는지보다 지금까지 무엇을 확인했는지에 따라 정합니다. Baseline이 작동하면 target과 view가 충분한지 묻습니다. 유용한 전체 recipe가 나오면 complete OOF를 확보하고 실제 parent에 대한 기여를 시험합니다. 후속 모델의 개선이 정체되면 bank를 보존하면서 다음 큰 투자를 다른 정보원이나 기전으로 옮깁니다. 유용한 공개 시스템이 나오면 fork 목록을 더 만드는 대신 그 역할과 전체 재현·통합 비용을 정합니다.
 
 경고에는 실제 조치가 따라야 합니다. Standalone이 약하면 더 강해질 근거가 있는 recipe를 찾고, reference의 순위가 반복해서 뒤집히면 selector의 적용 범위를 제한해야 합니다. Student는 강하지만 parent에 기여하지 못하면 distillation을 더 하기 전에 교체, compression, 남은 오류를 조사해야 합니다. 모든 candidate가 comparator를 standalone으로 이겨야 한다는 규칙이 아닙니다. 어떤 새 기능을 얻을 수 있어야 그 비용을 쓸 만한지 정하는 조건입니다.
 

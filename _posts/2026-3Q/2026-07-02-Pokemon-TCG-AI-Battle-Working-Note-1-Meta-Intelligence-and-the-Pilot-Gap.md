@@ -121,7 +121,7 @@ partially observable Markov decision process (POMDP) than a fully observed MDP.
 | Reward $r_t$ | A learning signal; the true objective is the final game result |
 | State value $V(o)$ | Expected future return from the current information state |
 | Action value $Q(o,a)$ | Expected future return after choosing a particular action |
-| Advantage $A(o,a)$ | How much better an action appears than the state's baseline value |
+| Advantage $\mathrm{Adv}(o,a)$ | How much better an action appears than the state's baseline value |
 
 #### 3.2 Behavior cloning is not RL, but it is the right starting point
 
@@ -166,15 +166,24 @@ Getting this wrong teaches the model unrelated labels. The resulting accuracy ca
 plausible, which makes the bug especially dangerous. The parser must enforce index validity:
 
 ```python
-select = steps[i][player]["observation"].get("select")
-action = steps[i + 1][player].get("action")
+def read_choice(steps, i, player):
+    state = steps[i][player]
+    if state.get("status") != "ACTIVE":
+        return None
+    select = state["observation"].get("select")
+    action = steps[i + 1][player].get("action")
+    if not select or not select.get("option") or action is None:
+        return None
 
-if not select or not select.get("option") or not action:
-    return None
-
-n_options = len(select["option"])
-assert all(0 <= idx < n_options for idx in action)
+    lo, hi = select["minCount"], select["maxCount"]
+    assert lo <= len(action) <= hi
+    assert len(set(action)) == len(action)
+    assert all(0 <= idx < len(select["option"]) for idx in action)
+    return select, action
 ```
+
+When `minCount` is zero, `[]` is a valid label for “choose none.” An inactive player’s row can retain
+a stale menu and the default `[]`, so the parser reads only rows marked `ACTIVE`.
 
 The initial 60-card deck response is not an in-game option label and must be routed separately. A
 minimal decision record should retain enough identity to prevent incompatible policies and versions
@@ -311,9 +320,10 @@ class OptionRanker(nn.Module):
 
 This design handles variable action counts and is equivariant to menu ordering.
 
-For contexts that select multiple cards, do not introduce a fixed-length output head. Select one
-item, mask it, and rescore until `minCount` and `maxCount` are satisfied. Expanding a multi-select
-label into the same sequence of masked single picks keeps training and inference behavior aligned.
+For multi-select menus, pick one item, mask it, and rescore the rest. Once the count reaches
+`minCount`, include STOP among the candidates. End when STOP scores highest or the count reaches
+`maxCount`. Expand the training labels one pick at a time, with a final STOP only for selections
+shorter than `maxCount`. When order is immaterial, accept any remaining item in the target set.
 
 #### State features
 
@@ -387,6 +397,8 @@ mean chosen rank
 
 Optimizing one overall accuracy number was not enough.
 
+Suppose 80 of 100 decisions offer only one legal action. The model matches the pilot on 8 of the remaining 20. Overall top-1 accuracy is 88%, yet accuracy where there was a choice is only 8 / 20 = 40%. Even that figure does not identify the decisions that changed the outcome.
+
 
 ---
 
@@ -419,7 +431,7 @@ It does not answer:
 
 > Can the model recover from the states caused by its own mistakes and finish the game well?
 
-This is the classic distribution-shift and compounding-error problem in imitation learning.
+Actions change the states the policy visits. As that distribution shifts, early errors can compound. DAgger queries an expert on states visited by the current policy and adds the expert’s choices to the training data.
 
 
 ### 10. Error note 2: an archetype-average policy is not an exact deck pilot
@@ -544,13 +556,15 @@ rules underneath it.
 
 ### 14. A safer runtime policy: blend learning with rules
 
-A hybrid policy is currently more realistic than a standalone network:
+Raw scores from the three sources can differ in scale. Within each menu, normalize each vector
+separately by rank or by softmax, fitting a temperature per source on validation data for softmax.
+Combine the normalized scores $\tilde s$ with weights that sum to one.
 
 $$
 s_{final}
-=w_e s_{expert}
-+w_g s_{global}
-+w_r s_{rule}.
+=w_e\tilde s_{expert}
++w_g\tilde s_{global}
++w_r\tilde s_{rule}.
 $$
 
 - `expert`: a model specialized by decision family, phase, or inferred opponent;
@@ -560,16 +574,19 @@ $$
 The learned component receives more weight only when it covers the context and has a meaningful
 margin. Thin data, low opponent confidence, or low score separation route back to rules.
 
+This example covers a single pick. For multiple picks, repeat the scoring step as in Section 7.
+
 ```python
 if route_coverage < coverage_floor:
     return rule_choice(options)
 
-scores = w_model * model_scores + w_rule * rule_scores
+e, g, r = (menu_normalize(x) for x in (expert_scores, global_scores, rule_scores))
+scores = w_e * e + w_g * g + w_r * r
 
 if confidence(scores) < confidence_floor:
     return rule_choice(options)
 
-return legal_top_k(scores, min_count, max_count)
+return legal_top_k(scores, 1, 1)
 ```
 
 The wrapper must preserve several invariants:
@@ -596,12 +613,18 @@ and deck labels, but the live policy does not. Runtime inference may use only re
 
 $$
 P(z\mid x_{visible})
-\propto P(z)\prod_{c\in x_{visible}}P(c\mid z).
+\propto P(z)P(x_{visible}\mid z)
+\approx P(z)\prod_{c\in x_{visible}}P(c\mid z).
 $$
 
 Here $z$ is an opponent archetype and $x_{visible}$ contains public active, bench, discard,
 tools, and attached energy. Before informative cards are revealed, the router falls back to current
 field priors and generic experts.
+
+The product is a naive Bayes approximation. It assumes that card reveals are independent given
+the archetype. Evolution lines and search cards often appear together, so the product can count the
+same evidence several times and make the posterior overconfident. Calibrate on games from later dates
+before setting the routing threshold.
 
 Required diagnostics include:
 
@@ -681,8 +704,10 @@ $$
 \mathcal L_{AWR}
 =-w_t\log\pi_\theta(a_t\mid o_t,A_t),
 \qquad
-w_t=\min\left(w_{max},\exp\frac{\hat A_t}{\beta}\right).
+w_t=\min\left(w_{max},\exp\frac{\widehat{\mathrm{Adv}}_t}{\beta}\right).
 $$
+
+Here $\widehat{\mathrm{Adv}}_t=\hat R_t-\hat V(o_t)$ is the realized return minus the predicted state value.
 
 [Advantage-Weighted Regression](https://arxiv.org/abs/1910.00177) fits a value function and then
 uses estimated advantage to weight policy regression. It is attractive here because it extends the
@@ -754,8 +779,12 @@ new and incorrect objective.
 When possible, shape with a potential difference:
 
 $$
-r'_t=r_t+\gamma\Phi(o_{t+1})-\Phi(o_t).
+r'_t=r_t+\gamma\Phi(o_{t+1})-\Phi(o_t),\qquad \Phi(o_T)=0.
 $$
+
+Use the same discount $\gamma$ as the learning objective and set $\Phi$ to zero at every terminal
+state. The discounted shaping terms then telescope to $-\Phi(o_0)$, a constant for a given start,
+so the optimal policy is unchanged. Keeping the final prize differential would reward the margin too.
 
 Potential candidates can combine prize differential, immediate KO risk, next-turn attack readiness,
 and resource exhaustion risk. Every shaped policy still needs ablations:
@@ -1024,11 +1053,11 @@ define the observable information boundary
 
 Replay extraction, state-conditioned ranking, isolated pilot packages, fidelity checks, and one-use
 future holdouts are now connected. Offline RL and population self-play are still preparation-stage
-work. Saying so matters.
+work.
 
 The largest lesson came before the choice of RL algorithm: **give data and evaluation artifacts one
 clear job each**. If deck quality, pilot quality, opponent weakness, and repeated exposure to the same
 evidence are mixed together, almost any score can be misread.
 
-The next Working Note will go deeper into multi-date exact-deck datasets, critical-decision coverage,
-teacher zoos, and temporal pilot fidelity as concrete experiments rather than abstract roadmap items.
+When pooling an exact deck across dates, check coverage of critical decisions and identify which teacher policies supplied the actions.
+Measure pilot fidelity on later games kept out of training.

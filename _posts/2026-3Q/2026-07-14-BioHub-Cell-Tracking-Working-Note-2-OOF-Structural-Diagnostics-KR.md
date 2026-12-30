@@ -157,13 +157,13 @@ interactive_labs: [biohub]
 
 1편에서 풀지 못한 문제는 처음 보는 embryo에서도 어떤 구조적 오류를 고칠 수 있느냐였습니다. 다시 보정한 UNET400 anchor의 Public 점수는 약 $$0.902$$였습니다. 그 뒤로 checkpoint, threshold, 혼합 비율을 바꿔도 뚜렷한 차이가 없었습니다. 대부분 anchor의 후처리 설정을 그대로 썼기 때문에 모델들이 비슷한 오류를 냈는지, 각 조합에 맞게 보정하지 못했는지 구분하기 어려웠습니다.
 
-Graph를 수정하면 어떤 오류를 고칠 수 있을까요? 그 과정에서 새로 생긴 오류까지 고려해도 학습에서 제외한 embryo에서 점수가 오를까요? 이를 확인하려고 out-of-fold(OOF) 평가를 설계했습니다. 각 영상을 제외하고 학습한 모델로 해당 영상을 예측한 뒤, 그 graph에서 구조적 오류를 분석하는 방식입니다. 7월 14일에는 학습이 진행 중이었고 평가 결과는 아직 나오지 않았습니다.
+Graph를 고치면 어떤 오류가 사라지고 어떤 오류가 새로 생길까요? 새로 생긴 오류까지 감안해도 학습에 쓰지 않은 embryo에서 점수가 오를까요? 이를 확인하려고 out-of-fold(OOF) 평가를 설계했습니다. 각 영상을 제외하고 학습한 모델로 해당 영상을 예측한 뒤, 그 graph에서 구조적 오류를 분석하는 방식입니다. 7월 14일에는 학습이 진행 중이었고 평가 결과는 아직 나오지 않았습니다.
 
 ---
 
 ## 0. 첫 번째 글 이후 달라진 것
 
-첫 번째 글을 쓸 때까지의 주된 개선축은 다음과 같았습니다.
+첫 번째 글을 쓸 무렵에는 다음 순서로 graph를 복원했습니다.
 
 ```text
 학습된 노드와 간선 점수
@@ -178,16 +178,16 @@ Graph를 수정하면 어떤 오류를 고칠 수 있을까요? 그 과정에서
 
 | 실험 계열 | 대표 점수 | 관측된 사실 |
 | --- | ---: | --- |
-| 보정된 UNET400 운동·division graph | 0.902 | 작업 anchor. 조건부 Center와 0.001 차이 |
+| 보정된 UNET400 운동·division graph | 0.902 | 비교 기준인 anchor. 조건부 Center와 0.001 차이 |
 | 애매한 공백만 확인하는 Center 조건 | 0.901 | 일부 후보에만 적용. anchor 대비 이득은 미확인 |
-| 모든 합성 공백을 검증하는 광범위 Center 조건 | 0.898 | 조건부 확인보다 0.003 낮았습니다. 유용한 복원을 거부했을 가능성 |
-| 검출 threshold 양쪽 탐색 | 0.899 | 시험한 threshold 범위에서는 anchor를 넘지 못했습니다. |
+| 복원한 모든 공백에 Center를 적용한 경우 | 0.898 | 조건부 확인보다 0.003 낮았습니다. 유용한 복원을 거부했을 가능성 |
+| 검출 threshold를 올리거나 내린 경우 | 0.899 | 시험한 threshold 범위에서는 anchor를 넘지 못했습니다. |
 | 공유 검출점 기반 association TTA | 0.899--0.900 | 시험한 TTA 설정은 기존 graph 보정을 넘지 못했습니다. |
 | 독립 seed 고정 비율 혼합 | 약 0.901 | 시험한 고정 비율은 anchor를 넘지 못했습니다. |
 | 점수 차이가 작을 때만 쓰는 seed 합의 | 약 0.901 | 시험한 조건부 gate에서도 뚜렷한 상승은 없었습니다. |
 {: #biohub-table-1 .biohub-table .biohub-records style="--c1: 36%; --c2: 18%; --c3: 46%; --table-min: 0; --label1: '실험 계열'; --label2: '대표 점수'; --label3: '관측된 사실'" }
 
-Public 점수는 소수 셋째 자리로 반올림됩니다. 이 결과를 바탕으로 더 시험해 볼 설정을 추렸지만, 작은 점수 차이만으로 새로운 embryo에서의 우열을 정할 수는 없었습니다.
+Public 점수는 소수 셋째 자리까지 표시됩니다. 이 결과를 바탕으로 더 시험해 볼 설정을 추렸지만, 작은 점수 차이만으로 새로운 embryo에서의 우열을 정할 수는 없었습니다.
 
 당시 상위권 점수는 $$0.970$$, $$0.968$$, $$0.941$$, $$0.938$$이었습니다. 탐색을 넓힐 이유는 됐지만, 점수만으로 검출·연결·채점 방식 중 무엇이 격차를 만들었는지는 알 수 없었습니다.
 
@@ -239,11 +239,13 @@ UNET300 + theta_300
 UNET400 + theta_300
 ```
 
-두 번째 줄은 단순히 더 오래 학습한 모델이 아닙니다.
-400ep 가중치에 300ep 보정을 잘못 이식한 시스템일 수 있습니다.
+두 번째 구성에서는 학습 시간 외에 또 하나가 달라집니다.
+400ep 가중치에 적용한 300ep 기준의 보정값이 새 예측 분포와 맞지 않을 수 있습니다.
 
 이는 checkpoint 변경 뒤 점수가 내려가고 250--400ep에서 후처리를 다시 맞춘 뒤 회복된 현상의 한 가지 설명입니다. 다만 기존 비교는 checkpoint의 성능과 보정 효과를 분리하지 못했습니다.
-학습 loss의 개선과 최종 graph 점수의 개선은 같은 축이 아닙니다.
+학습 loss가 줄어도 최종 graph 점수가 오르리라는 보장은 없습니다.
+
+두 효과를 나눠 보려면 같은 400ep 예측을 두고 기존 보정값을 썼을 때와 새로 맞춘 보정값을 썼을 때의 점수를 비교할 수 있습니다. 이때 보정값을 고르는 영상과 점수를 재는 영상은 분리해야 합니다. 그래야 새 영상에서도 보정이 도움이 되는지 판단할 수 있습니다.
 
 ---
 
@@ -469,7 +471,7 @@ $$
 ### 3.2 추가 parameter 탐색을 멈춘 이유
 {: id="32-왜-추가-파라미터-탐색을-멈췄는가" }
 
-점수가 더 오르지 않던 구간에서 다음 축을 여러 번 시험했습니다.
+점수가 정체된 동안 다음 설정을 여러 차례 바꿔 봤습니다.
 
 ```text
 detection threshold
@@ -482,8 +484,8 @@ TTA aggregation
 low-margin consensus 게이트
 ```
 
-각 축에서 현재 anchor 주변의 민감도와 실패 방향을 확인했습니다.
-문제는 다음 제출이 알려주는 정보량이 급격히 줄었다는 데 있습니다.
+설정마다 anchor에서 값을 조금씩 바꿔 보니 점수가 얼마나 달라지고 어느 쪽으로 바꾸면 나빠지는지 알 수 있었습니다.
+그러나 비슷한 구성을 반복해서 제출할수록 새로 알 수 있는 사실은 줄었습니다.
 
 예를 들어 고정 혼합이 $$0.901$$을 기록했을 때 다음 중 무엇이 원인인지 Public 점수 하나로는 알 수 없습니다.
 
@@ -491,13 +493,13 @@ low-margin consensus 게이트
 2. 고유한 참 edge는 있지만 평균 과정에서 희석됐습니다.
 3. logit 보정이 달라 ILP가 엉뚱한 후보를 선택했습니다.
 4. edge는 좋아졌지만 node 수 보정이나 division 점수가 나빠졌습니다.
-5. 실제 차이는 반올림 아래에 있습니다.
+5. 실제 차이가 너무 작아 표시된 점수에는 나타나지 않았습니다.
 
-이 상태에서 혼합 비율을 하나 더 제출하는 것은 원인을 밝히지 못합니다.
+혼합 비율을 한 번 더 바꿔 제출해도 이 원인들을 구별하기는 어렵습니다.
 Public 추가 제출 대신 OOF 오류표를 만들면 각 후보의 TP, FP, FN 변화와 영상별 안정성을 직접 볼 수 있습니다.
 
-따라서 “더 이상 파라미터를 바꾸지 않는다”는 말은 모든 parameter의 전역 최적점을 찾았다는 뜻이 아닙니다.
-**새로운 OOF 근거 없이 Public LB에서 한 축씩 탐색하는 일을 중단한다**는 자원 배분 원칙입니다.
+각 parameter에 최적의 값을 찾았다고 판단한 것은 아닙니다.
+다만 **OOF에서 새 근거를 찾을 때까지는 설정을 하나씩 바꾸며 Public LB에 제출하는 실험을 멈추기로 했습니다.**
 
 ---
 
@@ -519,7 +521,7 @@ $$
 
 여기서 $$W_{-k(i)}$$는 sample $$i$$가 속한 fold를 제외하고 학습한 가중치입니다.
 
-현재 구성은 두 embryo 계열이 한 fold에 섞이지 않도록 나눈 2-fold 분할을 사용합니다.
+두 embryo에서 나온 영상이 같은 fold에 섞이지 않도록, embryo별로 영상을 묶어 2-fold로 나눴습니다.
 각 모델은 자신이 학습에 사용하지 않은 검증 fold만 예측하고, 전체 학습 영상은 OOF 결과에서 정확히 한 번 나타나야 합니다.
 
 OOF 예측을 만들었다고 해서 정책 선택까지 자동으로 공정해지는 것은 아닙니다.
@@ -659,7 +661,7 @@ raw model graph
 | 항목 | 값 |
 | --- | --- |
 | 검출 threshold | 0.9700 |
-| 검출 TTA | XY D4 |
+| 검출 TTA | XY D4 (8 views) |
 | edge 특징 TTA | 원본 특징 맵 |
 | pooling kernel | $$3.0\,\mu\mathrm{m}$$ |
 | edge activation | softmax |
@@ -668,7 +670,7 @@ raw model graph
 | association learned-edge bonus | 1.0 |
 {: #biohub-table-5 .biohub-table .biohub-numeric style="--c1: 42%; --c2: 58%; --table-min: 0; --label1: '항목'; --label2: '값'" }
 
-이 표는 현재 replay의 기준 설정입니다. 1편에서는 이전 association bonus $$0.75$$를 설명했고, 여기서는 $$1.0$$을 씁니다. $$0.901$$ Center 구성과 $$0.902$$ anchor도 전체 구성이 다르므로, 표시 점수 차이를 이 bonus 하나의 효과로 볼 수는 없습니다.
+이 표는 현재 replay의 기준 설정입니다. 1편에 기록한 6개 방향 대신 이번에는 XY 평면에서 회전과 반사로 얻는 D4의 8개 변환에 걸쳐 검출 logit을 평균합니다. Association bonus도 $$0.75\,\mu\mathrm{m}$$에서 $$1.0\,\mu\mathrm{m}$$로 바뀌었습니다. $$0.901$$ Center 구성과 $$0.902$$ anchor도 전체 구성이 다르므로, 표시 점수 차이를 이 bonus 하나의 효과로 볼 수는 없습니다.
 
 각 결과에는 다음 값이 함께 기록되어야 합니다.
 
@@ -705,7 +707,7 @@ OOF 예측이 모이면 전체 점수와 함께 다음 항목을 차례로 살�
 | 분류 | 의미 | 적절한 개입 |
 | --- | --- | --- |
 | `connected_without_fork` | 세 단계가 같은 성분에 있지만 갈림점이 없습니다. | 제한된 두 번째 나가는 edge |
-| `stages_disconnected` | 필요한 node는 있으나 lineage 단계가 끊겼습니다. | 연결 edge와 갈림점 후보 점수화 |
+| `stages_disconnected` | 필요한 node는 있으나 lineage 단계가 끊겼습니다. | edge 하나로 갈림점까지 생기는지 먼저 확인 |
 | `missing_pre_stage` | division 전 단계 검출이 없습니다. | 검출 모델 또는 Center 특징 |
 | `missing_daughter_lineage` | 한 딸세포 lineage가 검출되지 않았습니다. | 검출 개선; graph만으로 억지 복원 금지 |
 | `fork_assignment_conflict` | 갈림점은 있으나 다른 사건에 대응합니다. | 사건 단위 배정 모델 |
@@ -750,7 +752,7 @@ $$
 {: id="61-보수적인-간선-교체" }
 
 현재 기준 graph의 모든 edge를 다시 만드는 모델은 위험합니다.
-첫 정책은 기존 다음 frame 연결의 도착 node만 제한적으로 바꾸는 문제로 축소했습니다.
+첫 번째 정책에서는 다음 frame으로 이어지는 기존 edge 가운데 일부만 골라 도착 node를 바꿨습니다.
 
 출발 node $$i$$의 다음 frame 후보 집합을 $$G_i$$라 하고, 후보 $$j$$의 점수를 $$s_{ij}$$라 합시다.
 그룹 단위 objective는
@@ -763,7 +765,7 @@ $$
 \log\sum_{j\in G_i:y_{ij}=1}\exp(s_{ij})
 $$
 
-로 쓸 수 있습니다.
+로 쓸 수 있습니다. 이 식은 정답 후보가 적어도 하나 있을 때만 정의됩니다($$\sum_{j\in G_i} y_{ij}\ge1$$). 주석이 없거나 정답을 알아도 후보에 포함되지 않은 그룹은 이 loss에서 제외합니다.
 
 특징에는 원시 영상 전체 대신 현재 오류와 직접 관련된 값을 넣습니다.
 
@@ -792,7 +794,7 @@ A_{ij}
 -\left(
 d_{\mathrm{motion}}
 +0.05d_{\mathrm{raw}}
--1.0p_{ij}
+-(1.0\,\mu\mathrm{m})p_{ij}
 \right).
 $$
 
@@ -829,6 +831,17 @@ def can_replace(proposal, graph, frozen_claims, policy):
     if proposal.anchor_penalty > policy.max_anchor_penalty:
         return False
     return True
+
+def select_replacements(proposals, graph, frozen_claims, policy):
+    reserved = set(frozen_claims)
+    edited_sources = set()
+    for p in sorted(proposals, key=lambda p: -p.rank_margin):
+        if p.source in edited_sources or p.alternative_target in reserved:
+            continue
+        if can_replace(p, graph, frozen_claims, policy):
+            reserved.add(p.alternative_target)
+            edited_sources.add(p.source)
+            yield p
 ```
 
 </details>
@@ -861,8 +874,7 @@ division 오류의 다수가 `connected_without_fork`라면 가장 작은 수정
 영상별 및 그래프별 수정 상한
 ```
 
-반면 `stages_disconnected`가 많다면 연결 edge와 갈림점을 함께 평가해야 합니다.
-이 연산은 edge FP 위험이 더 크므로 고정 거리 규칙만으로 제출해서는 안 됩니다.
+`stages_disconnected`라면 부모가 한쪽 딸과 이미 이어져 있는지부터 확인합니다. 다른 쪽 딸의 track에 부모가 없다면 edge 하나로 두 track을 잇고 갈림점도 만들 수 있습니다. 연결과 분기를 따로 복원해야 할 때는 잘못된 edge를 추가할 위험이 더 크므로 거리만으로 결정하기 어렵습니다.
 
 필요하다면 사건 단위 점수기를 학습할 수 있습니다.
 

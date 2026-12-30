@@ -198,7 +198,7 @@ Deployment decisions come from the pre-registered local gates: EO and KR.
 I designate the final two, and the highest Public score is never the selection rule.
 ```
 
-The local replays could now answer many questions I had previously sent to the leaderboard. I therefore stopped using small rounded differences to rank candidates. Repeatedly selecting whichever submission cleared a favorable score band would still tune the project to the same Public subset.
+The local replays could now answer many questions I had previously sent to the leaderboard. I therefore stopped using small differences in the displayed scores to rank candidates. Repeatedly selecting whichever submission cleared a favorable score band would still tune the project to the same Public subset.
 What it still did well was catch a collapse like v88's (C19).
 
 ---
@@ -268,9 +268,9 @@ There were two reasons for caution. The EO gain was about half the in-sample ker
 v92, backed by the strongest local evidence the project had produced, went in on 09-13 as a sanity check.
 Its card predicted $$+0.002$$ to $$+0.012$$ on the board; the anomaly-only rule replaced that band after the submission and before the score existed.
 
-It came back at $$0.945$$ against v90's $$0.946$$: no anomaly under the rule adopted before the score arrived. The rounded reading could not distinguish a small hidden gain, infrequent stage jumps, or an edge gain offset by a division loss.
+It came back at $$0.945$$ against v90's $$0.946$$: no anomaly under the rule adopted before the score arrived. The three-decimal display could not distinguish a small hidden gain, infrequent stage jumps, or an edge gain offset by a division loss.
 
-On 09-14, 10,000 Private-sized subsamples of all 199 movies produced no negative draws in either regime. The draws sampled 71% of each embryo's movies without replacement. A separate stratum of 64 EO movies with at most two jumps of $$3\,\mu\mathrm{m}$$ or more lost $$0.003284$$. In that stratum, adjusted edges gained about $$0.0015$$ but division Jaccard fell about $$0.0481$$. The measured loss came from the division term.
+On 09-14, 10,000 subsamples of all 199 movies produced no negative draws in either regime. The draws sampled 71% of each embryo's movies without replacement. The samples overlap heavily. For a simple mean, the standard error would be about $$\sqrt{1-0.71}\approx0.54$$ times that for independent draws. This is only an approximation for the pooled score. The Private movie count was unknown. A separate stratum of 64 EO movies with at most two jumps of $$3\,\mu\mathrm{m}$$ or more lost $$0.003284$$. In that stratum, adjusted edges gained about $$0.0015$$ but division Jaccard fell about $$0.0481$$. The measured loss came from the division term.
 
 The 41 movies with no jumps were not negative: $$+0.002375$$ in EO and $$+0.000063$$ in KR. Low jump frequency alone therefore did not establish a loss.
 
@@ -355,7 +355,7 @@ H4 was opened after H3 closed, as one more lane while time remained before the 0
 S0 raised secondary logits for known correct parents in columns where the primary already chose the correct parent. It retained the existing low-margin consensus rule: blend only when the primary and aligned secondary agree on the winning parent. The measured gain thus concerns confidence reinforcement under that rule, not a bound on a new secondary head or a fusion rule that can change the winner.
 
 **This learned-motion candidate did not help.**
-In $$94.35\%$$ of rows the nearest detection is already the true successor, so A1's pre-training check had mostly measured re-detection; on the hard rows the model predicted no motion.
+In $$94.35\%$$ of rows on readiness fold 0 the nearest detection is already the true successor, so A1's pre-training check had mostly measured re-detection; on the hard rows the model predicted no motion.
 
 **A diagnostic pointed elsewhere.**
 GF0 substituted annotated positions for predicted ones: net top-1 rescues of $$+282$$ in 6bba and $$+48$$ in 44b6, mostly from position, licensed one position corrector (Section 8).
@@ -398,6 +398,8 @@ D3 classified the $$62$$ unreachable events by first failure.
 
 ![The 151 annotated divisions split into 26 recovered, 63 reachable but below threshold, 30 detection, 25 gate, 7 structural]({{ site.baseurl }}/assets/img/posts/2026-09-18-biohub-working-note-8/fig-02-division-151.png)
 _Figure 2. Where the 151 annotated divisions stop on graphs from fold-trained H1 heads corresponding to v93's head recipe, not the all-train weight bytes shipped in v93. All $$63$$ reachable misses sit below the $$0.90$$ threshold. The label-assisted recall diagnostic gains $$+0.024351$$ while also adding false positives; it is not a trained candidate or a global upper bound._
+
+Two denominators matter in this figure. Candidate coverage is 89 / 151 ≈ 58.9%. Among covered events, the recovery rate is 26 / 89 ≈ 29.2%. Their product is the overall recall, 26 / 151 ≈ 17.2%.
 
 The gate-blocked events need parent gates of $$12.14$$ to $$20.75\,\mu\mathrm{m}$$, and $$8$$ exceed the existing gate by at most $$1\,\mu\mathrm{m}$$.
 A $$13\,\mu\mathrm{m}$$ gate would admit all eight nearby misses. Recovering all eight gives an arithmetic gain of about $$+0.0044$$; applying the current recovery rate of $$26/89$$ gives roughly $$+0.001$$. The new candidates need not have the same recovery rate, so this was only a planning estimate. I did not use these observed misses to tune a larger gate without a separate test.
@@ -499,7 +501,7 @@ From 09-13, EO supplied the efficacy gates, KR checked deployment harm, and the 
 | 09-15: v93 under a disclosed exception to `stop_kr` | KR may understate a refit gain on new embryos; EO +0.01035, LB90 +0.0061; KR not a collapse | 0.949, no anomaly | v93 the parent, on K5 |
 | 09-15 to 09-18: eleven lanes | test whether any further idea held up against H1 under the same gates | none advanced | no further admitted candidate |
 | 09-16: v94 submitted as a diagnostic | a local "no" is a prediction too | 0.948, a tie with v93 | v94 excluded |
-| 09-17: GO2 opened under an exception | the 16-movie panel could not decide | +0.002100; unseen +0.001328 | stop accepted |
+| 09-17: GO2 opened under an exception | the 16-movie panel could not decide | +0.002100; GO1 outputs not inspected +0.001328 | stop accepted |
 | 09-18: final picks v93 and v92 | v93: Public high, K5 pass and retained detections; v92: hedge against the head-refit risk | Private unknown | C20 |
 {: #biohub-table-9 .biohub-table .biohub-records style="--c1: 25%; --c2: 25%; --c3: 28%; --c4: 22%; --table-min: 36rem; --label1: 'decision'; --label2: 'reason at the time'; --label3: 'what came back'; --label4: 'what it changed'" }
 
@@ -540,7 +542,7 @@ From 09-13, EO supplied the efficacy gates, KR checked deployment harm, and the 
 3. The H1 head refit gains $$+0.010347$$ in EO and $$+0.00003$$ in the kernel regime.
 4. None of the eleven lanes after H1 produced an advancing candidate.
 5. On the H1 embryo-out graphs the $$151$$ annotated divisions split $$26$$ recovered, $$63$$ below $$0.90$$, $$30$$ lost upstream, $$25$$ gate-blocked and $$7$$ impossible; the recall-oriented label-assisted diagnostic gains $$+0.024351$$ with more false positives.
-6. GO2 gained $$+0.008900$$ on the $$20$$ movies whose output had been seen and $$+0.001328$$ on the $$179$$ unseen, a factor of $$6.7$$.
+6. GO2 gained $$+0.008900$$ on the $$20$$ movies whose GO1 outputs had been inspected and $$+0.001328$$ on the $$179$$ whose GO1 outputs had not, a factor of $$6.7$$.
 7. The position corrector saturated every node of the kernel-regime movie it was evaluated on, consistent with a normalizer fitted on other features.
 
 ### Supported but Unconfirmed

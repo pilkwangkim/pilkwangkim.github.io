@@ -1,5 +1,5 @@
 ---
-title: "BirdCLEF 2026: EoS9 예측에 PCEN 보정을 적용할 구간 고르기"
+title: "BirdCLEF 2026: OOF로 종별 가중치를 정하고 순위로 PCEN 보정 구간 고르기"
 date: 2026-05-30 21:00:00 +0900
 categories: [AI, Kaggle]
 tags: [kaggle, birdclef-2026, audio-classification, ensemble, oof, pcen, sidecar, taxonomy]
@@ -18,7 +18,7 @@ image:
 interactive_labs: [birdclef]
 ---
 
-# BirdCLEF 2026: OOF로 검증한 구간에만 PCEN 보정 적용하기
+# BirdCLEF 2026: OOF로 종별 가중치를 정하고 순위로 PCEN 보정 구간 고르기
 {: id="birdclef-2026-eos9-anchor-먼저--oof-gated-pcen-보정은-그-다음" }
 
 대회<br>
@@ -31,17 +31,17 @@ Kaggle notebook<br>
   <img src="{{ site.baseurl }}/assets/img/posts/2026-05-30-birdclef-eos-oof-gated-pcen/cover.png" alt="BirdCLEF 2026 EoS9 and OOF-gated PCEN cover" width="88%">
 </p>
 
-BirdCLEF 2026의 제출 파일에서 `row_id` 하나는 soundscape의 짧은 시간 구간을, 각 열은 종이나 분류군 하나를 가리킵니다. Class가 많고 label 사이의 관계도 복잡해 확률을 조금만 바꿔도 순위가 달라질 수 있습니다.
+BirdCLEF 2026의 제출 파일에서 `row_id` 하나는 soundscape의 짧은 시간 구간을, 각 예측 열은 종이나 분류군 하나를 가리킵니다. Class가 많고 label 사이의 관계도 복잡해 확률을 조금만 바꿔도 순위가 달라질 수 있습니다.
 
 모든 구간에 보조 모델의 예측을 같은 비율로 섞으면 기존 모델이 잘 구분하던 class에서 오히려 성능이 떨어질 수 있습니다.
 
-> EoS9 계열 모델의 예측을 기준(anchor)으로 고정합니다. Out-of-fold(OOF) 검증에서 보조 모델이 도움이 된 class와 행에만 보정을 적용합니다.
+> EoS9 계열 모델의 예측을 기준(anchor)으로 고정합니다. Out-of-fold(OOF) 검증에서 보조 모델이 도움이 된 class를 고른 다음, 각 구간에서 mask를 통과한 예측값만 보정합니다.
 
-전체 시스템은 세 층으로 나뉩니다.
+제출 파일을 만드는 과정은 세 단계로 나뉩니다.
 
-| 층 | 역할 |
+| 단계 | 역할 |
 |---|---|
-| **Anchor** | 공개 EoS9 계열의 3-branch ensemble로 기본 예측을 만듭니다. |
+| **Anchor** | 공개 EoS9 계열의 3-branch ensemble을 기본 예측에 사용합니다. |
 | **Taxonomy smoothing** | 분류상 가까운 종들의 예측값을 조금씩 반영합니다. |
 | **Sidecar correction** | Mask와 OOF class weight로 BirdNET과 PCEN/ConvNeXt의 예측을 반영할 위치와 비중을 정하고, movement budget으로 순위 변화의 폭을 제한합니다. |
 
@@ -57,7 +57,7 @@ BirdCLEF 2026의 제출 파일에서 `row_id` 하나는 soundscape의 짧은 시
 | PCEN sidecar | enabled, `exp002b_5s`, fold `[0]`, OOF gate enabled |
 | Final dry-run result | `3` rows, `235` columns, finite probabilities in `[0.461531, 0.529922]` |
 
-전체 원칙은 간단합니다.
+먼저 anchor를 만들고 필요한 부분만 보정합니다. 제출 형식은 매번 확인합니다.
 
 ```text
 anchor first, correction second, validation always
@@ -94,14 +94,14 @@ z
 0.40 \cdot R(p_{\text{SED}})
 $$
 
-여기서 \(R(\cdot)\)는 class별 percentile rank입니다. 모델마다 calibration이 다를 수 있어 같은 확률값이 같은 의미를 갖는다고 보기는 어렵습니다. 이럴 때는 각 모델이 매긴 상대 순위를 섞는 편이 더 안정적입니다.
+여기서 $R(\cdot)$는 class별 percentile rank입니다. 한 class를 고정하고 여러 시간 구간의 예측값을 비교해 각 구간의 상대적 위치를 구합니다. 모델마다 calibration이 다르더라도 이 변환을 거치면 같은 척도로 비교할 수 있습니다. 그런 다음 한 구간 안에서 class별 순위 값을 비교해 상위 후보를 찾습니다.
 
 ```text
 각 branch가 이 row에서 어떤 class를 상대적으로 위에 올려두는가?
 ```
 
 <p align="center">
-  <img src="{{ site.baseurl }}/assets/img/posts/2026-05-30-birdclef-eos-oof-gated-pcen/fig-01-pipeline.svg" alt="BirdCLEF EoS9 anchor and gated sidecar pipeline" width="90%">
+  <img src="{{ site.baseurl }}/assets/img/posts/2026-05-30-birdclef-eos-oof-gated-pcen/fig-01-pipeline.svg" alt="EoS9 anchor를 만든 뒤 조건을 통과한 예측만 sidecar로 보정하는 순서" width="90%">
 </p>
 
 Direct blend에 taxonomy smoothing을 적용한 뒤 `submission.csv`를 먼저 저장합니다. 이어서 조건이 맞는 경우에만 sidecar로 순위를 보정합니다.
@@ -111,11 +111,11 @@ branch CSVs -> direct anchor -> taxonomy smoothing -> submission_before_all_side
             -> optional sidecars -> final submission.csv
 ```
 
-Sidecar는 이렇게 만든 anchor의 순위를 일부만 조정하는 후처리 모듈입니다.
+이렇게 저장해 둔 anchor가 비교 기준입니다. Sidecar는 일부 구간과 class의 순위 값만 조정하는 후처리 모듈입니다.
 
 ## **2. Anchor가 기준선이 되는 이유**
 
-EoS9 anchor에는 여러 모델의 예측 외에도 녹음 장소와 시간, 소리의 연속성 등 다양한 정보가 반영됩니다. 작은 보조 모델 하나에 이 역할을 모두 맡기기는 어렵습니다.
+EoS9 anchor에는 여러 모델의 예측 외에도 녹음 장소와 시간, 소리가 얼마나 이어지는지에 대한 정보도 반영됩니다. 작은 보조 모델 하나에 이 역할을 모두 맡기기는 어렵습니다.
 
 | Anchor 구성 | 역할 |
 |---|---|
@@ -167,13 +167,13 @@ assert abs((PROTO_RANK_WEIGHT + SED_RANK_WEIGHT) - 1.0) < 1e-9
 
 </details>
 
-점수에 영향을 주는 가중치를 코드 상단에 모아 두었습니다. 가중치를 바꿀 때마다 합이 1인지 assert로 확인하므로 설정을 잘못 바꿔도 바로 알 수 있습니다.
+점수에 영향을 주는 가중치를 코드 상단에 모아 두었습니다. 가중치를 바꾸고 나면 assert로 합이 1인지 확인합니다.
 
 ## **3. Taxonomy Smoothing**
 
 BirdCLEF의 label은 서로 독립적이지 않습니다. 같은 genus나 class에 속한 종들 중에는 서식 환경이 비슷하거나 울음소리만으로 구별하기 어려운 경우가 있습니다. 그래서 anchor가 이미 class별 순위를 잘 매기더라도 분류상 가까운 종의 예측값을 조금 반영하면 도움이 될 수 있습니다.
 
-Genus group \(g\)에 대해서는 다음 보정을 적용합니다.
+Genus group $g$에 대해서는 다음 보정을 적용합니다.
 
 $$
 p_c
@@ -184,7 +184,7 @@ p_c
 \operatorname{mean}_{j \in g}(p_j)
 $$
 
-더 넓은 class group \(k\)에 대해서도 같은 방식으로 약하게 보정합니다.
+더 넓은 class group $k$에 대해서도 같은 방식으로 약하게 보정합니다.
 
 $$
 p_c
@@ -206,10 +206,10 @@ $$
 Dry run에서 `taxonomy.csv`를 기준으로 묶어 보니, 여러 종이 속한 genus가 `29`개, 여러 label이 속한 class가 `4`개였습니다.
 
 <p align="center">
-  <img src="{{ site.baseurl }}/assets/img/posts/2026-05-30-birdclef-eos-oof-gated-pcen/fig-03-taxonomy.svg" alt="Taxonomy smoothing flow for BirdCLEF predictions" width="90%">
+  <img src="{{ site.baseurl }}/assets/img/posts/2026-05-30-birdclef-eos-oof-gated-pcen/fig-03-taxonomy.svg" alt="같은 genus와 class에 속한 label 사이에서 예측값을 일부 공유하는 taxonomy smoothing" width="90%">
 </p>
 
-이 단계에서는 acoustic model이 계산한 anchor 점수를 거의 그대로 두고 가까운 label의 예측값만 조금 반영합니다.
+여기서 class는 생물 분류상의 강(綱)을 뜻합니다. 제출 파일에서 예측 열 하나를 가리키는 class와 구분해야 합니다. 이 단계에서는 anchor의 예측값을 대부분 유지하면서 분류상 가까운 label의 정보만 조금씩 반영합니다.
 
 ```text
 anchor score는 대부분 유지한다.
@@ -246,7 +246,21 @@ def f_TAX_SMOOTHING_POSTPROC(f_direct=direct, genus_alpha=None, class_alpha=None
             species_to_genus[label] = genus
             species_to_class[label] = class_name
 
+    cols = list(submission.columns)
+    genus_groups = {}
+    class_groups = {}
+    for col in cols:
+        genus = species_to_genus.get(col, col)
+        class_name = species_to_class.get(col, "")
+        genus_groups.setdefault(genus, []).append(col)
+        if class_name:
+            class_groups.setdefault(class_name, []).append(col)
+
+    multi_genus = {k: v for k, v in genus_groups.items() if len(v) > 1}
+    multi_class = {k: v for k, v in class_groups.items() if len(v) > 1}
+
     probs = submission.to_numpy(dtype=np.float32, copy=True)
+    col_to_idx = {col: i for i, col in enumerate(cols)}
 
     for members in multi_genus.values():
         idx = [col_to_idx[m] for m in members]
@@ -288,34 +302,36 @@ $$
 
 | 기호 | 의미 |
 |---|---|
-| \(A\) | taxonomy smoothing 이후 anchor rank |
-| \(S\) | sidecar rank |
-| \(M\) | 보정할 수 있는 셀을 표시하는 boolean mask |
-| \(W_{\text{class}}\) | scalar 또는 class-wise correction weight |
-| \(B\) | 보정된 rank table |
+| $A$ | taxonomy smoothing 이후 anchor rank |
+| $S$ | sidecar rank |
+| $M$ | 보정할 수 있는 셀을 표시하는 boolean mask |
+| $W_{\text{class}}$ | scalar 또는 class-wise correction weight |
+| $B$ | 보정된 rank table |
 
-결국 sidecar가 바꿀 수 있는 것은 anchor가 매긴 순위의 일부입니다.
+Mask가 꺼져 있거나 해당 class의 가중치가 0이면 보정값은 anchor와 같습니다. 두 조건을 모두 통과한 셀만 sidecar 쪽으로 움직입니다.
 
 <p align="center">
-  <img src="{{ site.baseurl }}/assets/img/posts/2026-05-30-birdclef-eos-oof-gated-pcen/fig-02-oof-gate.svg" alt="OOF-gated rank correction flow" width="90%">
+  <img src="{{ site.baseurl }}/assets/img/posts/2026-05-30-birdclef-eos-oof-gated-pcen/fig-02-oof-gate.svg" alt="OOF에서 class별로 구한 가중치와 구간별 mask로 보정 대상을 고르는 과정" width="90%">
 </p>
 
 보정을 적용하기 전에 다음 조건을 확인합니다.
 
 | Guard | 목적 |
 |---|---|
-| **Top-k mask** | Anchor와 sidecar 중 적어도 한쪽에서 상위권에 든 class만 보정합니다. |
-| **Anchor threshold `tau`** | Anchor가 낮게 본 class를 sidecar 혼자 끌어올리는 일을 막습니다. |
+| **Top-k mask** | 각 시간 구간에서 anchor 또는 sidecar의 상위권에 든 class를 후보로 고릅니다. |
+| **Anchor threshold `tau`** | Sidecar에서만 상위권에 든 class는 anchor의 순위 값도 이 기준 이상이어야 합니다. |
 | **OOF class gate** | Offline replay에서 anchor의 성능을 높인 class에만 보정을 허용합니다. |
-| **Movement budget `D`** | Anchor 대비 평균 순위 변화의 폭을 제한합니다. |
+| **Movement budget `D`** | Anchor 대비 순위 변화량의 절댓값을 전체 셀에서 평균해 상한을 적용합니다. |
 | **Top-3 / top-10 overlap** | 보정 전후에 상위권 구성이 지나치게 바뀌지 않는지 확인합니다. |
 | **Schema validation** | 행 순서와 class 열이 맞는지, 예측값이 모두 유한하고 `[0, 1]` 범위에 있는지 확인합니다. |
 
-Perturbation budget은 다음과 같습니다.
+Perturbation budget은 아래의 평균 절대 변화량에 적용합니다. 보정하지 않은 셀도 평균에 포함됩니다.
 
 $$
 D = \operatorname{mean}\left(\left|B - A\right|\right)
 $$
+
+예를 들어 한 셀에서 anchor의 순위 값이 0.60, sidecar가 0.90이고 적용할 가중치가 0.02라고 합시다. Mask를 통과하면 0.60 + 0.02 × (0.90 − 0.60) = 0.606이 됩니다. 전체 셀 중 10%만 이만큼 바뀌고 나머지는 그대로라면 평균 절대 변화량은 0.10 × 0.006 = 0.0006입니다. 한 셀의 변화량 0.006이 아래의 예산 0.004보다 커도 전체 평균은 한도 안에 있습니다.
 
 이번 PCEN sidecar 설정은 다음과 같습니다.
 
@@ -323,7 +339,8 @@ $$
 |---|---:|
 | `SIDECAR_EXP002_VARIANT` | `exp002b_5s` |
 | `SIDECAR_EXP002_FOLDS` | `[0]` |
-| `SIDECAR_EXP002_WEIGHT_CAP` | `0.030` |
+| `SIDECAR_EXP002_GATE_MAX_WEIGHT` | `0.030` (OOF gate 사용 시 class별 상한) |
+| `SIDECAR_EXP002_WEIGHT_CAP` | `0.030` (class별 가중치가 없을 때만 적용) |
 | `SIDECAR_EXP002_D_BUDGET` | `0.004` |
 | `SIDECAR_EXP002_ANCHOR_TOPK` | `48` |
 | `SIDECAR_EXP002_SIDE_TOPK` | `32` |
@@ -331,7 +348,7 @@ $$
 | `SIDECAR_EXP002_GATE_CSV` | `exp002b_oof_gate.csv` |
 | `SIDECAR_EXP002_USE_OOF_GATE` | `True` |
 
-Notebook 밖에서 OOF artifact를 replay해 gate CSV를 만듭니다. Class \(c\)별로 다음 값을 계산합니다.
+Notebook 밖에서 OOF artifact를 replay해 gate CSV를 만듭니다. Class $c$별로 다음 값을 계산합니다.
 
 $$
 \Delta_c(w)
@@ -393,16 +410,18 @@ PCEN sidecar에는 log-mel / PCEN을 입력으로 받는 ConvNeXt를 사용합�
 
 Anchor는 주로 Perch, ProtoSSM, distilled SED와 prior correction, rank scaling에 의존합니다. PCEN sidecar는 이와 다른 방식으로 소리를 분석하므로, 신호가 약해 anchor가 낮은 순위를 매긴 일부 class에서 도움이 될 수 있습니다.
 
-다만 모든 class에서 같은 효과를 기대할 수는 없어 아래처럼 일괄적으로 섞지는 않습니다.
+다만 class에 따라 보정의 효과가 달라서 다음과 같은 일괄 혼합은 쓰지 않았습니다.
 
 ```text
 p_final = 0.97 * p_anchor + 0.03 * p_pcen
 ```
 
-대신 masked rank correction으로만 적용합니다.
+대신 일부 셀만 바꾸는 masked rank correction을 적용합니다.
 
 <details markdown="1">
-<summary>코드: PCEN masked rank blend</summary>
+<summary>PCEN masked rank blend 코드 발췌</summary>
+
+아래 코드는 보정 계산을 발췌한 것입니다. 보정 대상 비율(active)을 구하는 부분과 최종 반환 과정은 생략했습니다.
 
 ```python
 def _exp002_masked_rank_blend(anchor_df, side_df, class_weights=None):
@@ -451,7 +470,7 @@ def _exp002_masked_rank_blend(anchor_df, side_df, class_weights=None):
 
 </details>
 
-이 코드에서 보정 여부를 결정하는 단위는 class입니다.
+OOF gate는 class별 가중치를 정합니다. 같은 class에서도 구간마다 예측이 다르므로 어느 구간을 실제로 바꿀지는 mask가 결정합니다.
 
 > 보조 모델이 해당 class에서 anchor의 성능을 높였다는 근거가 있을 때만 순위를 보정합니다.
 
@@ -459,7 +478,7 @@ def _exp002_masked_rank_blend(anchor_df, side_df, class_weights=None):
 
 ## **6. BirdNET Sidecar**
 
-BirdNET도 인식할 수 있는 조류 label에만 사용합니다.
+BirdNET의 예측은 이 모델이 인식할 수 있는 조류 label에만 반영합니다.
 
 | Group | Weight Cap |
 |---|---:|
@@ -482,7 +501,7 @@ BirdNET row_id mismatch; keeping anchor submission. missing=3, extra=12
 BirdNET sidecar elapsed: 2.1s
 ```
 
-이 경우에는 anchor를 유지하는 것이 의도한 동작입니다. 제출 파일과 sidecar의 행이 어긋나면 엉뚱한 구간의 예측값을 보정할 수 있기 때문입니다.
+행이 어긋난 상태에서 보정하면 다른 구간의 예측값을 바꿀 수 있습니다. 그래서 이때는 anchor를 그대로 둡니다.
 
 ## **7. Public Dry-Run 동작**
 
@@ -595,7 +614,7 @@ Public notebook은 이렇게 같은 결과를 재현할 수 있습니다. Hidden
 
 ## **10. 구조가 주는 장점**
 
-가장 중요한 점은 역할 분리입니다.
+세 단계의 역할을 나눠 두면 점수가 바뀌었을 때 어느 단계에서 차이가 났는지 확인하기 쉽습니다.
 
 | 책임 | 구현 방식 |
 |---|---|
@@ -642,6 +661,6 @@ BirdCLEF처럼 class가 많은 multilabel audio 대회에서는 새 모델을 �
 
 PCEN/ConvNeXt와 BirdNET 모두 mask, class gate, perturbation budget 조건을 만족해야 예측에 반영됩니다.
 
-이를 한 문장으로 정리하면 다음과 같습니다.
+결국 보조 모델을 평가할 때는 두 가지를 함께 봐야 합니다.
 
-> 보조 모델이 실제로 도움이 된다는 근거가 있는 class와 구간에서만 순위를 바꿉니다.
+> 어떤 class에서 도움이 됐는지 확인하고, 그 class에서도 어느 시간 구간을 보정할지 따로 정합니다.

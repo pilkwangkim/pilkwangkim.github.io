@@ -103,6 +103,8 @@ $$
 I_{R\times D}=s_{RD}-s_R-s_D+s_0=-0.1040.
 $$
 
+Raising the learning rate cost 0.0386 AUC and fine-tuning the full depth alone cost 0.0046. Additive effects would predict 0.8760 − 0.0386 − 0.0046 = 0.8328. The observed AUC was 0.7288, leaving an extra loss of 0.1040 attributable to the interaction in this comparison.
+
 A paired four-arm bootstrap gave an interval of [−0.1154, −0.0926]. These resamples describe variation among the held-out studies, not variation across independently trained seeds. Within the tested recipe, however, the magnitude was enough to change the next experiment: restore the learning rate before treating the dense representation as the source of the whole loss.
 
 That repair still needed a direct test. The two-factor experiment used the original input, whereas the failing dense configuration also carried the new geometry, schedule, and precision. I kept those settings and full-depth fine-tuning, changing only the backbone rate back to its original value. If the suspected interaction explained much of the failure, the repaired configuration should recover far more than the rate's standalone effect.

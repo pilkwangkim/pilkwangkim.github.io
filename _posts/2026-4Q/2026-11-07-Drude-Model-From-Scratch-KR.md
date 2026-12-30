@@ -24,7 +24,7 @@ image:
 
 [Read in English]({{ site.baseurl }}/posts/Drude-Model-From-Scratch/) · [Python 코드]({{ site.baseurl }}/assets/code/drude-model.py) · [실행 가능한 notebook]({{ site.baseurl }}/assets/notebooks/drude-model-ko.ipynb)
 
-도선 양끝에 전압을 걸면 electric field가 생겨 electron에 힘이 작용합니다. 이때 도선에는 얼마나 큰 전류가 흐를까요? 전류의 크기는 움직일 수 있는 electron의 수와 평균 속도에 달려 있습니다.
+도선 양끝에 전압을 걸면 도선 안에 electric field가 생깁니다. 이때 electron은 field와 반대 방향으로 힘을 받습니다. 그러면 도선에는 얼마나 큰 전류가 흐를까요? 전류의 크기는 움직일 수 있는 electron의 수와 평균 속도에 달려 있습니다.
 
 Electric field가 작용하면 electron의 속도 분포가 한쪽으로 치우쳐 평균 속도가 생깁니다. 이를 drift라고 합니다. 반대로 impurity나 lattice vibration 때문에 electron의 진행 방향이 바뀌면 평균 속도의 크기가 줄어들 수 있습니다. Drude model에서는 electric field와 scattering이 평균 속도에 미치는 영향을 하나의 운동 방정식으로 나타냅니다. 이 식을 풀면 약한 electric field에서 전류가 전압에 비례하는 이유와 mobility의 의미를 알 수 있습니다.
 
@@ -33,7 +33,7 @@ Electric field가 작용하면 electron의 속도 분포가 한쪽으로 치우�
 
 길이 $L$, 단면적 $A$인 균일한 도선을 생각해 보겠습니다. 왼쪽 contact를 원점으로 잡고 오른쪽으로 갈수록 좌표 $x$가 커지도록 정합니다. Electron의 전하는 $-e$이고, $e$는 elementary charge의 크기입니다. $n(\mathbf r,t)$는 전류를 운반하는 conduction electron의 number density입니다. 원자핵 가까이에 묶인 core electron은 이 수에 포함하지 않습니다.
 
-금속에서는 전하를 셀 때도 conduction electron을 따로 구분합니다. 원자핵의 양전하에서 lattice에 묶인 electron의 음전하를 빼면 conduction electron의 음전하와 균형을 이룰 양전하가 남습니다. 이 양전하의 부피당 크기를 $+eN_D$로 씁니다. $N_D$는 이 값을 elementary charge로 나눈 값입니다. 여기에 conduction electron의 음전하를 더해 0이 되면 **charge neutrality**가 성립합니다.
+금속에서는 전하를 셀 때도 conduction electron을 따로 구분합니다. 원자핵의 양전하와 lattice에 묶인 electron의 음전하를 더하면 conduction electron의 음전하와 균형을 이룰 양전하가 남습니다. 이 양전하의 부피당 크기를 $+eN_D$로 씁니다. $N_D$는 이 값을 elementary charge로 나눈 값입니다. 여기에 conduction electron의 음전하를 더해 0이 되면 **charge neutrality**가 성립합니다.
 
 반도체에서는 dopant를 예로 들 수 있습니다. n형의 donor가 electron 하나를 내놓으면 lattice에 남은 donor의 전하는 $+e$입니다. 반대로 p형의 acceptor가 electron을 받으면 lattice에 음전하가 남고, 움직이는 hole은 양전하를 운반합니다. 여기서는 electron이 전류를 운반하는 경우만 다룹니다. [MIT 6.012, Introduction to Semiconductors](https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/a37c73e7fcff4bcb5c5f1177e12d0891_MIT6_012F09_lec01.pdf)
 
@@ -260,7 +260,7 @@ $$
 \tag{8}
 $$
 
-**Resistivity** $\varrho_{\rm el}$의 단위는 $\Omega\,\mathrm m$입니다. 기호가 비슷하지만 charge density $\rho$와는 다른 물리량입니다. Resistivity가 같은 도선이라도 길수록 저항이 크고, 단면적이 넓을수록 저항이 작습니다. $n,m^{\ast},\tau$가 일정하면 $I$–$V$ 그래프는 직선입니다. 가열이나 electron density 변화, 강한 electric field에서의 velocity saturation, contact의 영향이 큰 ballistic transport 등에서는 이 직선 관계를 그대로 쓸 수 없습니다.
+**Resistivity** $\varrho_{\rm el}$의 단위는 $\Omega\,\mathrm m$입니다. 기호가 비슷하지만 charge density $\rho$와는 다른 물리량입니다. Resistivity가 같은 도선이라도 길수록 저항이 크고, 단면적이 넓을수록 저항이 작습니다. $n,m^{\ast},\tau$가 일정하면 $I$–$V$ 그래프는 직선입니다. 전압을 높이면서 도선이 가열되거나 electron density와 scattering rate가 달라지면 이 관계가 직선에서 벗어날 수 있습니다. 강한 electric field에서 나타나는 velocity saturation도 한 예입니다. Ballistic transport에서는 작은 전압에서 $I$–$V$가 직선이어도 저항이 길이에 비례할 이유가 없습니다. 이때는 $R=L/(\sigma_0 A)$를 그대로 쓸 수 없습니다.
 
 <figure class="drude-figure">
 <picture class="rsna-results-figure">
@@ -338,7 +338,7 @@ $$
 ## 5. Electric field를 켜고 끌 때의 전류 변화
 {: id="drude-05" }
 
-전류는 electric field를 켜자마자 steady state 값에 도달하지 않습니다. 평균 속도가 $\mathbf u(0)=0$인 상태에서 $t=0$에 electric field $\mathbf E_0$를 켜 보겠습니다. 식 (6)을 $d\mathbf u/dt=-(\mathbf u-\mathbf u_{\rm dc})/\tau$로 쓰면, steady state 속도에서 벗어난 양이 지수적으로 줄어든다는 것을 알 수 있습니다.
+전류는 electric field를 켜자마자 steady state 값에 도달하지 않습니다. 평균 속도가 $\mathbf u(0)=0$인 상태에서 $t=0$에 electric field $\mathbf E_0$를 켜 보겠습니다. 식 (6)을 $d\mathbf u/dt=-(\mathbf u-\mathbf u_{\rm dc})/\tau$로 쓰면, 평균 속도와 steady state 속도의 차이가 시간에 따라 지수적으로 줄어듭니다.
 
 $$
 \begin{aligned}
@@ -633,14 +633,14 @@ print("Four-site energies (eV):", matrix_four_eV)
 
 </details>
 
-Bloch eigenstate 하나는 결정 전체에 퍼져 있습니다. 특정 위치 주변에 electron이 모인 상태를 만들려면, 같은 band에서 wavevector가 서로 가까운 state를 겹쳐야 합니다. 원하는 위치 주변에서는 진폭이 보강되고 다른 곳에서는 대부분 상쇄되도록 겹치면, 그 주변에 모인 **wave packet**이 생깁니다. Lattice 간격 규모로 빠르게 진동하는 부분을 감싸는 느린 윤곽이 **envelope**입니다. Wavevector 분포가 좁은 packet의 중심은 band의 **group velocity**로 움직입니다. Packet의 크기만큼 떨어진 지점들 사이에서 외부 potential이 크게 달라지지 않으면, 이 중심의 운동을 semiclassical 방정식으로 추적할 수 있습니다.
+Bloch eigenstate 하나는 결정 전체에 퍼져 있습니다. 특정 위치 주변에 electron이 모인 상태를 만들려면, 같은 band에서 wavevector가 서로 가까운 state를 겹쳐야 합니다. 원하는 위치 주변에서는 진폭이 보강되고 다른 곳에서는 대부분 상쇄되도록 겹치면, 그 주변에 모인 **wave packet**이 생깁니다. Lattice 간격 규모로 빠르게 진동하는 부분을 감싸는 느린 윤곽이 **envelope**입니다. Wavevector 분포가 좁은 packet의 중심은 band의 **group velocity**로 움직입니다. Packet이 차지하는 범위에서 외력이 거의 일정하면, 즉 외부 potential을 일차식으로 근사할 수 있으면, semiclassical 방정식으로 이 중심의 운동을 추적할 수 있습니다.
 
 <details markdown="1">
 <summary>공간에 퍼진 eigenstate로 움직이는 wave packet을 어떻게 만들까요?</summary>
 
 서로 가까운 wavevector의 Bloch state를 겹치면, 시간에 따라 각 상태의 위상이 달라져 packet이 이동합니다. 중심 $k_0$ 근처에서 에너지를 $\epsilon(k)\simeq\epsilon(k_0)+\epsilon^{\prime}(k_0)(k-k_0)$로 근사합니다. 각 상태의 위상 $kx-\epsilon(k)t/\hbar$에 이 식을 넣으면 envelope는 $x-\epsilon^{\prime}(k_0)t/\hbar$의 함수가 됩니다. 이 조합을 일정하게 유지하며 움직이는 점의 속도가 식 (18)의 group velocity입니다.
 
-에너지를 일차식으로 근사할 수 있을 만큼 packet의 $k$ 분포가 좁아야 합니다. 외력이 있을 때는 packet 자체도 potential이 뚜렷하게 달라지는 거리보다 충분히 작아야 합니다. 이 두 조건은 위치와 momentum에 대한 불확정성 관계가 허용하는 범위에서 함께 충족해야 합니다.
+에너지를 일차식으로 근사할 수 있을 만큼 packet의 $k$ 분포가 좁아야 합니다. 공간적으로는 외력이 뚜렷하게 달라지는 거리보다 packet의 폭이 충분히 작아야 합니다. 이 두 조건은 위치와 momentum에 대한 불확정성 관계가 허용하는 범위에서 함께 충족해야 합니다.
 
 </details>
 
@@ -665,7 +665,7 @@ $$
 
 ### 하나의 band에서 wave packet의 운동을 근사하기
 
-다른 band와 분리된 한 band 안에 wavevector 분포가 좁은 packet이 있다고 가정합니다. 외부 potential은 packet 하나의 크기 안에서 크게 달라지지 않아야 합니다. 또 외력은 다른 band로의 transition을 무시할 수 있을 만큼 약하고 천천히 변한다고 가정합니다. Scattering과 scattering 사이의 운동을 구할 때, 아래 식의 $\mathbf r$과 $\mathbf k$는 각각 packet의 중심 위치와 중심 wavevector를 나타냅니다. $\mathbf v$는 $\mathbf v_c$의 근삿값입니다. 이 중심 운동에 쓰는 Hamiltonian은
+다른 band와 분리된 한 band 안에 wavevector 분포가 좁은 packet이 있다고 가정합니다. 외부 potential의 기울기로 정해지는 힘은 packet이 차지하는 범위에서 거의 일정해야 합니다. 균일한 electric field는 이 조건을 만족합니다. 또 외력은 다른 band로의 transition을 무시할 수 있을 만큼 약하고 천천히 변한다고 가정합니다. Scattering과 scattering 사이의 운동을 구할 때, 아래 식의 $\mathbf r$과 $\mathbf k$는 각각 packet의 중심 위치와 중심 wavevector를 나타냅니다. $\mathbf v$는 $\mathbf v_c$의 근삿값입니다. 이 중심 운동에 쓰는 Hamiltonian은
 
 $$
 \begin{aligned}
@@ -791,7 +791,7 @@ assert inv_mass[-1] < 0
 
 {% include interactive/article-lab.html id="drude-band" %}
 
-세 그래프 모두 같은 물리적 $k$ 축을 쓰며 단위는 nm의 역수입니다. 세로축은 각각 energy, velocity, inverse curvature mass로 나누고 범위를 고정했습니다. $t_h$를 키우면 energy와 velocity, curvature의 변화 폭이 위아래로 커집니다. $a$를 키우면 가로 주기 $2\pi/a$가 짧아져 곡선이 옆으로 압축되고, first-zone 경계 $\pm\pi/a$도 안쪽으로 이동합니다. 반복되는 곡선은 같은 tight-binding band를 extended zone으로 그린 것이지, 서로 다른 band가 아닙니다. 속도가 0인 지점과 곡률이 0인 지점을 찾아보세요. 두 지점이 반드시 같지는 않습니다.
+세 그래프 모두 같은 물리적 $k$ 축을 쓰며 단위는 nm의 역수입니다. 세로축은 각각 energy, velocity, inverse curvature mass로 나누고 범위를 고정했습니다. $t_h$를 키우면 energy와 velocity, curvature의 변화 폭이 위아래로 커집니다. $a$를 키우면 가로 주기 $2\pi/a$가 짧아져 곡선이 옆으로 압축되고, first-zone 경계 $\pm\pi/a$도 안쪽으로 이동합니다. 이때 $t_h$를 고정하면 energy 범위는 $0$부터 $4t_h$까지로 일정하지만, 곡선의 기울기와 곡률은 커집니다. 그래서 velocity의 진폭은 $a$에, inverse mass의 진폭은 $a^2$에 비례해 커집니다. 같은 tight-binding band를 각 zone에 반복해서 그리는 방식을 repeated-zone 또는 periodic-zone 방식이라고 합니다. 속도가 0인 지점과 곡률이 0인 지점을 찾아보세요. 두 지점이 반드시 같지는 않습니다.
 
 <details markdown="1">
 <summary>Curvature가 음수면 conductivity도 음수일까요?</summary>
@@ -852,7 +852,7 @@ assert np.allclose(M0 * inverse_M, [[4, np.sqrt(3)], [np.sqrt(3), 2]])
 print("acceleration direction ay/ax:", acceleration[1] / acceleration[0])
 ```
 
-이 parabolic band에서 relaxation time을 일정한 수 하나로 놓으면 mobility tensor는 $e\tau M^{-1}$입니다. Electron의 drift velocity를 구할 때는 4절과 마찬가지로 electron의 음전하에 따른 부호를 붙입니다. 좌표축을 돌려서 생긴 비대각 성분은 서로 같으므로, magnetic field가 만들어 내는 반대칭 Hall 응답과는 다릅니다. 시료의 *y* 방향이 개방되어 그쪽으로 전류가 흐를 수 없다면, *y* 방향 전류를 상쇄할 electric field가 추가로 생깁니다. 위 tensor는 그런 시료 boundary condition과 별개로, 물질 안에서 electric field와 전류를 연결합니다.
+이 parabolic band에서 relaxation time을 일정한 수 하나로 놓으면 mobility tensor는 $e\tau M^{-1}$입니다. Electron의 drift velocity를 구할 때는 4절과 마찬가지로 electron의 음전하에 따른 부호를 붙입니다. 좌표축을 돌려서 생긴 비대각 성분은 서로 같으므로, magnetic field가 만들어 내는 반대칭 Hall 응답과는 다릅니다. 시료의 *y* 방향이 개방되어 그쪽으로 전류가 흐를 수 없다면, *y* 방향 전류를 상쇄할 electric field가 추가로 생깁니다. 위 mobility tensor는 이런 경계조건과 별개로 물질 안에서 electric field와 drift velocity를 연결합니다.
 
 ## 10. Occupation과 Boltzmann equation으로 conductivity 계산하기
 {: id="drude-10" }
@@ -962,7 +962,7 @@ Parabolic band에서는 $\partial_{k_i}v_j=\hbar\delta_{ij}/m^{\ast}$입니다. 
 
 Relaxation time을 상수로 두고, 밀도가 달라진 경우에도 $C[f]=-(f-f_0^{\rm fixed})/\tau$로 항상 같은 equilibrium distribution을 향해 되돌리면 $\int C\propto-(n-n_0)/\tau$가 됩니다. 즉 scattering만으로 electron이 생기거나 사라지는 셈입니다. 식 (25)의 근사는 밀도는 바꾸지 않고 전류만 만드는 홀수 성분에 한정했습니다. 밀도 변화도 다루려면, 입자 수를 보존하는 collision operator를 쓰거나 각 위치의 밀도에 맞게 local equilibrium을 정해야 합니다. [MS-BTE 유도]({{ site.baseurl }}/posts/Multi-Subband-Boltzmann-Transport-From-Scratch/)에서도 이 보존 조건을 확인합니다.
 
-Band나 scattering kernel이 방향에 따라 달라지면 $\tau(\epsilon)$ 하나만으로는 Boltzmann equation의 1차 해를 나타내기 어려울 수 있습니다. 이때는 식 (27)에 lifetime 하나를 추정해 넣는 대신, electric field가 주어졌을 때 방향별 occupation이 얼마나 달라지는지 직접 풀어야 합니다.
+Band가 anisotropic하거나 같은 에너지에서 scattering kernel이 두 wavevector 사이의 각도만으로 정해지지 않으면 $\tau(\epsilon)$ 하나만으로는 Boltzmann equation의 1차 해를 나타내기 어려울 수 있습니다. 이때는 식 (27)에 lifetime 하나를 추정해 넣는 대신, electric field가 주어졌을 때 방향별 occupation이 얼마나 달라지는지 직접 풀어야 합니다.
 
 </details>
 
@@ -1241,9 +1241,9 @@ Born 근사를 쓰려면 계산하려는 에너지 범위에서 scattering poten
 ## 14. Angular scattering의 quantum·transport relaxation time
 {: id="drude-14" }
 
-Electron의 진행 방향이 조금 꺾이든 완전히 뒤집히든 scattering 횟수는 똑같이 한 번입니다. 하지만 앞의 경우에는 원래 방향의 속도 성분이 거의 그대로 남고, 뒤의 경우에는 그 부호가 바뀝니다. 따라서 전류가 얼마나 빨리 줄어드는지는 scattering 횟수뿐 아니라 방향이 얼마나 바뀌는지에도 달려 있습니다.
+Electron의 진행 방향이 조금 꺾이든 완전히 뒤집히든 scattering 횟수는 똑같이 한 번입니다. 하지만 조금 꺾였을 때는 원래 방향의 속도 성분이 거의 그대로 남지만, 방향이 뒤집히면 그 성분의 부호까지 바뀝니다. 따라서 전류가 얼마나 빨리 줄어드는지는 scattering 횟수뿐 아니라 방향이 얼마나 바뀌는지에도 달려 있습니다.
 
-등방적인 dispersion relation을 갖는 band에서 에너지를 하나 고정합니다. Elastic scattering으로는 속력이 바뀌지 않고 방향만 바뀝니다. 어느 방향으로 입사하든 scattering rate가 scattering 전후의 각도 $\theta$에만 의존한다고 가정합니다. 방향을 단위 벡터 $\widehat{\mathbf k}=\mathbf k/\lvert\mathbf k\rvert$로 표시하고, 단위 solid angle당 scattering rate를 $w(\theta)=n_iv\,d\sigma_{\rm sc}/d\Omega$로 씁니다. 한 방향의 occupation은 다른 방향에서 electron이 들어오면 늘고, 다른 방향으로 나가면 줄어듭니다. 평형에서는 occupation이 모든 방향에서 같아 유입과 유출이 상쇄됩니다. 따라서 선형화한 collision operator에는 평형에서 벗어난 분포만 남습니다.
+Dispersion relation이 모든 방향에서 같은 band를 고르고 에너지를 고정합니다. Elastic scattering으로는 속력이 바뀌지 않고 방향만 바뀝니다. 어느 방향으로 입사하든 scattering rate가 scattering 전후의 각도 $\theta$에만 의존한다고 가정합니다. 방향을 단위 벡터 $\widehat{\mathbf k}=\mathbf k/\lvert\mathbf k\rvert$로 표시하고, 단위 solid angle당 scattering rate를 $w(\theta)=n_iv\,d\sigma_{\rm sc}/d\Omega$로 씁니다. 한 방향의 occupation은 다른 방향에서 electron이 들어오면 늘고, 다른 방향으로 나가면 줄어듭니다. 평형에서는 occupation이 모든 방향에서 같아 유입과 유출이 상쇄됩니다. 따라서 선형화한 collision operator에는 평형에서 벗어난 분포만 남습니다.
 
 $$
 C[\delta f](\widehat{\mathbf k})
@@ -1264,9 +1264,11 @@ $$
 \tag{40}
 $$
 
-가중치 $1-\cos\theta$는 scattering 전 속도 방향으로 투영한 성분이 원래 크기에 비해 얼마나 감소했는지 나타냅니다. 방향이 조금만 꺾이면 거의 0입니다. Scattering 후 방향이 모든 solid angle에서 고르게 나오면 평균값은 1이고, 정확히 뒤집히면 성분이 양수에서 같은 크기의 음수로 바뀌므로 감소량은 2배입니다. Collision operator는 이 cosine 모양의 occupation 변화를 다른 모양으로 바꾸지 않고 크기만 줄입니다. 이것을 **angular relaxation eigenmode**라 부르며, 그 크기가 줄어드는 시간 척도가 scalar conductivity에 들어가는 transport relaxation time입니다. Anisotropic scattering이나 inelastic scattering에는 이 가중치 하나로 같은 계산을 할 수 없습니다. [Kim, Woo and Min, Eq. (1) and Sec. II][transport-time]
+가중치 $1-\cos\theta$는 scattering 전 속도 방향으로 투영한 성분이 원래 크기에 비해 얼마나 감소했는지 나타냅니다. 방향이 조금만 꺾이면 거의 0입니다. Scattering 후 방향이 모든 solid angle에서 고르게 나오면 평균값은 1이고, 정확히 뒤집히면 성분이 양수에서 같은 크기의 음수로 바뀌므로 감소량은 2배입니다. Collision operator는 이 cosine 모양의 occupation 변화를 다른 모양으로 바꾸지 않고 크기만 줄입니다. 이것을 **angular relaxation eigenmode**라 부르며, 그 크기가 줄어드는 시간 척도가 scalar conductivity에 들어가는 transport relaxation time입니다. 등방적인 단일 band에서 elastic scattering이 일어날 때, 같은 에너지에서 두 wavevector 사이의 각도만으로 rate가 정해지면 $w(\theta)$가 각도에 따라 크게 달라져도 식 (40)을 쓸 수 있습니다. 16절의 screened Coulomb scattering이 그 예입니다. 반면 band 자체가 anisotropic하거나 rate가 각 wavevector의 절대 방향에도 의존하면 일반적으로 이 가중치 하나로는 충분하지 않습니다. 여러 band가 결합되어 있거나 scattering이 inelastic일 때도 마찬가지입니다. [Kim, Woo and Min, Eq. (1) and Sec. II][transport-time]
 
-Scattering을 한 번 겪을 때마다 진행 방향이 무작위 방위각으로 $10^\circ$씩 꺾인다면, transport rate는 전체 event rate의 $1-\cos10^\circ\simeq0.01519$배입니다. 전류가 처음의 $1/e$까지 줄어드는 데 걸리는 시간은 event 사이의 평균 시간보다 약 65.8배 깁니다. Electron 한 개가 정해진 횟수만큼 부딪힌다는 뜻이 아니라, electron의 운동을 평균해서 얻은 결과입니다.
+가령 속력이 같은 electron이 처음에 모두 오른쪽으로 움직인다고 해 보세요. Scattering을 한 번 겪은 뒤 절반은 그대로 오른쪽으로, 절반은 정반대인 왼쪽으로 움직이면 평균 속도는 0입니다. 식 (40)에서도 두 방향의 가중치가 각각 0과 2이므로 평균은 1입니다. 모두 직각으로 꺾여도 이 값은 1입니다. 최종 방향의 분포가 달라도 처음 진행 방향으로 남은 평균 속도 성분은 같을 수 있습니다.
+
+방위각은 매번 무작위로 정하되 scattering이 일어날 때마다 입사 방향에서 $10^\circ$씩 꺾인다면, transport rate는 전체 event rate의 $1-\cos10^\circ\simeq0.01519$배입니다. 전류가 처음의 $1/e$까지 줄어드는 데 걸리는 시간은 event 사이의 평균 시간보다 약 65.8배 깁니다. 이 비율은 많은 electron의 운동을 평균한 결과입니다. 개별 electron이 일정한 횟수만큼 충돌한 뒤 멈추는 것은 아닙니다.
 
 <figure class="drude-figure">
 <picture class="rsna-results-figure">
@@ -1287,7 +1289,7 @@ $$
 f'(1-f)-f(1-f')=f'-f.
 $$
 
-이처럼 유입과 유출을 함께 계산하면 Pauli factor가 상쇄됩니다. 같은 에너지의 모든 방향에서 occupation이 같은 equilibrium distribution은 변하지 않습니다. 식 (39)가 나타내는 것은 전체 occupation 분포가 평형으로 돌아가는 과정입니다. Electron 하나가 Pauli blocking의 제약을 받으며 특정 state에서 빠져나갈 확률과는 다릅니다. 식 (35)의 single-particle scattering time $\tau_q$를 해석할 때도 이 둘을 구별해야 합니다. Inelastic scattering이나 electron 사이의 collision에서는 일반적으로 에너지와 occupation이 transition rate에 미치는 영향도 고려해야 합니다.
+이처럼 유입과 유출을 함께 계산하면 Pauli factor가 상쇄됩니다. 식 (39)는 같은 에너지에서 방향에 따라 달랐던 occupation이 고르게 되는 과정을 나타냅니다. Electron 하나가 Pauli blocking의 제약을 받으며 특정 state에서 빠져나갈 확률과는 다릅니다. 식 (35)의 single-particle scattering time $\tau_q$를 해석할 때도 이 둘을 구별해야 합니다. Elastic scattering은 각 에너지의 electron 수를 바꾸지 않으므로 에너지 분포가 처음에 Fermi–Dirac 분포와 달랐다면 식 (39)만으로는 그 차이가 사라지지 않습니다. Inelastic scattering이나 electron 사이의 collision에서는 일반적으로 에너지와 occupation이 transition rate에 미치는 영향도 고려해야 합니다.
 
 </details>
 
@@ -1624,11 +1626,17 @@ $$
 ```python
 deformation_J, lattice_density, sound_speed = 5 * E_CHARGE, 5000.0, 5000.0
 temperature = 300.0
-ac_strength = deformation_J**2 * KB * temperature / (lattice_density * sound_speed**2)
-rate_acoustic = 2 * np.pi / HBAR * ac_strength * dos_one_spin
-assert ac_strength > 0 and rate_acoustic > 0
+
+def acoustic_rate(temperature_K):
+    # Hold the electron kinetic energy at 50 meV, so the DOS stays fixed.
+    strength = deformation_J**2 * KB * temperature_K / (lattice_density * sound_speed**2)
+    return 2 * np.pi / HBAR * strength * dos_one_spin
+
+rate_acoustic = acoustic_rate(temperature)
+assert rate_acoustic > 0
 print("Illustrative acoustic tau at 50 meV (ps):", 1e12 / rate_acoustic)
-print("Doubling T multiplies this fixed-energy rate by:", 2.0)
+print("Doubling T multiplies this fixed-energy rate by:",
+      acoustic_rate(2 * temperature) / rate_acoustic)
 q_max_elastic = 2 * k_shell  # Elastic geometry, used to check the approximation.
 phonon_energy_max = HBAR * sound_speed * q_max_elastic
 print("Phonon energy estimate, kBT, electron K (meV):",
@@ -1728,9 +1736,10 @@ def mb_transport_time(tau_ref, energy_ref_J, temperature_K, exponent):
     return tau_ref * (KB * temperature_K / energy_ref_J)**exponent * gamma(exponent + 2.5) / gamma(2.5)
 
 assert np.isclose(mb_transport_time(100e-15, 0.05 * E_CHARGE, 300, 0) / 100e-15, 1)
-tau_ac_300 = 1 / rate_acoustic  # Reference energy is the same 50 meV as above.
+tau_ac_300 = 1 / acoustic_rate(300.0)  # Both use the same 50 meV reference.
+tau_ac_600 = 1 / acoustic_rate(600.0)
 eff_300 = mb_transport_time(tau_ac_300, kinetic, 300, -0.5)
-eff_600 = mb_transport_time(tau_ac_300 / 2, kinetic, 600, -0.5)
+eff_600 = mb_transport_time(tau_ac_600, kinetic, 600, -0.5)
 assert np.isclose(eff_600 / eff_300, 2**(-1.5))
 print("Acoustic-model mobility ratio mu(600K)/mu(300K):", eff_600 / eff_300)
 impurity_eff_300 = mb_transport_time(tau_impurity, kinetic, 300, -0.5)
@@ -1883,7 +1892,9 @@ print("Charge snapshot a,a' at Omega=1.2,s=1:", density_mode(1.0, 1.2))
 
 {% include interactive/article-lab.html id="drude-charge" %}
 
-$\Omega=0.5$를 기준으로 값을 낮췄다가 올려 보세요. 기준보다 작으면 밀도 차이가 진동 없이 줄어듭니다. 기준보다 크면 밀도가 균일해진 순간에도 electron이 계속 움직여 밀도 차이의 부호가 바뀝니다. 이 예제는 $\tau=100\,\mathrm{fs}$, $m^{\ast}=0.2m_0$, $\varepsilon_b=11.7$, $L_{\rm cell}=100\,\mathrm{nm}$를 고정합니다. $\Omega$를 움직이면 $\omega_p^2=n_0e^2/(\varepsilon m^{\ast})$에 따라 기준 밀도 $n_0$가 바뀝니다. 초기 밀도 차이는 그 밀도의 5%로 맞춥니다. 밀도, electric field, 전류는 각각 실제 단위를 써서 고정된 축에 그렸습니다. 처음에는 밀도 차이로 electric field가 생겨도 전류는 0일 수 있습니다. 이 예제는 압력을 빼고 푼 모델을 비교하는 것이지, 특정 물질에서 밀도를 바꾼 결과는 아닙니다. 파장이 일정할 때 밀도를 낮추면 Coulomb 복원력에 따른 진동수도 낮아집니다. 여전히 압력을 무시할 수 있는지는 별도로 확인해야 합니다.
+$\Omega=0.5$를 기준으로 값을 낮췄다가 올려 보세요. 기준보다 작으면 밀도 차이가 진동 없이 줄어듭니다. 기준보다 크면 밀도가 균일해진 순간에도 electron이 계속 움직여 밀도 차이의 부호가 바뀝니다. 이 예제는 $\tau=100\,\mathrm{fs}$, $m^{\ast}=0.2m_0$, $\varepsilon_b=11.7$, $L_{\rm cell}=10\,\mu\mathrm m$를 고정합니다. $\Omega$를 움직이면 $\omega_p^2=n_0e^2/(\varepsilon m^{\ast})$에 따라 기준 밀도 $n_0$가 바뀝니다. 초기 밀도 변화의 진폭은 기준 밀도의 0.05%로 맞춥니다. 밀도, electric field, 전류는 각각 실제 단위를 써서 고정된 축에 그렸습니다. 처음에는 밀도 차이로 electric field가 생겨도 전류는 0일 수 있습니다.
+
+파장을 고정한 채 밀도를 낮추면 $\omega_p$도 작아집니다. 따라서 밀도가 가장 낮을 때 압력의 상대적인 영향이 가장 큽니다. 300 K에서 한 방향의 thermal speed를 $v_{\rm th}=\sqrt{k_BT/m^{\ast}}$로 잡으면 약 $1.51\times10^5\,\mathrm{m/s}$입니다. 이때 $qv_{\rm th}/\omega_p$는 $\Omega=0.1$에서 약 0.095, $\Omega=1$에서 약 0.0095입니다. 등온 이상기체 근사에서 압력에 의한 복원력을 Coulomb 복원력으로 나누면 이 비율의 제곱이 됩니다. 따라서 slider 전체 구간에서 압력에 의한 복원력은 Coulomb 복원력의 1% 미만입니다.
 
 평균 drift의 relaxation이 밀도 변화보다 훨씬 빠르면, 밀도가 천천히 바뀌는 동안 전류가 국소 electric field의 DC 응답을 거의 따라간다고 볼 수 있습니다. 파장이 길다는 이유만으로 관성에 따른 초기 변화가 사라지는 것은 아닙니다.
 

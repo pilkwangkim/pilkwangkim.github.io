@@ -24,7 +24,7 @@ image:
 
 [Read in English]({{ site.baseurl }}/posts/Multi-Subband-Boltzmann-Transport-From-Scratch/) · [Python reference]({{ site.baseurl }}/assets/code/multi-subband-bte.py) · [Executable notebook]({{ site.baseurl }}/assets/notebooks/multi-subband-bte-ko.ipynb)
 
-Electron이 가질 수 있는 에너지를 모두 알아도 전류는 구할 수 없습니다. 각 state가 얼마나 채워져 있는지, 그 안의 electron이 어느 방향으로 얼마나 빠르게 움직이는지도 알아야 하지요. Electron이 이동하거나 collision을 겪어 다른 state로 옮겨 가면 각 state의 occupation이 달라집니다. 이 변화를 나타내는 식이 **Boltzmann transport equation (BTE)**입니다.
+Electron이 가질 수 있는 에너지를 모두 알아도 전류는 구할 수 없습니다. 각 state가 얼마나 채워져 있는지, 그 state에 있는 electron이 어느 방향으로 얼마나 빠르게 움직이는지도 알아야 합니다. Electron이 이동하거나 collision을 겪어 다른 state로 옮겨 가면 각 state의 occupation이 달라집니다. 이 변화를 나타내는 식이 **Boltzmann transport equation (BTE)**입니다.
 
 좁은 wire에서는 단면을 가로지르는 방향으로 electron의 운동이 제한됩니다. 이 방향의 에너지는 불연속적인 값만 가질 수 있고, 각 transverse quantum state에는 mode 번호가 붙습니다. 반면 wire를 따라가는 길이 방향의 운동은 흔히 위치와 wavevector로 나타낼 수 있습니다. 이렇게 confinement를 반영한 state에 Boltzmann kinetics를 적용한 식이 **multi-subband Boltzmann transport equation (MS-BTE)**입니다. [Noei et al., Sec. 2][noei]
 
@@ -172,7 +172,7 @@ print(f"Direct tensor-grid storage: {8 * full_values / 1e12:.1f} TB")
 print(f"Ten-mode occupation storage: {8 * subband_values / 1e6:.1f} MB")
 ```
 
-위 계산은 **두 표현 방식에서 occupation array에 필요한 메모리**만 비교한 것입니다. 같은 정확도로 계산한 두 simulation의 실행 시간을 비교한 결과는 아닙니다. 작은 occupation array로 충분하려면 longitudinal semiclassical 근사와 population 근사가 잘 맞아야 하고, 계산에 포함한 mode만으로 density와 전류가 충분히 수렴해야 합니다. 모든 mode를 포함해 quantum state를 전개하면 원래 정보는 보존되지만, basis만 바꾼다고 계산량이 자동으로 줄어들지는 않습니다.
+여기서 비교한 값은 **occupation array를 저장하는 데 필요한 메모리**입니다. 이 비율만으로 같은 정확도를 얻는 데 걸리는 시간이 얼마나 달라질지 알 수는 없습니다. 작은 occupation array로 충분하려면 longitudinal semiclassical 근사와 population 근사가 잘 맞아야 하고, 계산에 포함한 mode만으로 density와 전류가 충분히 수렴해야 합니다. 모든 mode를 포함해 quantum state를 전개하면 원래 정보는 보존되지만, basis만 바꾼다고 계산량이 자동으로 줄어들지는 않습니다.
 
 ## 4. Transverse energy level에서 subband가 생기는 과정
 {: id="1-transverse-energy-level에서-subband가-생기는-과정" }
@@ -181,7 +181,9 @@ Transverse momentum을 연속 변수로 두고 wall에서의 반사를 고전역
 
 큰 electron reservoir 두 개에 연결된 직사각형 단면의 wire를 생각해 보겠습니다. Transport 방향은 $x$, 단면의 좌표는 $y,z$, 두 contact 사이의 거리는 $L$입니다. 수치 예제에서는 단면과 potential energy를 미리 정하고, 둘 다 $x$에 따라 변하지 않는다고 가정합니다. Electron 분포가 바뀌어도 potential은 다시 계산하지 않습니다. 각 state의 occupation은 contact에서 들어오는 electron과 wire 내부의 scattering에 따라 달라질 수 있습니다.
 
-세 방향 모두 **effective mass** $m^*=0.19m_0$를 사용합니다. $m_0$는 진공에서의 electron 질량입니다. 두 spin state는 **에너지와 occupation이 같고**, spin splitting, spin에 따른 주입 차이, spin flip은 없다고 가정합니다. 따라서 spin factor 2를 곱할 수 있습니다. Silicon의 전체 band structure 가운데 conduction band의 최저점 하나만 골라 그 근처를 포물선으로 근사한 모델입니다.
+이 예제에서는 세 방향의 **effective mass**를 모두 $m^*=0.19m_0$로 둡니다. $m_0$는 진공에서의 electron 질량입니다. 두 spin state는 **에너지와 occupation이 같고**, spin splitting, spin에 따른 주입 차이, spin flip은 없다고 가정합니다. 따라서 spin factor 2를 곱할 수 있습니다. Conduction band에 최저점이 하나뿐이고 그 주변의 dispersion이 모든 방향에서 같은 포물선이라고 가정합니다.
+
+[변형이 없는 bulk silicon](https://www.iue.tuwien.ac.at/phd/ungersboeck/node28.html)에는 같은 에너지의 valley가 여섯 개 있습니다. 각 valley의 effective mass는 transverse 방향으로 약 $0.19m_0$, longitudinal 방향으로 약 $0.92m_0$입니다. 따라서 아래에서 계산한 subband edge와 전류를 그대로 silicon wire에 적용할 수는 없습니다.
 
 **Effective-mass model**에서는 원자 단위의 potential을 직접 계산하는 대신, 그 효과를 energy–momentum 관계와 $m^{\ast}$에 반영합니다. 아래 wavefunction이 나타내는 것은 원자 간격 규모의 빠른 진동이 아니라, 그 진동을 감싸는 완만한 **envelope**입니다. 세 방향에 같은 $m^{\ast}$를 사용하는 것이 isotropic approximation입니다. $y=0,W$와 $z=0,H$에 hard wall이 있는 균일한 wire 안에서는 다음 effective Hamiltonian을 사용합니다.
 
@@ -311,6 +313,8 @@ $$
 
 Population kinetic model을 쓰려면 density나 전류처럼 계산하려는 물리량, 즉 **observable**에 coherence가 미치는 영향이 충분히 작아야 합니다. Coherent coupling이 약해서 새로운 coherence가 거의 생기지 않더라도, initial state에 있거나 contact에서 주입된 coherence까지 저절로 사라지는 것은 아닙니다. 따라서 초기 조건과 contact에서의 주입도 population만으로 표현해도 되는지 확인해야 합니다. Phase 관계가 사라지는 dephasing이 충분히 빠른지, 미세한 phase 변화를 평균내는 averaging을 적용해도 되는지 등의 조건을 따져야 합니다.
 
+각 subband의 에너지를 얼마나 뚜렷하게 구분할 수 있는지도 중요합니다. Scattering으로 single-particle lifetime $\tau_q$가 짧아지면 level broadening은 대략 $\hbar/\tau_q$만큼 커집니다. 이 폭이 관련 subband 사이의 에너지 간격에 비해 작을 때 각 subband를 구분하기 쉽습니다. 특히 subband edge 근처에서는 이 폭이 longitudinal kinetic energy와 비슷해질 수 있습니다. 이때는 식 (25)처럼 에너지가 정확히 정해진 state 사이의 transition rate를 써도 되는지 다시 확인해야 합니다.
+
 Transition-rate model은 보통 scattering의 memory도 무시합니다. **Markov approximation**에서는 현재의 distribution만 알면 변화율을 구할 수 있다고 가정하며, 과거의 전체 이력은 따로 추적하지 않습니다. Confinement만으로 이 조건까지 보장되지는 않습니다. [Milovanović, Sec. 4.2.1][kinetics]; [Fischetti et al., Sec. II][closure]
 
 ### 유한한 mode만 남기는 것은 별도의 truncation이다
@@ -365,7 +369,7 @@ Transverse quantum state를 mode별로 전개하는 단계에서는 basis만 바
 <details markdown="1">
 <summary>길이 방향의 quantum 정보는 어느 단계에서 생략할까요?</summary>
 
-$x$에 의존하지 않는 transverse basis에서 quantum one-particle density matrix의 원소를 $\rho_{nm}(x,x',t)$로 씁니다. 소자에서 이 matrix의 trace는 spin 하나당 electron 수를 나타내므로, 앞의 electron 하나짜리 toy model처럼 1일 필요는 없습니다. 서로 다른 두 위치 $x,x'$를 사용하면 mode $n,m$ 사이의 coherence뿐 아니라 위치 사이의 coherence도 남길 수 있습니다. 상대 좌표 $\xi=x-x'$에 대해 Fourier transform을 취하면 다음과 같습니다.
+$x$에 의존하지 않는 transverse basis에서 quantum one-particle density matrix의 원소를 $\rho_{nm}(x_1,x_2,t)$로 씁니다. 소자에서 이 matrix의 trace는 spin 하나당 electron 수를 나타내므로, 앞의 electron 하나짜리 toy model처럼 1일 필요는 없습니다. 서로 다른 두 위치 $x_1,x_2$를 사용하면 mode $n,m$ 사이의 coherence뿐 아니라 위치 사이의 coherence도 남길 수 있습니다. 두 위치의 중점을 $x=(x_1+x_2)/2$, 상대 좌표를 $\xi=x_1-x_2$로 두고 $\xi$에 대해 Fourier transform을 취하면 다음과 같습니다.
 
 $$
 \begin{aligned}
@@ -491,9 +495,20 @@ $$
 
 전류 예제에서는 electron flow를 나타내는 $I_e$를 사용하고, injection 실습에서는 $I_{\rm charge}=-I_e$도 함께 표시합니다. $I_e>0$은 electron이 전체적으로 왼쪽에서 오른쪽으로 흐른다는 뜻이며, conventional charge current가 양수라는 뜻은 아닙니다.
 
-구체적으로 수를 세어 보겠습니다. 길이 $1\,\mu\mathrm m$인 normalization box의 어떤 $k$ 구간에 spin 하나당 state가 20개 있고, 각각의 occupation이 0.25라고 가정합니다. 평균 electron 수는 0.25가 아니라 $2\times20\times0.25=10$이고, line density는 $10\,\mu\mathrm m^{-1}$입니다. 오른쪽으로 움직이는 electron들의 line density에 speed를 곱하면 초당 단면을 통과하는 electron 수가 됩니다. 짧은 시간 $dt$ 동안 단면을 통과하는 electron들은 처음에 그 왼쪽의 길이 $v\,dt$ 구간 안에 있던 electron들이기 때문입니다. 이것이 식 (17)의 flux에 velocity를 곱하는 이유입니다.
+Occupation에서 실제 개수를 구하려면 state 수를 알아야 합니다. 길이 $1\,\mu\mathrm m$인 normalization box의 어떤 $k$ 구간에 spin 하나당 state가 20개 있고, 각각의 occupation이 0.25라고 가정합니다. 평균 electron 수는 0.25가 아니라 $2\times20\times0.25=10$이고, line density는 $10\,\mu\mathrm m^{-1}$입니다. 오른쪽으로 움직이는 electron들의 line density에 speed를 곱하면 초당 단면을 통과하는 electron 수가 됩니다. 짧은 시간 $dt$ 동안 단면을 통과하는 electron들은 처음에 그 왼쪽의 길이 $v\,dt$ 구간 안에 있던 electron들이기 때문입니다. 그래서 식 (17)에서는 각 state의 density에 velocity를 곱한 뒤 더해 flux를 구합니다.
 
 $f_n(k)=f_n(-k)$이면 density가 커도 전류는 0일 수 있습니다. 반대 방향으로 움직이는 electron들이 만드는 전류가 서로 상쇄되기 때문입니다. 전류는 electron이 얼마나 많은지만이 아니라, **어느 방향으로 얼마나 더 움직이는지**에 달려 있습니다.
+
+속력은 모두 $v$로 같고 방향만 다른 두 집단을 생각해 보세요. 오른쪽과 왼쪽으로 움직이는 electron의 line density를 각각 $N_+$와 $N_-$로 쓰면, 두 값을 더하면 line density $N=N_++N_-$를 얻습니다. 속력이 같으므로 net flux를 속력으로 나눈 값은 두 집단의 차이인 $\Phi/v=N_+-N_-$입니다.
+
+| $N_+$ | $N_-$ | $N$ | $\Phi/v$ |
+|---:|---:|---:|---:|
+| 5 | 5 | 10 | 0 |
+| 6 | 4 | 10 | 2 |
+| 4 | 6 | 10 | −2 |
+{: .article-example-table }
+
+표의 단위는 모두 $\mu\mathrm m^{-1}$입니다. 첫째 줄에서 둘째 줄로 바뀔 때는 왼쪽으로 가던 electron이 길이 $1\,\mu\mathrm m$당 한 개씩 오른쪽으로 돌아섭니다. 왼쪽에서 하나 줄고 오른쪽에서 하나 늘기 때문에 두 집단의 차이는 2만큼 커집니다.
 
 <details markdown="1">
 <summary>Line density로부터 3차원 charge density는 어떻게 구할까요?</summary>
@@ -758,7 +773,7 @@ Density에 곱해지는 weight는 edge 근처에서 $1/\sqrt{E-\epsilon_n}$로 �
 ## 12. Particle conservation을 만족하는 collision model
 {: id="9-particle-conservation을-만족하는-작은-coupled-collision-model" }
 
-균일한 wire에서 elastic scattering만 일어나면 총에너지마다 문제를 따로 풀 수 있습니다. 여기서 **branch**는 subband와 진행 방향을 함께 지정한 것입니다. $130\,\mathrm{meV}$에서 electron이 진행할 수 있는 네 branch를 $a=(1,+),(1,-),(2,+),(2,-)$ 순서로 놓습니다. $f_a(x)$는 각 branch의 occupation입니다.
+균일한 wire에서 elastic scattering만 일어나면 총에너지마다 문제를 따로 풀 수 있습니다. 여기서는 subband와 진행 방향의 조합 하나를 **branch**라고 부릅니다. $130\,\mathrm{meV}$에서 electron이 진행할 수 있는 네 branch를 $a=(1,+),(1,-),(2,+),(2,-)$ 순서로 놓습니다. $f_a(x)$는 각 branch의 occupation입니다.
 
 **Phenomenological model**에서는 특정 material의 microscopic mechanism에서 rate를 유도하는 대신, 필요한 물리적 조건을 만족하도록 계수를 정합니다. 여기서는 electron number를 보존하고 같은 에너지의 equilibrium occupation을 유지하는 collision model을 만듭니다. 계수 $\kappa_{ab}=\kappa_{ba}$는 음이 아니고 inverse length 단위를 가지며, $\kappa_{aa}=0$으로 둡니다.
 
@@ -852,7 +867,7 @@ $$
 \tag{35}
 $$
 
-좌표 $x$는 왼쪽 contact를 원점으로 잡고 오른쪽으로 갈수록 증가하도록 정의합니다. 두 식 모두 이 좌표로 미분합니다. 왼쪽으로 움직인다는 정보는 velocity의 음의 부호에 이미 들어 있으므로, 그래프의 축을 따로 뒤집지 않습니다. 진행 방향이 반대여도 두 profile의 기울기는 같을 수 있습니다.
+좌표 $x$는 왼쪽 contact를 원점으로 잡고 오른쪽으로 갈수록 증가하도록 정의합니다. 두 식을 미분할 때 모두 오른쪽을 양의 방향으로 잡습니다. 왼쪽으로 움직인다는 정보는 velocity의 음의 부호에 이미 들어 있으므로, 그래프의 축을 따로 뒤집지 않습니다. 진행 방향이 반대여도 두 profile의 기울기는 같을 수 있습니다.
 
 두 식을 빼면 $\Delta=f_+-f_-$가 일정함을 알 수 있습니다. 첫 번째 식은 왼쪽에서, 두 번째 식은 오른쪽에서 적분하면
 
@@ -1009,7 +1024,7 @@ assert errors[2] < errors[1] < errors[0]
 
 {% include interactive/article-lab.html id="msbte-scattering" %}
 
-총에너지를 두 번째 edge보다 낮게 두었다가 그 위로 올려 보세요. 에너지가 edge를 넘으면 두 번째 subband에서도 양방향으로 진행할 수 있습니다. Energy-shell 그래프에서 수평선과 subband 포물선이 만나는 점은 그 에너지에서 가능한 state를 나타냅니다. 진행 가능한 branch가 그대로인 구간에서는 에너지를 바꿔도 occupation profile이 달라지지 않습니다. 이 예제에서는 계수를 에너지와 무관하게 정했고, 식 (32)의 양변에서 speed가 약분되기 때문입니다. 그렇더라도 longitudinal kinetic energy와 speed는 달라지므로 포물선 위의 교점은 움직입니다. Occupation이 같아도 electron의 운동은 달라질 수 있지요.
+총에너지를 두 번째 edge보다 낮게 두었다가 그 위로 올려 보세요. 에너지가 edge를 넘으면 두 번째 subband에서도 양방향으로 진행할 수 있습니다. Energy-shell 그래프에서 수평선과 subband 포물선이 만나는 점은 그 에너지에서 가능한 state를 나타냅니다. 양쪽에서 들어오는 occupation을 고정하고 진행 가능한 branch가 같은 구간에서 에너지를 바꾸면 occupation profile은 그대로입니다. 이 예제에서는 계수를 에너지와 무관하게 정했고, 식 (32)의 양변에서 speed가 약분되기 때문입니다. 그렇더라도 longitudinal kinetic energy와 speed는 달라지므로 포물선 위의 교점은 움직입니다. 반면 thermal reservoir와 연결하면 $f_L(E)$와 $f_R(E)$ 자체가 에너지에 따라 달라지므로 같은 branch가 열려 있어도 occupation profile이 바뀔 수 있습니다.
 
 Coupling이 없는 경우, intra-subband reversal만 있는 경우, inter-subband coupling도 있는 경우를 비교해 보세요. Flux 축의 범위는 고정되어 있습니다. Electron이 다른 subband로 옮겨 가더라도 전체 flux는 어느 위치에서나 같아야 합니다. Occupation 곡선의 각 점은 cell 중심에 저장한 계산값입니다. 점 하나가 electron 하나를 나타내지는 않습니다. Cell 수를 늘려 점 사이가 촘촘해질 때 결과가 어떻게 달라지는지 비교하면 spatial convergence를 확인할 수 있습니다. 에너지가 두 번째 subband의 threshold보다 낮을 때는 이 subband에만 쓰는 조작 항목을 끕니다. 설정값은 저장해 두므로 에너지를 다시 올리면 그대로 사용할 수 있습니다. 양방향 occupation에 같은 값을 더하면 둘의 차이는 그대로이므로 net flux도 바뀌지 않습니다.
 
@@ -1064,7 +1079,7 @@ def ballistic_current_A(edge_values_eV, mu_left_eV, mu_right_eV, T=300.0):
 print("three-mode I_e:", 1e6 * ballistic_current_A(edges, .150, .100), "uA")
 assert ballistic_current_A(edges, .150, .150) == 0
 assert np.isclose(ballistic_current_A(edges, .150, .100),
-                  -ballistic_current_A(edges, .100, .150))
+                  -ballistic_current_A(edges, .100, .150), atol=0)
 ```
 
 두 $e$는 역할이 다릅니다. 하나는 electron flux를 ampere로 바꾸고, 다른 하나는 eV로 계산한 에너지 적분을 joule로 바꿉니다. 어느 하나라도 빠뜨리면 단위 변환이 맞지 않아 전류 값이 크게 달라집니다.
@@ -1106,7 +1121,8 @@ ballistic_grid = current_from_shells_A(edges, .150, .100, beta=0, gamma=0)
 scattered_grid = current_from_shells_A(edges, .150, .100)
 print("I_e, ballistic / elastic model (uA):",
       1e6 * ballistic_grid, 1e6 * scattered_grid)
-assert np.isclose(ballistic_grid, ballistic_exact, rtol=3e-4)
+# At microampere scale the default atol=1e-8 A would dominate the relative tolerance.
+assert np.isclose(ballistic_grid, ballistic_exact, rtol=3e-4, atol=0)
 assert 0 < scattered_grid < ballistic_grid
 ```
 
@@ -1143,12 +1159,12 @@ Density를 구할 때는 $1/v$ weight도 처리해야 합니다. Edge $\epsilon_
 | Elastic exchange | DOS weight를 곱한 collision 변화의 합이 0 | Occupation과 particle count의 혼동 |
 | Subband 하나 | Grid를 세분화하면 식 (36), (37)로 수렴 | Conservation은 만족하지만 값은 부정확한 경우 |
 | 모든 cell face | Stationary state에서 전체 electron flux가 일정 | 인위적인 particle source·sink |
-| Occupation 범위 | 지정한 모든 inflow occupation의 최솟값과 최댓값 사이 유지 | 부호·matrix 구성 오류 |
+| Occupation 범위 | 이 elastic 모델에서는 같은 총에너지의 inflow occupation 중 최솟값과 최댓값 사이에 있어야 합니다. Inelastic scattering이 있으면 일반적으로 $0\le f\le 1$인지 확인합니다. | 부호·matrix 구성 오류 |
 | Ballistic energy integral | 식 (41)과 일치 | Spin, eV/J 변환, energy quadrature 오류 |
 | Cell 수, energy grid, mode 수 | 더 세밀하게 계산해도 observable의 차이가 허용오차 이내 | 공간·에너지·mode 중 하나만 수렴을 확인한 경우 |
 {: .msbte-table }
 
-[Reference Python file]({{ site.baseurl }}/assets/code/multi-subband-bte.py)은 최종 전류 값뿐 아니라 검증에 필요한 array도 반환합니다. Discrete one-subband 식과 continuum limit을 각각 확인할 수 있습니다. **Residual**은 계산한 값을 discretized equation에 대입했을 때 좌변과 우변 사이에 남는 차이입니다. Residual, flux continuity, analytic solution과의 비교는 각각 확인하는 대상이 다릅니다. Linear-system residual이 작다고 물리 모델까지 맞는 것은 아닙니다.
+[Reference Python file]({{ site.baseurl }}/assets/code/multi-subband-bte.py)의 `solve_shell`은 cell별 occupation, mode별 face flux와 최대 절대 residual을 반환합니다. 한 subband에서 두 inflow가 다를 때는 face flux를 $f_L-f_R$로 나눈 transmission을 식 (39)와 비교합니다. Grid를 세분화하면 face flux는 `single_mode_exact`가 계산한 continuum 값에 가까워집니다. **Residual**은 계산한 값을 discretized equation에 대입했을 때 좌변과 우변 사이에 남는 차이입니다. Residual, flux continuity, analytic solution과의 비교는 각각 확인하는 대상이 다릅니다. Linear-system residual이 작다고 물리 모델까지 맞는 것은 아닙니다.
 
 Notebook에서는 본문의 코드를 Python 3.9+와 NumPy로 순서대로 실행합니다. Browser 실습은 입력 범위가 정해진 작은 모델을 실행합니다. 코드를 직접 수정하려면 notebook이나 다운로드한 module을 사용하면 됩니다.
 

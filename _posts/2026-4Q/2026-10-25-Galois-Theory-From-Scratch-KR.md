@@ -196,17 +196,17 @@ print("Exact arithmetic in Q(sqrt(2)): passed")
 
 {% include interactive/article-lab.html id="galois-quadratic" %}
 
-두 수의 계수를 바꿔 보세요. 먼저 두 수를 곱한 뒤 conjugation을 적용한 결과와, 두 수에 각각 conjugation을 적용한 뒤 곱한 결과를 비교해 보세요. Conjugation은 $\sqrt2$의 계수에서 부호만 바꾸면서도 곱셈을 보존합니다. 임의의 invertible matrix가 이 성질을 만족하는 것은 아닙니다.
+두 수의 계수를 바꿔 가며 곱한 뒤 conjugation을 적용한 값 $\sigma(u\times v)$와 각각에 conjugation을 적용한 뒤 곱한 값 $\sigma(u)\times\sigma(v)$를 비교해 보세요. Conjugation은 $\sqrt2$의 계수에서 부호만 바꾸면서도 곱셈을 보존합니다. 임의의 invertible matrix가 이 성질을 만족하는 것은 아닙니다.
 
 ## 3. Minimal polynomial의 차수와 extension degree
 
-$\alpha=\sqrt2$의 거듭제곱을 차례로 쓰면 $1,\alpha,2,2\alpha,4,\ldots$입니다. 앞의 두 수는 $\mathbb Q$ 위에서 independent하지만, 세 번째는 $\alpha^2-2\cdot1=0$이라는 관계를 만족합니다. 이렇게 처음 dependence가 생기는 지점에서 좌표가 두 개면 충분하다는 것을 알 수 있습니다. $\alpha^4-4=0$도 맞는 식이지만, 이런 관계가 있다고 해서 dimension이 $4$가 되는 것은 아닙니다.
+$\alpha=\sqrt2$의 거듭제곱을 차례로 쓰면 $1,\alpha,2,2\alpha,4,\ldots$입니다. 앞의 두 수는 $\mathbb Q$ 위에서 independent하지만, 세 번째는 $\alpha^2-2\cdot1=0$이라는 관계를 만족합니다. 세 번째 수부터는 앞의 두 수에 유리수를 곱해 더하는 것만으로 표현할 수 있습니다. 그래서 좌표가 두 개면 충분합니다. $\alpha^4-4=0$도 맞는 식이지만, 이런 관계가 있다고 해서 dimension이 $4$가 되는 것은 아닙니다.
 
 원소 $\alpha$가 $F$의 수를 계수로 쓰는 $0$이 아닌 polynomial의 근이라면, **$F$ 위에서 algebraic**이라고 합니다. 예를 들어 $\sqrt2$는 $x^2-2=0$을 만족하므로 $\mathbb Q$ 위에서 algebraic합니다. 계수가 $F$에 속하는 polynomial 전체를 $F[x]$라고 씁니다. Polynomial equation은 $1,\alpha,\alpha^2,\ldots$ 사이의 linear dependence를 나타냅니다.
 
 가장 높은 차수의 항에 붙은 계수가 **leading coefficient**입니다. 이 계수가 $1$인 polynomial을 **monic**이라고 합니다. 예를 들어 $2x^2-4$를 leading coefficient로 나누면 monic polynomial $x^2-2$가 됩니다. $\alpha$를 대입하면 $0$이 되는 polynomial 중에서, monic이고 차수가 가장 작은 polynomial은 하나뿐입니다. 이것이 $\alpha$의 **minimal polynomial** $m_\alpha(x)$입니다. $\alpha=\sqrt2$라면 $x^2-2$가 minimal polynomial입니다. $x^4-4$도 $\alpha$를 근으로 갖지만 차수가 더 높으므로 minimal polynomial이 아닙니다.
 
-양의 차수인 polynomial을 $F[x]$ 안에서 양의 차수인 두 polynomial의 곱으로 쓸 수 없다면 **$F$ 위에서 irreducible**하다고 합니다. 그런 곱으로 쓸 수 있으면 **reducible**하다고 합니다. 어느 field에서 계산하는지도 중요합니다. $x^2-2$는 $\mathbb Q$ 위에서는 irreducible하지만, $\mathbb Q(\sqrt2)$ 위에서는 $(x-\sqrt2)(x+\sqrt2)$로 나뉩니다. Minimal polynomial은 항상 irreducible합니다. 만약 나눌 수 있다면 차수가 더 낮은 인수 하나도 $\alpha$를 근으로 가져야 하기 때문입니다.
+양의 차수인 polynomial을 $F[x]$ 안에서 양의 차수인 두 polynomial의 곱으로 쓸 수 없다면 **$F$ 위에서 irreducible**하다고 합니다. 그런 곱으로 쓸 수 있으면 **reducible**하다고 합니다. 같은 식이라도 계수를 어느 field에서 고르느냐에 따라 인수분해가 가능해지기도 합니다. $x^2-2$는 $\mathbb Q$ 위에서는 irreducible하지만, $\mathbb Q(\sqrt2)$ 위에서는 $(x-\sqrt2)(x+\sqrt2)$로 나뉩니다. Minimal polynomial은 항상 irreducible합니다. 만약 나눌 수 있다면 차수가 더 낮은 인수 하나도 $\alpha$를 근으로 가져야 하기 때문입니다.
 
 $\deg m_\alpha=d$일 때 다음 관계가 성립합니다.
 
@@ -219,9 +219,19 @@ $$
 \tag{8}
 $$
 
-처음 dependence가 생기기 전까지의 independent한 거듭제곱 개수가 곧 degree입니다. **Polynomial division**은 나누는 polynomial의 적절한 배수를 빼서, 나머지의 차수가 그 polynomial보다 작아질 때까지 정리하는 계산입니다. 예를 들어 $x^3=x(x^2-2)+2x$입니다. 여기에 $x=\alpha=\sqrt2$를 대입하면 $x^2-2$가 들어 있는 항은 사라지고 $\alpha^3=2\alpha$만 남습니다. 같은 방식으로 $m_\alpha$로 나누면 높은 거듭제곱도 (8)의 $d$개 basis vector로 정리됩니다.
+앞의 거듭제곱들로 나타낼 수 있는 항이 처음 나올 때까지, 서로 independent한 항을 세면 degree를 구할 수 있습니다. **Polynomial division**은 나누는 polynomial의 적절한 배수를 빼서, 나머지의 차수가 그 polynomial보다 작아질 때까지 정리하는 계산입니다. 예를 들어 $x^3=x(x^2-2)+2x$입니다. 여기에 $x=\alpha=\sqrt2$를 대입하면 $x^2-2$가 들어 있는 항은 사라지고 $\alpha^3=2\alpha$만 남습니다. 같은 방식으로 $m_\alpha$로 나누면 높은 거듭제곱도 (8)의 $d$개 basis vector로 정리됩니다.
 
 Inverse도 같은 좌표로 표현할 수 있습니다. 예를 들어 $\alpha=\sqrt2$라면 $(\alpha+1)(\alpha-1)=1$이므로 $(\alpha+1)^{-1}=\alpha-1$입니다.
+
+같은 수 $\sqrt2$를 놓고 출발점만 바꿔 보겠습니다. $\mathbb Q$에서 시작하면 $\sqrt2$를 새로 넣어야 하지만, $\mathbb Q(\sqrt2)$에서 시작하면 이미 들어 있습니다.
+
+| 출발하는 field $F$ | $\sqrt2$의 minimal polynomial | $[F(\sqrt2):F]$ |
+|---|---|---:|
+| $\mathbb Q$ | $x^2-2$ | 2 |
+| $\mathbb Q(\sqrt2)$ | $x-\sqrt2$ | 1 |
+{: .article-example-table }
+
+둘째 줄에서는 계수로 $-\sqrt2$를 쓸 수 있으므로 1차식이면 충분합니다. Degree는 어떤 수에 고정된 값이 아니라 출발하는 field에 따라 정해집니다.
 
 <details markdown="1">
 <summary>같은 basis로 높은 거듭제곱과 분수까지 표현할 수 있는 이유</summary>
@@ -612,7 +622,7 @@ $$
 \tag{26}
 $$
 
-미지수보다 방정식이 적기 때문입니다. 그중 $0$이 아닌 좌표가 가장 적은 solution을 고릅니다. 그 좌표 하나로 전체를 나누어 해당 좌표를 $1$로 맞춥니다. 모든 계수와 미지수에 임의의 $\tau\in H$를 적용하면 방정식들의 순서만 바뀝니다. $\tau\sigma$도 $H$의 원소들을 한 번씩 거치기 때문입니다. 따라서 $\tau(y)-y$도 solution입니다. $1$로 맞춘 좌표는 $1-1=0$이 되고 원래 $0$인 좌표는 여전히 $0$이므로, 차이가 $0$이 아니라면 nonzero 좌표 수가 더 줄어듭니다. 이는 처음에 최소로 골랐다는 조건에 어긋납니다. 따라서 모든 $y_j$는 $H$가 고정해야 합니다. 그러면 (26)에서 $\sigma=e$인 행이 $x_j$ 사이의 nonzero $L^H$-linear relation을 주어 independence에 모순입니다. 따라서 dimension은 $h$ 이합니다. 한편 degree가 $d$인 extension의 base-fixing embedding은 많아야 $d$개인데, $H$의 원소들이 이미 서로 다른 embedding $h$개이므로 dimension은 $h$ 이상이기도 합니다.
+미지수보다 방정식이 적기 때문입니다. 그중 $0$이 아닌 좌표가 가장 적은 solution을 고릅니다. 그 좌표 하나로 전체를 나누어 해당 좌표를 $1$로 맞춥니다. 모든 계수와 미지수에 임의의 $\tau\in H$를 적용하면 방정식들의 순서만 바뀝니다. $\tau\sigma$도 $H$의 원소들을 한 번씩 거치기 때문입니다. 따라서 $\tau(y)-y$도 solution입니다. $1$로 맞춘 좌표는 $1-1=0$이 되고 원래 $0$인 좌표는 여전히 $0$이므로, 차이가 $0$이 아니라면 nonzero 좌표 수가 더 줄어듭니다. 이는 처음에 최소로 골랐다는 조건에 어긋납니다. 따라서 모든 $y_j$는 $H$가 고정해야 합니다. 그러면 (26)에서 $\sigma=e$인 행이 $x_j$ 사이의 nonzero $L^H$-linear relation을 주어 independence에 모순입니다. 따라서 dimension은 $h$ 이하입니다. 한편 degree가 $d$인 extension의 base-fixing embedding은 많아야 $d$개인데, $H$의 원소들이 이미 서로 다른 embedding $h$개이므로 dimension은 $h$ 이상이기도 합니다.
 
 임의의 intermediate field $E$에 대해 $L/E$도 separable splitting field이므로 $\lvert\operatorname{Gal}(L/E)\rvert=[L:E]$입니다. 이 subgroup의 fixed field는 $E$를 포함하고, 그 위로 $L$까지의 extension degree도 $[L:E]$와 같습니다. Tower law에 따라 이 fixed field는 $E$일 수밖에 없습니다. 반대로 $H\subseteq\operatorname{Gal}(L/L^H)$이고 양쪽 order가 모두 $[L:L^H]=\lvert H\rvert$이므로 두 subgroup도 같습니다.
 
@@ -955,7 +965,7 @@ $L'/F'$는 확장한 base field 위에서 같은 polynomial의 splitting field�
 
 **Projector**는 $P^2=P$인 linear operator입니다. 한 성분을 남기는 연산이어서, 한 번 더 적용해도 결과가 같다는 뜻입니다. Quadratic 예에서 $P_0=(I+\sigma)/2$는 $a+b\sqrt2$를 $a$로 보내고, $P_1=(I-\sigma)/2$는 $b\sqrt2$로 보냅니다. 각각 한 eigenspace는 남기고 다른 eigenspace는 지웁니다. 둘의 합은 $I$이므로 두 결과를 더하면 원래 입력을 얻습니다.
 
-$j=0,\ldots,p-1$에 대해 linear operator $P_j=\frac1p\sum_{k=0}^{p-1}\zeta_p^{-jk}\sigma^k$를 정의합니다. Eigenvalue가 $\zeta_p^{\ell}$인 eigenvector에 적용하면 $\frac1p\sum_{k=0}^{p-1}\zeta_p^{(\ell-j)k}$를 곱하는 셈입니다. 이 값은 $\ell=j$이면 $1$, 아니면 $0$입니다. 앞의 성분 선택 연산을 일반화한 것입니다. Eigenbasis가 있다고 미리 가정하지 않고도 필요한 eigenvector들을 모두 얻을 수 있음을 확인합니다. 합의 index를 한 칸 옮기고 $\sigma^p=I$를 이용하면 $\sigma P_j=\zeta_p^j P_j$입니다. 따라서 $P_j$의 image에 들어 있는 nonzero vector는 모두 eigenvalue $\zeta_p^j$에 대응합니다.
+$j=0,\ldots,p-1$에 대해 linear operator $P_j=\frac1p\sum_{k=0}^{p-1}\zeta_p^{-jk}\sigma^k$를 정의합니다. Eigenvalue가 $\zeta_p^{\ell}$인 eigenvector에 적용하면 $\frac1p\sum_{k=0}^{p-1}\zeta_p^{(\ell-j)k}$를 곱하는 셈입니다. 이 값은 $\ell=j$이면 $1$, 아니면 $0$입니다. 앞에서 성분 하나를 골라낸 방법을 여러 성분에 적용한 결과입니다. Eigenbasis가 있다고 미리 가정하지 않고도 필요한 eigenvector들을 모두 얻을 수 있음을 확인합니다. 합의 index를 한 칸 옮기고 $\sigma^p=I$를 이용하면 $\sigma P_j=\zeta_p^j P_j$입니다. 따라서 $P_j$의 image에 들어 있는 nonzero vector는 모두 eigenvalue $\zeta_p^j$에 대응합니다.
 
 또한 $\sum_jP_j=I$입니다. $\sigma^k$의 계수들을 더하면 $k=0$에서는 $1$, $1\le k<p$에서는 $0$이 됩니다. 후자는 $z^p=1$, $z\ne1$일 때 geometric sum $1+z+\cdots+z^{p-1}$이 $0$이기 때문입니다. 이 합에 $z-1$을 곱하면 $z^p-1=0$이 됩니다. 따라서 모든 vector를 $v=\sum_jP_jv$처럼 eigenvector들의 합으로 표현할 수 있습니다. 각 $P_j$는 이 성분들에 identity 또는 zero로 작용하므로 $P_j^2=P_j$도 성립합니다. 서로 다른 eigenvalue의 eigenspace들은 independent하므로 각 eigenspace의 basis를 모으면 eigenbasis가 됩니다. 이 유한한 합으로 diagonalization이 성립함을 직접 확인할 수 있습니다.
 
@@ -966,7 +976,7 @@ $j=0,\ldots,p-1$에 대해 linear operator $P_j=\frac1p\sum_{k=0}^{p-1}\zeta_p^{
 
 두 label만 서로 바꾸고 나머지는 그대로 두는 permutation을 **transposition**이라고 합니다. $(12)$라면 $1$과 $2$만 바꿉니다. 모든 permutation은 이런 swap들을 합성해서 만들 수 있습니다. 예를 들어 $(123)=(12)(23)$에서 오른쪽 swap부터 적용하면 $1\to2$, $2\to3$, $3\to1$이 됩니다. Swap을 짝수 번 쓰면 **even**, 홀수 번 쓰면 **odd**라고 합니다. 같은 swap을 두 번 끼워 넣을 수 있으므로 사용 횟수 자체는 하나로 정해지지 않습니다. 하지만 짝수인지 홀수인지는 바뀌지 않습니다.
 
-이유는 determinant로 확인할 수 있습니다. 각 label에 basis vector $e_1,\ldots,e_n$을 하나씩 대응시킵니다. **Permutation matrix** $P_\pi$는 $e_i$를 $e_{\pi(i)}$로 보내는 matrix입니다. 각 column에는 같은 basis vector들이 순서만 바뀌어 들어갑니다. $(12)$에서는 $e_1,e_2$에 해당하는 두 column을 바꾸므로 determinant가 $-1$입니다. $(123)$의 처음 세 column은 $e_2,e_3,e_1$이며, 두 번 바꿔 얻을 수 있으므로 determinant는 $+1$입니다. 이 vector들은 label을 표시하기 위한 것입니다. 근의 실제 값이나 complex plane에서의 좌표가 아닙니다.
+이유는 determinant로 확인할 수 있습니다. 각 label에 basis vector $e_1,\ldots,e_n$을 하나씩 대응시킵니다. **Permutation matrix** $P_\pi$는 $e_i$를 $e_{\pi(i)}$로 보내는 matrix입니다. 각 column에는 같은 basis vector들이 순서만 바뀌어 들어갑니다. $(12)$에서는 $e_1,e_2$에 해당하는 두 column을 바꾸므로 determinant가 $-1$입니다. $(123)$의 처음 세 column은 $e_2,e_3,e_1$이며, 두 번 바꿔 얻을 수 있으므로 determinant는 $+1$입니다. 이 vector들이 가리키는 것은 근에 붙인 번호입니다. 근의 값이나 complex plane에서의 위치와 혼동하기 쉽습니다.
 
 Matrix의 곱은 permutation의 합성에 대응하고, 곱의 determinant는 각각의 determinant를 곱한 값입니다. 따라서 같은 permutation을 swap $k$개의 곱으로 어떻게 쓰더라도 $\det P_\pi=(-1)^k$는 같습니다. 이 **sign**으로 even과 odd를 구분합니다. Even permutation들을 모으면 **alternating group** $A_n$이 됩니다. Identity와 even permutation들의 곱·inverse는 모두 determinant가 $+1$이기 때문입니다. 9절의 용어로는 sign map의 kernel, 즉 이 map이 $+1$로 보내는 permutation들의 집합입니다.
 
@@ -985,7 +995,9 @@ $$
 
 따라서 이 $S_n$들의 모든 subgroup도 solvable합니다. Subgroup에서 commutator를 구하면 그 결과는 원래 $S_n$의 해당 derived subgroup에 포함되기 때문입니다.
 
-여기서 $S_4$ 안의 $V_4$는 double transposition으로 이루어진 $\lbrace e,(12)(34),(13)(24),(14)(23)\rbrace $입니다. Identity를 제외하면 각각 서로 겹치지 않는 swap 두 개를 수행합니다. 예를 들어 $(12)(34)$는 $1,2$를 바꾸면서 $3,4$도 바꿉니다. 앞에서 본 독립적인 부호 변화와 곱셈 규칙은 같은 Klein four-group이지만, 여기서는 네 label에 작용합니다. 네 permutation은 모두 even입니다.
+여기서 $S_4$ 안의 $V_4$는 double transposition으로 이루어진 $\lbrace e,(12)(34),(13)(24),(14)(23)\rbrace $입니다. Identity를 제외하면 각각 서로 겹치지 않는 swap 두 개를 수행합니다. 예를 들어 $(12)(34)$는 $1,2$를 바꾸면서 $3,4$도 바꿉니다. 네 permutation은 모두 even이고, label을 어떻게 바꿔도 double transposition은 여전히 double transposition입니다. 따라서 이 $V_4$는 $S_4$에서 normal입니다.
+
+앞에서 본 독립적인 부호 변화도 곱셈 규칙이 같은 Klein four-group을 이루지만, $S_4$ 안에서는 다른 subgroup입니다. 네 근 $\sqrt2,-\sqrt2,\sqrt3,-\sqrt3$에 차례로 $1,2,3,4$를 붙이면 부호 변화로 얻는 permutation은 $\lbrace e,(12),(34),(12)(34)\rbrace$입니다. 이 subgroup은 transposition $(12)$를 포함하지만, label $2$와 $3$을 맞바꿔 얻는 $(13)$은 포함하지 않습니다. 따라서 $S_4$에서 normal이 아닙니다.
 
 $S_4$ chain의 quotient order는 차례로 $24/12=2$, $12/4=3$, $4/1=4$입니다. 마지막 $V_4$는 abelian이지만 cyclic은 아닙니다. Identity가 아닌 원소 하나를 반복해도 그 원소와 $e$만 얻기 때문입니다. 그 사이에 subgroup $\lbrace e,(12)(34)\rbrace$를 넣으면 마지막 부분을 order가 $2$인 quotient 두 개로 나눌 수 있습니다. 결국 order가 $2$와 $3$인 cyclic 단계들만 있으면 됩니다. Radical–solvability 대응에 따르면 각각 square root와 cube root에 해당하므로 quartic 공식에 새로운 종류의 radical은 필요하지 않습니다.
 
@@ -1028,7 +1040,11 @@ $a=\sqrt2$, $b=-\sqrt2$, $c=\sqrt3$, $d=-\sqrt3$로 둡니다. 세 pairing에 �
 - $y_1y_2+y_1y_3+y_2y_3=A C-4D$.
 - $y_1y_2y_3=A^2D+C^2-4BD$.
 
-따라서 근을 몰라도 $A,B,C,D$에서 resolvent의 세 계수를 모두 구할 수 있습니다. 위의 예에서 $A=C=0$, $B=-5$, $D=6$을 넣으면 앞서 계산한 계수들이 그대로 나옵니다. 이 예에서는 원래 quartic의 Galois group이 $S_4$보다 작아서 resolvent도 linear factor와 quadratic factor로 나뉩니다. 세 pairing을 쓰는 방법이 적용된다는 것이지, 모든 quartic의 Galois group이 $S_4$라는 뜻은 아닙니다.
+따라서 근을 몰라도 $A,B,C,D$에서 resolvent의 세 계수를 모두 구할 수 있습니다. 위의 예에서 $A=C=0$, $B=-5$, $D=6$을 넣으면 앞서 계산한 계수들이 그대로 나옵니다.
+
+왜 linear factor 하나와 quadratic factor 하나가 나올까요? 이 예에서 $\sigma$와 $\tau$는 각각 $(12)$와 $(34)$로 작용합니다. 두 변환 모두 $12\mid34$는 그대로 두고 $13\mid24$와 $14\mid23$을 맞바꿉니다. 따라서 $y_1$은 모든 변환이 고정하는 유리수이고, 서로 자리를 바꾸는 $y_2,y_3$는 유리수가 아닙니다. 이 두 근이 만드는 $t^2-24$는 $\mathbb Q$ 위에서 irreducible합니다.
+
+Galois group이 $S_4$보다 작다는 사실만으로는 이런 분해를 설명할 수 없습니다. 예를 들어 근이 서로 다른 quartic의 Galois group이 $A_4$이면, $(123)$이 세 pairing을 차례로 순환시킵니다. 세 값이 하나의 orbit을 이루므로 cubic resolvent는 $\mathbb Q$ 위에서 irreducible합니다.
 
 </details>
 

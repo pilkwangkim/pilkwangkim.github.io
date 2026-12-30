@@ -393,7 +393,7 @@ Hc=0.
 \tag{18}
 $$
 
-$H$ is a **parity-check matrix**. A 1 in row $i$, column $j$ means that check $i$ includes position $j$. Matrix multiplication XORs the included bits. The rows are constraints; the columns describe how an error at each position affects those constraints.
+$H$ is a **parity-check matrix**. A 1 in row $i$, column $j$ means that the $i$-th check, in the order $s_1,s_2,s_4$, includes position $j$. Matrix multiplication XORs the included bits. The rows are constraints; the columns describe how an error at each position affects those constraints.
 
 We define this code's valid codewords to be exactly the seven-bit words satisfying all three checks. Since those checks are $Hc=0$, the codebook is the **kernel**, or **null space**, of this matrix:
 
@@ -566,7 +566,7 @@ Thus $d_{\min}=3$, exactly. The notation **$[7,4,3]$** records length 7, dimensi
 
 The sixteen radius-one balls are disjoint, and each contains eight words. Together they fill all 128 possible seven-bit strings without overlap or gaps. A code whose decoding balls fill the whole space this way is called a **perfect code**. Every received word is one flip or less from some codeword, so a standard single-error decoder has no leftover received strings on which to declare “outside every decoding ball.”
 
-Perfect describes this radius-one partition, not recovery from every error pattern. With two or more flips, the received word can lie in the ball of **a different codeword from the one transmitted**. In that case, the decoder selects that ball's center and mistakes it for the transmitted codeword.
+Perfect describes this radius-one partition, not recovery from every error pattern. A received word that differs from the transmitted codeword in at least two positions lies outside its radius-one ball. Since the balls cover the whole space, it **always lies in the ball of a different codeword**. The decoder mistakes that ball’s center for the transmitted codeword.
 
 ## 10. Two errors can make the decoder confidently wrong
 
@@ -588,6 +588,16 @@ The same received word has another possible explanation: `0100101` was transmitt
 </picture>
 <figcaption markdown="span">Figure 4. The two red flips occur in the channel. The received word `0100111` fails the checks. The final flip is the decoder's modification; its candidate `0100101` passes every check but encodes the wrong message.</figcaption>
 </figure>
+
+Hold the received word fixed and work backwards. Two different transmissions can account for it.
+
+| Sent codeword | Positions flipped | Received word |
+|---|---|---|
+| `0110011` | 3, 5 | `0100111` |
+| `0100101` | 6 | `0100111` |
+{: .article-example-table }
+
+The receiver sees the same last column in both cases. A bound of at most one error rules out the first row.
 
 This is **miscorrection**. The syndrome is not broken: it correctly reports which checks fail. What fails is the assumption that the syndrome came from one error. The same check result can describe different multi-bit patterns.
 
@@ -849,7 +859,7 @@ The small code exposes three general design choices: which error patterns matter
 
 **Longer Hamming codes.** Let $a$ be the number of parity checks. Use all distinct nonzero $a$-bit columns as a parity-check matrix: there are $n=2^a-1$ such columns. They include the identity columns, so the rank is $a$ and the message dimension is $k=n-a$. The same column argument as in Section 9 gives minimum distance 3 for $a\ge2$, hence parameters $[2^a-1,\,2^a-1-a,\,3]$. For example, four checks give the $[15,11,3]$ code: eleven message bits become fifteen transmitted bits. The rate approaches 1 as blocks grow, but the guarantee remains only one flipped bit per block. High rate does not mean a growing correction budget.
 
-**Bursts and interleaving.** A **burst** concentrates errors within a short consecutive stretch of transmitted positions. An **interleaver** mixes bits from different codewords before transmission; the receiver restores their original grouping. For three seven-bit codewords $A,B,C$, send bits in the order $A_1,B_1,C_1,A_2,B_2,C_2,\ldots,A_7,B_7,C_7$. If the only errors lie in three consecutive transmitted positions, each codeword has at most one changed bit. A single-error-correcting code can repair each block after regrouping. Interleaving adds no correction by itself; its benefit depends on the burst pattern and the underlying code. [MIT 6.02][mit]
+**Bursts and interleaving.** A **burst** concentrates errors within a short consecutive stretch of transmitted positions. An **interleaver** mixes bits from different codewords before transmission; the receiver restores their original grouping. For three seven-bit codewords $A,B,C$, send bits in the order $A_1,B_1,C_1$, $A_2,B_2,C_2$, $\ldots$, $A_7,B_7,C_7$. If the only errors lie in three consecutive transmitted positions, each codeword has at most one changed bit. A single-error-correcting code can repair each block after regrouping. Interleaving adds no correction by itself; its benefit depends on the burst pattern and the underlying code. [MIT 6.02][mit]
 
 **Reed–Solomon codes.** These operate on **symbols** from a larger finite field—a field with finitely many elements—rather than treating each bit as one symbol. A symbol may represent a byte, a group of eight bits. If several bits within one byte change, that is one symbol error; corrupting two bytes gives two symbol errors. QR codes use Reed–Solomon redundancy, according to their developer DENSO WAVE. Their advertised restoration levels concern codewords, not a guarantee that any equally sized geometric region of the printed image can be destroyed. [DENSO WAVE][qr]
 

@@ -28,12 +28,17 @@
   }
   function reduce(matrix, weight, method) {
     const columns = matrix[0].map((_, j) => matrix.map(row => row[j]));
-    const transformed = method === 'rank' ? columns.map(ranks) : columns;
-    return matrix.map((row, i) => {
-      const a = method === 'logit' ? sigmoid((logit(row[0]) + logit(row[1])) / 2) : (transformed[0][i] + transformed[1][i]) / 2;
-      const b = method === 'logit' ? sigmoid((logit(row[2]) + logit(row[3])) / 2) : (transformed[2][i] + transformed[3][i]) / 2;
-      return weight * a + (1 - weight) * b;
-    });
+    function aggregate(left, right, useLogits) {
+      if (useLogits) return left.map((p, i) => sigmoid((logit(p) + logit(right[i])) / 2));
+      const useRanks = method === 'rank' || method === 'nested';
+      const x = useRanks ? ranks(left) : left, y = useRanks ? ranks(right) : right;
+      const means = x.map((v, i) => (v + y[i]) / 2);
+      // Equal rank sums can differ by a rounding error in floating point.
+      return method === 'nested' ? ranks(means.map(v => Number(v.toFixed(9)))) : means;
+    }
+    const a = aggregate(columns[0], columns[1], method === 'logit' || method === 'mixed');
+    const b = aggregate(columns[2], columns[3], method === 'logit');
+    return a.map((v, i) => weight * v + (1 - weight) * b[i]);
   }
   function teacherStatus(evalFold, exampleFold, excluded) {
     if (!excluded.includes(evalFold)) return 'evaluation-path';
@@ -47,8 +52,8 @@
     [420, .0067, .0090], [480, .0067, .0083], [540, .0067, .0090]
   ];
   function historyRows(rows, recent, includeFailure) {
-    const end = Math.max(...rows.map(r => Date.parse(r.date_utc)));
-    return rows.filter(r => (!recent || Date.parse(r.date_utc) >= end - 14 * 86400000) &&
+    const start = Date.UTC(2026, 9, 8); // Lower panel of Figure 2, in UTC.
+    return rows.filter(r => (!recent || Date.parse(r.date_utc) >= start) &&
       (includeFailure || r.outcome === 'numeric_score'));
   }
   const api = { auc, ranks, bce, windowLoss, roc, reduce, teacherStatus, geometry, budgetRecords, historyRows, sigmoid, logit };
@@ -84,23 +89,34 @@
     const crop = ctx.control('Field width (mm)', '시야 폭 (mm)', { type: 'range', min: 80, max: 200, step: 10, value: 130 });
     const pixels = ctx.control('Output width (pixels)', '출력 폭 (pixel)', { type: 'select', value: '336', options: [224, 336, 448].map(v => ({ value: String(v), en: String(v), ko: String(v) })) });
     const slices = ctx.control('Slices per slot', '슬롯당 slice 수', { type: 'range', min: 4, max: 40, step: 2, value: 16 });
-    const pitch = ctx.metric('Nominal output pitch', '명목 출력 pitch'), storage = ctx.metric('Leading uint8 cache term', 'uint8 cache 주요 항');
+    const coverage = ctx.control('Through-plane coverage (mm)', 'Slice 방향 범위 (mm)', { type: 'range', min: 40, max: 120, step: 10, value: 90 });
+    const pitch = ctx.metric('Nominal output pitch', '출력 pixel 간격');
+    const gap = ctx.metric('Sampled slice spacing', '선택한 slice 간격');
+    const storage = ctx.metric('Leading uint8 cache term', 'uint8 cache 주요 항');
     ctx.onChange(() => {
       const g = geometry(number(crop), number(pixels), number(slices));
       pitch.textContent = `${ctx.format(g.pitch, 3)} mm/pixel`; storage.textContent = `${ctx.format(g.bytes / 1e9, 1)} GB`;
       clear(ctx);
-      const svg = ctx.svg('svg', { class: 'al-chart', viewBox: '0 0 640 220', role: 'img', 'aria-label': ctx.text('Physical field and output sampling grid', '물리 시야와 출력 sampling 격자') });
-      const width = number(crop) * 2, left = 320 - width / 2;
-      svg.append(ctx.svg('rect', { x: 100, y: 20, width: 440, height: 160, fill: 'var(--al-muted)', opacity: .12 }));
-      svg.append(ctx.svg('rect', { x: left, y: 25, width, height: 150, fill: 'none', stroke: 'var(--al-blue)', 'stroke-width': 3 }));
-      for (let i = 0; i < number(slices); i++) {
-        const x = left + (i + .5) * width / number(slices);
-        svg.append(ctx.svg('line', { x1: x, x2: x, y1: 35, y2: 165, stroke: 'var(--al-blue)', opacity: .45 }));
+      const count = number(slices), depth = number(coverage), field = number(crop);
+      gap.textContent = ctx.format(depth / count, 2) + ' mm';
+      const svg = ctx.svg('svg', { class: 'al-chart', viewBox: '0 0 640 220', role: 'img', 'aria-label': ctx.text('In-plane crop at left and perpendicular slice sampling at right', '왼쪽은 평면 안의 crop, 오른쪽은 평면에 수직인 방향의 slice 위치') });
+      const side = field * .8;
+      svg.append(ctx.svg('rect', { x: 60, y: 20, width: 160, height: 160, fill: 'var(--al-muted)', opacity: .12 }));
+      svg.append(ctx.svg('rect', { x: 140 - side / 2, y: 100 - side / 2, width: side, height: side, fill: 'none', stroke: 'var(--al-blue)', 'stroke-width': 3 }));
+      for (const [x, y] of [[-60, -2.5], [0, 0], [67.5, -10]]) {
+        const inside = Math.max(Math.abs(x), Math.abs(y)) <= field / 2;
+        svg.append(ctx.svg('circle', { cx: 140 + .8 * x, cy: 100 + .8 * y, r: 8, fill: inside ? 'var(--al-gold)' : 'var(--al-muted)' }));
       }
-      [[200, 95], [320, 100], [455, 80]].forEach(([x, y]) => svg.append(ctx.svg('circle', { cx: x, cy: y, r: 8, fill: x >= left && x <= left + width ? 'var(--al-gold)' : 'var(--al-muted)' })));
-      svg.append(ctx.svg('text', { x: 320, y: 205, 'text-anchor': 'middle', fill: 'currentColor' }, `${number(crop)} mm / ${number(pixels)} pixels · ${number(slices)} slices`));
+      svg.append(ctx.svg('rect', { x: 340, y: 20, width: 240, height: 160, fill: 'var(--al-muted)', opacity: .12 }));
+      for (let i = 0; i < count; i++) {
+        const x = 460 + ((i + .5) / count - .5) * depth * 2;
+        svg.append(ctx.svg('line', { x1: x, x2: x, y1: 35, y2: 165, stroke: 'var(--al-blue)', 'stroke-width': 1.5, opacity: .75 }));
+      }
+      const label = { y: 205, 'text-anchor': 'middle', fill: 'currentColor' };
+      svg.append(ctx.svg('text', { ...label, x: 140 }, field + ' mm / ' + number(pixels) + ' px'));
+      svg.append(ctx.svg('text', { ...label, x: 460 }, depth + ' mm / ' + count + ' slices'));
       ctx.view.append(svg);
-      paragraph(ctx, 'The dots are fixed schematic structures. The crop controls context; the lines show uniformly sampled slice locations. Cache: 4,407 studies × 6 slots × slices × pixels² bytes.', '점은 위치가 고정된 구조의 모식도입니다. Crop은 문맥을, 선은 균일하게 고른 slice 위치를 나타냅니다. Cache: 검사 4,407개 × 슬롯 6개 × slice 수 × pixel 수² byte.');
+      paragraph(ctx, 'The dots mark fixed structures. The crop on the left sets the in-plane field. On the right, each line marks the center of one equal interval along the perpendicular axis. Changing the crop width leaves that spacing unchanged. Cache size is 4,407 studies × 6 slots × slices × pixels² bytes.', '점은 위치가 고정된 구조물입니다. 왼쪽의 crop은 영상 평면에서 남길 범위를 정합니다. 오른쪽 선은 그 평면에 수직인 방향을 같은 길이로 나눠 각 구간의 가운데에서 고른 slice입니다. Crop 폭을 바꿔도 이 간격은 그대로입니다. Cache 크기는 검사 4,407개 × 슬롯 6개 × slice 수 × 한 변의 pixel 수² byte입니다.');
       ctx.status.textContent = ctx.text('Output pitch describes resizing. Acquisition resolution and model AUC are separate quantities.', '출력 pitch는 resize의 척도입니다. 촬영 해상도와 모델 AUC는 별개의 값입니다.');
     });
   });
@@ -120,7 +136,7 @@
         const result = windowLoss(target, a, number(p2));
         loss.textContent = `${ctx.format(result.separate)} / ${ctx.format(result.combined)}`;
         grad.textContent = ctx.format(result.separate - result.combined);
-        ctx.view.append(ctx.plot({ x: [.01, .99], y: [0, 5], xLabel: 'p₂', yLabel: 'BCE', title: ctx.text('Move evidence between windows', '두 window 사이의 증거 분배'), series: [
+        ctx.view.append(ctx.plot({ x: [.01, .99], y: [0, 5], xLabel: 'p₂', yLabel: 'BCE', title: ctx.text('Vary window 2 with p₁ fixed', 'p₁을 고정하고 window 2의 확률만 바꿀 때'), series: [
           { points: Array.from({ length: 99 }, (_, i) => { const p = (i + 1) / 100; return [p, windowLoss(target, a, p).separate]; }), color: 'gold', label: 'mean BCE' },
           { points: Array.from({ length: 99 }, (_, i) => { const p = (i + 1) / 100; return [p, windowLoss(target, a, p).combined]; }), color: 'blue', label: 'BCE(mean p)' }
         ] }));
@@ -146,27 +162,49 @@
     const mode = ctx.control('Selection objective', '선택 목적함수', { type: 'select', value: 'minimum', options: [{ value: 'minimum', en: 'Minimum of three references', ko: '세 기준의 최솟값' }, { value: 'primary', en: 'Mean of Opus and GPT', ko: 'Opus와 GPT 평균' }] });
     const score = ctx.metric('Objective', '목적함수'), active = ctx.metric('Binding reference', '목적함수를 결정하는 기준');
     ctx.onChange(() => {
-      const t = number(condition), starts = [.8210, .8791, .8835], ends = [.8268, .8743, .8788], names = ['Rules v1', 'Opus', 'GPT'];
-      const values = starts.map((x, i) => x + t * (ends[i] - x));
+      // Use the same unrounded audit scores and changes as Figure 5.
+      const t = number(condition), names = ['Rules v1', 'Opus', 'GPT'];
+      const starts = [0.8209512649139, 0.8790512725981188, 0.8834576197769545];
+      const deltas = [0.005827964272969832, -0.004772230471478012, -0.004643128813562547];
+      const ends = starts.map((v, i) => v + deltas[i]);
+      const values = t ? ends : starts;
       score.textContent = ctx.format(mode.value === 'minimum' ? Math.min(...values) : (values[1] + values[2]) / 2);
       active.textContent = mode.value === 'minimum' ? names[values.indexOf(Math.min(...values))] : 'Opus + GPT';
       clear(ctx); ctx.view.append(ctx.plot({ x: [0, 1], y: [.81, .9], xLabel: ctx.text('Starting (0) / candidate (1)', '출발 (0) / 후보 (1)'), yLabel: 'AUC', title: ctx.text('Different score levels control the minimum', '서로 다른 점수 수준과 최솟값'), xTicks: [0, 1], markers: starts.flatMap((v, i) => [{ x: 0, y: v, label: names[i], color: ['muted', 'gold', 'blue'][i] }, { x: 1, y: ends[i], label: names[i], color: ['muted', 'gold', 'blue'][i] }]) }));
-      ctx.view.append(ctx.table(['Reference', 'Starting', 'Candidate', 'Δ'], starts.map((v, i) => [names[i], ctx.format(v), ctx.format(ends[i]), ctx.format(ends[i] - v)])));
+      ctx.view.append(ctx.table(['Reference', 'Starting', 'Candidate', 'Δ'], starts.map((v, i) => [names[i], ctx.format(v), ctx.format(ends[i]), ctx.format(deltas[i])])));
       ctx.status.textContent = ctx.text('Two recorded compositions, scored against the same three references. Rules v1 controls the minimum at both points.', '동일한 세 기준으로 채점한 실제 두 조합입니다. 두 조합 모두 Rules v1이 최솟값을 결정합니다.');
     });
   });
 
   register('rsna-ensemble', ctx => {
-    const method = ctx.control('Within-family reducer', '계열 내부 집계', { type: 'select', value: 'logit', options: [{ value: 'prob', en: 'Mean probability', ko: '확률 평균' }, { value: 'rank', en: 'Mean member percentile', ko: '개별 member percentile 평균' }, { value: 'logit', en: 'Sigmoid of mean logits', ko: 'Logit 평균의 sigmoid' }] });
+    const advanced = ctx.root.dataset.preset === 'nested';
+    const options = [
+      { value: 'prob', en: 'Mean probability', ko: '확률 평균' },
+      { value: 'rank', en: 'Mean member percentile', ko: '개별 member percentile 평균' },
+      { value: 'logit', en: 'Sigmoid of mean logits', ko: 'Logit 평균의 sigmoid' }
+    ];
+    if (advanced) options.push(
+      { value: 'nested', en: 'Re-rank mean percentiles', ko: '평균 percentile을 다시 순위로 변환' },
+      { value: 'mixed', en: 'A: logits · B: probabilities', ko: 'A는 logit, B는 확률 평균' }
+    );
+    const method = ctx.control('Within-family reducer', '계열 내부 집계', { type: 'select', value: advanced ? 'logit' : 'prob', options });
     const weight = ctx.control('Family A outer weight', '계열 A 최종 가중치', { type: 'range', min: 0, max: 1, step: .05, value: .5 });
-    const matrix = [[.99, .2, .75, .7], [.85, .6, .4, .5], [.35, .8, .7, .6], [.8, .4, .4, .3], [.3, .1, .2, .25], [.15, .2, .55, .5]], labels = [1, 1, 1, 0, 0, 0];
+    const matrix = [[.99, .2, .3, .2], [.85, .6, .4, .5], [.35, .8, .7, .6], [.8, .4, .4, .3], [.3, .1, .2, .25], [.15, .2, .55, .5]], labels = [1, 1, 1, 0, 0, 0];
     const out = ctx.metric('Combined AUC', '조합 AUC'), shares = ctx.metric('Outer family shares', '계열 최종 비중');
     ctx.onChange(() => {
       const result = reduce(matrix, number(weight), method.value);
       out.textContent = ctx.format(auc(labels, result), 3); shares.textContent = `${ctx.format(number(weight), 2)} / ${ctx.format(1 - number(weight), 2)}`;
       clear(ctx); ctx.view.append(ctx.table([ctx.text('Study / label', '검사 / 라벨'), 'A₁', 'A₂', 'B₁', 'B₂', ctx.text('Combined', '조합값')], matrix.map((r, i) => [`${i + 1} / ${labels[i]}`, ...r.map(x => ctx.format(x, 2)), ctx.format(result[i])] )));
       ctx.view.append(ctx.plot({ x: [1, 6], y: [0, 1], xLabel: ctx.text('Study', '검사'), yLabel: ctx.text('Combined score', '조합 점수'), title: ctx.text('Same members, different operators', '같은 member와 다른 집계 연산'), markers: result.map((y, i) => ({ x: i + 1, y, label: labels[i] ? '+' : '−', color: labels[i] ? 'blue' : 'gold' })) }));
-      ctx.status.textContent = ctx.text('Six synthetic studies, two members per family. Family means are combined with fixed outer shares. No operator is universally best.', '가상 검사 6개와 계열당 member 2개입니다. 계열 내부 집계 뒤 최종 비중을 적용합니다. 모든 상황에서 가장 좋은 연산은 없습니다.');
+      if (method.value === 'nested') {
+        ctx.status.textContent = ctx.text('Like the own block in v229, each family averages its member percentiles and ranks the averages again before blending. This example uses two members per family.', 'v229의 자체 모델 묶음처럼 각 모델의 percentile을 평균한 뒤 그 평균을 다시 순위로 바꿔 섞습니다. 여기서는 각 계열에 모델 두 개씩을 씁니다.');
+      } else if (method.value === 'mixed') {
+        ctx.status.textContent = ctx.text('As in K-W2, A takes the sigmoid of the mean logit and B averages probabilities. At weight 0.50, A represents S6F and the two B columns stand for N and V3.', 'K-W2처럼 A는 logit 평균에 sigmoid를 적용하고 B는 확률을 평균합니다. A의 비중을 0.50으로 두면 A가 S6F, B의 두 열이 각각 N과 V3에 해당합니다.');
+      } else if (advanced) {
+        ctx.status.textContent = ctx.text('Use the last two options to try the extra ranking step in v229 or the different reducers in K-W2. These are synthetic scores.', '마지막 두 항목을 고르면 가상 점수로 v229의 순위 재계산과 K-W2의 계열별 집계 방식을 각각 확인할 수 있습니다.');
+      } else {
+        ctx.status.textContent = ctx.text('Six synthetic studies, two members per family. Family means are combined with fixed outer shares. No operator is universally best.', '가상 검사 6개와 계열당 member 2개입니다. 계열 내부 집계 뒤 최종 비중을 적용합니다. 모든 상황에서 가장 좋은 연산은 없습니다.');
+      }
     });
   });
 
@@ -216,7 +254,7 @@
   register('rsna-history', async ctx => {
     const rows = await ctx.fetchCSV('/assets/img/posts/rsna-knee-series/part5-submission-history.csv');
     if (!rows.length || rows.some(r => !Number.isFinite(Number(r.public)) || !Number.isFinite(Number(r.private)))) throw new Error('Invalid paired history');
-    const period = ctx.control('Period', '기간', { type: 'select', value: 'recent', options: [{ value: 'all', en: 'All paired submissions', ko: '점수 쌍이 있는 전체 제출' }, { value: 'recent', en: 'Final fourteen days', ko: '마지막 14일' }] });
+    const period = ctx.control('Period', '기간', { type: 'select', value: 'recent', options: [{ value: 'all', en: 'All paired submissions', ko: '점수 쌍이 있는 전체 제출' }, { value: 'recent', en: 'Since Oct 8 (Figure 2, lower panel)', ko: '10월 8일부터 (그림 2 아래)' }] });
     const failure = ctx.control('Include known 0.500 deployment failure', '알려진 0.500 배포 실패 포함', { type: 'checkbox', value: false });
     const axis = ctx.control('Horizontal axis', '가로축', { type: 'select', value: 'time', options: [{ value: 'time', en: 'Submission time (UTC)', ko: '제출 시간 (UTC)' }, { value: 'public', en: 'Public score', ko: 'Public 점수' }] });
     const choices = rows.map((r, i) => ({ value: String(i), en: `${r.version ? 'v' + r.version : r.submission} · ${r.date_utc.slice(0, 10)} · ${r.public}/${r.private}`, ko: `${r.version ? 'v' + r.version : r.submission} · ${r.date_utc.slice(0, 10)} · ${r.public}/${r.private}` }));
@@ -230,7 +268,7 @@
       clear(ctx);
       const origin = Date.parse(rows[0].date_utc), time = r => (Date.parse(r.date_utc) - origin) / 86400000, horizontal = r => axis.value === 'time' ? time(r) : Number(r.public);
       const xs = visible.map(horizontal), ys = visible.flatMap(r => [Number(r.public), Number(r.private)]), lo = Math.min(...ys) - .005, hi = Math.max(...ys) + .005;
-      ctx.view.append(ctx.plot({ x: [Math.min(...xs) - .001, Math.max(...xs) + .001], y: [lo, hi], xLabel: axis.value === 'time' ? ctx.text('Days since Aug 6, UTC', '8월 6일 이후 일수, UTC') : 'Public', yLabel: 'AUC', title: ctx.text('Exact-submission score pairs', '동일 제출의 점수 쌍'),
+      ctx.view.append(ctx.plot({ x: [Math.min(...xs) - .001, Math.max(...xs) + .001], y: [lo, hi], xLabel: axis.value === 'time' ? ctx.text('Days since Aug 6, UTC', '8월 6일 이후 일수, UTC') : 'Public AUC', yLabel: axis.value === 'time' ? 'AUC' : 'Private AUC', title: ctx.text('Exact-submission score pairs', '동일 제출의 점수 쌍'),
         series: axis.value === 'time' ? [{ points: visible.map(r => [horizontal(r), Number(r.public)]), color: 'blue', label: 'Public' }, { points: visible.map(r => [horizontal(r), Number(r.private)]), color: 'gold', label: 'Private' }] : [{ points: [[Math.min(...xs), Math.min(...xs)], [Math.max(...xs), Math.max(...xs)]], color: 'muted', dash: true }],
         markers: axis.value === 'public' ? visible.map(r => ({ x: Number(r.public), y: Number(r.private), color: r.selected === 'True' ? 'gold' : 'blue', label: r.selected === 'True' ? `v${r.version}` : '' })) : visible.filter(r => r.selected === 'True').map(r => ({ x: horizontal(r), y: Number(r.private), color: 'gold', label: `v${r.version}` })) }));
       ctx.view.append(ctx.table([ctx.text('Comparison', '비교'), 'UTC', 'Public', 'Private', ctx.text('Outcome', '결과')], [['A', A], ['B', B]].map(([name, r]) => [name + (r.version ? ` · v${r.version}` : ''), r.date_utc.slice(0, 16).replace('T', ' '), r.public, r.private, r.warning || r.outcome])));

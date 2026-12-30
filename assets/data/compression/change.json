@@ -11,7 +11,7 @@
     "device": "cpu",
     "threads": 1,
     "model_class": "Qwen3_5ForCausalLM",
-    "dtype": "float32",
+    "dtype": "bfloat16",
     "attention": "eager",
     "vocabulary": 248320,
     "cdf_total": 16777216

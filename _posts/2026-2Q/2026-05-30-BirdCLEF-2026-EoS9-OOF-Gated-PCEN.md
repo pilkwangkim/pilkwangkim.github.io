@@ -34,7 +34,7 @@ The clearest way to read this notebook is as a **controlled submission architect
 Its purpose is not to stack as many audio classifiers as possible.
 The central idea is deliberately conservative:
 
-> Keep a strong public EoS9-style anchor fixed, then allow optional sidecars to move only the parts of the prediction matrix where offline evidence says they are allowed to help.
+> Keep EoS9 fixed. Use OOF evidence to set each class weight, then use test prediction ranks to select the time windows that can change.
 
 That distinction matters in BirdCLEF.
 The target is a large multilabel soundscape table: every `row_id` corresponds to a short time slice, and every class column is a species or taxon label.
@@ -97,9 +97,9 @@ z
 0.40 \cdot R(p_{\text{SED}})
 $$
 
-where \(R(\cdot)\) denotes class-wise percentile rank.
+where $R(\cdot)$ denotes class-wise percentile rank.
 The reason to blend ranks rather than raw probabilities is that the branch outputs are not necessarily calibrated on the same scale.
-Rank blending asks a simpler question: **which classes does each branch place near the top for a given row?**
+First rank the time segments within each class. Comparing the resulting percentile ranks across a row then shows which classes stand out in that segment.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-05-30-birdclef-eos-oof-gated-pcen/fig-01-pipeline.svg" alt="BirdCLEF EoS9 anchor and gated sidecar pipeline" width="90%">
@@ -183,7 +183,7 @@ Species share genus, class, habitat, and acoustic confusions.
 The anchor already produces a strong per-class ordering, but a small biological prior can help when two related labels are close.
 
 The taxonomy smoothing step implements that prior directly.
-For a genus group \(g\):
+For a genus group $g$:
 
 $$
 p_c
@@ -194,7 +194,7 @@ p_c
 \operatorname{mean}_{j \in g}(p_j)
 $$
 
-Then for a broader class group \(k\):
+Then for a broader class group $k$:
 
 $$
 p_c
@@ -257,7 +257,21 @@ def f_TAX_SMOOTHING_POSTPROC(f_direct=direct, genus_alpha=None, class_alpha=None
             species_to_genus[label] = genus
             species_to_class[label] = class_name
 
+    cols = list(submission.columns)
+    genus_groups = {}
+    class_groups = {}
+    for col in cols:
+        genus = species_to_genus.get(col, col)
+        class_name = species_to_class.get(col, "")
+        genus_groups.setdefault(genus, []).append(col)
+        if class_name:
+            class_groups.setdefault(class_name, []).append(col)
+
+    multi_genus = {k: v for k, v in genus_groups.items() if len(v) > 1}
+    multi_class = {k: v for k, v in class_groups.items() if len(v) > 1}
+
     probs = submission.to_numpy(dtype=np.float32, copy=True)
+    col_to_idx = {col: i for i, col in enumerate(cols)}
 
     for members in multi_genus.values():
         idx = [col_to_idx[m] for m in members]
@@ -299,14 +313,14 @@ where:
 
 | Symbol | Meaning |
 |---|---|
-| \(A\) | anchor ranks after taxonomy smoothing |
-| \(S\) | sidecar ranks |
-| \(M\) | boolean cell mask where movement is allowed |
-| \(W_{\text{class}}\) | scalar or class-wise correction weight |
-| \(B\) | corrected rank table |
+| $A$ | anchor ranks after taxonomy smoothing |
+| $S$ | sidecar ranks |
+| $M$ | boolean cell mask where movement is allowed |
+| $W_{\text{class}}$ | scalar or class-wise correction weight |
+| $B$ | corrected rank table |
 
 The philosophy is deliberately cautious.
-A sidecar is allowed to **nudge** the anchor, not replace it.
+A zero weight or an inactive mask preserves the anchor. Only cells passing both checks can move towards the sidecar.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-05-30-birdclef-eos-oof-gated-pcen/fig-02-oof-gate.svg" alt="OOF-gated rank correction flow" width="90%">
@@ -317,7 +331,7 @@ The correction must pass several guards:
 | Guard | Purpose |
 |---|---|
 | **Top-k mask** | Move only classes already plausible under the anchor or strongly proposed by the sidecar. |
-| **Anchor threshold `tau`** | Prevent sidecar-only noise from moving classes the anchor considers implausible. |
+| **Anchor threshold `tau`** | A class in the sidecar top-k alone must also clear the anchor rank threshold. |
 | **OOF class gate** | Open only classes where offline sidecar replay helped the anchor. |
 | **Movement budget `D`** | Limit mean absolute rank movement from the anchor. |
 | **Top-3 / top-10 overlap** | Reject corrections that reorder too much of the head of the prediction. |
@@ -329,13 +343,16 @@ $$
 D = \operatorname{mean}\left(\left|B - A\right|\right)
 $$
 
+Suppose a cell has anchor rank 0.60, sidecar rank 0.90 and weight 0.02. If the mask admits it, the result is 0.60 + 0.02 × (0.90 − 0.60) = 0.606. If 10% of the cells move that far and the rest stay fixed, the mean absolute change is 0.10 × 0.006 = 0.0006. The individual movement of 0.006 exceeds the budget of 0.004 below, while the overall mean stays within it.
+
 For the PCEN sidecar in this run:
 
 | Knob | Value |
 |---|---:|
 | `SIDECAR_EXP002_VARIANT` | `exp002b_5s` |
 | `SIDECAR_EXP002_FOLDS` | `[0]` |
-| `SIDECAR_EXP002_WEIGHT_CAP` | `0.030` |
+| `SIDECAR_EXP002_GATE_MAX_WEIGHT` | `0.030` (per-class cap with the OOF gate) |
+| `SIDECAR_EXP002_WEIGHT_CAP` | `0.030` (fallback only when class weights are absent) |
 | `SIDECAR_EXP002_D_BUDGET` | `0.004` |
 | `SIDECAR_EXP002_ANCHOR_TOPK` | `48` |
 | `SIDECAR_EXP002_SIDE_TOPK` | `32` |
@@ -344,7 +361,7 @@ For the PCEN sidecar in this run:
 | `SIDECAR_EXP002_USE_OOF_GATE` | `True` |
 
 The gate CSV is produced outside the notebook from replay/OOF artifacts.
-Conceptually, for each class \(c\), it asks:
+Conceptually, for each class $c$, it asks:
 
 $$
 \Delta_c(w)
@@ -354,7 +371,7 @@ $$
 \operatorname{AUC}_c(A)
 $$
 
-Then the sidecar opens class \(c\) only if the best masked blend gives reliable positive delta after shrinkage checks.
+Then the sidecar opens class $c$ only if the best masked blend gives reliable positive delta after shrinkage checks.
 Classes that do not pass remain exactly anchored because their `gate_weight` is zero.
 
 <details markdown="1">
@@ -468,7 +485,7 @@ def _exp002_masked_rank_blend(anchor_df, side_df, class_weights=None):
 
 </details>
 
-This code encodes a useful competition principle:
+The excerpt omits the active fraction calculation and the final return. The OOF gate sets a weight per class. The mask then determines which time segments may change within each class.
 
 > A specialized side model should earn the right to move the anchor class by class.
 

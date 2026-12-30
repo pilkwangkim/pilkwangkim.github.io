@@ -158,6 +158,7 @@ close(m.thermal_mb_tau(tau, ef, 0, 300), tau)
 
 # Full critical neighbourhood + long-time numerical stability.
 for omega in [0, .1, .49, .5-1e-12, .5, .5+1e-12, .51, 1, 3]:
+    close(m.charge_profile(0, 0, omega)["delta_density_fraction"], .0005)
     start = m.charge_mode(0, omega)
     close(start["a"], 1); close(start["derivative"], 0)
     times = np.linspace(0, 30, 301)
@@ -174,9 +175,8 @@ for omega in [0, .1, .49, .5-1e-12, .5, .5+1e-12, .51, 1, 3]:
             jp = m.charge_profile(position+h, s, omega)
             jm = m.charge_profile(position-h, s, omega)
             # Scale continuity by e*A0/tau: -d_s(delta_n/A0)+d_(qx)(J/Jscale).
-            residual = -(dp["delta_density_fraction"]-dm["delta_density_fraction"])/(.05*2*h)+(jp["current_scaled"]-jm["current_scaled"])/(4*math.pi*h)
+            residual = -(dp["delta_density_fraction"]-dm["delta_density_fraction"])/(.0005*2*h)+(jp["current_scaled"]-jm["current_scaled"])/(4*math.pi*h)
             close(residual, 0, atol=1e-7)
-            close(m.charge_profile(position, s, omega)["continuity_residual"], 0)
     # Independent RK4 evolution does not use the analytic roots.
     state, h = np.array([1., 0.]), .002
     f = lambda a: np.array([a[1], -a[1]-omega**2*a[0]])
@@ -312,6 +312,11 @@ with contextlib.redirect_stdout(emitted):
                 rejects(lambda value=bad_shape: published["screened_time_ratio"](value))
         elif kind == "phonon":
             close(published["rate_acoustic"], m.acoustic_quasielastic_rate(published["kinetic"], published["impurity_mass"], published["deformation_J"], published["temperature"], published["lattice_density"], published["sound_speed"]))
+            for temperature in (150., 300., 450., 600.):
+                close(published["acoustic_rate"](temperature),
+                      m.acoustic_quasielastic_rate(published["kinetic"], published["impurity_mass"],
+                                                  published["deformation_J"], temperature,
+                                                  published["lattice_density"], published["sound_speed"]))
             momentum_max = 2*np.sqrt(2*published["impurity_mass"]*published["kinetic"])/m.HBAR
             phonon_max = m.HBAR*published["sound_speed"]*momentum_max
             close(published["q_max_elastic"], momentum_max)

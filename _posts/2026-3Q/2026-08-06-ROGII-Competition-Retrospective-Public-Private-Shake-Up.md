@@ -18,7 +18,7 @@ series_order: 3
 
 # ROGII Competition Retrospective: A Silver Medal and Lessons from the Public-Private Gap
 
-This is my final retrospective on the ROGII Wellbore Geology Prediction competition. The first two articles developed the problem formulation and decomposed the error. This one records how those ideas became a submission system, how the system evolved over two months, and what the final public/private shake-up revealed.
+This is my final retrospective on the ROGII Wellbore Geology Prediction competition. The first two articles developed the problem formulation and decomposed the error. This one records how those ideas became a submission system, how the system evolved over three months, and what the final public/private shake-up revealed.
 
 Earlier articles:
 
@@ -50,7 +50,7 @@ I finished **210th with a silver medal**.
 | Personal records returned by the API | 339 |
 | Records with both public and private scores | 301 |
 
-Because lower RMSE is better, the `+2.245` gap was a large deterioration. It was not, however, an isolated failure.
+Lower RMSE is better. The team’s `+2.245` gap compares two submissions. PS1 supplied the best public score and PS3 the final private score. Comparing PS3 with itself gives a gap of 8.197 − 5.998 = 2.199. Many teams also changed rank.
 
 - The median gap across 6,191 matched teams was **+1.929**.
 - Only **one** public top-10 team remained in the private top 10.
@@ -123,7 +123,7 @@ The complete GR and trajectory traces are observed covariates in the test input 
 
 My first public score was `14.288`. The final public best was `5.952`, an improvement of **8.336 ft**.
 
-The paired private scores tell a more nuanced story. The first submission scored `13.743` on private, while the selected final submission scored `8.197`: a genuine improvement of **5.546 ft**. It would therefore be wrong to say that the entire project was public overfitting. The structural improvements transferred, but a large fraction of the late public gain did not.
+The first submission scored `13.743` on private. Comparing each submission to that starting point, PS1, the public best, improved public RMSE by 8.336 ft and private by 5.220 ft. PS3, which determined the final result, improved public by 8.290 ft (14.288 to 5.998) and private by 5.546 ft (13.743 to 8.197).
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-08-06-rogii-competition-retrospective/fig-01-score-journey.png" alt="ROGII personal public score journey and paired private transfer" width="96%">
@@ -145,9 +145,9 @@ Representative public personal-best milestones were:
 | August 3 | 6.001 | 8.823 | Query-temporal residual row |
 | August 5 | 5.952 | 8.523 | Bounded residual structural, PS1 |
 
-The key discontinuity came in early June. Target-free alignment produced a large public gain, while private barely moved. That was the point at which visible-query alignment and unseen-well generalization began to separate.
+The key discontinuity came in early June. Target-free alignment produced a large public gain, while private barely moved. That was the point at which alignment tuned to public wells and unseen-well generalization began to separate.
 
-Late source-complete temporal and structural experts behaved differently. Their public gains were smaller, but they reduced private scores from roughly `9.4` into the `8.x` range. These experts were not useless; their gains were simply far less additive than public results suggested.
+The final two weeks included verified transfer and source-complete temporal and structural experts. Together these submissions moved private RMSE from 9.456 ft to 8.523 ft for PS1.
 
 ---
 
@@ -169,28 +169,29 @@ $$
 
 where $\Delta$ is a datum shift and $\rho$ is a robust cost. A compact implementation of the same idea is:
 
+Assume finite typewell samples sorted by increasing TVT. $M_w$ contains observed horizontal GR rows inside the shifted overlap. This example requires at least 80% coverage of observed rows and falls back to zero shift if no candidate qualifies.
+
 ```python
 def alignment_cost(tvt_path, hw_gr, tw_tvt, tw_gr, scale):
-    ref_gr = np.interp(tvt_path, tw_tvt, tw_gr)
-    z = (hw_gr - ref_gr) / max(scale, 1e-6)
-    huber = np.where(np.abs(z) <= 2.0,
-                     0.5 * z**2,
-                     2.0 * np.abs(z) - 2.0)
+    ref = np.interp(tvt_path, tw_tvt, tw_gr, left=np.nan, right=np.nan)
+    observed = np.isfinite(hw_gr)
+    valid = observed & np.isfinite(ref)
+    if valid.sum() < max(1, 0.8 * observed.sum()):
+        return np.inf
+    z = (hw_gr[valid] - ref[valid]) / max(scale, 1e-6)
+    huber = np.where(np.abs(z) <= 2.0, 0.5 * z**2, 2.0 * np.abs(z) - 2.0)
     return float(np.mean(huber))
 
-best_shift = min(
-    candidate_shifts,
-    key=lambda d: alignment_cost(
-        base_tvt + d, hw_gr, tw_tvt, tw_gr, gr_scale
-    ),
-)
+costs = [alignment_cost(base_tvt + d, hw_gr, tw_tvt, tw_gr, gr_scale)
+         for d in candidate_shifts]
+best_shift = candidate_shifts[np.argmin(costs)] if np.isfinite(costs).any() else 0.0
 ```
 
 No hidden TVT enters this search. It compares datum candidates using only observed GR and the typewell reference.
 
 This change reached `8.072` on public. Ridge artifacts, particle filters, beam search, and low-degree projection then reached `7.747`.
 
-The private reveal showed the limitation. The minimum GR cost is not guaranteed to identify the true depth, and an alignment that fits a few visible wells need not transfer to unseen wells.
+The private reveal showed the limitation. The minimum GR cost is not guaranteed to identify the true depth, and an alignment that fits some public wells need not transfer to unseen wells.
 
 ---
 
@@ -228,6 +229,8 @@ if branch_mass >= 0.25 and 4.0 <= separation <= 40.0:
     shift = np.clip(0.60 * (midpoint - weighted_path), -2.0, 2.0)
     prediction[eval_mask] += shift
 ```
+
+GR costs produce uncalibrated weights. The extra move toward the midpoint shrinks two-branch weights toward 1/2. With calibrated probabilities it can increase expected squared error.
 
 The branch had to be genuinely bimodal, both modes needed enough mass, and the resulting move was capped at 2 ft.
 
@@ -278,14 +281,15 @@ $$
 \widehat R_{pub}(\theta).
 $$
 
-This selects both genuinely good models and models whose public noise happened to be favorable. The final discrepancy has two distinct sources:
+This selects both genuinely good models and models whose public noise happened to be favorable. The observed gap has three terms:
 
 $$
-R_{priv}(\widehat\theta)-\widehat R_{pub}(\widehat\theta)
-=
-\underbrace{R_{priv}(\widehat\theta)-R_{pub}(\widehat\theta)}_{\text{distribution shift}}
-+
-\underbrace{R_{pub}(\widehat\theta)-\widehat R_{pub}(\widehat\theta)}_{\text{selection optimism}}.
+\begin{aligned}
+&\widehat R_{priv}(\widehat\theta)-\widehat R_{pub}(\widehat\theta)\\
+&=\underbrace{\widehat R_{priv}(\widehat\theta)-R_{priv}(\widehat\theta)}_{\text{private sampling error}}\\
+&\quad+\underbrace{R_{priv}(\widehat\theta)-R_{pub}(\widehat\theta)}_{\text{distribution shift}}\\
+&\quad+\underbrace{R_{pub}(\widehat\theta)-\widehat R_{pub}(\widehat\theta)}_{\text{selection optimism}}.
+\end{aligned}
 $$
 
 Under the deliberately simple approximation of independent Gaussian measurement errors, the selection component grows roughly as:
@@ -300,7 +304,7 @@ $$
 
 The candidates were highly correlated, so the effective number of trials $K_{eff}$ was smaller than the raw submission count. But $K_{eff}$ was also larger than any one person's search. Once a favorable public configuration was shared, many competitors searched around it and published the next local optimum. The **public leaderboard had become a community-wide adaptive search set**, not an untouched validation set.
 
-This competition also had a large gap between apparent sample size and effective sample size. The visible query contained 14,151 rows but only three wells. If row error is decomposed into a well-level datum error $\delta_w$ and local shape error $s_{w,i}$, then:
+The download contains three examples from train (14,151 rows). Scoring replaces them with roughly 200 hidden wells and uses an undisclosed subset for the public score. The effective sample size depends on the wells. Decomposing the row error into a well-level datum error $\delta_w$ and a local shape error $s_{w,i}$ gives
 
 $$
 RMSE^2
@@ -312,7 +316,7 @@ RMSE^2
 \right).
 $$
 
-A single datum mistake copies $\delta_w^2$ across the entire hidden tail of that well. Thousands of rows do not average this error away when they belong to only three correlated groups. A parameter that happens to fit one public well can move rank sharply, while one private well from another regime can reverse the ordering. The unusually large shake-up came from this combination: **few independent groups, well-level error correlation, RMSE sensitivity to large misses, and community-wide adaptive search**.
+A single datum mistake copies $\delta_w^2$ across the entire hidden tail of that well. Thousands of rows do not average this error away when they belong to far fewer independent wells. A parameter that happens to fit a few public wells can move rank sharply, while a few private wells from another regime can reverse the ordering. The unusually large shake-up came from this combination: **few independent groups, well-level error correlation, RMSE sensitivity to large misses, and community-wide adaptive search**.
 
 The final shake-up made this unusually visible. `Herra Huu` moved from public **1,591st (6.501)** to private **15th (6.346)**, a gain of **1,576 positions** and a gold medal. The absolute score improved by only 0.155. This was not 1,576 ranks' worth of sudden private magic. It indicates that many teams ahead on public carried correlated errors, and the entire cluster was reordered when those errors met the private wells. In a dense score band, a modest absolute difference can expand into hundreds or thousands of ranks.
 
@@ -483,6 +487,8 @@ u_fit = anchor_u + robust_polyfit(s, (tvt + z) - anchor_u)
 tvt_projected = 0.25 * tvt + 0.75 * (u_fit - z)
 ```
 
+`np.polyfit` weights residuals before squaring them, so each squared error carries `weight**2`.
+
 The repeated down-weighting kept isolated wrong-branch points from pulling the full curve.
 
 ### 3. Content-verified transfer
@@ -498,18 +504,28 @@ $$
 
 All three visible query wells were identified as exact-copy cases by the content package. Identity alone was not enough: the donor still had to pass a visible-prefix check.
 
-```python
-known = test_well[test_well["TVT_input"].notna()]
-candidate = interpolate_donor(donor_tvt, known["MD"])
-prefix_rmse = rmse(known["TVT_input"], candidate)
+The exact-copy branch below runs after an input match. It checks both RMSE and the 95th percentile of absolute errors on the overlapping prefix after calibration.
 
-if len(known) >= 50 and valid_physics_rows >= 100 and prefix_rmse <= 1.0:
-    prediction[hidden_rows] = interpolate_donor(donor_tvt, hidden_md)
-else:
-    prediction[hidden_rows] = parent_prediction[hidden_rows]
+```python
+def transfer_exact(md, observed, donor_md, donor_tvt, parent):
+    # Donor samples are finite, sorted by MD and deduplicated.
+    out = parent.copy()
+    if len(donor_md) < 2:
+        return out
+    covered = (md >= donor_md[0]) & (md <= donor_md[-1])
+    known = covered & np.isfinite(observed)
+    if known.sum() < 20:
+        return out
+    raw = np.interp(md, donor_md, donor_tvt)
+    bias = np.median(observed[known] - raw[known])
+    error = raw[known] + bias - observed[known]
+    if np.sqrt(np.mean(error**2)) < 1.0 and np.quantile(abs(error), 0.95) < 2.0:
+        use = covered & ~np.isfinite(observed)
+        out[use] = raw[use] + bias
+    return out
 ```
 
-This was powerful on public and, for the same reason, statistically questionable on unseen private wells where the donor relationship might not exist.
+The July 31 submission that added this path improved public by 0.356 ft and private by 0.368 ft. Other changes may have contributed, and I could not count donor matches on hidden wells, so the score deltas do not isolate this effect.
 
 ### 4. Temporal risk router
 
@@ -612,7 +628,7 @@ distribution-robust: validated under a credible unseen-group shift
 
 ### 1. Changing the problem representation
 
-Moving from row regression to datum/mode/shape decomposition produced the largest useful improvement. Private score improved from `13.743` to `8.197`, not just public score.
+Separating datum, mode and shape helped diagnose errors. Of the 5.546 ft private gain through PS3, 3.870 ft came from tabular ensembles by May 10, before alignment. From May 10 to July 23, public RMSE fell by 3.643 ft and private by just 0.417 ft. From July 23 through PS1 on August 5, private fell by 0.933 ft and public by 0.565 ft. This period included donor transfer as well as changes to temporal and structural models.
 
 ### 2. Treating prefix and typewell as evidence rather than commands
 
@@ -671,7 +687,7 @@ Only validation under this kind of shift would justify a statistical `private-sa
 
 The final notebook contains many models, but several read different transforms of the same parent disagreement. Increasing model count does not increase information when the sources are correlated.
 
-M5's better private result relative to PS1 suggests that mechanism diversity and bounded transfer mattered more than the last few hundredths of public RMSE.
+M5’s public RMSE of 6.066 was 0.114 higher than PS1’s 5.952. Its private RMSE of 8.034 was 0.489 lower than PS1’s 8.523. Isolating why the order reversed would require varying the mechanism and the correction bound separately.
 
 ### 5. Final selection needed a more direct correction-risk objective
 
@@ -712,19 +728,13 @@ The leaderboard should therefore be treated as a noisy measurement, not the obje
   <img src="{{ site.baseurl }}/assets/img/posts/2026-07-03-rogii-working-note-target-free-tvt-geosteering/fig-08-evidence-architecture-ladder.png" alt="Evidence to architecture ladder" width="94%">
 </p>
 
-A better sequence is:
+I would use five checks before accepting a change.
 
-$$
-\text{observation}
-\rightarrow
-\text{estimator}
-\rightarrow
-\text{shift-aware validation}
-\rightarrow
-\text{bounded deployment policy}
-\rightarrow
-\text{leaderboard confirmation}.
-$$
+1. **Observation** — What is available at prediction time?
+2. **Estimation** — Where did the estimator reduce the error?
+3. **Validation** — Does that gain survive a distribution shift?
+4. **Deployment** — Is the correction bounded to limit the cost of a mistake?
+5. **Confirmation** — Did the leaderboard move in the expected direction?
 
 This competition exposed the remaining gap between the last two steps.
 

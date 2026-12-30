@@ -33,7 +33,9 @@ for (const [width, height] of [[4, 4], [6, 4], [7, 5]]) for (let seed = 0; seed 
   equal([...new a.MazeCarver(width, height, seed).run().passages], [...maze.passages], 'Seed repeatability');
   const old = maze.steps; maze.step(); equal(maze.steps, old, 'Completed generator is idempotent');
 }
-equal(a.mazeRoute(new a.MazeCarver(6, 4, 17).run()), [0, 1, 7, 13, 14, 8, 9, 3, 4, 5, 11, 10, 16, 17, 23]);
+equal(a.mazeRoute(new a.MazeCarver(6, 4, 17).run()), [0, 6, 7, 8, 2, 3, 9, 10, 11, 17, 23]);
+const openings = new Set(Array.from({ length: 20 }, (_, i) => new a.MazeCarver(6, 4, 17 + i).step().to));
+equal(openings.size, 2, 'Adjacent seeds give both initial directions');
 for (const args of [[1, 4, 0], [4, 20, 0], [4, 4, -1], [4, 4, .2], [4, 4, 1000000]]) { assert.throws(() => new a.MazeCarver(...args)); assertions++; }
 
 // Exhaustive permutations are independent of the solver's candidate/pruning tree.
@@ -158,9 +160,9 @@ for (const ko of [false, true]) {
   const maze = mount('search-dfs-maze', ko), board = findClass(maze.ctx.view, 'su-maze-board');
   equal(maze.metrics[0].textContent, '1 / 24'); maze.click('Step DFS'); equal(maze.metrics[0].textContent, '2 / 24');
   maze.click('Run'); equal(timers.size, 1); maze.reset(); equal(timers.size, 0); equal(maze.metrics[0].textContent, '1 / 24'); equal(maze.metrics[2].textContent, '— / —');
-  maze.click('Finish maze'); equal(maze.metrics[2].textContent, '0 / 14');
+  maze.click('Finish maze'); equal(maze.metrics[2].textContent, '0 / 10');
   for (const u of a.mazeRoute(new a.MazeCarver(6, 4, 17).run()).slice(1)) board.children[u].fire('click');
-  equal(maze.metrics[2].textContent, '14 / 14'); check(/Reached|도착/.test(maze.ctx.status.textContent));
+  equal(maze.metrics[2].textContent, '10 / 10'); check(/Reached|도착/.test(maze.ctx.status.textContent));
   board.children[0].fire('keydown', { key: 'ArrowRight', preventDefault() {} }); check(board.children[1].focused, 'Arrow navigation focuses neighboring cell');
   maze.reset(); maze.controls[0].value = '7x5'; maze.render(); equal(maze.metrics[0].textContent, '1 / 35'); maze.click('Run'); maze.click('Run'); equal(timers.size, 0, 'Pause cancels maze interval');
   maze.reset(); equal(maze.controls[0].value, '6x4');

@@ -1,0 +1,4 @@
+interface:
+  display_name: "블로그 한국어 기술 번역"
+  short_description: "영어 전문 용어와 수식을 보존하고 자연스러운 한국어로 번역합니다"
+  default_prompt: "$blog-korean-translation 이 기술 글을 블로그의 한국어 문체로 번역하고 원문과 대조해 주세요."

@@ -215,7 +215,7 @@ intended: read_file{filepath:<|"|>fastapi/openapi/utils.py<|"|>,start_line:400,e
 emitted:  read_file{filepath:<|"|>fastapi/openapi/utils.py\",start_line\":400<|"|>,end_line:568}
 ```
 
-The second line is reconstructed from recorded arguments because the original output tokens were not retained. Once a string starts, the parser reads until the next delimiter token. An ordinary quote, escaped quote, or backtick at the end of the path does not close it. The parser therefore includes the following `",start_line":400` in the path. The tool correctly reports that this constructed filename does not exist. Searching for another file in response would leave the delimiter error unfixed.
+The second line is reconstructed from recorded arguments because the original output tokens were not retained. Once a string starts, the parser reads until the next delimiter token. An ordinary quote, escaped quote, or backtick at the end of the path does not close it. The parser therefore includes the following `\",start_line\":400` in the path. The tool correctly reports that this constructed filename does not exist. Searching for another file in response would leave the delimiter error unfixed.
 
 In the 22-task comparison without reasoning, the bundle produced 223 such malformed calls; another 80 calls were rejected for missing arguments. An `edit_file` call can fail similarly when a backtick closes `new_string`: the parser absorbs `old_string` into the previous string. Even if the model has identified the right edit, the tool receives no usable argument for it.
 
@@ -237,6 +237,17 @@ Reading the same file with a different line range counts as a different call. At
 $$
 h(k) = \Pr(\text{next call identical} \mid \text{current streak } k).
 $$
+
+Suppose a trace ends with **A → A → A → B → B → C**, where each letter denotes a distinct tool call. Only five positions have an observable next call.
+
+| Current length | Observed pairs | Repeat rate |
+|---|---|---:|
+| $k=1$ | A → A, B → B | 2/2 |
+| $k=2$ | A → A, B → C | 1/2 |
+| $k=3$ | A → B | 0/1 |
+{: .article-example-table }
+
+The final C has no successor and contributes nothing to the denominator. A → A occurs in two rows because the current streak has length one at the first A and length two at the second.
 
 Thus $h(1)$ is the chance of sending a call a second time, while $h(3)$ is the chance of sending it a fourth time after three identical calls. A memoryless model assigns the same repeat probability $q$ at every position, so $h(k)=q$ for all $k$. The traces—time-ordered records of model requests, tool results, and edits—from 22 tasks without reasoning contain 1,404 calls and show a different pattern:
 
@@ -327,9 +338,14 @@ $$
 
 so the request latency alone would roughly halve $K_{\mathrm{calls}}$; tool time also consumes the session. The exact trace counts are 1,382 consecutive pairs with 707 repeats without thinking, and 575 pairs with 18 repeats with it. Counting the first call of each run, removing consecutive duplicates leaves **697 versus 579 calls**. Total calls fell by 57%, while this less-redundant-call count fell by about 17%. A non-repeated call is not necessarily useful; it is only a better proxy than raw call count.
 
-More thinking was not uniformly better in the runs examined. A variant whose reasoning was effectively uncapped, with a
-five-minute session, timed out on 15 of 22 tasks locally and scored 0.05 on the host. The capped version
-scored 0.12 twice, against 0.06 for the unchanged bundle in the same epoch. This is one historical case where the observed local and hosted ordering agreed. It does not establish a transferable optimum for later runtime versions.
+More thinking was not uniformly better in the runs examined. With reasoning effectively uncapped,
+E0014 timed out on 15 of 22 local tasks in five-minute sessions. Its September 26 submission (UTC)
+scored 0.05 on the host. The September 30 update fixed a bug that dropped earlier thoughts between
+tool calls, so that score is not directly comparable with the later ones.
+
+Within the same post-update epoch (HE-7), E0050 with capped reasoning scored 0.12 twice, against
+0.06 for the unchanged recovery bundle E0005. Only this pair supports the observation that E0050
+led both locally and on the host. This case does not establish a transferable optimum for later runtime versions.
 
 ## 6. The local instrument must be validated before it measures
 
@@ -353,7 +369,7 @@ A verification replay fixes the captured patch and runs its tests again, so the 
 
 | Part | Present form |
 |---|---|
-| Hardware | One rented RTX 6000 Ada (48 GB), tensor parallelism 1, serving Gemma in an environment built from a mirrored official wheelhouse. Kaggle's four L4 GPUs share its compute capability but were too limited in weekly quota for repeated runs. |
+| Hardware | One rented RTX 6000 Ada (48 GB), tensor parallelism 1, serving Gemma in an environment built from a mirrored official wheelhouse. The Ada card and Kaggle's L4s share [CUDA compute capability](https://developer.nvidia.com/cuda/gpus) 8.9, so both can run CUDA code compiled for that architecture. Kaggle uses four L4s, with different memory and throughput. Its weekly GPU quota was too limited for repeated runs. |
 | Gates | The scripted-model route check and the per-task controls above, required before every block. |
 | Identity | Each result carries the fingerprint described in Section 1. |
 | Readings | Each checkpoint is recorded with observations and provisional readings that can be revised. |
@@ -428,7 +444,7 @@ $$
 p=\min\!\left(1,\;2\sum_{j=\max(g,\,d-g)}^{d}\binom{d}{j}2^{-d}\right).
 $$
 
-Two wins and no losses give $p=0.5$; six wins and one loss give $p=0.125$. This is the probability of such a win–loss imbalance under equal chances, not the probability that the candidate improved. Repeating the same issue under another seed does not create an independent task, so these attempt counts cannot automatically supply a task-level test. We report resolved attempts below and examine task-level differences separately.
+Two wins and no losses give $p=0.5$; for six wins and one loss, count the seven ways to win six and the single way to win all seven, then include the opposite tail. This gives $p=2(7+1)/2^7=0.125$. This is the probability of such a win–loss imbalance under equal chances, not the probability that the candidate improved. Repeating the same issue under another seed does not create an independent task, so these attempt counts cannot automatically supply a task-level test. We report resolved attempts below and examine task-level differences separately.
 
 The working reference allows 28 tool calls, eight minutes per session, and a 4,096-token thinking budget, with a short budget section in its prompt. Its identical files received 0.15, 0.15, 0.15, 0.17, and 0.18 across several observed epochs, including ambiguous windows. **Only one of those is a clean HE-11 reference draw.** They are not five same-environment repeats.
 
@@ -475,7 +491,7 @@ $$
 \qquad H=720\text{ minutes}.
 $$
 
-Assume each task's total time $s_i+a_i$ is independent, with common mean $\mu$ and standard deviation $\sigma$, both measured in time units. A normal approximation to the sum then gives the chance that the complete run fits the limit $H$:
+Assume independent task times $s_i+a_i$ with common mean $\mu$ and standard deviation $\sigma$, all in minutes. With $h$ fixed, the total has mean $h+N_{\mathrm{all}}\mu$. The variances add, so the standard deviation of the sum is $\sigma\sqrt{N_{\mathrm{all}}}$. A normal approximation with standard normal CDF $\Phi$ gives
 
 $$
 \Pr(T\le H)\approx\Phi\!\left(\frac{H-h-N_{\mathrm{all}}\mu}{\sigma\sqrt{N_{\mathrm{all}}}}\right).

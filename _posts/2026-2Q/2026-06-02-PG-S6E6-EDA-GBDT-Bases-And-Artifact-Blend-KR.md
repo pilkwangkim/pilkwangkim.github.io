@@ -91,7 +91,7 @@ $$
 
 이 대회에서는 `K = 3`입니다. 즉 최종 점수는 `GALAXY`, `QSO`, `STAR` 각각의 recall 평균입니다.
 
-따라서 **각 class의 recall을 고르게 유지하는 것**이 중요합니다. 학습할 때는 class마다 다른 가중치를 주고, 최종 label을 고를 때 적용할 보정 계수는 OOF 예측으로 찾습니다.
+전부 은하라고 예측하면 train에서 accuracy는 약 65.4%입니다. 하지만 은하의 recall만 1이고 나머지는 0이므로 balanced accuracy는 (1 + 0 + 0) / 3 ≈ 33.3%입니다. 학습할 때는 class마다 다른 가중치를 주고, 최종 label을 고를 때 적용할 보정 계수는 OOF 예측으로 찾습니다.
 
 학습 가중치는 class별 빈도에 거의 반비례하도록 정했습니다.
 
@@ -114,7 +114,7 @@ $$
 | redshift | `redshift` |
 | 범주형 단서 | `spectral_type`, `galaxy_population` |
 
-이 값들은 물리적으로 서로 다른 정보를 담고 있습니다. `redshift`에는 거리와 우주론적 효과가 반영되고, `u/g/r/i/z`는 서로 다른 파장대에서 관측한 밝기를 나타냅니다. 범주형 변수에는 관측 결과를 미리 분류한 정보가 담겨 있습니다.
+`u/g/r/i/z`는 파장대별 밝기를 나타내고 `redshift`는 스펙트럼의 파장이 얼마나 달라졌는지를 나타냅니다. 두 범주형 변수는 같은 행의 등급 차이, 즉 색지수만으로 재현할 수 있습니다. `spectral_type`은 g−r를 0, 0.5, 1에서 나누고 `galaxy_population`은 u−r가 2.2 이하이면 `Blue_Cloud`, 그보다 크면 `Red_Sequence`로 나누면 됩니다. 대회 discussion 703535에서 소개한 이 규칙은 train과 test의 모든 행에서 일치했습니다.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-02-pg-s6e6-eda-gbdt-artifact-blend/fig-01-executive-dashboard.png" alt="PG S6E6 executive EDA dashboard" width="90%">
@@ -144,7 +144,7 @@ $$
 
 범주형 변수에서는 각 범주 안에서 가장 흔한 class의 비율인 class purity를 살펴봤습니다. 표본 수가 충분한 그룹에서 최댓값은 `spectral_type`이 `0.94956`, `galaxy_population`이 `0.90285`였습니다.
 
-이처럼 순도가 높아도 한 범주에 여러 class가 섞여 있습니다. 따라서 tree 모델이 범주형 변수로 분기할 때 `redshift`나 측광 feature와의 상호작용도 학습할 수 있어야 합니다.
+각 구간에서 특정 class가 우세해도 여러 class가 섞여 있습니다. 색지수를 이미 쓴다면 구간을 표시하는 변수나 `redshift`와의 조합을 추가했을 때의 효과는 ablation으로 확인해야 합니다.
 
 ## **3. 적색편이는 강한 분리 축이지만 완전한 규칙은 아닙니다**
 
@@ -162,7 +162,7 @@ class별 `redshift` 중앙값은 다음과 같습니다.
 | `GALAXY` | `0.48196` |
 | `QSO` | `1.79889` |
 
-중앙값만 보면 다음과 같은 경향이 보입니다.
+여기서 `STAR`의 중앙값 0.05649를 실제 별의 시선속도로 해석하면 곤란합니다. 순전히 Doppler 효과라고 가정하면 약 16,500 km/s로, 우리은하의 일반적인 별에서는 기대하기 어려운 속도입니다. 원본 SDSS17과 달리 대회 데이터에서는 0 부근에 몰려 있던 값이 데이터 생성 과정에서 퍼진 것으로 보입니다. 아래 구분은 이 데이터 안에서 세 class를 서로 비교한 결과입니다.
 
 ```text
 STAR   -> near-zero redshift
@@ -198,15 +198,15 @@ $$
 m_a - m_b
 $$
 
-Magnitude와 flux의 관계는 대략 다음과 같습니다.
+Magnitude는 관측한 flux를 기준 flux와 비교해 로그 척도로 나타낸 값입니다.
 
 $$
 m
-\propto
--2.5\log_{10}(F)
+=
+-2.5\log_{10}(F/F_0)
 $$
 
-따라서 magnitude 차이는 flux ratio와 연결됩니다.
+두 파장대의 flux를 같은 기준으로 나타내면 magnitude를 뺄 때 기준값이 사라집니다. 두 파장대의 기준이 다르면 아래 비율은 각 기준값으로 나눈 flux끼리의 비율로 읽어야 합니다.
 
 $$
 \frac{F_a}{F_b}
@@ -214,7 +214,7 @@ $$
 10^{-0.4(m_a - m_b)}
 $$
 
-그래서 feature에는 두 종류를 모두 넣습니다.
+두 종류를 모두 넣고 `u_div_g`처럼 등급끼리 나눈 값도 시험했습니다. 등급은 로그 척도라서 이 비율은 flux ratio와 다릅니다. 등급 차이가 1이면 flux ratio는 약 0.398로 같아도 19/18과 22/21은 서로 다릅니다.
 
 ```text
 u_minus_g, g_minus_r, r_minus_i, i_minus_z, ...
@@ -282,7 +282,7 @@ for a, b in color_pairs:
 
 ## **5. 적색편이를 여러 형태로 확장하는 이유**
 
-원래 값만으로도 effect size가 가장 큰 변수는 `redshift`입니다. 여기에 몇 가지 변환을 추가하면 tree 모델과 neural network가 각자 쓰기 편한 형태로 같은 정보를 활용할 수 있습니다.
+`redshift`는 변환 전에도 effect size가 가장 큽니다. 이 값의 분포와 구간별 특성을 다음과 같이 표현했습니다.
 
 | feature | 역할 |
 |---|---|
@@ -290,23 +290,25 @@ for a, b in color_pairs:
 | `redshift_sq` | Redshift가 큰 구간의 차이를 강조합니다. |
 | `redshift_log1p` | 긴 오른쪽 꼬리를 압축합니다. |
 | `redshift_signed_log1p` | 부호를 보존하면서 scale을 압축합니다. |
-| `near_zero_redshift` | 항성 또는 가까운 천체 후보를 표시합니다. |
+| `near_zero_redshift` | `STAR`의 비율이 높은 구간을 표시합니다. |
 | `high_redshift` | 퀘이사가 많이 나타나는 구간을 표시합니다. |
 | `very_high_redshift` | Redshift가 특히 큰 퀘이사 후보를 구분합니다. |
 
-수학적으로 보면 basis expansion에 해당합니다.
+원래 값 $x$와 일곱 가지 변환을 모은 basis expansion입니다. 여기서 $x_+=\max(x,0)$입니다.
 
 $$
 x
 \rightarrow
 \phi(x)
 =
-\left[
-x,\ |x|,\ x^2,\ \log(1+x_+),\ \mathbf{1}(|x|<0.1),\ \mathbf{1}(x>1),\ \mathbf{1}(x>2)
-\right]
+\left[\begin{gathered}
+x,\ |x|,\ x^2,\ \log(1+x_+),\\
+\operatorname{sgn}(x)\log(1+|x|),\\
+\mathbf{1}(|x|<0.1),\ \mathbf{1}(x>1),\ \mathbf{1}(x>2)
+\end{gathered}\right]
 $$
 
-예를 들어 tree 모델은 `high_redshift`로 바로 분기할 수 있고, neural network는 연속적으로 변환한 값을 사용할 수 있습니다. 이렇게 학습한 두 모델의 예측을 나중에 섞습니다.
+한 변수씩 분기하는 tree에서 가능한 모든 경계값을 비교한다면, 순서를 보존하는 변환을 해도 만들 수 있는 분할은 그대로입니다. 예를 들어 `high_redshift`는 원래 값으로도 한 번에 분기할 수 있습니다. 반면 절댓값을 쓰면 0을 중심으로 양쪽을 한꺼번에 자를 수 있습니다. 이 표는 직접 학습한 GBDT의 feature를 정리한 것입니다. 외부에서 가져온 RealMLP도 같은 변환을 썼는지는 확인하지 못했습니다.
 
 `redshift`와 색지수의 상호작용도 중요합니다.
 
@@ -335,14 +337,14 @@ $$
 
 | feature | class와의 Cramer's `V` | 의미 |
 |---|---:|---|
-| `galaxy_population` | `0.59349` | 집단 구분이 주는 강한 사전 단서 |
-| `spectral_type` | `0.52480` | spectrum 구분이 주는 강한 사전 단서 |
+| `galaxy_population` | `0.59349` | u−r를 2.2에서 나눈 두 구간 |
+| `spectral_type` | `0.52480` | g−r를 나눈 네 구간 |
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-02-pg-s6e6-eda-gbdt-artifact-blend/fig-05-astro-categorical-class-rates.png" alt="PG S6E6 categorical class-rate heatmaps" width="92%">
 </p>
 
-Heatmap에서 `M`은 거의 모두 `GALAXY`이고, `O/B`는 `QSO` 쪽으로 크게 치우칩니다. `Red_Sequence`도 대부분 `GALAXY`입니다. 다만 `Blue_Cloud`처럼 여러 class가 섞인 그룹도 있고, 다른 spectrum 그룹에도 소수 class가 남아 있습니다. 따라서 범주만 보고 label을 확정하기는 어렵습니다.
+`M`과 `O/B`는 각각 g−r가 1 이상인 구간과 0 미만인 구간입니다. 실제 별의 분광형을 나타내는 값이 아니므로 heatmap에서 `M`은 거의 모두 `GALAXY`이고 `O/B`는 `QSO` 쪽으로 치우친 결과도 이해할 수 있습니다. `Red_Sequence`도 대부분 `GALAXY`입니다. 다만 `Blue_Cloud`처럼 여러 class가 섞인 그룹도 있고, 다른 색 구간에도 소수 class가 남아 있습니다. 따라서 범주만 보고 label을 확정하기는 어렵습니다.
 
 두 색지수를 축으로 그린 color–color diagram에서도 class가 일부 겹칩니다.
 
@@ -382,7 +384,7 @@ $$
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-02-pg-s6e6-eda-gbdt-artifact-blend/fig-08-astro-dataset-ecdf.png" alt="PG S6E6 train test and original ECDF comparisons" width="94%">
 </p>
 
-대회 train/test는 `redshift`, `u-g`, `g-r`, `u-z`에서 거의 겹칩니다. 반면 원본 참조 데이터는 `redshift`와 일부 측광 꼬리 영역에서 차이가 큽니다. 원본 `u`, `g`, `z`에는 `-9999` sentinel도 보입니다. 따라서 원본 데이터는 물리적 직관을 얻는 데는 유용하지만, 그대로 검증 기준으로 삼기에는 위험합니다.
+대회 train/test는 `redshift`, `u-g`, `g-r`, `u-z`에서 거의 겹칩니다. 원본과 가장 크게 다른 곳은 `redshift`가 0에 가까운 구간입니다. g−r와 u−z도 분포 중간에서 차이가 벌어지다가 양 끝에서 다시 가까워지고, u−g는 거의 겹칩니다. 원본 `u`, `g`, `z`에는 `-9999` sentinel도 보입니다. 따라서 원본 데이터는 물리적 직관을 얻는 데는 유용하지만, 그대로 검증 기준으로 삼기에는 위험합니다.
 
 `alpha`와 `delta`는 함께 천구상의 한 위치를 나타냅니다.
 
@@ -390,7 +392,7 @@ $$
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-02-pg-s6e6-eda-gbdt-artifact-blend/fig-09-astro-sky-projection.png" alt="PG S6E6 Mollweide projection of sky coordinates" width="84%">
 </p>
 
-투영도를 보면 표본이 천구에 고르게 퍼져 있지 않고 실제로 관측한 영역에 모여 있습니다. 또 적경은 `0°/360°`에서 이어지므로 각도의 주기성을 반영한 encoding과 구면 좌표를 함께 사용합니다.
+가로축 눈금은 적경입니다. 투영할 때는 적경에서 180°를 빼서 180°가 가운데 오게 했습니다. 표본은 천구에 고르게 퍼져 있지 않고 실제로 관측한 영역에 모여 있습니다. 또 적경은 `0°/360°`에서 이어지므로 각도의 주기성을 반영한 encoding과 구면 좌표를 함께 사용합니다.
 
 <details markdown="1">
 <summary>코드: 하늘 좌표와 범주형 조합</summary>
@@ -426,7 +428,7 @@ out["spectral_highz"] = (
 
 | EDA에서 확인한 특징 | feature 설계에 반영한 내용 |
 |---|---|
-| 범주별 class 비율 차이 | 범주형 feature와 그 조합을 유지합니다. |
+| 범주별 class 비율 차이 | 색 구간과 `redshift`의 조합을 시험합니다. |
 | 색-색 평면의 겹침 | 여러 색지수와 flux-ratio 변환을 사용합니다. |
 | class별 `redshift` ECDF | `redshift`에 basis expansion을 적용하고 threshold flag를 추가합니다. |
 | train/test ECDF의 유사성 | 원본 참조 데이터보다 대회 OOF를 더 신뢰합니다. |
@@ -436,7 +438,7 @@ out["spectral_highz"] = (
 
 Distribution shift를 살펴보는 이유는 OOF에서 측정한 성능을 test에서도 기대할 수 있을지 판단하기 위해서입니다.
 
-대회 train과 test를 비교하니 차이가 가장 큰 feature에서도 두 분포는 비슷했습니다.
+Train과 test의 분포 차이가 큰 순서대로 정렬해도 상위 feature의 값이 모두 작았습니다.
 
 | feature | Drift statistic |
 |---|---:|
@@ -461,7 +463,7 @@ $$
 
 범주형 feature에는 Jensen-Shannon distance를 사용합니다.
 
-여기서 확인한 범위는 개별 feature의 분포입니다. 이 범위에서는 대회 train과 test 사이에 큰 drift가 보이지 않았습니다. 대회 fold에서 계산한 OOF와 그에 맞춰 만든 artifact를 검증 기준으로 삼은 이유입니다.
+개별 feature를 하나씩 비교했을 때는 대회 train과 test 사이에 큰 drift가 보이지 않았습니다. 그래서 대회 데이터로 fold를 나누고, 같은 분할로 얻은 OOF 예측을 모델 비교에 사용합니다.
 
 반면 원본 SDSS17 참조 데이터는 다릅니다. class 비율이 다르고, 대회 train과의 `redshift` KS도 훨씬 큽니다.
 
@@ -486,7 +488,7 @@ $$
 
 여기서 `k_i`는 행 `i`가 속한 validation fold이고, `f_{-k_i}`는 그 fold를 제외하고 학습한 모델입니다.
 
-In-sample prediction은 학습에 사용한 행에서 모델이 얼마나 잘 맞히는지 보여 줍니다. OOF prediction은 같은 분포에서 뽑았지만 학습에 쓰지 않은 행에서의 성능을 보여 줍니다.
+In-sample prediction은 모델이 이미 본 행에 대한 예측입니다. OOF prediction에서는 각 행을 학습에서 제외한 모델이 그 행을 예측합니다.
 
 OOF의 역할은 네 가지입니다.
 
@@ -525,6 +527,7 @@ for fold in range(N_FOLDS):
     trn_idx = np.where(fold_id != fold)[0]
     val_idx = np.where(fold_id == fold)[0]
 
+    # Omitted here: CatBoost auto_class_weights and sample_weight for the other GBDTs.
     model.fit(X_train.iloc[trn_idx], y[trn_idx])
 
     oof[val_idx] = normalize_probs(
@@ -537,7 +540,7 @@ for fold in range(N_FOLDS):
 
 </details>
 
-test 예측도 같은 fold 절차에 맞춥니다.
+Test에서는 각 fold의 모델이 내놓은 예측을 합칩니다.
 
 $$
 \hat{p}^{\text{test}}
@@ -558,7 +561,7 @@ $$
 
 최종 blend에서는 이 모델의 예측을 기준으로 다른 모델을 이용해 일부 오류를 보완합니다.
 
-멤버 `m`의 확률 벡터를 `p_m(x)`라고 하면 확률 blending은 다음과 같습니다.
+모델 `m`의 확률 벡터를 `p_m(x)`라고 하면 확률 blending은 다음과 같습니다.
 
 $$
 p_{\text{blend}}(x)
@@ -642,21 +645,15 @@ $$
 
 가장 흔한 `GALAXY`에는 작은 계수를, 표본 수가 가장 적은 `STAR`에는 큰 계수를 곱합니다.
 
-이 보정으로 `STAR`의 실제 출현 빈도에 대한 가정이 바뀌는 것은 아닙니다. 모델이 추정한 확률과 최종 label을 정하는 데 쓰는 점수를 구분한 것입니다.
+입력 $x$에서 실제 class 확률을 $p(y=c\mid x)$, 각 class의 비율을 $\pi_c$라고 하겠습니다. 예측 확률이 train 분포에 맞게 보정돼 있다면 balanced accuracy를 최대화하려면 확률을 class 비율로 나눈 뒤 가장 큰 값을 고르면 됩니다.
 
 $$
-p(y=c \mid x)
+\hat y=\arg\max_c \frac{p(y=c\mid x)}{\pi_c}
 $$
 
-위 식은 입력이 주어졌을 때 각 class에 속할 확률의 추정값입니다.
+이 규칙대로라면 `STAR`의 계수는 `GALAXY`의 약 4.56배입니다. 하지만 class 가중치 $w_c$를 적용해 cross-entropy를 최소화하면 모델 출력은 $w_c\,p(y=c\mid x)$를 정규화한 값에 가까워집니다. GBDT는 학습 단계에서 이미 드문 class에 가중치를 더 줬습니다. 외부 RealMLP의 학습 조건은 확인할 수 없으므로 이것만으로 OOF에서 고른 계수의 비가 약 1.65인 이유를 설명하기는 어렵습니다. 여기서는 blend 출력을 판정용 점수로 해석합니다.
 
-최종 label은 다음 규칙으로 정합니다.
-
-$$
-\arg\max_c \lambda_c p(y=c \mid x)
-$$
-
-각 확률에 해당 class의 계수를 곱한 뒤 그 값이 가장 큰 class를 고릅니다.
+가령 은하, 퀘이사, 별의 점수가 각각 0.50, 0.15, 0.35라면 은하의 점수가 가장 높습니다. 표의 계수를 곱하면 점수는 약 0.385, 0.153, 0.446입니다. 제출할 label은 별로 바뀝니다. 세 점수의 합이 1일 필요는 없습니다.
 
 최종 제출의 class 비율도 이 방향을 반영합니다.
 
@@ -666,7 +663,7 @@ $$
 | `QSO` | `0.202899` | `0.208047` |
 | `STAR` | `0.143283` | `0.159731` |
 
-Class별 recall을 고르게 맞추는 과정에서 가장 흔한 class의 비중은 줄고 가장 드문 class의 비중은 늘었습니다.
+Train의 실제 비율과 비교하면 제출한 label에서는 가장 흔한 class의 비중이 줄고 가장 드문 class의 비중이 늘었습니다. Label의 비율만으로는 class별 recall이 어떻게 달라졌는지 알 수 없습니다.
 
 {% include interactive/article-lab.html id="predictive-multipliers" %}
 
@@ -710,7 +707,7 @@ OOF 확률 + test 확률 + manifest + 선택된 블렌딩 metadata
 | magnitude는 로그 스케일입니다. | 색지수와 flux ratio를 사용합니다. |
 | 색-색 평면과 `redshift` ECDF는 class별로 다른 모양을 보입니다. | 하나의 임계값 규칙보다 구간별 비선형 모델이 필요합니다. |
 | 천구에서 관측한 범위가 한정돼 있습니다. | 각도의 주기성과 구면상 위치를 encoding합니다. |
-| 범주별 class purity가 높습니다. | 범주형 분기와 조합 feature를 유지합니다. |
+| 범주별 class purity가 높습니다. | 색 구간과 조합 feature의 효과를 ablation으로 확인합니다. |
 | train/test의 단일 feature drift가 작습니다. | 원본 참조 데이터보다 대회 OOF를 더 신뢰합니다. |
 | class 비율이 불균형합니다. | 일반 accuracy가 아니라 balanced accuracy를 최적화합니다. |
 
@@ -729,7 +726,7 @@ $$
 0.969191 - 0.968129 = 0.001062
 $$
 
-개선 폭은 작지만 단일 모델의 점수가 이미 높은 상황에서 어떤 오류를 더 줄일 수 있는지 OOF로 확인한 결과입니다.
+같은 OOF 데이터로 blend 가중치와 class별 계수를 조정하고 최종 후보 `dirichlet_blend_22`까지 골랐습니다. 따라서 0.969191이라는 점수와 0.001062의 개선 폭은 독립된 데이터에서 평가했을 때보다 낙관적일 수 있습니다.
 
 ## **15. 요약**
 
@@ -744,4 +741,4 @@ OOF가 신뢰도를 설명합니다.
 클래스별 보정 계수가 최종 라벨을 설명합니다.
 ```
 
-최종 가중치는 각 모델이 어떤 오류를 줄였고 그 결과 class별 recall이 얼마나 달라졌는지를 반영합니다.
+OOF에서 선택한 가중치가 어떤 역할을 했는지 확인하려면 blend 전후에 예측이 바뀐 행을 찾아 class별 recall을 비교하면 됩니다.

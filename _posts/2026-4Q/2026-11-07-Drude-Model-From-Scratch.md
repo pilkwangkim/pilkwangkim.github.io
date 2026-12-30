@@ -258,7 +258,7 @@ $$
 \tag{8}
 $$
 
-The resistivity $\varrho_{\rm el}$, in $\Omega\,\mathrm m$, is not the charge density $\rho$. Length and area turn a local material response into a channel resistance. Holding $n,m^{\ast},\tau$ fixed makes the $I$–$V$ line straight. Heating, changing carrier density, velocity saturation, ballistic contacts and field-dependent scattering can invalidate that extrapolation.
+The resistivity $\varrho_{\rm el}$, in $\Omega\,\mathrm m$, is not the charge density $\rho$. Length and area turn a local material response into a channel resistance. Holding $n,m^{\ast},\tau$ fixed makes the $I$–$V$ line straight. Heating, changes in carrier density, field-dependent scattering and velocity saturation can bend this line. In ballistic transport, the low-bias $I$–$V$ curve can still be linear even though resistance need not grow with length. The bulk formula $R=L/(\sigma_0 A)$ then no longer applies.
 
 <figure class="drude-figure">
 <picture class="rsna-results-figure">
@@ -631,14 +631,14 @@ No collision rate appears in this diagonalization. The matrix determines coheren
 
 </details>
 
-One Bloch eigenstate extends through the crystal, so it cannot by itself locate a carrier near a particular part of the wire. A localized **wave packet** combines nearby wavevectors in one band: their amplitudes reinforce in one region and largely cancel elsewhere. Its **envelope**, the broad profile enclosing the lattice-scale oscillations, moves with the band **group velocity**. When the external potential varies little across the packet, its center can be followed with semiclassical equations. This is not an exact trajectory assigned to one extended Bloch eigenstate.
+One Bloch eigenstate extends through the crystal, so it cannot by itself locate a carrier near a particular part of the wire. A localized **wave packet** combines nearby wavevectors in one band: their amplitudes reinforce in one region and largely cancel elsewhere. Its **envelope**, the broad profile enclosing the lattice-scale oscillations, moves with the band **group velocity**. When the external force is nearly uniform across the packet, the potential is locally close to linear and semiclassical equations can track the packet center. This is not an exact trajectory assigned to one extended Bloch eigenstate.
 
 <details markdown="1">
 <summary>Why an extended energy eigenstate can still describe local transport</summary>
 
 A Bloch eigenstate is extended and stationary. A moving electron packet combines nearby wavevectors. Near a central value $k_0$, expand $\epsilon(k)\simeq\epsilon(k_0)+\epsilon^{\prime}(k_0)(k-k_0)$. In a superposition with phase $kx-\epsilon(k)t/\hbar$, the slowly varying envelope depends on $x-\epsilon^{\prime}(k_0)t/\hbar$. Its centre therefore moves with the group velocity in Eq. (18).
 
-The packet must be narrow enough in $k$ for this local expansion and small enough in space compared with the variation of the applied potential. Its position and momentum spreads still obey the uncertainty relation. Following the centre is a semiclassical approximation; it does not assign an exact position to one plane wave.
+The packet must be narrow enough in $k$ for this local expansion and small in space compared with the distance over which the external force changes appreciably. Its position and momentum spreads still obey the uncertainty relation. Following the centre is a semiclassical approximation; it does not assign an exact position to one plane wave.
 
 </details>
 
@@ -663,7 +663,7 @@ A fixed-wavevector Bloch eigenstate in an unperturbed crystal has a stationary p
 
 ### The single-band semiclassical approximation
 
-Take a packet narrow in wavevector within one isolated band. The external potential must vary smoothly across its spatial extent, and its strength and time dependence must allow transitions to other bands to be neglected. Scattering is omitted during this part of the motion. In the following equations, $\mathbf r$ and $\mathbf k$ denote the packet center and central wavevector, while $\mathbf v$ approximates $\mathbf v_c$. The packet Hamiltonian is
+Take a packet narrow in wavevector within one isolated band. The force from the external potential must be nearly uniform across the packet, as it is in a uniform electric field. It must also be weak and slowly varying enough to neglect transitions to other bands. Scattering is omitted during this part of the motion. In the following equations, $\mathbf r$ and $\mathbf k$ denote the packet center and central wavevector, while $\mathbf v$ approximates $\mathbf v_c$. The packet Hamiltonian is
 
 $$
 \begin{aligned}
@@ -789,7 +789,7 @@ assert inv_mass[-1] < 0
 
 {% include interactive/article-lab.html id="drude-band" %}
 
-All three plots keep the same physical $k$ axis in inverse nm. Their vertical axes separately show energy in eV, velocity in m/s and inverse curvature mass. Raising $t_h$ makes the energy, velocity and curvature variations taller. Increasing $a$ shortens the horizontal period $2\pi/a$, so the curves compress along the fixed axis and the first-zone boundaries $\pm\pi/a$ move inward. Repeated periods are the extended-zone display of the same tight-binding band, not extra bands. Compare a zero-velocity point with a zero-curvature point; they need not coincide.
+All three plots keep the same physical $k$ axis in inverse nm. Their vertical axes separately show energy in eV, velocity in m/s and inverse curvature mass. Raising $t_h$ makes the energy, velocity and curvature variations taller. Increasing $a$ shortens the horizontal period $2\pi/a$, so the curves compress along the fixed axis and the first-zone boundaries $\pm\pi/a$ move inward. At fixed $t_h$ the energy range stays at $0$ to $4t_h$, but the compressed curve is steeper and more strongly curved. The velocity amplitude grows in proportion to $a$ and the inverse-mass amplitude to $a^2$. This repeated-zone (periodic-zone) scheme draws the same tight-binding band in each zone. Compare a zero-velocity point with a zero-curvature point; they need not coincide.
 
 <details markdown="1">
 <summary>Does negative curvature mean negative conductivity?</summary>
@@ -960,7 +960,7 @@ For the quadratic band, $\partial_{k_i}v_j=\hbar\delta_{ij}/m^{\ast}$. Integrate
 
 By contrast, using $C[f]=-(f-f_0^{\rm fixed})/\tau$ for arbitrary density variations gives $\int C\propto-(n-n_0)/\tau$, an artificial particle source or sink. Equation (25) was restricted to the odd, current-carrying perturbation at fixed density. A time-dependent nonuniform kinetic model needs a number-conserving collision operator or an appropriately density-matched local equilibrium. The [MS-BTE derivation]({{ site.baseurl }}/posts/Multi-Subband-Boltzmann-Transport-From-Scratch/) makes that conservation test explicit.
 
-For a general anisotropic band or scattering kernel, a scalar $\tau(\epsilon)$ need not solve the linearized Boltzmann equation. One may have to solve for a direction-dependent response rather than insert a guessed lifetime in Eq. (27).
+If the band is anisotropic or the scattering kernel at a given energy depends on more than the angle between the two wavevectors, a scalar $\tau(\epsilon)$ need not solve the linearized Boltzmann equation. One may have to solve for a direction-dependent response rather than insert a guessed lifetime in Eq. (27).
 
 </details>
 
@@ -1262,7 +1262,9 @@ $$
 \tag{40}
 $$
 
-The factor $1-\cos\theta$ is the fractional loss of the velocity component along its original direction. A tiny deflection produces little loss; an isotropic outgoing direction gives mean loss one; exact reversal gives loss two. For the cosine occupation pattern, the collision operator changes the amplitude but preserves the angular shape. That makes it an angular relaxation eigenmode, whose decay time is the transport time in the scalar conductivity. The same factor is not a universal replacement for a full anisotropic or inelastic collision calculation. [Kim, Woo and Min, Eq. (1) and Sec. II][transport-time]
+The factor $1-\cos\theta$ is the fractional loss of the velocity component along its original direction. A tiny deflection produces little loss; an isotropic outgoing direction gives mean loss one; exact reversal gives loss two. For the cosine occupation pattern, the collision operator changes the amplitude but preserves the angular shape. That makes it an angular relaxation eigenmode, whose decay time is the transport time in the scalar conductivity. For elastic scattering in a single isotropic band, Eq. (40) applies even to a strongly angle-dependent rate $w(\theta)$, such as the forward-peaked screened Coulomb rate in Section 16. At fixed energy the rate must depend only on the angle between the wavevectors. This factor alone is generally insufficient for anisotropic bands, rates that depend on absolute directions, coupled bands or inelastic scattering. [Kim, Woo and Min, Eq. (1) and Sec. II][transport-time]
+
+Suppose all electrons initially travel to the right at the same speed. After one event, half continue straight and half reverse. Their mean velocity vanishes. In (40) the two weights are 0 and 2, averaging to 1. A right-angle deflection for every electron also gives weight 1. Different angular distributions can leave the same mean velocity component along the incident direction.
 
 For example, if every event deflects by $10^\circ$ with random azimuth, the transport rate is only $1-\cos10^\circ\simeq0.01519$ times the event rate. The mean current therefore takes about 65.8 mean event intervals to fall to $1/e$ of its initial value. This is an average over electrons, not a fixed number of collisions for each electron.
 
@@ -1285,7 +1287,7 @@ $$
 f'(1-f)-f(1-f')=f'-f.
 $$
 
-The Pauli factors cancel in this net elastic occupation operator; a common Fermi occupation is stationary. Equation (39) describes relaxation of the distribution, not the blocked exit probability of a specifically tagged electron. This distinction also matters when interpreting the single-particle broadening lifetime $\tau_q$ in Eq. (35). Inelastic transitions and electron–electron collisions generally require additional energy/occupation structure.
+The Pauli factors cancel in this net elastic occupation operator; a common Fermi occupation is stationary. Equation (39) describes how directional imbalances relax at each energy. The probability that a tagged electron can leave a particular state under Pauli blocking is a separate quantity. This distinction also matters when interpreting the single-particle broadening lifetime $\tau_q$ in Eq. (35). Elastic scattering preserves the number of electrons at each energy, so Eq. (39) alone cannot restore a Fermi–Dirac energy distribution if the initial distribution differs from it. Inelastic transitions and electron–electron collisions generally require additional energy/occupation structure.
 
 </details>
 
@@ -1622,11 +1624,17 @@ Compare the two plots using **Energy left, but emission forbidden**. The phonon 
 ```python
 deformation_J, lattice_density, sound_speed = 5 * E_CHARGE, 5000.0, 5000.0
 temperature = 300.0
-ac_strength = deformation_J**2 * KB * temperature / (lattice_density * sound_speed**2)
-rate_acoustic = 2 * np.pi / HBAR * ac_strength * dos_one_spin
-assert ac_strength > 0 and rate_acoustic > 0
+
+def acoustic_rate(temperature_K):
+    # Hold the electron kinetic energy at 50 meV, so the DOS stays fixed.
+    strength = deformation_J**2 * KB * temperature_K / (lattice_density * sound_speed**2)
+    return 2 * np.pi / HBAR * strength * dos_one_spin
+
+rate_acoustic = acoustic_rate(temperature)
+assert rate_acoustic > 0
 print("Illustrative acoustic tau at 50 meV (ps):", 1e12 / rate_acoustic)
-print("Doubling T multiplies this fixed-energy rate by:", 2.0)
+print("Doubling T multiplies this fixed-energy rate by:",
+      acoustic_rate(2 * temperature) / rate_acoustic)
 q_max_elastic = 2 * k_shell  # Elastic geometry, used to check the approximation.
 phonon_energy_max = HBAR * sound_speed * q_max_elastic
 print("Phonon energy estimate, kBT, electron K (meV):",
@@ -1726,9 +1734,10 @@ def mb_transport_time(tau_ref, energy_ref_J, temperature_K, exponent):
     return tau_ref * (KB * temperature_K / energy_ref_J)**exponent * gamma(exponent + 2.5) / gamma(2.5)
 
 assert np.isclose(mb_transport_time(100e-15, 0.05 * E_CHARGE, 300, 0) / 100e-15, 1)
-tau_ac_300 = 1 / rate_acoustic  # Reference energy is the same 50 meV as above.
+tau_ac_300 = 1 / acoustic_rate(300.0)  # Both use the same 50 meV reference.
+tau_ac_600 = 1 / acoustic_rate(600.0)
 eff_300 = mb_transport_time(tau_ac_300, kinetic, 300, -0.5)
-eff_600 = mb_transport_time(tau_ac_300 / 2, kinetic, 600, -0.5)
+eff_600 = mb_transport_time(tau_ac_600, kinetic, 600, -0.5)
 assert np.isclose(eff_600 / eff_300, 2**(-1.5))
 print("Acoustic-model mobility ratio mu(600K)/mu(300K):", eff_600 / eff_300)
 impurity_eff_300 = mb_transport_time(tau_impurity, kinetic, 300, -0.5)
@@ -1881,7 +1890,9 @@ print("Charge snapshot a,a' at Omega=1.2,s=1:", density_mode(1.0, 1.2))
 
 {% include interactive/article-lab.html id="drude-charge" %}
 
-Cross $\Omega=0.5$ and compare monotone relaxation with overshoot. The activity fixes $\tau=100\,\mathrm{fs}$, $m^{\ast}=0.2m_0$, $\varepsilon_b=11.7$ and $L_{\rm cell}=100\,\mathrm{nm}$. Changing $\Omega$ changes $n_0$ through $\omega_p^2=n_0e^2/(\varepsilon m^{\ast})$; the initial modulation remains 5% of that density. Density, electric field and current appear on separate fixed physical axes. At the initial instant the field can be finite while the current is zero. The slider explores the pressureless model, not a sweep over a specific material. At fixed wavelength, lowering the density also lowers the Coulomb restoring frequency; the condition for neglecting pressure must still be checked separately.
+Cross $\Omega=0.5$ and compare monotone relaxation with overshoot. The activity fixes $\tau=100\,\mathrm{fs}$, $m^{\ast}=0.2m_0$, $\varepsilon_b=11.7$ and $L_{\rm cell}=10\,\mu\mathrm m$. Changing $\Omega$ changes $n_0$ through $\omega_p^2=n_0e^2/(\varepsilon m^{\ast})$; the initial modulation amplitude stays at 0.05% of that density. Density, electric field and current appear on separate fixed physical axes. At the initial instant the field can be finite while the current is zero.
+
+At fixed wavelength, lowering the density also lowers $\omega_p$, so the pressure correction is largest at the lowest density. At 300 K the one-component thermal speed $v_{\rm th}=\sqrt{k_BT/m^{\ast}}$ is about $1.51\times10^5\,\mathrm{m/s}$. The ratio $qv_{\rm th}/\omega_p$ is about 0.095 at $\Omega=0.1$ and 0.0095 at $\Omega=1$. In an isothermal ideal gas the pressure restoring force relative to the Coulomb force is the square of this ratio, below 1% across the slider.
 
 Only when momentum adjusts much faster than the density changes can the field and current be treated as obeying their local DC relation throughout the slow evolution. A long wavelength alone does not remove the inertial transient.
 

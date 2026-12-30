@@ -36,9 +36,7 @@ It is trying to keep a convoy alive while a scrolling loss boundary rises from t
 
 The baseline in this notebook is built around one rule:
 
-$$
-\textbf{survive first, convert energy second, avoid self-inflicted losses always.}
-$$
+> **Survive first, convert energy second, and avoid losing units to conflicting orders.**
 
 That rule explains the structure of the agent.
 The implementation is not organized around isolated heuristics such as "move north" or "collect crystal."
@@ -92,7 +90,7 @@ $$
 m_t = \operatorname{row}(\text{factory}_t) - \operatorname{southBound}_t
 $$
 
-When \(m_t\) becomes small, almost every other ambition should be demoted.
+When $m_t$ becomes small, almost every other ambition should be demoted.
 The agent can still collect value, but only through actions that do not weaken the route floor.
 
 ## **2. Why A Greedy Agent Fails**
@@ -122,9 +120,7 @@ The issue is that greedy choices rarely price the tempo, liquidity, and collisio
 
 The operational principle is:
 
-$$
-\textbf{take useful actions only after pricing their rule side effects.}
-$$
+> **Check how an action affects the rest of the convoy before committing to it.**
 
 That is why the baseline contains more validation than a starter bot.
 Most game losses in this kind of environment are not caused by failing to see a fancy tactic.
@@ -234,7 +230,7 @@ b \cdot
 \right\rfloor
 $$
 
-where \(d_0\) is the base danger gap, \(b\) is the ramp bonus, and \(T_{\text{ramp}}\) is the scroll ramp duration.
+where $d_0$ is the base danger gap, $b$ is the ramp bonus, and $T_{\text{ramp}}$ is the scroll ramp duration.
 
 <details markdown="1">
 <summary>Show notebook snippet: scroll and wall mechanics</summary>
@@ -515,7 +511,7 @@ Creating a zero-energy robot directly in the factory corridor is usually not.
 
 The baseline also avoids over-liquidation.
 If the factory already committed a build this turn, a later transfer cannot fund that build, and the next build will be delayed by cooldown anyway.
-So the transfer check looks at planned actions, not only current energy.
+So the transfer check considers planned actions as well as energy. TRANSFER sends all the sender’s energy up to the receiver’s remaining capacity. Walls block it. With no amount argument, the choices are who transfers, when and from which cell.
 
 ### Miner Transform
 
@@ -781,6 +777,8 @@ CI_{95}
 \pm
 1.96 \frac{s_d}{\sqrt{N}}
 $$
+
+Here N counts independent seed pairs, and the standard deviation is computed across the paired reward differences. Two runs of different policies on the same seed contribute one difference. If this approximate interval includes zero, the direction of the mean advantage remains uncertain.
 
 But the reward delta is only the first line of evidence.
 The replay metrics should explain the failure shape.

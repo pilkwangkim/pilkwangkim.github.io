@@ -6,14 +6,17 @@ only the Python standard library; pytest is its sole test dependency.
 ## Run the GREEN example
 
 ```sh
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pytest -q
 ```
 
 `pytest.ini` selects `tests/`, not the deliberately unfinished exercise.
-On Windows PowerShell, activate with `.\.venv\Scripts\Activate.ps1` instead.
+On macOS and Linux, use `python3` to create the environment. After activation,
+`python` selects the interpreter in that environment. On Windows, replace the
+first command with `py -m venv .venv` or `python -m venv .venv`.
+In PowerShell, activate with `.\.venv\Scripts\Activate.ps1` instead.
 On Windows Command Prompt (`cmd.exe`), use `.\.venv\Scripts\activate.bat`.
 
 ```python

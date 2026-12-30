@@ -172,8 +172,8 @@ def path_ledger():
     for x, txt, anchor in [
         (39, "Pin", "start"),
         (134, "Segment", "start"),
-        (347, "Incr (ps)", "end"),
-        (495, "Path (ps)", "end"),
+        (347, "Delay (ps)", "end"),
+        (495, "Time (ps)", "end"),
     ]:
         f.text(x, 252, txt, 17, MUTED, anchor, 590)
     f.line(35, 265, 505, 265, GRID, 1.25)

@@ -31,7 +31,7 @@ def predictions(model):
     while True:
         output = model(input_ids=torch.tensor([[prev]]), use_cache=True, past_key_values=cache)
         cache = output.past_key_values
-        # Float64 for normalization. The network uses float32.
+        # Normalize the bfloat16 logits in float64.
         logq = output.logits[0, -1].double().log_softmax(dim=0).numpy()
         # One count per token, then divide the remaining counts by cumulative mass.
         vocab = len(logq)
@@ -156,12 +156,13 @@ def main():
     tokenizer = AutoTokenizer.from_pretrained(MODEL, **local)
     assert tokenizer.convert_tokens_to_ids('<|endoftext|>') == START
     model = AutoModelForCausalLM.from_pretrained(
-        MODEL, dtype=torch.float32, attn_implementation='eager', **local
+        MODEL, dtype=torch.bfloat16, attn_implementation='eager', **local
     ).to('cpu').eval()
+    assert model.dtype == torch.bfloat16, model.dtype
     config = dict(python=platform.python_version(), platform=platform.platform(),
                   torch=str(torch.__version__), numpy=np.__version__, transformers=transformers.__version__,
                   zlib=zlib.ZLIB_RUNTIME_VERSION, device='cpu', threads=torch.get_num_threads(),
-                  model_class=type(model).__name__, dtype='float32', attention='eager',
+                  model_class=type(model).__name__, dtype=str(model.dtype).removeprefix('torch.'), attention='eager',
                   vocabulary=model.config.vocab_size, cdf_total=M, copies=COPIES)
     samples = {lang: measure(text, tokenizer, model) for lang, text in TEXT.items()}
     trace = dict(model=MODEL, revision=REVISION, start_id=START, config=config, samples=samples)

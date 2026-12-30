@@ -174,7 +174,7 @@ A **fork** is a predicted cell with two successors. The scorer applies additiona
 The **division stage** is a learned model that decides where a track splits into two daughters, feeding the division term (weight $$0.1$$ in the score); its **action budget** caps how many divisions it adds.
 
 On 08-01 the incumbent was the forward association graph with a learned division stage, at $$0.916$$.
-The board displays three decimals. For this retrospective reading, differences within $$\pm 0.002$$ count as ties under the rule adopted in September; that band is wider than display rounding and does not establish statistical equivalence.
+The board displays three decimals. For this retrospective reading, differences within $$\pm 0.002$$ count as ties under the rule adopted in September; that band is wider than the display increment and does not establish statistical equivalence.
 
 ---
 
@@ -194,7 +194,7 @@ The remaining eleven days used two.
 {: #biohub-table-1 .biohub-table .biohub-records style="--c1: 20%; --c2: 38%; --c3: 42%; --table-min: 0; --label1: 'date (UTC)'; --label2: 'portfolio'; --label3: 'Public'" }
 
 No arm of 08-01 and 08-02 rose above the incumbent, and three read five or six thousandths lower.
-On 08-04 the smallest budget fell to $$0.910$$, consistent with losing useful divisions but without hidden event counts to verify that cause, and the rest tied; 08-05 gave five ties, and its $$0.921$$ arm, a re-weighting of the two division models, became the incumbent on a narrow local lead in a sweep written down in advance.
+On 08-04 the smallest budget fell to $$0.910$$, consistent with losing useful divisions but without hidden event counts to verify that cause, and the rest tied; on 08-05 all five tied the previous best of 0.920, and the $$0.921$$ arm, a re-weighting of the two division models, became the incumbent on a narrow local lead in a sweep written down in advance.
 
 The matched checks detected a larger package effect from adding the division stage than from its nearby settings. On 08-10 this became C9: select with fold-pure out-of-fold evidence and test a matched candidate on Public against a written expectation. The protocol described Public as target-domain feedback, not a parameter optimizer.
 
@@ -304,6 +304,8 @@ $$
 
 Every fold held movies from both embryos: movie-out, which cannot estimate performance on an unseen embryo.
 
+Suppose an embryo contributes 128 movies, split evenly into groups of 32. When one fold of 32 movies is evaluated, the other 96 movies from that embryo remain in training. The movies are new to the model, but the embryo is familiar.
+
 ![Schematic of four prefix-balanced folds, each holding both embryos, against two embryo-out folds]({{ site.baseurl }}/assets/img/posts/2026-08-16-biohub-working-note-4/fig-03-fold-construction.png)
 _Figure 2. The four-fold replay behind the fortnight's largest numbers balanced every fold across both embryos. The contract frozen on 08-10 holds out one whole embryo per fold._
 
@@ -359,17 +361,17 @@ Of the $$13{,}559$$ misses:
 | a node inside the gate, lost to assignment competition | 102 | 0.75% |
 {: #biohub-table-5 .biohub-table .biohub-numeric style="--c1: 64%; --c2: 18%; --c3: 18%; --table-min: 0; --label1: 'class'; --label2: 'count'; --label3: 'share'" }
 
-The distance analysis weakened a simple matching explanation. A found cell lands at a median of $$2.24\,\mu\mathrm{m}$$ from its node, but a missed cell's nearest predicted node sits at a median of $$9.60\,\mu\mathrm{m}$$, against a median cell spacing of $$24.99\,\mu\mathrm{m}$$. Those medians do not identify whether the nearest node is a displaced detection of the missed cell or a different cell; that would require examining the individual matches.
+The distance analysis weakened a simple matching explanation. A found cell lands at a median of $$2.24\,\mu\mathrm{m}$$ from its node, but a missed cell's nearest predicted node sits at a median of $$9.60\,\mu\mathrm{m}$$, compared with a median nearest-neighbor distance of $$24.99\,\mu\mathrm{m}$$ among annotated cells in the same frame. Unannotated neighbors are absent from that calculation. Those medians do not identify whether the nearest node is a displaced detection of the missed cell or a different cell; that would require examining the individual matches.
 
-![Median distances on one axis: found cell to node 2.24 µm, gate 7 µm, missed cell to nearest node 9.60 µm, cell spacing 24.99 µm]({{ site.baseurl }}/assets/img/posts/2026-08-16-biohub-working-note-4/fig-02-missed-cell-distances.png)
+![Median distances on one axis: found cell to node 2.24 µm, gate 7 µm, missed cell to nearest node 9.60 µm, annotated-cell spacing 24.99 µm]({{ site.baseurl }}/assets/img/posts/2026-08-16-biohub-working-note-4/fig-02-missed-cell-distances.png)
 _Figure 3. Medians from the 08-05 error anatomy of the replay baseline. A missed cell's nearest predicted node sits beyond the $$7\,\mu\mathrm{m}$$ gate, at a median of $$9.60\,\mu\mathrm{m}$$. Distance alone does not establish its identity._
 
-Crowding: the densest spacing bin has a miss rate of $$23.0\%$$ but holds only $$339$$ misses, $$2.5\%$$ of the total.
+In the closest spacing bin among annotated cells, the miss rate is $$23.0\%$$ but holds only $$339$$ misses, $$2.5\%$$ of the total. Sparse annotations leave open the possibility that crowding in the full population contributes to missed detections.
 Most missed cells have no predicted point inside the matching gate. Reassigning edges alone cannot supply a missing matched endpoint: Note 3's question of which points exist, now with a number.
 
 ### 4.2 "Detection is not the bottleneck", and its retraction
 
-On 08-07 an association oracle measured how much of the shipped pipeline's score is locked behind detection: it keeps the predicted nodes, replaces the edges with ground-truth topology projected through the official matcher, and rescores, so an edge it still cannot place has an undetected endpoint.
+On 08-07 an association oracle measured how much of the shipped pipeline's score is locked behind detection: it keeps the predicted nodes, replaces the edges with ground-truth topology projected through the official matcher, and rescores, so an edge it still cannot place has at least one undetected endpoint.
 On the four labeled example movies distributed with the competition, the deployed graph had node recall $$0.983$$ and only $$0.89\%$$ of ground-truth edges unreachable, so detection looked non-binding, a detector retrain not worth its compute, and the schedule was changed.
 
 On 08-08 I checked those movies: they are copies of training movies the deployed models were trained on, so the $$0.89\%$$ is a **hold-in** number, measured on data the model has fit.
@@ -382,7 +384,7 @@ The diagnostic was then run on research replays from the same detection family w
 | research replay, embryo-out | 199 | 12.10% |
 {: #biohub-table-6 .biohub-table .biohub-records style="--c1: 52%; --c2: 18%; --c3: 30%; --table-min: 0; --label1: 'regime'; --label2: 'movies'; --label3: 'GT edges unreachable'" }
 
-Over 199 movies out of embryo, perfect association lifts the replay's $$0.7346$$ to $$0.9380$$: the label-assisted replacement gained about $$+0.20$$ on this fixed node set, while about one ground-truth edge in eight lacked a matched endpoint. This is potential within that diagnostic, not a gain a trainable association model was shown to attain.
+Over 199 movies out of embryo, perfect association lifts the replay's $$0.7346$$ to $$0.9380$$: the label-assisted replacement gained about $$+0.20$$ on this fixed node set, while about one ground-truth edge in eight lacked a match at one or both endpoints. This is potential within that diagnostic, not a gain a trainable association model was shown to attain.
 The claim was retracted and the schedule decision reversed; the corrected reading is that "association is the largest lever, and detection is probably binding near the top of the board", so part of what the board scores is set by points no association gain can add, an inference like that of section 2.3.
 
 Even the two rows on the same four movies differ on two axes: hold-in versus embryo-out weights, and the deployed pipeline versus the research replay. No comparison in this window separated those effects.
@@ -496,8 +498,8 @@ On 08-10 the protocol restricted Public to matched sanity checks with written ex
 1. Harmonic reverse-time association improved the replay by $$+0.0073273$$ over 199 embryo-out movies, both embryos positive; best of four predeclared candidates, all positive.
 2. On the board the field alone read $$0.913$$ against a written expectation of $$0.918$$, a tie with its forward control ($$0.912$$); with a division stage, also a tie ($$0.916 \to 0.917$$).
 3. Collapsing every fork under an exclusive division stage cut division false positives from $$587$$ to $$67$$, retained $$99.30\%$$ of the edge gain and reached $$+0.0106431$$ (board: $$0.920$$ against $$0.917$$ at the same $$0.012$$ budget, at the later rule's investigation boundary; $$0.919$$ at twice the budget, a tie).
-4. The division stage moved the board by four thousandths with either field, where the replay credited it with $$+0.0010142$$: a direction on two rounded pairs, not a rate.
-5. Adjacent operating points of the division stage are indistinguishable on the board: four ties and one collapse on 08-04, five ties on 08-05.
+4. The division stage moved the board by four thousandths with either field, where the replay credited it with $$+0.0010142$$: a direction from two pairs of displayed scores, not a rate.
+5. Adjacent operating points of the division stage are indistinguishable on the board: four ties and one collapse on 08-04, five ties against the previous best of 0.920 on 08-05.
 6. On the replay baseline, $$99.25\%$$ of the $$13{,}559$$ missed annotated cells had no predicted node inside the $$7\,\mu\mathrm{m}$$ gate.
 7. The deployed hold-in graph left $$0.89\%$$ of GT edges unreachable; the embryo-out research replay left $$8.79\%$$ on the same four movies and $$12.10\%$$ over 199. Both the training regime and pipeline changed, and the original claim was retracted.
 8. The ablation headlines were artifacts of a division term with $$2$$ true positives; on edges the ranking survived.

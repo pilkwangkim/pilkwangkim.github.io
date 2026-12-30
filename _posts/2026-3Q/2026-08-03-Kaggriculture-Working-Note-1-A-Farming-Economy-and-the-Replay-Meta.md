@@ -45,7 +45,9 @@ $$
 T = 720, \qquad d_t = \left\lfloor \tfrac{t}{24} \right\rfloor, \qquad h_t = t - 24\,d_t .
 $$
 
-Every turn, each of your field units — one farmer plus up to a dozen hired hands — takes exactly
+Days run from 0 through 29.
+
+Every turn, each field unit, including the farmer and any hired hands, takes exactly
 one action: move a cell, plant, water, harvest, fertilize, feed, care, build a coop or pasture,
 dig out a weed, or pick up / drop inventory at the shed. On top of that you may queue up to ten
 market orders per turn: buy seeds and animals at fixed prices, sell produce at a floating price,
@@ -59,37 +61,29 @@ items, with any overflow **silently discarded**. Plants must be watered and anim
 day*; miss two consecutive days and the plant becomes a weed, the animal walks off the map,
 unrecoverable. The whole game is a scheduling knife-edge dressed up as a farm.
 
-Here is my agent playing a full season against the built-in starter bot, one frame per day:
-
-<img src="{{ site.baseurl }}/assets/img/posts/2026-08-03-kaggriculture-working-note-1/fig-02-season-path.gif" alt="A full 30-day season, one frame per day: farm state, inventory, bank trajectories, and market prices" width="94%">
-
-The farm fills, the herd assembles, the bank curves diverge. Thirty days in forty-five seconds.
-
 ### 2. What every crop pays
 
 The production side is a small table of assets with very different shapes. One-time crops (wheat,
-carrot, melon) grow, get harvested once, and vanish. Ongoing producers (tomato, strawberry,
-animals) yield on a schedule for as long as you keep servicing them.
+carrot, melon) grow, get harvested once, and vanish. Tomatoes and strawberries produce on a schedule up to four times, then turn into weeds the next day. Well-fed animals keep producing throughout the season.
 
 | Asset | Cost | Base price | First yield | Cadence | Rough value per tile-day |
 |---|---:|---:|---:|---|---:|
 | Wheat | 10 | 25 | day 2 | once | modest but fast |
 | Carrot | 20 | 35 | day 2 | once | modest |
-| Tomato | 50 | 60 | day 8 | daily | high |
-| Strawberry | 100 | 120 | day 10 | every 2 days | high |
-| Melon | 80 | 250 | day 10 | once | spiky |
+| Tomato | 50 | 60 | day 8 | daily, up to 4 times | similar to wheat and carrot |
+| Strawberry | 100 | 120 | day 10 | every 2 days, up to 4 times | modest at base price, higher in a tight market |
+| Melon | 80 | 250 | day 10 | once | highest among crops, in one spike |
 | Goose / egg | 300 (+coop) | 50 | day 4 | daily | steady |
 | Cow / milk | 400 (+pasture) | 160 | day 8 | every 2 days | high |
 | Sheep / wool | 500 (+pasture) | 200 | day 6 | every 3 days | spiky |
 
-Care compounds. For one-time crops, watering during the second half of the growth window adds one
-extra unit per day — two if fertilized — so a well-serviced melon tile is not a 1-unit tile but a
-6-unit, \\$1,000-gross tile. Animals bank a +2 yield bonus for every day they are both fed *and*
-cared for, paid out at the next production tick. Skimping on service doesn't just risk losses; it
-quietly halves your yield curve.
+At base prices with daily watering and no fertilizer, subtract seed cost and divide by days occupied, including planting day. For a day-0 planting, leave wheat and carrots in the ground past their first harvestable day. Collecting 4 wheat on day 4, 3 carrots on day 3 and 6 melons on day 10 gives roughly \\$18 per tile-day for wheat, \\$21 for carrots, \\$16 for tomatoes, \\$22 for strawberries and \\$129 for melons. Selling all four strawberries at the \\$197 quote in section 4 would raise their return to about \\$40 per tile-day.
 
-And animals eat wheat daily, which couples the livestock economy to the crop economy: a
-fourteen-animal herd burns a wheat-tile's worth of output every single day, all season. You either
+Watering a one-time crop during the second half of its growth window adds one unit a day, or two with fertilizer. The caps are 6 wheat, 4 carrots and 6 melons. Water alone on days 6–10 brings a melon tile from one unit to six by its first harvest, grossing \\$1,500 at base price.
+
+Animals bank one bonus unit per day they are both fed and cared for. Production pays out previously banked bonuses on top of the base unit before banking that day's bonus. A cow under continuous care yields three milk per two-day cycle.
+
+Fourteen animals eat fourteen wheat every day. Even with immediate replanting on a four-day cycle, that takes fourteen tiles at four wheat each, or ten at the fertilized cap of six. You either
 grow that feed, or you buy it on a market whose price is drifting upward the whole time. Keep this
 coupling in mind — it becomes the main character of Part IV.
 
@@ -98,16 +92,17 @@ coupling in mind — it becomes the main character of Part IV.
 ### 3. The market is the game
 
 Prices are not fixed. Every product has a shared market inventory that starts at
-$I_0 = 10{,}000$ units, and the sell price is a monotone curve around that equilibrium:
+$I_0 = 10{,}000$ units, and the sell price rises with scarcity and falls with a glut.
 
 $$
-p_r(I)=\max\!\Bigl(1,\ \operatorname{round}\widetilde p_r(I)\Bigr),
-\qquad
+\begin{gathered}
+p_r(I)=\max\!\Bigl(1,\ \operatorname{round}\widetilde p_r(I)\Bigr),\\[4pt]
 \widetilde p_r(I)=
 \begin{cases}
-b_r+\alpha_r^{-}\,f_r^{-}(I_0-I), & I<I_0 \quad (\text{scarcity} \Rightarrow \text{price up}),\\[2pt]
-b_r-\alpha_r^{+}\,f_r^{+}(I-I_0), & I\ge I_0 \quad (\text{glut} \Rightarrow \text{price down}).
+b_r+\alpha_r^{-}\,f_r^{-}(I_0-I), & I<I_0,\\[2pt]
+b_r-\alpha_r^{+}\,f_r^{+}(I-I_0), & I\ge I_0.
 \end{cases}
+\end{gathered}
 $$
 
 The shape functions $f\in\{\text{linear},\ \text{sq},\ \sqrt{\ },\ \log\}$ differ per product *and
@@ -118,14 +113,12 @@ per side of the curve*, and this asymmetry is where the strategy lives:
 | Wheat | 25 | log | almost immune — absorbs oversupply |
 | Egg | 50 | log | almost immune |
 | Tomato | 60 | sqrt | moderate |
-| Strawberry | 120 | linear (steep) | crashes |
-| Milk | 160 | linear (steep) | crashes |
-| Wool | 200 | **sq** | crashes hard |
-| Melon | 250 | **sq** | crashes hardest |
+| Strawberry | 120 | linear (steep) | steep, floor at +62 units |
+| Milk | 160 | linear (steep) | steep, floor at +76 units |
+| Wool | 200 | **sq** | flat at first, floor at +59 units |
+| Melon | 250 | **sq** | flattest at first, floor at +158 units |
 
-A staple like wheat barely notices a glut. A premium product goes off a cliff: in the frontier
-game I dissect in Part IV, a 42-unit melon dump walks the price from \\$276 down to \\$232 inside
-nine turns, and the two players' combined milk sales — 459 units into a thin, steep curve — realize
+A staple like wheat barely notices a glut. At 42 units above equilibrium, strawberries fall from \\$120 to \\$39, milk from \\$160 to \\$72, and wool from \\$200 to \\$98. Melons only slip from \\$250 to \\$232. In the frontier game in Part IV, one player sold 42 melons over nine turns while the market moved from \\$276 to \\$232. Across the game, the two players' combined milk sales — 459 units into a thin, steep curve — realize
 barely half of base price. In one of my own instrumented games the wool price spent **nineteen
 consecutive turns pinned at \\$1**, because combined sales ran roughly five times deeper than the
 order book.
@@ -137,8 +130,7 @@ Three more mechanics complete the market picture:
 - **Quoting is fair.** Buys are quoted at post-trade inventory and sells at pre-trade inventory,
   so an immediate buy-then-sell round trip nets exactly zero. There is no free arbitrage loop —
   which becomes an important plot point later.
-- **The town props everything up.** An NPC town consumes a little of every product on a schedule
-  — and its appetite roughly doubles by day 10 and quadruples by day 20 as shops unlock. Wheat
+- **The town props everything up.** Under the August 3 rules the town center consumes every product except fertilizer every 12 turns. Its consumption doubles on day 10 and doubles again on day 20. Separately, a new shop opens every three days and buys the products it stocks every four turns. Wheat
   drifts from \\$25 into the mid-\\$50s over a season largely on town demand alone. Every seller in
   the game is, in effect, front-running the town's growing hunger.
 
@@ -150,9 +142,9 @@ the two players is the shared market curve and the shared town demand. Your sale
 opponent's price tomorrow — and that is the *entire* extent of the player-versus-player game.
 
 It looks like this in practice. Below is a real ladder episode between two ~2,650-rated players,
-captured at day 22 — the game I will take apart move by move in Part IV:
+captured on day 21. The figure's one-based title calls it day 22.
 
-<img src="{{ site.baseurl }}/assets/img/posts/2026-08-03-kaggriculture-working-note-1/fig-04-board-day21.png" alt="A real frontier episode at day 22: two nearly identical strawberry-flooded farms, banks within $1,000 of each other" width="94%">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-08-03-kaggriculture-working-note-1/fig-04-board-day21.png" alt="A real frontier episode at day 21: two nearly identical strawberry-flooded farms, banks within $1,000 of each other" width="94%">
 
 Two farms, nearly mirror images — strawberry walls, identical pasture cores, banks within a
 thousand dollars of each other after 22 days. Hold that thought; the *reason* they are mirror
@@ -219,13 +211,13 @@ $$
 $$
 
 so that "an animal will escape tonight" can never lose to "this melon is worth harvesting" no
-matter what the dollar columns say. Assignments consume an *inventory shadow* as they are made —
+matter what the dollar columns say. The remaining five tiers are only 100–750 apart, so value and distance can change the order. Assignments consume an *inventory shadow* as they are made —
 a worker assigned to feed reserves the wheat it will use, a plant mission reserves its seed — so
 two workers can never spend the same item, and each unit and each mission is matched at most once
 per turn.
 
-Labor itself is priced by the game, and the pricing is beautifully hostile: the $n$-th hire of a
-day costs a Fibonacci wage, so a twelve-hand day costs $C(12)=\sum_{n<12}F_n=376$ while the
+Under the [engine’s hiring rule](https://github.com/Kaggle/kaggle-environments/blob/abfc0e58bc3b836ee00a41dfb8b60d95d698a6e1/kaggle_environments/envs/kaggriculture/kaggriculture.py#L658-L677), $n$ counts hands already hired today, excluding the farmer. Default wages start at 1, 1, 2, 3, 5 and follow the Fibonacci sequence. A
+twelve-hand day costs $C(12)=\sum_{n<12}F_n=376$ while the
 *thirteenth* hand alone costs $F_{12}=233$ — more than half the entire twelve-hand payroll, for
 one extra pair of hands. The policy sizes its workforce against the job ledger:
 
@@ -234,23 +226,14 @@ H_t^{*}=\min\!\Bigl(\overline H(d_t),\ \max\bigl[H^{\mathrm{floor}},\ \lceil (J_
 $$
 
 jobs due plus a double weight on assets one missed service away from loss, seven services per hand
-per day, capped by a maturity-dependent ceiling. Whether that thirteenth Fibonacci hand ever pays
-for itself is a question Part IV answers with a ledger.
+per day, capped by a maturity-dependent ceiling. For example, 18 jobs and 2 crops at risk give (18 + 2 × 2) / 7 = 22 / 7. Rounding up gives 4 hands before applying the floor and cap.
+
 
 {% include interactive/article-lab.html id="kaggriculture-wages" %}
 
 ### 7. A day in the life
 
-The same machinery, zoomed into a single day — every hourly routing decision on day 21, when the
-farm is at full sprawl:
-
-<img src="{{ site.baseurl }}/assets/img/posts/2026-08-03-kaggriculture-working-note-1/fig-03-day21-routing.gif" alt="Hour-by-hour worker routing on day 21: positions, issued actions, pending jobs, carried stock" width="94%">
-
-Watching this loop taught me more than any aggregate metric. You can see the morning fan-out from
-the shed, watering routes threading the strawberry wall, harvest convergence, the inventory
-shuttle — and you can also see workers standing still. I later measured that idle share
-precisely: my units burn **17.9% of their turns doing nothing**, and that number turns out to be
-the single most expensive line in the whole system. Part IV puts a dollar figure on it.
+In the replays, workers fan out from the shed at dawn, water the strawberry rows and carry ripe fruit back to storage. Across my agent's games, **17.9% of farmer and worker actions were PASS**, compared with 5.1% for frontier winners.
 
 ### 8. Where that lands on the ladder
 
@@ -298,12 +281,14 @@ and a very specific strategy becomes available.
 Several of the highest-scoring public notebooks contain, at their core, an agent like this:
 
 ```python
-TRACE_ACTIONS = [ ... 720 entries, verbatim from a recorded winning seat ... ]
+TRACE_ACTIONS = [steps[t + 1][seat]["action"] for t in range(len(steps) - 1)]
 
 def agent(obs, config=None):
     step = min(int(obs.get("step", 0) or 0), len(TRACE_ACTIONS) - 1)
     return copy.deepcopy(TRACE_ACTIONS[step])
 ```
+
+Replay row $t$ pairs an observation with the action that produced it. The action to take at $t$ is in row $t+1$, giving 719 decisions from 720 rows.
 
 That is the whole policy. It reads **nothing** from the observation except the turn number. It
 replays, action by action, one seat of one recorded game between two ~2,600-rated players — and it
@@ -332,10 +317,7 @@ I found this genuinely puzzling at first: a fixed tape, facing arbitrary opponen
 random seeds, should break. It does not, for four reasons I could verify directly.
 
 **(a) The game is nearly solitaire.** Since no action can touch the opponent's farm, a tape's
-production program executes almost identically no matter who sits across from it. In my
-instrumented runs, the same tape produced *one* identical action-hash across different opponents
-and both seats — twenty-four games, one behavior. Its bank varies only through the shared market,
-a second-order effect.
+production program executes almost identically no matter who sits across from it. Weed locations and shop order can still vary, and the opponent’s trades affect my bank through the shared market.
 
 **(b) Invalid actions are silent no-ops.** If a weed occupies a tile the tape wants to plant, the
 action simply does nothing; the engine doesn't fault, doesn't penalize, doesn't drift. Weeds spawn
@@ -399,12 +381,12 @@ quantities, sits in a literal Python list that can be parsed without executing a
 
 ```python
 # statically derived from one public tape (no cells executed):
-#   late wheat buy program : turns 553-641, ~168 units   <- feed logistics, at peak prices
-#   melon dump             : turns 262-264, 24 units     <- straight into a sq-shaped glut curve
+#   late wheat buy program : turns 553-641, ~168 units   <- peak prices, more than feed needs
+#   melon dump             : turns 262-264, 24 units     <- about $6 off if starting at equilibrium
 #   wool batch             : late-game, into the same thin book as mine
 ```
 
-If your opponent will, deterministically, buy 168 wheat late and dump 24 melons on day 11, you can
+If your opponent will, deterministically, buy 168 wheat late and sell 24 melons across days 10 and 11 (turns 262–264), you can
 position against it: sell into their buys, deepen the gluts their sales land in, withhold and
 re-time your own sales around their schedule. I built all three families of counter-response and
 ran them against the tapes under paired benchmarks. The results were not what I expected, and
@@ -415,23 +397,21 @@ they reshaped how I think about this game — that is Part IV.
 
 ### 13. One game, replayed bit-exact
 
-I took the source episode of one public tape — the day-22 board from Part I, a real ladder game
+I took the source episode of one public tape — the day-21 board from Part I, a real ladder game
 between two ~2,650-rated players — and re-ran all 719 transitions through the engine, verifying
 **zero mismatches**, seeded weed rolls included. With the replay bit-exact, every dollar of the
 outcome can be attributed.
 
-The two seats ran near-identical programs — 494 of 720 turns byte-identical, the same lineage on
+The two seats ran near-identical programs — matching farmer and worker actions in 494 of 720 replay rows, the same lineage on
 both sides of the board. Both rode the same wheat carry-trade: buy roughly a thousand units of
 wheat across the season while town demand walks the price from \\$25 to \\$56, sell ~880 units back
 at an average 1.8× base. Both dumped melon in the same window. Both drowned the milk market
 together — 459 combined units realizing barely half of base price, the one shared inefficiency of
 the whole frontier program, and a note-to-self for a future edge.
 
-The margin was a dead heat, within \\$270, through day 28. **Day 29 alone decided the game,
-+\\$7,256.** The winner had replanted 29 wheat tiles on day 26 — \\$320 of seed — harvested 99 units
-on days 28–29, fed its herd from its own harvest, and sold the surplus into the season-end price
-peak at ~\\$56. The loser, its farm empty, bought \\$8,612 of feed wheat at \\$53–56 over the same
-days. Final banks: \\$112,154 versus \\$105,168. Same program, one extra late decision, entire game.
+The eventual winner trailed by \\$270 at the end of day 28. **Day 29 alone swung the margin by \\$7,256.** The final balances were \\$112,154 and \\$105,168.
+
+The winner replanted 29 wheat tiles on day 26 and three more on day 27, spending \\$320 on 32 seeds. Harvests on days 28–29 yielded 99 wheat. With existing inventory the winner sold 104 units for \\$5,805 on day 29. The other player bought \\$8,612 of wheat at \\$53–56 on days 26–28. Both traded wheat as well as feeding their herds, so gross purchases alone miss the effect. Over the full game, wheat sales less purchases and seeds came to −\\$2,763 versus −\\$8,726. The difference of \\$5,963 accounts for about 85% of the final \\$6,986 margin.
 
 ### 14. The gap ledger
 
@@ -445,7 +425,7 @@ decomposes cleanly:
 |---|---:|---|
 | Wheat cycle | **51%** | They *grow* their feed — 66 wheat plantings across the season, including a day-25/26 replant wave sold at the late peak. I was *net-buying* 200+ units of feed and churning ~1,000 units of pointless buy/sell late-game |
 | Strawberry volume | 16% | They hold 40 strawberry tiles from day 15; I plateau at 33. Pure production — my sale timing was already right |
-| Hired-labor waste | 14% | My 13th hand costs \\$233/day while my workers idle 17.9% of turns; winners run 12 hands at 5.1% idle |
+| Hired-labor waste | 14% | My 13th hand costs \\$233/day and PASS accounts for 17.9% of farmer and worker actions. Winners hire 12 hands with a PASS share of 5.1% |
 | Melon cadence | ~13% | They roll melon sales through the mid-game and replant a few tiles; I dump in two bursts |
 
 Equally useful were the **non-levers** the account ruled out: wool price realization (identical to
@@ -487,6 +467,8 @@ same thing as optimizing the margin, and some of your inefficiencies are, secret
 I now refuse to delete any "waste" from the policy until a paired benchmark prices its denial
 value.
 
+Net wins count losses turned into wins minus wins turned into losses. A net gain of 8 alone cannot tell us how many outcomes changed in total or how uncertain the improvement is.
+
 ### 16. What actually survived: gated adaptation
 
 Out of everything I tried this week, exactly one intervention was win-positive at scale — 768
@@ -526,8 +508,8 @@ The methodology mattered as much as the idea, so let me spell it out:
 
 Nothing in this note is gradient-based yet, but the scaffolding is deliberately RL-shaped:
 trajectories under a strict observation/action contract, faithful frozen opponents, paired
-off-policy-style evaluation with holdout seeds, and a 20-GB-per-day corpus of expert games — the
-day I analyzed decomposes into 13 million observation-action rows. The obvious next rungs sit
+simulator evaluation on holdout seeds, and a 20-GB-per-day corpus of expert games — the
+787 games in the day I analyzed yield about 1.13 million seat-turn samples ($787 \times 2 \times 719$). The obvious next rungs sit
 directly on this base: behavior-cloning the frontier program instead of hand-porting its
 parameters one by one; learning the sale-timing policy that the market coupling rewards, where my
 hand-written rules are demonstrably crude; and eventually letting a learned value function price
@@ -547,12 +529,12 @@ Current state, in one screen:
   the ladder's opponent pool is not my local panel, and I want the disagreement measured rather
   than assumed;
 - and a clear next target: **labor**. Every production lever I ported from the frontier program
-  underperformed its paper value for the same reason — my workers idle 17.9% of turns and the
-  frontier idles 5%. Until the scheduler closes that gap, the wheat wave and the 40-tile
+  underperformed its paper value for the same reason — my PASS share is 17.9% versus 5.1% for
+  frontier winners. Until the scheduler closes that gap, the wheat wave and the 40-tile
   strawberry ramp are cheques the labor force can't cash.
 
-Part 2 will be about that: making eleven hands do the work of thirteen, what the live A/B says
-about local benchmarks versus the real opponent pool, and what happens to the replay meta as the
-ladder starts punishing predictability.
+To get eleven hands to do the work of thirteen, I first need to find the hours when jobs pile up.
+The selling schedule may also need to change as opponents learn to anticipate a replay bot’s moves.
+
 
 *Series: Kaggriculture Working Notes — Part 1.*

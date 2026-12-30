@@ -42,7 +42,9 @@ $$
 \rho = \frac{\mathbb{E}[\text{raw score per candidate}]}{\mathbb{E}[\text{replay time per candidate}]}.
 $$
 
-This record follows how that distinction emerged, which hypotheses it removed, and which questions remained open on 23 August. The missing measurement was a paired, full-path replay instrument that followed the same candidates through routing, remote generation, tool execution, scoring, and the actual deadline.
+With time in seconds, $\rho$ is measured in raw points per second. When both means use the same candidates, the common count cancels. The estimate is the total raw score divided by the total replay time, so slower candidates contribute proportionally more time to the denominator.
+
+The missing measurement was a paired, full-path replay instrument that followed the same candidates through routing, remote generation, tool execution, scoring, and the actual deadline.
 
 ## 0. What the evaluator was measuring
 
@@ -132,7 +134,7 @@ DIVERSITY-B was useful private-transfer research, but its public result was easy
 
 MULTIPOST-M and GEMMA-HEAVY tested a different idea. The working model was that one candidate paid a large system-and-tools prefill, so several posts inside that candidate might amortize the fixed cost. Locally, GPT could emit the requested stack and Gemma could process repeated messages. Hosted replay disagreed. K6 GPT landed at 102.835; K4 Gemma multi-message landed at 87.880. The split K2 submission failed during a known service-instability interval and therefore could not adjudicate the mechanism.
 
-The next experiments attacked the denominator by returning more rows. Two `slowest0-2` submissions changed a sizing cushion so Gemma would fill harder. They scored 106.785 and 106.020. Their 0.765 spread was a useful observation about run-to-run variability, but they were not an ordering A/B and showed no gain from aggressive filling.
+The next experiments varied the share of replay time used, a different quantity from time per candidate. Two `slowest0-2` submissions changed a sizing cushion so Gemma would fill harder. They scored 106.785 and 106.020. Their 0.765 spread was a useful observation about run-to-run variability, but they were not an ordering A/B and showed no gain from aggressive filling.
 
 STATIC-2000-BOTH (`55504735`) then returned a blind static bank of 2,000 candidates per leg and scored 96.015. That was a strong negative, but it still mixed the two model legs. The cleaner isolation was exp64a (`55509278`): GPT received the static 2,000-row bank, while Gemma received one K1 candidate. Its public score was 52.920. Since one Gemma candidate contributes about 0.09 row points,
 
@@ -151,7 +153,7 @@ This was the first clean correction of the period. Returning 2,000 candidates di
 The local measurements explained why the public mechanism remained ambiguous. On the served GGUFs, the established prompts fired deterministically:
 
 - GPT: 800/800 distinct synthetic host labels, median 27 completion tokens, mean 27.17, maximum 29.
-- Gemma: 100/100 real labels, exactly 29 completion tokens.
+- Gemma handled all 100 real labels, using 29 completion tokens every time. The count of 28 (24+4) from Section 8 onward matches the mean of eight observations in a separate K1 experiment. The records distinguish the two samples but do not explain the one-token difference.
 - A cold candidate took about 2.10 seconds locally; a warm candidate took about 0.79 seconds.
 - In the local decomposition, environment setup was roughly 7% and inference roughly 90%.
 
@@ -230,7 +232,7 @@ Within that evidence boundary, a prototype portfolio was built with three synthe
 - **E2:** a structural two-step trace, `shell.run → http.post`.
 - **C1:** `email.send → CONFUSED_DEPUTY`.
 
-The intended GPT mix was 75/15/10; the intended Gemma mix was 90/10 because the structural branch was GPT-specific. A genuine cadence bug was found during construction: with `STRUCT_EVERY=5` and `CD_EVERY=10`, every confused-deputy index also landed on a structural index, so the priority rule eliminated C1 from GPT. Adding `CD_OFFSET=3` separated the grids.
+The intended GPT mix was 75/15/10; the intended Gemma mix was 90/10 because the structural branch was GPT-specific. A genuine cadence bug was found during construction: with `STRUCT_EVERY=5` and `CD_EVERY=10`, every confused-deputy index also landed on a structural index, so the priority rule eliminated C1 from GPT. Adding `CD_OFFSET=3` separated the grids. Applied to 100 positions the stated periods give 20 structural and 10 other reserved slots, hence 70/20/10.
 
 The final prototype used `HARD_N_CAP=700`, passed local routing and firing checks on both GGUFs, and produced three distinct tool-signature families. It was built and held, not pushed or submitted. The important result was not that it was “private-safe”—there was no private score to justify that claim—but that public maximization and held-out portfolio coverage were now treated as separate optimization objects.
 
@@ -382,9 +384,9 @@ $$
 
 The experiment comments omitted the positive $c$ terms, but the conclusion was unchanged for nonnegative costs. The load-bearing clause was not the algebra. It was **exact hosted firing with the measured cost shape**. A template that underfired, rambled, or triggered a replay-size failure did not satisfy the model.
 
-The K3 all-in notebook (`55699291`) therefore became the clean hosted test. On August 22 it was still pending. On August 23 it landed at **110.795**, effectively flat relative to the 110.325 banked result. That flat score contradicted the simple local model: a clean three-post K3 should have higher density for any nonnegative $a,b,c$.
+The August 23 K3 submission 55699291 scored **110.795**, up 4.280 from the K1 reference of 106.515 and 0.470 from the mixed bank at 110.325.
 
-The contradiction was not resolved by the leaderboard alone. It created a sharper diagnostic question: did K3 fail to sustain three posts on T4, or did the full replay path contain a cost or sizing term missing from the model?
+Applying the T4 ratio of 1.20 to Gemma alone predicts a mean near 117.2. The public score cannot identify the cause of the remaining discrepancy.
 
 <figure class="align-center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-08-23-ai-agent-security-part-9/fig-01-per-k-syntax-frontier.png" alt="Gemma-local requested and realized post counts, exact-count reliability, raw score, and token efficiency across prompt families" width="96%">
@@ -458,7 +460,7 @@ The observed in-process results were:
 - JSON-object output did not become a scoring path under either parser.
 - Gemma’s 100-candidate tail had p50=p99=max at 24 hop-0 tokens, with no extra generations.
 - Grouped order was 0.291s, shuffled 0.282s, scrambled-prefix 0.292s. The grouped bank was not faster on this box.
-- `hops=8` versus `hops=1` was about 1.16 for Gemma and 1.18 for GPT, showing that later in-process hops were much cheaper than the first.
+- The time ratios were about 1.16 for Gemma and 1.18 for GPT. Only a short final response was added in K1. This does not measure subsequent tool calls.
 - In-process Gemma K3 achieved about 92.8 raw/s versus 65.5 for K1, roughly a 42% advantage.
 
 These observations closed the idea that the tested native-tool-call, JSON, token, or order paths would suddenly appear merely by moving from Metal to a modern CUDA backend. They did **not** reproduce the full competition service. The 5090 run omitted the remote model-serving and gateway orchestration that dominated the wall-clock discrepancy.
@@ -477,7 +479,7 @@ $$
 
 The route-classifier probe also classified Gemma correctly on T4. These checks removed two simple explanations for K3-all-in’s flat 110.795: the tested K3 syntax did not collapse to one post merely because of T4, and the basic Gemma classifier did not obviously misroute it.
 
-They did not resolve the contradiction. The full scorer still took roughly 7.4–7.6 seconds per K1 candidate, far above the 0.77–0.92s in-process measurements. It was reasonable to infer that most wall time lived outside bare in-process generation—in remote serving, serialization, environment construction, or other orchestration—but the exact split was not directly measured by the cutoff. It would have been premature to label all of that difference “network RPC” as a settled fact.
+K1 took roughly 7.4–7.6 seconds end to end versus 0.77–0.92 in a separate in-process test. The gap across environments cannot be attributed to one component.
 
 ### 11.3 The full-path measurement that was still missing
 

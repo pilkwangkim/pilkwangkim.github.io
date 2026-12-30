@@ -10,7 +10,7 @@ lang: ko
 translation_key: markdown-chirpy-cheat-sheet
 ---
 
-`hidden: true`로 설정한 글은 블로그 목록에 표시되지 않습니다. 이 페이지를 다시 열려면 주소를 북마크해 두세요.
+`hidden: true`로 설정한 글은 블로그 목록에 표시되지 않습니다. 주소를 알면 열 수 있으니 나중에 다시 보려면 북마크해 두세요. 목록에서 숨겨도 접근 권한까지 제한되지는 않습니다.
 
 ---
 
@@ -19,7 +19,7 @@ translation_key: markdown-chirpy-cheat-sheet
 - **굵게(Bold)**: `**텍스트**` (단축키: `Ctrl + B`)
 - *기울임(Italic)*: `*텍스트*` (단축키: `Ctrl + I`)
 - ~~취소선(Strikethrough)~~: `~~텍스트~~`
-- `인라인 코드`: 문장 중간에 `변수명` 강조 (백틱 ` 사용)
+- `인라인 코드`: 문장 안에서 변수명을 표시하려면 양쪽에 백틱을 하나씩 붙입니다.
 
 ---
 
@@ -30,13 +30,20 @@ translation_key: markdown-chirpy-cheat-sheet
 
 ### 인라인 수식 (본문 중간)
 문장 안에 $E = mc^2$처럼 수식을 넣으려면 수식 앞뒤에 달러 기호(`$`)를 하나씩 붙이세요.
-`$ \vec{F} = m\vec{a} $`
+
+입력한 식과 표시 결과를 나란히 비교해 보세요.
+
+| Markdown | 수식 |
+|---|---|
+| `$E = mc^2$` | $E = mc^2$ |
+| `$\vec{F} = m\vec{a}$` | $\vec{F} = m\vec{a}$ |
+{: .article-example-table }
 
 ### 블록 수식 (별도 줄)
 수식을 별도 줄에 표시하려면 수식 앞뒤에 달러 기호를 두 개씩 붙이세요.
 
 $$
-i\hbar \frac{\partial}{\partial t} \Psi = \hat{H} \Psi
+\int_{-\infty}^{\infty} e^{-x^2} dx = \sqrt{\pi}
 $$
 
 **작성법:**
@@ -76,7 +83,7 @@ $ git push origin main
 `![설명](/assets/img/sample.png)`
 
 ### 크기 및 정렬 조절
-이미지 주소를 닫는 괄호 뒤에 `{ ... }`를 붙입니다. Markdown 미리보기에서는 이 부분이 글자로 보일 수 있습니다.
+이미지 주소를 닫는 괄호 바로 뒤에 `{: .w-50 }`처럼 속성을 붙입니다. 일반 Markdown 미리보기에서는 속성이 그대로 보일 수 있으니 Jekyll로 빌드한 페이지에서 크기와 정렬을 확인하세요.
 
 - **너비 50%**: `![설명](/assets/img/file.png){: .w-50 }`
 - **너비 75%**: `![설명](/assets/img/file.png){: .w-75 }`
@@ -93,12 +100,17 @@ $ git push origin main
 > `>` 기호를 사용합니다.
 
 ### Chirpy 전용 프롬프트 (강력 추천 ⭐)
-`>` 뒤에 안내 문구를 쓰고 **바로 다음 줄**에 속성을 지정하세요.
+`>` 뒤에 안내 문구를 쓰고 **바로 다음 줄**에 속성을 붙입니다. 예를 들어 아래처럼 쓰면 첫 번째 팁 상자가 표시됩니다.
+
+```markdown
+> **팁** — VS Code에서 미리보기를 열려면 `Ctrl + K`를 누른 다음 `V`를 누르세요.
+{: .prompt-tip }
+```
 
 > **팁** — VS Code에서 미리보기를 열려면 `Ctrl + K`를 누른 다음 `V`를 누르세요.
 {: .prompt-tip }
 
-> **정보:** 이 기능은 Jekyll 4.0 이상에서 지원됩니다.
+> **정보** — `{: .prompt-info }`를 붙이면 이렇게 정보 상자가 표시됩니다.
 {: .prompt-info }
 
 > **주의:** `_config.yml` 파일은 함부로 수정하지 마세요.

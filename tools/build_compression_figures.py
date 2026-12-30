@@ -158,7 +158,7 @@ def cover(phone):
     c.path(f"M{right} {y1} V{bottom+block} H{end+5}", copper, 2.3, dash=True)
     c.text((end+right)/2, bottom+block/2+17, "−2", 49, copper, 500)
     c.path(f"M{left} {bottom+block+193} H{right}", navy, 2.5)
-    c.text(left, h-(153 if phone else 49), "Shannon entropy", 56 if phone else 51,
+    c.text(left, h-(153 if phone else 49), "Mean code length = entropy", 56 if phone else 51,
            INK, 400, "start", face=SERIF)
     c.text(left if phone else right, h-50,
            f"{len(streams[1])} ÷ {len(MESSAGE)} = {entropy:g} bits/symbol",

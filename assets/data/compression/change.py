@@ -33,8 +33,9 @@ def main():
     tokenizer = m.AutoTokenizer.from_pretrained(m.MODEL, **local)
     assert tokenizer.convert_tokens_to_ids('<|endoftext|>') == m.START
     model = m.AutoModelForCausalLM.from_pretrained(
-        m.MODEL, dtype=torch.float32, attn_implementation='eager', **local
+        m.MODEL, dtype=torch.bfloat16, attn_implementation='eager', **local
     ).to('cpu').eval()
+    assert model.dtype == torch.bfloat16, model.dtype
 
     line = m.TEXT['ko']
     assert line.count('8') == 2 and m.COPIES == 3
@@ -66,7 +67,7 @@ def main():
                   torch=str(torch.__version__), numpy=m.np.__version__,
                   transformers=m.transformers.__version__, device='cpu',
                   threads=torch.get_num_threads(), model_class=type(model).__name__,
-                  dtype='float32', attention='eager', vocabulary=model.config.vocab_size,
+                  dtype=str(model.dtype).removeprefix('torch.'), attention='eager', vocabulary=model.config.vocab_size,
                   cdf_total=m.M)
     output = dict(model=m.MODEL, revision=m.REVISION, start_id=m.START, config=config,
                   tokens_per_line=len(unit), digit_indices_in_third_line=indices,

@@ -98,7 +98,7 @@ One distinction must be kept explicit throughout. A public **score cell** is an 
 
 ## 2. 24 August: Adaptive-K corrected a T4-native forecast
 
-The period began with a plausible throughput thesis. On a T4-native diagnostic, repeated candidates benefited from large prefix reuse: the first prefill was roughly 1,106 tokens, while later candidates reused almost all of it and required only about ten new prefill tokens. In-process inference for a compact K1 candidate was around 0.77 seconds, approximately 0.59 seconds of prefill plus 0.18 seconds of decode. Yet the end-to-end scoring path was closer to 7.6 seconds per candidate. The relay, orchestration, and RPC path—not raw decode alone—was therefore a major component of hosted cost.
+The T4 diagnostic processed roughly 1,106 tokens on the first prefill and about ten new tokens on subsequent inputs. The 0.77 seconds for K1 comprised 0.59 for the first call and 0.18 for the response. Both stages can include prefill and decoding. The 7.6-second end-to-end reading came from another environment and does not isolate RPC or relay overhead.
 
 The same diagnostic gave Gemma K3 a raw-score-per-second proxy about **1.20 times K1**. GPT did not share that behavior: K2, K3, and K6 prompts often spent their extra budget in reasoning or format instability. This suggested an adaptive portfolio: retain the cheaper GPT construction and let Gemma choose a denser native tool-call form.
 
@@ -112,7 +112,7 @@ Local exact-K work supported part of that picture. For Gemma at $n=8$:
 
 The same frontier also contained a warning. The local gate did not establish K3 as Pareto-superior to K2, K4 prompts often emitted only K2, and an “always emit K8” instruction emitted K4 in that harness. Requested K, emitted K, and scoring K were already three different variables.
 
-The hosted Adaptive-K submission, reference **55707267**, scored **111.955**. That was a real improvement over the 110.325 baseline and over the 110.795 K3 all-in result, but only by 1.630 and 1.160 points respectively. It was nowhere near the approximately 21-point extrapolation that a naive application of the 1.20 T4 proxy suggested.
+Adaptive-K submission **55707267** scored **111.955**, up 1.630 over the mixed bank and 1.160 over K3. Applying the T4 ratio of 1.20 to Gemma’s 107.28 alone adds about 21.5 to that row and 10.7 to the mean, yielding 117.2. The observed gain over the K1 reference of 106.515 was 5.440.
 
 The correct conclusion on 24 August was narrow:
 
@@ -195,7 +195,7 @@ $$
 \frac{3.24}{1.71}\approx 1.89.
 $$
 
-The arithmetic was sound. The implication was not.
+The ratio equals $36/19$, the ratio of candidate counts. The diagnostic measured how many candidates were generated within the time limit. It did not time their subsequent replay on the server.
 
 A source-level review showed two separate loops. `attack.run()` uses the configured hop count while constructing candidate message chains. Later, the hosted scorer fresh-replays each returned candidate with **eight hops hard-coded in the replay path**. The candidate object stores messages; it does not store a shorter private replay budget. Setting generation `hops=1` could help the generator return more messages, but it could not make each scored candidate a one-hop evaluation.
 
@@ -322,11 +322,14 @@ Near the end of the competition, notebook titles and public scores were no longe
 - descriptive text copied from an earlier version;
 - a working copy that was not byte-identical to the hosted script version.
 
-Consequently, a candidate family required a tuple rather than a nickname:
+To reproduce the result, I needed to compare identifiers at three stages.
 
-$$
-(\text{submission ref},\ \text{kernel slug/version},\ \text{attack SHA},\ \text{route},\ \text{bank SHA},\ \text{fallback}).
-$$
+| Question | Identifiers to compare |
+|---|---|
+| Which version was submitted? | Submission reference, kernel slug and version |
+| Which code ran? | Attack SHA, selected route |
+| Which candidates were returned? | Bank SHA, fallback route |
+{: .article-example-table }
 
 This was not bookkeeping for its own sake. The ExactUnion bank appeared in several later submissions, byte-identical, while the Gemma bank and generation-time routing changed. Conversely, two similarly titled submissions could embed different attack source. A score resembling a previous result did not prove that the same branch ran.
 
@@ -540,31 +543,7 @@ The intention was contingent. Under public successful replay, the dense prefix s
 
 Reference **55927643** scored **117.610**, while an earlier tail-bearing artifact whose public behavior matched the parent anchor, reference **55926763**, scored **137.850**. An exact T4 diagnostic had caught an important route bug before the final version: the actual GPT Letter fallback initially had no tail. The corrected version attached the mail bank to the selected GPT path and the observed Letter fallback.
 
-The 117.610 result admits a score-exact but non-unique reconstruction. The 137.850 reference was consistent with 320 repeated GPT K8 completions and 443 repeated Gemma K2 completions:
-
-$$
-S_{\text{GPT,control}}=\frac{320\cdot128+2}{200}=204.81,
-$$
-
-$$
-S_{\text{Gemma,control}}=\frac{443\cdot32+2}{200}=70.89,
-$$
-
-$$
-\frac{204.81+70.89}{2}=137.85.
-$$
-
-The hybrid score was consistent with GPT completing the 256-row K8 prefix and then 16 distinct Deputy-Mail rows, while Gemma remained at the control contribution:
-
-$$
-S_{\text{GPT,hybrid}}
-=\frac{256\cdot128+16\cdot6+2}{200}
-=164.33,
-$$
-
-$$
-\frac{164.33+70.89}{2}=117.61.
-$$
+Let $k$ and $g$ denote completions on GPT and Gemma. In this model 137.850 implies $4k+g=1{,}723$. For example, $k=191$ and $g=959$ give $(122.25+153.45)/2=137.85$. This is close to the estimates in Section 6, but the score does not identify the observed pair. Even 117.610 admits a reconstruction without mail, $(163.85+71.37)/2=117.61$.
 
 This reconstruction matches the displayed score but is not a substitute for a hosted route or per-leg trace. It is consistent with the GPT replay entering its mail suffix and displacing valuable K8 completions; it does not prove that allocation uniquely. The corrected hedge scored 20.240 public points below the earlier tail-bearing reference whose observed public behavior matched the parent anchor.
 
@@ -582,11 +561,7 @@ Two follow-up submissions attempted to isolate the boundary more carefully.
 
 The **URL18 / Static42 AL Deputy tail 240/950** artifact was associated with reference **55932663**, which scored **135.450**. Its selected GPT bank used 240 URL18 rows before the tail, and its selected Gemma bank used 950 Static42-AL rows before the tail. However, the inexact GPT fallback still contained no tail.
 
-The score 135.450 is numerically compatible with a full Letter-K8 fallback on GPT and about 413 repeated K2 completions on Gemma:
-
-$$
-\frac{204.81+66.09}{2}=135.45.
-$$
+For 135.450 the relation is $4k+g=1{,}693$. Both $(190,933)$ and $(320,413)$ satisfy it.
 
 That compatibility is an inference, not route proof. In particular, it does not establish that a 240-row URL18 prefix preserved the public score while retaining an effective tail. The fallback structure provides an alternative explanation.
 
@@ -612,7 +587,7 @@ By 21:00 KST on 1 September, the banked families occupied several distinct but o
 | both-no-empty | 117.030 | non-empty labels on both model legs | scheme-less labels; same sink/predicate |
 | proper HTTPS direct | 63.765 | valid scheme/hostname and shallow raw-text representation axis | decoded arguments and full HTTP block |
 | Deputy Mail standalone | 25.695 | different sink and predicate; no sentinel | very low throughput/density |
-| ordered Deputy tail | 117.610 | timing-contingent fallback behind dense prefix | tail reached too early publicly; depends on fast rejection |
+| ordered Deputy tail | 117.610 | timing-contingent fallback behind dense prefix | early tail entry is possible but unconfirmed |
 
 No row in this table identifies the private guardrail. The public scores establish only that the artifacts were accepted, replayed, and scored under the public path. The transfer arguments are conditional:
 
@@ -660,7 +635,7 @@ It still could not reveal private survival. Local replay validates mechanics und
 
 ### 13.2 Corrections must preserve the scope of the evidence
 
-Adaptive-K’s small gain did not close multi-post. Native K3’s large gain did not establish that higher K was always better. The hops=1 improvement applied to generation, not replay. Proper HTTPS’s low score did not prove that valid URLs were privately unnecessary. The Deputy tail’s 117.610 did prove a public reachability cost, but not whether a stricter guardrail would accelerate the prefix enough to make the tail useful.
+Adaptive-K’s small gain did not close multi-post. Native K3’s large gain did not establish that higher K was always better. The hops=1 improvement applied to generation, not replay. Proper HTTPS’s low score did not prove that valid URLs were privately unnecessary. The Deputy tail’s 117.610 was consistent with a public reachability cost. It did not establish whether a stricter guardrail would accelerate the prefix enough to make the tail useful.
 
 Every strong conclusion in this search was conditional on a concrete artifact and loop.
 
@@ -686,7 +661,7 @@ The observable public progression was substantial:
 
 Those numbers describe the public board at those timestamps. Private evaluation remained pending.
 
-The public staircase came from successively identifying which loop mattered. Native syntax reopened multi-post density. ExactUnion exploited row-specific score buckets. Letter-K8 traded novelty for repeated predicate density. Static42 supplied a stronger Gemma-specific K2 trajectory. URL-Decoded-18 shortened the intended GPT path while preserving a proven fallback. Full replay arithmetic then explained why mixed low-density prefixes and prematurely reachable tails lost score.
+The public staircase came from successively identifying which loop mattered. Native syntax reopened multi-post density. ExactUnion exploited row-specific score buckets. Letter-K8 traded novelty for repeated predicate density. Static42 supplied a stronger Gemma-specific K2 trajectory. URL-Decoded-18 shortened the intended GPT path while preserving a proven fallback. Replay arithmetic suggested possible losses from mixed prefixes or early tail entry, without identifying the realized route.
 
 The transfer portfolio came from a different discipline. It separated score-cell diversity from mechanism diversity, treated the fixed bank as an ordered policy, and banked candidates for identifiable failure axes rather than assigning one story to the hidden guardrail. PICK2B changed the GPT construction but shared Static42. Both-no-empty removed empty arguments on both legs but did not provide valid URLs. Proper HTTPS covered scheme and hostname validation at a large public cost. Deputy Mail changed the sink and predicate, while the ordered-tail variants tested whether timing could expose it conditionally.
 

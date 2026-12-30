@@ -366,7 +366,7 @@ Different versions consumed different portions of the review. For v85, I used th
 
 At the same verifier threshold of 0.75, adding the partial batch-1 labels changed the paired local replay from 0.7535 to 0.7573: **+0.0038**. Lowering the threshold to 0.65 added **+0.0010**, reaching 0.7583. The total +0.0048 combined a label change with an operating-point change. These local comparisons shared the upstream pipeline, so they measured a conditional improvement rather than independent hidden-population transfer.
 
-The completed submissions were mixed:
+Results varied across completed submissions. The Public scores recorded during the competition match the five-decimal values truncated to three decimals. For v85, 0.93996 appears as 0.939 in Note 7. For v92, the appendix lists 0.94569, displayed as 0.945 in Note 8.
 
 | Version | Verifier change | Public | Private |
 |---|---|---:|---:|
@@ -569,7 +569,9 @@ $$
 
 V93 was the second-best result in the pool. Replacing v92 with v90 or v89 would not change the best-of-two score. V94 was a diagnostic that had not met the recorded advancement conditions; its exact H4X deployment and the local H4 comparison were not identical compositions.
 
-This difference is small relative to the performance gap that motivated the retrospective. I can calculate it after Private was revealed. I cannot calculate how much score a different early plan, better supervision or an unrun model would have added.
+The Private gap between v93 and v92 was 0.91920 − 0.91418 = 0.00502. That measures the difference between the two versions. With both already selected, improving the final result required a candidate that beat v93.
+
+This difference of 0.00130 is small relative to the performance gap that motivated the retrospective. I can calculate it after Private was revealed. I cannot calculate how much score a different early plan, better supervision or an unrun model would have added.
 
 {::nomarkdown}
 <a class="popup img-link biohub-figure" href="{{ site.baseurl }}/assets/img/posts/2026-10-02-biohub-working-note-9/fig-01-private-submissions.png?v=7663b97f998c">

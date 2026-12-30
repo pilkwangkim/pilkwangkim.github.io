@@ -148,7 +148,7 @@ def composition(mobile=False):
   chart.text(vo+.008,y-h/2,f'{vo:.3f}',ha='left',va='center',fontsize=17 if mobile else 15,color=C['blue'])
  chart.set_yticks(ys,[f'{n}\nw = {w:.2f}' for n,w in TARGETS]);chart.tick_params(axis='y',length=0,pad=13,labelsize=16 if mobile else 15)
  chart.set_xlim(0,.305);chart.set_xticks([0,.1,.2,.3]);chart.set_ylim(-.7,4.7);chart.spines['left'].set_visible(False);chart.set_axisbelow(True);chart.grid(axis='x',color=C['grid'])
- chart.set_xlabel('Pre-rank coefficient',fontsize=17 if mobile else 16,labelpad=12)
+ chart.set_xlabel('Coefficient at insertion',fontsize=17 if mobile else 16,labelpad=12)
  fig.text(.055,.08,'■ Internal S6 in B',fontsize=16,color=C['teal']);fig.text(.055 if mobile else .37,.052 if mobile else .08,'■ Outside S6',fontsize=16,color=C['blue'])
  fig.text(.055,.021,'Reader arm omitted; coefficients are not final AUC influence.',fontsize=12 if mobile else 14,color=C['muted'])
  save(fig,'composition-placement'+('-mobile' if mobile else ''))
@@ -207,7 +207,7 @@ def main():
  for mobile in [False,True]:
   pairwise(mobile);composition(mobile);anchor(mobile);sampling(mobile)
  data={'pairwise-complementarity':{'scope':'Assumed four-study binary examples, not competition results. P1/P2 positive, N1/N2 negative. Average ranks use average tie handling.','examples':TOY},
-  'composition-placement':{'scope':'Reduced two-branch pre-rank coefficient example. Excludes reader arm. Coefficient is not causal influence on final prediction or AUC.','internal_beta':.3,'outside_delta':.2,'targets':[{'target':n,'w':w,'internal':.3*(1-w),'outside':.2} for n,w in TARGETS]},
+  'composition-placement':{'scope':'Reduced two-branch coefficients at insertion. Internal weight applies before outer ranking, outside weight applies to a rank-transformed score. Excludes reader arm. Coefficient is not causal influence on final prediction or AUC.','internal_beta':.3,'outside_delta':.2,'targets':[{'target':n,'w':w,'internal':.3*(1-w),'outside':.2} for n,w in TARGETS]},
   'teacher-anchor':{'scope':'Direct explicit coefficient on original S outside the teacher; does not quantify total recursive supervision ancestry.','rounds':list(range(1,6)),'fixed':[.6]*5,'recursive':[float(.6**t) for t in range(1,6)],'related_source':'https://www.kaggle.com/competitions/rsna-knee-abnormality-detection/writeups/8th-place-solution'},
   'sampling-density':{'scope':'Author-reported comparison; opening does not state original span or identify metric as Private AUC.','rows':SAMPLING,'source_url':'https://www.kaggle.com/competitions/rsna-knee-abnormality-detection/discussion/752231'}}
  files=[]

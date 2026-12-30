@@ -117,7 +117,7 @@ Here is the same lineage as a compact comparison. The numbers are deliberately a
 |---|---|---|---|
 | Format | Static grid puzzles | Static grid puzzles, harder and more compositional | Interactive game environments |
 | Instructions | Input-output demo pairs | Input-output demo pairs | No natural-language instructions; discover rules through interaction |
-| Best reported AI score | o3 reached 75.7% at the public compute limit and 87.5% with high compute on the semi-private set; public-eval reports went above 90% | 24.03% top Kaggle private score in ARC Prize 2025 | Not one comparable number: 12.58% in the three-game preview, 1.21% for the first full-competition milestone winner, and 13.33% public / 7.78% semi-private for the officially evaluated Sol Max harness |
+| Representative AI scores (different protocols) | o3 reached 75.7% at the public compute limit and 87.5% with high compute on the semi-private set; public-eval reports went above 90% | 24.03% top Kaggle private score in ARC Prize 2025 | Not one comparable number: 12.58% in the three-game preview, 1.21% for the first full-competition milestone winner, and 13.33% public / 7.78% semi-private for the officially evaluated Sol Max harness |
 | Human reference | Original private tasks were solved at 97-98% by individual testers, collectively 100%; many summaries use ~85% as the older rough human benchmark | Public eval human sample average was 66%; selected evaluation tasks were human-solvable | Humans can solve 100% of included environments; AI is scored by action efficiency relative to human baselines |
 | Scoring | Task accuracy, typically binary solved/not solved | Accuracy plus cost-per-task reporting | Relative Human Action Efficiency: completion and action efficiency vs. humans |
 | Dataset scale | 400 public train, 400 public eval, 100 semi-private, 100 private | 1,000 public train, 120 public eval, plus 120 semi-private and 120 private | 25 public demo environments plus 55 semi-private and 55 fully private environments, each with multiple levels |
@@ -209,7 +209,7 @@ A single turn looks like this:
 | 2 | The agent updates its memory: what changed since the previous frame? |
 | 3 | The agent chooses one action, for example `ACTION1` or `ACTION6` with coordinates. |
 | 4 | The environment applies the action and returns a new frame. |
-| 5 | The loop repeats until the level is won, lost, reset, or the action budget is exhausted. |
+| 5 | Repeat until all levels are cleared or the action budget runs out. After a game over, `RESET` restarts the current level. |
 
 The important limitation is that the action names are generic. `ACTION5` might mean "pick up" in one game and "rotate" in another. `ACTION6` means "click somewhere", but the frame does not hand you a list of useful click targets. So the first job is often not solving the puzzle; it is discovering the controls.
 
@@ -231,9 +231,16 @@ bundle = post("/api/cmd/RESET", {
 })
 
 guid = bundle["guid"]
-
-while bundle["state"] == "NOT_FINISHED":
-    action = choose_action(bundle, memory)
+memory = {"outcome": {}, "no_ops": set(), "tries": {},
+          "reset_from": set(), "hud_mask": set()}
+actions_used, max_actions = 0, 1000  # illustrative local budget
+while bundle["state"] != "WIN" and actions_used < max_actions:
+    if bundle["state"] == "GAME_OVER":
+        action = {"id": 0, "name": "RESET"}
+    else:
+        action = choose_action(bundle, memory)
+        if action is None:
+            break  # no legal candidate, even after a retry
 
     payload = {
         "game_id": game_id,
@@ -247,7 +254,10 @@ while bundle["state"] == "NOT_FINISHED":
     next_bundle = post(f"/api/cmd/{action['name']}", payload)
     update_memory(memory, bundle, action, next_bundle)
     bundle = next_bundle
+    actions_used += 1
 ```
+
+Clearing a nonfinal level increments `levels_completed` and leaves the state at `NOT_FINISHED`. `WIN` means all levels are done. After `GAME_OVER`, use the same `guid` to reset the level. Failed attempts and level resets count toward that level’s action total.
 
 A returned bundle is not a clean "observation tensor plus reward" in the textbook RL sense. It is closer to this:
 
@@ -255,10 +265,10 @@ A returned bundle is not a clean "observation tensor plus reward" in the textboo
 {
     "game_id": "ls20-016295f7601e",
     "guid": "2fa5332c-2e55-4825-b5c5-df960d504470",
-    "frame": [[0, 0, 0, ...], [0, 3, 3, ...], ...],
+    "frame": [[[0, 0, 0, ...], [0, 3, 3, ...], ...]],
     "state": "NOT_FINISHED",
     "levels_completed": 0,
-    "win_levels": 254,
+    "win_levels": 7,  # example for a seven-level game
     "action_input": {"id": 6, "data": {"x": 12, "y": 34}},
     "available_actions": [1, 2, 3, 4, 6],
     "score": 0.0,  # present in many API/toolkit responses
@@ -269,7 +279,7 @@ The agent has to extract its own usable state from that bundle:
 
 | Field | What it gives you | What it does not give you |
 |---|---|---|
-| `frame` | The visible grid. | Object identities, goals, physics, or which cell is worth clicking. |
+| `frame` | This action’s 64×64 grids in time order, ending with the settled view. | Object identities, goals, physics, or which cell is worth clicking. |
 | `available_actions` | Which action ids are legal now. | For `ACTION6`, it does **not** tell you useful `(x, y)` coordinates. |
 | `state` | Whether the game is still active, won, or over. | How close you are to winning. |
 | `levels_completed` | A coarse progress counter. | Which hidden mechanic was learned, or why progress happened. |
@@ -282,15 +292,24 @@ That last line is the kind of thing that makes the first implementation feel une
 Now imagine the first real debugging session. The agent calls `ACTION6` at `(12, 34)`. The next bundle comes back with the same `frame`, the same `levels_completed`, the same `state`, and the same `available_actions`. What did you learn?
 
 ```python
+def settled_grid(bundle):
+    return bundle["frame"][-1]
+
+def board(bundle, memory):
+    mask = memory["hud_mask"]  # known (x, y) status cells, empty by default
+    return [[-1 if (x, y) in mask else value for x, value in enumerate(row)]
+            for y, row in enumerate(settled_grid(bundle))]
+
 def update_memory(memory, prev, action, nxt):
-    prev_grid = prev["frame"]
-    next_grid = nxt["frame"]
+    prev_grid = board(prev, memory)
+    next_grid = board(nxt, memory)
 
     changed = prev_grid != next_grid
     progress = nxt.get("levels_completed", 0) - prev.get("levels_completed", 0)
     state_changed = nxt["state"] != prev["state"]
 
     key = (hash_grid(prev_grid), canonical_action(action))
+    memory["tries"][key] = memory["tries"].get(key, 0) + 1
     memory["outcome"][key] = {
         "changed": changed,
         "progress": progress,
@@ -306,33 +325,43 @@ This tiny function is already "learning." It does not learn a grand theory of th
 
 ```python
 def choose_action(bundle, memory):
-    grid = bundle["frame"]
+    grid = settled_grid(bundle)
     legal = bundle["available_actions"]
-    state_hash = hash_grid(grid)
+    state_hash = hash_grid(board(bundle, memory))
 
     candidates = []
     for action_id in legal:
         if action_id == 6:
-            for x, y in candidate_clicks(grid):
+            clicks = [(x, y) for x, y in candidate_clicks(grid)
+                      if (x, y) not in memory["hud_mask"]]
+            if not clicks:
+                clicks = [(x, y) for y in range(4, 64, 8) for x in range(4, 64, 8)
+                          if (x, y) not in memory["hud_mask"]]
+            for x, y in clicks:
                 candidates.append({"id": 6, "name": "ACTION6", "x": x, "y": y})
         else:
             candidates.append({"id": action_id, "name": f"ACTION{action_id}"})
 
-    candidates = [
-        a for a in candidates
-        if (state_hash, canonical_action(a)) not in memory["no_ops"]
-    ]
-
-    return rank_candidates(candidates, bundle, memory)[0]
+    fresh = [a for a in candidates
+             if (state_hash, canonical_action(a)) not in memory["no_ops"]]
+    if fresh:
+        return rank_candidates(fresh, bundle, memory)[0]
+    if state_hash not in memory["reset_from"]:
+        memory["reset_from"].add(state_hash)
+        return {"id": 0, "name": "RESET"}
+    return min(candidates, default=None, key=lambda a:
+               memory["tries"].get((state_hash, canonical_action(a)), 0))
 ```
+
+A level reset costs an action. If all candidates were no-ops, reset once per state, then retry the least-tried action if the same state recurs.
 
 The "training data" for a small model can come from exactly these transitions. For example, StochasticGoose-style action learning does not begin by predicting the final goal. It begins with a smaller target:
 
 ```python
 training_example = {
-    "grid_before": prev["frame"],
+    "grid_before": board(prev, memory),
     "action": encode_action(action),
-    "label_changed": int(prev["frame"] != nxt["frame"]),
+    "label_changed": int(board(prev, memory) != board(nxt, memory)),
     "label_progress": int(nxt["levels_completed"] > prev["levels_completed"]),
 }
 ```
@@ -468,13 +497,15 @@ def grid_changed(prev_grid, next_grid):
     return prev_grid != next_grid
 ```
 
+Some games display a step counter along the edge. If it shrinks even when a move hits a wall, comparing entire grids misses no-ops. Identify cells in a bar that shrinks regardless of the action, then add those coordinates to `hud_mask` to exclude them from comparisons, hashes and clicks.
+
 In real code, you will want a proper array comparison, and you will want to include metadata carefully. But the idea is that simple: if `ACTION1` from this exact state produced the exact same state, do not keep choosing `ACTION1` from that state.
 
 This sounds trivial, but it is a large part of why pure random agents waste their entire action budget. Random exploration does not know the difference between "I learned something" and "I pressed into a wall again."
 
 ## 4. Scoring: RHAE
 
-Performance is **Relative Human Action Efficiency (RHAE)**. For a single level $\ell$:
+Relative Human Action Efficiency (RHAE) compares action counts against a human baseline. For a completed level $\ell$, the score is
 
 $$
 s_\ell \;=\; \min\!\left(\left(\frac{h_\ell}{a_\ell}\right)^{2},\; 1.15\right)
@@ -482,9 +513,9 @@ $$
 
 where $h_\ell$ is the (upper-median) action count of first-time human players and $a_\ell$ is your agent's action count. Three design choices, each with strategic teeth:
 
-- **It's squared.** A raw efficiency ratio of 0.5 becomes 0.25. Being twice as slow as a human doesn't cost you half — it costs you three-quarters. *Solving the level is not enough; you have to approach human efficiency.*
+- **The ratio is squared.** Using twice as many actions as a human gives a ratio of 0.5 and a score of 0.25. Wall-clock time per action does not enter this formula.
 - **It's capped at 1.15** — and the cap applies to the **squared** value, not the raw ratio. Beating human efficiency earns a small bonus, but a freak two-action win can't blow up the average.
-- **There is no cutoff.** Earlier revisions of this article claimed the level scores 0 past $5h$ actions; reading the scoring engine that ships with the competition (v0.9.8) shows no such rule. Only an *uncompleted* level scores 0. A completed level decays continuously: $5h$ actions is worth 4%, $10h$ is worth 1%.
+- **The Kaggle scorer has no cutoff.** Earlier revisions of this article claimed the level scores 0 past $5h$ actions; reading the scoring engine that ships with the competition (v0.9.8) shows no such rule. Only an *uncompleted* level scores 0. A completed level decays continuously: $5h$ actions is worth 4%, $10h$ is worth 1%. In its own frontier-model evaluation, ARC Prize stopped each level after $5h$ actions to control API costs (technical report, Section 4.3).
 
 A game's score is a **level-index-weighted** average — later levels count more — with a per-environment cap. If a game has $n$ levels and the agent completes the first $k$ sequential levels, then:
 
@@ -533,7 +564,7 @@ In prose, the pipeline is:
 |---|---|---|
 | Level score | Compare human action count `h` with agent action count `a`, using `min((h / a)^2, 1.15)`; an uncompleted level gets 0. | Completion alone is not enough. The benchmark rewards human-like efficiency. |
 | Game score | Average level scores with larger weights on later levels. | An agent that solves only the easy prefix should not look too strong. |
-| Completion cap | Cap the game score by the sequential levels actually completed. | This prevents shortcuts where an agent misses the beginning but gets lucky later. |
+| Completion cap | Cap the game score at the weighted fraction of levels completed. | The efficiency bonus cannot make up for unsolved levels. Clearing the first two of five at 1.15 gives 20% after the cap, down from 23%. |
 | Benchmark score | Average hidden-game scores and report them on a 0-100% scale. | Broad generalization matters more than overfitting one environment. |
 
 ### A numerical example
@@ -542,10 +573,10 @@ Suppose a human baseline solves a level in 10 actions.
 
 | Agent actions | Raw ratio $h/a$ | Squared score | Interpretation |
 |---:|---:|---:|---|
-| 8 | 1.25 | 1.15 (cap) | Faster than human, but the squared value is clipped at 1.15. |
+| 8 | 1.25 | 1.15 (cap) | Fewer actions than the human baseline, but the squared value is clipped at 1.15. |
 | 10 | 1.00 | 1.00 | Human efficiency. |
-| 20 | 0.50 | 0.25 | Twice as slow becomes only 25% credit. |
-| 50 | 0.20 | 0.04 | Five times slower becomes 4% credit. |
+| 20 | 0.50 | 0.25 | Twice as many actions becomes only 25% credit. |
+| 50 | 0.20 | 0.04 | Five times as many actions becomes 4% credit. |
 | 100 | 0.10 | 0.01 | No cutoff — but by here the credit is nearly zero anyway. |
 
 This is the first counterintuitive point: **solving is not enough**. If a brute-force agent eventually wins after many random moves, it may still score almost nothing because the benchmark is measuring how quickly it acquired the skill.
@@ -560,7 +591,7 @@ $$
 20\%.
 $$
 
-That cap is there because later levels are where the game usually tests whether the agent really understood the mechanic. Early levels can be tutorial-like; late levels combine rules.
+If both completed levels score 1.15, the weighted mean is $1.15\times3/15=23\%$. The environment cap reduces the game score to 20%. If both score 0.25, the weighted mean is $0.25\times3/15=5\%$. This lies below the cap, so the game retains the full 5%.
 
 {% include interactive/article-lab.html id="arc-rhae" %}
 
@@ -630,23 +661,39 @@ holdout:
 
 That is not a leaderboard-ready agent. But it is a *debuggable* agent. It tells you that the development games taught it some public-specific priors that did not transfer, and that the holdout failure is dominated by repeated no-ops and loops. That points to the next engineering step much more clearly than "score = 0.00" ever could.
 
+What separates agents that solve the same number of levels? One possible local objective during development is
+
+$$
+\begin{aligned}
+J_{\text{local}}
+&=0.35 \cdot \text{completed\_level\_rate}\\
+&\quad +0.25 \cdot \widehat{\text{RHAE}}\\
+&\quad +0.20 \cdot \text{late\_level\_reach}\\
+&\quad -0.10 \cdot \text{no\_op\_rate}\\
+&\quad -0.10 \cdot \text{repeat\_state\_rate}.
+\end{aligned}
+$$
+
+At equal completion rates, the example rewards efficient play and reaching later levels. It penalizes no-ops and repeated states. The weights are illustrative and separate from the official scoring rule.
+
 ## 5. The competition: rules, prizes, deadlines
 
-ARC-AGI-3 is the headline track of **ARC Prize 2026** (total pool ~$2M across the ARC-AGI-2 and ARC-AGI-3 tracks). It runs as a **Kaggle code competition** with rules that set it apart:
+ARC-AGI-3 is the headline track of **ARC Prize 2026** (total pool of about USD 2,000,000 across the ARC-AGI-2 and ARC-AGI-3 tracks). It runs as a **Kaggle code competition** with rules that set it apart:
 
 - **No internet during evaluation.** This rules out hosted API calls, not language models themselves. Publicly available pretrained weights may be attached as Kaggle inputs and served locally inside the notebook.
 - **Open-source to win.** Prize-eligible solutions must be open-sourced; the exact claim mechanics matter around milestone dates.
 - **Notebook-only submission.** The Kaggle overview currently lists CPU and GPU notebooks at up to 9 hours of runtime, with internet disabled. The ARC Prize docs also provide a local starter path so you can test before burning submissions.
 - **Timeline**: opened March 25, 2026; milestone checkpoints June 30 and September 30; final submissions due November 2; papers due November 8; results announced December 4.
-- **Prize structure** (ARC-AGI-3 track): $850K total, consisting of a $700K Grand Prize for a 100% agent, a guaranteed $75K Top Score Award, and $75K in milestone prizes. The grand prize is, realistically, unclaimable this year — see the scores above.
+- **Prize structure** (ARC-AGI-3 track): USD 850,000 total, consisting of a USD 700,000 Grand Prize for a 100% agent, a guaranteed USD 75,000 Top Score Award, and USD 75,000 in milestone prizes. The grand prize is, realistically, unclaimable this year — see the scores above.
 
 The guaranteed ARC-AGI-3 pools break down as:
 
-| Pool | Distribution |
+| Pool | Distribution (USD) |
 |---|---|
-| Top Score Award | $40K / $15K / $10K / $5K / $5K |
-| Milestone #1 | $25K / $10K / $2.5K |
-| Milestone #2 | $25K / $10K / $2.5K |
+| Top Score Award | 40,000 / 15,000 / 10,000 / 5,000 / 5,000 |
+| Milestone #1 | 25,000 / 10,000 / 2,500 |
+| Milestone #2 | 25,000 / 10,000 / 2,500 |
+{: .article-example-table }
 
 A practical consequence of "open-source to win": prize-eligible methods eventually have to become public. I would not over-specify the exact timing mechanics until the host clarifies milestone claim rules, but the broad incentive is clear: the leading approaches should become inspectable over the course of the competition rather than remaining permanently private.
 
@@ -876,7 +923,7 @@ This table is more useful than a giant architecture diagram. It tells you what t
 This is the part you only learn by reading the forums, and it matters as much as the modeling:
 
 - **Submission gotchas that silently zero you out.** Call `env.make()` exactly once, on the main thread — calling it per-process (e.g., when parallelizing) opens a scorecard per process and scores **0**. Don't set `MAX_ACTIONS = ∞`: recordings balloon and you hit Kaggle's storage quota and fail (a *storage* failure, not a logic one). Budget your rollout length to the notebook runtime limit rather than assuming long interactive search is free.
-- **Is the human baseline visible to the agent?** There's an unresolved question (as of June 2026) about whether `environment_info.baseline_actions` — the second-best human's action count — is readable during submission for the test games. If it is, an agent could target human efficiency *exactly*. The host hasn't confirmed whether this is intentional or usable. Treat it as unsettled.
+- **Is the human baseline visible to the agent?** There's an unresolved question (as of June 2026) about whether `environment_info.baseline_actions` — the per-level upper-median human action count $h_\ell$ from Section 4 — is readable during submission for the test games. If it is, an agent could target human efficiency *exactly*. The host hasn't confirmed whether this is intentional or usable. Treat it as unsettled.
 - **The open-source "copy" dilemma is now observable, not hypothetical.** Duck was released, and public forks and light modifications quickly spread across the leaderboard. The host explicitly recommends copying a template or released submission as the fastest way to enter Milestone #2. That is good for baseline quality and awkward for attribution: a score alone no longer tells you whether a team discovered a method or changed a prompt in a public harness.
 - **High variance.** Even the same agent code scores differently run-to-run. The leaderboard is noisy near the top.
 
@@ -1050,7 +1097,7 @@ while not done:
         goal_value = goal_heuristic(predicted)
         scored.append((novelty + uncertainty + goal_value, action))
 
-    action = max(scored)[1]
+    action = max(scored, key=lambda item: item[0])[1]
     next_state = step(action)
     memory.add(state, action, next_state)
     model.update(state, action, next_state)

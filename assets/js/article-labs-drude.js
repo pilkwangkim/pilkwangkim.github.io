@@ -22,7 +22,7 @@
     return { energyEV: 4 * hoppingEV * Math.sin(ka / 2) ** 2, velocity: 2 * t * a / HBAR * Math.sin(ka), inverseMassM0: 2 * t * a ** 2 / HBAR ** 2 * M0 * Math.cos(ka), parabolicEV: hoppingEV * ka ** 2 };
   }
   function bandAtK(kNM, hoppingEV, latticeNM) {
-    // Plot an extended-zone band on a fixed physical k axis. Folding only
+    // Plot a repeated-zone band on a fixed physical k axis. Folding only
     // the phase passed to tightBinding leaves energy and both derivatives
     // exactly periodic; it never rescales the plotted coordinate.
     if (!inRange(kNM, -32, 32)) throw new Error('Invalid physical wavevector.');
@@ -58,18 +58,21 @@
     }
     return { a, derivative, secondDerivative: -derivative - omegaTau ** 2 * a, frequency, regime };
   }
+  const CHARGE_FRACTION = 0.0005; // 0.05% initial density modulation
   function chargeProfile(xOverL, s, omegaTau) {
     if (!inRange(xOverL, 0, 1)) throw new Error('Invalid periodic position.');
     const m = chargeMode(s, omegaTau), sn = Math.sin(2 * Math.PI * xOverL), c = Math.cos(2 * Math.PI * xOverL);
-    return { densityFraction: .05 * m.a * c, field: -m.a * sn, current: m.derivative * sn, continuityResidual: -m.derivative * c + m.derivative * c };
+    return { densityFraction: CHARGE_FRACTION * m.a * c, field: -m.a * sn, current: m.derivative * sn };
   }
   function chargeUnits(omegaTau) {
     if (!inRange(omegaTau, .1, 3)) throw new Error('Invalid physical charge-mode settings.');
-    const tau = 100e-15, mass = .2 * M0, permittivity = 11.7 * 8.8541878188e-12, length = 100e-9, q = 2 * Math.PI / length;
+    const tau = 100e-15, mass = .2 * M0, permittivity = 11.7 * 8.8541878188e-12, length = 10e-6, q = 2 * Math.PI / length;
+    const thermalSpeed = Math.sqrt(1.380649e-23 * 300 / mass); // One component, 300 K
     // With mass, permittivity and tau held fixed, changing Ω changes the
     // equilibrium carrier density. Keep that physical amplitude visible.
-    const density = permittivity * mass * (omegaTau / tau) ** 2 / E ** 2, initialAmplitude = .05 * density;
+    const density = permittivity * mass * (omegaTau / tau) ** 2 / E ** 2, initialAmplitude = CHARGE_FRACTION * density;
     return { tau, mass, permittivity, length, q, density, initialAmplitude,
+      pressureRatio: q * thermalSpeed * tau / omegaTau,
       fieldScale: E * initialAmplitude / (permittivity * q), currentScale: E * initialAmplitude / (q * tau) };
   }
   const questions = [
@@ -145,7 +148,7 @@
       ctx.view.replaceChildren(ctx.plot({ x: [-32, 32], y: [0, 12.5], xTicks: [-30, -15, 0, 15, 30], yTicks: [0, 4, 8, 12], title: ctx.text('Band energy on a fixed physical k axis', '고정된 k 축에서 비교하는 band energy'), xLabel: 'k (nm⁻¹)', yLabel: 'ε (eV)', series: [...bands, ...boundaries(0, 12.5)], markers: [{ x: physicalK, y: p.energyEV, color: 'blue' }] }),
       ctx.plot({ x: [-32, 32], y: [-10, 10], xTicks: [-30, -15, 0, 15, 30], yTicks: [-10, -5, 0, 5, 10], title: ctx.text('First derivative: group velocity', '첫 번째 미분: group velocity'), xLabel: 'k (nm⁻¹)', yLabel: 'v (10⁶ m/s)', series: [series(samples(-32, 32, 641, x => bandAtK(x, t, a).velocity / 1e6), 'blue', 'v = (1/ℏ)dε/dk'), ...boundaries(-10, 10)], markers: [{ x: physicalK, y: displayedVelocity / 1e6, color: 'blue' }] }),
       ctx.plot({ x: [-32, 32], y: [-85, 85], xTicks: [-30, -15, 0, 15, 30], yTicks: [-80, -40, 0, 40, 80], title: ctx.text('Second derivative: inverse curvature mass', '두 번째 미분: inverse curvature mass'), xLabel: 'k (nm⁻¹)', yLabel: 'm0 / mcurv', series: [series(samples(-32, 32, 641, x => bandAtK(x, t, a).inverseMassM0), 'gold', '(m0/ℏ²)d²ε/dk²'), ...boundaries(-85, 85)], markers: [{ x: physicalK, y: displayedInverse, color: 'gold' }] }),
-      note(ctx, 'Every axis is fixed while tₕ and a change. Increasing tₕ raises the energy and derivative amplitudes; increasing a reduces the reciprocal-space period 2π/a. Repeated periods are the same extended-zone band, not additional bands. Dashed vertical lines mark the moving first-zone edges. The inverse-mass axis uses the constant bare mass m0, not the changing band-bottom value. Negative local curvature alone does not imply negative DC conductivity.', 'tₕ와 a를 바꿔도 축은 그대로입니다. tₕ가 커지면 energy와 미분값의 진폭이 커지고, a가 커지면 k 공간의 주기 2π/a가 짧아집니다. 반복되는 곡선은 서로 다른 band가 아니라 같은 band를 extended-zone으로 그린 것입니다. 수직 점선은 첫 Brillouin zone의 경계입니다. Inverse mass는 변하는 band-bottom 값이 아니라 일정한 bare mass m0를 기준으로 표시합니다. 특정 지점의 curvature가 음수라고 해서 DC conductivity도 음수인 것은 아닙니다.'));
+      note(ctx, 'Every axis is fixed while tₕ and a change. Increasing tₕ raises the energy and derivative amplitudes; increasing a reduces the reciprocal-space period 2π/a. At fixed tₕ, the energy range stays at 0 to 4tₕ. The velocity amplitude scales as a and the inverse-mass amplitude as a². The repeated-zone plot shows one band in successive zones. Dashed vertical lines mark the moving first-zone edges. The inverse-mass axis uses the constant bare mass m0, not the changing band-bottom value. Negative local curvature alone does not imply negative DC conductivity.', 'tₕ와 a를 바꿔도 축은 그대로입니다. tₕ가 커지면 energy와 미분값의 진폭이 커지고, a가 커지면 k 공간의 주기 2π/a가 짧아집니다. tₕ를 고정하면 energy 범위는 0부터 4tₕ까지로 일정합니다. Velocity의 진폭은 a에, inverse mass의 진폭은 a²에 비례합니다. 같은 band를 여러 zone에 반복해 그리는 방식을 repeated-zone 방식이라고 합니다. 수직 점선은 첫 Brillouin zone의 경계입니다. Inverse mass는 변하는 band-bottom 값이 아니라 일정한 bare mass m0를 기준으로 표시합니다. 특정 지점의 curvature가 음수라고 해서 DC conductivity도 음수인 것은 아닙니다.'));
       ctx.status.textContent = ctx.text(`Probe k=${ctx.format(physicalK, 3)} nm⁻¹ (ka/π=${kp.toFixed(2)}); vmax=${ctx.format(vmax, 1)} m/s; bottom m0/m*=${scale.toFixed(4)}. The parabola is shown only for |ka|≤π/2.`, `관찰 지점 k=${ctx.format(physicalK, 3)} nm⁻¹ (ka/π=${kp.toFixed(2)})입니다. vmax=${ctx.format(vmax, 1)} m/s, band bottom의 m0/m*=${scale.toFixed(4)}입니다. Parabola는 |ka|≤π/2에서만 표시합니다.`);
     }
     ctx.onChange(render); share(ctx, 'drude-band', () => ({ k: Number(k.value), hopping: Number(hopping.value), lattice: Number(lattice.value), parabola: parabola.checked }), s => grid(s.k, -1, 1, .01) && grid(s.hopping, .1, 3, .1) && grid(s.lattice, .1, 1, .05) && typeof s.parabola === 'boolean', s => { k.value = s.k; hopping.value = s.hopping; lattice.value = s.lattice; parabola.checked = s.parabola; }, render);
@@ -167,16 +170,18 @@
   labs.register('drude-charge', ctx => {
     setup(ctx);
     const omega = control(ctx, 'Plasma parameter Ω=ωpτtr (varies n0)', 'Plasma parameter Ω=ωpτtr (n0 변화)', .1, 3, .05, 1), time = control(ctx, 'Probe time t/τtr (τtr=100 fs)', '관찰 시각 t/τtr (τtr=100 fs)', 0, 12, .1, 2);
-    const regime = ctx.metric('Regime', '감쇠 유형'), amplitude = ctx.metric('Density amplitude a', '밀도 변화의 amplitude a'), derivative = ctx.metric('Current amplitude a′', '전류의 amplitude a′'), frequency = ctx.metric('Damped frequency × τtr', '감쇠 진동 주파수 × τtr'), residual = ctx.metric('Scaled continuity residual', 'Normalized continuity residual');
+    const regime = ctx.metric('Regime', '감쇠 유형'), amplitude = ctx.metric('Density amplitude a', '밀도 변화의 amplitude a'), derivative = ctx.metric('Current amplitude a′', '전류의 amplitude a′'), frequency = ctx.metric('Damped angular frequency × τtr', '감쇠 진동의 각주파수 × τtr'), pressure = ctx.metric('qvₜₕ/ωp at 300 K', '300 K에서 qvₜₕ/ωp');
     function render() {
-      const w = Number(omega.value), s = Number(time.value), p = chargeMode(s, w), units = chargeUnits(w), densityScale = units.initialAmplitude / 1e22;
-      regime.textContent = ctx.text(p.regime, ({ underdamped: '진동하며 감쇠', critical: 'Critical damping', overdamped: '진동 없이 감쇠' })[p.regime]); amplitude.textContent = p.a.toFixed(5); derivative.textContent = p.derivative.toFixed(5); frequency.textContent = p.frequency.toFixed(4); residual.textContent = chargeProfile(.23, s, w).continuityResidual.toExponential(1);
-      ctx.view.replaceChildren(ctx.plot({ x: [0, 1.2], y: [-3.5, 3.5], xTicks: [0, .4, .8, 1.2], yTicks: [-3, 0, 3], title: ctx.text('Physical density amplitude at fixed τtr', 'τtr을 고정하고 본 밀도 변화의 진폭'), xLabel: 't (ps)', yLabel: 'A(t) (10²² m⁻³)', series: [series(samples(0, 1.2, 301, ps => densityScale * chargeMode(ps * 10, w).a), 'blue', 'A(t)')], markers: [{ x: s / 10, y: densityScale * p.a, color: 'blue' }] }),
-      ctx.plot({ x: [0, 100], y: [-3.5, 3.5], xTicks: [0, 25, 50, 75, 100], yTicks: [-3, 0, 3], title: ctx.text('Density variation over one fixed 100 nm period', '100 nm 주기에 걸친 전자 밀도 변화'), xLabel: 'x (nm)', yLabel: 'δn (10²² m⁻³)', series: [series(samples(0, 100, 201, x => densityScale * p.a * Math.cos(2 * Math.PI * x / 100)), 'blue', 'δn(x,t)')] }),
-      ctx.plot({ x: [0, 100], y: [-1, 1], xTicks: [0, 25, 50, 75, 100], yTicks: [-1, 0, 1], title: ctx.text('Poisson field on the same spatial interval', '같은 구간의 Poisson 전기장'), xLabel: 'x (nm)', yLabel: 'E (10⁶ V/m)', series: [series(samples(0, 100, 201, x => units.fieldScale / 1e6 * chargeProfile(x / 100, s, w).field), 'red', 'E(x,t)')] }),
-      ctx.plot({ x: [0, 100], y: [-3, 3], xTicks: [0, 25, 50, 75, 100], yTicks: [-3, 0, 3], title: ctx.text('Conventional current from charge continuity', '전하 보존식으로 구한 conventional current'), xLabel: 'x (nm)', yLabel: 'J (10⁹ A/m²)', series: [series(samples(0, 100, 201, x => units.currentScale / 1e9 * chargeProfile(x / 100, s, w).current), 'gold', 'J(x,t)')] }),
-      note(ctx, 'Fixed references: τtr=100 fs, m*=0.2m0, εb=11.7, L=100 nm and qL=2π. Changing Ω changes n0=εm*(Ω/τtr)²/e²; the initial density amplitude is A0=0.05n0. Thus changing Ω changes physical amplitudes as well as damping; no curve is divided by its changing peak. Each plot has its own fixed physical units. A uniform positive background cancels n0. Pressure, diffusion and contacts are omitted.', 'τtr=100 fs, m*=0.2m0, εb=11.7, L=100 nm, qL=2π로 고정했습니다. Ω를 바꾸면 n0=εm*(Ω/τtr)²/e²에 따라 기준 밀도가 바뀌고, 초기 밀도 변화의 진폭은 A0=0.05n0입니다. 따라서 Ω가 바뀌면 감쇠뿐 아니라 물리량의 실제 크기도 달라집니다. 변하는 peak 값으로 곡선을 나누지 않으며, 각 그래프는 자기 물리량의 고정 단위를 씁니다. 균일한 양전하가 n0의 전하를 상쇄하고, pressure·diffusion·contact는 포함하지 않습니다.'));
-      ctx.status.textContent = ctx.text(`Ω=${w.toFixed(2)}, n0=${units.density.toExponential(3)} m⁻³, t=${(s / 10).toFixed(2)} ps. Critical damping is Ω=0.5; the damped frequency differs from ωp.`, `Ω=${w.toFixed(2)}, n0=${units.density.toExponential(3)} m⁻³, t=${(s / 10).toFixed(2)} ps입니다. Ω=0.5에서 critical damping이며 실제 감쇠 진동 주파수는 ωp와 다릅니다.`);
+      const w = Number(omega.value), s = Number(time.value), p = chargeMode(s, w), units = chargeUnits(w), densityScale = units.initialAmplitude / 1e20;
+      const periodUm = units.length * 1e6;
+      regime.textContent = ctx.text(p.regime, ({ underdamped: '진동하며 감쇠', critical: 'Critical damping', overdamped: '진동 없이 감쇠' })[p.regime]); amplitude.textContent = p.a.toFixed(5); derivative.textContent = p.derivative.toFixed(5); frequency.textContent = p.regime === 'underdamped' ? p.frequency.toFixed(4) : '—';
+      pressure.textContent = units.pressureRatio.toFixed(4);
+      ctx.view.replaceChildren(ctx.plot({ x: [0, 1.2], y: [-3.5, 3.5], xTicks: [0, .4, .8, 1.2], yTicks: [-3, 0, 3], title: ctx.text('Physical density amplitude at fixed τtr', 'τtr을 고정하고 본 밀도 변화의 진폭'), xLabel: 't (ps)', yLabel: 'A(t) (10²⁰ m⁻³)', series: [series(samples(0, 1.2, 301, ps => densityScale * chargeMode(ps * 10, w).a), 'blue', 'A(t)')], markers: [{ x: s / 10, y: densityScale * p.a, color: 'blue' }] }),
+      ctx.plot({ x: [0, periodUm], y: [-3.5, 3.5], xTicks: [0, 2.5, 5, 7.5, 10], yTicks: [-3, 0, 3], title: ctx.text('Density variation over one 10 μm period', '한 주기(10 μm)에 걸친 전자 밀도 변화'), xLabel: 'x (μm)', yLabel: 'δn (10²⁰ m⁻³)', series: [series(samples(0, periodUm, 201, x => densityScale * p.a * Math.cos(2 * Math.PI * x / periodUm)), 'blue', 'δn(x,t)')] }),
+      ctx.plot({ x: [0, periodUm], y: [-1, 1], xTicks: [0, 2.5, 5, 7.5, 10], yTicks: [-1, 0, 1], title: ctx.text('Poisson field on the same spatial interval', '같은 구간의 Poisson 전기장'), xLabel: 'x (μm)', yLabel: 'E (10⁶ V/m)', series: [series(samples(0, periodUm, 201, x => units.fieldScale / 1e6 * chargeProfile(x / periodUm, s, w).field), 'red', 'E(x,t)')] }),
+      ctx.plot({ x: [0, periodUm], y: [-3, 3], xTicks: [0, 2.5, 5, 7.5, 10], yTicks: [-3, 0, 3], title: ctx.text('Conventional current from charge continuity', '전하 보존식으로 구한 conventional current'), xLabel: 'x (μm)', yLabel: 'J (10⁹ A/m²)', series: [series(samples(0, periodUm, 201, x => units.currentScale / 1e9 * chargeProfile(x / periodUm, s, w).current), 'gold', 'J(x,t)')] }),
+      note(ctx, 'Fixed references: τtr=100 fs, m*=0.2m0, εb=11.7, L=10 μm and qL=2π. Changing Ω changes n0=εm*(Ω/τtr)²/e²; the initial density amplitude is A0=0.0005n0. Thus changing Ω changes physical amplitudes as well as damping; no curve is divided by its changing peak. Each plot has its own fixed physical units. A uniform positive background cancels n0. The pressure check uses vₜₕ=√(kBT/m*) at 300 K. Smaller qvₜₕ/ωp means a weaker pressure correction. The curves omit pressure, diffusion and contacts.', 'τtr=100 fs, m*=0.2m0, εb=11.7, L=10 μm, qL=2π로 고정했습니다. Ω를 바꾸면 n0=εm*(Ω/τtr)²/e²에 따라 기준 밀도가 바뀌고, 초기 밀도 변화의 진폭은 A0=0.0005n0입니다. 따라서 Ω가 바뀌면 감쇠뿐 아니라 물리량의 실제 크기도 달라집니다. 변하는 peak 값으로 곡선을 나누지 않으며, 각 그래프는 자기 물리량의 고정 단위를 씁니다. 균일한 양전하가 n0의 전하를 상쇄합니다. 압력의 영향을 가늠할 때는 300 K에서 vₜₕ=√(kBT/m*)를 씁니다. qvₜₕ/ωp가 작을수록 압력의 영향이 작습니다. 그래프 계산에서는 압력과 diffusion, contact의 영향은 뺐습니다.'));
+      ctx.status.textContent = ctx.text(`Ω=${w.toFixed(2)}, n0=${units.density.toExponential(3)} m⁻³, t=${(s / 10).toFixed(2)} ps. Critical damping occurs at Ω=0.5. A damped oscillation exists only above that threshold, with angular frequency below ωp.`, `Ω=${w.toFixed(2)}, n0=${units.density.toExponential(3)} m⁻³, t=${(s / 10).toFixed(2)} ps입니다. Ω=0.5에서 critical damping이 나타납니다. 이 값보다 커야 감쇠 진동이 생기고, 이때 각주파수는 ωp보다 낮습니다.`);
     }
     ctx.onChange(render); share(ctx, 'drude-charge', () => ({ omega: Number(omega.value), time: Number(time.value) }), s => grid(s.omega, .1, 3, .05) && grid(s.time, 0, 12, .1), s => { omega.value = s.omega; time.value = s.time; }, render);
   });

@@ -22,7 +22,7 @@ image:
 - 소스 notebook: [negf_from_scratch.ipynb](https://github.com/pilkwangkim/Physics/blob/master/negf_from_scratch.ipynb)
 - 영문판: [From Closed to Open Quantum Transport with NEGF: A Derivation from Scratch]({{ site.baseurl }}/posts/From-Closed-to-Open-Quantum-Transport-with-NEGF/)
 
-고립된 device의 유한한 Hamiltonian을 대각화하면 어떤 eigenstate가 있는지 알 수 있습니다. 어느 state를 contact가 채우는지, device를 떠난 wave가 어디로 가는지는 이 계산만으로 알 수 없지요. 양쪽에 reservoir를 연결하면 electron이 계속 들어옵니다. Device를 통과한 electron은 계산 영역 끝의 인위적인 경계에 부딪혀 되돌아오지 않고 빠져나갑니다.
+고립된 device의 Hamiltonian을 대각화하면 허용된 에너지와 각 에너지에 해당하는 eigenstate를 구할 수 있습니다. 그런데 contact를 연결하면 어떤 state가 얼마나 채워질까요? Device를 벗어난 wave는 어디로 갈까요? 고립된 계의 해만으로는 두 질문에 답할 수 없습니다. 양쪽에 reservoir를 연결하면 electron이 계속 들어옵니다. Device를 통과한 electron은 계산 영역 끝의 인위적인 경계에 부딪혀 되돌아오지 않고 빠져나갑니다.
 
 > Lead가 무한히 길어도 임의의 absorbing boundary condition을 가정하지 않고, 유한한 행렬만으로 이 문제를 정확히 풀 수 있을까요?
 
@@ -61,7 +61,7 @@ Lead와 reservoir는 역할이 다릅니다.
 
 주어진 에너지에서 **channel**은 특정 방향으로 진행하는 독립적인 lead mode 하나를 뜻합니다. 지금의 single-orbital chain에서는 band 안의 각 에너지에 대해 각 lead에 spin별로 incoming channel이 하나씩 있습니다. **Scattering state**는 한 mode가 입사할 때 생기는 reflected wave와 transmitted wave를 모두 포함한 stationary state입니다. 한곳에 갇힌 bound state와는 다릅니다.
 
-$E+i\eta$의 작은 양수 $\eta$는 retarded response에 필요한 outgoing boundary condition을 선택하기 위해 넣습니다. $\eta$는 resonance의 물리적 lifetime이 아닙니다. Contact로 빠져나가는 효과는 complex self-energy에 반영됩니다.
+$E+i\eta$의 작은 양수 $\eta$는 retarded response에 필요한 outgoing boundary condition을 선택하기 위해 넣습니다. $\eta$는 에너지 단위의 수치적 broadening입니다. Resonance의 물리적 linewidth나 lifetime을 정하는 값은 아닙니다. Contact로 빠져나가는 효과는 complex self-energy에 반영됩니다.
 
 <div id="01-앞으로-사용할-기호" style="scroll-margin-top: 5rem" aria-hidden="true"></div>
 
@@ -307,7 +307,7 @@ A_{jj}(E)=
 \end{gathered}
 $$
 
-Lorentzian kernel $2\eta/[(E-E_n)^2+\eta^2]$의 전체 면적은 $2\pi$입니다. 따라서 $\rho_j$의 $n$번째 항을 모든 에너지에 대해 적분하면 eigenstate가 site $j$에 갖는 probability weight $\lvert\psi_n(j)\rvert^2$를 얻습니다. Peak들이 충분히 떨어져 있다면 peak 하나의 면적이 이 weight에 해당합니다. 모든 항을 합해 적분하면 각 site에서 spin별로 state 하나에 해당하는 weight를 얻습니다. $N$개 site의 기여를 더하면 $N$개 state가 됩니다. 이렇게 적분해서 state 수를 구할 수 있도록 $1/(2\pi)$를 곱한 것입니다. 실제 electron 분포를 구하려면 여기에 occupation을 따로 반영해야 합니다.
+Lorentzian kernel $2\eta/[(E-E_n)^2+\eta^2]$의 전체 면적은 $2\pi$입니다. 따라서 $\rho_j$의 $n$번째 항을 모든 에너지에 대해 적분하면 eigenstate가 site $j$에 갖는 probability weight $\lvert\psi_n(j)\rvert^2$를 얻습니다. Peak들이 충분히 떨어져 있다면 peak 하나의 면적이 이 weight에 해당합니다. 모든 항을 합해 적분하면 각 site에서 spin별로 state 하나에 해당하는 weight를 얻습니다. $N$개 site의 기여를 더하면 $N$개 state가 됩니다. 그래서 에너지에 대해 적분한 값이 state 수가 되도록 $1/(2\pi)$를 곱합니다. 실제 electron 분포를 구하려면 여기에 occupation을 따로 반영해야 합니다.
 
 Eigenvalue만 나열하면 각 state의 공간 분포는 알 수 없습니다. 반면 spectral representation에는 eigenstate마다 다음 projector가 함께 들어 있습니다.
 
@@ -612,7 +612,7 @@ $$
 
 각 lead의 site 번호 $n=0,1,\ldots$는 device와 맞닿은 곳을 0으로 두고, device에서 **멀어질수록 증가하도록** 정의합니다. 이 좌표계에서 식 (13)은 양쪽 lead 모두에서 device를 떠나는 outgoing wave를 나타냅니다. Device와 두 lead를 하나의 좌표계로 나타내면 오른쪽 lead에서는 $+k$, 왼쪽 lead에서는 $-k$인 wave입니다.
 
-$q=-t_0g_s^R$로 놓으면 $\eta\to0^+$에서 $q=e^{ika}$입니다. 에너지를 band의 아래쪽 끝에서 위쪽 끝까지 높이면 $q$의 값은 복소평면의 단위원 위쪽 반원을 따라 변합니다. 이 branch를 band 밖까지 연속적으로 연장하면 $\lvert q\rvert<1$이 되어 해가 lead 안쪽으로 갈수록 감쇠합니다. 다른 root에 해당하는 값은 $q^{-1}$이므로, 그 root로 만든 해는 band 밖에서 lead 안쪽으로 갈수록 커집니다.
+$q=-t_0g_s^R$로 놓으면 $\eta\to0^+$에서 $q=e^{ika}$입니다. 에너지를 band의 아래쪽 끝에서 위쪽 끝까지 높이면 $q$의 값은 복소평면의 단위원 위쪽 반원을 따라 변합니다. Band edge에서는 두 root가 만나므로 실수축에서 연속이라는 조건만으로는 branch가 정해지지 않습니다. 조건 1에 따라 $\operatorname{Im}E>0$인 영역을 거쳐 band 밖까지 해석적으로 연장하면 $\lvert q\rvert<1$이 되어 해가 lead 안쪽으로 갈수록 감쇠합니다. 다른 root에 해당하는 값은 $q^{-1}$이므로, 그 root로 만든 해는 band 밖에서 lead 안쪽으로 갈수록 커집니다.
 
 ```python
 def surface_green_scalar(E, t0, eps_lead, eta=1e-9):
@@ -892,7 +892,16 @@ $$
 \cosh(\kappa a)=1+\frac{U-E}{2t_0}
 $$
 
-가 됩니다. 유한 barrier 안의 정확한 해에는 감쇠하는 성분과 증가하는 성분이 모두 들어가며, 두 성분의 비율은 양쪽 경계에서 wavefunction을 맞추어 정합니다. 따라서 partial LDOS의 envelope가 모든 site에서 정확히 단조 감소할 필요는 없습니다.
+가 됩니다. 유한 barrier 안의 정확한 해에는 감쇠하는 성분과 증가하는 성분이 모두 들어가며, 두 성분의 비율은 양쪽 경계에서 wavefunction을 맞추어 정합니다. 두 성분이 섞이므로 로그 축에서 기울기가 일정할 필요는 없습니다. 그래도 오른쪽에 outgoing wave만 있는 이 single barrier에서는 **왼쪽 입사 partial LDOS가 장벽 안에서 단조 감소합니다.**
+
+왜 그런지 출구에서 입구 쪽으로 한 칸씩 거슬러 가면 알 수 있습니다. 장벽의 마지막 site와 그 바로 오른쪽 site에서는 outgoing wave의 진폭 크기가 같습니다. 장벽 안의 차분식에 삼각부등식을 적용하면
+
+$$
+\lvert\psi_{j-1}\rvert \ge
+2\cosh(\kappa a)\lvert\psi_j\rvert-\lvert\psi_{j+1}\rvert.
+$$
+
+$E<U$이므로 $2\cosh(\kappa a)>2$입니다. 따라서 $\lvert\psi_{j+1}\rvert\le\lvert\psi_j\rvert$이면 왼쪽으로 한 칸 옮길 때 진폭의 크기가 커집니다. 두 번째 장벽에서 반사파가 돌아오거나 양쪽 입사를 합친 total LDOS를 볼 때는 이 결론을 그대로 적용할 수 없습니다.
 
 <div class="negf-figure-desktop">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-07-22-negf-from-scratch/fig-06-clean-wire-and-barrier-transport.svg" alt="Matched wire와 single barrier의 transmission, 왼쪽 contact에서 입사한 state의 partial LDOS" width="2160" height="1500">
@@ -903,7 +912,7 @@ $$
 
 *그림 6.* Device와 lead의 Hamiltonian이 완전히 같으면 반사를 일으킬 경계가 없으므로 band 내부에서 $T(E)=1$입니다. Barrier를 넣으면 반사가 생겨 transmission이 에너지에 따라 달라지고, **왼쪽 contact에서 입사한 state의 partial LDOS** $[A_L]_{jj}/(2\pi)$도 위치에 따라 변합니다. 이 값은 $f_L$을 곱하기 전의 available spectral weight이며, occupation까지 반영한 전체 electron density는 아닙니다.
 
-Barrier가 없는 matched wire에서 transmission이 1이 나오는지 확인하면 contact 구현을 점검할 수 있습니다. Notebook에서는 band 안의 여러 energy에서 $0.999999997\le T\le1.000000000$을 얻었습니다. Self-energy의 부호나 contact 끝점의 index를 잘못 잡으면 이 값부터 1에서 벗어납니다. 정확한 band edge에서는 group velocity와 $\gamma$가 0으로 가므로 그 극한을 따로 다루어야 합니다.
+Barrier가 없는 matched wire에서 transmission이 1이 나오는지 확인하면 contact 구현을 점검할 수 있습니다. Notebook의 sweep 함수는 $\eta=10^{-12}\ \mathrm{eV}$를 사용해 band 내부의 표본에서 $0.999999997\le T\le1.000000000$을 얻었습니다. 유한한 $\eta$에서는 $1-T\simeq 2\eta N/\gamma$만큼의 차이가 생깁니다. 위 함수의 기본값 $\eta=10^{-9}\ \mathrm{eV}$로 60개 site에서 같은 표본을 계산하면 $1-T$는 약 $1.1\times10^{-7}$에서 $2.5\times10^{-6}$입니다. 이보다 큰 차이가 나면 self-energy의 부호와 contact 위치를 확인합니다. 정확한 band edge에서는 group velocity와 $\gamma$가 0으로 가므로 그 극한을 따로 다루어야 합니다.
 
 <div id="63-장벽-안의-tunneling-state와-flux" style="scroll-margin-top: 5rem" aria-hidden="true"></div>
 
@@ -1057,7 +1066,24 @@ $$
 
 입니다. 좌우 coupling이 같고 좁은 peak 전체에서 $f_L\simeq1,\ f_R\simeq0$이면 $G^n\simeq A/2$입니다. 즉 spin별 평균 occupation이 절반 정도이며, 두 spin을 합하면 평균적으로 electron이 약 하나 들어 있습니다. Equilibrium에서는 $f_L=f_R$입니다. 두 reservoir의 공통 chemical potential이 이 peak보다 충분히 높으면 orbital은 spin별로 거의 완전히 채워지고 net current는 0입니다. 어느 경우에도 $A$의 resonance 위치나 모양을 바꿀 필요는 없습니다.
 
-Self-energy를 상수로 둔 것은 contact band가 충분히 넓을 때 resonance 근방에서 사용하는 근사입니다. 유한한 band의 edge까지 정확하게 기술하는 식은 아닙니다.
+그렇다면 transmission을 알면 occupation도 결정될까요? Peak 부근에서 $f_L=1$, $f_R=0$으로 놓고, $\tilde\epsilon_d$와 $\gamma$를 고정한 채 두 contact의 coupling만 서로 바꿔 보세요. Caroli 식에서 분자는 두 coupling의 곱이므로 $T(E)$는 그대로입니다. 특히 $\gamma_L:\gamma_R$가 $3:1$이든 $1:3$이든 peak에서는 다음 값이 나옵니다.
+
+$$
+T(\tilde\epsilon_d)
+=\frac{4\gamma_L\gamma_R}{(\gamma_L+\gamma_R)^2}
+=\frac{3}{4}.
+$$
+
+<div class="negf-figure-desktop">
+  <img src="{{ site.baseurl }}/assets/img/posts/2026-07-22-negf-from-scratch/fig-single-level-contact-swap.svg" alt="좌우 coupling을 맞바꿔도 transmission peak는 0.75로 같지만, 채워진 spectrum의 높이는 전체의 0.75에서 0.25로 줄어듭니다." width="1880" height="730">
+</div>
+<div class="negf-figure-mobile">
+  <img src="{{ site.baseurl }}/assets/img/posts/2026-07-22-negf-from-scratch/fig-single-level-contact-swap-mobile.svg" alt="좌우 coupling을 맞바꿔도 transmission peak는 0.75로 같지만, 채워진 spectrum의 높이는 전체의 0.75에서 0.25로 줄어듭니다." width="860" height="1360">
+</div>
+
+*그림 7a.* $A_{\max}$는 spectral function의 최댓값입니다. Electron을 공급하는 왼쪽 contact의 비중이 줄면 $G^n/A=f_{\mathrm{eff}}$가 $3/4$에서 $1/4$로 줄어듭니다. 같은 transmission을 보이는 두 device라도 내부에 머무는 전하량은 다를 수 있습니다.
+
+Contact band가 resonance 폭에 비해 충분히 넓고 self-energy의 변화가 작을 때는 이처럼 peak 근처에서 self-energy를 상수로 근사할 수 있습니다. 유한한 band의 edge까지 정확하게 기술하는 식은 아닙니다.
 
 </details>
 
@@ -1219,7 +1245,7 @@ $$
 
 ## 8. 예제 A: Hamiltonian은 그대로 두고 reservoir occupation만 바꾸기
 
-Device에는 높이 $0.40\ \mathrm{eV}$인 두 barrier가 있고, 그 사이의 well은 16개 site로 이루어져 있습니다. Device Hamiltonian과 두 lead band, retarded self-energy는 고정하고 $\mu_L$과 $\mu_R$만 하나의 resonance 양쪽에 둡니다. Reservoir의 chemical potential만 바꾸므로 available spectrum은 그대로지만 occupation과 전류는 달라집니다.
+100개 site로 이루어진 device에 높이 $0.40\ \mathrm{eV}$, 두께 3 site인 barrier가 두 개 있고, 그 사이의 well은 16개 site로 이루어져 있습니다. Device Hamiltonian과 두 lead band, retarded self-energy는 고정하고 $\mu_L$과 $\mu_R$만 하나의 resonance 양쪽에 둡니다. Reservoir의 chemical potential만 바꾸므로 available spectrum은 그대로지만 occupation과 전류는 달라집니다.
 
 <div class="negf-figure-desktop">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-07-22-negf-from-scratch/fig-08-example-a-double-barrier.svg" alt="spectrum을 고정한 resonant-tunneling 예제의 이중 barrier potential energy 분포" width="2160" height="800">
@@ -1238,7 +1264,7 @@ Device에는 높이 $0.40\ \mathrm{eV}$인 두 barrier가 있고, 그 사이의 
 
 두 barrier의 높이가 무한하면 well 안에는 discrete bound levels가 생깁니다. Barrier가 유한하면 각 mode의 wavefunction이 barrier 바깥까지 이어지고, 그 결과 양쪽 lead continuum과 결합합니다.
 
-다른 resonance와 충분히 떨어져 있는 resonance $r$의 mode를 $\lvert\phi_r\rangle$라고 두겠습니다. Device 영역에서 norm이 1이 되도록 이 mode를 정규화합니다. 주로 well 안에 분포하지만, 유한한 barrier를 지나 contact 끝점까지 tail이 이어집니다. Contact self-energy가 resonance width에 해당하는 에너지 구간에서 천천히 변한다면, contact별 partial broadening은
+이웃한 peak와 충분히 떨어진 resonance $r$의 mode를 $\lvert\phi_r\rangle$라고 두겠습니다. Device 영역에서 norm이 1이 되도록 이 mode를 정규화합니다. 주로 well 안에 분포하지만, 유한한 barrier를 지나 contact 끝점까지 tail이 이어집니다. Contact self-energy가 resonance width에 해당하는 에너지 구간에서 천천히 변한다면, contact별 partial broadening은
 
 $$
 \Gamma_{\alpha,r}\simeq
@@ -1285,7 +1311,7 @@ T(E_r)=
 {(\Gamma_{L,r}+\Gamma_{R,r})^2}
 $$
 
-입니다. 좌우 coupling이 같으면 각 barrier의 off-resonant transmission이 매우 작더라도 $T(E_r)=1$이 될 수 있습니다. Well 안에서 여러 번 반사된 amplitude가 constructive interference를 일으키기 때문입니다. Fabry-Pérot cavity에서 빛이 여러 번 반사되며 resonance를 만드는 원리와 같습니다.
+입니다. 좌우 coupling이 같으면 $T(E_r)=1$이 될 수 있습니다. 예를 들어 $E_r\approx0.141\ \mathrm{eV}$에서 barrier 하나만 남기면 같은 에너지의 transmission이 약 0.07로 떨어집니다. Well 안에서 여러 번 반사된 amplitude가 constructive interference를 일으키기 때문입니다. Fabry-Pérot cavity에서 빛이 여러 번 반사되며 resonance를 만드는 원리와 같습니다.
 
 Electron이 이 mode에 남아 있을 확률이 감소하는 시간 척도를 lifetime이라고 합니다. 같은 근사에서 lifetime은
 
@@ -1316,16 +1342,17 @@ E_r\approx{}&0.01613,\ 0.06387,\ 0.14131,\\
 \end{aligned}
 $$
 
+이 값은 격자 간격을 $a=1\ \mathrm{nm}$로 고정해 구했습니다. Barrier와 well의 실제 폭은 그대로 두고 $a$를 $0.25\ \mathrm{nm}$로 바꾸면 첫 resonance의 FWHM은 약 $61.3$에서 $49.5\ \mu\mathrm{eV}$로 줄고, 여섯 번째 resonance는 $0.515$에서 $0.548\ \mathrm{eV}$로 이동합니다. 8.2절에서 energy grid와 $\eta$를 바꾸는 검사는 이 공간 이산화 오차를 측정하지 않습니다.
+
 이 목록은 위 계산기의 refinement로 확인한 $0.001$–$0.600\ \mathrm{eV}$ 구간의 resonance입니다. 원래 notebook의 peak 검출 목록에서는 $0.01613\ \mathrm{eV}$ 부근의 좁은 첫 resonance를 놓쳤습니다. 여기서는 $0.14131\ \mathrm{eV}$ 부근의 resonance를 택해
 
 $$
-E_{\mathrm{res}}=0.1413\ \mathrm{eV},
-\qquad
-\mu_L=0.201\ \mathrm{eV},
-\qquad
-\mu_R=0.081\ \mathrm{eV},
-\qquad
+\begin{gathered}
+E_{\mathrm{res}}=0.1413\ \mathrm{eV},\\
+\mu_L=0.201\ \mathrm{eV},\\
+\mu_R=0.081\ \mathrm{eV},\\
 k_BT=0.005\ \mathrm{eV}=5\ \mathrm{meV}
+\end{gathered}
 $$
 
 로 둡니다. 표시한 에너지는 반올림한 값이며, 실제 계산에서는 refinement로 구한 $E_{\mathrm{res}}=0.14131276097\ \mathrm{eV}$와 $\mu_L=E_{\mathrm{res}}+0.06\ \mathrm{eV}$, $\mu_R=E_{\mathrm{res}}-0.06\ \mathrm{eV}$를 사용합니다. $k_BT=5\ \mathrm{meV}$는 약 $58\ \mathrm{K}$에 해당합니다.
@@ -1451,7 +1478,7 @@ Bias를 주면 두 reservoir의 occupation뿐 아니라 device의 potential ener
 
 이 예제의 양의 bias에서는 왼쪽 contact가 주로 electron을 공급하므로 **emitter**, 오른쪽 contact는 **collector**라고 부릅니다. Contact의 역할을 구분하는 이름이며 device 안에 새로운 영역을 추가한 것은 아닙니다.
 
-여기서는 90-site device를 사용합니다. 높이 $0.45\ \mathrm{eV}$인 double barrier 사이에 8-site well을 두었습니다.
+이번에는 90개 site 중 높이 $0.45\ \mathrm{eV}$, 두께 3 site인 두 barrier 사이에 8개 site로 이루어진 well을 두었습니다.
 
 Zero bias에서 확인되는 resonance energy는 다음과 같습니다.
 
@@ -1487,11 +1514,11 @@ $$
 입니다. $e\times1\ \mathrm{V}=1\ \mathrm{eV}$이므로 eV 단위 배열에 SI 단위의 기본전하를 다시 곱하면 안 됩니다. 물리적인 관계는 $\varepsilon_R(V)=\varepsilon_L-eV$, $\mu_R(V)=E_F-eV$입니다. 에너지를 eV로, bias를 volt의 수치로 쓰면
 
 $$
-\varepsilon_R[\mathrm{eV}]=\varepsilon_L[\mathrm{eV}]-V[\mathrm{V}],
-\qquad
-\mu_R[\mathrm{eV}]=E_F[\mathrm{eV}]-V[\mathrm{V}],
-\qquad
+\begin{gathered}
+\varepsilon_R[\mathrm{eV}]=\varepsilon_L[\mathrm{eV}]-V[\mathrm{V}],\\
+\mu_R[\mathrm{eV}]=E_F[\mathrm{eV}]-V[\mathrm{V}],\\
 \mu_L[\mathrm{eV}]=E_F[\mathrm{eV}]
+\end{gathered}
 \tag{30}
 $$
 
@@ -1634,13 +1661,41 @@ I_{\mathrm{valley}}=0.6519\ \mathrm{nA},
 =87.92
 $$
 
-입니다. 이 값은 아래의 촘촘한 integration grid에서 직접 계산했습니다. 반면 heatmap은 resonance ridge가 이동하는 모습을 보여 주기 위해 비교적 성긴 grid로 그렸습니다.
+입니다. 이 값은 아래의 촘촘한 integration grid에서 직접 계산했습니다. 반면 heatmap은 resonance ridge가 이동하는 모습을 보여 주기 위해 비교적 성긴 grid로 그렸습니다. 이 전류도 격자 간격에 따라 달라집니다. 두께와 폭을 물리 단위로 유지하고 $a=0.25\ \mathrm{nm}$에서 같은 방식으로 $E_F$를 다시 정하면 첫 peak 전류는 약 $50.3\ \mathrm{nA}$입니다.
 
-정량적인 current를 구할 때에는 energy 간격을 $dE=0.05\ \mathrm{meV}$로 줄이고, 첫 peak와 valley 부근에서는 bias 간격도 $1\ \mathrm{mV}$로 줄입니다. 각 bias point마다 device potential, collector band reference, collector chemical potential을 새로 계산합니다.
+정량적인 current를 구할 때에는 energy 간격을 $dE=0.05\ \mathrm{meV}$로 줄이고, 첫 peak와 valley 부근에서는 bias 간격도 $1\ \mathrm{mV}$로 줄입니다. 각 bias point마다 device potential, collector band reference, collector chemical potential을 새로 계산합니다. 앞에서 정의한 `lead_self_energy_scalar`와 `transmission_fast`를 사용합니다. 첫 공명 에너지는 원래 notebook과 같은 3,000개 지점에서 찾습니다.
 
 ```python
+import numpy as np
+
+# Same constants and units as the reference notebook.
+hbar, m0 = 1.054571817e-34, 9.1093837015e-31
+e, J_per_eV = 1.602176634e-19, 1.602176634e-19
+t0 = hbar**2 / (2 * 0.067 * m0 * (1e-9)**2) / J_per_eV
+eps_L = 2 * t0
+current_prefactor_A_per_eV = 2 * e * J_per_eV / (2 * np.pi * hbar)
+
+def electron_potential_ramp_eV(n, bias):
+    return -bias * np.arange(n) / (n - 1)
+
+def fermi(E, mu, kT):
+    return 1 / (1 + np.exp((E - mu) / kT))
+
 dE = 5.0e-5                              # eV = 0.05 meV
-E_current = np.arange(0.0, E_max + 0.5*dE, dE)
+N, kT = 90, 0.003                        # sites, eV
+U0 = np.zeros(N)
+U0[38:41] = U0[49:52] = 0.45            # eV
+# Use the first resolved zero-bias peak on the notebook's scan grid.
+E_scan = np.linspace(0.001, 0.45, 3000)
+T_scan = np.array([transmission_fast(E, N, t0, U0, eps_L, eps_L)
+                   for E in E_scan])
+peaks = 1 + np.flatnonzero((T_scan[1:-1] > T_scan[:-2]) &
+                           (T_scan[1:-1] > T_scan[2:]) &
+                           (T_scan[1:-1] > 0.3))
+E_F = E_scan[peaks[0]] - 0.015
+V_coarse = np.linspace(0.0, 0.55, 111)
+E_max_B = min(4*t0 - V_coarse.max(), E_F + 15*kT)
+E_current = np.arange(0.0, E_max_B + 0.5*dE, dE)
 V_current = np.unique(np.round(
     np.r_[V_coarse, np.arange(0.04, 0.2001, 0.001)], 12
 ))
@@ -1654,6 +1709,7 @@ for iV, V in enumerate(V_current):
         dtype=float, count=E_current.size,
     )
     f_diff = fermi(E_current, E_F, kT) - fermi(E_current, E_F - V, kT)
+    # NumPy >= 2.0 (use np.trapz on NumPy 1.x)
     current[iV] = current_prefactor_A_per_eV * np.trapezoid(
         T_E * f_diff, E_current
     )

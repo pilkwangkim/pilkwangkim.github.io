@@ -161,6 +161,17 @@ print("loss:  ", round(-math.log(after[target]), 4))
 
 The output is `before: [0.1, 0.2, 0.7]`, `after: [0.1887, 0.2177, 0.5935]`, and `loss: 1.6676`. Selling probability has reached about 18.9%, not 60% in one step. The buying logit fell, but its probability rose slightly. Softmax normalizes each action relative to the others, so individual logit changes cannot be read as independent probability changes.
 
+Start with the log of each original probability. Exponentiating its updated logit gives the original probability times the exponential of the logit change.
+
+| Action | Logit change | Before normalization | New probability |
+|---|---:|---:|---:|
+| Sell wheat | +0.45 | 0.1 × exp(0.45) ≈ 0.1568 | 0.1887 |
+| Buy wheat | −0.10 | 0.2 × exp(−0.10) ≈ 0.1810 | 0.2177 |
+| No trade | −0.35 | 0.7 × exp(−0.35) ≈ 0.4933 | 0.5935 |
+{: .article-example-table }
+
+The three weights sum to about 0.8311. The buying weight fell from 0.2 to about 0.1810, but the denominator fell proportionally more, raising the buying probability to about 0.2177.
+
 In the code, `target = 0` identifies selling, the first action, as the target. The expression `(i == target)` becomes 1 at that position and 0 elsewhere, implementing $y_i$. Subtracting `peak` prevents overflow when exponentiating large numbers. Subtracting the same constant from every logit leaves the softmax probabilities unchanged.
 
 This code changes **the logits of one state directly**. Real BC changes the network weights that produce those logits, propagating gradients backward through its layers. Other states sharing those weights change as well. That sharing enables learning and generalization, but it can also damage previously good behavior.
@@ -214,9 +225,9 @@ $$
 
 A 6,000-coin lead gives $+0.2$. Any lead of at least 30,000 coins gives $+1$. Unlike a reward based only on winning or losing, this reward assigns different values to wins of different sizes within the unclipped range. Whether increasing it also improves actual win points needs separate evaluation. The setting is in [`ppo_common.sh`](https://github.com/KawattaTaido/kaggriculture-release/blob/8aa34764564fa94848912a5abede8475ac48d3db/repro/ppo_common.sh).
 
-Suppose the critic predicted $+0.05$ from a farm state, but the eventual terminal reward was $+0.20$. The outcome was $+0.15$ better than expected. **Advantage** is a learning signal estimating how good a choice's outcome was relative to that expectation. The critic's value supplies the **baseline**.
+Suppose the critic predicts $+0.05$ just before the last action and the game ends on that turn with reward $+0.20$. The outcome exceeds the prediction by $+0.15$. **Advantage** estimates how well the chosen action did relative to expectations. The critic’s value supplies the **baseline**.
 
-Actual PPO connects rewards and next-state values through GAE. It does not simply attach the final reward to every action unchanged or declare every decision in a winning game correct.
+GAE generally uses rewards and next-state values. In this single-5090 configuration $\gamma=\lambda=1$ and only the terminal reward is nonzero. Summing to the end of the game cancels the intermediate values. Before normalization, every critic target is the final reward $R$ and each advantage is $R-V(s_t)$. Intermediate values matter in the winning team’s example below, where $\lambda<1$.
 
 <figure class="kaggriculture-rl-figure">
 <div class="rl-figure-wide">
@@ -294,7 +305,7 @@ Overwriting `old_logp` with the current policy's probabilities would keep the ra
 
 This does not prove that one particular hire caused a win. Shop draws, opponent actions, and many other decisions contribute. A critic and many fresh experiences reduce noise and estimate a useful direction. BC matters especially in a game requiring long investment chains: random legal actions are unlikely to accidentally complete hiring → expansion → production → harvest → sale.
 
-The single-5090 approach also did not assume that more PPO would automatically improve the policy. It used KL constraints toward the teacher distribution, a small learning rate, and distribution-change guards. Experience reuse and KL-based early stopping were controlled as well.
+The single-5090 setup used the initial neural-policy checkpoint as the KL teacher. Recorded BC demonstrations alone provide chosen actions, not distributions. Training combined a small learning rate, KL constraints and distribution-change guards, refreshing the reference with the latest weights every 210 iterations. Experience reuse and KL-based early stopping were controlled as well.
 
 One cycle is `freeze collection weights → collect a fresh rollout → calculate advantages from stored rewards and values → recompute current probabilities on the same observations → update weights`. Computing PPO loss does not require playing another complete game for every proposed weight change. Games happen during collection; updates run the stored observations and actions through the network again.
 
@@ -393,7 +404,7 @@ The winning implementation uses Huber loss for values rather than this example's
 
 During training, stored observation batches pass through the current network to calculate **current action probabilities and values** together. The actor loss uses current probabilities, old probabilities, and fixed advantages. The critic loss compares current values with fixed targets. A weighted sum of these losses is differentiated by backpropagation, updating the output layers and shared backbone. The updated weights then generate the next rollout. This is how probability ratios and prediction errors affect the farm's subsequent decisions.
 
-The objective combines the PPO policy term, value-prediction error, KL to a fixed teacher, and action entropy. `jax.value_and_grad` and Adam update many weights together. In the public default loop, the teacher mainly serves as a **reference distribution to preserve**. That fixed KL reference is distinct from self-play, in which two copies of the current policy play each other. [`objectives.py`](https://github.com/msdsm/kaggriculture-1st-solution/blob/84057a0fda4238ccdebc46f9bf5496c6c4b2e00d/python/kaggriculture/training/objectives.py#L649-L718)
+The objective combines the PPO policy term, value-prediction error, KL to a fixed teacher, and action entropy. `jax.value_and_grad` and Adam update many weights together. In the winning team’s public default loop a **frozen neural-policy checkpoint** computes the reference distribution on the same observations. That fixed KL reference is distinct from self-play, in which two copies of the current policy play each other. [`objectives.py`](https://github.com/msdsm/kaggriculture-1st-solution/blob/84057a0fda4238ccdebc46f9bf5496c6c4b2e00d/python/kaggriculture/training/objectives.py#L649-L718)
 
 ### Entropy and teacher KL serve different purposes
 
@@ -634,7 +645,7 @@ def evaluate(plan):
     cost = {4: 4, 6: 12}[workers] - 4
     if plots:
         cost += 1000 + 50 * tomatoes + 100 * strawberries
-    if cost + 75 > 4000:
+    if plots and cost + 75 > 4000:
         return float("-inf")
     q_tomato = [3 * tomatoes, 3 * tomatoes]
     q_strawberry = [0, 4 * strawberries]

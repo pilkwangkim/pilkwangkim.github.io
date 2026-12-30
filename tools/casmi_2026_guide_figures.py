@@ -60,10 +60,13 @@ taut = rdMolStandardize.TautomerEnumerator()
 
 
 def metric_key(s):
-    return Chem.MolToInchiKey(taut.Canonicalize(Chem.MolFromSmiles(s)))[:14]
+    mol = Chem.MolFromSmiles(s)
+    Chem.RemoveStereochemistry(mol)
+    return Chem.MolToInchiKey(taut.Canonicalize(mol))[:14]
 
 
 assert rdBase.rdkitVersion == "2026.03.3"
+assert metric_key("C=C(C)C1CCC2CCC(=O)C=C2C1") == metric_key("C=C(C)[C@@H]1CCC2CCC(=O)C=C2C1")
 assert metric_key(EUGENOL) != metric_key(ISOEUGENOL)
 assert metric_key("C/C=C/c1ccc(O)c(OC)c1") == metric_key("C/C=C\\c1ccc(O)c(OC)c1")
 assert abs(Descriptors.ExactMolWt(Chem.MolFromSmiles(EUGENOL)) - 164.083729624) < 1e-8

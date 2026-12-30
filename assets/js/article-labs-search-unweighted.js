@@ -11,6 +11,7 @@
     constructor(width = 6, height = 4, seed = 17) {
       if (![width, height].every(n => Number.isInteger(n) && n >= 2 && n <= 9) || !Number.isInteger(seed) || seed < 0 || seed > 999999) throw new Error('Invalid maze dimensions or seed');
       this.width = width; this.height = height; this.seed = seed; this.randomState = seed >>> 0;
+      this.random(); // Adjacent seeds give nearly identical first LCG outputs.
       this.visited = new Set([0]); this.stack = [0]; this.passages = new Set(); this.current = 0; this.steps = 0; this.backtracks = 0; this.done = false; this.event = { type: 'start', to: 0 };
     }
     random() { this.randomState = (1664525 * this.randomState + 1013904223) >>> 0; return this.randomState / 4294967296; }

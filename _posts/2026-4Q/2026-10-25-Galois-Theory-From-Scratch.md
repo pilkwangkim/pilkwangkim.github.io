@@ -194,7 +194,7 @@ print("Exact arithmetic in Q(sqrt(2)): passed")
 
 {% include interactive/article-lab.html id="galois-quadratic" %}
 
-Change the two coefficient pairs and compare their product with the conjugate product. Conjugation reverses the $\sqrt2$ coordinate, but it also preserves multiplication. A general invertible matrix does not have that property.
+Change the two coefficient pairs and compare the conjugate of the product, $\sigma(u\times v)$, with the product of the conjugates, $\sigma(u)\times\sigma(v)$. Conjugation reverses the $\sqrt2$ coordinate, but it also preserves multiplication. A general invertible matrix does not have that property.
 
 ## 3. Minimal polynomials explain extension degree
 
@@ -220,6 +220,16 @@ $$
 The degree is the number of independent powers before the first dependence. **Polynomial division** subtracts suitable multiples of a divisor until the remainder has smaller degree than the divisor. For example, $x^3=x(x^2-2)+2x$. At $x=\alpha=\sqrt2$, the multiple of $x^2-2$ vanishes, leaving $\alpha^3=2\alpha$. Dividing by $m_\alpha$ in the same way reduces every higher power to the $d$ basis directions in (8).
 
 Even inverses can be expressed in those coordinates. For example, $(\alpha+1)^{-1}=\alpha-1$ when $\alpha=\sqrt2$, since $(\alpha+1)(\alpha-1)=1$.
+
+Keep $\sqrt2$ fixed and change the starting field. Over $\mathbb Q$ we have to adjoin it. Over $\mathbb Q(\sqrt2)$ it is already available.
+
+| Base field $F$ | Minimal polynomial of $\sqrt2$ | $[F(\sqrt2):F]$ |
+|---|---|---:|
+| $\mathbb Q$ | $x^2-2$ | 2 |
+| $\mathbb Q(\sqrt2)$ | $x-\sqrt2$ | 1 |
+{: .article-example-table }
+
+In the second row, $-\sqrt2$ is an allowed coefficient, so a linear polynomial suffices. The degree depends on the base field.
 
 <details markdown="1">
 <summary>Why the first independent powers also handle every rational expression</summary>
@@ -970,7 +980,9 @@ $$
 
 Consequently every subgroup of these $S_n$ is solvable too: taking its commutators stays inside the corresponding derived subgroup of $S_n$.
 
-Here the $V_4$ inside $S_4$ is the double-transposition subgroup $\lbrace e,(12)(34),(13)(24),(14)(23)\rbrace $. Each nonidentity element performs two disjoint swaps; for example, $(12)(34)$ exchanges $1,2$ and also $3,4$. Its multiplication has the same Klein four-group structure as the earlier independent sign changes, but it acts on different objects. All four permutations are even.
+Here the $V_4$ inside $S_4$ is the double-transposition subgroup $\lbrace e,(12)(34),(13)(24),(14)(23)\rbrace $. Each nonidentity element performs two disjoint swaps; for example, $(12)(34)$ exchanges $1,2$ and also $3,4$. All four permutations are even. Relabeling preserves the set of double transpositions, so this $V_4$ is normal in $S_4$.
+
+The independent sign changes also form a Klein four-group, but they give a different subgroup of $S_4$. Label the roots $\sqrt2,-\sqrt2,\sqrt3,-\sqrt3$ as $1,2,3,4$ in that order. The sign changes give $\lbrace e,(12),(34),(12)(34)\rbrace$. This subgroup contains the transposition $(12)$ but omits $(13)$, its conjugate under the exchange of labels $2$ and $3$. Hence it is not normal in $S_4$.
 
 The successive quotient orders in the $S_4$ chain are $24/12=2$, $12/4=3$, and $4/1=4$. The last group $V_4$ is abelian, not cyclic: repeating any one nonidentity element gives only that element and $e$. Inserting the subgroup $\lbrace e,(12)(34)\rbrace$ splits this last part into two order-$2$ quotients. Thus only cyclic stages of orders $2$ and $3$ are needed. By the radical–solvability correspondence, these are square-root and cube-root stages, which explains why quartic formulas need no genuinely new type of radical.
 
@@ -1012,7 +1024,11 @@ More concretely, write a general monic quartic as $x^4+A x^3+B x^2+C x+D$. Multi
 - $y_1y_2+y_1y_3+y_2y_3=A C-4D$.
 - $y_1y_2y_3=A^2D+C^2-4BD$.
 
-Thus all three coefficients of the resolvent can be found from $A,B,C,D$, without knowing the roots. In the example above, $A=C=0$, $B=-5$, and $D=6$ give exactly the computed coefficients. Here the resolvent factors into a linear and a quadratic term because the earlier quartic already has a smaller Galois group than $S_4$. The three-pairing construction still applies; it does not assert that every quartic has the full group $S_4$.
+Thus all three coefficients of the resolvent can be found from $A,B,C,D$, without knowing the roots. In the example above, $A=C=0$, $B=-5$, and $D=6$ give exactly the computed coefficients.
+
+Why do we get one linear and one quadratic factor? Here $\sigma$ and $\tau$ act as $(12)$ and $(34)$, respectively. Each fixes $12\mid34$ and exchanges $13\mid24$ with $14\mid23$. Thus every automorphism fixes $y_1$, which is rational, while $y_2,y_3$ are exchanged and are irrational. Their quadratic factor $t^2-24$ is irreducible over $\mathbb Q$.
+
+A group smaller than $S_4$ need not force such a factorization. For a quartic with distinct roots and Galois group $A_4$, the permutation $(123)$ cycles through all three pairings. Their values form a single orbit, so the cubic resolvent is irreducible over $\mathbb Q$.
 
 </details>
 

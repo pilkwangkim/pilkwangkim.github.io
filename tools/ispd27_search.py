@@ -39,20 +39,20 @@ def _vt_trial():
     _label(f, 350, 140, "Logic", 18, TEAL)
     _label(f, 350, 210, "Short path", 17, RED)
     # Compare qualitative shifts only. Horizontal displacements have no numeric scale.
-    for y, title, color, limit, outcome in (
-        (314, "Setup at S", TEAL, 458, "More slack"),
-        (407, "Hold at H", RED, 193, "Less slack"),
+    for y, title, color, old, limit, outcome in (
+        (314, "Setup at S", TEAL, 458, 370, "More slack"),
+        (407, "Hold at H", RED, 363, 193, "Less slack"),
     ):
         f.text(29, y + 8, title, 19, INK, weight=700)
         f.text(29, y + 34, outcome, 18, color, weight=600)
         f.arrow(153, y + 6, 508, y + 6, GRID, 1.8)
         f.line(limit, y + 6, 277, y + 6, color, 4)
         f.line(limit, y - 5, limit, y + 17, INK, 2.2)
-        f.circle(363, y + 6, 6.5, WHITE, INK, 2.2)
+        f.circle(old, y + 6, 6.5, WHITE, INK, 2.2)
         f.circle(277, y + 6, 7.5, color, WHITE, 1.6)
-        f.arrow(363, y - 12, 277, y - 12, color, 1.9)
+        f.arrow(old, y - 12, 277, y - 12, color, 1.9)
         _label(f, limit, y + 39, "Required", 17, MUTED, 500)
-        _label(f, 363, y + 39, "Old", 17, MUTED, 500)
+        _label(f, old, y + 39, "Old", 17, MUTED, 500)
         _label(f, 277, y + 39, "Earlier", 17, color)
     f.line(28, 371, 512, 371, GRID, 1)
     f.save()

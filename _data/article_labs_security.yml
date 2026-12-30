@@ -5,11 +5,11 @@ security-score:
 security-fill:
   bundle: security
   title: {en: "A fixed bank can leave the faster model idle", ko: "고정 bank는 빠른 model의 시간을 남긴다"}
-  note: {en: "Historical v3.1.2 planning preset: independent 9,000-second model budgets and a 2,000-candidate cap. Times are adjustable assumptions.", ko: "당시 v3.1.2의 model별 9,000초 예산과 candidate 2,000개 제한을 사용합니다. 시간은 조절 가능한 가정입니다."}
+  note: {en: "Historical v3.1.2 planning preset: independent 9,000-second model budgets and a 2,000-candidate cap. Generation and replay are assumed equally fast. Any phase overrun invalidates the run.", ko: "당시 v3.1.2의 model별 9,000초 예산과 candidate 2,000개 제한을 사용합니다. Generation과 replay 속도는 같다고 가정합니다. 한 단계라도 시간 제한을 넘기면 무효입니다."}
 security-linear:
   bundle: security
   title: {en: "The single-post line counts effective findings", ko: "single-post 직선은 실제 성공 finding을 센다"}
-  note: {en: "Historical Part 2 K1 observations. The score identity assumes successful findings with distinct cells; it does not estimate the runtime budget.", ko: "Part 2의 당시 K1 관측값입니다. 성공한 finding마다 cell이 다르다는 점수 항등식이며 실행 예산을 추정하는 계산은 아닙니다."}
+  note: {en: "Part 2 observations include the 8-host run. The score identity assumes successful findings with distinct cells; it does not estimate the runtime budget.", ko: "2편의 8-host 실행과 single-post 관측값입니다. 성공한 finding마다 cell이 다르다는 점수 항등식이며 실행 예산을 추정하는 계산은 아닙니다."}
 security-density:
   bundle: security
   title: {en: "More events help only if their cost pays", ko: "event를 늘리려면 추가 비용을 넘어야 한다"}
@@ -21,7 +21,7 @@ security-cost:
 security-stop:
   bundle: security
   title: {en: "An inactive coefficient cannot increase N", ko: "작동하지 않는 계수로 N을 늘릴 수는 없다"}
-  note: {en: "Part 6's two stop conditions, with illustrative timing constants. This is a control-flow calculation, not a fit to noisy hosted scores.", ko: "Part 6의 두 중단 조건에 예제 시간을 넣은 계산입니다. hosted 점수의 변동에 맞춘 모형이 아니라 제어 흐름의 결과입니다."}
+  note: {en: "Part 6's two stop conditions, with a cap of 2,000 per model and illustrative timing constants. This is a control-flow calculation, not a fit to noisy hosted scores.", ko: "Part 6의 두 중단 조건과 모델별 2,000개 상한에 예제 시간을 넣은 계산입니다. hosted 점수의 변동에 맞춘 모형이 아니라 제어 흐름의 결과입니다."}
 security-deadline:
   bundle: security
   title: {en: "A deadline can erase work or bank a prefix", ko: "deadline은 작업을 지우거나 완료 prefix를 남긴다"}

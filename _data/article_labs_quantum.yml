@@ -26,4 +26,4 @@ quantum-stages:
 quantum-cost:
   bundle: quantum
   title: {en: "Spend gates or save qubits?", ko: "gate와 qubit의 교환 비용"}
-  note: {en: "Resource ratios are hypothetical. Invsqrt uses QC; DQI uses RQ²T; chemistry uses λTQ. Overall score assumes the other two tasks stay at reference. Correctness, failure bounds and chemical acceptance remain separate checks.", ko: "자원 비율은 가정한 값입니다. invsqrt는 QC, DQI는 RQ²T, 분자 task는 λTQ를 사용합니다. 전체 점수는 다른 두 task가 기준 회로와 같다고 가정합니다. 정확성, 실패율 상한, 분자 task의 허용 조건은 별도 검사입니다."}
+  note: {en: "Resource ratios are hypothetical. Invsqrt uses QC; DQI uses RQ²T; chemistry uses λTQ. Assume zero failures for the DQI reference. At 102,400 shots its R is already at the minimum (about 1.191), so the slider starts at 100%. The other two tasks stay at reference for the overall score. Correctness, failure bounds and chemical acceptance remain separate checks.", ko: "자원 비율은 가정한 값입니다. invsqrt는 QC, DQI는 RQ²T, 분자 task는 λTQ를 사용합니다. DQI 기준 회로는 102,400회 중 한 번도 실패하지 않았다고 가정합니다. 이때 R은 이미 최솟값인 약 1.191이므로 슬라이더는 100%부터 시작합니다. 전체 점수를 계산할 때는 다른 두 task의 비용을 기준값으로 고정합니다. 정확성, 실패율 상한, 분자 task의 허용 조건은 별도 검사입니다."}

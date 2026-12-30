@@ -158,13 +158,13 @@ The expected state comes from the workshop rule, not a second call to `cancel`. 
 **pytest** is a Python test runner: it discovers test functions, executes them, and reports failures. In the downloaded project, open a terminal in the directory containing `workshop.py` and `pytest.ini`:
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pytest -q
 ```
 
-The second command activates the environment on macOS and Linux. In Windows PowerShell, use `.\.venv\Scripts\Activate.ps1`. A **virtual environment** keeps a project's installed packages separate from other Python projects. [Python, `venv`](https://docs.python.org/3/library/venv.html#how-venvs-work).
+On macOS and Linux, create the environment with `python3` and activate it with the second command. Once active, `python` refers to the interpreter in that environment. On Windows, use `py -m venv .venv` or `python -m venv .venv` for the first command. To activate it in PowerShell, use `.\.venv\Scripts\Activate.ps1`. A **virtual environment** keeps a project's installed packages separate from other Python projects. [Python, `venv`](https://docs.python.org/3/library/venv.html#how-venvs-work).
 
 Running `python -m pytest` uses the selected Python interpreter to run pytest. The workshop project pins pytest 8.4.2.
 
@@ -218,7 +218,9 @@ Start with a list of scenarios, not a large pile of speculative test code: first
 
 {% include interactive/article-lab.html id="cleancode-tdd" %}
 
-The stepper contains saved executions of actual Python snapshots. Each Red checkpoint adds one test; the next Green checkpoint implements that behavior. Waiting-list cancellation is added before confirmed cancellation with FIFO promotion. The final Refactor checkpoint retains the same five tests as the preceding Green checkpoint.
+The stepper contains saved executions of actual Python snapshots. Each Red checkpoint adds one test; the next Green checkpoint implements that behavior. Waiting-list cancellation is added before confirmed cancellation with FIFO promotion. The final Refactor checkpoint reruns the same five tests as the preceding Green checkpoint.
+
+These five tests compare only returned values. They would all pass even if `copy_state` returned its input without copying either list. In the completed project, `test_operations_preserve_input_and_return_independent_lists` in `tests/test_workshop.py` separately checks that operations preserve the input and return independent lists.
 
 Compare the new test, implementation, and reported failure. The recorded snapshots assume valid inputs; the complete `workshop.py` file adds the contract's input validation. The page reads those records rather than running Python or pytest in your browser. The [downloadable records]({{ site.baseurl }}/assets/data/cleancode/tdd-runs.json) retain the command, version, outcome, and code used.
 
@@ -239,7 +241,7 @@ def test_first_registration():
     }
 ```
 
-A first implementation might append to `confirmed` for every call. It can satisfy this test and still be wrong for duplicates and full workshops. The next useful test is not another spelling of the same case:
+A first implementation might append to `confirmed` for every call. It can satisfy this test and still be wrong for duplicates and full workshops. The next test should cover new behavior, such as a duplicate registration or a full workshop. The three tests below appear together for reference. Add one at a time, check that it fails for the expected reason, and make it pass before adding the next.
 
 ```python
 from workshop import new_workshop, register
@@ -285,7 +287,7 @@ These tests do not force a particular internal arrangement. The interface can re
 <details markdown="1">
 <summary>The registration policy, with input validation kept explicit</summary>
 
-The following worked version uses the package's validation functions but spells out the policy. The complete package also documents its error contract.
+The following worked version calls the package’s `validate_state` to check the state, validates the participant ID inline, and then handles duplicates and placement. The complete package also documents its error contract.
 
 ```python
 from workshop import validate_state
@@ -513,6 +515,8 @@ The caller supplies `load` and `save` as functions, not filenames. Inside this f
 <details markdown="1">
 <summary>A test double made from ordinary functions</summary>
 
+Put the test below in the same file as `register_with_storage` above. The downloaded project does not include that function.
+
 ```python
 from workshop import new_workshop
 
@@ -615,6 +619,8 @@ Start with only a free-seat case. Which faults survive? Add duplicate, exact-cap
 A **property** is a statement expected to hold over a class of inputs. For instance, registering the same ID twice should have the same value result as registering it once. The term **idempotent** names that particular property. Neither this nor an attendance bound replaces the explicit FIFO example.
 
 One useful small exhaustive check enumerates valid states over a few IDs and checks invariants after every operation. It establishes those results for that finite input set.
+
+Try cancelling A in two separate runs, first with C then D on the waiting list, then with D before C. Capacity and the remaining queue length should agree across runs, but the new attendee must be C in the first and D in the second. An implementation that sorts IDs before choosing the first person would pass only the first test.
 
 </details>
 

@@ -113,6 +113,6 @@
 <path d="M912 599 V880 H809" stroke="#895638" stroke-width="2.3" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
 <text x="858.0" y="855.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="49" font-weight="500" fill="#895638">−2</text>
 <path d="M48 1073 H912" stroke="#233e54" stroke-width="2.5" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
-<text x="48" y="1167" text-anchor="start" font-family="Georgia, Times New Roman, serif" font-size="56" font-weight="400" fill="#222c34">Shannon entropy</text>
+<text x="48" y="1167" text-anchor="start" font-family="Georgia, Times New Roman, serif" font-size="56" font-weight="400" fill="#222c34">Mean code length = entropy</text>
 <text x="48" y="1270" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="60" font-weight="500" fill="#233e54">14 ÷ 8 = 1.75 bits/symbol</text>
 </svg>

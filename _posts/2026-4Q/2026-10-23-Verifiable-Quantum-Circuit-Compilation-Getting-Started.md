@@ -156,6 +156,17 @@ $$
 
 The CX copies computational-basis values. The right side is not two independent `|+⟩` states, so this does not clone an arbitrary quantum state. The two qubits are **entangled**. The temporary qubit now carries information distinguishing the two branches. If we ignore it, the first qubit no longer interferes as the original `|+⟩` would. Applying H to the original state would always produce 0; leaving the temporary information in place gives the first qubit equal probabilities for 0 and 1.
 
+Applying H to the first qubit while leaving the second alone gives four terms.
+
+$$
+\frac{1}{2}\bigl(
+\lvert 00\rangle+\lvert 10\rangle
++\lvert 01\rangle-\lvert 11\rangle
+\bigr).
+$$
+
+The two terms with first bit 1 have opposite signs. Their second bits differ, though, so they describe distinct outcomes. Their probabilities add to $1/4+1/4=1/2$. Repeat CX before H instead and the scratch bit returns to 0 on both branches. Now the two contributions with first bit 1 refer to the same state and cancel exactly.
+
 A test that checks only whether x has the correct bit value on one basis input can miss this distinction. The verifier therefore checks **register restoration, clean workspace, and phase** together. A smaller file or gate count is no improvement if it breaks these requirements.
 
 ### 2.3 Compute, apply phase, then uncompute
@@ -222,10 +233,12 @@ Gates do not all have the same cost either. Non-Clifford operations such as Toff
 For the `invsqrt` resource product,
 
 $$
-\mathrm{cost}=Q C,\qquad
+\begin{gathered}
+\mathrm{cost}=Q C,\\
 \frac{\mathrm{cost}_{\mathrm{new}}}{\mathrm{cost}_{\mathrm{old}}}
 =\frac{Q_{\mathrm{new}}}{Q_{\mathrm{old}}}
 \frac{C_{\mathrm{new}}}{C_{\mathrm{old}}}.
+\end{gathered}
 $$
 
 Reducing qubits by 10% while increasing the equivalent gate cost by 5% changes the product to 0.9×1.05=0.945: a 5.5% reduction. Reducing gates by 10% while adding 20% more qubits gives 0.9×1.2=1.08, making the cost worse. Candidate circuits must also pass correctness verification.
@@ -275,7 +288,7 @@ Repeating the same circuit with the same salt repeats the same pseudorandom samp
 
 A fast charged particle loses kinetic energy as it travels through matter and interacts with nearby electrons. The energy lost per unit distance is called **stopping power**. Predicting where particles deposit energy in fusion fuel requires calculating electronic motion in hot, dense matter. The competition isolates an arithmetic circuit called repeatedly inside that simulation. [Rubin and colleagues' original research](https://arxiv.org/abs/2308.12352) provides the scientific background.
 
-For electrons at positions $\mathbf r_i,\mathbf r_j$, the magnitude of the Coulomb interaction is inversely proportional to their separation. Omitting units and physical constants,
+For electrons at positions $\mathbf r_i,\mathbf r_j$, the Coulomb potential energy is inversely proportional to their separation. Omitting units and physical constants,
 
 $$
 V_{ij}\propto \frac{1}{\lVert\mathbf r_i-\mathbf r_j\rVert}
@@ -309,10 +322,12 @@ The probabilities of measuring 4 and 16 immediately after this operation are sti
 The reference circuit first computes an approximation in workspace, uses its bits to apply phase, then reverses the arithmetic to clear the workspace. Reading the circuit as **compute → phase → uncompute** makes its long sequence easier to follow:
 
 $$
-\lvert x\rangle\lvert 0\rangle
-\xrightarrow{\text{compute}} \lvert x\rangle\lvert \widetilde f(x)\rangle
-\xrightarrow{\text{phase}} e^{2\pi i\widetilde f(x)}\lvert x\rangle\lvert \widetilde f(x)\rangle
-\xrightarrow{\text{uncompute}} e^{2\pi i\widetilde f(x)}\lvert x\rangle\lvert 0\rangle.
+\begin{gathered}
+\lvert x\rangle\lvert 0\rangle\\
+{}\xrightarrow{\text{compute}} \lvert x\rangle\lvert \widetilde f(x)\rangle\\
+{}\xrightarrow{\text{phase}} e^{2\pi i\widetilde f(x)}\lvert x\rangle\lvert \widetilde f(x)\rangle\\
+{}\xrightarrow{\text{uncompute}} e^{2\pi i\widetilde f(x)}\lvert x\rangle\lvert 0\rangle.
+\end{gathered}
 $$
 
 The official input/output contract is:
@@ -363,7 +378,7 @@ Since s depends on the input, the quantum circuit must store it too. The referen
 
 ### 5.5 Obtain a cheap initial estimate, then correct it once
 
-After normalization, the circuit makes initial approximations on four small intervals: `[1, 1.5)`, `[1.5, 2)`, `[2, 3)`, and `[3, 4)`. Leading bits select an interval and its cubic-polynomial coefficients. The upper two intervals reuse appropriately rescaled coefficients from the lower intervals, using the $1/\sqrt2$ relation.
+After normalization, the circuit makes initial approximations on four small intervals: `[1, 1.5)`, `[1.5, 2)`, `[2, 3)`, and `[3, 4)`. Leading bits select an interval and its cubic-polynomial coefficients. The upper two intervals reuse the lower-interval polynomials via $1/\sqrt{2u}=(1/\sqrt2)(1/\sqrt u)$. If $\delta=M-a$ measures the distance from the upper interval’s left endpoint $a$, the corresponding offset in the lower interval is $\delta/2$. The degree-$k$ coefficient therefore changes from $c_k$ to $c_k/2^{k+1/2}$.
 
 A polynomial $c_0-c_1\delta+c_2\delta^2-c_3\delta^3$ can be evaluated with the following nesting. This is **Horner's method**: three successive multiplications replace separately computing $\delta^2$ and $\delta^3$.
 
@@ -388,7 +403,7 @@ $$
 
 An initial relative error of $10^{-4}$ becomes approximately $1.5\times10^{-8}$ in magnitude. A small error is roughly squared. This formula excludes fixed-point truncation, however. The actual circuit must be checked with polynomial approximation, coefficient quantization, and every truncated multiplication included.
 
-The official generator does not multiply by $1/2$ explicitly. It computes $p\approx y_0(3-My_0^2)\approx2/\sqrt M$. Its stored integer `p` has 29 fractional bits, is shifted by s to produce Y, and is finally interpreted as $Y/2^{40}$. The factor of $1/2$ is absorbed into the output binary point. For x=64 and M=1, write the ideal real-valued target as $p_*=2$. Its final phase-word target is $Y_*=2^{29}p_*2^7=2^{37}$, giving $Y_*/2^{40}=1/8$. The actual p register has 29 fractional bits and one integer bit, 30 bits in total, so it represents values below 2. The boundary value 2 belongs to the ideal calculation; the stored, truncated value must satisfy the tolerance.
+The official generator does not multiply by $1/2$ explicitly. It computes $p\approx y_0(3-My_0^2)\approx2/\sqrt M$. Its stored integer `p` has 29 fractional bits, is shifted by s to produce Y, and is finally interpreted as $Y/2^{40}$. The factor of $1/2$ is absorbed into the output binary point. For x=64 and M=1, write the ideal real-valued target as $p_{\ast}=2$. Its final phase-word target is $Y_{\ast}=2^{29}p_{\ast}\,2^7=2^{37}$, giving $Y_{\ast}/2^{40}=1/8$. The actual p register has 29 fractional bits and one integer bit, 30 bits in total, so it represents values below 2. The boundary value 2 belongs to the ideal calculation; the stored, truncated value must satisfy the tolerance.
 
 {% include interactive/article-lab.html id="quantum-fixedpoint" %}
 
@@ -524,10 +539,11 @@ The sum is field addition, which is XOR in the binary representation. Registers 
 The required operation is
 
 $$
+\begin{gathered}
 U_M\lvert S(e)\rangle\lvert 0\rangle_W
-=(-1)^{b(e,M)}\lvert S(e)\rangle\lvert 0\rangle_W,
-\quad
+=(-1)^{b(e,M)}\lvert S(e)\rangle\lvert 0\rangle_W,\\
 b(e,M)=\left(\sum_j\operatorname{popcount}(e_j\mathbin{\&}M_j)\right)\bmod2.
+\end{gathered}
 $$
 
 Here `&` means bitwise AND and `popcount` counts set bits. This expression does not take a field product. It computes the **parity** of the selected error bits: odd parity contributes −1, even parity +1. The syndrome must be restored to its original value, and every additional qubit must return to zero. The circuit does not have to leave the decoded error vector in an output register. This allows implementations that compute the required phase without retaining every error value.
@@ -584,12 +600,15 @@ $$
 If $J$ is the set of error positions, an error-locator polynomial $\sigma$ and an error-evaluator polynomial $\Omega$ satisfy
 
 $$
-\sigma(z)=\prod_{j\in J}(1-\alpha^jz),
-\qquad
+\begin{gathered}
+\sigma(z)=\prod_{j\in J}(1-\alpha^jz),\\
 \sigma(z)S(z)\equiv\Omega(z)\pmod{z^{70}}.
+\end{gathered}
 $$
 
 In a field of characteristic 2, subtraction and addition are the same. The roots of $\sigma$ identify error locations; $\Omega$ helps recover their values. The congruence means that terms of degree 70 and above are discarded after multiplication.
+
+The congruence alone leaves many possible solutions. For at most 35 errors, requiring $\deg\Omega < \deg\sigma\le 35$ and coprime polynomials determines the pair up to a common nonzero factor. The **Extended Euclidean Algorithm** (EEA) on $z^{70}$ and $S(z)$ yields this pair when the remainder first has degree below 35. For $S=0$, take $\sigma=1$ and $\Omega=0$.
 
 | Stage | What it determines | What the official generator does |
 |---|---|---|
@@ -741,7 +760,15 @@ Here H̃ is the Hamiltonian after any constant shifts or other transformations r
 
 That repetition makes the implementation cost matter. Even a small reduction in one data lookup can help when it is called many times. A large normalization can also make it more expensive to resolve the desired energy differences. The benchmark therefore combines **the cost of one block-encoding call with a normalization-related multiplier**. Converting this resource cost into hardware runtime additionally requires a physical architecture and error-correction model.
 
-DFTHC uses a **sum-of-squares (SOS)** structure after moving the energy reference: the shifted approximate Hamiltonian $H_{\mathrm{DFTHC}}-E_{\mathrm{SOS}}I$ is positive semidefinite on the fixed-electron-number sector. The square structure and shifted energy reference enable spectrum amplification. **Two factorizations with similar approximation error can have different normalization costs and therefore different costs for the larger algorithm**. The [companion paper, Section III.3 and Appendix A](https://arxiv.org/html/2610.23832v2#S3.SS3), develops this connection.
+With the energy reference set to $E_{\mathrm{SOS}}$, the approximate DFTHC Hamiltonian is a **sum of squares (SOS)**:
+
+$$
+H_{\mathrm{DFTHC}}-E_{\mathrm{SOS}}I=\sum_j O_j^\dagger O_j.
+$$
+
+Each term has nonnegative expectation in every state, so the operator is positive semidefinite on the entire Fock space. The earlier symmetry shift has a different condition. It preserves the original energies by construction only in the sector with the specified electron number.
+
+The square structure and shifted energy reference enable **spectrum amplification**. For the reference circuit, this reduces the normalization that governs the number of energy-estimation queries from $\Lambda=308.456$ Ha to $\lambda_{\mathrm{eff}}=49.301$ Ha. **Two factorizations with similar approximation error can have different normalization costs and therefore different costs for the larger algorithm**. The [companion paper, Section III.3 and Appendix A](https://arxiv.org/html/2610.23832v2#S3.SS3), develops this connection.
 
 The official verifier does not diagonalize the full many-electron Hamiltonian to obtain its ground state. It uses a fixed energy upper bound E_upper and the E_SOS calculated from the factorization:
 
@@ -780,7 +807,13 @@ A lookup is not free array indexing in a quantum circuit. It requires reversible
 
 ### 7.5 Why represent vectors as tables of rotation angles?
 
-Loading the components of a factorization vector u directly as quantum amplitudes is itself nontrivial. The official construction instead reads **angles for a sequence of Givens rotations** that represents u. A Givens rotation mixes just two components. The verifier recovers a vector from the angle table with the following 2×2 update; this is the coefficient-vector convention implemented by the verifier:
+The entries of $u$ are the coefficients of a rotated Majorana operator. Each orbital has two Majorana operators, indexed by $x=0,1$, which are Hermitian combinations of creation and annihilation operators. In the rotated basis,
+
+$$
+\gamma_{u,x}=\sum_p u_p\gamma_{p,x}.
+$$
+
+The circuit does not prepare $u$ as state amplitudes. It reads angles with the ANGLE circuits and applies a sequence of **Givens rotations** to the system register. The resulting orbital-basis rotation $U_{\mathcal T}$ satisfies $U_{\mathcal T}^\dagger\gamma_{0,x}U_{\mathcal T}=\gamma_{u,x}$. Each rotation mixes two orbitals and thus two entries of $u$. The verifier reconstructs $u$ classically from the angle table by repeating this 2×2 update:
 
 $$
 \begin{pmatrix}u_p'\\u_q'\end{pmatrix}

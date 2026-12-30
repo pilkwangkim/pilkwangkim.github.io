@@ -11,9 +11,9 @@
   const MASSES = Object.freeze([{ name: 'Caffeine', mass: 194.0804 }, { name: 'Eugenol', mass: 164.083730 }, { name: 'Isoeugenol', mass: 164.083730 }]);
   function ppm(a, b) { return 1e6 * (a - b) / b; }
   function massWindow(mz, adduct, tolerance) {
-    const neutral = mz - ADDUCTS[adduct], half = neutral * tolerance * 1e-6;
-    return { neutral, lower: neutral - half, upper: neutral + half,
-      candidates: MASSES.map(c => ({ ...c, ppm: ppm(c.mass, neutral), eligible: Math.abs(c.mass - neutral) <= half })) };
+    const neutral = mz - ADDUCTS[adduct], fraction = tolerance * 1e-6;
+    return { neutral, lower: neutral / (1 + fraction), upper: neutral / (1 - fraction),
+      candidates: MASSES.map(c => ({ ...c, ppm: ppm(neutral, c.mass), eligible: Math.abs(ppm(neutral, c.mass)) <= tolerance })) };
   }
   function reciprocal(rank) { return rank >= 1 && rank <= 25 ? 1 / rank : 0; }
   function rankMetrics(ranks, inPool, insertWrong) {
@@ -115,14 +115,14 @@
       const mz = ctx.control('Observed precursor m/z (|z| = 1)', '관측 precursor m/z (|z| = 1)', { type: 'number', min: 50, max: 500, step: 0.000001, value: 195.0877 });
       const adduct = ctx.control('Assigned adduct', '부여한 adduct', { type: 'select', value: 'proton', options: [{ value: 'proton', en: '[M+H]+', ko: '[M+H]+' }, { value: 'deproton', en: '[M−H]−', ko: '[M−H]−' }, { value: 'sodium', en: '[M+Na]+', ko: '[M+Na]+' }, { value: 'waterloss', en: '[M−H₂O+H]+', ko: '[M−H₂O+H]+' }] });
       const tolerance = ctx.control('Neutral-mass tolerance (ppm)', '중성 질량 허용오차 (ppm)', { type: 'range', min: 0, max: 25, step: 0.5, value: 5 });
-      const neutral = ctx.metric('Inferred neutral mass (Da)', '추정한 중성 질량 (Da)'), width = ctx.metric('Half-window (Da)', '질량 창의 반폭 (Da)');
+      const neutral = ctx.metric('Inferred neutral mass (Da)', '추정한 중성 질량 (Da)'), width = ctx.metric('Upper margin (Da)', '상한까지의 차이 (Da)');
       ctx.button('Caffeine observation', 'Caffeine 관측값', () => { mz.value = '195.0877'; adduct.value = 'proton'; render(); });
       ctx.button('Eugenol [M+H]+ example', 'Eugenol [M+H]+ 예제', () => { mz.value = '165.091006'; adduct.value = 'proton'; render(); });
       function render() {
         if (!Number.isFinite(n(mz)) || n(mz) < 50 || n(mz) > 500) { ctx.status.textContent = ctx.text('Enter m/z between 50 and 500.', 'm/z를 50부터 500 사이로 입력하세요.'); return; }
         const r = massWindow(n(mz), adduct.value, n(tolerance));
         neutral.textContent = ctx.format(r.neutral, 8); width.textContent = ctx.format(r.upper - r.neutral, 7);
-        ctx.view.replaceChildren(ctx.plot({ x: [-30, 30], y: [0, 1], xLabel: ctx.text('Candidate mass error (ppm)', '후보 질량 오차 (ppm)'), yLabel: '', title: ctx.text('Mass window and nearby fixed candidates', '질량 창과 가까운 고정 후보'), bands: [{ x0: -n(tolerance), x1: n(tolerance), y0: 0, y1: 1, color: 'blue' }], markers: r.candidates.filter(c => Math.abs(c.ppm) <= 30).map((c, i) => ({ x: c.ppm, y: 0.3 + i * 0.22, label: c.name, color: c.eligible ? 'blue' : 'red' })) }),
+        ctx.view.replaceChildren(ctx.plot({ x: [-30, 30], y: [0, 1], xLabel: ctx.text('Measured vs. candidate (ppm)', '후보 대비 측정 오차 (ppm)'), yLabel: '', title: ctx.text('Mass window and nearby fixed candidates', '질량 창과 가까운 고정 후보'), bands: [{ x0: -n(tolerance), x1: n(tolerance), y0: 0, y1: 1, color: 'blue' }], markers: r.candidates.filter(c => Math.abs(c.ppm) <= 30).map((c, i) => ({ x: c.ppm, y: 0.3 + i * 0.22, label: c.name, color: c.eligible ? 'blue' : 'red' })) }),
           ctx.table([ctx.text('Fixed candidate', '고정 후보'), ctx.text('Neutral mass (Da)', '중성 질량 (Da)'), ctx.text('Error (ppm)', '오차 (ppm)'), ctx.text('Within window?', '질량 창 안인가')], r.candidates.map(c => [c.name, c.mass.toFixed(6), ctx.format(c.ppm, 3), c.eligible ? ctx.text('Yes', '안') : ctx.text('No', '밖')])));
         ctx.status.textContent = ctx.text('Changing the adduct shifts the neutral mass categorically. Eugenol and Isoeugenol always pass or fail together because their exact masses are identical.', 'adduct를 바꾸면 중성 질량의 기준이 크게 달라집니다. exact mass가 같은 Eugenol과 Isoeugenol은 항상 함께 통과하거나 탈락합니다.');
       }

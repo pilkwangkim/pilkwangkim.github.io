@@ -4,8 +4,8 @@ arc-rhae:
   note: {en: "Five-level example using the article's scoring formula, including the completed-level cap. No game or benchmark is executed.", ko: "완료 level cap을 포함해 글의 점수식을 사용하는 5-level 예제입니다. game이나 benchmark를 실행하지 않습니다."}
 arc-token-budget:
   bundle: arc
-  title: {en: "Concurrency divides the available thinking tokens", ko: "동시 run이 가용 thinking token을 나눈다"}
-  note: {en: "Historical Part 2 preset: 110 runs, 7,920 s, concurrency 28, aggregate 204 tokens/s. Changing concurrency holds aggregate throughput fixed only as an assumption.", ko: "Part 2의 당시 기준: run 110개, 7,920초, 동시 28개, 전체 204 token/초입니다. 동시 수를 바꿀 때 전체 처리량은 계산 가정으로만 고정합니다."}
+  title: {en: "How many tokens fit in nine hours?", ko: "9시간 안에 실행당 token을 얼마나 쓸 수 있을까?"}
+  note: {en: "Divide 32,400 seconds by the number of waves and reserve 180 seconds per wave. Each of the 110 runs receives an equal share of aggregate throughput at the selected concurrency, even in the partial last wave. At 204 tokens per second the ideal ceiling is about 60k per run.", ko: "32,400초를 wave 수로 나눈 뒤 180초를 빼서 실행당 시간을 구합니다. 전체 실행은 110회입니다. 마지막 wave에 빈자리가 있어도 처리량은 설정한 동시 실행 수로 나눕니다. 초당 204 token이면 이론상 상한은 실행당 약 6만 token입니다."}
 arc-mismatch:
   bundle: arc
   title: {en: "Stop the batch at the first prediction mismatch", ko: "첫 예측 불일치에서 batch를 멈춘다"}

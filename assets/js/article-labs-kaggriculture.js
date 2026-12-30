@@ -12,11 +12,11 @@
     return { raw: ratio * advantage, clipped: clipped * advantage, objective: Math.min(ratio * advantage, clipped * advantage) };
   }
   function wages(count) { let a = 1, b = 1, total = 0; for (let i = 0; i < count; i++) { total += a; [a, b] = [b, a + b]; } return { total, next: a }; }
-  const crops = { wheat: [10, 25, 2, 0], carrot: [20, 35, 2, 0], tomato: [50, 60, 8, 1], strawberry: [100, 120, 10, 2], melon: [80, 250, 10, 0] };
+  const crops = { wheat: [10, 25, 4, 0, 4], carrot: [20, 35, 3, 0, 3], tomato: [50, 60, 8, 1, 4], strawberry: [100, 120, 10, 2, 4], melon: [80, 250, 10, 0, 6] };
   function harvest(crop, planted, day) {
-    const [cost, price, growth, cadence] = crops[crop];
+    const [cost, price, growth, cadence, total] = crops[crop];
     const elapsed = day - planted - growth;
-    const units = elapsed < 0 ? 0 : cadence ? Math.floor(elapsed / cadence) + 1 : 1;
+    const units = elapsed < 0 ? 0 : cadence ? Math.min(total, Math.floor(elapsed / cadence) + 1) : total;
     return { units, revenue: units * price, net: day < planted ? 0 : units * price - cost };
   }
   const factorial = n => { let p = 1; for (let i = 2; i <= n; i++) p *= i; return p; };
@@ -40,7 +40,7 @@
       const plots = tomatoes + strawberries, cost = (workers === 6 ? 8 : 0) + (plots ? 1000 + 50 * tomatoes + 100 * strawberries : 0);
       const values = scenarios.map(([tp, sp]) => [0.9, 0.81].reduce((sum, discount, d) => sum + discount * (3 * tomatoes * tp[d] + (d ? 4 * strawberries * sp[d] * strawberryScale : 0) - [2, 3][d] * plots), 0));
       const mean = values.reduce((a, b) => a + b, 0) / 3, sd = Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / 3);
-      return { name: 'ABCD'[i], cost, feasible: cost + 75 <= cash, values, mean, sd, score: mean - risk * sd - cost };
+      return { name: 'ABCD'[i], cost, feasible: cost + (plots ? 75 : 0) <= cash, values, mean, sd, score: mean - risk * sd - cost };
     });
   }
   const model = { bcStep, ppo, wages, harvest, paired, discounted, plans };
@@ -113,11 +113,11 @@
     const crop = ctx.control('Crop', '작물', { type: 'select', value: 'tomato', options: Object.keys(crops).map((c, i) => ({ value: c, en: c[0].toUpperCase() + c.slice(1), ko: ['밀', '당근', '토마토', '딸기', '멜론'][i] })) });
     const planted = ctx.control('Planting day', '파종일', { value: 0, min: 0, max: 29, step: 1 });
     const day = ctx.control('Sell through day', '판매 마감일', { value: 29, min: 0, max: 29, step: 1 });
-    const units = ctx.metric('Base harvest units', '기본 수확량'), net = ctx.metric('Revenue − seed cost', '매출 − 씨앗 비용');
+    const units = ctx.metric('Harvest units', '누적 수확량'), net = ctx.metric('Revenue − seed cost', '매출 − 씨앗 비용');
     ctx.onChange(() => {
       const p = Number(planted.value), d = Number(day.value), result = harvest(crop.value, p, d);
       units.textContent = String(result.units); net.textContent = ctx.format(result.net);
-      ctx.view.replaceChildren(ctx.plot({ x: [0, 29], y: [-100, 1800], xTicks: [0, 7, 14, 21, 29], xLabel: ctx.text('Day, starting at 0', '0부터 센 날짜'), yLabel: ctx.text('Net cash at base price', '기준 가격의 순현금'), series: [{ points: Array.from({ length: 30 }, (_, i) => [i, i < p ? 0 : harvest(crop.value, p, i).net]), color: 'blue' }], markers: [{ x: d, y: result.net, color: 'gold' }] }));
+      ctx.view.replaceChildren(ctx.plot({ x: [0, 29], y: [-100, 1500], xTicks: [0, 7, 14, 21, 29], xLabel: ctx.text('Day, starting at 0', '0부터 센 날짜'), yLabel: ctx.text('Net cash at base price', '기준 가격의 순현금'), series: [{ points: Array.from({ length: 30 }, (_, i) => [i, i < p ? 0 : harvest(crop.value, p, i).net]), color: 'blue' }], markers: [{ x: d, y: result.net, color: 'gold' }] }));
     });
   });
   register('kaggriculture-wages', ctx => {

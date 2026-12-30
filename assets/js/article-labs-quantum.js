@@ -193,6 +193,8 @@
       const penalty = ctx.control('R or λ relative to reference (%)', '기준 대비 R 또는 λ (%)', { type: 'range', min: 75, max: 200, step: 1, value: 100 });
       const cost = ctx.metric('New / reference task cost', '새 비용 / 기준 task 비용'), score = ctx.metric('Overall score, other tasks at reference', '다른 task가 기준일 때 전체 점수');
       function render() {
+        penalty.min = task.value === 'dqi' ? '100' : '75';
+        if (n(penalty) < Number(penalty.min)) penalty.value = penalty.min;
         const r = resource(task.value, n(q) / 100, n(gate) / 100, n(penalty) / 100);
         penalty.disabled = task.value === 'invsqrt'; cost.textContent = ctx.format(r.ratio, 4); score.textContent = ctx.format(r.overall, 4);
         const points = Array.from({ length: 101 }, (_, i) => { const v = 50 + i; return [v, resource(task.value, v / 100, n(gate) / 100, n(penalty) / 100).ratio]; });

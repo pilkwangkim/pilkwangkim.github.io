@@ -61,7 +61,7 @@ Lead, reservoir and contact play different roles.
 
 At a fixed energy, a **channel** is an independent propagating lead mode with a specified direction. This one-orbital chain has one incoming channel per lead per spin inside its band. A **scattering state** is the stationary wave with a chosen incident mode plus its reflected and transmitted components; it is not a localized bound state.
 
-The tiny positive number $\eta$ in $E+i\eta$ selects the retarded, outgoing boundary condition, defined in section 3. It is not the physical lifetime of a resonance. Physical escape will instead appear in the complex contact self-energy.
+The tiny positive number $\eta$ in $E+i\eta$ selects the retarded, outgoing boundary condition, defined in section 3. This numerical broadening has units of energy. It sets neither the physical linewidth nor the lifetime of a resonance. Physical escape will instead appear in the complex contact self-energy.
 
 ### 0.1 A notation compass
 
@@ -884,7 +884,16 @@ $$
 \cosh(\kappa a)=1+\frac{U-E}{2t_0}.
 $$
 
-The exact state inside a finite barrier is a boundary-matched combination of growing and decaying evanescent pieces, not a single exponential. Its LDOS envelope therefore need not decrease perfectly monotonically on every site.
+The exact state inside a finite barrier is a boundary-matched combination of growing and decaying evanescent pieces, not a single exponential. The slope on a logarithmic plot can vary. Yet **the left-incident partial LDOS decreases monotonically inside this single barrier** when only an outgoing wave exists to the right.
+
+Work back from the exit. The last barrier site and the first site to its right have equal wave amplitudes in magnitude. The barrier recurrence and the triangle inequality give
+
+$$
+\lvert\psi_{j-1}\rvert \ge
+2\cosh(\kappa a)\lvert\psi_j\rvert-\lvert\psi_{j+1}\rvert.
+$$
+
+Since $E<U$, the coefficient $2\cosh(\kappa a)$ exceeds two. Whenever $\lvert\psi_{j+1}\rvert\le\lvert\psi_j\rvert$, the amplitude magnitude increases one step to the left. The argument does not extend to a returning wave from a second barrier or to the total LDOS summed over both incident directions.
 
 <div class="negf-figure-desktop">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-07-22-negf-from-scratch/fig-06-clean-wire-and-barrier-transport.svg" alt="Transmission and left-injected partial local density of states for a matched clean wire and a single barrier" width="2160" height="1500">
@@ -895,7 +904,7 @@ The exact state inside a finite barrier is a boundary-matched combination of gro
 
 *Figure 6.* A device identical to its leads has no interface and therefore $T(E)=1$ inside the open band, apart from the singular band-edge limit. The barrier produces reflection, energy-dependent transmission, and a spatially structured **left-injected partial LDOS** $[A_L]_{jj}/(2\pi)$. This is available spectral weight before multiplication by $f_L$; it is not the total occupied density.
 
-The matched-wire result is an especially strong unit test. The notebook obtains $0.999999997\le T\le1.000000000$ across the sampled interior of the band. A sign error in the self-energy or a misplaced endpoint index usually destroys this check immediately. The exact band edge requires a separate limiting argument because the group velocity vanishes there.
+The matched-wire result is an especially strong unit test. The notebook sweep uses $\eta=10^{-12}\ \mathrm{eV}$ and obtains $0.999999997\le T\le1.000000000$ across the sampled interior of the band. At finite $\eta$, the leading deficit is $1-T\simeq 2\eta N/\gamma$. Using the default $\eta=10^{-9}\ \mathrm{eV}$ above on 60 sites gives deficits of about $1.1\times10^{-7}$ to $2.5\times10^{-6}$ on the same samples. Larger deviations warrant checking the self-energy sign and endpoint indices. The exact band edge requires a separate limiting argument because the group velocity vanishes there.
 
 ### 6.3 What tunneling looks like in real space
 
@@ -1044,6 +1053,23 @@ f_{\mathrm{eff}}=
 $$
 
 With equal coupling and $f_L\simeq1,\ f_R\simeq0$ across a narrow peak, $G^n\simeq A/2$. The resonance is half occupied per spin, approximately one electron including both spins. At equilibrium, $f_L=f_R$; if their common chemical potential lies well above this peak, the orbital is nearly fully occupied per spin and the net current is zero. The resonance in $A$ did not have to move in either case.
+
+Does transmission determine occupation? Set $f_L=1$ and $f_R=0$ across the peak. Swap the two contact couplings while holding $\tilde\epsilon_d$ and $\gamma$ fixed. The Caroli numerator depends on their product, so the entire $T(E)$ curve stays the same. In particular, both $\gamma_L:\gamma_R=3:1$ and $1:3$ give the same peak.
+
+$$
+T(\tilde\epsilon_d)
+=\frac{4\gamma_L\gamma_R}{(\gamma_L+\gamma_R)^2}
+=\frac{3}{4}.
+$$
+
+<div class="negf-figure-desktop">
+  <img src="{{ site.baseurl }}/assets/img/posts/2026-07-22-negf-from-scratch/fig-single-level-contact-swap.svg" alt="Swapping the contacts leaves the transmission peak at 0.75 but reduces the occupied fraction of the spectrum from 0.75 to 0.25." width="1880" height="730">
+</div>
+<div class="negf-figure-mobile">
+  <img src="{{ site.baseurl }}/assets/img/posts/2026-07-22-negf-from-scratch/fig-single-level-contact-swap-mobile.svg" alt="Swapping the contacts leaves the transmission peak at 0.75 but reduces the occupied fraction of the spectrum from 0.75 to 0.25." width="860" height="1360">
+</div>
+
+*Figure 7a.* $A_{\max}$ is the maximum of the spectral function. As the injecting left contact takes a smaller share of the coupling, $G^n/A=f_{\mathrm{eff}}$ falls from $3/4$ to $1/4$. Devices with identical transmission can hold different amounts of charge.
 
 The constant-self-energy form is a local approximation to a broad contact band, not an exact description across a finite band's edges.
 
@@ -1209,7 +1235,7 @@ This is a two-terminal resistance, including the contacts; it does not imply dis
 
 ## 8. Example A: a fixed spectrum filled by two reservoirs
 
-The first resonant-tunneling example separates propagation from population as cleanly as possible. The device contains two barriers of height $0.40\ \mathrm{eV}$ around a 16-site well. The device Hamiltonian, both lead bands, and all retarded self-energies remain fixed while $\mu_L$ and $\mu_R$ are placed on opposite sides of one resonance.
+The first resonant-tunneling example separates propagation from population as cleanly as possible. The 100-site device has two $0.40\ \mathrm{eV}$ barriers, each three sites thick, around a 16-site well. The device Hamiltonian, both lead bands, and all retarded self-energies remain fixed while $\mu_L$ and $\mu_R$ are placed on opposite sides of one resonance.
 
 <div class="negf-figure-desktop">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-07-22-negf-from-scratch/fig-08-example-a-double-barrier.svg" alt="Double-barrier potential-energy profile for the fixed-spectrum resonant-tunneling example" width="2160" height="800">
@@ -1273,7 +1299,7 @@ T(E_r)=
 {(\Gamma_{L,r}+\Gamma_{R,r})^2}.
 $$
 
-This reaches one for symmetric left and right coupling. Even if either barrier is strongly reflecting away from resonance, repeated phase-coherent reflections in the well can add constructively, much like a Fabry-Pérot cavity.
+This reaches one for symmetric left and right coupling. At $E_r\approx0.141\ \mathrm{eV}$ a single barrier alone transmits only about 0.07 at that same energy. With both barriers present, repeated phase-coherent reflections in the well can add constructively, much like a Fabry-Pérot cavity.
 
 The probability lifetime is approximately
 
@@ -1304,16 +1330,17 @@ E_r\approx{}&0.01613,\ 0.06387,\ 0.14131,\\
 \end{aligned}
 $$
 
+These values use a fixed lattice spacing of $a=1\ \mathrm{nm}$. With the physical barrier and well widths held fixed, reducing $a$ to $0.25\ \mathrm{nm}$ changes the first FWHM from about $61.3$ to $49.5\ \mu\mathrm{eV}$ and the sixth resonance from $0.515$ to $0.548\ \mathrm{eV}$. The energy-mesh and $\eta$ checks in Section 8.2 do not measure this spatial discretization error.
+
 The original notebook's peak-detection list missed the narrow first resonance near $0.01613\ \mathrm{eV}$. We select the resonance near $0.14131\ \mathrm{eV}$ and set
 
 $$
-E_{\mathrm{res}}=0.1413\ \mathrm{eV},
-\qquad
-\mu_L=0.201\ \mathrm{eV},
-\qquad
-\mu_R=0.081\ \mathrm{eV},
-\qquad
+\begin{gathered}
+E_{\mathrm{res}}=0.1413\ \mathrm{eV},\\
+\mu_L=0.201\ \mathrm{eV},\\
+\mu_R=0.081\ \mathrm{eV},\\
 k_BT=0.005\ \mathrm{eV}=5\ \mathrm{meV}.
+\end{gathered}
 $$
 
 The displayed energies are rounded. The calculation uses the refined $E_{\mathrm{res}}=0.14131276097\ \mathrm{eV}$ with $\mu_L=E_{\mathrm{res}}+0.06\ \mathrm{eV}$ and $\mu_R=E_{\mathrm{res}}-0.06\ \mathrm{eV}$. The thermal energy $k_BT=5\ \mathrm{meV}$ corresponds to about $58\ \mathrm{K}$.
@@ -1439,7 +1466,7 @@ A real voltage can also reshape the one-particle potential and shift a contact b
 
 For positive bias in this example, the left contact supplies the dominant incident population and is called the **emitter**; the right contact is the **collector**. These are contact roles, not additional regions inside the device.
 
-This is a separate, narrower-well device with 90 sites, $0.45\ \mathrm{eV}$ barriers, and an 8-site well.
+This is a separate, narrower-well device with 90 sites, two $0.45\ \mathrm{eV}$ barriers each three sites thick, and an 8-site well.
 
 The resolved zero-bias resonances are
 
@@ -1475,11 +1502,11 @@ $$
 Multiplying the eV array by the SI charge again would be a unit error. In physical energy units, the right lead and its reservoir move consistently as $\varepsilon_R(V)=\varepsilon_L-eV$ and $\mu_R(V)=E_F-eV$. When energies are recorded numerically in eV and $V$ in volts, this becomes
 
 $$
-\varepsilon_R[\mathrm{eV}]=\varepsilon_L[\mathrm{eV}]-V[\mathrm{V}],
-\qquad
-\mu_R[\mathrm{eV}]=E_F[\mathrm{eV}]-V[\mathrm{V}],
-\qquad
+\begin{gathered}
+\varepsilon_R[\mathrm{eV}]=\varepsilon_L[\mathrm{eV}]-V[\mathrm{V}],\\
+\mu_R[\mathrm{eV}]=E_F[\mathrm{eV}]-V[\mathrm{V}],\\
 \mu_L[\mathrm{eV}]=E_F[\mathrm{eV}].
+\end{gathered}
 \tag{30}
 $$
 
@@ -1626,13 +1653,41 @@ $$
 =87.92.
 $$
 
-These numbers do not come from reading pixels off the transmission map. The heatmap uses a deliberately coarser mesh because it is a visualization of ridge motion.
+These numbers do not come from reading pixels off the transmission map. The heatmap uses a deliberately coarser mesh because it is a visualization of ridge motion. The current also depends on lattice spacing. Holding physical widths fixed and redetermining $E_F$ by the same rule at $a=0.25\ \mathrm{nm}$ gives a first peak of about $50.3\ \mathrm{nA}$.
 
-The quantitative current uses $dE=0.05\ \mathrm{meV}$ and supplements the voltage sweep with $1\ \mathrm{mV}$ spacing around the first cycle. At every voltage the device ramp, collector band reference, and collector chemical potential are rebuilt together:
+The quantitative current uses $dE=0.05\ \mathrm{meV}$ and supplements the voltage sweep with $1\ \mathrm{mV}$ spacing around the first cycle. At every voltage the device ramp, collector band reference, and collector chemical potential are rebuilt together: The calculation uses `lead_self_energy_scalar` and `transmission_fast` from the earlier examples. The zero-bias scan uses the same 3,000 energies as the reference notebook.
 
 ```python
+import numpy as np
+
+# Same constants and units as the reference notebook.
+hbar, m0 = 1.054571817e-34, 9.1093837015e-31
+e, J_per_eV = 1.602176634e-19, 1.602176634e-19
+t0 = hbar**2 / (2 * 0.067 * m0 * (1e-9)**2) / J_per_eV
+eps_L = 2 * t0
+current_prefactor_A_per_eV = 2 * e * J_per_eV / (2 * np.pi * hbar)
+
+def electron_potential_ramp_eV(n, bias):
+    return -bias * np.arange(n) / (n - 1)
+
+def fermi(E, mu, kT):
+    return 1 / (1 + np.exp((E - mu) / kT))
+
 dE = 5.0e-5                              # eV = 0.05 meV
-E_current = np.arange(0.0, E_max + 0.5*dE, dE)
+N, kT = 90, 0.003                        # sites, eV
+U0 = np.zeros(N)
+U0[38:41] = U0[49:52] = 0.45            # eV
+# Use the first resolved zero-bias peak on the notebook's scan grid.
+E_scan = np.linspace(0.001, 0.45, 3000)
+T_scan = np.array([transmission_fast(E, N, t0, U0, eps_L, eps_L)
+                   for E in E_scan])
+peaks = 1 + np.flatnonzero((T_scan[1:-1] > T_scan[:-2]) &
+                           (T_scan[1:-1] > T_scan[2:]) &
+                           (T_scan[1:-1] > 0.3))
+E_F = E_scan[peaks[0]] - 0.015
+V_coarse = np.linspace(0.0, 0.55, 111)
+E_max_B = min(4*t0 - V_coarse.max(), E_F + 15*kT)
+E_current = np.arange(0.0, E_max_B + 0.5*dE, dE)
 V_current = np.unique(np.round(
     np.r_[V_coarse, np.arange(0.04, 0.2001, 0.001)], 12
 ))
@@ -1646,6 +1701,7 @@ for iV, V in enumerate(V_current):
         dtype=float, count=E_current.size,
     )
     f_diff = fermi(E_current, E_F, kT) - fermi(E_current, E_F - V, kT)
+    # NumPy >= 2.0 (use np.trapz on NumPy 1.x)
     current[iV] = current_prefactor_A_per_eV * np.trapezoid(
         T_E * f_diff, E_current
     )
@@ -1655,7 +1711,7 @@ Separating a plotting grid from an integration grid is important. A smooth-looki
 
 Panel (d) uses the same absolute $dI/dE$ scale for peak and valley. The green valley curve is almost invisible because its integrated area is genuinely much smaller; it has not been independently normalized to look comparable.
 
-This is one transparent NDR mechanism in an imposed-ramp one-dimensional model. It should not be advertised as the universal microscopic explanation of every resonant-tunneling diode. Real devices may require charge redistribution, self-consistent electrostatics, scattering, transverse modes, contact nonparabolicity, and hysteretic effects.
+This is one transparent NDR mechanism in an imposed-ramp one-dimensional model. It should not be advertised as the universal microscopic explanation of every resonant-tunneling diode. Real devices may require charge redistribution, self-consistent electrostatics, scattering, transverse modes, band nonparabolicity, and hysteretic effects.
 
 ---
 

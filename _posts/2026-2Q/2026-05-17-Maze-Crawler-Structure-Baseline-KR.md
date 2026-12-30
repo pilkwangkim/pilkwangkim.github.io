@@ -37,18 +37,16 @@ Maze Crawler에서는 맵의 일부만 보입니다. 이 **부분 관측 환경*
 
 Baseline의 우선순위는 간단합니다.
 
-$$
-\textbf{먼저 살아남고, 그다음 에너지를 회수하며, 불필요한 실수로 유닛을 잃지 않는다.}
-$$
+> **생존을 최우선으로 하고, 그다음에 에너지를 회수합니다. 아군의 행동이 서로 엇갈려 유닛을 잃지 않도록 합니다.**
 
 이 우선순위를 지키기 위해 planner가 맡을 일을 다음과 같이 나눴습니다.
 
 | 층 | 책임 |
 |---|---|
 | 규칙/물리 처리 | 이동, 벽, cooldown, upkeep, scroll timing, 충돌 위험을 규칙으로 고정합니다. |
-| world model | 벽, 광산, node, robot history, 보이는 자원, fog 속 기억을 유지합니다. |
+| World model | 벽·mine·node의 위치와 로봇의 이동 기록을 저장해 시야 밖의 상태를 추정합니다. |
 | 경로 탐색 | 검증된 지도 정보 위에서 제한된 BFS로 목표를 첫 행동으로 바꿉니다. |
-| 전략층 | factory tempo, worker corridor support, scout ferry, 선택적 mine hook을 결정합니다. |
+| 전략층 | Factory의 전진 시점, worker가 길을 여는 순서, scout의 운반 경로와 mine 활용 여부를 결정합니다. |
 | 안전 계획 | 행동을 정규화하고, 다음 칸을 예약하고, 강제 vacate와 불법 행동을 막습니다. |
 | 진입점 | `agent(obs, config)`를 통해 Kaggle이 기대하는 action 딕셔너리를 반환합니다. |
 
@@ -68,12 +66,12 @@ Maze Crawler에서는 남쪽 경계가 계속 올라옵니다. Factory는 이 �
   <img src="{{ site.baseurl }}/assets/img/posts/2026-05-17-maze-crawler-structure-baseline/fig-01-map-memory.png" alt="Maze Crawler unit roles: factory, scout, worker, and miner" width="88%">
 </p>
 
-| 유닛 | 쉬운 역할 | 반드시 지켜야 하는 것 |
+| 유닛 | 역할 | 주의할 점 |
 |---|---|---|
-| Factory | 핵심 유닛 | 잃으면 episode가 끝나고, 모든 build는 북쪽 진행 tempo와 경쟁합니다. |
-| Worker | 벽 담당 | 벽을 열고 factory corridor를 살립니다. |
-| Scout | 정찰과 운반 | crystal을 빠르게 찾지만, 들고 있는 에너지는 안전하게 회수해야 합니다. |
-| Miner | 투자 유닛 | 높은 가치를 만들 수 있지만, mine energy가 회수되기 전에는 점수가 아닙니다. |
+| Factory | 핵심 유닛 | 잃으면 episode가 끝납니다. 로봇을 만드는 턴에는 북쪽으로 이동할 수 없습니다. |
+| Worker | 벽 제거 | 벽을 제거해 factory가 지나갈 길을 확보합니다. |
+| Scout | 정찰과 운반 | Crystal을 찾은 뒤 모은 에너지를 다른 로봇에 전달해야 합니다. |
+| Miner | 자원 생산 | Mine에서 생산한 에너지를 회수해야 투자한 만큼 이득을 볼 수 있습니다. |
 
 따라서 매 턴 두 가지를 확인합니다.
 
@@ -88,9 +86,9 @@ $$
 m_t = \operatorname{row}(\text{factory}_t) - \operatorname{southBound}_t
 $$
 
-\(m_t\)가 작아지면 factory가 북쪽으로 빠져나갈 경로부터 확보합니다. 자원을 계속 모으더라도 이 경로를 막거나 이동을 늦추는 행동은 미뤄야 합니다.
+$m_t$가 작아지면 factory가 북쪽으로 빠져나갈 경로부터 확보합니다. 자원을 계속 모으더라도 이 경로를 막거나 이동을 늦추는 행동은 미뤄야 합니다.
 
-## **2. Greedy agent가 깨지는 이유**
+## **2. Greedy agent가 이동 기회를 놓치는 이유**
 {: id="2-greedy-에이전트가-깨지는-이유" }
 
 가장 간단한 greedy baseline부터 생각해 보겠습니다.
@@ -109,16 +107,14 @@ $$
 |---|---|---|
 | 에너지가 되면 바로 build | Factory가 북쪽으로 갈 한 턴을 잃습니다. | move-first gate와 margin band를 둡니다. |
 | 모든 crystal을 추적 | worker/scout가 생존 임무를 떠납니다. | 역할과 pressure state에 따라 target 점수를 다르게 둡니다. |
-| 인접하면 바로 transfer | 에너지를 비운 robot이 길을 막을 수 있습니다. | transfer ledger와 corridor guard를 둡니다. |
+| 인접하면 바로 transfer | 에너지를 다 넘긴 로봇이 통로를 막을 수 있습니다. | transfer ledger로 전달량을 기록하고 통로가 비는지 확인합니다. |
 | 모든 node를 transform | mine energy가 로봇에게 돌아오지 못할 수 있습니다. | lifetime, carrier ETA, recovery 가능성을 함께 봅니다. |
-| 현재 시야만 신뢰 | fog 속에 기억된 벽, node, mine을 놓칩니다. | 지속적인 world memory를 유지합니다. |
+| 현재 시야만 신뢰 | 앞서 확인한 벽, node, mine이 시야에서 사라지면 경로 계산에서 빠집니다. | world memory에 이전 관측값을 저장합니다. |
 | 벽을 만나면 무조건 side-step | 당장은 살지만 tempo를 잃습니다. | route search와 jump 사용을 조심스럽게 결합합니다. |
 
 운영 원칙은 다음과 같습니다.
 
-$$
-\textbf{규칙의 부작용을 계산한 뒤에만 유용한 행동을 한다.}
-$$
+> **행동을 고르기 전에 그 행동으로 다른 로봇이 무엇을 할 수 없게 되는지도 확인합니다.**
 
 그래서 이 baseline은 기본 봇보다 행동을 검증하는 데 더 많은 코드를 씁니다. 실제로는 허용되지 않는 이동을 시도하거나, 오래된 지도 정보를 믿거나, 아군 로봇이 길을 막거나, factory가 이동할 턴을 낭비하면서 자주 손해를 봅니다.
 
@@ -201,12 +197,12 @@ Maze Crawler에서 먼저 고정해야 할 규칙은 다음과 같습니다.
 
 | 규칙 | 결과 |
 |---|---|
-| 스크롤 경계 | 당장 좋아 보이는 행동도 factory tempo를 쓰면 치명적일 수 있습니다. |
+| 스크롤 경계 | Factory가 이동할 턴을 다른 일에 쓰면 경계에 따라잡힐 수 있습니다. |
 | 벽은 간선 정보 | 이동 가능성은 현재 cell의 wall bit와 이웃 cell의 반대쪽 bit에 의존합니다. |
-| 쿨다운 | 좋은 route action도 robot이 아직 움직일 수 없으면 무의미합니다. |
-| 행동 전 upkeep | upkeep을 낼 수 없는 robot은 idle이 아닌 행동을 제안하지 않아야 합니다. |
+| 쿨다운 | 경로가 열려 있어도 cooldown이 끝나야 이동할 수 있습니다. |
+| 행동 전 upkeep | upkeep을 감당할 수 없는 로봇에는 idle만 허용합니다. |
 | 전투 순위 | enemy cell에서 턴을 끝내면 robot이 파괴될 수 있습니다. |
-| Jump 쿨다운 | jump는 tempo를 구할 수 있지만, 무심코 쓰면 나중의 탈출 수단이 사라집니다. |
+| Jump 쿨다운 | 지금 jump로 시간을 벌면 cooldown이 끝날 때까지 다시 jump로 탈출할 수 없습니다. |
 
 경기가 진행될수록 남쪽 경계가 빠르게 올라옵니다. 같은 거리라도 후반에는 대처할 시간이 더 짧으므로 진행 단계에 따라 위험 구간을 넓힙니다.
 
@@ -220,7 +216,7 @@ b \cdot
 \right\rfloor
 $$
 
-여기서 \(d_0\)는 기본 danger gap, \(b\)는 ramp bonus, \(T_{\text{ramp}}\)는 scroll ramp가 끝나는 시점입니다.
+여기서 $d_0$는 기본 danger gap, $b$는 ramp bonus, $T_{\text{ramp}}$는 scroll ramp가 끝나는 시점입니다.
 
 <details markdown="1">
 <summary>코드: scroll과 wall 규칙</summary>
@@ -284,8 +280,8 @@ world model은 다음을 저장합니다.
 |---|---|
 | 벽 기억 | 본 wall bit를 저장하고 반대편 edge 정보도 함께 맞춥니다. |
 | Node 기억 | 발견한 mineable node를 기억합니다. |
-| Mine 기억 | 기억된 mine과 hidden generation 추정을 유지합니다. |
-| 현재 시야 | 현재 crystal, enemy, friendly robot, visible cell을 추적합니다. |
+| Mine 기록 | 마지막 관측 시점 이후 시야 밖에서 생산됐을 에너지를 추정합니다. |
+| 현재 시야 | 지금 보이는 칸의 crystal과 아군·적군 로봇을 추적합니다. |
 | 배정 기억 | target switching을 줄입니다. |
 | Robot 기록 | movement pattern과 stale unit을 파악하는 데 도움을 줍니다. |
 
@@ -367,7 +363,7 @@ class WorldModel:
 
 </details>
 
-Mine 처리도 중요합니다. 시야 밖의 mine은 여전히 energy를 만들 수 있습니다. 하지만 cell이 실제로 보이지 않았는데 `last_seen`을 갱신하면 안 됩니다. 그러면 오래된 mine 추정을 방금 확인한 근거처럼 다루게 됩니다.
+시야 밖에 있는 mine에서도 에너지가 계속 쌓일 수 있습니다. 이때 예상 생산량은 갱신하되 `last_seen`은 그대로 둡니다. 그 칸을 직접 다시 봐야 마지막 관측 시각을 바꿀 수 있습니다.
 
 ## **6. 경로 탐색과 후보 목표**
 
@@ -382,14 +378,14 @@ Mine 처리도 중요합니다. 시야 밖의 mine은 여전히 energy를 만들
 
 | 경로 탐색 블록 | 목적 |
 |---|---|
-| BFS 첫걸음 | 목표까지 가는 합법 첫 방향을 찾습니다. |
-| Factory route 확인 | cell을 예약하기 전에 factory가 북쪽으로 이득을 보는 route를 갖는지 확인합니다. |
+| BFS 첫걸음 | 목표로 가는 경로 중 이번 턴에 실제로 이동할 수 있는 방향을 찾습니다. |
+| Factory route 확인 | 칸을 예약하기 전에 factory가 북쪽으로 전진할 경로가 남는지 확인합니다. |
 | Jump 고려 route | wall 때문에 일반 이동이 막힐 때 jump가 tempo를 지킬 수 있는지 봅니다. |
-| Frontier 탐색 | 기억된 cell 중 unknown space와 맞닿은 곳을 찾습니다. |
+| Frontier 탐색 | 이미 관측한 칸 중 아직 보지 못한 영역과 맞닿은 칸을 찾습니다. |
 | 목표 후보 생성 | crystal, unload cell, wall job, node job, mine harvest, vanguard position을 생성합니다. |
 | 목표 고정성 | 비슷한 target 사이에서 계속 바뀌는 현상을 줄입니다. |
 
-기본적으로 경로 탐색은 아군 로봇이 있는 칸을 피합니다. 중요한 예외가 하나 있습니다. Miner가 `TRANSFORM`하면 movement 전에 해당 cell에서 사라지므로, carrier가 같은 턴에 그 cell로 들어갈 수 있습니다.
+경로를 찾을 때는 대개 아군 로봇이 있는 칸을 피합니다. 다만 miner가 `TRANSFORM`으로 사라지는 시점은 로봇이 이동하기 전입니다. 따라서 carrier는 같은 턴에 miner가 비운 칸으로 들어갈 수 있습니다.
 
 <details markdown="1">
 <summary>코드: bounded BFS</summary>
@@ -465,7 +461,7 @@ scout energy가 높고 forward value가 약하면:
 | `SCOUT_RETURN_ENERGY` | 완만하게 복귀를 유도하는 기준입니다. |
 | `SCOUT_FORCE_RETURN_ENERGY` | 강제로 복귀시키는 기준입니다. |
 | `UNLOAD_FRACTION` | capacity 대비 회수 압력이 얼마나 큰지 나타냅니다. |
-| `ENABLE_MARGIN_SURPLUS_SCOUT` | route margin이 건강할 때만 scout를 허용합니다. |
+| `ENABLE_MARGIN_SURPLUS_SCOUT` | Route margin이 충분할 때만 scout를 허용합니다. |
 
 ### Transfer
 
@@ -480,7 +476,7 @@ Transfer는 제자리에서 실행하지만 두 가지 변화를 일으킵니다
 
 따라서 transfer를 결정할 때는 남은 에너지와 로봇의 위치를 함께 봅니다. 다음 턴에 factory가 새 로봇을 만들 수 있도록 에너지를 전달하면 유용하지만, 에너지를 다 쓴 로봇이 factory의 통로에 남으면 오히려 손해입니다.
 
-이미 확정한 행동도 고려합니다. Factory가 이번 턴에 build를 확정했다면 이후에 받은 에너지는 그 build에 쓰지 못합니다. 다음 build까지는 cooldown도 남아 있으므로 지금 꼭 필요한 양만 전달하는 편이 좋습니다.
+이미 확정한 행동도 고려합니다. Factory가 이번 턴에 build를 확정했다면 이후에 받은 에너지는 그 build에 쓰지 못합니다. 다음 build까지는 cooldown도 남아 있으므로 급하지 않다면 전달을 미루는 편이 좋습니다. TRANSFER는 벽 너머로 쓸 수 없고, 수신 로봇이 더 받을 수 있는 한 송신 로봇의 에너지를 전부 넘깁니다. 양을 직접 지정할 수 없으므로 누가 언제 어느 칸에서 전달할지 결정해야 합니다.
 
 ### Miner Transform
 
@@ -490,16 +486,16 @@ Miner가 node를 mine으로 바꾸는 데는 비용이 듭니다. 남쪽 경계�
   <img src="{{ site.baseurl }}/assets/img/posts/2026-05-17-maze-crawler-structure-baseline/fig-04-transform.png" alt="Good transform versus risky transform in Maze Crawler" width="88%">
 </p>
 
-현재 설정은 `MINER_TARGET_COUNT = 0`을 유지합니다. Mine hook은 존재하지만 보수적으로 꺼져 있습니다. 더 강한 mining economy를 넣기 전에 생존과 route-floor 동작이 안정적인지 먼저 측정해야 하기 때문입니다.
+현재 설정은 `MINER_TARGET_COUNT = 0`입니다. Miner를 쓰지 않는 조건에서 먼저 factory가 탈출 경로를 얼마나 안정적으로 확보하는지 확인합니다.
 
 ## **8. Factory tempo 관리**
 
 가장 아껴야 하는 자원은 factory가 움직일 수 있는 턴입니다. Factory가 제자리에 있는 동안에도 남쪽 경계는 계속 올라옵니다.
 
-이 baseline은 factory 후보를 두 개로 나눕니다.
+Factory의 다음 행동을 두 가지 방식으로 계산합니다.
 
-1. 생존을 보존하는 **floor candidate**,
-2. 남는 여유를 support나 scouting에 쓰는 **complete candidate**.
+1. **Floor candidate**는 생존에 필요한 이동 경로부터 확보합니다.
+2. **Complete candidate**는 경로를 확보한 뒤 남은 여유를 지원이나 정찰에 씁니다.
 
 선택 규칙은 다음과 같습니다.
 
@@ -574,17 +570,17 @@ PROFILE = "baseline_route_floor_hybrid"
 
 ## **9. 전략층과 안전 계획**
 
-전략층은 의도를 정합니다. 안전 계획은 그 의도가 실제 행동으로 확정될 수 있는지 결정합니다.
+전략층에서 정한 목표를 실제 행동으로 옮길 때는 로봇끼리 경로가 겹치는지, 이동에 필요한 자원이 충분한지 확인합니다.
 
-이 구분은 중요합니다. 좋은 전술적 아이디어가 나쁜 단일 행동으로 바뀌면서 실패하는 경우가 많기 때문입니다.
+예를 들어 factory가 북쪽으로 움직일 수 있어도 worker가 먼저 그 칸을 차지하면 계획은 어긋납니다.
 
-| 좋은 의도 | 나쁜 실행으로 생기는 실패 |
+| 목표 | 실행을 방해하는 조건 |
 |---|---|
-| Factory를 북쪽으로 이동 | Friendly worker가 destination을 막습니다. |
-| Scout energy를 회수 | Scout transfer 뒤 corridor에 빈 robot이 남습니다. |
-| 벽을 열기 | Worker가 upkeep과 wall cost를 모두 낼 수 없습니다. |
-| Mine harvest | Carrier path가 다른 planned unit과 충돌합니다. |
-| 위험에서 jump | Jump cooldown이 없거나 destination이 unsafe합니다. |
+| Factory를 북쪽으로 이동 | 아군 worker가 목적지를 막습니다. |
+| Scout의 에너지 회수 | transfer를 마친 scout가 에너지를 다 써서 통로에 멈춰 섭니다. |
+| 벽 제거 | Worker의 에너지가 upkeep과 벽 제거 비용을 모두 감당하기에 부족합니다. |
+| Mine에서 에너지 회수 | Carrier의 이동 경로가 다른 로봇이 예약한 칸과 겹칩니다. |
+| Jump로 탈출 | Cooldown이 끝나지 않았거나 착지할 칸이 위험합니다. |
 
 Planner는 factory와 남쪽 경계에 가까운 로봇의 행동부터 정합니다. 이들이 먼저 이동할 칸을 예약하면 나머지 로봇은 그 칸을 피해서 경로를 정합니다.
 
@@ -695,8 +691,8 @@ def agent(obs, config):
 | Factory 생존 | route-first 쿨다운 처리, floor-candidate 압력, 안전한 jump |
 | Worker 작업 | wall 방향, corridor 개방, vanguard 이동, 보호된 refuel |
 | Scout 경제 | 한 scout의 목표 수, active scout 보충, 고에너지 복귀 |
-| Mine 경제 | transform 타이밍, hidden mine energy, carrier 도달 가능성, same-turn harvest hook |
-| Transfer 정책 | 부주의한 zero-energy blocker 방지, planned-build ledger 존중, route-critical 지원 |
+| Mine 운영 | 변환 시점, 시야 밖의 에너지 생산량, carrier 도착 가능성, 변환과 같은 턴에 회수할 수 있는지 확인 |
+| Transfer 정책 | 에너지를 소진한 로봇이 길을 막지 않는지, 이미 정한 build와 경로 확보에 필요한 에너지가 남는지 확인 |
 | 제출 파일 | compile 성공과 `main.py` / `submission.py` source 동기화 |
 
 규칙 검사에 실패했다면 점수를 해석하기 전에 원인부터 찾아야 합니다. 규칙을 잘못 구현해서 생긴 문제를 전략의 약점으로 오인할 수 있기 때문입니다.
@@ -717,7 +713,7 @@ $$
 d_i = R_i^{\text{candidate}} - R_i^{\text{baseline}}
 $$
 
-그리고 다음처럼 요약합니다.
+짝별 보상 차이의 평균과 95% 신뢰구간을 다음 식으로 추정합니다.
 
 $$
 CI_{95}
@@ -727,16 +723,18 @@ CI_{95}
 1.96 \frac{s_d}{\sqrt{N}}
 $$
 
+여기서 N은 서로 독립인 seed 쌍의 수이고, 표준편차는 각 쌍에서 계산한 보상 차이로 구합니다. 같은 seed로 두 전략을 한 번씩 실행하면 경기는 두 번이지만 차이는 하나만 얻습니다. 이 근사 구간이 0을 포함한다면 어느 전략의 평균 보상이 더 높은지 아직 분명하지 않습니다.
+
 보상 차이로는 어느 전략이 더 나았는지 알 수 있습니다. 어디서 실패했는지 알아보려면 replay 지표를 함께 봐야 합니다.
 
 | 실패 모양 | 먼저 볼 지표 | 가능한 조정 |
 |---|---|---|
 | Factory가 일찍 죽음 | `factory_min_margin`, `factory_death_step`, `factory_build_when_route_exists` | floor candidate가 더 자주 우선되게 합니다. |
-| Route는 있지만 진행이 약함 | `factory_idle_when_route_exists`, side-step streak, route cooldown turn | route scoring 또는 worker vanguard support를 개선합니다. |
+| 경로가 열려도 전진이 느림 | `factory_idle_when_route_exists`, side-step streak, route cooldown turn | route scoring 또는 worker vanguard support를 개선합니다. |
 | Scout 성능이 낮음 | `scout_build_margin_surplus`, `scout_energy_ge_90_turns`, `scout_transfer_count` | scout surplus threshold를 높이거나 floor run에서 scout를 끕니다. |
 | Worker가 너무 빨리 나옴 | `factory_build_count`, first worker timing | long route가 막혔거나 dead end에 가까울 때만 worker를 만듭니다. |
-| Worker가 wall job을 못 버팀 | `worker_energy_below_threshold`, failed wall-removal turns, refuel count | route-critical refuel budget을 비교합니다. |
-| 나중에 jump가 없음 | `noncritical_north_wall_jump_count`, `jump_cd_unavailable_in_danger_count` | noncritical jump를 보수적으로 둡니다. |
+| Worker가 벽을 제거하기 전에 에너지를 소진함 | `worker_energy_below_threshold`, failed wall-removal turns, refuel count | route-critical refuel budget을 비교합니다. |
+| 위험할 때 jump를 쓸 수 없음 | `noncritical_north_wall_jump_count`, `jump_cd_unavailable_in_danger_count` | 급하지 않은 상황에서는 jump를 아낍니다. |
 | Transfer가 점수를 해침 | `factory_worker_refuel_count`, estimated overflow, worker wall action after refuel | refuel purpose gate 또는 overflow budget을 조입니다. |
 | 많은 action이 IDLE로 정규화됨 | `normalized_to_IDLE_count` | legality, cooldown, reservation, target conflict를 확인합니다. |
 
@@ -761,11 +759,11 @@ Maze Crawler를 위한 실용적인 rule-based 기반은 다음 요소들로 구
 
 | 기반 요소 | 가능해지는 것 |
 |---|---|
-| 규칙에 맞는 엔진 처리 | 전략 변경이 cooldown, wall, upkeep, collision rule을 다시 발견할 필요가 없습니다. |
+| 규칙에 맞는 엔진 처리 | 전략을 바꿔도 cooldown, wall, upkeep, collision 규칙을 그대로 적용합니다. |
 | 오래 유지되는 world memory | Fog 속 사실을 계획에 쓰되, 오래된 추정을 방금 본 정보처럼 과신하지 않습니다. |
-| 제한된 pathing | Action timeout을 위험하게 만들지 않고 유용한 route를 탐색합니다. |
-| Factory floor policy | Economy보다 survival fallback이 먼저 존재합니다. |
-| Safety shield | 좋은 의도가 불법 단일 행동으로 바뀌지 않도록 막습니다. |
+| 제한된 pathing | Action timeout 안에 탐색을 끝내도록 BFS가 확장하는 칸 수를 `max_nodes`로 제한합니다. |
+| Factory floor policy | 자원 수집을 미뤄야 할 때에도 생존을 위한 행동을 선택할 수 있습니다. |
+| Safety shield | 계획을 실행할 때 각 행동이 게임 규칙을 지키는지 확인합니다. |
 | 규칙 검사 | 변동이 큰 점수 비교 전에 실험을 걸러낼 수 있습니다. |
 
 이 baseline을 기준으로 전략을 하나씩 바꾸면 어떤 변화가 실제로 점수를 높였는지 확인할 수 있습니다.

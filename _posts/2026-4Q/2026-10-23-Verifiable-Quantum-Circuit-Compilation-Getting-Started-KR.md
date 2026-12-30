@@ -27,9 +27,9 @@ series_order: 0
 
 ## 들어가며
 
-Quantum algorithm을 처음 접하면 Fourier transform이나 phase estimation, 분자 simulation을 떠올리기 쉽습니다. 막상 회로를 그리면 더 작은 연산부터 고민하게 되지요. 정수 두 개를 더하거나 곱하려면 qubit이 몇 개 필요할까요? 표에서 값 하나를 읽는 데 gate를 얼마나 써야 할까요? 계산에 쓴 보조 qubit은 어떻게 다시 0으로 돌려놓을까요? 이런 연산을 여러 번 반복하면 여기서 드는 비용이 전체 알고리즘의 자원 사용량을 좌우할 수 있습니다.
+Quantum algorithm을 처음 접하면 Fourier transform이나 phase estimation, 분자 simulation을 떠올리기 쉽습니다. 그런데 회로를 그리다 보면 정수 연산 하나에도 여러 선택이 필요합니다. 정수 두 개를 더하거나 곱하려면 qubit이 몇 개 필요할까요? 표에서 값 하나를 읽는 데 gate를 얼마나 써야 할까요? 계산에 쓴 보조 qubit은 어떻게 다시 0으로 돌려놓을까요? 알고리즘이 이 연산을 반복해서 호출한다면, 호출 한 번에 드는 비용이 전체 자원 사용량을 좌우할 수 있습니다.
 
-[Google Quantum AI — Verifiable Quantum Circuit Compilation][competition]은 quantum algorithm에서 비용이 많이 드는 세 가지 subroutine을 최적화하는 대회입니다. 목표는 **같은 결과를 내면서 필요한 qubit 수와 gate 비용을 줄이는 것**입니다. 고전 프로그램에서 자주 호출하는 함수를 최적화하는 일과 비슷합니다. 다만 quantum circuit에서는 각 입력에 적용한 phase와 보조 qubit의 최종 상태까지 맞춰야 합니다.
+[Google Quantum AI — Verifiable Quantum Circuit Compilation][competition]은 quantum algorithm에서 비용이 많이 드는 세 가지 subroutine을 최적화하는 대회입니다. 목표는 **같은 결과를 내면서 필요한 qubit 수와 gate 비용을 줄이는 것**입니다. 고전 프로그램에서 자주 호출하는 함수를 최적화하는 일과 비슷합니다. 다만 quantum circuit에서는 입력 사이의 relative phase와 보조 qubit의 최종 상태까지 확인해야 합니다.
 
 어떤 subroutine을 1,000번 호출하고 매번 비용이 큰 gate를 8,000개씩 쓴다고 가정해 보겠습니다. 이 부분에만 gate가 800만 개 필요합니다. 호출당 gate 수를 6,000개로 줄이면 전체는 600만 개가 됩니다. 반면 qubit은 다음 호출에서 다시 쓸 수 있으므로, 계산 중 동시에 필요한 개수로 비용을 따집니다.
 
@@ -160,7 +160,18 @@ $$
 \frac{\lvert 00\rangle+\lvert 11\rangle}{\sqrt{2}}.
 $$
 
-결과는 독립적인 `|+⟩` 두 개가 아닙니다. 따라서 임의의 양자 상태를 그대로 복제한 예는 아닙니다. 두 qubit 사이에 **entanglement**가 생겼고, 보조 qubit에도 첫 qubit의 bit 값을 구별할 수 있는 정보가 남았습니다. 이제 보조 qubit을 무시한 채 첫 qubit에 H를 적용해 보겠습니다. 처음의 `|+⟩`에 적용했다면 0만 나왔겠지만, 여기서는 0과 1이 반반씩 나옵니다. scratch에 남겨 둔 정보 때문에 interference가 달라진 것입니다.
+CX가 복사한 것은 computational basis에서의 bit 값입니다. 임의의 양자 상태를 복제해서 독립적인 `|+⟩` 두 개를 얻은 것이 아닙니다. 두 qubit 사이에 **entanglement**가 생겼고, 보조 qubit에도 두 갈래를 구별할 수 있는 정보가 남았습니다. 이제 보조 qubit을 무시한 채 첫 qubit에 H를 적용해 보겠습니다. 처음의 `|+⟩`에 적용했다면 0만 나왔겠지만, 여기서는 0과 1이 반반씩 나옵니다. scratch에 남겨 둔 정보 때문에 interference가 달라진 것입니다.
+
+두 번째 qubit을 그대로 둔 채 첫 번째 qubit에 H를 적용하면 네 항이 생깁니다.
+
+$$
+\frac{1}{2}\bigl(
+\lvert 00\rangle+\lvert 10\rangle
++\lvert 01\rangle-\lvert 11\rangle
+\bigr).
+$$
+
+첫 번째 bit가 1인 두 항은 부호가 반대입니다. 하지만 두 번째 bit가 각각 0과 1이므로 서로 다른 결과입니다. Amplitude가 상쇄되지 않고 두 확률이 더해져 $1/4+1/4=1/2$가 됩니다. 반대로 H를 적용하기 전에 CX를 한 번 더 적용하면 scratch가 두 갈래 모두에서 0으로 돌아갑니다. 이제 첫 번째 bit가 1인 두 항이 같은 상태를 가리키므로 정확히 상쇄됩니다.
 
 입력 하나를 넣고 `x`가 보존됐는지만 확인해서는 이 문제를 찾을 수 없습니다. 그래서 verifier는 **입력 복원, scratch 초기화, phase**를 모두 검사합니다. 파일 크기나 gate 수를 줄였더라도 이 검사를 통과하지 못하면 올바른 최적화로 인정할 수 없습니다.
 
@@ -179,7 +190,7 @@ $$
 
 실제 회로에서는 f(x)를 정해진 bit 수로 근사합니다. 마지막의 **uncomputation**을 마치면 계산에 쓴 register는 원래 상태로 돌아가고, 입력별로 적용한 phase만 남습니다. uncomputation을 하려면 gate의 순서를 뒤집는 동시에 각 gate의 역연산을 적용해야 합니다. X·CX·CCX는 같은 연산을 다시 적용하면 되지만, 일반적인 회전은 각도의 부호도 바꿔야 합니다.
 
-![계산과 위상 적용 뒤 작업 공간을 복원하는 경로와 AND 임시값의 측정 기반 정리](/assets/img/posts/quantum-circuit-compilation/fig-02-uncomputation.svg){: width="1200" height="1010" }
+![Phase를 적용한 뒤 scratch를 복원하는 회로와 측정으로 임시 AND 값을 지우는 과정](/assets/img/posts/quantum-circuit-compilation/fig-02-uncomputation.svg){: width="1200" height="1010" }
 
 *그림 2. 위쪽은 phase를 남기고 scratch를 비우는 일반적인 구조입니다. 아래쪽은 임시 AND 결과를 지우는 두 가지 방법입니다. ●는 control, ⊕는 target bit 반전, 점선은 고전 측정 bit입니다. HMR을 쓰는 경로에는 측정 결과에 따른 phase 보정이 필요합니다.*
 
@@ -231,10 +242,12 @@ gate도 종류에 따라 비용이 다릅니다. 이 대회에서는 Toffoli 같
 `invsqrt`의 비용은 logical qubit 수 Q와 gate 환산 비용 C를 곱한 값입니다. Q나 C를 줄였더라도 다른 값이 늘었다면 전체 비용은 오히려 커질 수 있습니다.
 
 $$
-\mathrm{cost}=Q C,\qquad
+\begin{gathered}
+\mathrm{cost}=Q C,\\
 \frac{\mathrm{cost}_{\mathrm{new}}}{\mathrm{cost}_{\mathrm{old}}}
 =\frac{Q_{\mathrm{new}}}{Q_{\mathrm{old}}}
 \frac{C_{\mathrm{new}}}{C_{\mathrm{old}}}.
+\end{gathered}
 $$
 
 예를 들어 qubit을 10% 줄이면서 gate 환산 비용이 5% 늘었다면 전체 비용은 0.9×1.05=0.945, 즉 5.5% 감소합니다. 반대로 gate를 10% 줄이는 데 qubit이 20% 더 필요하다면 0.9×1.2=1.08로 오히려 비싸집니다. 실제 후보를 비교할 때는 먼저 정확성 검증을 통과했는지 확인해야 합니다.
@@ -287,7 +300,7 @@ $$
 
 빠른 하전 입자가 물질 속을 지나가면 주변 electron과 상호작용하면서 운동 에너지를 잃습니다. 입자가 단위 거리를 이동할 때 잃는 에너지를 **stopping power**라고 합니다. 핵융합 연료에서는 입자가 어느 지점에 얼마나 에너지를 전달하는지가 중요합니다. 이를 계산하려면 뜨겁고 조밀한 물질 속 electron의 운동을 모사해야 합니다. 이번 과제는 그 simulation에서 반복해서 호출하는 산술 회로를 최적화하는 문제입니다. 자세한 물리적 배경은 [Rubin 등의 원 논문](https://arxiv.org/abs/2308.12352)을 참고하면 됩니다.
 
-두 electron의 위치가 $\mathbf r_i,\mathbf r_j$일 때 Coulomb interaction의 크기는 두 electron 사이 거리에 반비례합니다. 단위와 물리 상수를 생략하고 쓰면 다음과 같습니다.
+두 electron의 위치가 $\mathbf r_i,\mathbf r_j$일 때 Coulomb potential energy는 두 electron 사이의 거리에 반비례합니다. 단위와 물리 상수를 생략하고 쓰면 다음과 같습니다.
 
 $$
 V_{ij}\propto \frac{1}{\lVert\mathbf r_i-\mathbf r_j\rVert}
@@ -322,10 +335,12 @@ $$
 baseline은 먼저 작업용 register에 근삿값을 계산하고, 그 bit들을 이용해 phase를 적용합니다. 이후 계산을 거꾸로 수행해 register를 처음 상태로 복원합니다. 회로가 길어도 큰 흐름은 **compute → phase → uncompute**입니다.
 
 $$
-\lvert x\rangle\lvert 0\rangle
-\xrightarrow{\text{compute}} \lvert x\rangle\lvert \widetilde f(x)\rangle
-\xrightarrow{\text{phase}} e^{2\pi i\widetilde f(x)}\lvert x\rangle\lvert \widetilde f(x)\rangle
-\xrightarrow{\text{uncompute}} e^{2\pi i\widetilde f(x)}\lvert x\rangle\lvert 0\rangle.
+\begin{gathered}
+\lvert x\rangle\lvert 0\rangle\\
+{}\xrightarrow{\text{compute}} \lvert x\rangle\lvert \widetilde f(x)\rangle\\
+{}\xrightarrow{\text{phase}} e^{2\pi i\widetilde f(x)}\lvert x\rangle\lvert \widetilde f(x)\rangle\\
+{}\xrightarrow{\text{uncompute}} e^{2\pi i\widetilde f(x)}\lvert x\rangle\lvert 0\rangle.
+\end{gathered}
 $$
 
 제출 회로가 만족해야 할 입출력 조건은 다음과 같습니다.
@@ -379,7 +394,7 @@ $s$도 입력마다 달라지므로 회로 안에서 계산해 저장해야 합�
 ### 5.5 Polynomial로 구한 초깃값과 Newton update
 {: id="55-다항식으로-초기값을-구하고-newton-update를-적용한다" }
 
-Normalization을 거친 입력 `[1, 4)`를 `[1, 1.5)`, `[1.5, 2)`, `[2, 3)`, `[3, 4)`의 네 구간으로 나눕니다. 상위 bit로 입력이 속한 구간을 확인하고, 해당 구간의 3차 polynomial 계수를 작업용 register에 넣습니다. 뒤의 두 구간에서는 앞의 구간에 쓴 계수를 $1/\sqrt2$ 관계에 맞춰 조정해 재사용합니다.
+Normalization을 거친 입력 `[1, 4)`를 `[1, 1.5)`, `[1.5, 2)`, `[2, 3)`, `[3, 4)`의 네 구간으로 나눕니다. 상위 bit로 입력이 속한 구간을 확인하고, 해당 구간의 3차 polynomial 계수를 작업용 register에 넣습니다. 뒤의 두 구간에서는 $1/\sqrt{2u}=(1/\sqrt2)(1/\sqrt u)$라는 관계를 이용해 앞의 두 구간에 쓴 계수를 재사용합니다. 구간의 왼쪽 끝을 $a$라 하면, 입력 $M$과 $a$의 차이는 $\delta=M-a$입니다. 앞 구간의 polynomial에 $M/2$를 대입하면 이 차이도 $\delta/2$가 됩니다. 따라서 $k$차 항의 계수는 $c_k$에서 $c_k/2^{k+1/2}$로 바뀝니다.
 
 구간의 왼쪽 끝이 $a\in\{1,1.5,2,3\}$이면 입력과의 차이는 $\delta=M-a$입니다. polynomial에는 이 차이를 넣습니다. 실제 회로에서는 δ의 소수부를 14 bit까지만 사용합니다.
 
@@ -404,7 +419,7 @@ $$
 
 처음 상대오차가 $10^{-4}$이면 update 후에는 약 $1.5\times10^{-8}$로 작아집니다. 초기 오차가 충분히 작을 때는 그 제곱에 비례해 줄어드는 셈입니다. 다만 이 식은 fixed-point truncation을 반영하지 않습니다. 실제 회로의 오차를 평가할 때는 polynomial 근사 오차에 더해, 계수를 유한한 bit 수로 저장하면서 생기는 오차와 곱셈 도중 하위 bit를 잘라 내면서 생기는 오차까지 합산해야 합니다.
 
-**공식 코드를 읽을 때는 배율을 처리하는 위치에 주의하세요.** 생성기는 위 식의 $1/2$를 직접 곱하지 않고 $p\approx y_0(3-My_0^2)\approx2/\sqrt M$를 계산합니다. 소수부 29 bit로 표현한 정수 `p`를 $s$만큼 shift한 값이 $Y$이며, 이를 $2^{40}$으로 나누어 해석합니다. 즉 $1/2$는 출력의 소수점 위치에 반영합니다. $x=64$, $M=1$에서 실수 연산의 이상적인 목표를 $p_*=2$라 쓰면, 출력 목표는 $Y_*=2^{29}p_*2^7=2^{37}$이고 $Y_*/2^{40}=1/8$입니다. 실제 p register는 소수부 29 bit에 정수부 1 bit를 더한 총 30 bit이므로 2 미만의 값만 표현합니다. 위 손계산에서 나온 경계값 2를 그대로 저장할 수 있는 것은 아닙니다. 실제로 계산한 근삿값이 허용오차 안에 들어오는지 확인해야 합니다.
+**공식 코드를 읽을 때는 배율을 처리하는 위치에 주의하세요.** 생성기는 위 식의 $1/2$를 직접 곱하지 않고 $p\approx y_0(3-My_0^2)\approx2/\sqrt M$를 계산합니다. 소수부 29 bit로 표현한 정수 `p`를 $s$만큼 shift한 값이 $Y$이며, 이를 $2^{40}$으로 나누어 해석합니다. 즉 $1/2$는 출력의 소수점 위치에 반영합니다. $x=64$, $M=1$에서 실수 연산의 이상적인 목표를 $p_{\ast}=2$라 쓰면, 출력 목표는 $Y_{\ast}=2^{29}p_{\ast}\,2^7=2^{37}$이고 $Y_{\ast}/2^{40}=1/8$입니다. 실제 p register는 소수부 29 bit에 정수부 1 bit를 더한 총 30 bit이므로 2 미만의 값만 표현합니다. 위 손계산에서 나온 경계값 2를 그대로 저장할 수 있는 것은 아닙니다. 실제로 계산한 근삿값이 허용오차 안에 들어오는지 확인해야 합니다.
 
 {% include interactive/article-lab.html id="quantum-fixedpoint" %}
 
@@ -545,10 +560,11 @@ $$
 회로는 이 입력에 다음 phase를 적용해야 합니다.
 
 $$
+\begin{gathered}
 U_M\lvert S(e)\rangle\lvert 0\rangle_W
-=(-1)^{b(e,M)}\lvert S(e)\rangle\lvert 0\rangle_W,
-\quad
+=(-1)^{b(e,M)}\lvert S(e)\rangle\lvert 0\rangle_W,\\
 b(e,M)=\left(\sum_j\operatorname{popcount}(e_j\mathbin{\&}M_j)\right)\bmod2.
+\end{gathered}
 $$
 
 `&`는 bit AND, `popcount`는 1인 bit의 개수입니다. 식에서는 field 곱셈을 하지 않습니다. mask로 오류 bit들을 선택한 다음 그 **parity**를 구합니다. 켜진 bit가 홀수 개면 −1, 짝수 개면 +1을 곱합니다. 종료 시 syndrome은 원래 값이어야 하고 추가 qubit은 모두 0이어야 합니다. error vector를 출력으로 보관할 필요는 없으므로, 필요한 phase를 적용한 뒤 중간값을 정리하는 방식으로 설계할 수 있습니다.
@@ -607,12 +623,15 @@ $$
 오류 위치의 집합을 $J$라고 합시다. Error locator polynomial $\sigma$와 error evaluator polynomial $\Omega$를 구하면 다음 관계를 만족합니다.
 
 $$
-\sigma(z)=\prod_{j\in J}(1-\alpha^jz),
-\qquad
+\begin{gathered}
+\sigma(z)=\prod_{j\in J}(1-\alpha^jz),\\
 \sigma(z)S(z)\equiv\Omega(z)\pmod{z^{70}}.
+\end{gathered}
 $$
 
 characteristic 2인 field에서는 −와 +가 같은 연산입니다. $\sigma$의 root에서 오류 위치를 찾고, $\Omega$로 각 위치의 오류값을 계산합니다. 식의 합동 관계는 polynomial을 곱한 뒤 $z^{70}$ 이상의 항을 제외한다는 뜻입니다.
+
+이 합동식만으로는 해가 하나로 정해지지 않습니다. 오류가 35개 이하일 때 $\deg\Omega < \deg\sigma\le 35$이고 두 polynomial이 서로소라는 조건을 더하면, 해는 하나로 정해집니다. 이때 두 polynomial에 0이 아닌 같은 상수를 곱해도 같은 해로 봅니다. **Extended Euclidean algorithm** (EEA)으로 $z^{70}$과 $S(z)$를 차례로 나누다가 나머지의 차수가 처음으로 35보다 작아졌을 때 이 해를 얻습니다. 처음부터 $S=0$이면 $\sigma=1$, $\Omega=0$입니다.
 
 | 단계 | 계산할 것 | 공식 회로 생성기의 동작 |
 |---|---|---|
@@ -631,7 +650,7 @@ CPU용 decoder는 배열을 덮어쓰거나 이전 나머지를 버릴 수 있�
 
 알고리즘을 비교할 때도 CPU 실행시간만 봐서는 안 됩니다. 이 대회에서 중요한 값은 uncomputation까지 포함한 Toffoli count, qubit 수, 공식 입력 분포에서의 실패율입니다. workspace를 줄이려고 중간값을 재계산하면 gate 수는 늘어납니다. 하지만 비용에 $Q^2$가 들어가므로 그만큼 qubit을 줄였다면 전체 비용은 낮아질 수 있습니다.
 
-공식 문헌의 baseline 자원 추정치는 **qubit 1,893개, Toffoli 5,725,461개**입니다.
+대회 논문에 실린 reference circuit은 uncomputation까지 포함해 **qubit 1,893개, Toffoli 5,725,461개**를 사용합니다.
 
 ### 6.8 실패율을 반영한 비용 비교
 {: id="68-실패율까지-포함해-비용을-비교한다" }
@@ -737,7 +756,7 @@ G_{pqrs}=\sum_{\rho=1}^{R}\sum_{c=1}^{C}
 X^{(\rho c)}_{pq}X^{(\rho c)}_{rs}.
 $$
 
-이를 공식 two-electron integral과 비교하려면 먼저 G에서 **고정된 symmetric shift를 되돌려야 합니다.** 따라서 위 식의 G를 원본 integral과 곧바로 비교해서는 안 됩니다. vector u, 가중치 w, identity offset W, 고정 shift는 각각 다른 역할을 합니다.
+이를 공식 two-electron integral과 비교하려면 먼저 G에서 **고정된 symmetry shift를 되돌려야 합니다.** 따라서 위 식의 G를 원본 integral과 곧바로 비교해서는 안 됩니다. vector u, 가중치 w, identity offset W, 고정 shift는 각각 다른 역할을 합니다.
 
 | 바꿀 수 있는 선택 | 뜻 | 값을 줄이거나 바꿀 때 고려할 점 |
 |---|---|---|
@@ -766,7 +785,15 @@ H̃는 사용할 알고리즘에 맞춰 상수항을 shift하는 등의 처리�
 
 반복 호출하기 때문에 데이터 로딩 한 번의 비용도 중요합니다. 호출당 비용을 조금만 줄여도 전체 에너지 추정에서는 큰 차이가 납니다. normalization factor가 커지면 같은 정밀도에 도달하는 데 더 많은 호출이 필요합니다. 대회가 평가하는 값도 **block encoding 한 번의 비용 × normalization에 따른 배수**입니다.
 
-DFTHC의 **sum of squares** (SOS)는 energy shift를 적용한 근사 Hamiltonian $H_{\mathrm{DFTHC}}-E_{\mathrm{SOS}}I$의 구조를 가리킵니다. electron 수를 고정한 sector에서 이 operator가 positive semidefinite가 되도록 구성합니다. 원래 분자의 음수 에너지가 전부 양수가 된다는 뜻은 아닙니다. 이 SOS 구조와 에너지 기준을 사용해 spectrum amplification의 비용을 줄입니다. **같은 근사 오차를 만족해도 factorization의 normalization에 따라 전체 비용이 달라집니다.**
+DFTHC에서는 에너지 기준을 $E_{\mathrm{SOS}}$로 옮긴 근사 Hamiltonian을 **sum of squares** (SOS)로 씁니다.
+
+$$
+H_{\mathrm{DFTHC}}-E_{\mathrm{SOS}}I=\sum_j O_j^\dagger O_j.
+$$
+
+오른쪽의 각 항은 어떤 상태에서든 기댓값이 0 이상이므로 이 operator는 Fock space 전체에서 positive semidefinite입니다. 앞서 설명한 symmetry shift에는 별도의 조건이 있습니다. 전자 수가 지정된 값과 일치하는 sector에서만 shift 전후의 에너지가 같다고 보장할 수 있습니다.
+
+이처럼 에너지 기준을 옮겨 제곱합으로 쓰면 **spectrum amplification**을 적용할 수 있습니다. 기준 회로에서는 에너지 추정에 필요한 호출 횟수를 결정하는 normalization이 $\Lambda=308.456$ Ha에서 $\lambda_{\mathrm{eff}}=49.301$ Ha로 줄어듭니다. **같은 근사 오차를 만족해도 factorization의 normalization에 따라 전체 비용이 달라집니다.**
 
 공식 verifier는 many-electron Hamiltonian을 직접 diagonalize해 ground state를 찾지는 않습니다. 대신 고정된 에너지 상한 E_upper와 factorization에서 계산한 E_SOS로 다음 값을 구합니다.
 
@@ -807,7 +834,13 @@ Quantum circuit에서 표를 읽으려면 주소를 선택하는 reversible logi
 ### 7.5 Vector를 Givens rotation의 각도로 불러오는 방법
 {: id="75-벡터-대신-givens-rotation의-각도를-로딩한다" }
 
-vector u의 성분을 quantum amplitude로 표현하려면 그 상태를 만드는 회로가 필요합니다. 공식 방식에서는 u를 만드는 **Givens rotation의 각도**를 읽어 순서대로 적용합니다. Givens rotation은 vector의 두 성분을 선택해 회전시키는 연산입니다. verifier는 아래 2×2 연산으로 각도 표에 해당하는 vector를 고전 컴퓨터에서 복원합니다.
+여기서 $u$는 회전한 orbital의 Majorana operator를 나타내는 계수 벡터입니다. Majorana operator는 creation operator와 annihilation operator를 조합한 Hermitian operator로, orbital마다 두 개씩 있습니다. 둘을 $x=0,1$로 구분하면 아래와 같이 쓸 수 있습니다.
+
+$$
+\gamma_{u,x}=\sum_p u_p\gamma_{p,x}.
+$$
+
+회로가 $u$를 양자 상태의 amplitude로 준비하는 것은 아닙니다. ANGLE 회로로 각도를 읽고 system register에 **Givens rotation**을 차례로 적용해 orbital basis를 바꿉니다. 전체 회전을 $U_{\mathcal T}$라 하면 $U_{\mathcal T}^\dagger\gamma_{0,x}U_{\mathcal T}=\gamma_{u,x}$가 됩니다. 한 번에 orbital 두 개를 섞으므로 계수 벡터에서도 두 성분만 바뀝니다. verifier는 아래의 2×2 연산을 반복해 각도 표에서 $u$를 고전적으로 복원합니다.
 
 $$
 \begin{pmatrix}u_p'\\u_q'\end{pmatrix}
@@ -866,7 +899,7 @@ word register에 B₀가 있을 때 δ₁을 XOR하면 B₁으로 바뀝니다. 
 | 각도 로딩 | `angle_k_0`, …, `angle_k_(K−1)` 회로 | 모든 주소에서 forward·inverse 방향을 64 shots씩 검사 |
 | 나머지 회로 | 전체 회로를 직접 제출하지는 않음 | state preparation과 Givens rotation을 공식 비용식으로 계산 |
 
-`submission.npz`에서 `U`는 배열 shape를 정하는 데 사용합니다. **실제 vector는 ANGLE 회로가 출력하는 각도로 복원합니다.** U 배열에 넣은 vector가 아무리 좋아도, 회로의 각도가 그 vector를 표현하지 못하면 원하는 결과로 평가받을 수 없습니다. 제출한 `H1_I`와 `Hsym_lower`는 사용하지 않고 공식 symmetric shift를 적용합니다.
+`submission.npz`에서 `U`는 배열 shape를 정하는 데 사용합니다. **실제 vector는 ANGLE 회로가 출력하는 각도로 복원합니다.** U 배열에 넣은 vector가 아무리 좋아도, 회로의 각도가 그 vector를 표현하지 못하면 원하는 결과로 평가받을 수 없습니다. 제출한 `H1_I`와 `Hsym_lower`는 사용하지 않고 공식 symmetry shift를 적용합니다.
 
 각 ANGLE 회로는 입력 주소를 유지하고 scratch qubit을 0으로 복원해야 합니다. 의도하지 않은 ±1 phase가 남아도 안 됩니다. shot마다 출력 word가 다르거나 padding·inverse 조회·phase 검사에 실패하면 거부됩니다. **제출 대상은 각도를 이진 word로 출력하는 Boolean oracle**입니다. Givens rotation 자체를 `Z_POW`로 구현해 제출하는 것이 아니며, `Z_POW` 사용도 금지됩니다.
 
@@ -891,7 +924,7 @@ Q_{\mathrm{outer,persist}}+Q_{\mathrm{inner,persist}}+Jb_{\mathrm{rot}}
 +\max(Q_{\mathrm{outer,temp}},Q_{\mathrm{inner,temp}},Q_{\mathrm{ANGLE,temp}}).
 $$
 
-state preparation과 각도 조회는 순서대로 실행하므로 temporary workspace를 공유할 수 있습니다. 필요한 크기는 각 단계의 합이 아닌 **최댓값**입니다. 각도 word는 rotation을 적용하는 동안 유지해야 해서 persistent workspace에 포함합니다. 이 때문에 ANGLE 회로의 qubit을 줄인 만큼 전체 Q도 줄어드는 것은 아닙니다.
+state preparation과 각도 조회는 순서대로 실행하므로 temporary workspace를 공유할 수 있습니다. 필요한 크기는 각 단계의 합이 아닌 **최댓값**입니다. 각도 word는 rotation을 적용하는 동안 유지해야 해서 persistent workspace에 포함합니다. 다른 조건이 같다면 각도 word에 쓰는 qubit을 줄인 만큼 전체 Q도 줄어듭니다. 반면 기준 회로에서 ANGLE의 scratch qubit만 줄이면 Q는 그대로입니다. temporary workspace가 가장 많이 필요한 단계는 state preparation으로, 이때 544개를 쓰기 때문입니다.
 
 | 공식 README의 baseline 비용 | 값 |
 |---|---:|

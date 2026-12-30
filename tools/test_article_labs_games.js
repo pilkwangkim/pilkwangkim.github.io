@@ -8,12 +8,13 @@ near(lab.segmentDistance([5, 5], [0, 0], [10, 0]), 5);
 near(lab.segmentDistance([5, 5], [0, 0], [0, 0]), Math.sqrt(50));
 assert.equal(lab.routeGeometry([12, 50], [80, 50], 100).safe, false);
 assert.equal(lab.routeGeometry([12, 10], [80, 10], 100).safe, true);
-const source = [12, 25]; let found = 0;
+const source = [8, 20]; let found = 0;
 for (const n of [1, 30, 100, 1000]) for (const phase of [0, 1, 2, 3, 4, 5]) for (const omega of [0, .04, .08]) {
   const hit = lab.intercept(source, n, phase, omega);
   if (hit) { found++; assert.equal(hit.turns, Math.ceil(hit.distance / lab.fleetSpeed(n))); assert.ok(hit.safe); assert.ok(hit.turns <= 80); assert.deepEqual(hit.target, lab.orbitPosition(phase, omega, hit.turns)); }
 }
-assert.ok(found > 30); assert.ok(lab.intercept(source, 30, 120 * Math.PI / 180, .04));
+assert.ok(Math.hypot(source[0] - 50, source[1] - 50) + 3 >= 50);
+assert.ok(found > 30); assert.equal(lab.intercept(source, 30, 120 * Math.PI / 180, .04).turns, 15);
 const original = lab.initialMaze(), transfer = lab.mazeStep(original, { actor: 'scout', type: 'TRANSFER', amount: 99 });
 assert.equal(original.turn, 0); assert.equal(original.scout.energy, 8);
 assert.equal(transfer.scout.energy, 0); assert.deepEqual(transfer.scout.pos, original.scout.pos);
@@ -32,6 +33,14 @@ assert.equal(lab.mazeStep(freed, { actor: 'factory', type: 'MOVE_N' }).message, 
 assert.deepEqual(lab.legalTopK([.4, .9, .5], [2, 5, 8], 1, 2, 3), [5, 8]);
 assert.deepEqual(lab.legalTopK([.4, .9, .5], [2, 5, 8], 0, 2, 0), []);
 assert.throws(() => lab.legalTopK([.4, .9], [2, 2], 1, 2, 1));
+const boundary = (k, max = 2) => lab.hybridPolicy([.9, .3, .55], [.45, .8, .6], [.25, .65, .95], [.5, .2, .3], .8, .6, .1, [1, 4, 7], 1, max, k);
+assert.deepEqual(boundary(2).selected, [7, 1]);
+near(boundary(3).margin, .11);
+assert.equal(boundary(0).reason, 'margin');
+assert.equal(boundary(3, 3).margin, null);
+const none = lab.hybridPolicy([.9, .3], [.45, .8], [.25, .65], [.5, .2, .3], .8, .6, .1, [1, 4], 0, 2, 0);
+assert.deepEqual(none.selected, []);
+assert.equal(none.margin, null);
 for (const weights of [[.5, .2, .3], [0, 0, 0], [1, 0, 0]]) for (const coverage of [0, .8]) for (const marginFloor of [0, .5]) for (const requested of [0, 1, 2, 3]) {
   const r = lab.hybridPolicy([.9, .3, .55], [.45, .8, .6], [.25, .65, .95], weights, coverage, .6, marginFloor, [2, 5, 8], 1, 2, requested);
   near(r.normalized.reduce((s, x) => s + x, 0), 1);

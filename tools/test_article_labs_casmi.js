@@ -20,7 +20,16 @@ for (const a of records) for (const b of records) for (let tolerance = 0; tolera
   checks += 4;
 }
 near(138.0662 - 110.0713, 27.9949); near(195.0878 - 138.0662, 57.0216);
-const neutral = c.massWindow(195.0877, 'proton', 5); near(neutral.neutral, 194.0804235334); near(neutral.upper - neutral.neutral, 0.000970402117667, 1e-13);
+const neutral = c.massWindow(195.0877, 'proton', 5); near(neutral.neutral, 194.0804235334); near(neutral.upper, neutral.neutral / (1 - 5e-6));
+near(neutral.lower, neutral.neutral / (1 + 5e-6));
+assert(neutral.candidates[0].ppm > 0);
+near(neutral.candidates[0].ppm, 1e6 * (neutral.neutral - 194.0804) / 194.0804);
+for (const offset of [-5.01, -4.99, 4.99, 5.01]) {
+  const observation = 194.0804 * (1 + offset * 1e-6) + 1.0072764666;
+  const item = c.massWindow(observation, 'proton', 5).candidates[0];
+  near(item.ppm, offset, 1e-8);
+  assert.equal(item.eligible, Math.abs(offset) < 5);
+}
 assert.equal(neutral.candidates.filter(x => x.eligible).length, 1); checks += 1;
 assert.equal(c.massWindow(195.0877, 'sodium', 25).candidates.filter(x => x.eligible).length, 0); checks += 1;
 const eugenol = c.massWindow(165.091006, 'proton', 5);

@@ -254,9 +254,11 @@ $$
 
 $$+0.032$$ for v79 versus v81, and $$+0.034$$ for v80 versus v81. Since v81 had no forks, its division contribution was zero. The applied stage could still alter edges, so the subtraction did not isolate division Jaccard.
 
-**If** the hidden adjusted-edge change were negligible, dividing by $$0.1$$ would put division Jaccard near $$0.32$$–$$0.34$$, versus $$0.062$$ locally. Rounding alone gives roughly $$0.31$$–$$0.33$$ for the $$+0.032$$ difference under that assumption. The example movies did not establish the hidden edge effect, so these remain conditional estimates.
+**If** the hidden adjusted-edge change were negligible, dividing by $$0.1$$ would put division Jaccard near $$0.32$$–$$0.34$$, versus $$0.062$$ locally. The display precision alone gives roughly $$0.31$$–$$0.33$$ for the $$+0.032$$ difference under that assumption. The example movies did not establish the hidden edge effect, so these remain conditional estimates.
 
 The $$+0.032$$–$$+0.034$$ package effect also differs from v79's $$+0.014$$ improvement over the earlier division recipe.
+
+For example, if the edge term contributed 0.002 of the overall 0.032 gain, the change in division Jaccard would be (0.032 − 0.002) / 0.1 = 0.30. The same displayed Public gain supports different estimates depending on the assumed edge contribution.
 
 The swept arm's local gain of $$+0.0007$$ was non-negative on both embryos but below the $$+0.001$$ asked of a standalone change, and $$0.937$$ against $$0.935$$ is a tie under this series' later reading rule.
 The measurement pointed at local validation, and the method became clause C13: use a matched stage-removal probe to measure its total Public effect, and state any assumptions needed to separate metric terms.
@@ -407,7 +409,7 @@ In the twelve worst and twelve median movies, miss rates were $$36.5\%$$ and $$4
 | miss rate by local predicted-node density | 0.653 / 0.272 / 0.109 |
 {: #biohub-table-8 .biohub-table .biohub-records style="--c1: 55%; --c2: 45%; --table-min: 0; --label1: 'tercile, worst twelve movies'; --label2: 'low / mid / high'" }
 
-Misses concentrate where the scene is sparse, graded by brightness.
+Misses cluster where predicted nodes are sparse and become more frequent as brightness falls. Misses themselves lower predicted density, so the table cannot distinguish low cell density from a cluster of missed detections.
 In the worst twelve, $$48\%$$ of misses are invisible in the detector's own field (the neighborhood-maximum logit at the ground-truth position is below zero), a limitation of the current detector output; in the median twelve, $$62\%$$ are above threshold but absorbed by a neighboring peak, an inference-time one.
 The other embryo's tail movies have raw detector recall of $$0.987$$ and lose their cells later, in association and the solver.
 
@@ -438,7 +440,7 @@ Four further arms had the same shape; every arm paired the augmented first split
 On the worst movie the official adjusted edge Jaccard went from $$0.248$$ to $$0.487$$, but every tested composition also lost on the median movies. A movie-count mixture with tail share $$\pi \approx 0.10$$ put the values between about $$-0.005$$ and $$-0.025$$. This was only a screening heuristic: the official score pools edge denominators and division counts separately, so subgroup score deltas cannot generally be averaged with movie-count weights. It also assumed the selected movies and tail share represented the target population.
 
 **Added objects and the count adjustment.** The metric scales each movie's edge Jaccard by $$1-0.1\,r_i$$, where $$r_i$$ is the relative excess of predicted nodes over a supplied coarse cell estimate, so a movie just under the estimate earns a small bonus and one just over pays a penalty.
-On one median movie estimated at $$5{,}257$$ cells, the hole-filling arm took the node count from $$5{,}047$$ to $$5{,}439$$ and the score from $$0.7735$$ to $$0.7050$$, while node recall rose only from $$0.9915$$ to $$0.9957$$: about twenty more annotated cells for $$392$$ added nodes. Holding edge Jaccard fixed and assigning the entire starting score to the adjusted edge term gives a count-only loss of about $$0.0058$$. Any positive division contribution makes that estimate smaller. Count adjustment alone therefore cannot explain the observed $$0.0685$$ loss; crossing the estimated count is not a discontinuity in the formula.
+On one median movie estimated at $$5{,}257$$ cells, the hole-filling arm took the node count from $$5{,}047$$ to $$5{,}439$$ and the score from $$0.7735$$ to $$0.7050$$, while node recall rose only from $$0.9915$$ to $$0.9957$$. Of the $$705$$ annotated cells, $$699$$ matched before and $$702$$ after, a net gain of three for $$392$$ added nodes. Holding edge Jaccard fixed and assigning the entire starting score to the adjusted edge term gives a count-only loss of about $$0.0057$$. Any positive division contribution makes that estimate smaller. Count adjustment alone therefore cannot explain the observed $$0.0685$$ loss; crossing the estimated count is not a discontinuity in the formula.
 
 **Losses with nearly unchanged node counts.** In the gentlest arms one movie went from $$0.767$$ to $$0.722$$ at $$+0.2\%$$ nodes: a nearly unchanged total node count can still hide changes in peak identity, position and graph connectivity. This observation alone does not attribute the loss to sub-voxel displacement.
 Raising the extraction threshold halved the tail gain and barely changed the median loss, so that threshold change did not resolve the composition problem.
@@ -474,7 +476,7 @@ Three submissions went out. v80 tested a locally chosen operating point with a w
 | v80 operating-point check and v81 stage removal (09-01) | test the local sweep choice; use removal to estimate the hidden division contribution | Public package effect +0.032; division Jaccard near 0.32 only if hidden edge change is negligible; v80 a tie | C13; the gap pointed at the local evaluation |
 | deployed-stack replay (09-02) | the conditional division estimate; the untested 0.60 against 0.94 gap | 0.7499 against 0.6005, same movies and scorer | C12; one reference for levels (C5) |
 | refit on the submitted pipeline's candidates; v83 as its sanity check (09-03) | the deployed verifier, fitted on the other pipeline's candidates, drew 2 TP and 3 FP | local +0.0065, both embryos positive; Public 0.944, in the "make it the base" band | the refit became the base |
-| shipped runtime as the selection tool (09-03) | the local recipe applied no divisions where the kernel applied dozens | deployed operating point best among tested settings, +0.0046; caps do not bind | rebuilt tables are training material only |
+| shipped runtime as the selection tool (09-03) | the local recipe applied no divisions where the kernel applied dozens | kept the deployed setting (+0.0046) because no alternative met the replacement rule. Caps moved the score by at most 0.0001 | rebuilt tables are training material only |
 | re-measure three earlier modifications | each had a positive earlier measurement | JLA +0.0004 embryo-disjoint; line-fit already deployed (v82 doubled it); rounding cost 0.0050 but integer output required; deletion -0.0106 | all three closed without a submission |
 | detector-tail program (09-04) | the selected low-recall movies had brightness-related misses | tail recall 0.7123 → 0.8884; every composition lost on median movies | closed for lack of a router; I began hand labeling |
 {: #biohub-table-10 .biohub-table .biohub-records style="--c1: 25%; --c2: 25%; --c3: 28%; --c4: 22%; --table-min: 36rem; --label1: 'decision'; --label2: 'reason at the time'; --label3: 'what came back'; --label4: 'what it changed'" }

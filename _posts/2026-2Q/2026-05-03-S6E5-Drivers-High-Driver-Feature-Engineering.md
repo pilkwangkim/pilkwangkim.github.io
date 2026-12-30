@@ -42,7 +42,7 @@ $$
 \operatorname{AUC}\!\left(\hat p_{\text{counterfactual}}^{\text{oof}}, y\right)
 $$
 
-where each candidate block \(B\) is promoted only when it improves the correct counterfactual under the same OOF protocol.
+where each candidate block $B$ is promoted only when it improves the correct counterfactual under the same OOF protocol.
 
 ## **1. The Modeling Question**
 
@@ -62,7 +62,7 @@ $$
 \hat p_i = P(y_i = 1 \mid x_i)
 $$
 
-The score is ROC-AUC, which can be interpreted as a ranking probability:
+Draw one positive and one negative at random. Award 1 if the positive ranks higher, 0.5 for a tie and 0 otherwise. ROC-AUC is the expected score across such pairs.
 
 $$
 \operatorname{AUC}
@@ -77,7 +77,7 @@ The question is whether Driver improves the **relative ranking** of positive and
 | Layer | Role | Statistical Risk |
 |---|---|---|
 | 🧱 **Race-state foundation** | lap, progress, stint, tyre age, degradation | underfitting if the physics-like state is too thin |
-| 🛞 **Compound and tyre pressure** | tyre age relative to expected compound life | wrong scale if compound effects are treated as raw IDs only |
+| 🛞 **Compound and tyre-life ratio** | tyre age relative to expected compound life | wrong scale if compound effects are treated as raw IDs only |
 | 🧑‍✈️ **Driver representation** | string structure, frequency, target prior, interactions | high-cardinality leakage or memorization |
 | 🧪 **OOF protocol** | same split, one changed block | false lift if validation rows encode their own target |
 | 🧩 **Stack / residual layer** | compare Driver signal against stronger artifacts | over-crediting Driver when the real gain comes from model family or original data |
@@ -181,14 +181,16 @@ R_i = 1 - \text{RaceProgress}_i,
 \frac{\text{TyreLife}_i}{\widehat L_i}
 $$
 
-Compound-specific tyre pressure is expressed as:
+The compound-adjusted tyre-life ratio is
 
 $$
 u_i =
-\frac{\text{TyreLife}_i}{E[\text{Life}\mid \text{Compound}_i]}
+\frac{\text{TyreLife}_i}{L_{\text{Compound}_i}}
 $$
 
-and a pit-window indicator is:
+Here $L_c$ is a hand-set life in laps (SOFT 25, MEDIUM 35, HARD 45, INTERMEDIATE 30, WET 40). The ratio is dimensionless. The Section 6 ladder uses only race/tyre algebra, compound structure and nonlinear interactions. S00–S02 separately use pit windows, degradation per lap and stop urgency. `StopUrgency` increases with race progress and stint number for a fixed life ratio, even when pitting late would leave little time to recover the cost.
+
+The pit-window indicator is
 
 $$
 \mathbb{1}\!\left(u_i \ge w_{\text{Compound}_i}\right)
@@ -284,7 +286,7 @@ This captures the synthetic-vs-original vocabulary structure without allocating 
 
 ### **4.2 Frequency Encoding**
 
-For a categorical key \(c\), frequency encoding adds:
+For a categorical key $c$, frequency encoding adds:
 
 $$
 n(c) = \sum_i \mathbb{1}(x_i = c),
@@ -311,13 +313,13 @@ z_{i,g,v}
 \frac{x_{i,v} - \mu_{g(i),v}}{\sigma_{g(i),v} + \epsilon}
 $$
 
-where \(g(i)\) can be `Race`, `Race_Compound`, `Race_Lap`, or `Compound`.
+where $g(i)$ can be `Race`, `Race_Compound`, `Race_Lap`, or `Compound`.
 This is useful because pit timing is not purely absolute.
 An old tyre on one race/lap context may be ordinary in another.
 
 ### **4.4 Target Encoding**
 
-For a category \(c\), the smoothed target prior is:
+For a category $c$, the smoothed target prior is:
 
 $$
 \operatorname{TE}(c)
@@ -326,8 +328,10 @@ $$
 {\sum_{i:g_i=c} w_i + \alpha}
 $$
 
-The smoothing parameter \(\alpha\) controls shrinkage toward the global mean.
-Large \(\alpha\) is useful for small-support interactions such as `Driver_Compound`.
+The smoothing parameter $\alpha$ controls shrinkage toward the global mean.
+Large $\alpha$ is useful for small-support interactions such as `Driver_Compound`.
+
+For example, give each row weight 1 and use a smoothing parameter of 80. A group of 20 contributes 20 / (20 + 80) = 20% of the estimate through its own mean. For a group of 320, that share rises to 320 / (320 + 80) = 80%.
 
 <details markdown="1">
 <summary>Show notebook snippet: Driver structure, count maps, and target encoding</summary>
@@ -389,7 +393,7 @@ def fit_target_maps(fit_df, columns, target, weight=None, alpha=80):
 
 The most important implementation detail is that all fitted transformations are learned inside the fold.
 
-For fold \(k\):
+For fold $k$:
 
 $$
 \mathcal{D}_{-k} = \text{training rows outside fold } k,
@@ -397,7 +401,7 @@ $$
 \mathcal{D}_{k} = \text{validation rows inside fold } k
 $$
 
-Then any fitted encoder \(T_k\) must satisfy:
+Then any fitted encoder $T_k$ must satisfy:
 
 $$
 T_k = \operatorname{fit}(\mathcal{D}_{-k}),
@@ -413,7 +417,7 @@ $$
 \operatorname{TE}_{-h(i)}(x_i)
 $$
 
-where \(h(i)\) is the inner fold containing row \(i\).
+where $h(i)$ is the inner fold containing row $i$.
 
 <details markdown="1">
 <summary>Show notebook snippet: fold-safe feature fitting and OOF runner</summary>
@@ -512,12 +516,12 @@ def run_oof_experiment(config, train_frame=None, test_frame=None, verbose=True):
 
 ## **6. Driver Ladder Results**
 
-The Driver ladder is split into two branches:
+The Driver ladder has three branches.
 
 | Branch | Question | Counterfactual |
 |---|---|---|
 | 🧑‍✈️ **Raw identity ladder** | Does Driver one-hot help directly? | no-Driver race-state foundation |
-| 🧬 **Compressed ladder** | Can Driver signal survive without raw OHE? | same foundation, adding one Driver representation at a time |
+| 🧬 **Compressed ladder** | Can Driver signal survive without raw OHE? | same foundation, adding Driver representations cumulatively |
 | 🔀 **Interaction branch** | Are Driver/compound/stint priors stable? | the B04 target-encoding parent |
 
 ### **6.1 Raw Driver OHE**
@@ -540,6 +544,8 @@ This is an important negative result because it prevents the notebook from over-
 | `B03_driver_frequency` | Driver/Race frequency features | **0.946818** | **+0.000575** | best compressed step |
 | `B04_driver_te` | inner-OOF Driver/Race target encoding | 0.946670 | +0.000427 | below previous |
 
+B01 through B04 keep the preceding blocks. Through B03 the increments were +0.000448 for string structure, −0.000105 for the original vocabulary flag and +0.000232 for Driver/Race frequency.
+
 The best saved Driver representation is:
 
 $$
@@ -556,11 +562,13 @@ $$
 0.000575
 $$
 
-That is small, but it is directionally consistent in the paired bootstrap:
+The gain is small. The paired bootstrap resamples rows of two fixed OOF predictions. It measures evaluation-sample variation and excludes retraining with other folds or seeds.
 
 | Comparison | Mean Delta | P05 | Median | P95 | Probability Positive |
 |---|---:|---:|---:|---:|---:|
 | `B03_driver_frequency - B00` | 0.000573 | 0.000384 | 0.000572 | 0.000764 | 1.000 |
+
+The last column is the fraction of paired row resamples with a positive AUC difference. It does not guarantee a gain on every new race.
 
 ### **6.3 Interaction Target Encoding**
 
@@ -663,7 +671,9 @@ def paired_auc_delta_bootstrap(y, pred_a, pred_b, comparison, n_boot=800, seed=R
 
 ## **7. Score-Oriented Candidate Stack**
 
-After the Driver ladder, the notebook tests whether public-stack style preprocessing beats the current Driver-frequency selection.
+After the Driver ladder, the notebook tests whether public-stack style preprocessing beats B03.
+
+`stack_stint_len` in the S06 preprocessing counts the entire stint across train and test, including laps after the current one. It is available for batch scoring but would be unknown when making a live next-lap prediction.
 
 Two matrix styles are compared:
 
@@ -769,7 +779,7 @@ The second Driver hypothesis is subtler:
 > Driver may be too weak as a main feature, but still useful as a post-model calibration bias.
 
 The residual layer works in logit space.
-For a base prediction \(\hat p_i\):
+For a base prediction $\hat p_i$:
 
 $$
 \operatorname{logit}(\hat p_i)
@@ -777,7 +787,7 @@ $$
 \log \frac{\hat p_i}{1-\hat p_i}
 $$
 
-For a Driver group \(g\), the notebook estimates a smoothed observed rate and a smoothed predicted rate:
+For a Driver group $g$, the notebook estimates a smoothed observed rate and a smoothed predicted rate:
 
 $$
 \tilde y_g =
@@ -809,7 +819,7 @@ $$
 \right)
 $$
 
-where \(\lambda\) is selected by OOF AUC.
+where $\lambda$ is selected by OOF AUC.
 
 The saved local residual table:
 
@@ -825,6 +835,8 @@ The promotion threshold is:
 $$
 \Delta_{\text{AUC}} \ge 0.0003
 $$
+
+All three selected $\lambda$ values were negative. This lowers predictions for already underpredicted groups, opposite to the bias-correction hypothesis. The grid included zero and the same OOF scores selected and evaluated the maximum, so even a tiny positive change is weak evidence.
 
 The local residual gains are far below that threshold, so they remain watchlist signals rather than final candidates.
 
@@ -893,7 +905,12 @@ def evaluate_logit_residual_spec(spec, train_resid_frame, test_resid_frame, y, b
     strength_table = pd.DataFrame(rows)
     best_lambda = float(strength_table.loc[strength_table["OOF_AUC"].idxmax(), "Lambda"])
     corrected_oof = sigmoid_array(base_logit_oof + best_lambda * delta_oof)
-    return corrected_oof, strength_table
+    corrected_test = sigmoid_array(logit_clip(base_test) + best_lambda * delta_test)
+    return {
+        "oof": corrected_oof, "test_pred": corrected_test,
+        "auc": roc_auc_score(y, corrected_oof),
+        "best_lambda": best_lambda, "strength_table": strength_table,
+    }
 ```
 
 </details>
@@ -946,7 +963,7 @@ $$
 $$
 
 but the improvement was not large enough to beat the promotion threshold.
-So the final blend assigned all weight to the heavy-stack artifact:
+The residual was dropped. A separate comparison of probability weights on the OOF predictions against equal rank and probability averages gave the entire blend weight to the artifact.
 
 | Model | Blend Weight |
 |---|---:|
@@ -954,7 +971,7 @@ So the final blend assigned all weight to the heavy-stack artifact:
 | `H00_heavy_stack_artifact` | 1.000 |
 
 This is a useful outcome.
-It says Driver frequency is a valid local signal, but once stronger full-row stack predictions are available, Driver residuals do not yet justify replacing the artifact base.
+It says the combined Driver representation helps locally, but once stronger full-row stack predictions are available, Driver residuals do not yet justify replacing the artifact base.
 
 <details markdown="1">
 <summary>Show notebook snippet: artifact blending and heavy-stack residual overlay</summary>
@@ -1094,11 +1111,11 @@ The more precise reading is:
 | Claim | Evidence | Decision |
 |---|---|---|
 | Raw Driver one-hot is not enough | `A01 - A00 = -0.000279` AUC | reject in saved CV |
-| Compressed Driver support is useful | `B03 - B00 = +0.000575` AUC | keep as local signal |
+| The combined Driver features help | `B03 - B00 = +0.000575` AUC | keep as local signal |
 | Target encoding needs strict guardrails | `B04` falls below `B03` | do not promote by complexity alone |
 | Interaction TE is high variance | all tested interactions fall below the parent | reject interaction branches |
 | Public-style stack features need stronger models | local LGBM stack candidates trail `B03` | keep for heavier stack |
-| Driver residual is not promoted | gains are around a few \(10^{-6}\) AUC | watchlist only |
+| Driver residual is not promoted | gains are around a few $10^{-6}$ AUC | watchlist only |
 | Heavy-stack artifact dominates final blend | selected blend weight is 1.0 on artifact stack | final submission base |
 
 ### **11.1 Statistical Meaning Of The Conclusion**
@@ -1107,14 +1124,14 @@ The conclusion should not be read as a causal claim about driver skill.
 The notebook does **not** establish that a particular driver is intrinsically better at pit strategy.
 What it establishes is narrower:
 
-> After race-state, tyre-state, compound, stint, and degradation features are already present, Driver-derived support and frequency variables still contain a small amount of additional OOF ranking signal.
+> After race-state, tyre-state, compound, stint, and degradation features are already present, the combined string, vocabulary and frequency features still contain a small amount of additional OOF ranking signal.
 
 The relevant marginal effect is:
 
 $$
-\Delta_{\text{Driver frequency}}
+\Delta_{\text{compressed Driver}}
 =
-\operatorname{AUC}(\text{race-state} + \text{Driver frequency})
+\operatorname{AUC}(\text{race-state} + \text{string} + \text{vocab} + \text{frequency})
 -
 \operatorname{AUC}(\text{race-state only})
 $$
@@ -1122,7 +1139,7 @@ $$
 In the saved run:
 
 $$
-\Delta_{\text{Driver frequency}}
+\Delta_{\text{compressed Driver}}
 =
 0.946818 - 0.946243
 =
@@ -1131,7 +1148,7 @@ $$
 
 So the statistically careful interpretation is:
 
-> **Driver frequency has small marginal predictive utility under the controlled OOF protocol.**
+> **The three Driver blocks together added 0.000575 OOF AUC, of which 0.000448 came from the first step, string structure.**
 
 This is different from saying that raw Driver identity is useful.
 Raw one-hot Driver identity moved in the wrong direction:
@@ -1145,15 +1162,11 @@ $$
 $$
 
 That negative result matters.
-It suggests that a high-cardinality Driver ID can increase variance or memorize unstable category effects, while lower-variance summaries such as support counts and frequency logs are more robust.
+It suggests that a high-cardinality Driver ID can increase variance or memorize unstable category effects.
 
-Statistically, the surviving Driver signal is closer to a **support-size / reliability proxy** than a direct identity effect:
+String structure, including D numbers and code format, contributed the largest increment here. Isolating frequency would require adding `frequency_encoding` alone to the foundation.
 
-$$
-\text{Driver} \not\Rightarrow \text{skill claim}
-\qquad
-\text{Driver frequency} \Rightarrow \text{category support and generator-context signal}
-$$
+More appearances give us more observations for estimating a category mean. The frequency also reflects how the data were generated, so it cannot establish driver skill.
 
 The residual-correction result gives the second half of the interpretation.
 Once the stronger stack artifact is used as the base, Driver residual corrections do not clear the promotion threshold:
@@ -1169,19 +1182,14 @@ $$
 This means the small Driver signal is either already absorbed by the stronger model stack or too weak to survive as an independent post-stack correction.
 Therefore, Driver is best interpreted as a **low-amplitude auxiliary feature**, not as a primary modeling axis.
 
-The notebook's statistical structure is therefore:
+Each comparison in the notebook answers a different question.
 
-$$
-\text{Driver ID}
-\rightarrow
-\text{Driver compression}
-\rightarrow
-\text{fold-safe Driver prior}
-\rightarrow
-\text{residual Driver correction}
-\rightarrow
-\text{heavy-stack comparison}
-$$
+| Stage | Question |
+|---|---|
+| Driver ID and compressed features | Does the identity help, or just its frequency? |
+| Fold-safe Driver prior | Does the effect survive without validation targets? |
+| Residual correction against the full stack | Is there signal the other models still miss? |
+{: .article-example-table }
 
 The important part is the **counterfactual discipline**.
 Every Driver idea must answer:
@@ -1205,4 +1213,4 @@ $$
 
 That is why the final interpretation is conservative:
 
-> **Driver frequency survives as a small, measurable signal. Driver residual correction does not yet survive promotion once the stronger stack artifact is the base.**
+> **The compressed Driver representation survives as a small, measurable signal. Driver residual correction does not yet survive promotion once the stronger stack artifact is the base.**
