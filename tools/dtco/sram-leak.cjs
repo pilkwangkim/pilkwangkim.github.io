@@ -63,8 +63,8 @@ module.exports = (g,a) => {
       const delta=x=>(60+l-b)*x/20, mv=delta(t), pass=mv>=50;
       const common={x:[0,24],xticks:[0,4,8,12,16,20,24],xlabel:'Time after WL rises (ps)',height:337};
       const sample=(lo,hi)=>({color:muted,width:1.5,dash:'4 5',points:[[t,lo],[t,hi]]});
-      const volts=plot({...common,y:[.69,.8],yticks:[.69,.71,.73,.75,.77,.8],ylabel:'Bitline voltage (V)',
-        series:[sample(.69,.8),{name:'BL',color:blue,points:[[0,.8],[24,bl(24)]]},
+      const volts=plot({...common,y:[.7,.8],yticks:[.7,.72,.74,.76,.78,.8],ylabel:'Bitline voltage (V)',
+        series:[sample(.7,.8),{name:'BL',color:blue,points:[[0,.8],[24,bl(24)]]},
           {name:'BLB',color:orange,points:[[0,.8],[24,blb(24)]]},
           {color:violet,width:3.5,points:[[t,bl(t)],[t,blb(t)]]}],
         dots:[{x:t,y:bl(t),color:blue,r:6},{x:t,y:blb(t),color:orange,r:6}]});

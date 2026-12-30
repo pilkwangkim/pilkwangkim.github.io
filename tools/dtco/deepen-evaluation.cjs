@@ -107,12 +107,14 @@ module.exports = (g,a) => {
   // 22. 1 fF / 1 mS = 1 ps. Keep C_BL and sensing threshold fixed across variants.
   const seriesG=(ga,gd)=>ga*gd/(ga+gd);
   const senseTime=(v,h)=>-20*Math.log1p(-.05/v)/h;
-  function discharge(v=.8,ratio=null){
+  function discharge(v=.8,ratio=null,other={v,g:ratio}){
     const base=seriesG(ratio==null?.1:.06,.9);
     const h=ratio==null?seriesG(.05,.45):seriesG(.9/ratio,.9);
     const trace=(c,name,color,dash='')=>({name,color,dash,points:curve(0,40,t=>-1000*v*Math.expm1(-t*c/20))});
-    const top=ratio==null?140:380;
-    return plot({x:[0,40],y:[0,top],xticks:[0,10,20,30,40],height:369,
+    const peak=({v,g})=>-1000*v*Math.expm1(-40*Math.max(base,seriesG(.9/g,.9))/20);
+    const top=ratio==null?140:[60,80,100,125,150,200,250,300,400].find(t=>t>=Math.max(peak({v,g:ratio}),peak(other)));
+    const yticks=top===140?[0,35,70,105,140]:[0,1,2,3,4,5].map(i=>i*top/5);
+    return plot({x:[0,40],y:[0,top],yticks,xticks:[0,10,20,30,40],height:369,
       xlabel:'Time after connection (ps)',ylabel:'BLB minus BL (mV)',
       series:[trace(base,ratio==null?'Baseline at 0.80 V':'Ratio 15, same supply',blue),trace(h,ratio==null?'Both halved':'Selected access',orange,'7 4'),
         reference(0,50,40,50,'Sense threshold'),{points:[[20,0],[20,top]],color:muted,dash:'3 4',name:'Deadline'}],
@@ -126,9 +128,10 @@ module.exports = (g,a) => {
       '두 경우 모두 BL과 BLB의 초기 전압은 0.80 V이고, 전압 분배로 구한 Q의 초기 전압도 같습니다. 두 conductance를 모두 절반으로 줄이면(주황색 점선) 전압 차이가 50 mV에 도달하는 시간이 두 배로 늘어납니다. 20 ps 안에 기준을 만족하는 건 파란색 곡선뿐입니다.']});
   memory.lead=['The pull-down stays at 0.90 mS. Change the access conductance with the ratio slider. Each bitline has 20 fF. The orange dashed curve shows your setting; at a ratio of 15 it coincides with the blue reference at the same supply voltage.',
     'Pull-down의 conductance는 0.90 mS, 각 bitline의 capacitance는 20 fF입니다. 비율을 조절하면 access transistor의 conductance가 달라집니다. 두 번째 그래프의 주황색 점선이 선택한 조건입니다. 비율을 15로 맞추면 같은 전원 전압에서 계산한 파란 기준선과 겹칩니다.'];
-  memory.render=(v,ko)=>{
+  memory.sharedY=true;
+  memory.render=(v,ko,other=v)=>{
     const r=before(v,ko),ga=.9/v.g,h=seriesG(ga,.9),t=senseTime(v.v,h);
-    r.charts.push(discharge(v.v,v.g));
+    r.charts.push(discharge(v.v,v.g,other));
     r.note=(ko?'정적 검사에서 Q: ':'Static Q: ')+(1000*v.v/(1+v.g)).toFixed(1)+' mV  ·  Access: '+ga.toFixed(3)+' mS'
       +(ko?'  ·  초기 전류: ':'  ·  Initial current: ')+(1000*v.v*h).toFixed(1)+' µA  ·  50 mV: '+t.toFixed(2)+' ps'
       +(ko?(t<=20?' (기한 내)':' (기한 초과)'):(t<=20?' (on time)':' (late)'));

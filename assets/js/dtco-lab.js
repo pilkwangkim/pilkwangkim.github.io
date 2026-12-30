@@ -16,6 +16,7 @@
     const box=el(root,'div','dtco-guide');
     root.insertBefore(box,root.querySelector('.dtco-desk'));
     el(box,'p','',def.question[lang]);
+    if(def.sharedY)el(box,'p','',ko?'세로축 범위는 값에 따라 바뀝니다. ‘비교용으로 저장’을 누르면 두 그래프의 눈금이 같아집니다.':'The vertical range adjusts in steps. Pin a case to compare both on the same scale.');
     const choices=el(box,'div','dtco-tools');
     choices.setAttribute('role','group');
     choices.setAttribute('aria-label',ko?'조건 비교':'Compare cases');
@@ -25,10 +26,18 @@
       choose.onclick=()=>{inputs.forEach(f=>f(values));render();};
       return {choose,values};
     });
+    let pinned=null;
+    function draw(target,plots) {
+      target.innerHTML=plots.join('');
+      for (const graph of target.children) {
+        graph.setAttribute('role','img');
+        graph.setAttribute('aria-label',[...new Set([...graph.querySelectorAll('text')].map(e=>e.textContent))].join(' · '));
+      }
+    }
     function render() {
       for (const {choose,values} of scenes)
         choose.setAttribute('aria-pressed',String(Object.keys(values).every(k=>data[k]===values[k])));
-      const r=def.render(data,ko);
+      const r=def.render(data,ko,pinned??data);
       // A flat drain waveform has no timing offset. Identical ramps put
       // zero voltage across Cgd. Preserve the setting for the next change.
       for(const [key,{input,hint}] of sliders) {
@@ -37,11 +46,10 @@
         if(input.disabled)input.setAttribute('aria-describedby',hint.id);
         else input.removeAttribute('aria-describedby');
       }
-      charts.innerHTML=r.charts.join('');
-      for (const graph of charts.children) {
-        graph.setAttribute('role','img');
-        graph.setAttribute('aria-label',[...new Set([...graph.querySelectorAll('text')].map(e=>e.textContent))].join(' · '));
-      }
+      draw(charts,r.charts);
+      // Match the axes, not the slider values, to the other member of the pair.
+      if(pinned && def.sharedY)
+        draw(snapshot.querySelector('.dtco-charts'),def.render(pinned,ko,data).charts);
       out.textContent=r.readout;
       note.textContent=r.note||'';
     }
@@ -78,6 +86,7 @@
     pin.setAttribute('aria-pressed','false');
     pin.onclick=()=>{
       snapshot.hidden=!snapshot.hidden;
+      pinned=snapshot.hidden?null:{...data};
       snapshot.replaceChildren();
       if (!snapshot.hidden) {
         el(snapshot,'b','',ko?'저장한 조건':'Pinned case');
@@ -88,6 +97,7 @@
       }
       pin.textContent=snapshot.hidden?(ko?'비교용으로 저장':'Pin for comparison'):(ko?'비교 종료':'Remove comparison');
       pin.setAttribute('aria-pressed',String(!snapshot.hidden));
+      if(!pinned && def.sharedY)render();
     };
     render();
     root.dataset.ready='true';

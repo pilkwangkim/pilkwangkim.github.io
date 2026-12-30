@@ -25,8 +25,8 @@ module.exports=(g,a)=>{
   }
   add('01',crossings,'Two ramps end at the same threshold; A is first at light load and B at heavy load.','같은 기준 전압에 먼저 도달하는 쪽은 작은 load에서 A, 큰 load에서 B입니다.',
     'Solid blue: A. Dashed orange: B. Both rows use the same time scale. The heavier load makes both slopes shallower.','파란 실선이 A, 주황 점선이 B입니다. 위아래의 시간 축은 같습니다. Load가 커지면 두 소자 모두 전압이 더 천천히 내려갑니다.');
-  add('01',()=>plot({x:[0,12],y:[.38,.82],xticks:[0,2,4,6,8,10,12],yticks:[.4,.5,.6,.7,.8],xlabel:'Elapsed time (ps)',ylabel:'Output voltage (V)',
-    series:[{points:[[0,.6],[4,.6],[4,.38]],color:muted,dash:'4 4',width:1.5},{name:'100 µA',points:[[0,.8],[4,.6]],color:blue,width:4},{name:'50 µA',points:[[4,.6],[12,.4]],color:orange,width:4}],
+  add('01',()=>plot({x:[0,12],y:[.4,.8],xticks:[0,2,4,6,8,10,12],yticks:[.4,.5,.6,.7,.8],xlabel:'Elapsed time (ps)',ylabel:'Output voltage (V)',
+    series:[{points:[[0,.6],[4,.6],[4,.4]],color:muted,dash:'4 4',width:1.5},{name:'100 µA',points:[[0,.8],[4,.6]],color:blue,width:4},{name:'50 µA',points:[[4,.6],[12,.4]],color:orange,width:4}],
     dots:[{x:4,y:.6,color:ink},{x:12,y:.4,color:orange}]}),
     'Voltage falls 0.2 V in 4 ps and another 0.2 V in 8 ps.','처음 0.2 V 내려가는 데는 4 ps, 다음 0.2 V에는 8 ps가 걸립니다.',
     'Same voltage drop and charge in each segment. Halving the current doubles the time spent in the second segment.','전압이 같은 폭으로 내려가면 빠져나간 전하량도 같습니다. 뒤 구간에서는 전류가 절반으로 줄어 시간이 두 배 걸립니다.');
@@ -129,11 +129,11 @@ module.exports=(g,a)=>{
   add('03',()=>a['03'].render({r:20,c:5},false).charts[1],
     'Shaded net current and equal-area rectangle between the two midpoint crossings.','두 신호가 각각 기준 전압을 지나는 시각 사이에서 전류 곡선 아래의 면적과 점선 직사각형의 넓이가 같습니다.',
     '20 ps input ramp, 5 fF load. The unshaded current after the output midpoint still discharges the load but does not enter this delay.','입력은 20 ps 동안 올라가고 load는 5 fF입니다. 출력이 절반을 지난 뒤에도 전류는 흐르지만 그 구간은 delay에 포함하지 않습니다.');
-  add('03',()=>plot({x:[0,84],y:[0,40],xticks:[2,20,40,60,80],yticks:[0,10,20,30,40],xlabel:'Full input ramp (ps)',ylabel:'Delay at 5 fF (ps)',
+  add('03',()=>plot({x:[0,84],y:[10,35],xticks:[2,20,40,60,80],yticks:[10,15,20,25,30,35],xlabel:'Full input ramp (ps)',ylabel:'Delay at 5 fF (ps)',
     series:[{name:'Two DC probes',points:[[0,25.89],[84,25.89]],color:red,dash:'6 4'},{name:'ngspice',points:[[2,13.51],[20,18.40],[80,34.10]],color:blue,dots:true}]}),
     'At constant load a two-point estimate crosses the simulated delays.','Load가 같아도 입력이 빨리 올라갈 때는 delay를 실제보다 길게, 천천히 올라갈 때는 짧게 예측합니다.',
     'Only the dots are simulations. Joining them guides the eye. The horizontal estimate uses no information about the ramp.','시뮬레이션 결과는 파란 점 세 개입니다. 추세를 보기 쉽게 선으로 연결했습니다. 빨간 점선으로 그린 추정값에는 입력이 올라가는 시간이 반영되지 않습니다.');
-  add('04',()=>plot({x:[20,80],y:[-30,70],xticks:[20,30,40,50,60,70,80],yticks:[-20,0,20,40,60],xlabel:'Time (ps)',ylabel:'Gate current (µA)',
+  add('04',()=>plot({x:[20,80],y:[-20,60],xticks:[20,30,40,50,60,70,80],yticks:[-20,0,20,40,60],xlabel:'Time (ps)',ylabel:'Gate current (µA)',
     series:[{name:'Drain 20 ps later',color:blue,points:[[20,0],[30,0],[30,60],[50,60],[50,-20],[70,-20],[70,0],[80,0]]},
     {name:'Both rise together',color:orange,dash:'6 4',points:[[20,0],[30,0],[30,40],[50,40],[50,0],[80,0]]}]}),
     'Equal changes of gate charge with or without a negative pulse.','음의 전류가 흐르는 구간이 있어도 최종 전하 변화량은 같습니다.',

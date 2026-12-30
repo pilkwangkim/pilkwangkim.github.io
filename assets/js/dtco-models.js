@@ -29,21 +29,25 @@ module.exports = function graphics() {
     for(let j=Math.ceil(a/step-1e-9);j<=Math.floor(b/step+1e-9);j++)out.push(+((j*step).toPrecision(7)));
     return out;
   }
-  function plot({x,y,xlabel='',ylabel='',series,dots=[],xticks=ticks(x),yticks=ticks(y),height=340}) {
-    const left=Math.max(60,Math.max(...yticks.map(n=>fmt(n).length))*12+16),right=525,top=48;
+  function plot({x,y,xlabel='',ylabel='',series,dots=[],xticks=ticks(x),yticks=ticks(y),height=340,annotate}) {
+    const left=Math.max(60,Math.max(...yticks.map(n=>fmt(n).length))*12+16),right=534,top=43;
     const names=series.filter(s=>s.name), cols=names.some(s=>s.name.length>21)?1:2, rows=Math.ceil(names.length/cols);
     const H=Math.max(height,257+rows*28), bottom=H-76-30*rows;
-    const X=a=>left+(a-x[0])*(right-left)/(x[1]-x[0]),Y=b=>bottom-(b-y[0])*(bottom-top)/(y[1]-y[0]);
+    // Domain endpoints are tick locations, not clip edges. Keep complete rail
+    // strokes and even the largest hollow marker inside the frame on all sides.
+    const pad=13;
+    const X=a=>left+pad+(a-x[0])*(right-left-2*pad)/(x[1]-x[0]);
+    const Y=b=>bottom-pad-(b-y[0])*(bottom-top-2*pad)/(y[1]-y[0]);
     let b=text(15,28,ylabel,22,ink,'start',600);
     for (const n of xticks) b+=line(X(n),top,X(n),bottom,grid,1)+text(X(n),bottom+31,fmt(n),21,muted);
     for (const n of yticks) b+=line(left,Y(n),right,Y(n),n===0?'#a4b6c3':grid,1)+text(left-10,Y(n)+7,fmt(n),21,muted,'end');
     b+=line(left,top,left,bottom,muted,1.35)+line(left,bottom,right,bottom,muted,1.35)+text((left+right)/2,bottom+58,xlabel,22);
-    // Clip lines and areas, not markers whose centers lie on an axis.
+    // Area fills stop at the zero tick. Closed bands have their own baseline.
     let marks='',samples='';
     const inside=(u,v)=>u>=x[0]&&u<=x[1]&&v>=y[0]&&v<=y[1];
     for (const s of series) {
       const p=s.points.map(([a,b])=>[X(a),Y(b)]);
-      if(s.shade && p.length) marks+='<polygon points="'+pts([[p[0][0],Y(0)],...p,[p.at(-1)[0],Y(0)]])+'" fill="'+s.shade+'"/>';
+      if(s.shade && p.length) marks+='<polygon points="'+pts(s.closed?p:[[p[0][0],Y(0)],...p,[p.at(-1)[0],Y(0)]])+'" fill="'+s.shade+'"/>';
       marks+=poly(p,s.color||blue,s.width??3,s.dash);
       if(s.dots) for(const [u,v] of s.points)if(inside(u,v))samples+=circle(X(u),Y(v),4,s.color||blue);
     }
@@ -56,7 +60,7 @@ module.exports = function graphics() {
       const a=cols===1?55:18+i%2*270, t=bottom+86+30*Math.floor(i/cols);
       b+=(s.markerOnly?circle(a+13,t-6,6,s.color):line(a,t-6,a+26,t-6,s.color||blue,3,s.dash))+text(a+33,t,s.name,21,s.color||blue,'start',600);
     });
-    return svg(H,b);
+    return svg(H,b+(annotate?annotate(X,Y):''));
   }
   // Only this supplementary scale magnifies the neighborhood of a tie.
   // Its limits are fixed for the experiment, and ticks use the physical units.
@@ -278,10 +282,16 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
       title:['Where does B pull ahead?','어떤 load에서 B가 더 빠를까요?'],
       lead:['Find the zero of B minus A. Then increase B’s own capacitance and follow the crossing.','아래 그래프에서 두 시간이 같아지는 지점을 찾아보세요. B의 내부 capacitance를 늘리면 그 지점이 어디로 이동할까요?'],
       controls:[['c','Added load','외부 load',0,8,.1,1,'fF'],['i','B current','B 전류',100,125,1,110,'µA'],['b','B internal C','B 자체 capacitance',1,1.6,.05,1.3,'fF']],
-      render:({c,i,b},ko)=>{
+      sharedY:true,
+      render:(input,ko,other=input)=>{
+        const {c,i,b}=input;
         const a=x=>4*(1+x),z=x=>400*(b+x)/i,d=x=>z(x)-a(x),g={x:[0,8],xlabel:'Added load (fF)'};
+        // The difference is nonincreasing on the allowed current range. Keep
+        // zero visible even when parallel lines leave a constant offset.
+        const edges=[input,other].map(({b,i})=>[400*(b+8)/i-36,400*b/i-4]);
+        const range=[Math.floor(Math.min(-1,...edges.map(e=>e[0]))),Math.ceil(Math.max(1,...edges.map(e=>e[1])))];
         return {charts:[plot({...g,y:[0,40],ylabel:'Time to half supply (ps)',series:[{name:'A',points:curve(0,8,a),color:blue},{name:'B',points:curve(0,8,z),color:orange,dash:'8 4'}],dots:[{x:c,y:a(c),color:blue},{x:c,y:z(c),color:orange}]}),
-        plot({...g,y:[-8,3],ylabel:'Time difference (ps) · B faster below 0',series:[{name:'B − A',points:curve(0,8,d),color:red},{points:[[0,0],[8,0]],color:muted,width:1.5,dash:'5 5'}],dots:[{x:c,y:d(c),color:red,r:7}]})],
+        plot({...g,y:range,ylabel:'Time difference (ps) · B faster below 0',series:[{points:[[0,0],[8,0]],color:muted,width:1.5,dash:'5 5'},{name:'B − A',points:curve(0,8,d),color:red}],dots:[{x:c,y:d(c),color:red,r:7}]})],
         readout:'A: '+a(c).toFixed(2)+' ps · B: '+z(c).toFixed(2)+' ps · Δ = '+d(c).toFixed(2)+' ps',
         note:ko?'차이가 음수이면 B가 더 빠릅니다. 전류가 같으면 두 직선의 기울기도 같습니다.':'Below zero, B is faster. Equal currents give equal slopes.'};
       }
@@ -295,16 +305,21 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
       title:['Balance the currents','두 전류가 같아지는 출력 전압 찾기'],
       lead:['Start at 0.40 V. Change only the PMOS strength. Where does the red dot move on each plot?','입력을 0.40 V로 두고 PMOS의 전류 구동 능력만 바꿔 보세요. 두 그래프의 빨간 점은 각각 어디로 움직일까요?'],
       controls:[['x','Input','입력 전압',0,.8,.005,.4,'V'],['b','PMOS / NMOS β','PMOS / NMOS β',.5,1.5,.05,1,'×']],
-      render:({x,b},ko)=>{
-        const n=y=>ids(x-.25,y),p=y=>ids(.55-x,.8-y,b),y=dc(x,b);
-        // Expand the low-current area with a labeled square-root scale.
-        const ticks=[0,1,4,9,16,25,36,49,64,81,100,121,144,169,196,225,256];
-        const graph=plot({x:[0,.8],y:[0,16],xticks:axis,yticks:ticks.filter((v,i)=>i%2===0).map(Math.sqrt),height:380,
-          xlabel:'Trial output (V)',ylabel:'Current (µA)  ·  square-root scale',
-          series:[{name:'NMOS',points:curve(0,.8,t=>Math.sqrt(n(t))),color:blue},{name:'PMOS',points:curve(0,.8,t=>Math.sqrt(p(t))),color:orange,dash:'8 4'}],
-          dots:[{x:y,y:Math.sqrt(n(y)),color:red,r:6}]}).replace(/(text-anchor="end"[^>]*>)(\d+)(<\/text>)/g,(_,a,z,e)=>a+z*z+e);
+      sharedY:true,
+      render:(input,ko,other=input)=>{
+        const {x,b}=input,n=y=>ids(x-.25,y),p=y=>ids(.55-x,.8-y,b),y=dc(x,b);
+        // The NMOS current peaks at Vout = VDD, the PMOS current at Vout = 0.
+        // Use a few linear ranges, shared by both curves and any pinned case.
+        const peak=({x,b})=>Math.max(ids(x-.25,.8),ids(.55-x,.8,b));
+        const max=Math.max(peak(input),peak(other));
+        const top=[10,15,20,25,30,40,50,60,80,100,125,150,200,250].find(v=>v>=max);
+        const graph=plot({x:[0,.8],y:[0,top],xticks:axis,yticks:[0,1,2,3,4,5].map(i=>top*i/5),height:380,
+          xlabel:'Trial output (V)',ylabel:'Current (µA)  ·  0–'+top,
+          series:[{name:'NMOS',points:curve(0,.8,n,240),color:blue},{name:'PMOS',points:curve(0,.8,p,240),color:orange,dash:'8 4'},
+            {color:red,width:1.7,dash:'4 4',points:[[y,0],[y,n(y)]]}],
+          dots:[{x:y,y:n(y),color:red,r:6}]});
         return {charts:[graph,vtc(b,x)],readout:'Vout = '+y.toFixed(4)+' V · I = '+n(y).toFixed(3)+' µA',
-          note:ko?'위 그래프에서 전류가 같은 지점의 가로 좌표가 아래 그래프에서는 세로 좌표입니다. 작은 전류도 구분하도록 전류 축에 제곱근 눈금을 썼습니다.':'The horizontal coordinate of the intersection becomes the vertical coordinate below. A square-root scale separates the small currents.'};
+          note:ko?'위 그래프에서 두 전류가 같을 때의 출력 전압을 가로축에서 읽어 보세요. 아래 그래프에서는 같은 값을 세로축에 표시합니다.':'Read the output voltage at the intersection on the horizontal axis. The same voltage appears on the vertical axis below.'};
       }
     },
     '03':{
@@ -348,12 +363,12 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
         else if(s>0) why=['The drain rises more slowly than the gate. Only the difference in their slopes drives current through the coupling branch.','Drain 전압이 gate 전압보다 느리게 올라갑니다. 두 전압의 기울기 차이에 비례해 coupling 쪽에 전류가 흐릅니다.'];
         else if(overlap===0) why=['The two edges no longer overlap. The falling drain draws '+drainOnly+' µA from the gate driver in a separate interval. Separating the edges reduces the peak, not the net charge.','두 전압이 변하는 시간이 겹치지 않습니다. Drain 전압이 내려갈 때는 driver에서 '+drainOnly+' µA가 따로 흐릅니다. 두 구간을 분리하면 최대 전류는 줄지만 총전하량은 같습니다.'];
         else why=['For '+overlap+' ps the gate rises while the drain falls. The falling drain adds '+drainOnly+' µA to the current drawn from the driver during that interval.','두 전압이 '+overlap+' ps 동안 서로 반대 방향으로 변합니다. 그동안 driver는 drain 전압이 일정할 때보다 '+drainOnly+' µA를 더 공급합니다.'];
-        return {inactive,charts:[plot({...a,y:[-.05,.85],yticks:axis,ylabel:'Voltage (V)',series:[{name:'Gate',points:curve(0,80,g,80),color:blue,width:5},{name:'Drain',points:curve(0,80,z,80),color:orange,dash:'7 4'}]}),
-          plot({...a,height:390,y:[-52,132],yticks:[-40,-20,0,40,80,120],ylabel:'Gate current (µA)',series:[
+        return {inactive,charts:[plot({...a,y:[0,.8],yticks:axis,ylabel:'Voltage (V)',series:[{name:'Gate',points:curve(0,80,g,80),color:blue,width:5},{name:'Drain',points:curve(0,80,z,80),color:orange,dash:'7 4'}]}),
+          plot({...a,height:390,y:[-40,120],yticks:[-40,0,40,80,120],ylabel:'Gate current (µA)',series:[
             {points:p.map(([t,i])=>[t,Math.min(i,0)]),shade:'#f9cbd9',width:0},
             {points:p.map(([t,i])=>[t,Math.max(i,0)]),shade:'#e1eff9',width:0},
             {name:'Total current',points:p,color:red}]}),
-          plot({...a,y:[-.9,2.5],yticks:[-.8,0,.8,1.6,2.4],ylabel:'Gate charge change (fC)',series:[{name:'Total',points:ts.map(t=>[t,q(t)]),color:blue,width:5},{name:'Coupling only',points:ts.map(t=>[t,q(t)-g(t)]),color:orange,dash:'7 4'}]})],
+          plot({...a,y:[-.8,2.4],yticks:[-.8,0,.8,1.6,2.4],ylabel:'Gate charge change (fC)',series:[{name:'Total',points:ts.map(t=>[t,q(t)]),color:blue,width:5},{name:'Coupling only',points:ts.map(t=>[t,q(t)-g(t)]),color:orange,dash:'7 4'}]})],
           readout:'ΔQg = '+q(80).toFixed(2)+' fC · Imax = '+Math.max(...p.map(v=>v[1])).toFixed(1)+' µA',
           note:why[ko?1:0]};
       }
@@ -490,7 +505,7 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
     const tangent=(v,x)=>F(v)+(.5+2.5*v)*(x-v);
     const intercept=v=>v-F(v)/(.5+2.5*v);
     const first=intercept(.8), second=intercept(first), root=.4;
-    const overview=plot({x:[0,.85],y:[-.45,.85],xlabel:'Trial voltage (V)',ylabel:'Current residual (mA)',height:376,
+    const overview=plot({x:[0,.83],y:[-.4,.9],xlabel:'Trial voltage (V)',ylabel:'Current residual (mA)',height:376,
       xticks:[0,.2,.4,.6,.8],yticks:[-.4,0,.4,.8],
       series:[{name:'Residual',points:curve(0,.83,F),color:ink},
         {name:'First tangent',points:curve(.38,.8,x=>tangent(.8,x),1),color:red,dash:'7 4'},
@@ -520,9 +535,14 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
       title:['Find the fastest second stage','두 번째 inverter를 얼마나 키우면 가장 빠를까?'],
       lead:['Change the size, then the load. The solid curve is the whole path; the bars split the selected delay between its two gates.','먼저 두 번째 inverter의 크기를 바꾼 뒤 load도 바꿔 보세요. 실선은 전체 delay, 막대는 선택한 크기에서 각 inverter의 delay를 나타냅니다.'],
       controls:[['s','Second size','두 번째 inverter 크기',2,24,1,8,'×'],['h','Load / C₀','Load / C₀',8,96,1,64,'']],
-      render:({s,h},ko)=>{
+      sharedY:true,
+      render:(input,ko,other=input)=>{
+        const {s,h}=input;
         const f=x=>2+x+h/x, ideal=Math.sqrt(h), ans='D = '+f(s).toFixed(2)+' τ   ·   '+(ko?'최적 크기 ':'Best size ')+ideal.toFixed(2)+'×';
-        const a=plot({x:[2,24],y:[0,55],xlabel:'Second size (×)',ylabel:'Delay (τ)',xticks:[2,4,8,12,16,20,24],yticks:[0,10,20,30,40,50],height:393,
+        // The convex path delay reaches its maximum at s=2 or s=24.
+        const load=Math.max(h,other.h);
+        const top=10*Math.ceil(Math.max(4+load/2,26+load/24)/10);
+        const a=plot({x:[2,24],y:[0,top],xlabel:'Second size (×)',ylabel:'Delay (τ)',xticks:[2,4,8,12,16,20,24],yticks:[0,10,20,30,40,50,60].filter(t=>t<=top),height:393,
           series:[{name:'Path',color:ink,points:curve(2,24,f)},{name:'Stage 1',color:blue,dash:'3 3',points:[[2,3],[24,25]]},
             {name:'Stage 2',color:orange,dash:'6 5',points:curve(2,24,x=>1+h/x)},
             {color:red,width:1.8,dash:'4 5',points:[[s,0],[s,f(s)]]}],
@@ -635,7 +655,7 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
         alt:['Rising input crosses two threshold levels, creating an interval in which both transistors can conduct.','입력 전압이 올라가면서 두 threshold를 지나는 사이에 두 transistor가 동시에 켜질 수 있는 구간.'],
         caption:['For a 0.8 V supply and threshold magnitudes of 0.25 V, both devices are above threshold from 0.25 to 0.55 V at the input. The shaded interval indicates possible overlap, not a current measurement.','전원 전압이 0.8 V이고 두 threshold의 크기가 0.25 V이면 입력이 0.25 V에서 0.55 V 사이일 때 두 소자 모두 threshold를 넘습니다. 색칠한 구간은 동시에 켜질 수 있는 시간이지 전류를 측정한 값은 아닙니다.'],
         draw:()=>{
-          const X=v=>96+410*v/0.8,Y=v=>184-150*v/0.8;
+          const X=v=>96+410*v/0.8,Y=v=>172-128*v/0.8;
           let b=rect(X(.25),33,X(.55)-X(.25),254,rose,'none')
             +line(83,184,537,184,muted,1.5)+line(83,184,83,31,muted,1.5);
           for(const v of [0,.25,.55,.8]) b+=line(83,Y(v),537,Y(v),grid,1.3)+text(70,Y(v)+5,v,17,muted,'end');
@@ -708,13 +728,18 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
       controls:[['h','Time step','Time step',.5,15,.5,10,'ps']],
       render:({h},ko)=>{
         let t=0,v=0,t50=0;
-        const points=[[t,v]];
+        const points=[[t,v]],tail=[];
         while(t<40){
           const old=v;
           v=(v+.8*h/10)/(1+h/10);
           if(old<.4&&v>=.4)t50=t+h*(.4-old)/(v-old);
           t+=h;
-          points.push([t,v]);
+          if(t<=40)points.push([t,v]);
+          else {
+            // Only actual solver steps get markers; finish the segment at the window edge.
+            const prev=points.at(-1);
+            tail.push(prev,[40,old+(v-old)*(40-prev[0])/h]);
+          }
         }
         const err=t50-10*Math.LN2;
         // After k fixed steps the remaining gap is Vs * (1+h/RC)^(-k).
@@ -730,8 +755,9 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
             {name:'Target: 0.5 ps',color:orange,dash:'5 4',points:[[0,.5],[15,.5]]},
             {color:red,dash:'5 4',width:1.6,points:[[h,0],[h,err]]}],
           dots:[{x:h,y:err,color:red,r:6}]});
-        return {charts:[plot({x:[0,40],y:[0,.85],xticks:[0,10,20,30,40],yticks:[0,.2,.4,.6,.8],xlabel:'Time (ps)',ylabel:'Capacitor voltage (V)',
-          series:[{name:'Backward Euler',color:blue,points,dots:h>=1},{name:'Exact',color:orange,dash:'5 4',points:curve(0,40,x=>.8*(1-Math.exp(-x/10)))},
+        return {charts:[plot({x:[0,40],y:[0,.8],xticks:[0,10,20,30,40],yticks:[0,.2,.4,.6,.8],xlabel:'Time (ps)',ylabel:'Capacitor voltage (V)',
+          series:[{name:'Backward Euler',color:blue,points,dots:h>=1},{color:blue,points:tail},
+            {name:'Exact',color:orange,dash:'5 4',points:curve(0,40,x=>.8*(1-Math.exp(-x/10)))},
             {color:muted,width:1.5,dash:'3 3',points:[[0,.4],[40,.4]]},
             {color:orange,width:2,dash:'4 3',points:[[10*Math.LN2,0],[10*Math.LN2,.4]]},
             {color:red,width:2,dash:'4 3',points:[[t50,0],[t50,.4]]}],
@@ -820,14 +846,20 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
       title:['Same conductance, different gate charge','Conductance가 같은데 전하량은 다를 수 있을까?'],
       lead:['Set the oxide capacitance factor to 1.25 and mobility to 0.80. Look for two coincident conductance curves, then check the charge.','Oxide capacitance를 1.25배, mobility를 0.80배로 맞춰 보세요. 두 conductance 곡선이 겹칠 때 전하량도 같은지 확인하세요.'],
       controls:[['c','Oxide capacitance','Oxide capacitance',.6,1.4,.05,1.25,'×'],['mu','Mobility','Mobility',.6,1.4,.05,.8,'×']],
-      render:({c,mu},ko)=>{
-        const build=(label,base,factor)=>plot({x:[.15,.6],y:[0,base===2?2.5:3.5],xticks:[.15,.3,.45,.6],
+      sharedY:true,
+      render:(input,ko,other=input)=>{
+        const {c,mu}=input;
+        const build=(label,base,factor,ref)=>{
+          const peak=.6*base*Math.max(1,factor,ref);
+          const top=Math.ceil(2*peak)/2;
+          return plot({x:[.15,.6],y:[0,top],xticks:[.15,.3,.45,.6],
           xlabel:'Overdrive (V)',ylabel:label,height:300,
           series:[{name:'Modified',color:blue,points:curve(.15,.6,u=>base*factor*u),width:4},
             {name:'Baseline',color:violet,points:curve(.15,.6,u=>base*u),dash:'6 5'},
-            {color:muted,width:1.4,dash:'4 5',points:[[.5,0],[.5,base===2?2.5:3.5]]}],
+            {color:muted,width:1.4,dash:'4 5',points:[[.5,0],[.5,top]]}],
           dots:[{x:.5,y:base/2,color:violet,r:8},{x:.5,y:base*factor/2,color:blue,r:5}]});
-        return {charts:[build('Channel conductance (mS)',2,c*mu),build('Mobile charge magnitude (fC)',4,c)],
+        };
+        return {charts:[build('Channel conductance (mS)',2,c*mu,other.c*other.mu),build('Mobile charge magnitude (fC)',4,c,other.c)],
           readout:'U = 0.5 V   ·   '+(c*mu).toFixed(3)+' mS   ·   '+(2*c).toFixed(2)+' fC',
           note:ko?'두 값 모두 conductance에 영향을 줍니다. 반면 같은 overdrive에서 이 model의 전하량은 oxide capacitance에만 비례합니다.':'Conductance scales with both factors. At fixed overdrive, charge in this model scales only with oxide capacitance.'};
       }
@@ -889,10 +921,10 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
           : r===.3
           ? ['Both parameters now match the reference. The curves coincide at every overdrive.','두 parameter가 모두 기준 모델과 같습니다. Overdrive를 바꿔도 두 곡선이 일치합니다.']
           : ['ΔR is the candidate resistance minus the reference at the vertical line. Lowering the overdrive below 0.50 V amplifies the difference in channel resistance.','세로선은 두 번째 측정 위치입니다. 이때 파란색 곡선의 저항값에서 주황색 곡선의 저항값을 빼면 ΔR입니다. Overdrive를 0.50 V에서 더 낮출수록 두 모델의 channel 저항 차이가 커집니다.'];
-        return {charts:[plot({x:[.2,.6],y:[0,3.4],xlabel:'Overdrive (V)',ylabel:'Total resistance (kΩ)',xticks:[.2,.3,.4,.5,.6],
+        return {charts:[plot({x:[.2,.6],y:[1,3.2],xlabel:'Overdrive (V)',ylabel:'Total resistance (kΩ)',xticks:[.2,.3,.4,.5,.6],
           series:[{color:blue,name:'Candidate',points:curve(.2,.6,fit),width:4},
             {color:orange,name:'Reference',points:curve(.2,.6,ref),dash:'5 4'},
-            {color:muted,points:[[u,0],[u,3.4]],width:1.5,dash:'4 4'},
+            {color:muted,points:[[u,1],[u,3.2]],width:1.5,dash:'4 4'},
             {color:red,points:[[u,fit(u)],[u,ref(u)]],width:4}],
           dots:[{x:u,y:fit(u),color:blue},{x:u,y:ref(u),color:orange,ring:true}]}),
           difference({label:'Candidate − reference',value:delta,unit:'Ω',span:1300,gain:1200,digits:1,negative:'Candidate lower',positive:'Candidate higher'})],
@@ -1119,7 +1151,7 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
   return svg(238,body);
  }
  function scope(){
-  const x=t=>60+5.65*(t-44),y=v=>267-240*v;
+  const x=t=>60+5.65*(t-44),y=v=>255-190*v/.8;
   // Preserve the solver's threshold crossing between the 2 ps samples.
   const delay=lut(dtab,12,5),crossing=60+delay;
   const output=waveform.map((v,i)=>[44+2*i,v]);
@@ -1386,7 +1418,9 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
   title:['Which 20% cut matters more?','어느 저항을 20% 줄이는 편이 더 유리할까요?'],
   lead:['The first bar splits the Elmore moment into driver and wire terms. The second shows their percentages. The bottom scale magnifies small differences near zero.','첫 막대는 Elmore moment에서 driver와 배선이 각각 차지하는 시간, 둘째 막대는 그 비율을 나타냅니다. 맨 아래 눈금은 두 효과가 거의 같아지는 지점 부근을 확대했습니다.'],
   controls:[['L','Wire length','배선 길이',20,600,5,100,'µm'],['d','Driver R','Driver 저항',200,600,20,400,'Ω'],['r','Wire R per length','단위 길이당 저항',1,4,.1,2,'Ω/µm']],
-  render:({L,d,r},ko)=>{
+  sharedY:true,
+  render:(input,ko,other=input)=>{
+    const {L,d,r}=input;
     const driver=l=>d*(5+.2*l)/1000,wire=l=>r*l*(5+.1*l)/1000;
     const a=driver(L),b=wire(L),gap=.2*(b-a);
     // Positive root of 0.1r L² + (5r − 0.2d) L − 5d = 0, in µm.
@@ -1399,8 +1433,11 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
      +segment(48,520/240)+left(20,95,'0 ps',muted)+right(540,95,'240 ps',muted)
      +segment(111,520/(a+b))+left(20,158,'0%',muted)+right(540,158,'100%',muted)
      +key(20,194,blue,'Driver: '+a.toFixed(2)+' ps')+key(301,194,orange,'Wire: '+b.toFixed(2)+' ps');
-    const chart=plot({x:[0,600],y:[0,32],xlabel:'Length (µm)',ylabel:'Time saved (ps)',
-     series:[{name:'Driver −20%',color:blue,points:curve(0,600,x=>.2*driver(x))},{name:'Wire −20%',color:orange,dash:'8 4',points:curve(0,600,x=>.2*wire(x))},{points:[[L,0],[L,32]],color:muted,width:1.5,dash:'4 4'}],
+    // The maximum saving for either cut occurs at the 600 µm endpoint.
+    const peak=({d,r})=>.2*Math.max(d*125,r*600*65)/1000;
+    const top=4*Math.ceil(Math.max(peak(input),peak(other))/4);
+    const chart=plot({x:[0,600],y:[0,top],yticks:[0,1,2,3,4].map(i=>i*top/4),xlabel:'Length (µm)',ylabel:'Time saved (ps)',
+     series:[{name:'Driver −20%',color:blue,points:curve(0,600,x=>.2*driver(x))},{name:'Wire −20%',color:orange,dash:'8 4',points:curve(0,600,x=>.2*wire(x))},{points:[[L,0],[L,top]],color:muted,width:1.5,dash:'4 4'}],
      dots:[{x:L,y:.2*a,color:blue},{x:L,y:.2*b,color:orange,ring:true,r:9}]});
     const compare=difference({label:'Time saved: wire − driver',value:gap,unit:'ps',span:30,gain:1200,digits:4,
       negative:'Driver saves more',positive:'Wire saves more'});
@@ -1479,10 +1516,10 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
   controls:[['x','Size of U','U 크기',1,4,1,2],['m','Buffers on B','B의 buffer 수',0,4,1,1],['q','Stress (0 / 1)','Stress (0 / 1)',0,1,1,0]],
   render:({x,m,q},ko)=>{
     const a=u=>195+20*(u-1)+100/u+12*q,b=230+16*m+12*q,setup=275-Math.max(a(x),b),hold=40+8*m-4*q-45;
-    const graph=plot({x:[.8,4.2],y:[220,320],xlabel:'Size of U',ylabel:'Late arrival (ps)',xticks:[1,2,3,4],
+    const graph=plot({x:[.8,4.2],y:[230,310],xlabel:'Size of U',ylabel:'Late arrival (ps)',xticks:[1,2,3,4],
       series:[{points:[1,2,3,4].map(u=>[u,a(u)]),name:'A',color:blue,dots:true},
        {points:[[.8,b],[4.2,b]],name:'B',color:orange},{points:[[.8,275],[4.2,275]],name:'Deadline',color:red,dash:'5 4'},
-       {points:[[x,220],[x,320]],color:muted,width:1.7,dash:'3 4'}],
+       {points:[[x,230],[x,310]],color:muted,width:1.7,dash:'3 4'}],
       dots:[{x,y:a(x),r:6,color:blue},{x,y:b,r:10,color:orange,ring:true}]});
     // Fixed scale for all 40 designs: the most negative setup slack is −32 ps.
     const X=v=>274+5*v;
@@ -1559,11 +1596,9 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
       const j=p.filter(w=>w<=budget).length-1;
       d.push({x:f[j],y:p[j],color:i?orange:blue,r:9,ring:true});
     });
-    const chart=plot({x:[1,3],y:[0,30],xticks:f,yticks:[0,5,10,15,20,25,30],xlabel:'Clock frequency (GHz)',ylabel:'Power (mW)',series:s,dots:d,height:390});
-    // Annotate the crossing only on the static plate; the lab draws its own guides.
-    if(!fixed)return chart;
-    return svg(390,chart+rect(91,93,181,33,paper,'none')+
-      label(181,117,'1.75 GHz · 9.5 mW',red)+line(190,127,229,200,red,1.8));
+    return plot({x:[1,3],y:[0,30],xticks:f,yticks:[0,5,10,15,20,25,30],xlabel:'Clock frequency (GHz)',ylabel:'Power (mW)',series:s,dots:d,height:390,
+      annotate:fixed?(X,Y)=>rect(91,93,181,33,paper,'none')+
+        label(181,117,'1.75 GHz · 9.5 mW',red)+line(190,127,X(1.75)-5,Y(9.5)-10,red,1.8):null});
   }
   function layoutComparison(){
     // Change the via model, not the metal or the placement coordinates.
@@ -1724,8 +1759,11 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
     title:['What should drive the last load?','마지막 gate의 크기는 얼마가 좋을까요?'],
     lead:['Compare the four sizes with the original 1 kΩ wire and the selected wire. In the X3 − X2 plots, a negative value means X3 is faster than X2.','배선 저항이 1 kΩ일 때와 직접 선택한 값일 때, 네 가지 크기에서 delay가 어떻게 달라지는지 비교해 보세요. X3 − X2가 음수이면 X3가 X2보다 빠릅니다.'],
     controls:[['c','Final load','최종 load',4,20,.1,14,'fF'],['r','Wire resistance','배선 저항',.2,1.4,.05,.6,'kΩ']],
-    render:(v,ko)=>{
-      const points=r=>[1,2,3,4].map(x=>[x,delay(x,v.c,r)]);
+    sharedY:true,
+    render:(v,ko,other=v)=>{
+      const points=(r,c=v.c)=>[1,2,3,4].map(x=>[x,delay(x,c,r)]);
+      const times=[v,other].flatMap(({r,c})=>[...points(1,c),...points(r,c)]).map(([,t])=>t);
+      const range=[5*Math.floor(Math.min(...times)/5),5*Math.ceil(Math.max(...times)/5)];
       const best=points(v.r).sort((a,b)=>a[1]-b[1])[0],delta=diff(v.c,v.r);
       const ties=points(v.r).filter(([,y])=>Math.abs(y-best[1])<1e-9);
       const ref=diff(v.c,1),shift=delta-ref;
@@ -1736,7 +1774,7 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
         (ko?'1 kΩ일 때보다 X3 − X2가 '+Math.abs(shift).toFixed(3)+' ps '+(shift<0?'줄었습니다.':'늘었습니다.'):
           'Compared with 1 kΩ, X3 − X2 '+(shift<0?'decreases':'increases')+' by '+Math.abs(shift).toFixed(3)+' ps.');
       const cross=+(12+3*v.r).toFixed(2);
-      return {charts:[plot({x:[1,4],y:[20,80],xticks:[1,2,3,4],xlabel:'Receiver size s',ylabel:'Path delay (ps)',series:[
+      return {charts:[plot({x:[1,4],y:range,xticks:[1,2,3,4],xlabel:'Receiver size s',ylabel:'Path delay (ps)',series:[
         {name:'Original',points:points(1),dots:true,color:blue},{name:'Selected wire',points:points(v.r),dots:true,color:orange,dash:'7 4'}],
         dots:ties.map(([x,y])=>({x,y,color:red,r:7}))}),sizeCross(v.r,v.c),compare],
         readout:ties.map(([x])=>'X'+x).join(' = ')+' : '+best[1].toFixed(3)+' ps  ·  X3 − X2 : '+(Math.abs(delta)<1e-9?0:delta).toFixed(3)+' ps',
@@ -1850,15 +1888,16 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
     const f=[[0,v],[.35*v,v],[.65*v,r*v],[v,r*v]];
     const b=v*.65,a=r*v,s=snm(r)*v;
     const swap=p=>p.map(([x,y])=>[y,x]);
-    const x=t=>111+340*t, y=t=>388-340*t;
+    // Inset the voltage range on both axes and keep one scale for the SNM squares.
+    const pad=12,scale=340-2*pad,x=t=>111+pad+scale*t,y=t=>388-pad-scale*t;
     let g=text(16,26,'Voltage at Q̅ (V)',18,ink,'start',600);
     for(const z of [0,.2,.4,.6,.8,1]){
       g+=line(x(z),48,x(z),388,grid,1)+line(111,y(z),451,y(z),grid,1)
         +text(x(z),411,z,17,muted)+text(95,y(z)+6,z,17,muted,'end');
     }
     g+=text(281,439,'Voltage at Q (V)',18)+line(111,48,111,388,muted)+line(111,388,451,388,muted)
-      +line(111,388,451,48,grid,1.8,'5 5');
-    for(const [p,q] of [[a,b],[b,a]])g+=rect(x(p),y(q+s),340*s,340*s,'#efe7f9',violet,0,2);
+      +line(x(0),y(0),x(1),y(1),grid,1.8,'5 5');
+    for(const [p,q] of [[a,b],[b,a]])g+=rect(x(p),y(q+s),scale*s,scale*s,'#efe7f9',violet,0,2);
     g+=poly(f.map(([u,w])=>[x(u),y(w)]),blue,3.5)+poly(swap(f).map(([u,w])=>[x(u),y(w)]),orange,3.5)
       +circle(x(a),y(v),5,blue)+circle(x(v),y(a),5,orange)
       +text(82,475,'Inverter 1',18,blue,'middle',600)+text(250,475,'Inverter 2',18,orange,'middle',600)
@@ -1902,19 +1941,18 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
     const next=xs.filter(x=>!ids.includes(x)).sort((a,b)=>low[a]-low[b])[0];
     return {m,sd,low,next};
   }
-  const gp=(s,d=[])=>plot({x:[0,40],y:[50,90],xlabel:'Setting',ylabel:'Delay (ps)',series:s,dots:d,height:358});
+  const gp=(s,d=[],y=[55,85])=>plot({x:[0,40],y,xlabel:'Setting',ylabel:'Delay (ps)',series:s,dots:d,height:358});
   function prediction(ids,weight,initial=false){
     const {m,sd,low,next}=posterior(ids,weight);
     const s=[series(x=>m[x],'Mean',blue),series(x=>low[x],initial?'Mean ± 1σ':'Search score',orange,'7 4')];
     if(initial){
       const upper=series(x=>m[x]+sd[x],'',orange,'7 4');
       const band=[...upper.points,...s[1].points.slice().reverse()];
-      // Closing at x = 0 prevents fill from extending down to the plot baseline.
-      s.unshift({points:band,width:0,shade:'#fff0df'});
+      s.unshift({points:band,closed:true,width:0,shade:'#fff0df'});
       s.push(upper);
     }
-    else if(ids.length<8)s.push(guide(next,50,next,90,red,'Next query'));
-    return gp(s,ids.map(x=>({x,y:exact(x),color:ink,r:5})));
+    else if(ids.length<8)s.push(guide(next,55,next,85,red,'Next query'));
+    return gp(s,ids.map(x=>({x,y:exact(x),color:ink,r:5})),initial?[64,80]:undefined);
   }
   function hypervolume(){
     const x=t=>63+(t-4)*66,y=t=>266-(t-60)*4;
@@ -1952,7 +1990,7 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
         charts:[prediction(ids,v.w),gp([series(exact,'Full evaluator',muted)],ids.map(x=>({x,y:exact(x),color:exact(x)===best?red:ink})))],
         readout:(ko?'최종 최단 delay: ':'Best after 8 calls: ')+best.toFixed(3)+' ps  ·  x = '+ids.find(x=>exact(x)===best),
         note:(ko?'평가 순서: ':'Query order: ')+ids.join(' → ')};
-      return {charts:[prediction(ids,v.w),gp([series(exact,'Full evaluator',muted),guide(next,50,next,90,red,'Next query')],ids.map(x=>({x,y:exact(x),color:ink})))],
+      return {charts:[prediction(ids,v.w),gp([series(exact,'Full evaluator',muted),guide(next,55,next,85,red,'Next query')],ids.map(x=>({x,y:exact(x),color:ink})))],
         readout:(ko?'현재 최단 delay: ':'Best so far: ')+best.toFixed(3)+(ko?' ps  ·  다음 설정: ':' ps  ·  Next setting: ')+next,
         note:(ko?'다음 평가까지의 순서: ':'Query order including next: ')+[...ids,next].join(' → ')};
     }
@@ -2083,8 +2121,8 @@ module.exports=(g,a)=>{
   }
   add('01',crossings,'Two ramps end at the same threshold; A is first at light load and B at heavy load.','같은 기준 전압에 먼저 도달하는 쪽은 작은 load에서 A, 큰 load에서 B입니다.',
     'Solid blue: A. Dashed orange: B. Both rows use the same time scale. The heavier load makes both slopes shallower.','파란 실선이 A, 주황 점선이 B입니다. 위아래의 시간 축은 같습니다. Load가 커지면 두 소자 모두 전압이 더 천천히 내려갑니다.');
-  add('01',()=>plot({x:[0,12],y:[.38,.82],xticks:[0,2,4,6,8,10,12],yticks:[.4,.5,.6,.7,.8],xlabel:'Elapsed time (ps)',ylabel:'Output voltage (V)',
-    series:[{points:[[0,.6],[4,.6],[4,.38]],color:muted,dash:'4 4',width:1.5},{name:'100 µA',points:[[0,.8],[4,.6]],color:blue,width:4},{name:'50 µA',points:[[4,.6],[12,.4]],color:orange,width:4}],
+  add('01',()=>plot({x:[0,12],y:[.4,.8],xticks:[0,2,4,6,8,10,12],yticks:[.4,.5,.6,.7,.8],xlabel:'Elapsed time (ps)',ylabel:'Output voltage (V)',
+    series:[{points:[[0,.6],[4,.6],[4,.4]],color:muted,dash:'4 4',width:1.5},{name:'100 µA',points:[[0,.8],[4,.6]],color:blue,width:4},{name:'50 µA',points:[[4,.6],[12,.4]],color:orange,width:4}],
     dots:[{x:4,y:.6,color:ink},{x:12,y:.4,color:orange}]}),
     'Voltage falls 0.2 V in 4 ps and another 0.2 V in 8 ps.','처음 0.2 V 내려가는 데는 4 ps, 다음 0.2 V에는 8 ps가 걸립니다.',
     'Same voltage drop and charge in each segment. Halving the current doubles the time spent in the second segment.','전압이 같은 폭으로 내려가면 빠져나간 전하량도 같습니다. 뒤 구간에서는 전류가 절반으로 줄어 시간이 두 배 걸립니다.');
@@ -2187,11 +2225,11 @@ module.exports=(g,a)=>{
   add('03',()=>a['03'].render({r:20,c:5},false).charts[1],
     'Shaded net current and equal-area rectangle between the two midpoint crossings.','두 신호가 각각 기준 전압을 지나는 시각 사이에서 전류 곡선 아래의 면적과 점선 직사각형의 넓이가 같습니다.',
     '20 ps input ramp, 5 fF load. The unshaded current after the output midpoint still discharges the load but does not enter this delay.','입력은 20 ps 동안 올라가고 load는 5 fF입니다. 출력이 절반을 지난 뒤에도 전류는 흐르지만 그 구간은 delay에 포함하지 않습니다.');
-  add('03',()=>plot({x:[0,84],y:[0,40],xticks:[2,20,40,60,80],yticks:[0,10,20,30,40],xlabel:'Full input ramp (ps)',ylabel:'Delay at 5 fF (ps)',
+  add('03',()=>plot({x:[0,84],y:[10,35],xticks:[2,20,40,60,80],yticks:[10,15,20,25,30,35],xlabel:'Full input ramp (ps)',ylabel:'Delay at 5 fF (ps)',
     series:[{name:'Two DC probes',points:[[0,25.89],[84,25.89]],color:red,dash:'6 4'},{name:'ngspice',points:[[2,13.51],[20,18.40],[80,34.10]],color:blue,dots:true}]}),
     'At constant load a two-point estimate crosses the simulated delays.','Load가 같아도 입력이 빨리 올라갈 때는 delay를 실제보다 길게, 천천히 올라갈 때는 짧게 예측합니다.',
     'Only the dots are simulations. Joining them guides the eye. The horizontal estimate uses no information about the ramp.','시뮬레이션 결과는 파란 점 세 개입니다. 추세를 보기 쉽게 선으로 연결했습니다. 빨간 점선으로 그린 추정값에는 입력이 올라가는 시간이 반영되지 않습니다.');
-  add('04',()=>plot({x:[20,80],y:[-30,70],xticks:[20,30,40,50,60,70,80],yticks:[-20,0,20,40,60],xlabel:'Time (ps)',ylabel:'Gate current (µA)',
+  add('04',()=>plot({x:[20,80],y:[-20,60],xticks:[20,30,40,50,60,70,80],yticks:[-20,0,20,40,60],xlabel:'Time (ps)',ylabel:'Gate current (µA)',
     series:[{name:'Drain 20 ps later',color:blue,points:[[20,0],[30,0],[30,60],[50,60],[50,-20],[70,-20],[70,0],[80,0]]},
     {name:'Both rise together',color:orange,dash:'6 4',points:[[20,0],[30,0],[30,40],[50,40],[50,0],[80,0]]}]}),
     'Equal changes of gate charge with or without a negative pulse.','음의 전류가 흐르는 구간이 있어도 최종 전하 변화량은 같습니다.',
@@ -2673,12 +2711,14 @@ module.exports = (g,a) => {
   // 22. 1 fF / 1 mS = 1 ps. Keep C_BL and sensing threshold fixed across variants.
   const seriesG=(ga,gd)=>ga*gd/(ga+gd);
   const senseTime=(v,h)=>-20*Math.log1p(-.05/v)/h;
-  function discharge(v=.8,ratio=null){
+  function discharge(v=.8,ratio=null,other={v,g:ratio}){
     const base=seriesG(ratio==null?.1:.06,.9);
     const h=ratio==null?seriesG(.05,.45):seriesG(.9/ratio,.9);
     const trace=(c,name,color,dash='')=>({name,color,dash,points:curve(0,40,t=>-1000*v*Math.expm1(-t*c/20))});
-    const top=ratio==null?140:380;
-    return plot({x:[0,40],y:[0,top],xticks:[0,10,20,30,40],height:369,
+    const peak=({v,g})=>-1000*v*Math.expm1(-40*Math.max(base,seriesG(.9/g,.9))/20);
+    const top=ratio==null?140:[60,80,100,125,150,200,250,300,400].find(t=>t>=Math.max(peak({v,g:ratio}),peak(other)));
+    const yticks=top===140?[0,35,70,105,140]:[0,1,2,3,4,5].map(i=>i*top/5);
+    return plot({x:[0,40],y:[0,top],yticks,xticks:[0,10,20,30,40],height:369,
       xlabel:'Time after connection (ps)',ylabel:'BLB minus BL (mV)',
       series:[trace(base,ratio==null?'Baseline at 0.80 V':'Ratio 15, same supply',blue),trace(h,ratio==null?'Both halved':'Selected access',orange,'7 4'),
         reference(0,50,40,50,'Sense threshold'),{points:[[20,0],[20,top]],color:muted,dash:'3 4',name:'Deadline'}],
@@ -2692,9 +2732,10 @@ module.exports = (g,a) => {
       '두 경우 모두 BL과 BLB의 초기 전압은 0.80 V이고, 전압 분배로 구한 Q의 초기 전압도 같습니다. 두 conductance를 모두 절반으로 줄이면(주황색 점선) 전압 차이가 50 mV에 도달하는 시간이 두 배로 늘어납니다. 20 ps 안에 기준을 만족하는 건 파란색 곡선뿐입니다.']});
   memory.lead=['The pull-down stays at 0.90 mS. Change the access conductance with the ratio slider. Each bitline has 20 fF. The orange dashed curve shows your setting; at a ratio of 15 it coincides with the blue reference at the same supply voltage.',
     'Pull-down의 conductance는 0.90 mS, 각 bitline의 capacitance는 20 fF입니다. 비율을 조절하면 access transistor의 conductance가 달라집니다. 두 번째 그래프의 주황색 점선이 선택한 조건입니다. 비율을 15로 맞추면 같은 전원 전압에서 계산한 파란 기준선과 겹칩니다.'];
-  memory.render=(v,ko)=>{
+  memory.sharedY=true;
+  memory.render=(v,ko,other=v)=>{
     const r=before(v,ko),ga=.9/v.g,h=seriesG(ga,.9),t=senseTime(v.v,h);
-    r.charts.push(discharge(v.v,v.g));
+    r.charts.push(discharge(v.v,v.g,other));
     r.note=(ko?'정적 검사에서 Q: ':'Static Q: ')+(1000*v.v/(1+v.g)).toFixed(1)+' mV  ·  Access: '+ga.toFixed(3)+' mS'
       +(ko?'  ·  초기 전류: ':'  ·  Initial current: ')+(1000*v.v*h).toFixed(1)+' µA  ·  50 mV: '+t.toFixed(2)+' ps'
       +(ko?(t<=20?' (기한 내)':' (기한 초과)'):(t<=20?' (on time)':' (late)'));
@@ -2779,7 +2820,7 @@ module.exports = ({svg,line,arrow,rect,circle,path,text,poly,curve,palette},a)=>
     return svg(443,b);
   }
   function write(){
-    const gu=.10,C=2,V=.8,xc=8*Math.log(6),X=t=>64+t*15.5,Y=v=>306-v*280;
+    const gu=.10,C=2,V=.8,xc=8*Math.log(6),X=t=>64+t*15.5,Y=v=>294-200*v/V;
     const voltage=(t,ga)=>V*(gu+ga*Math.exp(-t*(gu+ga)/C))/(gu+ga);
     let b=label(280,28,'Fixed pull-up: 0.10 mS    ·    C = 2 fF')
       +text(20,62,'Q̅ voltage (V)',18,ink,'start',600);
@@ -2788,14 +2829,14 @@ module.exports = ({svg,line,arrow,rect,circle,path,text,poly,curve,palette},a)=>
       b+=line(X(0),Y(v),X(30),Y(v),grid,1.4)+text(52,Y(v)+6,v.toFixed(1),17,muted,'end');
     }
     for(let t=0;t<=30;t+=5) b+=text(X(t),331,t,17,muted);
+    b+=line(X(0),82,X(0),306,muted)+line(X(0),306,X(30),306,muted);
     for(const [ga,c] of [[.05,violet],[.15,blue]]){
       b+=poly(curve(0,30,t=>voltage(t,ga)).map(([t,v])=>[X(t),Y(v)]),c,3.5);
     }
-    b+=line(64,82,64,306,muted)+line(64,306,529,306,muted)
-      +line(X(0),Y(.4),X(30),Y(.4),red,2.3,'6 5')
+    b+=line(X(0),Y(.4),X(30),Y(.4),red,2.3,'6 5')
       +line(X(xc),Y(.4),X(xc),306,red,1.7,'5 4')+circle(X(xc),Y(.4),6,red,paper,1.5)
-      +label(224,243,'14.33 ps',red)+label(446,112,'0.05 mS',violet)
-      +label(464,240,'0.15 mS',blue)+label(288,361,'Time after access turns on (ps)');
+      +label(224,234,'14.33 ps',red)+label(446,122,'0.05 mS',violet)
+      +label(464,266,'0.15 mS',blue)+label(288,361,'Time after access turns on (ps)');
     return svg(382,b);
   }
   a['22'].diagrams.push(
@@ -2884,8 +2925,8 @@ module.exports = (g,a) => {
       const delta=x=>(60+l-b)*x/20, mv=delta(t), pass=mv>=50;
       const common={x:[0,24],xticks:[0,4,8,12,16,20,24],xlabel:'Time after WL rises (ps)',height:337};
       const sample=(lo,hi)=>({color:muted,width:1.5,dash:'4 5',points:[[t,lo],[t,hi]]});
-      const volts=plot({...common,y:[.69,.8],yticks:[.69,.71,.73,.75,.77,.8],ylabel:'Bitline voltage (V)',
-        series:[sample(.69,.8),{name:'BL',color:blue,points:[[0,.8],[24,bl(24)]]},
+      const volts=plot({...common,y:[.7,.8],yticks:[.7,.72,.74,.76,.78,.8],ylabel:'Bitline voltage (V)',
+        series:[sample(.7,.8),{name:'BL',color:blue,points:[[0,.8],[24,bl(24)]]},
           {name:'BLB',color:orange,points:[[0,.8],[24,blb(24)]]},
           {color:violet,width:3.5,points:[[t,bl(t)],[t,blb(t)]]}],
         dots:[{x:t,y:bl(t),color:blue,r:6},{x:t,y:blb(t),color:orange,r:6}]});

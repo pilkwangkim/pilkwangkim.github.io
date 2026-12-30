@@ -48,11 +48,9 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
       const j=p.filter(w=>w<=budget).length-1;
       d.push({x:f[j],y:p[j],color:i?orange:blue,r:9,ring:true});
     });
-    const chart=plot({x:[1,3],y:[0,30],xticks:f,yticks:[0,5,10,15,20,25,30],xlabel:'Clock frequency (GHz)',ylabel:'Power (mW)',series:s,dots:d,height:390});
-    // Annotate the crossing only on the static plate; the lab draws its own guides.
-    if(!fixed)return chart;
-    return svg(390,chart+rect(91,93,181,33,paper,'none')+
-      label(181,117,'1.75 GHz · 9.5 mW',red)+line(190,127,229,200,red,1.8));
+    return plot({x:[1,3],y:[0,30],xticks:f,yticks:[0,5,10,15,20,25,30],xlabel:'Clock frequency (GHz)',ylabel:'Power (mW)',series:s,dots:d,height:390,
+      annotate:fixed?(X,Y)=>rect(91,93,181,33,paper,'none')+
+        label(181,117,'1.75 GHz · 9.5 mW',red)+line(190,127,X(1.75)-5,Y(9.5)-10,red,1.8):null});
   }
   function layoutComparison(){
     // Change the via model, not the metal or the placement coordinates.
@@ -213,8 +211,11 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
     title:['What should drive the last load?','마지막 gate의 크기는 얼마가 좋을까요?'],
     lead:['Compare the four sizes with the original 1 kΩ wire and the selected wire. In the X3 − X2 plots, a negative value means X3 is faster than X2.','배선 저항이 1 kΩ일 때와 직접 선택한 값일 때, 네 가지 크기에서 delay가 어떻게 달라지는지 비교해 보세요. X3 − X2가 음수이면 X3가 X2보다 빠릅니다.'],
     controls:[['c','Final load','최종 load',4,20,.1,14,'fF'],['r','Wire resistance','배선 저항',.2,1.4,.05,.6,'kΩ']],
-    render:(v,ko)=>{
-      const points=r=>[1,2,3,4].map(x=>[x,delay(x,v.c,r)]);
+    sharedY:true,
+    render:(v,ko,other=v)=>{
+      const points=(r,c=v.c)=>[1,2,3,4].map(x=>[x,delay(x,c,r)]);
+      const times=[v,other].flatMap(({r,c})=>[...points(1,c),...points(r,c)]).map(([,t])=>t);
+      const range=[5*Math.floor(Math.min(...times)/5),5*Math.ceil(Math.max(...times)/5)];
       const best=points(v.r).sort((a,b)=>a[1]-b[1])[0],delta=diff(v.c,v.r);
       const ties=points(v.r).filter(([,y])=>Math.abs(y-best[1])<1e-9);
       const ref=diff(v.c,1),shift=delta-ref;
@@ -225,7 +226,7 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
         (ko?'1 kΩ일 때보다 X3 − X2가 '+Math.abs(shift).toFixed(3)+' ps '+(shift<0?'줄었습니다.':'늘었습니다.'):
           'Compared with 1 kΩ, X3 − X2 '+(shift<0?'decreases':'increases')+' by '+Math.abs(shift).toFixed(3)+' ps.');
       const cross=+(12+3*v.r).toFixed(2);
-      return {charts:[plot({x:[1,4],y:[20,80],xticks:[1,2,3,4],xlabel:'Receiver size s',ylabel:'Path delay (ps)',series:[
+      return {charts:[plot({x:[1,4],y:range,xticks:[1,2,3,4],xlabel:'Receiver size s',ylabel:'Path delay (ps)',series:[
         {name:'Original',points:points(1),dots:true,color:blue},{name:'Selected wire',points:points(v.r),dots:true,color:orange,dash:'7 4'}],
         dots:ties.map(([x,y])=>({x,y,color:red,r:7}))}),sizeCross(v.r,v.c),compare],
         readout:ties.map(([x])=>'X'+x).join(' = ')+' : '+best[1].toFixed(3)+' ps  ·  X3 − X2 : '+(Math.abs(delta)<1e-9?0:delta).toFixed(3)+' ps',
@@ -339,15 +340,16 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
     const f=[[0,v],[.35*v,v],[.65*v,r*v],[v,r*v]];
     const b=v*.65,a=r*v,s=snm(r)*v;
     const swap=p=>p.map(([x,y])=>[y,x]);
-    const x=t=>111+340*t, y=t=>388-340*t;
+    // Inset the voltage range on both axes and keep one scale for the SNM squares.
+    const pad=12,scale=340-2*pad,x=t=>111+pad+scale*t,y=t=>388-pad-scale*t;
     let g=text(16,26,'Voltage at Q̅ (V)',18,ink,'start',600);
     for(const z of [0,.2,.4,.6,.8,1]){
       g+=line(x(z),48,x(z),388,grid,1)+line(111,y(z),451,y(z),grid,1)
         +text(x(z),411,z,17,muted)+text(95,y(z)+6,z,17,muted,'end');
     }
     g+=text(281,439,'Voltage at Q (V)',18)+line(111,48,111,388,muted)+line(111,388,451,388,muted)
-      +line(111,388,451,48,grid,1.8,'5 5');
-    for(const [p,q] of [[a,b],[b,a]])g+=rect(x(p),y(q+s),340*s,340*s,'#efe7f9',violet,0,2);
+      +line(x(0),y(0),x(1),y(1),grid,1.8,'5 5');
+    for(const [p,q] of [[a,b],[b,a]])g+=rect(x(p),y(q+s),scale*s,scale*s,'#efe7f9',violet,0,2);
     g+=poly(f.map(([u,w])=>[x(u),y(w)]),blue,3.5)+poly(swap(f).map(([u,w])=>[x(u),y(w)]),orange,3.5)
       +circle(x(a),y(v),5,blue)+circle(x(v),y(a),5,orange)
       +text(82,475,'Inverter 1',18,blue,'middle',600)+text(250,475,'Inverter 2',18,orange,'middle',600)
@@ -391,19 +393,18 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
     const next=xs.filter(x=>!ids.includes(x)).sort((a,b)=>low[a]-low[b])[0];
     return {m,sd,low,next};
   }
-  const gp=(s,d=[])=>plot({x:[0,40],y:[50,90],xlabel:'Setting',ylabel:'Delay (ps)',series:s,dots:d,height:358});
+  const gp=(s,d=[],y=[55,85])=>plot({x:[0,40],y,xlabel:'Setting',ylabel:'Delay (ps)',series:s,dots:d,height:358});
   function prediction(ids,weight,initial=false){
     const {m,sd,low,next}=posterior(ids,weight);
     const s=[series(x=>m[x],'Mean',blue),series(x=>low[x],initial?'Mean ± 1σ':'Search score',orange,'7 4')];
     if(initial){
       const upper=series(x=>m[x]+sd[x],'',orange,'7 4');
       const band=[...upper.points,...s[1].points.slice().reverse()];
-      // Closing at x = 0 prevents fill from extending down to the plot baseline.
-      s.unshift({points:band,width:0,shade:'#fff0df'});
+      s.unshift({points:band,closed:true,width:0,shade:'#fff0df'});
       s.push(upper);
     }
-    else if(ids.length<8)s.push(guide(next,50,next,90,red,'Next query'));
-    return gp(s,ids.map(x=>({x,y:exact(x),color:ink,r:5})));
+    else if(ids.length<8)s.push(guide(next,55,next,85,red,'Next query'));
+    return gp(s,ids.map(x=>({x,y:exact(x),color:ink,r:5})),initial?[64,80]:undefined);
   }
   function hypervolume(){
     const x=t=>63+(t-4)*66,y=t=>266-(t-60)*4;
@@ -441,7 +442,7 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
         charts:[prediction(ids,v.w),gp([series(exact,'Full evaluator',muted)],ids.map(x=>({x,y:exact(x),color:exact(x)===best?red:ink})))],
         readout:(ko?'최종 최단 delay: ':'Best after 8 calls: ')+best.toFixed(3)+' ps  ·  x = '+ids.find(x=>exact(x)===best),
         note:(ko?'평가 순서: ':'Query order: ')+ids.join(' → ')};
-      return {charts:[prediction(ids,v.w),gp([series(exact,'Full evaluator',muted),guide(next,50,next,90,red,'Next query')],ids.map(x=>({x,y:exact(x),color:ink})))],
+      return {charts:[prediction(ids,v.w),gp([series(exact,'Full evaluator',muted),guide(next,55,next,85,red,'Next query')],ids.map(x=>({x,y:exact(x),color:ink})))],
         readout:(ko?'현재 최단 delay: ':'Best so far: ')+best.toFixed(3)+(ko?' ps  ·  다음 설정: ':' ps  ·  Next setting: ')+next,
         note:(ko?'다음 평가까지의 순서: ':'Query order including next: ')+[...ids,next].join(' → ')};
     }

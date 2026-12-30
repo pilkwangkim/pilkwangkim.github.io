@@ -212,7 +212,7 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
   return svg(238,body);
  }
  function scope(){
-  const x=t=>60+5.65*(t-44),y=v=>267-240*v;
+  const x=t=>60+5.65*(t-44),y=v=>255-190*v/.8;
   // Preserve the solver's threshold crossing between the 2 ps samples.
   const delay=lut(dtab,12,5),crossing=60+delay;
   const output=waveform.map((v,i)=>[44+2*i,v]);
@@ -479,7 +479,9 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
   title:['Which 20% cut matters more?','어느 저항을 20% 줄이는 편이 더 유리할까요?'],
   lead:['The first bar splits the Elmore moment into driver and wire terms. The second shows their percentages. The bottom scale magnifies small differences near zero.','첫 막대는 Elmore moment에서 driver와 배선이 각각 차지하는 시간, 둘째 막대는 그 비율을 나타냅니다. 맨 아래 눈금은 두 효과가 거의 같아지는 지점 부근을 확대했습니다.'],
   controls:[['L','Wire length','배선 길이',20,600,5,100,'µm'],['d','Driver R','Driver 저항',200,600,20,400,'Ω'],['r','Wire R per length','단위 길이당 저항',1,4,.1,2,'Ω/µm']],
-  render:({L,d,r},ko)=>{
+  sharedY:true,
+  render:(input,ko,other=input)=>{
+    const {L,d,r}=input;
     const driver=l=>d*(5+.2*l)/1000,wire=l=>r*l*(5+.1*l)/1000;
     const a=driver(L),b=wire(L),gap=.2*(b-a);
     // Positive root of 0.1r L² + (5r − 0.2d) L − 5d = 0, in µm.
@@ -492,8 +494,11 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
      +segment(48,520/240)+left(20,95,'0 ps',muted)+right(540,95,'240 ps',muted)
      +segment(111,520/(a+b))+left(20,158,'0%',muted)+right(540,158,'100%',muted)
      +key(20,194,blue,'Driver: '+a.toFixed(2)+' ps')+key(301,194,orange,'Wire: '+b.toFixed(2)+' ps');
-    const chart=plot({x:[0,600],y:[0,32],xlabel:'Length (µm)',ylabel:'Time saved (ps)',
-     series:[{name:'Driver −20%',color:blue,points:curve(0,600,x=>.2*driver(x))},{name:'Wire −20%',color:orange,dash:'8 4',points:curve(0,600,x=>.2*wire(x))},{points:[[L,0],[L,32]],color:muted,width:1.5,dash:'4 4'}],
+    // The maximum saving for either cut occurs at the 600 µm endpoint.
+    const peak=({d,r})=>.2*Math.max(d*125,r*600*65)/1000;
+    const top=4*Math.ceil(Math.max(peak(input),peak(other))/4);
+    const chart=plot({x:[0,600],y:[0,top],yticks:[0,1,2,3,4].map(i=>i*top/4),xlabel:'Length (µm)',ylabel:'Time saved (ps)',
+     series:[{name:'Driver −20%',color:blue,points:curve(0,600,x=>.2*driver(x))},{name:'Wire −20%',color:orange,dash:'8 4',points:curve(0,600,x=>.2*wire(x))},{points:[[L,0],[L,top]],color:muted,width:1.5,dash:'4 4'}],
      dots:[{x:L,y:.2*a,color:blue},{x:L,y:.2*b,color:orange,ring:true,r:9}]});
     const compare=difference({label:'Time saved: wire − driver',value:gap,unit:'ps',span:30,gain:1200,digits:4,
       negative:'Driver saves more',positive:'Wire saves more'});
@@ -572,10 +577,10 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
   controls:[['x','Size of U','U 크기',1,4,1,2],['m','Buffers on B','B의 buffer 수',0,4,1,1],['q','Stress (0 / 1)','Stress (0 / 1)',0,1,1,0]],
   render:({x,m,q},ko)=>{
     const a=u=>195+20*(u-1)+100/u+12*q,b=230+16*m+12*q,setup=275-Math.max(a(x),b),hold=40+8*m-4*q-45;
-    const graph=plot({x:[.8,4.2],y:[220,320],xlabel:'Size of U',ylabel:'Late arrival (ps)',xticks:[1,2,3,4],
+    const graph=plot({x:[.8,4.2],y:[230,310],xlabel:'Size of U',ylabel:'Late arrival (ps)',xticks:[1,2,3,4],
       series:[{points:[1,2,3,4].map(u=>[u,a(u)]),name:'A',color:blue,dots:true},
        {points:[[.8,b],[4.2,b]],name:'B',color:orange},{points:[[.8,275],[4.2,275]],name:'Deadline',color:red,dash:'5 4'},
-       {points:[[x,220],[x,320]],color:muted,width:1.7,dash:'3 4'}],
+       {points:[[x,230],[x,310]],color:muted,width:1.7,dash:'3 4'}],
       dots:[{x,y:a(x),r:6,color:blue},{x,y:b,r:10,color:orange,ring:true}]});
     // Fixed scale for all 40 designs: the most negative setup slack is −32 ps.
     const X=v=>274+5*v;

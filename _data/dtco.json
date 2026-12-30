@@ -1,5 +1,5 @@
 {
-  "version": "cf2121d4fcf5",
+  "version": "fbfe8bbfd901",
   "scripts": [
     "/assets/js/dtco-models.js",
     "/assets/js/dtco-lab.js"
@@ -1401,8 +1401,8 @@
         "ko": "Vout = 0.4000 V · I = 11.475 µA"
       },
       "note": {
-        "en": "The horizontal coordinate of the intersection becomes the vertical coordinate below. A square-root scale separates the small currents.",
-        "ko": "위 그래프에서 전류가 같은 지점의 가로 좌표가 아래 그래프에서는 세로 좌표입니다. 작은 전류도 구분하도록 전류 축에 제곱근 눈금을 썼습니다."
+        "en": "Read the output voltage at the intersection on the horizontal axis. The same voltage appears on the vertical axis below.",
+        "ko": "위 그래프에서 두 전류가 같을 때의 출력 전압을 가로축에서 읽어 보세요. 아래 그래프에서는 같은 값을 세로축에 표시합니다."
       }
     },
     "03": {

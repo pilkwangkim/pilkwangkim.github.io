@@ -125,7 +125,7 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
     const tangent=(v,x)=>F(v)+(.5+2.5*v)*(x-v);
     const intercept=v=>v-F(v)/(.5+2.5*v);
     const first=intercept(.8), second=intercept(first), root=.4;
-    const overview=plot({x:[0,.85],y:[-.45,.85],xlabel:'Trial voltage (V)',ylabel:'Current residual (mA)',height:376,
+    const overview=plot({x:[0,.83],y:[-.4,.9],xlabel:'Trial voltage (V)',ylabel:'Current residual (mA)',height:376,
       xticks:[0,.2,.4,.6,.8],yticks:[-.4,0,.4,.8],
       series:[{name:'Residual',points:curve(0,.83,F),color:ink},
         {name:'First tangent',points:curve(.38,.8,x=>tangent(.8,x),1),color:red,dash:'7 4'},
@@ -155,9 +155,14 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
       title:['Find the fastest second stage','두 번째 inverter를 얼마나 키우면 가장 빠를까?'],
       lead:['Change the size, then the load. The solid curve is the whole path; the bars split the selected delay between its two gates.','먼저 두 번째 inverter의 크기를 바꾼 뒤 load도 바꿔 보세요. 실선은 전체 delay, 막대는 선택한 크기에서 각 inverter의 delay를 나타냅니다.'],
       controls:[['s','Second size','두 번째 inverter 크기',2,24,1,8,'×'],['h','Load / C₀','Load / C₀',8,96,1,64,'']],
-      render:({s,h},ko)=>{
+      sharedY:true,
+      render:(input,ko,other=input)=>{
+        const {s,h}=input;
         const f=x=>2+x+h/x, ideal=Math.sqrt(h), ans='D = '+f(s).toFixed(2)+' τ   ·   '+(ko?'최적 크기 ':'Best size ')+ideal.toFixed(2)+'×';
-        const a=plot({x:[2,24],y:[0,55],xlabel:'Second size (×)',ylabel:'Delay (τ)',xticks:[2,4,8,12,16,20,24],yticks:[0,10,20,30,40,50],height:393,
+        // The convex path delay reaches its maximum at s=2 or s=24.
+        const load=Math.max(h,other.h);
+        const top=10*Math.ceil(Math.max(4+load/2,26+load/24)/10);
+        const a=plot({x:[2,24],y:[0,top],xlabel:'Second size (×)',ylabel:'Delay (τ)',xticks:[2,4,8,12,16,20,24],yticks:[0,10,20,30,40,50,60].filter(t=>t<=top),height:393,
           series:[{name:'Path',color:ink,points:curve(2,24,f)},{name:'Stage 1',color:blue,dash:'3 3',points:[[2,3],[24,25]]},
             {name:'Stage 2',color:orange,dash:'6 5',points:curve(2,24,x=>1+h/x)},
             {color:red,width:1.8,dash:'4 5',points:[[s,0],[s,f(s)]]}],
@@ -270,7 +275,7 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
         alt:['Rising input crosses two threshold levels, creating an interval in which both transistors can conduct.','입력 전압이 올라가면서 두 threshold를 지나는 사이에 두 transistor가 동시에 켜질 수 있는 구간.'],
         caption:['For a 0.8 V supply and threshold magnitudes of 0.25 V, both devices are above threshold from 0.25 to 0.55 V at the input. The shaded interval indicates possible overlap, not a current measurement.','전원 전압이 0.8 V이고 두 threshold의 크기가 0.25 V이면 입력이 0.25 V에서 0.55 V 사이일 때 두 소자 모두 threshold를 넘습니다. 색칠한 구간은 동시에 켜질 수 있는 시간이지 전류를 측정한 값은 아닙니다.'],
         draw:()=>{
-          const X=v=>96+410*v/0.8,Y=v=>184-150*v/0.8;
+          const X=v=>96+410*v/0.8,Y=v=>172-128*v/0.8;
           let b=rect(X(.25),33,X(.55)-X(.25),254,rose,'none')
             +line(83,184,537,184,muted,1.5)+line(83,184,83,31,muted,1.5);
           for(const v of [0,.25,.55,.8]) b+=line(83,Y(v),537,Y(v),grid,1.3)+text(70,Y(v)+5,v,17,muted,'end');
@@ -343,13 +348,18 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
       controls:[['h','Time step','Time step',.5,15,.5,10,'ps']],
       render:({h},ko)=>{
         let t=0,v=0,t50=0;
-        const points=[[t,v]];
+        const points=[[t,v]],tail=[];
         while(t<40){
           const old=v;
           v=(v+.8*h/10)/(1+h/10);
           if(old<.4&&v>=.4)t50=t+h*(.4-old)/(v-old);
           t+=h;
-          points.push([t,v]);
+          if(t<=40)points.push([t,v]);
+          else {
+            // Only actual solver steps get markers; finish the segment at the window edge.
+            const prev=points.at(-1);
+            tail.push(prev,[40,old+(v-old)*(40-prev[0])/h]);
+          }
         }
         const err=t50-10*Math.LN2;
         // After k fixed steps the remaining gap is Vs * (1+h/RC)^(-k).
@@ -365,8 +375,9 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
             {name:'Target: 0.5 ps',color:orange,dash:'5 4',points:[[0,.5],[15,.5]]},
             {color:red,dash:'5 4',width:1.6,points:[[h,0],[h,err]]}],
           dots:[{x:h,y:err,color:red,r:6}]});
-        return {charts:[plot({x:[0,40],y:[0,.85],xticks:[0,10,20,30,40],yticks:[0,.2,.4,.6,.8],xlabel:'Time (ps)',ylabel:'Capacitor voltage (V)',
-          series:[{name:'Backward Euler',color:blue,points,dots:h>=1},{name:'Exact',color:orange,dash:'5 4',points:curve(0,40,x=>.8*(1-Math.exp(-x/10)))},
+        return {charts:[plot({x:[0,40],y:[0,.8],xticks:[0,10,20,30,40],yticks:[0,.2,.4,.6,.8],xlabel:'Time (ps)',ylabel:'Capacitor voltage (V)',
+          series:[{name:'Backward Euler',color:blue,points,dots:h>=1},{color:blue,points:tail},
+            {name:'Exact',color:orange,dash:'5 4',points:curve(0,40,x=>.8*(1-Math.exp(-x/10)))},
             {color:muted,width:1.5,dash:'3 3',points:[[0,.4],[40,.4]]},
             {color:orange,width:2,dash:'4 3',points:[[10*Math.LN2,0],[10*Math.LN2,.4]]},
             {color:red,width:2,dash:'4 3',points:[[t50,0],[t50,.4]]}],
@@ -455,14 +466,20 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
       title:['Same conductance, different gate charge','Conductance가 같은데 전하량은 다를 수 있을까?'],
       lead:['Set the oxide capacitance factor to 1.25 and mobility to 0.80. Look for two coincident conductance curves, then check the charge.','Oxide capacitance를 1.25배, mobility를 0.80배로 맞춰 보세요. 두 conductance 곡선이 겹칠 때 전하량도 같은지 확인하세요.'],
       controls:[['c','Oxide capacitance','Oxide capacitance',.6,1.4,.05,1.25,'×'],['mu','Mobility','Mobility',.6,1.4,.05,.8,'×']],
-      render:({c,mu},ko)=>{
-        const build=(label,base,factor)=>plot({x:[.15,.6],y:[0,base===2?2.5:3.5],xticks:[.15,.3,.45,.6],
+      sharedY:true,
+      render:(input,ko,other=input)=>{
+        const {c,mu}=input;
+        const build=(label,base,factor,ref)=>{
+          const peak=.6*base*Math.max(1,factor,ref);
+          const top=Math.ceil(2*peak)/2;
+          return plot({x:[.15,.6],y:[0,top],xticks:[.15,.3,.45,.6],
           xlabel:'Overdrive (V)',ylabel:label,height:300,
           series:[{name:'Modified',color:blue,points:curve(.15,.6,u=>base*factor*u),width:4},
             {name:'Baseline',color:violet,points:curve(.15,.6,u=>base*u),dash:'6 5'},
-            {color:muted,width:1.4,dash:'4 5',points:[[.5,0],[.5,base===2?2.5:3.5]]}],
+            {color:muted,width:1.4,dash:'4 5',points:[[.5,0],[.5,top]]}],
           dots:[{x:.5,y:base/2,color:violet,r:8},{x:.5,y:base*factor/2,color:blue,r:5}]});
-        return {charts:[build('Channel conductance (mS)',2,c*mu),build('Mobile charge magnitude (fC)',4,c)],
+        };
+        return {charts:[build('Channel conductance (mS)',2,c*mu,other.c*other.mu),build('Mobile charge magnitude (fC)',4,c,other.c)],
           readout:'U = 0.5 V   ·   '+(c*mu).toFixed(3)+' mS   ·   '+(2*c).toFixed(2)+' fC',
           note:ko?'두 값 모두 conductance에 영향을 줍니다. 반면 같은 overdrive에서 이 model의 전하량은 oxide capacitance에만 비례합니다.':'Conductance scales with both factors. At fixed overdrive, charge in this model scales only with oxide capacitance.'};
       }
@@ -524,10 +541,10 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
           : r===.3
           ? ['Both parameters now match the reference. The curves coincide at every overdrive.','두 parameter가 모두 기준 모델과 같습니다. Overdrive를 바꿔도 두 곡선이 일치합니다.']
           : ['ΔR is the candidate resistance minus the reference at the vertical line. Lowering the overdrive below 0.50 V amplifies the difference in channel resistance.','세로선은 두 번째 측정 위치입니다. 이때 파란색 곡선의 저항값에서 주황색 곡선의 저항값을 빼면 ΔR입니다. Overdrive를 0.50 V에서 더 낮출수록 두 모델의 channel 저항 차이가 커집니다.'];
-        return {charts:[plot({x:[.2,.6],y:[0,3.4],xlabel:'Overdrive (V)',ylabel:'Total resistance (kΩ)',xticks:[.2,.3,.4,.5,.6],
+        return {charts:[plot({x:[.2,.6],y:[1,3.2],xlabel:'Overdrive (V)',ylabel:'Total resistance (kΩ)',xticks:[.2,.3,.4,.5,.6],
           series:[{color:blue,name:'Candidate',points:curve(.2,.6,fit),width:4},
             {color:orange,name:'Reference',points:curve(.2,.6,ref),dash:'5 4'},
-            {color:muted,points:[[u,0],[u,3.4]],width:1.5,dash:'4 4'},
+            {color:muted,points:[[u,1],[u,3.2]],width:1.5,dash:'4 4'},
             {color:red,points:[[u,fit(u)],[u,ref(u)]],width:4}],
           dots:[{x:u,y:fit(u),color:blue},{x:u,y:ref(u),color:orange,ring:true}]}),
           difference({label:'Candidate − reference',value:delta,unit:'Ω',span:1300,gain:1200,digits:1,negative:'Candidate lower',positive:'Candidate higher'})],

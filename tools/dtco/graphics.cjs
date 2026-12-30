@@ -27,21 +27,25 @@ module.exports = function graphics() {
     for(let j=Math.ceil(a/step-1e-9);j<=Math.floor(b/step+1e-9);j++)out.push(+((j*step).toPrecision(7)));
     return out;
   }
-  function plot({x,y,xlabel='',ylabel='',series,dots=[],xticks=ticks(x),yticks=ticks(y),height=340}) {
-    const left=Math.max(60,Math.max(...yticks.map(n=>fmt(n).length))*12+16),right=525,top=48;
+  function plot({x,y,xlabel='',ylabel='',series,dots=[],xticks=ticks(x),yticks=ticks(y),height=340,annotate}) {
+    const left=Math.max(60,Math.max(...yticks.map(n=>fmt(n).length))*12+16),right=534,top=43;
     const names=series.filter(s=>s.name), cols=names.some(s=>s.name.length>21)?1:2, rows=Math.ceil(names.length/cols);
     const H=Math.max(height,257+rows*28), bottom=H-76-30*rows;
-    const X=a=>left+(a-x[0])*(right-left)/(x[1]-x[0]),Y=b=>bottom-(b-y[0])*(bottom-top)/(y[1]-y[0]);
+    // Domain endpoints are tick locations, not clip edges. Keep complete rail
+    // strokes and even the largest hollow marker inside the frame on all sides.
+    const pad=13;
+    const X=a=>left+pad+(a-x[0])*(right-left-2*pad)/(x[1]-x[0]);
+    const Y=b=>bottom-pad-(b-y[0])*(bottom-top-2*pad)/(y[1]-y[0]);
     let b=text(15,28,ylabel,22,ink,'start',600);
     for (const n of xticks) b+=line(X(n),top,X(n),bottom,grid,1)+text(X(n),bottom+31,fmt(n),21,muted);
     for (const n of yticks) b+=line(left,Y(n),right,Y(n),n===0?'#a4b6c3':grid,1)+text(left-10,Y(n)+7,fmt(n),21,muted,'end');
     b+=line(left,top,left,bottom,muted,1.35)+line(left,bottom,right,bottom,muted,1.35)+text((left+right)/2,bottom+58,xlabel,22);
-    // Clip lines and areas, not markers whose centers lie on an axis.
+    // Area fills stop at the zero tick. Closed bands have their own baseline.
     let marks='',samples='';
     const inside=(u,v)=>u>=x[0]&&u<=x[1]&&v>=y[0]&&v<=y[1];
     for (const s of series) {
       const p=s.points.map(([a,b])=>[X(a),Y(b)]);
-      if(s.shade && p.length) marks+='<polygon points="'+pts([[p[0][0],Y(0)],...p,[p.at(-1)[0],Y(0)]])+'" fill="'+s.shade+'"/>';
+      if(s.shade && p.length) marks+='<polygon points="'+pts(s.closed?p:[[p[0][0],Y(0)],...p,[p.at(-1)[0],Y(0)]])+'" fill="'+s.shade+'"/>';
       marks+=poly(p,s.color||blue,s.width??3,s.dash);
       if(s.dots) for(const [u,v] of s.points)if(inside(u,v))samples+=circle(X(u),Y(v),4,s.color||blue);
     }
@@ -54,7 +58,7 @@ module.exports = function graphics() {
       const a=cols===1?55:18+i%2*270, t=bottom+86+30*Math.floor(i/cols);
       b+=(s.markerOnly?circle(a+13,t-6,6,s.color):line(a,t-6,a+26,t-6,s.color||blue,3,s.dash))+text(a+33,t,s.name,21,s.color||blue,'start',600);
     });
-    return svg(H,b);
+    return svg(H,b+(annotate?annotate(X,Y):''));
   }
   // Only this supplementary scale magnifies the neighborhood of a tie.
   // Its limits are fixed for the experiment, and ticks use the physical units.

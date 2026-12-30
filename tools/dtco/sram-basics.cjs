@@ -61,7 +61,7 @@ module.exports = ({svg,line,arrow,rect,circle,path,text,poly,curve,palette},a)=>
     return svg(443,b);
   }
   function write(){
-    const gu=.10,C=2,V=.8,xc=8*Math.log(6),X=t=>64+t*15.5,Y=v=>306-v*280;
+    const gu=.10,C=2,V=.8,xc=8*Math.log(6),X=t=>64+t*15.5,Y=v=>294-200*v/V;
     const voltage=(t,ga)=>V*(gu+ga*Math.exp(-t*(gu+ga)/C))/(gu+ga);
     let b=label(280,28,'Fixed pull-up: 0.10 mS    ·    C = 2 fF')
       +text(20,62,'Q̅ voltage (V)',18,ink,'start',600);
@@ -70,14 +70,14 @@ module.exports = ({svg,line,arrow,rect,circle,path,text,poly,curve,palette},a)=>
       b+=line(X(0),Y(v),X(30),Y(v),grid,1.4)+text(52,Y(v)+6,v.toFixed(1),17,muted,'end');
     }
     for(let t=0;t<=30;t+=5) b+=text(X(t),331,t,17,muted);
+    b+=line(X(0),82,X(0),306,muted)+line(X(0),306,X(30),306,muted);
     for(const [ga,c] of [[.05,violet],[.15,blue]]){
       b+=poly(curve(0,30,t=>voltage(t,ga)).map(([t,v])=>[X(t),Y(v)]),c,3.5);
     }
-    b+=line(64,82,64,306,muted)+line(64,306,529,306,muted)
-      +line(X(0),Y(.4),X(30),Y(.4),red,2.3,'6 5')
+    b+=line(X(0),Y(.4),X(30),Y(.4),red,2.3,'6 5')
       +line(X(xc),Y(.4),X(xc),306,red,1.7,'5 4')+circle(X(xc),Y(.4),6,red,paper,1.5)
-      +label(224,243,'14.33 ps',red)+label(446,112,'0.05 mS',violet)
-      +label(464,240,'0.15 mS',blue)+label(288,361,'Time after access turns on (ps)');
+      +label(224,234,'14.33 ps',red)+label(446,122,'0.05 mS',violet)
+      +label(464,266,'0.15 mS',blue)+label(288,361,'Time after access turns on (ps)');
     return svg(382,b);
   }
   a['22'].diagrams.push(

@@ -176,10 +176,16 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
       title:['Where does B pull ahead?','어떤 load에서 B가 더 빠를까요?'],
       lead:['Find the zero of B minus A. Then increase B’s own capacitance and follow the crossing.','아래 그래프에서 두 시간이 같아지는 지점을 찾아보세요. B의 내부 capacitance를 늘리면 그 지점이 어디로 이동할까요?'],
       controls:[['c','Added load','외부 load',0,8,.1,1,'fF'],['i','B current','B 전류',100,125,1,110,'µA'],['b','B internal C','B 자체 capacitance',1,1.6,.05,1.3,'fF']],
-      render:({c,i,b},ko)=>{
+      sharedY:true,
+      render:(input,ko,other=input)=>{
+        const {c,i,b}=input;
         const a=x=>4*(1+x),z=x=>400*(b+x)/i,d=x=>z(x)-a(x),g={x:[0,8],xlabel:'Added load (fF)'};
+        // The difference is nonincreasing on the allowed current range. Keep
+        // zero visible even when parallel lines leave a constant offset.
+        const edges=[input,other].map(({b,i})=>[400*(b+8)/i-36,400*b/i-4]);
+        const range=[Math.floor(Math.min(-1,...edges.map(e=>e[0]))),Math.ceil(Math.max(1,...edges.map(e=>e[1])))];
         return {charts:[plot({...g,y:[0,40],ylabel:'Time to half supply (ps)',series:[{name:'A',points:curve(0,8,a),color:blue},{name:'B',points:curve(0,8,z),color:orange,dash:'8 4'}],dots:[{x:c,y:a(c),color:blue},{x:c,y:z(c),color:orange}]}),
-        plot({...g,y:[-8,3],ylabel:'Time difference (ps) · B faster below 0',series:[{name:'B − A',points:curve(0,8,d),color:red},{points:[[0,0],[8,0]],color:muted,width:1.5,dash:'5 5'}],dots:[{x:c,y:d(c),color:red,r:7}]})],
+        plot({...g,y:range,ylabel:'Time difference (ps) · B faster below 0',series:[{points:[[0,0],[8,0]],color:muted,width:1.5,dash:'5 5'},{name:'B − A',points:curve(0,8,d),color:red}],dots:[{x:c,y:d(c),color:red,r:7}]})],
         readout:'A: '+a(c).toFixed(2)+' ps · B: '+z(c).toFixed(2)+' ps · Δ = '+d(c).toFixed(2)+' ps',
         note:ko?'차이가 음수이면 B가 더 빠릅니다. 전류가 같으면 두 직선의 기울기도 같습니다.':'Below zero, B is faster. Equal currents give equal slopes.'};
       }
@@ -193,16 +199,21 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
       title:['Balance the currents','두 전류가 같아지는 출력 전압 찾기'],
       lead:['Start at 0.40 V. Change only the PMOS strength. Where does the red dot move on each plot?','입력을 0.40 V로 두고 PMOS의 전류 구동 능력만 바꿔 보세요. 두 그래프의 빨간 점은 각각 어디로 움직일까요?'],
       controls:[['x','Input','입력 전압',0,.8,.005,.4,'V'],['b','PMOS / NMOS β','PMOS / NMOS β',.5,1.5,.05,1,'×']],
-      render:({x,b},ko)=>{
-        const n=y=>ids(x-.25,y),p=y=>ids(.55-x,.8-y,b),y=dc(x,b);
-        // Expand the low-current area with a labeled square-root scale.
-        const ticks=[0,1,4,9,16,25,36,49,64,81,100,121,144,169,196,225,256];
-        const graph=plot({x:[0,.8],y:[0,16],xticks:axis,yticks:ticks.filter((v,i)=>i%2===0).map(Math.sqrt),height:380,
-          xlabel:'Trial output (V)',ylabel:'Current (µA)  ·  square-root scale',
-          series:[{name:'NMOS',points:curve(0,.8,t=>Math.sqrt(n(t))),color:blue},{name:'PMOS',points:curve(0,.8,t=>Math.sqrt(p(t))),color:orange,dash:'8 4'}],
-          dots:[{x:y,y:Math.sqrt(n(y)),color:red,r:6}]}).replace(/(text-anchor="end"[^>]*>)(\d+)(<\/text>)/g,(_,a,z,e)=>a+z*z+e);
+      sharedY:true,
+      render:(input,ko,other=input)=>{
+        const {x,b}=input,n=y=>ids(x-.25,y),p=y=>ids(.55-x,.8-y,b),y=dc(x,b);
+        // The NMOS current peaks at Vout = VDD, the PMOS current at Vout = 0.
+        // Use a few linear ranges, shared by both curves and any pinned case.
+        const peak=({x,b})=>Math.max(ids(x-.25,.8),ids(.55-x,.8,b));
+        const max=Math.max(peak(input),peak(other));
+        const top=[10,15,20,25,30,40,50,60,80,100,125,150,200,250].find(v=>v>=max);
+        const graph=plot({x:[0,.8],y:[0,top],xticks:axis,yticks:[0,1,2,3,4,5].map(i=>top*i/5),height:380,
+          xlabel:'Trial output (V)',ylabel:'Current (µA)  ·  0–'+top,
+          series:[{name:'NMOS',points:curve(0,.8,n,240),color:blue},{name:'PMOS',points:curve(0,.8,p,240),color:orange,dash:'8 4'},
+            {color:red,width:1.7,dash:'4 4',points:[[y,0],[y,n(y)]]}],
+          dots:[{x:y,y:n(y),color:red,r:6}]});
         return {charts:[graph,vtc(b,x)],readout:'Vout = '+y.toFixed(4)+' V · I = '+n(y).toFixed(3)+' µA',
-          note:ko?'위 그래프에서 전류가 같은 지점의 가로 좌표가 아래 그래프에서는 세로 좌표입니다. 작은 전류도 구분하도록 전류 축에 제곱근 눈금을 썼습니다.':'The horizontal coordinate of the intersection becomes the vertical coordinate below. A square-root scale separates the small currents.'};
+          note:ko?'위 그래프에서 두 전류가 같을 때의 출력 전압을 가로축에서 읽어 보세요. 아래 그래프에서는 같은 값을 세로축에 표시합니다.':'Read the output voltage at the intersection on the horizontal axis. The same voltage appears on the vertical axis below.'};
       }
     },
     '03':{
@@ -246,12 +257,12 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
         else if(s>0) why=['The drain rises more slowly than the gate. Only the difference in their slopes drives current through the coupling branch.','Drain 전압이 gate 전압보다 느리게 올라갑니다. 두 전압의 기울기 차이에 비례해 coupling 쪽에 전류가 흐릅니다.'];
         else if(overlap===0) why=['The two edges no longer overlap. The falling drain draws '+drainOnly+' µA from the gate driver in a separate interval. Separating the edges reduces the peak, not the net charge.','두 전압이 변하는 시간이 겹치지 않습니다. Drain 전압이 내려갈 때는 driver에서 '+drainOnly+' µA가 따로 흐릅니다. 두 구간을 분리하면 최대 전류는 줄지만 총전하량은 같습니다.'];
         else why=['For '+overlap+' ps the gate rises while the drain falls. The falling drain adds '+drainOnly+' µA to the current drawn from the driver during that interval.','두 전압이 '+overlap+' ps 동안 서로 반대 방향으로 변합니다. 그동안 driver는 drain 전압이 일정할 때보다 '+drainOnly+' µA를 더 공급합니다.'];
-        return {inactive,charts:[plot({...a,y:[-.05,.85],yticks:axis,ylabel:'Voltage (V)',series:[{name:'Gate',points:curve(0,80,g,80),color:blue,width:5},{name:'Drain',points:curve(0,80,z,80),color:orange,dash:'7 4'}]}),
-          plot({...a,height:390,y:[-52,132],yticks:[-40,-20,0,40,80,120],ylabel:'Gate current (µA)',series:[
+        return {inactive,charts:[plot({...a,y:[0,.8],yticks:axis,ylabel:'Voltage (V)',series:[{name:'Gate',points:curve(0,80,g,80),color:blue,width:5},{name:'Drain',points:curve(0,80,z,80),color:orange,dash:'7 4'}]}),
+          plot({...a,height:390,y:[-40,120],yticks:[-40,0,40,80,120],ylabel:'Gate current (µA)',series:[
             {points:p.map(([t,i])=>[t,Math.min(i,0)]),shade:'#f9cbd9',width:0},
             {points:p.map(([t,i])=>[t,Math.max(i,0)]),shade:'#e1eff9',width:0},
             {name:'Total current',points:p,color:red}]}),
-          plot({...a,y:[-.9,2.5],yticks:[-.8,0,.8,1.6,2.4],ylabel:'Gate charge change (fC)',series:[{name:'Total',points:ts.map(t=>[t,q(t)]),color:blue,width:5},{name:'Coupling only',points:ts.map(t=>[t,q(t)-g(t)]),color:orange,dash:'7 4'}]})],
+          plot({...a,y:[-.8,2.4],yticks:[-.8,0,.8,1.6,2.4],ylabel:'Gate charge change (fC)',series:[{name:'Total',points:ts.map(t=>[t,q(t)]),color:blue,width:5},{name:'Coupling only',points:ts.map(t=>[t,q(t)-g(t)]),color:orange,dash:'7 4'}]})],
           readout:'ΔQg = '+q(80).toFixed(2)+' fC · Imax = '+Math.max(...p.map(v=>v[1])).toFixed(1)+' µA',
           note:why[ko?1:0]};
       }

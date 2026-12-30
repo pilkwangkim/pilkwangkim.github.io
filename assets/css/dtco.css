@@ -46,6 +46,7 @@ article .content .dtco-lab h3 {font-size:1.16rem;line-height:1.42;margin:0 0 .45
 .dtco-notebook {font-size:.92rem}
 @container dtcolab (min-width:620px) {
  .dtco-desk{grid-template-columns: minmax(0, 29%) minmax(0,1fr);gap:.9rem}
+ .dtco-snapshot .dtco-charts{width:calc(71% - .9rem);margin-inline:calc(29% + .9rem) 0}
  .dtco-controls{position:sticky;top:4rem;align-self:start}
  .dtco-label{flex-wrap:wrap;row-gap:.15rem}
 }
