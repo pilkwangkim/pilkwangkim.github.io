@@ -42,7 +42,7 @@ module.exports = ({svg,rect,line,text,arrow,circle,poly,logic,palette},a)=>{
     for(const [i,parts] of [[0,[36,24,24,24,36]],[1,[36,18,12,18,36]]]){
       let x=origin,y=62+177*i;
       const total=parts.reduce((t,v)=>t+v,0);
-      b+=left(x,y-29,(i?'(b)  ':'(a)  ')+(total/24)+' tracks  ·  '+total+' nm',ink,21);
+      b+=left(x,y-29,(i?'(b)  ':'(a)  ')+(total/24)+' tracks ('+total+' nm)',ink,21);
       parts.forEach((p,j)=>{
         const w=p*scale,c=[muted,blue,violet,orange,muted][j];
         b+=rect(x,y,w,68,[gray,pale,sand,peach,gray][j],paper,0,0);

@@ -163,7 +163,7 @@
 </ns0:g>
 </ns0:g>
 </ns0:svg>
-<text x="35.00" y="281.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#607482" text-anchor="start">Uniform external F &gt; 0 · positive constant mass · zero initial mean velocity</text>
+<text x="35.00" y="281.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#607482" text-anchor="start">Uniform external F &gt; 0, positive constant mass, zero initial mean velocity</text>
 <ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" xmlns:ns1="http://www.w3.org/1999/xlink" version="1.1" width="207.573" height="33.704" viewBox="77.180573 54.020502 69.191062 11.234791" x="166.213" y="311.000" preserveAspectRatio="xMidYMin meet" data-latex="\Delta x_0\,|\psi_{\rm env}(x,t)|^2" data-font-size="30.000">
 <ns0:defs>
 <ns0:path id="packet-density-axis-g0-106" d="M1.58406-7.113325C1.58406-7.292653 1.58406-7.47198 1.384807-7.47198S1.185554-7.292653 1.185554-7.113325V2.132005C1.185554 2.311333 1.185554 2.49066 1.384807 2.49066S1.58406 2.311333 1.58406 2.132005V-7.113325Z" />

@@ -81,7 +81,7 @@ module.exports = ({svg,rect,line,text,arrow,circle,path,palette},a)=>{
   }
   a['04'].diagrams.push({draw:terms,
     alt:['Three capacitors join three transistor terminals.','소자의 세 단자 사이에 연결한 capacitor 세 개.'],
-    caption:['Only two branches meet the gate. The drain–source branch adds output charge without a direct contribution to Cgg.','Gate에는 두 갈래만 연결됩니다. Drain과 source 사이의 capacitor는 출력의 전하량에 영향을 주지만 Cgg에는 직접 들어가지 않습니다.']});
+    caption:['Only two branches meet the gate. The drain-source branch adds output charge without a direct contribution to Cgg.','Gate에는 두 갈래만 연결됩니다. Drain과 source 사이의 capacitor는 출력의 전하량에 영향을 주지만 Cgg에는 직접 들어가지 않습니다.']});
   a['06'].diagrams.push({draw:branches,
     alt:['A driver feeds one equal-size inverter in FO1 and four in FO4. The three extra inverters in FO4 have open outputs.','FO1에서는 같은 크기의 inverter 하나를, FO4에서는 네 개를 구동합니다. 추가한 세 inverter의 출력은 다른 곳에 연결하지 않습니다.'],
     caption:['Only the orange inverter continues the ring. Three gray replicas raise the input load from 1 × Cin to 4 × Cin without adding stages to the loop. The totals exclude wire capacitance and the driver’s own output capacitance.','Ring에서 신호가 다음 단계로 전달되는 경로에는 주황색 inverter만 있습니다. 회색 inverter 세 개를 더 연결하면 입력 쪽 load는 1 × Cin에서 4 × Cin으로 늘지만 ring의 단계 수는 그대로입니다. 여기에는 배선과 driver 자체의 output capacitance는 포함하지 않았습니다.']});

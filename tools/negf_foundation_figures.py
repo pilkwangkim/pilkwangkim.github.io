@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce NEGF figures 1–4 with article-size desktop/mobile typography.
+"""Reproduce NEGF figures 1-4 with article-size desktop/mobile typography.
 
 Data and equations follow cells 2, 4, 6, 10, 17 and 19 of:
 https://github.com/pilkwangkim/Physics/blob/7fd9f32c390e117ab6b04bb7f787fc5b43c959e2/negf_from_scratch.ipynb

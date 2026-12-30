@@ -10,13 +10,13 @@ Registry entry:
 NAME-CONCEPT:
   bundle: NAME
   title: {en: "Short title", ko: "짧은 제목"}
-  note: {en: "Precise model/data conditions.", ko: "정확한 모형·자료 조건."}
+  note: {en: "Precise model/data conditions.", ko: "정확한 모형과 자료 조건."}
   data: [/assets/path/to/optional-public-data.json]
 ```
 
 Browser bundle registers factories with `window.ArticleLabs.register('NAME-CONCEPT', ctx => {...})`. An async factory is supported. Pure functions should also be exposed through `module.exports` for Node verification; no DOM initialization in Node.
 
-The context has `root`, `ui` (controls), `view` (charts/content), `metrics` and `status` (a status paragraph). Keep the main view compact, ideally 1–2 plots or a bounded stepper. Fields and readouts live beside the view on wide screens. The common header supplies Reset.
+The context has `root`, `ui` (controls), `view` (charts/content), `metrics` and `status` (a status paragraph). Keep the main view compact, ideally 1-2 plots or a bounded stepper. Fields and readouts live beside the view on wide screens. The common header supplies Reset.
 
 - `ctx.text(en, ko)` returns the current language string; `ctx.ko` is boolean.
 - `ctx.el(tag, attrs = {}, children = [])` creates HTML; children may be a string, node or array. Set event listeners normally. `class` is an ordinary attribute. No inline event attributes/HTML strings.

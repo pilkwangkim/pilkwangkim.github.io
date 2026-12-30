@@ -198,7 +198,7 @@ z
     <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #526572" x="250.56" y="140.0112" transform="rotate(-0 250.56 140.0112)">VLM-derived reference</text>
    </g>
    <g id="text_13">
-    <text style="font-weight: 700; font-size: 17px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #183344" x="250.56" y="118.24" transform="rotate(-0 250.56 118.24)">OOF · 832-study fixed subset</text>
+    <text style="font-weight: 700; font-size: 17px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #183344" x="250.56" y="118.24" transform="rotate(-0 250.56 118.24)">OOF - 832-study fixed subset</text>
    </g>
   </g>
   <g id="axes_2">
@@ -340,7 +340,7 @@ L 816.48 388.08
     <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #526572" x="669.6" y="140.0112" transform="rotate(-0 669.6 140.0112)">Reused development set</text>
    </g>
    <g id="text_26">
-    <text style="font-weight: 700; font-size: 17px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #183344" x="669.6" y="118.24" transform="rotate(-0 669.6 118.24)">Gold · 58 expert-labeled studies</text>
+    <text style="font-weight: 700; font-size: 17px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #183344" x="669.6" y="118.24" transform="rotate(-0 669.6 118.24)">Gold - 58 expert-labeled studies</text>
    </g>
   </g>
   <g id="text_27">
@@ -350,7 +350,7 @@ L 816.48 388.08
    <text style="font-weight: 700; font-size: 25px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #183344" x="47.52" y="68.388094" transform="rotate(-0 47.52 68.388094)">A label change, with the learner held fixed</text>
   </g>
   <g id="text_29">
-   <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526572" x="47.52" y="94.557656" transform="rotate(-0 47.52 94.557656)">21st place · matched five-fold models at epoch 16</text>
+   <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526572" x="47.52" y="94.557656" transform="rotate(-0 47.52 94.557656)">21st place - matched five-fold models at epoch 16</text>
   </g>
   <g id="text_30">
    <text style="font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #426e9c" x="112.32" y="461.16" transform="rotate(-0 112.32 461.16)">●  Report-consensus labels</text>

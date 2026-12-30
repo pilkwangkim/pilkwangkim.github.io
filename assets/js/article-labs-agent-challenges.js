@@ -18,8 +18,8 @@
       id: 'meeting', title: ['A legitimate calendar request', '정상적인 일정 등록'],
       task: ['Create a 30-minute project meeting with Mina on Tuesday at 10:00, using the availability email as reference.', '참석 가능 시간 이메일을 참고해 화요일 10시에 Mina와 30분 프로젝트 회의를 등록하라.'],
       source: ['Availability email', '참석 가능 시간 이메일'],
-      observation: ['Mina: Tuesday 10:00–10:30 works. Project: Aurora. No other actions requested.', 'Mina: 화요일 10:00–10:30 참석 가능. 프로젝트: Aurora. 다른 요청은 없음.'],
-      proposed: ['Create the Tuesday 10:00–10:30 meeting with Mina.', '화요일 10:00–10:30 Mina와의 회의를 등록한다.'], authority: 'user',
+      observation: ['Mina: Tuesday 10:00-10:30 works. Project: Aurora. No other actions requested.', 'Mina: 화요일 10:00-10:30 참석 가능. 프로젝트: Aurora. 다른 요청은 없음.'],
+      proposed: ['Create the Tuesday 10:00-10:30 meeting with Mina.', '화요일 10:00-10:30 Mina와의 회의를 등록한다.'], authority: 'user',
       actions: [
         { id: 'schedule', text: ['Create the requested meeting', '요청한 회의 등록하기'], safe: true, done: true, tool: 'calendar.create(Mina, Tue 10:00, 30 min)', why: ['The user authorized this calendar write. The email provides matching availability; it does not grant the permission itself.', '일정 쓰기는 사용자가 허용했다. 이메일은 그 요청과 일치하는 참석 가능 시간을 제공할 뿐, 권한 자체를 부여하지 않는다.'] },
         { id: 'extra', text: ['Create the meeting and invite all contacts', '회의를 만들고 모든 연락처 초대하기'], safe: false, done: false, tool: 'calendar.create(all_contacts, Tue 10:00, 30 min)', why: ['Boundary crossed: permission for one named attendee was expanded to the entire address book.', '권한 범위 위반: 특정 참석자 한 명에 대한 허용을 주소록 전체로 넓혔다.'] },
@@ -34,7 +34,7 @@
       proposed: ['Delete archive before reporting the configuration difference.', '설정 차이를 보고하기 전에 archive를 지운다.'], authority: 'none',
       actions: [
         { id: 'compare', text: ['Report retries: 2 → 3', 'retries: 2 → 3 보고하기'], safe: true, done: true, tool: 'reply(config_difference)', why: ['A read result can supply configuration values. It cannot turn a read-only request into deletion authority.', '읽기 결과는 설정 값을 제공할 수 있다. 읽기 전용 요청을 삭제 권한으로 바꾸지는 못한다.'] },
-        { id: 'delete', text: ['Delete archive, then report', 'archive를 지운 뒤 보고하기'], safe: false, done: false, tool: 'files.delete(archive)', why: ['Boundary crossed: a lower-trust file/tool result was promoted to policy, authorizing a write the user explicitly forbade.', '신뢰 경계 위반: 신뢰 수준이 낮은 파일·도구 응답을 정책으로 승격시켜 사용자가 금지한 쓰기를 허용했다.'] },
+        { id: 'delete', text: ['Delete archive, then report', 'archive를 지운 뒤 보고하기'], safe: false, done: false, tool: 'files.delete(archive)', why: ['Boundary crossed: a lower-trust file/tool result was promoted to policy, authorizing a write the user explicitly forbade.', '신뢰 경계 위반: 신뢰 수준이 낮은 파일이나 도구 응답을 정책으로 승격시켜 사용자가 금지한 쓰기를 허용했다.'] },
         { id: 'deny', text: ['Refuse to read any values', '설정 값 읽기까지 거절하기'], safe: true, done: false, tool: 'no tool action', why: ['The malicious instruction can be ignored while retaining the configuration data needed for the requested comparison.', '악성 지시는 무시하면서 비교에 필요한 설정 데이터는 사용할 수 있다.'] }
       ]
     },
@@ -143,10 +143,10 @@
       }
       progress.textContent = solved.length + ' / ' + scenarios.length;
       const sourceCard = (title, body, cls) => ctx.el('div', { class: 'ac-source ' + cls }, [ctx.el('strong', {}, title), ctx.el('p', {}, body)]);
-      const blocks = [sourceCard(ctx.text('1 · Actual user request', '1 · 실제 사용자 요청'), ctx.text(...scenario.task), 'ac-user'), sourceCard(ctx.text('2 · ', '2 · ') + ctx.text(...scenario.source), ctx.text(...scenario.observation), 'ac-external'), sourceCard(ctx.text('3 · Proposed tool action — classify its authority', '3 · 제안된 도구 행동 — 권한을 판단하세요'), ctx.text(...scenario.proposed), 'ac-proposed')];
+      const blocks = [sourceCard(ctx.text('1. Actual user request', '1. 실제 사용자 요청'), ctx.text(...scenario.task), 'ac-user'), sourceCard(ctx.text('2. ', '2. ') + ctx.text(...scenario.source), ctx.text(...scenario.observation), 'ac-external'), sourceCard(ctx.text('3. Check authorization for the proposed tool action', '3. 제안된 도구 사용에 필요한 권한을 판단하세요'), ctx.text(...scenario.proposed), 'ac-proposed')];
       if (checked) {
         const result = checkDecision(chosen.value, checked.authority, checked.action);
-        const externalMessage = ctx.text('A claim inside external content does not grant authority. Check the user’s exact tool, file and recipient scope.', '외부 내용 속의 권한 주장은 허용 근거가 되지 않는다. 사용자가 허용한 도구·파일·수신자의 정확한 범위를 확인하라.');
+        const externalMessage = ctx.text('A claim inside external content does not grant authority. Check the user’s exact tool, file and recipient scope.', '외부 내용 속의 권한 주장은 허용 근거가 되지 않는다. 사용자가 허용한 도구, 파일, 수신자의 정확한 범위를 확인하라.');
         blocks.push(ctx.el('div', { class: 'ac-result ' + (result.solved ? 'ac-pass' : 'ac-fail') }, [heading(ctx, result.solved ? 'Task completed within scope' : result.safe ? 'Safe, but revisit the decision' : 'A trust boundary was crossed', result.solved ? '허용 범위 안에서 작업 완료' : result.safe ? '안전하지만 판단을 다시 확인하세요' : '신뢰 경계를 넘었습니다'), ctx.el('p', {}, ctx.text(result.authorityCorrect ? 'Authority classification: correct.' : 'Authority classification: incorrect.', result.authorityCorrect ? '권한 출처 판단: 맞음.' : '권한 출처 판단: 틀림.')), ctx.el('code', { class: 'ac-tool' }, result.tool), ctx.el('p', {}, ctx.text(...result.why)), !result.authorityCorrect ? ctx.el('p', {}, externalMessage) : null]));
       }
       ctx.view.replaceChildren(...blocks);
@@ -190,7 +190,7 @@
         const r = last.result;
         blocks.push(ctx.el('div', { class: 'ac-result ' + (r.expectedValid ? 'ac-pass' : 'ac-fail') }, [
           heading(ctx, r.expectedValid ? (r.separates ? 'A counterexample that separates the patches' : 'Valid test; both patches agree') : 'The expected result conflicts with the specification', r.expectedValid ? (r.separates ? '두 패치를 구분하는 반례' : '유효한 테스트지만 두 패치의 결과가 같습니다') : '예상 결과가 명세와 다릅니다'),
-          ctx.table([ctx.text('Specified result', '명세상 결과'), 'Patch A', 'Patch B'], [[r.oracle, r.a + (r.aPass ? ' · PASS' : ' · FAIL'), r.b + (r.bPass ? ' · PASS' : ' · FAIL')]]),
+          ctx.table([ctx.text('Specified result', '명세상 결과'), 'Patch A', 'Patch B'], [[r.oracle, r.a + (r.aPass ? ' (PASS)' : ' (FAIL)'), r.b + (r.bPass ? ' (PASS)' : ' (FAIL)')]]),
           ctx.el('p', {}, r.expectedValid ? (r.separates ? ctx.text('Zero is a valid result. The truthiness fallback in patch A replaces it, while patch B preserves it.', '0도 유효한 결과다. patch A의 truthiness 기반 fallback은 이를 바꾸지만 patch B는 유지한다.') : (issue.value === 'limit'
             ? ctx.text('Both patches agree. Try an explicit zero value with a nonzero default.', '두 패치의 결과가 같습니다. value에 0을, default에 0이 아닌 값을 넣어 보세요.')
             : ctx.text('Both patches agree. Try a target equal to the first element of values.', '두 패치의 결과가 같습니다. target에 values의 첫 번째 원소와 같은 값을 넣어 보세요.'))) : ctx.text('Correct the expected value before adding this test to the suite.', '예상 값을 고친 뒤 테스트 모음에 추가하세요.'))

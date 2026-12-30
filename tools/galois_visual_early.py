@@ -141,7 +141,7 @@ def fig03(mobile):
     _double_arc(ax, -r3, r3, 1.75, GOLD)
     label(ax, 0, 1.02, r"$\sigma$", color=BLUE, ha="center", size=26)
     label(ax, 0, 1.64, r"$\tau$", color=GOLD, ha="center", size=26)
-    ax2 = panel(fig, rects[1], "(b) Invalid swap · zoom")
+    ax2 = panel(fig, rects[1], "(b) Invalid swap (zoom)")
     ax2.axis("off"); ax2.set_xlim(1.24, 1.91); ax2.set_ylim(-.96, 1.98)
     arrow(ax2, (1.25, 0), (1.9, 0), color=GRID, lw=1.2, scale=12)
     for a, c, text in [(r2, BLUE, r"$\sqrt{2}$"), (r3, GOLD, r"$\sqrt{3}$")]:

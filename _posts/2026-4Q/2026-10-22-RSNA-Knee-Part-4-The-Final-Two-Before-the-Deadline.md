@@ -52,7 +52,7 @@ Two complete reproductions of public recipes expanded the clean comparison furth
 
 These results supported reproducing a coherent learning system when its components plausibly worked together. Input geometry determines what the encoder sees; the attention head determines which features contribute to each finding; supervision determines the distinctions those features learn. Changing all three means that the observed improvement cannot be assigned to the backbone alone. It can nevertheless establish a stronger model family to combine with independently trained alternatives.
 
-Teacher supervision produced a different kind of candidate. **N-T\*** scored **0.951** on October 16. Its targets included predictions whose ancestry did not preserve the exclusions needed for clean student OOF, so I treated it as final-only. Combining the full-field and 2.5D-window T\* students scored **0.950**, below N-T\* alone. Two successful students did not imply an improved average: their common teacher content could reinforce similar rankings while their remaining differences hurt useful positive–negative pairs.
+Teacher supervision produced a different kind of candidate. **N-T\*** scored **0.951** on October 16. Its targets included predictions whose ancestry did not preserve the exclusions needed for clean student OOF, so I treated it as final-only. Combining the full-field and 2.5D-window T\* students scored **0.950**, below N-T\* alone. Two successful students did not imply an improved average: their common teacher content could reinforce similar rankings while their remaining differences hurt useful positive-negative pairs.
 
 I use two kinds of evidence when selecting predictions. For clean models, I compare combinations on the same held-out studies and evaluate the selection procedure across folds. A complete mixture containing public or teacher-derived predictions cannot be assessed that way, so it needs a separate test comparison. This distinction identifies the evidence behind a choice rather than prohibiting a useful predictor.
 
@@ -191,7 +191,7 @@ I give the K-W2 local result weight because it holds the other predictions fixed
 ![Local improvement and the opposite Public difference for K-W2]({{ site.baseurl }}/assets/img/posts/rsna-knee-series/part4-evidence.png){: width="1920" height="1040" }
 _Figure 5. K-W2 minus K-W: the local primary difference is about +0.00095, with its saved conditional interval, while displayed Public changes by −0.001. The interval concerns the local comparison; it does not measure Public noise or the probability of a Private reversal._
 
-Why could another seed help locally and hurt elsewhere? For a probability blend, with $m$ indexing its probability components, the margin on a positive–negative pair is
+Why could another seed help locally and hurt elsewhere? For a probability blend, with $m$ indexing its probability components, the margin on a positive-negative pair is
 
 $$
 D_{ab}=\sum_m w_m\bigl[p_m(x_a^+)-p_m(x_b^-)\bigr].

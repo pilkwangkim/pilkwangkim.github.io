@@ -1,4 +1,4 @@
-"""Decision diagrams for the ISPD 2027 article, sections 9–11."""
+"""Decision diagrams for the ISPD 2027 article, sections 9-11."""
 
 from ispd27_art import BLUE, Fig, GRID, INK, MUTED, PALE, RED, TEAL, WHITE
 

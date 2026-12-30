@@ -1,10 +1,10 @@
 rsna-ranking:
   bundle: rsna
-  title: {en: "Move a study, change the pairs", ko: "검사 점수와 양성·음성 쌍의 순위"}
-  note: {en: "Eight synthetic studies, four positive and four negative; ties receive half credit. The threshold does not enter AUC.", ko: "가상 검사 8개 중 양성·음성은 각각 4개입니다. 동점은 0.5점이며, 판정 임계값은 AUC에 들어가지 않습니다."}
+  title: {en: "Move a study, change the pairs", ko: "검사 점수와 양성과 음성으로 이룬 쌍의 순위"}
+  note: {en: "Eight synthetic studies, four positive and four negative; ties receive half credit. The threshold does not enter AUC.", ko: "가상 검사 8개 중 양성과 음성은 각각 4개입니다. 동점은 0.5점이며, 판정 임계값은 AUC에 들어가지 않습니다."}
 rsna-geometry:
   bundle: rsna
-  title: {en: "Field of view, sampling and cache", ko: "시야·sampling·cache의 관계"}
+  title: {en: "Field of view, sampling and cache", ko: "시야, sampling, cache의 관계"}
   note: {en: "Schematic structures, assumed through-plane coverage and uniform sampling. Each panel uses its own scale. Cache is the leading uint8 term for 4,407 studies and six slots, without overhead; it does not estimate runtime or AUC.", ko: "구조물과 slice 방향의 범위는 예시로 정했습니다. 두 그림의 축척은 서로 다릅니다. Cache는 검사 4,407개와 슬롯 6개의 uint8 주요 항으로 overhead를 제외하며, 실행 시간이나 AUC를 추정하지 않습니다."}
 rsna-target-loss:
   bundle: rsna
@@ -17,10 +17,10 @@ rsna-window-loss:
 rsna-reference-objective:
   bundle: rsna
   title: {en: "Which reference controls the objective?", ko: "어떤 기준이 목적함수를 결정하는가"}
-  note: {en: "Two recorded ensembles evaluated against Rules v1, Opus and GPT. Values retain the article's displayed precision; no intermediate ensemble score is inferred.", ko: "기록된 ensemble 두 개를 Rules v1·Opus·GPT로 평가한 값입니다. 원문의 표시 정밀도를 유지하며 중간 조합의 점수를 추정하지 않습니다."}
+  note: {en: "Two recorded ensembles evaluated against Rules v1, Opus and GPT. Values retain the article's displayed precision; no intermediate ensemble score is inferred.", ko: "기록된 ensemble 두 개를 Rules v1, Opus, GPT로 평가한 값입니다. 원문의 표시 정밀도를 유지하며 중간 조합의 점수를 추정하지 않습니다."}
 rsna-ensemble:
   bundle: rsna
-  title: {en: "Members, reducers and family shares", ko: "Member·집계 연산·계열별 비중"}
+  title: {en: "Members, reducers and family shares", ko: "Member, 집계 연산, 계열별 비중"}
   note: {en: "Six synthetic studies, two families and two members per family. Percentile ranks are computed across studies separately for each member; outer family shares sum to one.", ko: "가상 검사 6개, 계열 2개, 계열당 member 2개입니다. Percentile rank는 각 member의 검사 사이에서 계산하며 최종 계열 비중의 합은 1입니다."}
 rsna-budget:
   bundle: rsna
@@ -33,5 +33,5 @@ rsna-teacher-folds:
 rsna-history:
   bundle: rsna
   data: [/assets/img/posts/rsna-knee-series/part5-submission-history.csv]
-  title: {en: "Explore the paired submission history", ko: "동일 제출의 Public·Private 기록 탐색"}
+  title: {en: "Explore the paired submission history", ko: "동일 제출의 Public과 Private 기록 탐색"}
   note: {en: "Bundled October 23 CSV: 154 paired numerical outcomes at Kaggle's three-decimal display precision. Private scores are retrospective. Public-best team rank and selected-submission scores are distinct.", ko: "10월 23일 CSV의 수치 점수 쌍 154개이며 Kaggle의 소수 셋째 자리 표시 정밀도입니다. Private는 사후 결과입니다. 팀 Public 최고 순위와 선택한 제출의 점수는 구분합니다."}

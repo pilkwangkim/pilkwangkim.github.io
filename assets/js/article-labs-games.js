@@ -83,7 +83,7 @@
     ctx.onChange(() => {
       const source = [8, 20], theta = number(phase) * Math.PI / 180, w = number(omega), n = number(ships), t = number(playhead), now = orbitPosition(theta, w, 0), current = routeGeometry(source, now, n), future = intercept(source, n, theta, w), target = orbitPosition(theta, w, t);
       speed.textContent = ctx.format(fleetSpeed(n), 3); eta.textContent = future ? `${future.turns} ${ctx.text('turns', '턴')}` : ctx.text('None within 80 turns', '80턴 안에 없음');
-      safety.textContent = current.safe ? ctx.text(`Sun-safe; static ETA ${current.turns}`, `태양 통과 없음·정적 ETA ${current.turns}`) : ctx.text('Blocked by sun margin', '태양 안전 여유에 막힘');
+      safety.textContent = current.safe ? ctx.text(`Sun-safe; static ETA ${current.turns}`, `태양 통과 없음, 정적 ETA ${current.turns}`) : ctx.text('Blocked by sun margin', '태양 안전 여유에 막힘');
       ctx.view.replaceChildren();
       const svg = ctx.svg('svg', { class: 'al-chart', viewBox: '0 0 300 260', role: 'img', 'aria-label': ctx.text('Straight fleet routes and a rotating target', '직선 함대 경로와 공전하는 목표') }), xy = p => [30 + 2.4 * p[0], 250 - 2.4 * p[1]];
       const circle = (p, radius, attrs) => { const [cx, cy] = xy(p); svg.append(ctx.svg('circle', { cx, cy, r: radius * 2.4, ...attrs })); };
@@ -99,8 +99,8 @@
       circle(source, 3, { fill: 'var(--al-blue)' }); circle(now, 2, { fill: 'none', stroke: 'var(--al-muted)', 'stroke-dasharray': '3 2' }); circle(target, 2, { fill: 'var(--al-gold)' });
       ctx.view.append(svg);
       const actualAtCurrentETA = orbitPosition(theta, w, current.turns), miss = Math.hypot(current.end[0] - actualAtCurrentETA[0], current.end[1] - actualAtCurrentETA[1]);
-      ctx.view.append(ctx.table([ctx.text('Route', '경로'), ctx.text('ETA', 'ETA'), ctx.text('Aim point', '조준 위치')], [[ctx.text('Current-position aim', '현재 위치 조준'), current.turns, now.map(x => ctx.format(x, 1)).join(', ')], [ctx.text('Future intercept', '미래 intercept'), future ? future.turns : '—', future ? future.target.map(x => ctx.format(x, 1)).join(', ') : '—']]));
-      ctx.status.textContent = ctx.text(`Gold: target at turn ${t}. Blue: safe future aim; dashed gray/red: current-position aim. At the static ETA its endpoint is ${ctx.format(miss, 1)} units from the moving target center. Search requires ceil(D/v)=T exactly.`, `금색은 ${t}턴의 목표, 파랑은 안전한 미래 조준, 회색·빨강 점선은 현재 위치 조준입니다. 정적 ETA에서 그 경로 끝점과 이동한 목표 중심의 거리는 ${ctx.format(miss, 1)}입니다. 탐색은 ceil(D/v)=T를 정확히 만족해야 합니다.`);
+      ctx.view.append(ctx.table([ctx.text('Route', '경로'), ctx.text('ETA', 'ETA'), ctx.text('Aim point', '조준 위치')], [[ctx.text('Current-position aim', '현재 위치 조준'), current.turns, now.map(x => ctx.format(x, 1)).join(', ')], [ctx.text('Future intercept', '미래 intercept'), future ? future.turns : '-', future ? future.target.map(x => ctx.format(x, 1)).join(', ') : '-']]));
+      ctx.status.textContent = ctx.text(`Gold: target at turn ${t}. Blue: safe future aim; dashed gray/red: current-position aim. At the static ETA its endpoint is ${ctx.format(miss, 1)} units from the moving target center. Search requires ceil(D/v)=T exactly.`, `금색은 ${t}턴의 목표, 파랑은 안전한 미래 조준, 회색과 빨간색 점선은 현재 위치 조준입니다. 정적 ETA에서 그 경로 끝점과 이동한 목표 중심의 거리는 ${ctx.format(miss, 1)}입니다. 탐색은 ceil(D/v)=T를 정확히 만족해야 합니다.`);
     });
   });
 
@@ -112,14 +112,14 @@
     const margin = ctx.metric('Turn / factory margin', '턴 / Factory 여유'), energy = ctx.metric('Energy F / S', '에너지 F / S'), cooldown = ctx.metric('Jump cooldown', 'Jump cooldown');
     const messages = { start: ['Choose an action, then advance one turn.', '행동을 고른 뒤 한 턴 진행하세요.'], ended: ['The factory is below the boundary. Reset the board.', 'Factory가 경계 아래입니다. 보드를 초기화하세요.'], idle: ['Unit idles.', '유닛이 대기합니다.'], missing: ['The selected unit has left the board.', '선택한 유닛이 보드를 벗어났습니다.'], 'not-adjacent': ['Transfer requires an adjacent ally.', '전달하려면 아군이 인접해야 합니다.'], transfer: ['Energy moves; the source body stays in its cell.', '에너지는 옮겨지고 source의 몸체는 그대로 남습니다.'], unknown: ['Unknown action becomes idle.', '알 수 없는 행동은 대기가 됩니다.'], energy: ['After upkeep, energy cannot pay the action cost.', '유지비를 낸 뒤 행동 비용을 감당하지 못합니다.'], cooldown: ['Jump is unavailable for this unit or cooldown.', '이 유닛이나 cooldown 상태에서는 jump할 수 없습니다.'], outside: ['The destination is outside the safe board.', '도착점이 안전한 보드 바깥입니다.'], occupied: ['The destination has a friendly blocker.', '도착점에 아군이 막고 있습니다.'], wall: ['A known wall blocks this edge.', '알고 있는 벽이 이 edge를 막습니다.'], jump: ['Jump gains two rows and spends cooldown.', 'Jump로 두 줄을 전진하고 cooldown을 사용했습니다.'], move: ['The unit moves one cell.', '유닛이 한 칸 이동했습니다.'] };
     function render() {
-      margin.textContent = `${state.turn} / ${state.factory.pos[1] - state.south}`; energy.textContent = `${state.factory.energy} / ${state.scout ? state.scout.energy : '—'}`; cooldown.textContent = String(state.jumpCooldown);
+      margin.textContent = `${state.turn} / ${state.factory.pos[1] - state.south}`; energy.textContent = `${state.factory.energy} / ${state.scout ? state.scout.energy : '-'}`; cooldown.textContent = String(state.jumpCooldown);
       ctx.view.replaceChildren();
       const svg = ctx.svg('svg', { class: 'al-chart', viewBox: '0 0 320 260', role: 'img', 'aria-label': ctx.text('Authored five by five survival board', '작성한 5×5 생존 보드') }), pos = p => [50 + p[0] * 44, 230 - p[1] * 44];
       for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) { const [x, y] = pos([c, r]); svg.append(ctx.svg('rect', { x, y: y - 44, width: 44, height: 44, fill: r < state.south ? 'var(--al-red)' : 'var(--al-muted)', 'fill-opacity': r < state.south ? .3 : .07, stroke: 'var(--al-muted)', 'stroke-width': .6 })); }
       mazeWalls.forEach(([a]) => { const [x, y] = pos(a); svg.append(ctx.svg('line', { x1: x, x2: x + 44, y1: y - 44, y2: y - 44, stroke: 'var(--al-red)', 'stroke-width': 5 })); });
       ['factory', 'scout'].forEach(id => { const unit = state[id]; if (!unit) return; const [x, y] = pos(unit.pos); svg.append(ctx.svg('circle', { cx: x + 22, cy: y - 22, r: 16, fill: 'none', stroke: id === 'factory' ? 'var(--al-blue)' : 'var(--al-gold)', 'stroke-width': 3, opacity: state.lost && id === 'factory' ? .25 : 1 })); svg.append(ctx.svg('text', { x: x + 22, y: y - 15, 'text-anchor': 'middle', fill: 'currentColor' }, id === 'factory' ? 'F' : 'S')); });
       ctx.view.append(svg);
-      ctx.view.append(ctx.el('p', {}, ctx.text('North ↑ · red edges are walls.', '북쪽 ↑ · 빨간 edge는 벽입니다.')));
+      ctx.view.append(ctx.el('p', {}, ctx.text('North ↑. Red edges are walls.', '북쪽 ↑ / 빨간 edge는 벽입니다.')));
       ctx.status.textContent = ctx.text(...messages[state.lost ? 'ended' : state.message]);
     }
     ctx.button('Advance one turn', '한 턴 진행', () => {
@@ -161,9 +161,9 @@
       const ids = { single: [2, 5, 8], multiple: [1, 4, 7], optional: [3, 9, 12] }[menu.value], min = menu.value === 'optional' ? 0 : 1, max = menu.value === 'single' ? 1 : 2;
       const E = [.9, .3, .55], G = [.45, .8, .6], R = [.25, .65, .95], r = hybridPolicy(E, G, R, [number(expert), number(globalWeight), number(ruleWeight)], number(coverage), .6, number(confidence), ids, min, max, number(count));
       const reasons = { blend: ['Blend passes both gates', '혼합값이 두 gate 통과'], coverage: ['Rules: coverage below 0.6', '규칙: 지원 범위 0.6 미만'], margin: ['Rules: blended margin too small', '규칙: 혼합 점수 차이 부족'], 'zero-weights': ['Rules: all weights zero', '규칙: 모든 가중치가 0'] };
-      returned.textContent = `[${r.selected.join(', ')}]`; route.textContent = ctx.text(...reasons[r.reason]); margin.textContent = r.margin === null ? '—' : ctx.format(r.margin, 3);
+      returned.textContent = `[${r.selected.join(', ')}]`; route.textContent = ctx.text(...reasons[r.reason]); margin.textContent = r.margin === null ? '-' : ctx.format(r.margin, 3);
       ctx.view.replaceChildren();
-      ctx.view.append(ctx.table([ctx.text('Current index', '현재 index'), 'Expert', 'Global', 'Rule', ctx.text('Blend', '혼합'), ctx.text('Chosen', '선택')], ids.map((id, i) => [id, E[i], G[i], R[i], ctx.format(r.blended[i], 3), r.selected.includes(id) ? '✓' : '—'])));
+      ctx.view.append(ctx.table([ctx.text('Current index', '현재 index'), 'Expert', 'Global', 'Rule', ctx.text('Blend', '혼합'), ctx.text('Chosen', '선택')], ids.map((id, i) => [id, E[i], G[i], R[i], ctx.format(r.blended[i], 3), r.selected.includes(id) ? '✓' : '-'])));
       ctx.view.append(ctx.plot({ x: [0, 2], y: [0, 1], xLabel: ctx.text('Menu position (returned values use original indices)', '메뉴 위치 (반환값은 원래 index)'), yLabel: ctx.text('Authored policy score', '작성한 정책 점수'), title: ctx.text('Different sources favor different options', '서로 다른 선택지를 선호하는 점수'), markers: ids.flatMap((id, i) => [{ x: i, y: r.blended[i], label: String(id), color: 'blue' }, { x: i, y: r.used[i], label: r.selected.includes(id) ? '✓' : '', color: 'gold' }]) }));
       ctx.status.textContent = ctx.text(`Weights are normalized to ${r.normalized.map(x => ctx.format(x, 2)).join(' / ')}. minCount=${min}, maxCount=${max}; the requested count is clamped. Scores are authored examples, not win probabilities. The wrapper returns unique current indices.`, `가중치를 ${r.normalized.map(x => ctx.format(x, 2)).join(' / ')}로 정규화했습니다. minCount=${min}, maxCount=${max}에 맞춰 요청 개수를 제한합니다. 작성한 예시 점수이며 승률이 아닙니다. 반환값은 중복 없는 현재 index입니다.`);
     });

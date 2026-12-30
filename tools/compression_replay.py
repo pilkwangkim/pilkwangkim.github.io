@@ -34,7 +34,7 @@ def replay_scale(replay):
     chart.text(233, 117, "8", 23, PAPER, 700)
     chart.path(f"M{p} 103 V72", INK)
     chart.dot(p, 109, 6, PAPER)
-    chart.text(p, 65, f"31 B  ·  {first['tick']:,}", 19, NAVY, 700)
+    chart.text(p, 65, f"31 B → {first['tick']:,}", 19, NAVY, 700)
     chart.text(left, 154, "0", 17, SLATE, 500, "start")
     chart.path(f"M{edge} 85 v-14 h-45", COPPER)
     chart.text(edge-52, 77, "9", 20, COPPER, 700, "end")
@@ -49,7 +49,7 @@ def replay_scale(replay):
     for side, tick, align in [(left,nine["left"],"start"),(right,nine["right"],"end")]:
         chart.path(f"M{side} 213 V265", COPPER, 2.5)
         chart.text(side, 289, f"{tick:,}", 18, INK, 500, align, mono=True)
-    chart.text(q, 335, f"33 B  ·  {second['tick']:,}", 21, COPPER, 700)
+    chart.text(q, 335, f"33 B → {second['tick']:,}", 21, COPPER, 700)
     chart.save("fig-replay")
 
 
@@ -69,7 +69,7 @@ def comparison(data):
     chart = Diagram(460, 330, "Bits for three Korean announcements",
                     "A single change adds 912 bits to the repeat-flag stream. "
                     "It adds 16 bits to the packet made using a shared language model.", scale=2)
-    for x, label, color in [(19, "8 · 8 · 8", NAVY), (165, "8 · 8 · 9", COPPER)]:
+    for x, label, color in [(19, "8, 8, 8", NAVY), (165, "8, 8, 9", COPPER)]:
         chart.rect(x,14,19,19,color,4)
         chart.text(x+29,31,label,20,INK,550,"start")
     chart.text(439,31,"bits",19,SLATE,550,"end")

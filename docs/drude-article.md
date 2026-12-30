@@ -200,7 +200,7 @@ Section 4 compares mobility and density with a schematic at fixed field.
 
 ## Fixed-scale interactive views
 
-### Direct browser QA — 2026-11-12
+### Direct browser QA - 2026-11-12
 
 All 15 activities were operated in both languages at CSS viewport widths of
 1280, 390 and 320px: 90 lab/language/width cases and 702 control/preset trials,
@@ -310,7 +310,7 @@ successive time derivatives. The many-carrier drift mean is a distinct average.
 A stationary fixed-wavevector Bloch eigenstate can have nonzero velocity/current
 expectation but does not define a localized transport trajectory.
 
-Equations (18)–(21) explicitly concern a narrow-wavevector, isolated-band packet
+Equations (18)-(21) explicitly concern a narrow-wavevector, isolated-band packet
 under a smooth, adiabatic external drive, between scattering events and without
 Berry or magnetic corrections. The center variables and the approximate meaning
 of the band velocity are stated before Hamilton's equations. The effective mass

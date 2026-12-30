@@ -102,7 +102,7 @@ article .content .casmi-note {
 
 [Enveda CASMI 2026][competition] asks us to infer molecular connectivity from tandem mass spectra. A submission must return up to 25 ordered SMILES for each unknown molecule. The evaluation rewards the rank of the first structure whose tautomer-canonical InChIKey14 matches the answer. This is an inverse problem with three coupled difficulties: the observations depend on experimental conditions; different structures can produce similar fragments; and the correct structure may be absent from the candidate database.
 
-The practical system is therefore a combination of **candidate retrieval, learned spectral or structural representations, candidate ranking, and—in some cases—structure generation**. The scientific objective of CASMI (*Critical Assessment of Small Molecule Identification*, begun in 2012) is to evaluate how far identification can proceed beyond exact reference matching. The engineering objective is to turn those methods into one offline notebook that handles unknown molecules within the execution limit. [Overview][competition] · [Data][data]
+The practical system is therefore a combination of **candidate retrieval, learned spectral or structural representations, candidate ranking, and, in some cases, structure generation**. The scientific objective of CASMI (*Critical Assessment of Small Molecule Identification*, begun in 2012) is to evaluate how far identification can proceed beyond exact reference matching. The engineering objective is to turn those methods into one offline notebook that handles unknown molecules within the execution limit. [Overview][competition] / [Data][data]
 
 Public **Caffeine** spectra show why multiple measurements can belong to one prediction. **Eugenol/Isoeugenol** illustrate the complementary ambiguity. Their molecular formulas agree, yet the atoms are connected differently.
 
@@ -110,9 +110,9 @@ The central project question is: **which additional model, candidate source, or 
 
 ## 1. Inputs and outputs: follow three actual measurements
 
-The prediction unit is a **molecule**. Multiple rows sharing a `molecule_id` produce one ranked SMILES list. The official hidden-test description specifies approximately 1,500 spectra from about 400 molecules, 1–16 spectra per molecule with a median of 3, measured on Bruker timsTOF. [Data description][data]
+The prediction unit is a **molecule**. Multiple rows sharing a `molecule_id` produce one ranked SMILES list. The official hidden-test description specifies approximately 1,500 spectra from about 400 molecules, 1-16 spectra per molecule with a median of 3, measured on Bruker timsTOF. [Data description][data]
 
-To see what this means numerically, use three publicly licensed **Caffeine** measurements from Eawag in MassBank: **EA030309, EA030311, and EA030312**. These are experimental HCD spectra acquired on an LTQ Orbitrap XL, not CASMI observations. The recorded precursor is `[M+H]+` at **m/z 195.0877**, and all three records identify the same connectivity key, `RYYVLZVUVIJVGH`. [30% record][caffeine30] · [60% record][caffeine60] · [75% record][caffeine75]
+To see what this means numerically, use three publicly licensed **Caffeine** measurements from Eawag in MassBank: **EA030309, EA030311, and EA030312**. These are experimental HCD spectra acquired on an LTQ Orbitrap XL, not CASMI observations. The recorded precursor is `[M+H]+` at **m/z 195.0877**, and all three records identify the same connectivity key, `RYYVLZVUVIJVGH`. [30% record][caffeine30] / [60% record][caffeine60] / [75% record][caffeine75]
 
 <figure class="casmi-figure" id="casmi-fig-1">
   <img src="/assets/img/casmi-2026-guide/molecule-to-ranking.png?v=ed87fd1490cb" alt="Caffeine measurements EA030309, EA030311 and EA030312, grouped into one example answer" width="1870" height="1354" loading="lazy">
@@ -393,7 +393,7 @@ $$
 
 The letters denote atom counts; $$X$$ is the total number of halogen atoms such as F, Cl, Br, and I. Divalent oxygen does not appear explicitly in this expression. Relative to a saturated acyclic hydrocarbon, removing two hydrogens allows one ring or one double bond; a triple bond counts as two units.
 
-For Eugenol, $$1+10-12/2=5$$. The benzene ring contributes four units—one ring and three double bonds—and the side-chain double bond contributes one. Isoeugenol has the same DBE. The quantity constrains possible structures but does not rank these two isomers.
+For Eugenol, $$1+10-12/2=5$$. The benzene ring contributes four units (one ring and three double bonds), and the side-chain double bond contributes one. Isoeugenol has the same DBE. The quantity constrains possible structures but does not rank these two isomers.
 
 **In CASMI, this knowledge can help check formulas and generated candidates.** It should not become a universal rejection rule for all ions and elements. Charge, radicals, and the multiple valence states of phosphorus and sulfur complicate the interpretation. [Kind and Fiehn's original work on formula filtering][golden-rules] discusses these limitations. Any chemical constraint needs a stated scope and a check on how often it incorrectly removes the true candidate.
 
@@ -813,7 +813,7 @@ $$
 \ell_{\mathrm{pair}}=\log\!\left(1+\exp[-(s(c^+)-s(c^-))]\right).
 $$
 
-A score margin of +1 gives loss **0.3133**, while −1 gives **1.3133**. Eugenol versus Isoeugenol is the kind of same-formula pair this objective should learn to order; a random 500 Da negative does not test that decision. The equation describes an alternative training objective, not the current HGB implementation. Queries whose correct candidate is absent require separate coverage accounting; they do not supply an ordinary positive–negative pair inside the pool.
+A score margin of +1 gives loss **0.3133**, while −1 gives **1.3133**. Eugenol versus Isoeugenol is the kind of same-formula pair this objective should learn to order; a random 500 Da negative does not test that decision. The equation describes an alternative training objective, not the current HGB implementation. Queries whose correct candidate is absent require separate coverage accounting; they do not supply an ordinary positive-negative pair inside the pool.
 
 A fingerprint summarizes many structural features, but similar candidates may receive similar fingerprint scores. We can turn the question around: if each candidate were the answer, what spectrum should it produce?
 
@@ -857,7 +857,7 @@ This table provides comparison criteria. It is not a measured performance or run
 
 Predicting spectra for hundreds of thousands of structures can be costly. Fast retrieval and fingerprint scores can first reduce the pool, with more detailed computation reserved for the top K.
 
-As a **design example**, 400 molecules with 100 candidates and 3 observation conditions each would require up to 120,000 candidate–condition comparisons. This is not an exact workload forecast for the hidden test. The actual number depends on spectra per molecule and whether repeated candidate–condition computations can be cached.
+As a **design example**, 400 molecules with 100 candidates and 3 observation conditions each would require up to 120,000 candidate-condition comparisons. This is not an exact workload forecast for the hidden test. The actual number depends on spectra per molecule and whether repeated candidate-condition computations can be cached.
 
 Evaluate added runtime and memory alongside MRR. A method that exceeds the execution limit cannot be used unchanged in the submission, even if it is accurate.
 
@@ -904,7 +904,7 @@ For formula-constrained search, evaluate the formula shortlist first. If it cont
 
 ## 11. Structure-level OOF: what must be out of fold?
 
-**Out-of-fold (OOF)** predictions are generated for examples excluded from the corresponding model's training fold. They let us compare models and learn ensemble weights on predictions made without fitting those targets. OOF is a prediction protocol, not an ensemble architecture. Averaging several seeds trained on the same structures does not create OOF predictions. [Grouped cross-validation][groupkfold] · [Stacking][stacking]
+**Out-of-fold (OOF)** predictions are generated for examples excluded from the corresponding model's training fold. They let us compare models and learn ensemble weights on predictions made without fitting those targets. OOF is a prediction protocol, not an ensemble architecture. Averaging several seeds trained on the same structures does not create OOF predictions. [Grouped cross-validation][groupkfold] / [Stacking][stacking]
 
 ### One split must follow a molecule through the entire system
 
@@ -937,7 +937,7 @@ The superscript means that fitting excluded that fold. Store a candidate table i
 
 Suppose 5 folds contain 1,000 structures each. A fingerprint model makes OOF predictions for all 5,000. If a ranker then fits all 5,000 OOF candidate tables and we report its score on those same tables, the ranker has seen the evaluation labels. The encoder predictions were OOF; the complete pipeline was not.
 
-A strict design uses an **outer structure split** to estimate the whole pipeline. Inside the outer training structures, generate inner-OOF encoder features to fit the ranker and any calibration. Refit the encoder on the outer training structures, run it on the outer held-out queries, and score those queries with the ranker that never saw their labels. Repeat for each outer fold. If ensemble weights are chosen from these outer predictions, reserve another untouched evaluation panel—or use another outer selection layer—to estimate the selected ensemble without tuning on its own reported result. The extra fitting cost is real; a smaller fixed development/selection/audit split can be a practical alternative.
+A strict design uses an **outer structure split** to estimate the whole pipeline. Inside the outer training structures, generate inner-OOF encoder features to fit the ranker and any calibration. Refit the encoder on the outer training structures, run it on the outer held-out queries, and score those queries with the ranker that never saw their labels. Repeat for each outer fold. If ensemble weights are chosen from these outer predictions, reserve another untouched evaluation panel (or use another outer selection layer) to estimate the selected ensemble without tuning on its own reported result. The extra fitting cost is real; a smaller fixed development/selection/audit split can be a practical alternative.
 
 Splitting a globally generated encoder-OOF table again for ranker CV is not automatically independent: encoders that produced ranker-training rows may have used the outer evaluation structures. Regenerate those features entirely within the outer training set. If calibration or a routing gate is learned from ranker scores, distinguish cross-fitted ranker outputs from encoder OOF features. An outer set preserved throughout still provides an independent evaluation of the complete procedure.
 
@@ -1009,7 +1009,7 @@ The next unresolved task is a trustworthy local comparison, especially for Class
 | [Analog Propagation baseline][analog-notebook] | Candidate pools, analog support, and fingerprint scores | How are unmeasured structures scored? |
 | [Two Rankers, One Engine][two-rankers] | Score fusion and molecule-level outputs | How does each source of evidence affect the final order? |
 | [MassSpecGym][massspecgym] | Retrieval, de novo, and simulation tasks and splits | How are the different abilities evaluated separately? |
-| [MIST][mist] · [DreaMS][dreams] | Spectral representations and structural-feature prediction | Can learning add information missing from retrieval? |
+| [MIST][mist] / [DreaMS][dreams] | Spectral representations and structural-feature prediction | Can learning add information missing from retrieval? |
 | [ICEBERG/GLACIER][ms-pred] | Candidate spectrum prediction and condition inputs | Can same-formula candidates be distinguished more reliably? |
 | [FOAM][foam] | Formula-constrained search and model-call budgets | Can useful new structures be proposed within limited computation? |
 
@@ -1025,7 +1025,7 @@ CASMI has the familiar Kaggle problem of selecting complementary models from hel
 | Kaggle development GPU allocation | Account usage during development and version runs | Official guidance describes 30 hours per week, sometimes more depending on demand and resources. Check the actual allocation. |
 | One submitted notebook | Loading, preprocessing, search, any runtime fitting, inference, fusion, and CSV validation | Both CPU and GPU submissions must finish within **9 hours**, with internet disabled. |
 
-These are separate constraints. The organizers have explicitly allowed training in a private external cloud environment and bringing the weights back to Kaggle. This does not permit publishing restricted competition data. [Code requirements][competition] · [Kaggle GPU allocation][gpu-quota] · [Host clarification][external-training]
+These are separate constraints. The organizers have explicitly allowed training in a private external cloud environment and bringing the weights back to Kaggle. This does not permit publishing restricted competition data. [Code requirements][competition] / [Kaggle GPU allocation][gpu-quota] / [Host clarification][external-training]
 
 As a **budget calculation**, three model families × five folds × two seeds × two GPU-hours per fit already require **60 GPU-hours**, before OOF feature generation or a final refit. Assuming each fit consumes two hours of the selected backend’s quota, under a 30-hour weekly allocation, that equals two full weekly allocations. Parallel GPUs reduce elapsed time but do not remove accelerator-hour cost. This is why validating a new representation on a fixed development panel before expanding to every fold and seed can matter more than shaving seconds off a CSV write.
 
@@ -1068,7 +1068,7 @@ Five-fold training leaves five checkpoints. At submission time, one can use all 
 
 Averaging all five global fold models on a validation molecule is not OOF: four may have trained on it. To evaluate the deployed ensemble, every contributing model must exclude the outer-held-out molecule.
 
-For illustration, with 400 molecules, three spectra each, and five fold replicas of each view, a single-spectrum plus merged-spectrum encoder uses approximately **5 × (1,200 + 400) = 8,000** sequence evaluations. A forward model applied to 100 candidates at all three conditions needs up to **5 × 400 × 100 × 3 = 600,000** candidate–condition evaluations. The operations differ in size, so their count ratio is not a speed ratio. If a measured, batch-amortized forward cost were 10 ms each, that forward stage alone would take 100 minutes. **The 10 ms is an illustrative assumption, not a measurement here.**
+For illustration, with 400 molecules, three spectra each, and five fold replicas of each view, a single-spectrum plus merged-spectrum encoder uses approximately **5 × (1,200 + 400) = 8,000** sequence evaluations. A forward model applied to 100 candidates at all three conditions needs up to **5 × 400 × 100 × 3 = 600,000** candidate-condition evaluations. The operations differ in size, so their count ratio is not a speed ratio. If a measured, batch-amortized forward cost were 10 ms each, that forward stage alone would take 100 minutes. **The 10 ms is an illustrative assumption, not a measurement here.**
 
 ### Model selection is a constrained portfolio problem
 
@@ -1116,7 +1116,7 @@ For a fingerprint model, encode each observation once, then score candidate bit 
 
 Storage format matters too. A 711,705 × 6,930 binary fingerprint matrix occupies about **0.574 GiB bit-packed**, **4.59 GiB as uint8**, or **18.37 GiB as float32**, excluding overhead. Unpacking every candidate at once defeats the memory saving; scoring blocks should bound the working set. CPU thread oversubscription, repeated weight loading, and tiny GPU batches are separate profiling targets.
 
-A selective forward-model gate can use quantities available at inference—such as disagreement between rankers or a narrow score margin. It cannot use “the true answer currently ranks second.” Fix and validate the gate using held-out predictions, including errors on confidently wrong molecules. Stress-test large candidate pools, long peak lists, and molecules with many observations, and record peak RAM/VRAM and total wall time.
+A selective forward-model gate can use quantities available at inference, such as disagreement between rankers or a narrow score margin. It cannot use “the true answer currently ranks second.” Fix and validate the gate using held-out predictions, including errors on confidently wrong molecules. Stress-test large candidate pools, long peak lists, and molecules with many observations, and record peak RAM/VRAM and total wall time.
 
 A practical execution design first prepares a valid baseline for **every molecule**, then performs bounded expensive reranking. Candidate limits, beam limits, stopping rules, and fallback behavior are part of the evaluated model policy. A timeout workaround that changes which molecules receive which model can change accuracy; it is not merely an implementation detail.
 
@@ -1124,7 +1124,7 @@ A practical execution design first prepares a valid baseline for **every molecul
 
 A code license does not establish the license or training provenance of linked weights. Check the exact checkpoint. The organizers' [pretrained-model clarification][pretrained-rules] distinguishes eligible resources from models derived from restricted data. An [earlier CFM-ID permission][cfmid-general] does not answer the [later CFM-ID 4/METLIN provenance question][cfmid-question], which remained unanswered at this article's check.
 
-Competition data have CC BY-NC terms and sharing restrictions. The public experimental spectra reproduced here come instead from the three **Eawag/MassBank CC BY records**, with their authors, original files, and transformations retained in the figure provenance. Only source-level aggregate counts are shown from competition training data. [Rules][rules] · [Organizer announcement][welcome]
+Competition data have CC BY-NC terms and sharing restrictions. The public experimental spectra reproduced here come instead from the three **Eawag/MassBank CC BY records**, with their authors, original files, and transformations retained in the figure provenance. Only source-level aggregate counts are shown from competition training data. [Rules][rules] / [Organizer announcement][welcome]
 
 ## 14. How should the first experiment begin?
 
@@ -1224,7 +1224,7 @@ I expect stronger comparisons to ask which held-out molecules improve across sev
 
 ### Next, distinguishing close structures becomes more valuable
 
-If the correct answer is already in a manageable candidate pool, the opportunity is to separate it from chemically plausible alternatives. A **hard negative** is an incorrect candidate that is difficult to distinguish—for example, a molecule with the right mass and formula but different bond connectivity. Training against those alternatives asks a more relevant question than separating the answer from arbitrary unrelated molecules.
+If the correct answer is already in a manageable candidate pool, the opportunity is to separate it from chemically plausible alternatives. A **hard negative** is an incorrect candidate that is difficult to distinguish, for example, a molecule with the right mass and formula but different bond connectivity. Training against those alternatives asks a more relevant question than separating the answer from arbitrary unrelated molecules.
 
 Condition-aware spectrum prediction, better use of neutral losses, and fingerprint models trained without evaluation-structure overlap could provide additional evidence. They could also repeat information the ranker already has. The evidence for this direction would be consistent improvements in the ranks of same-formula candidates, with acceptable costs and without undoing reliable reference matches. The participant reports in Section 12 make this worth testing; they do not establish that adding a named forward model is sufficient.
 
@@ -1236,7 +1236,7 @@ I would expect generation to be tested first with a limited search budget and an
 
 ### What could change this plan?
 
-A new well-documented candidate resource could change coverage. A permitted checkpoint with useful measurement-condition support could change the cost of spectrum prediction. Data corrections or organizer rulings could change which inputs should be used. The training-data update and the checkpoint-specific CFM-ID question are examples of developments that deserve a targeted recheck. [Training update][train-update] · [Model clarification][pretrained-rules] · [Open CFM-ID question][cfmid-question]
+A new well-documented candidate resource could change coverage. A permitted checkpoint with useful measurement-condition support could change the cost of spectrum prediction. Data corrections or organizer rulings could change which inputs should be used. The training-data update and the checkpoint-specific CFM-ID question are examples of developments that deserve a targeted recheck. [Training update][train-update] / [Model clarification][pretrained-rules] / [Open CFM-ID question][cfmid-question]
 
 Each such event should lead to a specific comparison while preserving the previous control. My present bet is on a system that **knows when a library match is strong, distinguishes close candidates better, and spends expensive computation on the unresolved cases**. I would revise that bet if the held-out evidence showed that candidate coverage or generation, rather than ordering, accounted for most recoverable errors.
 
@@ -1267,7 +1267,7 @@ The first experiment should show **which molecules retrieval solves, which suffe
 
 The structure and mass calculations, scoring-key examples, and illustrative MRR calculation were checked with RDKit 2026.03.3. Isotope-mass sums, adduct and neutral-loss differences, DBE, and center-of-mass energy examples were also checked numerically. The Parquet example was checked on a small batch from the local training file.
 
-The Caffeine figures reproduce Eawag/MassBank records EA030309, EA030311 and EA030312 by Stravs M, Schymanski E and Singer H (Department of Environmental Chemistry, Eawag; Copyright 2012 Eawag), each labeled **CC BY** in its source record, without a license version specified. Peak intensities were divided by the original base-peak signal; the figures retain nominal collision-energy percentages. Original files, source commit and hashes, transformations, and the plotting code are retained with the [figure provenance](/assets/img/casmi-2026-guide/README.md). The kinetics, candidate orders, four-bit predictions, forward outputs, and ensemble portfolio are labeled calculated or constructed examples. The runtime chart uses existing project logs. All 12 body figures are shared with the Korean edition. [30% source][caffeine30] · [60% source][caffeine60] · [75% source][caffeine75]
+The Caffeine figures reproduce Eawag/MassBank records EA030309, EA030311 and EA030312 by Stravs M, Schymanski E and Singer H (Department of Environmental Chemistry, Eawag; Copyright 2012 Eawag), each labeled **CC BY** in its source record, without a license version specified. Peak intensities were divided by the original base-peak signal; the figures retain nominal collision-energy percentages. Original files, source commit and hashes, transformations, and the plotting code are retained with the [figure provenance](/assets/img/casmi-2026-guide/README.md). The kinetics, candidate orders, four-bit predictions, forward outputs, and ensemble portfolio are labeled calculated or constructed examples. The runtime chart uses existing project logs. All 12 body figures are shared with the Korean edition. [30% source][caffeine30] / [60% source][caffeine60] / [75% source][caffeine75]
 
 The leaderboard distribution was calculated from the full public ranking downloaded on September 27, 2026, at 02:59:30 UTC. Six notebook scores and their version links were checked in the actual score panels that day. Team best scores were not substituted for notebook results; the comparison is not a component-level ablation. The project’s 0.342 comes from a baseline submission completed before this editorial revision.
 

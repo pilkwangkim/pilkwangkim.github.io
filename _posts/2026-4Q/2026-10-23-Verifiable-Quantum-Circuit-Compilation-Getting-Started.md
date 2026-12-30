@@ -9,7 +9,7 @@ interactive_labs: [quantum, quantum-workbench]
 mermaid: true
 image:
   path: /assets/img/posts/quantum-circuit-compilation/cover-3-flat-schematic.webp
-  alt: "An exact phase-oracle identity: compute–Z–uncompute and a direct CZ circuit"
+  alt: "An exact phase-oracle identity: compute-Z-uncompute and a direct CZ circuit"
   width: 1672
   height: 941
   fit: contain
@@ -29,14 +29,14 @@ series_order: 0
 
 Descriptions of quantum algorithms often begin with Fourier transforms, phase estimation, or molecular simulation. Building the actual circuit brings smaller questions into focus. How many qubits does an addition or multiplication need? How many gates does it take to load a number from a table? How can temporary storage be cleared afterward? When these operations repeat many times, they can determine the resources required by the whole algorithm.
 
-[Google Quantum AI — Verifiable Quantum Circuit Compilation][competition] selects three expensive **bottleneck subroutines** from quantum algorithms. A bottleneck plays a role similar to a slow function in a classical program, but the resources to reduce include both the operation count and the logical qubits that must remain available during the calculation.
+[Google Quantum AI - Verifiable Quantum Circuit Compilation][competition] selects three expensive **bottleneck subroutines** from quantum algorithms. A bottleneck plays a role similar to a slow function in a classical program, but the resources to reduce include both the operation count and the logical qubits that must remain available during the calculation.
 
 Suppose a subroutine is called 1,000 times and uses 8,000 expensive gates per call. That part alone requires eight million gates. Implementing the same operation with 6,000 gates reduces the total to six million. Qubits can be reused across calls, so their count does not accumulate in the same way as the gate count.
 
 | Full application | Bottleneck isolated by this competition | Why it recurs |
 |---|---|---|
 | Simulation of Coulomb interactions | `invsqrt`: a phase proportional to an inverse square root | Interactions must be applied between pairs of particles. |
-| Decoded Quantum Interferometry | `dqi`: Reed–Solomon decoding and phase recovery | Error patterns must be cleaned up inside the optimization algorithm. |
+| Decoded Quantum Interferometry | `dqi`: Reed-Solomon decoding and phase recovery | Error patterns must be cleaned up inside the optimization algorithm. |
 | Molecular electronic-structure simulation | `dfthcsos`: coefficient factorization, angle lookup, and rotation construction | Operations encoding the Hamiltonian are called repeatedly. |
 
 Each task specifies one subroutine's inputs, outputs, workspace, and tolerance. The surrounding physics or optimization algorithm remains fixed. [Official domain context][domain]
@@ -184,7 +184,7 @@ $$
 
 Here f(x) is actually an approximation represented with finitely many bits. The final uncomputation restores the bit values while leaving the input-dependent phase in place. Reversing a sequence requires applying each gate's inverse in reverse order. X, CX, and CCX are their own inverses; a general rotation requires negating the angle.
 
-![A compute–phase–uncompute path and two ways to clean a temporary AND](/assets/img/posts/quantum-circuit-compilation/fig-02-uncomputation.svg){: width="1200" height="1010" }
+![A compute-phase-uncompute path and two ways to clean a temporary AND](/assets/img/posts/quantum-circuit-compilation/fig-02-uncomputation.svg){: width="1200" height="1010" }
 
 *Figure 2. The upper path clears workspace while retaining the phase. The lower paths show two ways to erase a temporary AND. Dots are controls, ⊕ is a bit-flip target, and the dashed wire carries a classical measurement bit. The HMR path includes a phase correction controlled by its measurement result. Arbitrary computed values cannot always be erased for free.*
 
@@ -370,11 +370,11 @@ $$
 
 **A hand calculation for $x=64$.** Its 22-bit representation contains 15 zeros before the seven significant bits. That gives seven leading `00` pairs, so $s=7$. Shifting left by 14 bits produces $x_{\rm norm}=64\times2^{14}=2^{20}$, hence $M=1$. Restoring the scale gives $2^{7-10}/\sqrt1=1/8$. This is the ideal normalization result; the reference then applies fixed-point approximations.
 
-![Inverse-square-root compute–phase–uncompute pipeline, with an ideal trace from x=64 to a one-eighth-turn phase](/assets/img/posts/quantum-circuit-compilation/fig-03-invsqrt-pipeline.svg){: width="1200" height="820" }
+![Inverse-square-root compute-phase-uncompute pipeline, with an ideal trace from x=64 to a one-eighth-turn phase](/assets/img/posts/quantum-circuit-compilation/fig-03-invsqrt-pipeline.svg){: width="1200" height="820" }
 
 *Figure 3. Normalization maps x=64 to M=1 with s=7. In ideal arithmetic, the final 40-bit phase word is $2^{37}$, representing $1/8$ turn. The pipeline then clears its workspace. The reference uses truncated coefficients and products, so its stored word can differ from this ideal value.*
 
-Since s depends on the input, the quantum circuit must store it too. The reference uses ten flag qubits. Seven is represented by seven true flags—a **unary representation**—rather than the usual binary `0111`. Each flag later controls one shift.
+Since s depends on the input, the quantum circuit must store it too. The reference uses ten flag qubits. Seven is represented by seven true flags (a **unary representation**) rather than the usual binary `0111`. Each flag later controls one shift.
 
 ### 5.5 Obtain a cheap initial estimate, then correct it once
 
@@ -413,7 +413,7 @@ If $Y=\sum_{j=0}^{39}b_j2^j$, the required phase is $Y/2^{40}=\sum_jb_j2^{j-40}$
 
 The actual `Z_POW` argument is in half-turns, so the code passes $2^{j-39}$. `Z_POW q t` multiplies the $\lvert 1\rangle$ component by $e^{i\pi t}$: to apply $2^{j-F}$ turns, use $t=2^{j-F+1}$. Confusing turns with the argument's unit causes a factor-of-two error.
 
-After applying phase, the circuit reverses the shifts, Newton arithmetic, polynomial evaluation, interval selection, and input normalization. The input x returns to its original integer, and scratch—including Y—returns to 0. The phase remains. Discarding a temporary value and uncomputing it are different operations.
+After applying phase, the circuit reverses the shifts, Newton arithmetic, polynomial evaluation, interval selection, and input normalization. The input x returns to its original integer, and scratch (including Y) returns to 0. The phase remains. Discarding a temporary value and uncomputing it are different operations.
 
 ### 5.7 Where does the reference spend its gates?
 
@@ -443,7 +443,7 @@ Multiplication, squaring, and subtraction together account for 6,902 gates in bo
 
 ### 5.8 Precision is both an acceptance condition and a cost variable
 
-For every valid x, phase error must be no greater than $2^{-24}/\sqrt{x}$ turns. As x increases and the target phase shrinks, the allowed absolute error shrinks too. Matching a few small inputs is insufficient. The official test runs every input 64 times—200,540,928 shots in total—and checks input restoration, zero scratch, and phase.
+For every valid x, phase error must be no greater than $2^{-24}/\sqrt{x}$ turns. As x increases and the target phase shrinks, the allowed absolute error shrinks too. Matching a few small inputs is insufficient. The official test runs every input 64 times (200,540,928 shots in total) and checks input restoration, zero scratch, and phase.
 
 Synthesizing small-angle phase gates into an error-corrected gate set introduces error and cost. After checking arithmetic error, the verifier assigns the smallest remaining margin to synthesis error. Removing one precision bit may reduce Toffolis but increase arithmetic error, leaving less margin and making rotation synthesis more expensive. Using up the entire arithmetic tolerance can leave no synthesis margin and cause rejection. The comparison must use the **final cost of an accepted circuit**, rather than its Toffoli count alone.
 
@@ -502,7 +502,7 @@ $$
 
 On the left, error pattern $e$ is entangled with its syndrome $B^Te$. To produce the desired interference, the algorithm must erase the error register before applying a Fourier transform to the remaining syndrome register. Measuring the error pattern in the computational basis would reveal which component is present and would not preserve the required superposition. Instead, a reversible decoder reconstructs the error from the syndrome and XORs it into the original register: $\lvert e\oplus e\rangle=\lvert 0\rangle$. **This is where error-correcting-code decoding enters the algorithm.**
 
-Under a bound on the number of errors, the syndrome determines the error pattern uniquely. The competition's Reed–Solomon code has length 4,095, dimension 4,025, and minimum distance 71. It can therefore correct up to 35 **symbol errors**. This is not a limit of 35 flipped bits. Each symbol contains 12 bits; at most 35 symbol positions have a nonzero value.
+Under a bound on the number of errors, the syndrome determines the error pattern uniquely. The competition's Reed-Solomon code has length 4,095, dimension 4,025, and minimum distance 71. It can therefore correct up to 35 **symbol errors**. This is not a limit of 35 flipped bits. Each symbol contains 12 bits; at most 35 symbol positions have a nonzero value.
 
 The DQI construction saves qubits by generating error symbols one at a time and erasing them through X-basis measurements. This **measurement-based uncomputation (MBU)** saves workspace but leaves a measurement-dependent sign on each component of the superposition. The decoder must reconstruct enough information about the hidden error pattern to cancel those signs. [Reversible decoding and the MBU construction](https://arxiv.org/abs/2510.10967)
 
@@ -612,7 +612,7 @@ The congruence alone leaves many possible solutions. For at most 35 errors, requ
 
 | Stage | What it determines | What the official generator does |
 |---|---|---|
-| Solve the key equation | $\sigma,\Omega$ | A Proos–Zalka-style synchronized **Extended Euclidean Algorithm (EEA)**, with 222 steps by default |
+| Solve the key equation | $\sigma,\Omega$ | A Proos-Zalka-style synchronized **Extended Euclidean Algorithm (EEA)**, with 222 steps by default |
 | Chien search | Which positions contain errors | Evaluates whether $\sigma(\alpha^{-j})=0$ at all 4,095 positions |
 | Forney calculation and phase | Which sign the error value contributes | Uses $\Omega$, the inverse of $\sigma'$, and the mask to apply a phase product, then clears temporary values |
 | Uncomputation | How to remove remaining quantum information | Reverses the EEA and initial alignment to restore the syndrome and zero the workspace |
@@ -641,7 +641,7 @@ $$
 
 Conditional on $w$, positions and nonzero values are sampled uniformly. The expected weight is approximately 31.05. Passing tests restricted to small numbers of errors does not establish correctness under the official distribution.
 
-A changed syndrome or nonzero residual workspace counts as a value error. If the value checks pass but the sign is wrong, it counts as a phase error. The two categories are disjoint. For $k$ failed shots out of $N$, the cost uses the one-sided Clopper–Pearson upper bound $\epsilon_+$, rather than the empirical rate $k/N$:
+A changed syndrome or nonzero residual workspace counts as a value error. If the value checks pass but the sign is wrong, it counts as a phase error. The two categories are disjoint. For $k$ failed shots out of $N$, the cost uses the one-sided Clopper-Pearson upper bound $\epsilon_+$, rather than the empirical rate $k/N$:
 
 $$
 \mathrm{cost}_{\mathrm{DQI}}=R(\epsilon_+)Q^2T,
@@ -670,7 +670,7 @@ A shorter circuit with failures must remain cheaper after including the increase
 | Field multiplication and inversion | The same field operation can use fewer Toffolis or less workspace | Irreducible polynomial, bit basis, and convention for zero inputs | Cost of computation and cleanup together |
 | EEA storage and addressing | Polynomial, remainder, or pointer storage can be reduced | The key equation and information needed for reversal | Whole-decoder $Q$ and $T$ |
 | Chien and Forney stages | Per-position inversions or phase calculations can be shared or replaced | All 4,095 positions and the mask contract | Total repeated-stage cost and zeroed workspace |
-| Another decoding algorithm | An alternative such as Berlekamp–Massey has a cheaper reversible realization | The same syndromes, field, masks, and distribution | Official cost and failure bound for the completed circuit |
+| Another decoding algorithm | An alternative such as Berlekamp-Massey has a cheaper reversible realization | The same syndromes, field, masks, and distribution | Official cost and failure bound for the completed circuit |
 
 Changing everything at once makes it difficult to locate a mistake in the field representation, position ordering, key equation, phase masks, or uncomputation. A useful progression is to check the mathematics on an exact small-field example, check one reversible primitive, and then expand to the official instance under the same contract. The completed circuit requires full official verification.
 
@@ -1152,25 +1152,25 @@ Start with the official originals, run the `invsqrt` baseline, and confirm its P
 
 ## 13. How the competition may develop
 
-In Santa 2023, competitors designed moves around the mathematical structure of the puzzles and used cancellations between move sequences to shorten solutions. In Santa 2024, a lightweight neural network screened word permutations before expensive Gemma scoring. [Santa 2023 released solution](https://github.com/wata-orz/santa2023_permutation_puzzle) · [Santa 2024 released solution](https://github.com/Lgeu/santa2024)
+In Santa 2023, competitors designed moves around the mathematical structure of the puzzles and used cancellations between move sequences to shorten solutions. In Santa 2024, a lightweight neural network screened word permutations before expensive Gemma scoring. [Santa 2023 released solution](https://github.com/wata-orz/santa2023_permutation_puzzle) / [Santa 2024 released solution](https://github.com/Lgeu/santa2024)
 
 Here, the same proportional improvement contributes equally whichever task it comes from: the overall score is the geometric mean of the three improvement ratios. With the other two costs held constant, halving any task's cost multiplies the overall score by $2^{1/3}$. Each task also has a separate USD 10,000 performance prize, giving both single-task specialists and teams dividing the three tasks a reason to participate. [Official prizes][prizes]
 
 Reducing Toffolis alone is insufficient. DQI is particularly sensitive to qubit count because its cost includes Q². At the same failure-rate bound, halving the Toffoli count while increasing the qubit count by a factor of $\sqrt{2}$ leaves the cost unchanged. Designs that retain less intermediate state and uncompute cheaply may therefore matter more than a direct translation of a fast classical decoder.
 
-Adapting released circuits to the competition could produce large early gains. [Gu et al.](https://arxiv.org/html/2610.22367v1) replaced DQI's EEA with Berlekamp–Massey and reduced the intermediate storage needed for uncomputation. The [released implementation](https://github.com/andigu/uncompute) must be adapted to the competition's interface and cost model and checked with its official verifier. Later progress may combine refinements to these implementations with new approximations, decoders, factorizations, and QROM designs.
+Adapting released circuits to the competition could produce large early gains. [Gu et al.](https://arxiv.org/html/2610.22367v1) replaced DQI's EEA with Berlekamp-Massey and reduced the intermediate storage needed for uncomputation. The [released implementation](https://github.com/andigu/uncompute) must be adapted to the competition's interface and cost model and checked with its official verifier. Later progress may combine refinements to these implementations with new approximations, decoders, factorizations, and QROM designs.
 
-Public-notebook requirements for milestone and longest-leader awards create an incentive to share improvements during the competition; the longest-leader award has its own publication deadline. Toward the end, implementation quality and adequate margins for phase error and DQI failure rates are likely to become increasingly important. Public and Private check the same submitted circuit using different salts and measurement outcomes. A circuit that survives those different checks should be a stronger final choice than one supported by a single favorable run. [Official prizes][prizes] · [Evaluation][evaluation] · [Metric implementation][metric]
+Public-notebook requirements for milestone and longest-leader awards create an incentive to share improvements during the competition; the longest-leader award has its own publication deadline. Toward the end, implementation quality and adequate margins for phase error and DQI failure rates are likely to become increasingly important. Public and Private check the same submitted circuit using different salts and measurement outcomes. A circuit that survives those different checks should be a stronger final choice than one supported by a single favorable run. [Official prizes][prizes] / [Evaluation][evaluation] / [Metric implementation][metric]
 
 ## References
 
-- [Kaggle competition][competition] · [Evaluation][evaluation] · [Data][data] · [Domain context][domain] · [Timeline][timeline] · [Rules][rules]
-- [Official Google Quantum AI Metric][metric] — implementation of submission loading, preflight checks, and the combined three-task score.
-- [Khattar et al., *Leveraging verifiable structure in quantum circuits to find more efficient compilations with agentic AI*][paper] — the competition's companion paper.
-- [Qualtran kickmix documentation][kickmix-docs] · [Source commit used for this local build][kickmix-pin]
-- [DFTHC starter kit][starter-kit] · [Starter notebook][starter-notebook]
-- [Gu et al., *Discovering state-of-the-art quantum circuits with large language models*][gu-paper] · [Implementation repository][uncompute]
-- [Kaggle CLI][kaggle-cli] — downloads and authentication setup.
+- [Kaggle competition][competition] / [Evaluation][evaluation] / [Data][data] / [Domain context][domain] / [Timeline][timeline] / [Rules][rules]
+- [Official Google Quantum AI Metric][metric] - implementation of submission loading, preflight checks, and the combined three-task score.
+- [Khattar et al., *Leveraging verifiable structure in quantum circuits to find more efficient compilations with agentic AI*][paper] - the competition's companion paper.
+- [Qualtran kickmix documentation][kickmix-docs] / [Source commit used for this local build][kickmix-pin]
+- [DFTHC starter kit][starter-kit] / [Starter notebook][starter-notebook]
+- [Gu et al., *Discovering state-of-the-art quantum circuits with large language models*][gu-paper] / [Implementation repository][uncompute]
+- [Kaggle CLI][kaggle-cli] - downloads and authentication setup.
 
 [competition]: https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation
 [evaluation]: https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/overview/evaluation

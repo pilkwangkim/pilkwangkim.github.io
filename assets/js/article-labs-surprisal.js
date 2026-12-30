@@ -89,7 +89,7 @@
       cursor.value = String(samples[current].platform.index + 1);
       render();
     });
-    const totals = [1, 2, 3].map(n => ctx.metric('Copy ' + n + ' · total bits', n + '번째 줄 합계 (bit)'));
+    const totals = [1, 2, 3].map(n => ctx.metric('Copy ' + n + ' (total bits)', n + '번째 줄 합계 (bit)'));
 
     function select(lang, position) {
       current = lang;
@@ -107,11 +107,11 @@
       const piece = sample.pieces[index], probe = index === sample.platform.index;
       const span = tokenSpan(sample, index);
       const { rows, limit } = tokenCosts(sample, index);
-      const label = text('Token ', 'token ') + cursor.value + ' / ' + sample.tokens + ' · ID ' + piece.id;
+      const label = text('Token ', 'token ') + cursor.value + ' / ' + sample.tokens + ', ID ' + piece.id;
       const byteLabel = piece.bytes === 1
         ? text('UTF-8 byte ', 'UTF-8 byte ') + span.end
-        : text('UTF-8 bytes ', 'UTF-8 byte ') + (span.start + 1) + '–' + span.end;
-      cursor.setAttribute('aria-valuetext', label + ' · ' + visible(span.selected));
+        : text('UTF-8 bytes ', 'UTF-8 byte ') + (span.start + 1) + '-' + span.end;
+      cursor.setAttribute('aria-valuetext', label + ', ' + visible(span.selected));
       const chart = rows.map((values, i) => {
         totals[i].textContent = sample.passes[i].bits.toFixed(3);
         return el('div', { class: 'st-copy' }, [
@@ -136,7 +136,7 @@
         ]),
         el('div', { class: 'st-reference' }, [
           el('strong', {}, text('Token surprisal', 'token별 surprisal')),
-          el('span', {}, '0–' + Number(limit.toPrecision(4)) + text(' bits', ' bit'))
+          el('span', {}, '0-' + Number(limit.toPrecision(4)) + text(' bits', ' bit'))
         ]),
         ...chart
       );
@@ -173,8 +173,8 @@
     const order = ctx.control('Wording', '안내 문구', {
       type: 'select', value: wordings[0].value, options: wordings
     });
-    const costs = [ctx.metric('8 · bits', '8의 부호 길이 (bit)'), ctx.metric('9 · bits', '9의 부호 길이 (bit)')];
-    const gap = ctx.metric('Old − current · bits', '이전 − 현재 (bit)');
+    const costs = [ctx.metric('8 (bits)', '8의 부호 길이 (bit)'), ctx.metric('9 (bits)', '9의 부호 길이 (bit)')];
+    const gap = ctx.metric('Old − current (bits)', '이전 − 현재 (bit)');
     const read = () => ({ current: current.value, order: order.value });
 
     function render() {
@@ -185,7 +185,7 @@
         const actual = digit === current.value;
         return el('div', { class: actual ? 'st-row' : 'st-row st-alt' }, [
           el('span', { class: 'st-digit' }, [
-            el('b', {}, digit), actual ? text(' · current', ' · 현재') : text(' · old', ' · 이전')
+            el('b', {}, digit), actual ? text(' (current)', ' (현재)') : text(' (old)', ' (이전)')
           ]),
           el('div', { class: 'st-track', 'aria-hidden': 'true' },
             el('span', { style: 'width:' + percent + '%' })),
@@ -196,7 +196,7 @@
         el('div', { class: 'st-message', lang: 'ko' }, [prefix, el('mark', { 'aria-label': '빈칸' }, '?')]),
         ...(ctx.ko ? [] : [el('div', { class: 'st-gloss' }, gloss)]),
         el('div', { class: 'st-reference' }, [
-          el('strong', {}, text('Next-token probability', '다음 token의 확률')), el('span', {}, '0–100%')
+          el('strong', {}, text('Next-token probability', '다음 token의 확률')), el('span', {}, '0-100%')
         ]),
         ...rows
       );

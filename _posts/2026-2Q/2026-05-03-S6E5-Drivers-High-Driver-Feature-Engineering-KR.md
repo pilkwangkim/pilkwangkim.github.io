@@ -661,7 +661,7 @@ $$
 0.953409
 $$
 
-채택 기준을 넘지 못해 residual 보정은 적용하지 않았습니다. 별도로 B03과 heavy-stack artifact의 가중치를 OOF에서 탐색하고 동일 비중의 rank·확률 평균과 비교한 결과, 최종 blend에는 artifact만 남았습니다.
+채택 기준을 넘지 못해 residual 보정은 적용하지 않았습니다. 별도로 B03과 heavy-stack artifact의 가중치를 OOF에서 탐색하고 동일 비중의 rank, 확률 평균과 비교한 결과, 최종 blend에는 artifact만 남았습니다.
 
 | Model | Blend Weight |
 |---|---:|

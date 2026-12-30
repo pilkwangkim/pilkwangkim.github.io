@@ -49,5 +49,5 @@
 <text x="363" y="365" text-anchor="middle" fill="#52677b" font-size="19" font-weight="460">0</text>
 <text x="458" y="365" text-anchor="middle" fill="#275bb2" font-size="19" font-weight="650">1/6</text>
 <path d="M34 256L505 256" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="34" y="406" text-anchor="start" fill="#52677b" font-size="16" font-weight="500">Scan design  ·  Provisional weights</text>
+<text x="34" y="406" text-anchor="start" fill="#52677b" font-size="16" font-weight="500">Scan design - Provisional weights</text>
 </svg>

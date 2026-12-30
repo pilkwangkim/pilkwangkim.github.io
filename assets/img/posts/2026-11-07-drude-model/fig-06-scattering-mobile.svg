@@ -5,7 +5,7 @@
 <rect width="600" height="1600" fill="#fbfcfb"/>
 <text x="30.00" y="48.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="31" font-weight="600" fill="#203649" text-anchor="start">Forward scattering relaxes</text>
 <text x="30.00" y="90.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="31" font-weight="600" fill="#203649" text-anchor="start">less momentum per event</text>
-<text x="30.00" y="151.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#607482" text-anchor="start">3D angles · equal total event rate</text>
+<text x="30.00" y="151.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#607482" text-anchor="start">3D angles, equal total event rate</text>
 <text x="30.00" y="220.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="500" fill="#203649" text-anchor="start">(a) Polar-angle probability</text>
 <ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" xmlns:ns1="http://www.w3.org/1999/xlink" version="1.1" width="346.905" height="72.874" viewBox="76.393524 52.801993 115.634969 24.291399" x="144.048" y="252.000" preserveAspectRatio="xMidYMin meet" data-latex="p(\theta)=\frac{(1+x_s)\sin\theta}{2[1+x_s\sin^2(\theta/2)]^2}" data-font-size="30.000">
 <ns0:defs>

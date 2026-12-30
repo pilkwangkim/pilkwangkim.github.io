@@ -52,6 +52,6 @@
 <rect x="17" y="245" width="302" height="32" rx="1" fill="#efe4d8"/>
 <text x="168.0" y="235" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="600" fill="#fbfbfa">9</text>
 <text x="168.0" y="268" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">Already known</text>
-<text x="392" y="236" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="24" font-weight="600" fill="#895638">—</text>
+<text x="392" y="236" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="24" font-weight="600" fill="#895638">-</text>
 <text x="392" y="268" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#222c34">0 bits</text>
 </svg>

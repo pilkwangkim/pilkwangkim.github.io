@@ -41,7 +41,7 @@ $$
 
 Here $R_{jt}$ converts a source's predictions for one finding into percentile ranks across the evaluated studies. Probability averaging retains differences in score spacing. Rank averaging replaces those distances with relative positions before combining the sources. A monotonic transformation preserves an individual predictor's AUC when its ordering and ties are preserved, but applying transformations separately before addition can change the sum's ordering.
 
-This distinction also explains why standalone AUC does not determine ensemble value. For a positive–negative pair, let $d_j=P_j(x^+)-P_j(x^-)$. A probability mean ranks the pair according to $\sum_jw_jd_j$. A second model helps when it reverses sufficiently many incorrect pair orderings without overturning too many correct ones. A model with slightly lower standalone AUC can therefore improve a stronger model; a highly ranked model can be redundant if both make the same consequential mistakes.
+This distinction also explains why standalone AUC does not determine ensemble value. For a positive-negative pair, let $d_j=P_j(x^+)-P_j(x^-)$. A probability mean ranks the pair according to $\sum_jw_jd_j$. A second model helps when it reverses sufficiently many incorrect pair orderings without overturning too many correct ones. A model with slightly lower standalone AUC can therefore improve a stronger model; a highly ranked model can be redundant if both make the same consequential mistakes.
 
 Prediction correlation summarizes similarity, not whether disagreements are correct. A low correlation can reflect complementary information or simply a poor predictor. Because the metric averages twelve finding-level AUCs, the useful disagreements can also differ by finding. To measure a contribution, I need predictions on the same studies combined with the operator I intend to use. Another encoder or seed has no fixed ensemble value by itself.
 
@@ -54,10 +54,10 @@ If two families each contain five models, an equal probability mean of their fam
 
 OOF and hidden inference also use different eligible predictions. A training study has one held-out model per family; averaging all five fold models on that study would introduce in-sample predictions. At hidden inference, all five models may contribute. The local construction must retain its held-out condition, while the deployment definition specifies the actual fold-model reducer.
 
-One rehearsal exposed a more basic mismatch. On September 22, a 1,322-study run loaded 45 members, but an older per-finding list let only 10–25 contribute to each output. Both new configurations were absent from every output. On 4,339 shared OOF studies, the intended flat nine-configuration composition scored 0.8817 on the primary metric, against 0.8785 for the older composition. Correcting membership made the declared comparison possible; that local difference did not estimate a hidden-score gain.
+One rehearsal exposed a more basic mismatch. On September 22, a 1,322-study run loaded 45 members, but an older per-finding list let only 10-25 contribute to each output. Both new configurations were absent from every output. On 4,339 shared OOF studies, the intended flat nine-configuration composition scored 0.8817 on the primary metric, against 0.8785 for the older composition. Correcting membership made the declared comparison possible; that local difference did not estimate a hidden-score gain.
 
 ![Intended and actual participation in the ensemble]({{ site.baseurl }}/assets/img/posts/rsna-knee-series/part2-members.png){: width="1920" height="1168" }
-_Figure 1. The intended composition includes all nine configurations in all twelve findings. The recorded mask uses seven configurations, with 10–25 participating members out of 45. Loading a model did not ensure that it affected the prediction._
+_Figure 1. The intended composition includes all nine configurations in all twelve findings. The recorded mask uses seven configurations, with 10-25 participating members out of 45. Loading a model did not ensure that it affected the prediction._
 
 The same rehearsal shortened 26 members from ten windows to nine under an internal eight-hour timer. I removed that adaptation. The execution order or chunk sizes may change, but the selected models and windows must remain fixed. Otherwise, the local estimate and the scored run describe different predictors.
 
@@ -80,7 +80,7 @@ I therefore trained the 64-slice representation with the public lineage's attent
 ![Component transplantation and coupled recipe reproduction]({{ site.baseurl }}/assets/img/posts/rsna-knee-series/part2-recipe.png){: width="1920" height="1040" }
 _Figure 2. The first-fold scores 0.8322 and 0.8701 use the same report-derived reference labels. Both use the 64-slice representation; the latter is an intermediate checkpoint after changing the head and broadening fine-tuning together. The completed OOF comparison is a separate result._
 
-The five folds finished on September 23. On the primary metric—the mean AUC against GPT and Opus reference labels—the coupled family exceeded the same-input, original-head family by 0.0303. It remained 0.0091 below the baseline family alone. Yet its correlation with the deployed composition was 0.789, and combination selection included it in all five outer folds. That was evidence of useful complementarity in the evaluated procedure, despite the weaker standalone result.
+The five folds finished on September 23. On the primary metric (the mean AUC against GPT and Opus reference labels), the coupled family exceeded the same-input, original-head family by 0.0303. It remained 0.0091 below the baseline family alone. Yet its correlation with the deployed composition was 0.789, and combination selection included it in all five outer folds. That was evidence of useful complementarity in the evaluated procedure, despite the weaker standalone result.
 
 The resulting held-out predictions let me compare the coupled recipe with the other families. A different architecture name, a successful implementation, or a higher first-fold score would not be enough for that comparison. The result is a reason to test interacting parts together, rather than reject the whole recipe after inserting one component into an otherwise unchanged system.
 
@@ -152,7 +152,7 @@ The September 20 bank already supplied a reason to compare replacements, not jus
 
 | Candidate | Configurations | Decode groups | Primary AUC change versus R1 |
 |---|---:|---:|---:|
-| Current R1 | 9 | 3 | — |
+| Current R1 | 9 | 3 | - |
 | Selected top eight | 8 | 2 | +0.0017 |
 | Selected top nine | 9 | 3 | +0.0020 |
 | R1 plus the window-bag family | 10 | 4 | +0.0010 |
@@ -180,7 +180,7 @@ _Figure 4. Four folds select and one fold evaluates, repeated five times. A sepa
 
 The existing base models had ordinary five-fold training. Models predicting other folds could have learned from the outer fold's studies, even though the selector did not directly use its evaluation labels. Cross-fitting the combination therefore evaluates selection conditional on the existing predictions and prior development. It is not a fully nested assessment of the whole learning process.
 
-Pooled macro AUC is also different from the mean of five fold AUCs: pooling includes positive–negative comparisons across folds, where score-range differences may matter. The procedure estimate must specify which calculation it uses.
+Pooled macro AUC is also different from the mean of five fold AUCs: pooling includes positive-negative comparisons across folds, where score-range differences may matter. The procedure estimate must specify which calculation it uses.
 
 A paired bootstrap with the chosen roster fixed resamples studies for those predictions. It does not rerun selection or account for every possible roster change. The interval is conditional on the chosen roster and reference. It does not measure variation from repeatedly choosing a new roster, or estimate Public noise.
 

@@ -181,10 +181,10 @@ async function domChecks() {
     eq(quiz.controls[0].value, '2', 'Detached editor widget ignores article hash navigation');
     eq(hashListeners.length, oldListenerCount - 1, 'Detached quiz releases its hash listener'); win.location.hash = '';
     const code = await mount('astar-code-test', ko);
-    eq(code.metrics.map(node => node.textContent), ['—', '—'], 'Coding test starts without a solution');
+    eq(code.metrics.map(node => node.textContent), ['-', '-'], 'Coding test starts without a solution');
     code.click('Run coding tests'); ok(code.ctx.view.textContent.includes(ko ? '입력 오류' : 'Invalid fragment'), 'Blank TODOs produce feedback');
     code.click('Load reference solution'); eq(code.metrics.map(node => node.textContent), ['8 / 8', '8 / 8'], 'Reference fills all three decisions and passes');
-    code.fields[0].value = 'g'; code.render(); eq(code.metrics[0].textContent, '—', 'Editing clears stale results');
+    code.fields[0].value = 'g'; code.render(); eq(code.metrics[0].textContent, '-', 'Editing clears stale results');
     code.click('Run coding tests'); eq(code.metrics.map(node => node.textContent), ['7 / 8', '8 / 8'], 'Correct cost is distinct from heuristic-use effort');
     ok(code.ctx.view.textContent.includes(ko ? '비용은 정답, 탐색 상한 초과' : 'Cost correct; budget exceeded'), 'Dijkstra feedback does not claim suboptimality');
     code.fields[1].value = 'candidate <= old_g'; code.click('Run coding tests');
@@ -193,7 +193,7 @@ async function domChecks() {
     eq(code.fields[0].getAttribute('aria-invalid'), 'true', 'Unsupported code is visibly invalid');
     code.reset(); eq(code.fields.map(node => node.value), ['', ''], 'Reset clears custom text inputs');
     eq(code.controls[0].value, '', 'Reset clears goal-choice TODO');
-    eq(code.metrics.map(node => node.textContent), ['—', '—'], 'Reset clears judge results');
+    eq(code.metrics.map(node => node.textContent), ['-', '-'], 'Reset clears judge results');
     ok(code.ctx.view.textContent.includes('TODO_PRIORITY') && code.ctx.view.textContent.includes('TODO_RELAXATION') && code.ctx.view.textContent.includes('TODO_GOAL_CHECK'), 'Shared Python starter displays all three TODOs');
   }
   console.log(JSON.stringify({ status: 'passed', checks, authored_cases: 8, illustrated_questions: 5, mutation_runs: mutationRuns, random_nonnegative_graphs: 120, independent_reference: 'Bellman relaxation, independently materialized grid', reference: correct.map(row => ({ id: row.test.id, cost: row.cost, expanded: row.expanded, pops: row.pops, stale: row.stale, reopened: row.reopened })), dijkstra_cost_checks: '8/8; only map-specific effort budget fails', browser_scope: 'Bilingual DOM contract only; real desktop/mobile geometry remains separate' }, null, 2));

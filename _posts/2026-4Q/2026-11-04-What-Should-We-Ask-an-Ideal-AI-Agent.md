@@ -31,11 +31,11 @@ These are important technical questions, and the answers often determine whether
 
 My suspicion is that, perhaps within as little as a year or two, agents will be able to design and refine many of the elaborate workflows that humans construct for them today. Much of what we currently call harness engineering may, in that sense, become unnecessary.
 
-This does not mean that external safeguards—security boundaries, access controls and independent verification—will cease to matter. Rather, the intricate machinery that compensates for the limitations of today's models may increasingly be managed by the agents themselves. If so, what role will remain for the human?
+This does not mean that external safeguards (security boundaries, access controls and independent verification) will cease to matter. Rather, the intricate machinery that compensates for the limitations of today's models may increasingly be managed by the agents themselves. If so, what role will remain for the human?
 
 The question leads somewhere rather more interesting than the latest techniques for managing AI. Even if agents become faster and more accurate than humans at writing software, analysing complex problems and checking their own work, they will not necessarily deliver what their users actually want.
 
-Indeed, as errors in execution become less common, the difficulties involved in deciding what ought to be executed may become more conspicuous. **Once execution is no longer the principal constraint, the remaining bottleneck may be how well the person giving the instructions understands the problem—and the purpose—behind them.**
+Indeed, as errors in execution become less common, the difficulties involved in deciding what ought to be executed may become more conspicuous. **Once execution is no longer the principal constraint, the remaining bottleneck may be how well the person giving the instructions understands the problem (and the purpose) behind them.**
 
 ## 2. The harder problem is not imperfect language, but imperfect thinking
 
@@ -57,7 +57,7 @@ An intelligent agent may address much of the former by learning the user's backg
 
 There is a paradox here. An inexperienced worker confronted with an ambiguous request may hesitate or ask for more information, whereas a highly competent worker may infer the missing conditions and produce an impressive result.
 
-But if those inferences are mistaken, superior competence may simply lead to more thorough execution of a misconceived objective. As agents become more intelligent, they may become better at recognising such mistakes—but also more capable of implementing flawed assumptions on an extraordinary scale. Greater intelligence can reduce the risk of misunderstanding without abolishing the consequences of getting the objective wrong.
+But if those inferences are mistaken, superior competence may simply lead to more thorough execution of a misconceived objective. As agents become more intelligent, they may become better at recognising such mistakes, but also more capable of implementing flawed assumptions on an extraordinary scale. Greater intelligence can reduce the risk of misunderstanding without abolishing the consequences of getting the objective wrong.
 
 ## 3. What we gained from doing the work ourselves was not merely the output
 
@@ -79,7 +79,7 @@ As the cost of generating solutions falls, the ability to identify which experim
 
 ## 4. Can we control a system without understanding all its outputs?
 
-As AI agents become more productive, a different anxiety comes into view. If they generate far more code, documentation and analysis than any human can reasonably inspect, are we still controlling them—or merely hoping that things turn out well?
+As AI agents become more productive, a different anxiety comes into view. If they generate far more code, documentation and analysis than any human can reasonably inspect, are we still controlling them, or merely hoping that things turn out well?
 
 The warning has merit: a developer who accepts unfamiliar code without understanding its risks may be accumulating problems rather than solving them. But the broader claim that effective control requires direct comprehension of every output sits uneasily with the way large organisations have long operated.
 
@@ -87,7 +87,7 @@ An executive responsible for hundreds or thousands of employees cannot possibly 
 
 Yet we do not ordinarily conclude that the executive has lost control. Effective leaders can set direction, identify critical risks and intervene when necessary without possessing a detailed understanding of every activity under their authority.
 
-This is possible because the information required to control a system is not necessarily the same as the information required to execute its individual tasks. Managing a complex organisation—or an elaborate technical system—depends less on observing every internal state than on understanding its overall structure, principal causal relationships and critical operating conditions.
+This is possible because the information required to control a system is not necessarily the same as the information required to execute its individual tasks. Managing a complex organisation (or an elaborate technical system) depends less on observing every internal state than on understanding its overall structure, principal causal relationships and critical operating conditions.
 
 Where does information originate, and where does it go? Which components bear responsibility for which functions, where are the boundaries between them, and which conditions must never be violated? A leader who understands these relationships may retain meaningful control despite knowing relatively little about the details of implementation; one who does not may remain dangerously uninformed despite receiving mountains of reports.
 
@@ -151,7 +151,7 @@ These are not merely academic concerns when intelligent agents are making conseq
 
 Seen this way, defining a problem and verifying its solution are not independent activities. The way a problem is framed determines what evidence is relevant, while new evidence may force a revision of the original framing.
 
-A capable knowledge worker should therefore be less concerned with establishing a perfect set of goals and criteria at the outset than with developing them through observation, criticism and revision. Intellectual strength lies not in expressing certainty more forcefully, but in understanding what one's certainty depends upon—and what would justify changing one's mind.
+A capable knowledge worker should therefore be less concerned with establishing a perfect set of goals and criteria at the outset than with developing them through observation, criticism and revision. Intellectual strength lies not in expressing certainty more forcefully, but in understanding what one's certainty depends upon, and what would justify changing one's mind.
 
 ## 7. The question of leadership
 
@@ -195,7 +195,7 @@ What problem are we actually trying to solve? Are the assumptions we have taken 
 
 There is every reason to believe that AI may eventually surpass humans in many aspects of problem formulation and judgement, just as it is becoming increasingly capable at execution. We need not assume that these intellectual abilities will remain the exclusive preserve of human beings.
 
-Nevertheless, the question of how people should understand their own objectives and values, and how responsibility for the consequences of their decisions should be assigned, remains distinct from the question of technical competence. An intelligence capable of producing excellent answers does not automatically settle what ought to be pursued—or who is entitled to decide.
+Nevertheless, the question of how people should understand their own objectives and values, and how responsibility for the consequences of their decisions should be assigned, remains distinct from the question of technical competence. An intelligence capable of producing excellent answers does not automatically settle what ought to be pursued, or who is entitled to decide.
 
 The abilities required of future knowledge workers may therefore extend far beyond proficiency with particular AI tools. They will need to understand the fundamental principles of their disciplines, recognise consequential clues in complex observations, define problems with care and judge whether proposed solutions genuinely address them.
 

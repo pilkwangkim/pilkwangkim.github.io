@@ -7,7 +7,7 @@ math: true
 pin: false
 image:
   path: /assets/img/posts/2026-08-04-arc-agi-3-part-2/cover.png
-  alt: "ARC-AGI-3 — 관찰, 가설, 행동, feedback 루프를 도는 agent"
+  alt: "ARC-AGI-3 - 관찰, 가설, 행동, feedback 루프를 도는 agent"
 topic: arc-agi-3
 lang: ko
 interactive_labs: [arc]
@@ -256,8 +256,8 @@ $$
 ### Resources
 
 - [ARC Prize 2026 - ARC-AGI-3 on Kaggle](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3)
-- [채점 방법론](https://docs.arcprize.org/methodology) · [Milestone #1 공식 결과](https://arcprize.org/blog/arc-prize-2026-milestone-1)
+- [채점 방법론](https://docs.arcprize.org/methodology) / [Milestone #1 공식 결과](https://arcprize.org/blog/arc-prize-2026-milestone-1)
 - [Duck harness 공개 코드](https://github.com/Tufalabs/duck-harness)
 - [OpenAI GPT-5.6 Sol 공식 결과](https://arcprize.org/results/openai-gpt-5-6-sol)와 [설정 2개로 3배 뛴 경위 (the-decoder)](https://the-decoder.com/openai-claims-gpt-5-6-sol-beats-opus-5-on-arc-agi-3-with-its-latest-api-and-two-additional-settings/)
-- [Executable World Models for ARC-AGI-3](https://arxiv.org/abs/2605.05138) · [Tycho](https://arxiv.org/abs/2607.28287) · [Explore Before You Solve](https://arxiv.org/abs/2605.25931)
-- [Schema harness 보고](https://schema-harness.github.io/) — 자가보고, ARC Prize 미검증
+- [Executable World Models for ARC-AGI-3](https://arxiv.org/abs/2605.05138) / [Tycho](https://arxiv.org/abs/2607.28287) / [Explore Before You Solve](https://arxiv.org/abs/2605.25931)
+- [Schema harness 보고](https://schema-harness.github.io/) - 자가보고, ARC Prize 미검증

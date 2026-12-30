@@ -1,5 +1,5 @@
 ---
-title: "DTCO 07 · From a working design to working chips: yield, SRAM and the next experiment"
+title: "DTCO 07 - From a working design to working chips: yield, SRAM and the next experiment"
 description: "A camera needs a reliable line buffer as well as fast logic. Test the memory operation and decide which designs deserve the remaining simulation time."
 date: 2026-12-07 09:00:00 +0900
 categories: [Engineering, VLSI]
@@ -413,7 +413,7 @@ assert bitlines(20, 0, 12)[2] < 50 < bitlines(21, 0, 12)[2]
 
 ### How low can the supply go?
 
-The **data retention voltage** (DRV) is the lowest standby supply that preserves the required data under a specified retention test. For example, write a pattern at normal voltage, lower the supply, wait, restore it and read back at normal voltage. Verify the readout independently. A successful test says nothing yet about reading *at* the lower voltage. In a common-rail array with no repair, the cell requiring the highest retention voltage sets the retention limit, assuming monotonic behavior. [Qin et al.: standby supply][drv] · [Array-level DRV][arraydrv]
+The **data retention voltage** (DRV) is the lowest standby supply that preserves the required data under a specified retention test. For example, write a pattern at normal voltage, lower the supply, wait, restore it and read back at normal voltage. Verify the readout independently. A successful test says nothing yet about reading *at* the lower voltage. In a common-rail array with no repair, the cell requiring the highest retention voltage sets the retention limit, assuming monotonic behavior. [Qin et al.: standby supply][drv], [Array-level DRV][arraydrv]
 
 {% include dtco/diagram.html unit="22" panel="8" %}
 
@@ -483,7 +483,7 @@ Keep $g_d=0.90$ mS as in the experiment. At a ratio of 12.5 the predicted sensin
 
 </details>
 
-A stronger access transistor may help the camera read on time and write the new pixel, yet make it harder to retain the old bit during a read. A shorter column could help sensing at the cost of more readout circuits. A design that passes all three cell tests can still miss the required read–write schedule.
+A stronger access transistor may help the camera read on time and write the new pixel, yet make it harder to retain the old bit during a read. A shorter column could help sensing at the cost of more readout circuits. A design that passes all three cell tests can still miss the required read-write schedule.
 
 Now suppose we have dozens of possible layouts but enough simulation time to check only a handful in detail. Can we use quick estimates to choose what to test without mistaking a prediction for a passing result?
 
@@ -665,7 +665,7 @@ A good fit is not always enough. Two compact models may give the same measured c
 
 For block design, first distinguish a routing failure from a completed design with poor timing. A [constrained search](https://proceedings.mlr.press/v32/gardner14.html) can learn where legal results are likely.
 
-If lower power and shorter delay both matter, put a reference point above and to the right of every feasible result. Draw a rectangle from each verified result to that point. The shaded region covers power–delay combinations for which we already have a design at least as good on both counts. A candidate that adds area improves the set of available trade-offs, the **Pareto frontier**. [Expected hypervolume improvement](https://arxiv.org/abs/2006.05078) averages that possible gain over uncertain predictions.
+If lower power and shorter delay both matter, put a reference point above and to the right of every feasible result. Draw a rectangle from each verified result to that point. The shaded region covers power-delay combinations for which we already have a design at least as good on both counts. A candidate that adds area improves the set of available trade-offs, the **Pareto frontier**. [Expected hypervolume improvement](https://arxiv.org/abs/2006.05078) averages that possible gain over uncertain predictions.
 
 {% include dtco/diagram.html unit="23" panel="4" %}
 

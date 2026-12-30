@@ -53,5 +53,5 @@
 <path d="M270 362L270.0 375.5" stroke="#007964" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <path d="M270 383L266.09 374.5L273.91 374.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
 <text x="270" y="409" text-anchor="middle" fill="#007964" font-size="19" font-weight="650">Compare at equal verification budgets</text>
-<text x="270" y="437" text-anchor="middle" fill="#52677b" font-size="17" font-weight="560">Score change  ·  Rejections  ·  Elapsed time</text>
+<text x="270" y="437" text-anchor="middle" fill="#52677b" font-size="17" font-weight="560">Score change, rejections, elapsed time</text>
 </svg>

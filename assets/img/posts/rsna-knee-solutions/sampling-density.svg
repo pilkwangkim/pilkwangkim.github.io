@@ -49,14 +49,14 @@ z
      <g id="line2d_2"/>
      <g id="text_2">
       <text style="font-size: 18px; font-family: 'DejaVu Sans'; fill: #526572" transform="translate(397.143281 352.237188)">44 slices</text>
-      <text style="font-size: 18px; font-family: 'DejaVu Sans'; fill: #526572" transform="translate(381.608437 372.39325)">2–98% span</text>
+      <text style="font-size: 18px; font-family: 'DejaVu Sans'; fill: #526572" transform="translate(382.861406 372.39325)">2-98% span</text>
      </g>
     </g>
     <g id="xtick_3">
      <g id="line2d_3"/>
      <g id="text_3">
       <text style="font-size: 18px; font-family: 'DejaVu Sans'; fill: #526572" transform="translate(630.743281 352.237188)">64 slices</text>
-      <text style="font-size: 18px; font-family: 'DejaVu Sans'; fill: #526572" transform="translate(615.208437 372.39325)">2–98% span</text>
+      <text style="font-size: 18px; font-family: 'DejaVu Sans'; fill: #526572" transform="translate(616.461406 372.39325)">2-98% span</text>
      </g>
     </g>
    </g>
@@ -207,7 +207,7 @@ z
    <text style="font-weight: 700; font-size: 25px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #183344" x="47.52" y="64.356094" transform="rotate(-0 47.52 64.356094)">Wider coverage also needs enough sampling positions</text>
   </g>
   <g id="text_14">
-   <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526572" x="47.52" y="94.557656" transform="rotate(-0 47.52 94.557656)">977th-place account · reported sampling comparison</text>
+   <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526572" x="47.52" y="94.557656" transform="rotate(-0 47.52 94.557656)">977th-place account - reported sampling comparison</text>
   </g>
   <g id="text_15">
    <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #ab7440" x="47.52" y="413.28" transform="rotate(-0 47.52 413.28)">Same 44 positions, wider span: −0.009</text>

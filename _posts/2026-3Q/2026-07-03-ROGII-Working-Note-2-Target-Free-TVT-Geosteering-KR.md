@@ -37,7 +37,7 @@ Kaggle Working Note:
 [Working Note: Target-Free TVT Geosteering](https://www.kaggle.com/code/pilkwang/working-note-target-free-tvt-geosteering)
 
 핵심 참고 노트:  
-[Georgy Mamarin — Stop reforking: the best GR fit is the wrong depth](https://www.kaggle.com/code/georgymamarin/stop-reforking-the-best-gr-fit-is-the-wrong-depth)
+[Georgy Mamarin - Stop reforking: the best GR fit is the wrong depth](https://www.kaggle.com/code/georgymamarin/stop-reforking-the-best-gr-fit-is-the-wrong-depth)
 
 Georgy Mamarin의 notebook을 보고 실험 방향을 바꿨습니다. GR matching cost가 낮아도 엉뚱한 지층 깊이를 고를 수 있다면, 공개 코드를 조금씩 바꿔 다시 제출하는 것보다 오차가 어디서 생기는지 먼저 구분해야 했습니다.
 

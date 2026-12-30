@@ -15,7 +15,7 @@ def cover():
     c = Canvas(False, 941, 1672)
     c.text(836, 135, "Clean Code & TDD", 116, INK, ha="center")
     c.line((96, 235), (1576, 235), GRID, 1.4)
-    c.text(836, 310, "Capacity 1 · A confirmed · B waiting", 84,
+    c.text(836, 310, "Capacity 1 - A confirmed, B waiting", 84,
            MUTED, ha="center")
     c.text(836, 420, "Actual confirmed", 84, INK, ha="center")
 

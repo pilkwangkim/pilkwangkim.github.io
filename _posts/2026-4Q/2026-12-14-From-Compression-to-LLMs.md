@@ -1,5 +1,5 @@
 ---
-title: "What Is Information? What Does Compression Reduce? — Compression Algorithms & Shannon Entropy"
+title: "What Is Information? What Does Compression Reduce? - Compression Algorithms & Shannon Entropy"
 description: "If we can recover every character, what gets smaller when we compress a file? Information measures how much uncertainty an observation resolves. Lossless compression gives predictable events shorter codes, so the same message takes fewer bits. Shannon entropy, the average information per symbol, sets a lower bound on the average code length. With an LLM’s predictions, the ideal average number of bits per token is the cross-entropy the model learns to minimize."
 date: 2026-12-14 09:00:00 +0900
 categories: [Information Theory]
@@ -350,7 +350,7 @@ The 19.90 bits are an **ideal length**, the cost implied by the model’s probab
 
 Go back to the table we made on the snowy day. Expecting too many delays cost us an average of 2 bits per train. The table that matched today’s service cost 1.75. The difference is 0.25 bits per train, or 2 bits for eight trains. Those are the very two bits we counted by swapping the codes for A and B.
 
-The **extra cost we pay on average by using a model $Q$ in place of the true distribution $P$** is the Kullback–Leibler divergence, or **KL divergence**.
+The **extra cost we pay on average by using a model $Q$ in place of the true distribution $P$** is the Kullback-Leibler divergence, or **KL divergence**.
 
 $$
 H(P,Q)=H(P)+D_{\mathrm{KL}}(P\Vert Q).
@@ -477,7 +477,7 @@ Now both ends switch to today’s code. A, an on-time departure, gets `0`. The o
 
 Suppose we hear `1`. With A out of the running, can we do better on the second bit? Half the remaining trains are delayed. The other half have either changed platforms or been cancelled. B requires a `0` next, C and D a `1`. Again it’s an even bet. If we hear `11`, we’re down to C and D, which are equally rare.
 
-![Yesterday’s code starts with 1 three quarters of the time. Today’s code gives a 50–50 split at the start, after 1 and after 11.](/assets/img/posts/2026-12-14-compression/fig-fair-forks.svg){: width="920" height="656" }
+![Yesterday’s code starts with 1 three quarters of the time. Today’s code gives a 50-50 split at the start, after 1 and after 11.](/assets/img/posts/2026-12-14-compression/fig-fair-forks.svg){: width="920" height="656" }
 _Figure 14. Each bar represents all the trains still possible given the bits we have read so far. The left side gives the chance of a 0 next, the right side the chance of a 1. ACD means A, C or D. Each row conditions on the remaining possibilities._
 
 At the end of a codeword we start afresh. Since the next train is independent of the last, nothing in the entire history of the wire gives us better than even odds on the next bit. In cutting the average from 2 to 1.75 bits per train we’ve used up the very regularity that let us win our bet.

@@ -185,8 +185,8 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
         const edges=[input,other].map(({b,i})=>[400*(b+8)/i-36,400*b/i-4]);
         const range=[Math.floor(Math.min(-1,...edges.map(e=>e[0]))),Math.ceil(Math.max(1,...edges.map(e=>e[1])))];
         return {charts:[plot({...g,y:[0,40],ylabel:'Time to half supply (ps)',series:[{name:'A',points:curve(0,8,a),color:blue},{name:'B',points:curve(0,8,z),color:orange,dash:'8 4'}],dots:[{x:c,y:a(c),color:blue},{x:c,y:z(c),color:orange}]}),
-        plot({...g,y:range,ylabel:'Time difference (ps) · B faster below 0',series:[{points:[[0,0],[8,0]],color:muted,width:1.5,dash:'5 5'},{name:'B − A',points:curve(0,8,d),color:red}],dots:[{x:c,y:d(c),color:red,r:7}]})],
-        readout:'A: '+a(c).toFixed(2)+' ps · B: '+z(c).toFixed(2)+' ps · Δ = '+d(c).toFixed(2)+' ps',
+        plot({...g,y:range,ylabel:'Time difference (ps, B faster below 0)',series:[{points:[[0,0],[8,0]],color:muted,width:1.5,dash:'5 5'},{name:'B − A',points:curve(0,8,d),color:red}],dots:[{x:c,y:d(c),color:red,r:7}]})],
+        readout:'A: '+a(c).toFixed(2)+' ps, B: '+z(c).toFixed(2)+' ps, Δ = '+d(c).toFixed(2)+' ps',
         note:ko?'차이가 음수이면 B가 더 빠릅니다. 전류가 같으면 두 직선의 기울기도 같습니다.':'Below zero, B is faster. Equal currents give equal slopes.'};
       }
     },
@@ -208,11 +208,11 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
         const max=Math.max(peak(input),peak(other));
         const top=[10,15,20,25,30,40,50,60,80,100,125,150,200,250].find(v=>v>=max);
         const graph=plot({x:[0,.8],y:[0,top],xticks:axis,yticks:[0,1,2,3,4,5].map(i=>top*i/5),height:380,
-          xlabel:'Trial output (V)',ylabel:'Current (µA)  ·  0–'+top,
+          xlabel:'Trial output (V)',ylabel:'Current (µA), 0-'+top,
           series:[{name:'NMOS',points:curve(0,.8,n,240),color:blue},{name:'PMOS',points:curve(0,.8,p,240),color:orange,dash:'8 4'},
             {color:red,width:1.7,dash:'4 4',points:[[y,0],[y,n(y)]]}],
           dots:[{x:y,y:n(y),color:red,r:6}]});
-        return {charts:[graph,vtc(b,x)],readout:'Vout = '+y.toFixed(4)+' V · I = '+n(y).toFixed(3)+' µA',
+        return {charts:[graph,vtc(b,x)],readout:'Vout = '+y.toFixed(4)+' V, I = '+n(y).toFixed(3)+' µA',
           note:ko?'위 그래프에서 두 전류가 같을 때의 출력 전압을 가로축에서 읽어 보세요. 아래 그래프에서는 같은 값을 세로축에 표시합니다.':'Read the output voltage at the intersection on the horizontal axis. The same voltage appears on the vertical axis below.'};
       }
     },
@@ -226,7 +226,7 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
       controls:[['r','Full input ramp','입력 상승 시간',2,80,2,20,'ps'],['c','Load','Load',2,10,.5,5,'fF']],
       render:({r,c},ko)=>{
         const {waveform,bias,cross,area,avg}=transient(r,c);
-        return {charts:[waveform,area,bias],readout:'tPHL = '+(cross-r/2).toFixed(2)+' ps · VGS @ Vout = 0.4 V: '+(.8*Math.min(1,cross/r)).toFixed(3)+' V · Iavg = '+avg.toFixed(1)+' µA',
+        return {charts:[waveform,area,bias],readout:'tPHL = '+(cross-r/2).toFixed(2)+' ps, VGS @ Vout = 0.4 V: '+(.8*Math.min(1,cross/r)).toFixed(3)+' V, Iavg = '+avg.toFixed(1)+' µA',
           note:ko?'가운데 그래프에서 색칠한 면적이 빠져나간 전하량입니다. 마지막 그래프는 같은 시각의 두 전압을 짝지어 그렸습니다. 적분 간격은 0.02 ps입니다.':'Shading marks the charge removed between crossings. The last plot pairs voltages from the same instant. Integration step: 0.02 ps.'};
       }
     },
@@ -263,7 +263,7 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
             {points:p.map(([t,i])=>[t,Math.max(i,0)]),shade:'#e1eff9',width:0},
             {name:'Total current',points:p,color:red}]}),
           plot({...a,y:[-.8,2.4],yticks:[-.8,0,.8,1.6,2.4],ylabel:'Gate charge change (fC)',series:[{name:'Total',points:ts.map(t=>[t,q(t)]),color:blue,width:5},{name:'Coupling only',points:ts.map(t=>[t,q(t)-g(t)]),color:orange,dash:'7 4'}]})],
-          readout:'ΔQg = '+q(80).toFixed(2)+' fC · Imax = '+Math.max(...p.map(v=>v[1])).toFixed(1)+' µA',
+          readout:'ΔQg = '+q(80).toFixed(2)+' fC, Imax = '+Math.max(...p.map(v=>v[1])).toFixed(1)+' µA',
           note:why[ko?1:0]};
       }
     }

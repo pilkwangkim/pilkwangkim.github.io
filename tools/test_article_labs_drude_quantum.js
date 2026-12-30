@@ -195,7 +195,7 @@ function verifyPlottedModel(lab, id) {
     const scaleMetric = lab.metrics[3];
     assert.equal(scaleMetric.ariaLabel, scaleMetric.title);
     if (state.timeFs === 0) {
-      assert.equal(scaleMetric.textContent, '— (t=0)');
+      assert.equal(scaleMetric.textContent, '- (t=0)');
       assert.ok(/undefined|정의되지/.test(scaleMetric.ariaLabel));
       assert.ok(scaleMetric.ariaLabel.includes('t=0'));
       assert.ok(!scaleMetric.textContent.includes('∞'));

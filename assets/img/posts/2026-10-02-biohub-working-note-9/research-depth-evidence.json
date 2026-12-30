@@ -302,7 +302,7 @@
     "date": "2026-10-03",
     "evidence": "_draft/assets/img/posts/2026-10-02-biohub-working-note-9/handlabel-evidence.json",
     "sha256": "5dffdbcf211973779447d79421a871d714b9fd9b149275e09996fe0863d459f2",
-    "scope": "September 4–6 labeling, verifier refit and cue features; official v83/v85/v86/v87 Public and Private scores; September 14 S4 diagnostic kept separate from training.",
+    "scope": "September 4-6 labeling, verifier refit and cue features; official v83/v85/v86/v87 Public and Private scores; September 14 S4 diagnostic kept separate from training.",
     "limits": "Local verifier comparisons, final submission scores, uncertain labels, historical hypotheses and unrun successor experiments remain distinct."
   }
 }

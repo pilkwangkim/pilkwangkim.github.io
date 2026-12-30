@@ -188,7 +188,7 @@ u_i =
 \frac{\text{TyreLife}_i}{L_{\text{Compound}_i}}
 $$
 
-Here $L_c$ is a hand-set life in laps (SOFT 25, MEDIUM 35, HARD 45, INTERMEDIATE 30, WET 40). The ratio is dimensionless. The Section 6 ladder uses only race/tyre algebra, compound structure and nonlinear interactions. S00–S02 separately use pit windows, degradation per lap and stop urgency. `StopUrgency` increases with race progress and stint number for a fixed life ratio, even when pitting late would leave little time to recover the cost.
+Here $L_c$ is a hand-set life in laps (SOFT 25, MEDIUM 35, HARD 45, INTERMEDIATE 30, WET 40). The ratio is dimensionless. The Section 6 ladder uses only race/tyre algebra, compound structure and nonlinear interactions. S00-S02 separately use pit windows, degradation per lap and stop urgency. `StopUrgency` increases with race progress and stint number for a fixed life ratio, even when pitting late would leave little time to recover the cost.
 
 The pit-window indicator is
 

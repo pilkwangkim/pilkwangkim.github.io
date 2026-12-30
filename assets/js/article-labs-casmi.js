@@ -47,7 +47,7 @@
     if (!labs) return;
     const n = field => Number(field.value);
     const line = (ctx, en, ko) => ctx.el('p', {}, ctx.text(en, ko));
-    const options = records => records.map((r, i) => ({ value: String(i), en: `${r.collision_energy_nominal_percent}% · ${r.accession.split('-').pop()}`, ko: `${r.collision_energy_nominal_percent}% · ${r.accession.split('-').pop()}` }));
+    const options = records => records.map((r, i) => ({ value: String(i), en: `${r.collision_energy_nominal_percent}%, ${r.accession.split('-').pop()}`, ko: `${r.collision_energy_nominal_percent}%, ${r.accession.split('-').pop()}` }));
     labs.register('casmi-spectra', async ctx => {
       const records = await ctx.fetchJSON(DATA);
       const record = ctx.control('Nominal HCD energy / record', 'nominal HCD energy / record', { type: 'select', value: '2', options: options(records) });
@@ -70,10 +70,10 @@
         delta.textContent = ctx.format(gap, 6); intensity.textContent = `${ctx.format(a.intensity_normalized_basepeak_1, 5)} / ${ctx.format(b.intensity_normalized_basepeak_1, 5)}`;
         const neutral = [{ name: 'CO', mass: 27.994915 }, { name: 'C₂H₃NO', mass: 57.021464 }, { name: 'H₂O', mass: 18.010565 }, { name: 'NH₃', mass: 17.026549 }];
         const nearest = neutral.reduce((best, c) => Math.abs(c.mass - gap) < Math.abs(best.mass - gap) ? c : best);
-        ctx.view.replaceChildren(ctx.plot({ x: [45, 207], y: [0, 1.15], xLabel: 'm/z', yLabel: ctx.text('Base-peak-normalized intensity', 'base peak로 정규화한 세기'), title: `Caffeine · ${r.accession.split('-').pop()} · ${r.source_collision_energy}`, bars: r.peaks.map((p, i) => ({ x: p.mz, y: p.intensity_normalized_basepeak_1, width: 1.3, color: i === n(peakA) ? 'gold' : i === n(peakB) ? 'red' : 'blue', label: p.mz.toFixed(4) })), markers: [{ x: a.mz, y: a.intensity_normalized_basepeak_1, color: 'gold', label: 'A' }, { x: b.mz, y: b.intensity_normalized_basepeak_1, color: 'red', label: 'B' }] }),
+        ctx.view.replaceChildren(ctx.plot({ x: [45, 207], y: [0, 1.15], xLabel: 'm/z', yLabel: ctx.text('Base-peak-normalized intensity', 'base peak로 정규화한 세기'), title: `Caffeine, ${r.accession.split('-').pop()}, ${r.source_collision_energy}`, bars: r.peaks.map((p, i) => ({ x: p.mz, y: p.intensity_normalized_basepeak_1, width: 1.3, color: i === n(peakA) ? 'gold' : i === n(peakB) ? 'red' : 'blue', label: p.mz.toFixed(4) })), markers: [{ x: a.mz, y: a.intensity_normalized_basepeak_1, color: 'gold', label: 'A' }, { x: b.mz, y: b.intensity_normalized_basepeak_1, color: 'red', label: 'B' }] }),
           line(ctx, `${r.peaks.length} listed peaks. Nearest of the four listed neutral examples: ${nearest.name} (${nearest.mass.toFixed(6)} Da); residual ${((gap - nearest.mass) * 1000).toFixed(3)} mDa.`, `기록된 피크 ${r.peaks.length}개입니다. 제시한 중성 분자 네 개 중 가장 가까운 것은 ${nearest.name} (${nearest.mass.toFixed(6)} Da)이며 잔차는 ${((gap - nearest.mass) * 1000).toFixed(3)} mDa입니다.`),
-          ctx.table([ctx.text('Selected peak', '선택한 피크'), 'm/z', ctx.text('Normalized intensity', '정규화 세기')], [[ctx.text('A · gold', 'A · 금색'), a.mz.toFixed(4), ctx.format(a.intensity_normalized_basepeak_1, 5)], [ctx.text('B · red', 'B · 빨강'), b.mz.toFixed(4), ctx.format(b.intensity_normalized_basepeak_1, 5)]]));
-        ctx.status.textContent = ctx.text('Measured Eawag/MassBank data · CC BY · each record normalized separately. A mass match does not prove a fragmentation pathway.', 'Eawag/MassBank 실측 자료 · CC BY · record마다 독립적으로 정규화했습니다. 질량 일치만으로 분해 경로가 증명되지는 않습니다.');
+          ctx.table([ctx.text('Selected peak', '선택한 피크'), 'm/z', ctx.text('Normalized intensity', '정규화 세기')], [[ctx.text('A (gold)', 'A (금색)'), a.mz.toFixed(4), ctx.format(a.intensity_normalized_basepeak_1, 5)], [ctx.text('B (red)', 'B (빨강)'), b.mz.toFixed(4), ctx.format(b.intensity_normalized_basepeak_1, 5)]]));
+        ctx.status.textContent = ctx.text('Measured Eawag/MassBank data (CC BY). Each record is normalized separately. A mass match does not prove a fragmentation pathway.', 'Eawag/MassBank 실측 자료(CC BY)를 record마다 독립적으로 정규화했습니다. 질량 일치만으로 분해 경로가 증명되지는 않습니다.');
       }
       ctx.onChange(render);
     });
@@ -90,8 +90,8 @@
         score.textContent = ctx.format(r.value, 4); count.textContent = `${r.matches.length} / ${r.ap.length}, ${r.bp.length}`;
         const ia = new Set(r.matches.map(p => p.i)), ib = new Set(r.matches.map(p => p.j));
         const transform = p => sqrt.checked ? Math.sqrt(p.intensity_normalized_basepeak_1) : p.intensity_normalized_basepeak_1;
-        ctx.view.replaceChildren(ctx.plot({ x: [45, 207], y: [-1.15, 1.15], xLabel: 'm/z', yLabel: sqrt.checked ? '±√I' : '±I', title: ctx.text('Query above · reference below · grey peaks are unmatched', '위: query · 아래: reference · 회색: 대응하지 않는 피크'), bars: r.ap.map((p, i) => ({ x: p.mz, y: transform(p), width: 1.3, color: ia.has(i) ? 'blue' : 'muted' })).concat(r.bp.map((p, i) => ({ x: p.mz, y: -transform(p), width: 1.3, color: ib.has(i) ? 'gold' : 'muted' }))) }),
-          line(ctx, `Above: query ${a.collision_energy_nominal_percent}%; below: reference ${b.collision_energy_nominal_percent}%. Blue/gold peaks match; grey peaks do not. Nominal energy is not eV.`, `위는 query ${a.collision_energy_nominal_percent}%, 아래는 reference ${b.collision_energy_nominal_percent}%입니다. 파랑·금색 피크는 대응하고 회색은 대응하지 않습니다. nominal energy는 eV가 아닙니다.`),
+        ctx.view.replaceChildren(ctx.plot({ x: [45, 207], y: [-1.15, 1.15], xLabel: 'm/z', yLabel: sqrt.checked ? '±√I' : '±I', title: ctx.text('Query above, reference below, grey peaks are unmatched', '위: query, 아래: reference, 회색: 대응하지 않는 피크'), bars: r.ap.map((p, i) => ({ x: p.mz, y: transform(p), width: 1.3, color: ia.has(i) ? 'blue' : 'muted' })).concat(r.bp.map((p, i) => ({ x: p.mz, y: -transform(p), width: 1.3, color: ib.has(i) ? 'gold' : 'muted' }))) }),
+          line(ctx, `Above: query ${a.collision_energy_nominal_percent}%; below: reference ${b.collision_energy_nominal_percent}%. Blue/gold peaks match; grey peaks do not. Nominal energy is not eV.`, `위는 query ${a.collision_energy_nominal_percent}%, 아래는 reference ${b.collision_energy_nominal_percent}%입니다. 파란색과 금색 피크는 대응하고 회색은 대응하지 않습니다. nominal energy는 eV가 아닙니다.`),
           ctx.table([ctx.text('Query m/z', 'query m/z'), ctx.text('Reference m/z', 'reference m/z'), ctx.text('Distance (ppm)', '차이 (ppm)')], r.matches.map(p => [r.ap[p.i].mz.toFixed(4), r.bp[p.j].mz.toFixed(4), ctx.format(p.ppm, 3)])));
         ctx.status.textContent = ctx.text('All retained peaks contribute to the norms, including unmatched peaks. These records are the same molecule under different conditions.', '대응하지 않는 피크도 norm에 포함합니다. 같은 분자를 서로 다른 조건에서 측정한 record끼리 비교합니다.');
       }

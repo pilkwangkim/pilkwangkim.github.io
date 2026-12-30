@@ -1,7 +1,7 @@
 predictive-threshold:
   bundle: predictive
   title: {en: "Ranking stays fixed while the decision threshold moves", ko: "판정 threshold를 바꿔도 순위는 그대로다"}
-  note: {en: "Twelve invented probability/label pairs, six positives and six negatives. These values and metrics are separate from the article's OOF results.", ko: "양성 6개, 음성 6개인 가상 확률·label 12쌍입니다. 이 값과 지표는 글의 OOF 결과와 별개입니다."}
+  note: {en: "Twelve invented probability/label pairs, six positives and six negatives. These values and metrics are separate from the article's OOF results.", ko: "양성 6개, 음성 6개인 가상의 확률과 label을 짝지은 데이터 12개입니다. 이 값과 지표는 글의 OOF 결과와 별개입니다."}
 predictive-target-encoding:
   bundle: predictive
   title: {en: "Small categories shrink toward the training prior", ko: "작은 category는 학습 prior 쪽으로 줄어든다"}

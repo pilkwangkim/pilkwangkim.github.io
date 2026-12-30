@@ -88,7 +88,7 @@ module.exports = function graphics() {
     b+=line(280,y,X(value),y,color,5)+circle(X(value),y,8,color,'#fff',1.5);
     if(Math.abs(value)>span)b+=arrow(X(value),y,X(value)+Math.sign(value)*28,y,color,3);
     b+=text(16,y+69,negative,21,blue,'start',600)+text(544,y+69,positive,21,palette.orange,'end',600)
-      +text(280,y+99,'Nonlinear scale · expanded near zero',20,muted);
+      +text(280,y+99,'Nonlinear scale, expanded near zero',20,muted);
     return svg(y+114,b);
   }
   // Encode a logic level rather than the identity of an entire signal.

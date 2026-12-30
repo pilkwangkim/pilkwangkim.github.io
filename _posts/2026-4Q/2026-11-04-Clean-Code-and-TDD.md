@@ -19,7 +19,7 @@ image:
   hide_caption: true
 ---
 
-[Python + pytest project ZIP]({{ site.baseurl }}/assets/code/clean-code-tdd-workshop.zip) · [Core implementation]({{ site.baseurl }}/assets/code/clean-code-tdd/workshop.py) · [Recorded test runs]({{ site.baseurl }}/assets/data/cleancode/tdd-runs.json)
+[Python + pytest project ZIP]({{ site.baseurl }}/assets/code/clean-code-tdd-workshop.zip) / [Core implementation]({{ site.baseurl }}/assets/code/clean-code-tdd/workshop.py) / [Recorded test runs]({{ site.baseurl }}/assets/data/cleancode/tdd-runs.json)
 
 A program can produce the right answer today and still be difficult to change tomorrow. Suppose a workshop has two seats. A and B are confirmed; C and D are waiting. A cancels. The next state should confirm B and C, with D still waiting. Where is that rule in the code? What else might a change to it affect? How can we check?
 
@@ -29,7 +29,7 @@ Tim Peters's *Zen of Python* puts one useful design preference in two words:
 
 > Readability counts.
 
-— [PEP 20](https://peps.python.org/pep-0020/). A preference still needs judgment. A shorter expression can hide a policy; a longer name can reveal one. Tests can help check changes, but they cannot decide every design question for us.
+[PEP 20](https://peps.python.org/pep-0020/). A preference still needs judgment. A shorter expression can hide a policy; a longer name can reveal one. Tests can help check changes, but they cannot decide every design question for us.
 
 ## 1. Start with a change, not a rule about line counts
 
@@ -67,7 +67,7 @@ The rules are:
 3. An ID already in either list is not added again.
 4. Cancelling a confirmed ID removes it and promotes the first waiting ID, if one exists.
 5. Cancelling a waiting ID removes only that ID. Cancelling an unknown ID changes nothing.
-6. Operations leave the supplied dictionary and its lists unchanged, and return a new dictionary with independent lists—even when the values do not change.
+6. Operations leave the supplied dictionary and its lists unchanged, and return a new dictionary with independent lists, even when the values do not change.
 
 Keeping the old state intact lets us compare before and after. Independent returned lists also prevent a later edit through the result from changing the old snapshot.
 
@@ -141,7 +141,7 @@ def test_cancelling_confirmed_promotes_first_waiting():
 
 The first assertion checks the result. The second checks that the caller's state was not changed: returning the right answer does not by itself prevent an implementation from changing its input too.
 
-This three-part arrangement is often called **Arrange–Act–Assert**: prepare `before`, call `cancel`, then check.
+This three-part arrangement is often called **Arrange-Act-Assert**: prepare `before`, call `cancel`, then check.
 
 The expected state comes from the workshop rule, not a second call to `cancel`. Writing `expected = cancel(before, "A")` and comparing another call with it could reproduce the same mistake twice. A **test oracle** is whatever tells a test the expected answer. Here it is the explicitly written state justified by the FIFO rule. Beck specifically warns against copying computed results into expected values merely to make tests pass. [*Canon TDD*, “Make it Pass”](https://newsletter.kentbeck.com/p/canon-tdd).
 
@@ -198,7 +198,7 @@ Use `python -m pytest -q tests/test_walkthrough.py -x` to stop after that file's
 
 ## 5. TDD chooses one next behavior
 
-**Red–Green–Refactor** names a small development cycle.
+**Red-Green-Refactor** names a small development cycle.
 
 1. **Red.** The next test fails because the requested behavior is absent or wrong.
 2. **Green.** Change the implementation until that test and the existing tests pass.
@@ -344,7 +344,7 @@ shallow["confirmed"].append("B")
 assert before["confirmed"] == ["A", "B"]
 ```
 
-`dict(before)` creates another outer dictionary, but the nested list is still shared. **Aliasing** means that two references lead to the same object. Appending through either reference changes that object. Python assignment itself does not copy objects. [Python, *copy — Shallow and deep copy operations*](https://docs.python.org/3/library/copy.html).
+`dict(before)` creates another outer dictionary, but the nested list is still shared. **Aliasing** means that two references lead to the same object. Appending through either reference changes that object. Python assignment itself does not copy objects. [Python, *copy - Shallow and deep copy operations*](https://docs.python.org/3/library/copy.html).
 
 Copying each list, as `register_worked` does, is sufficient for this state shape because its elements are immutable strings. It is not a general deep-copy recipe for arbitrarily nested structures. A **mutable** object can be changed in place; lists are mutable. A string's contents cannot be changed in place, so strings are **immutable**.
 
@@ -366,7 +366,7 @@ Beck gives a useful warning about extracting common code too soon:
 
 > Duplication is a hint, not a command.
 
-— [*Canon TDD*](https://newsletter.kentbeck.com/p/canon-tdd). Two similar expressions can implement different policies that will change independently. Conversely, repeating the same workshop policy in several functions gives a future change several places to become inconsistent. The reason for sharing matters more than visual similarity.
+[*Canon TDD*](https://newsletter.kentbeck.com/p/canon-tdd). Two similar expressions can implement different policies that will change independently. Conversely, repeating the same workshop policy in several functions gives a future change several places to become inconsistent. The reason for sharing matters more than visual similarity.
 
 ## 9. Refactoring keeps the agreed behavior
 
@@ -374,7 +374,7 @@ Fowler's definition includes the phrase:
 
 > without changing its observable behavior.
 
-— [*Refactoring*](https://refactoring.com/).
+[*Refactoring*](https://refactoring.com/).
 
 For our API, observable behavior includes the result, list order, documented errors, and whether caller-owned input changes. Renaming a local variable can preserve that behavior. Changing promotion from the queue's front to its back does not, even if the new code is shorter.
 
@@ -406,7 +406,7 @@ Both `register` and `cancel` call this helper before applying their own rules. T
 </div>
 *Figure 4. Repeated state validation and the copying of both lists move into the shared `copy_state` helper. Participant-ID validation and registration/cancellation policies stay in their respective functions. Connections identify extracted code and helper calls.*
 
-A different refactoring reduces nested conditions. A **guard clause** returns early once a case is settled—for example, when an ID is already registered—so the following code handles only the remaining cases. The next lab compares that change, rather than the helper extraction shown in Figure 4.
+A different refactoring reduces nested conditions. A **guard clause** returns early once a case is settled (for example, when an ID is already registered), so the following code handles only the remaining cases. The next lab compares that change, rather than the helper extraction shown in Figure 4.
 
 {% include interactive/article-lab.html id="cleancode-refactor" %}
 
@@ -572,28 +572,28 @@ We can ask a sharper question in this workshop: does our test set notice a speci
 <th scope="col" aria-label="Input changed"><span class="cc-matrix-full">Input changed</span><span class="cc-matrix-brief" aria-hidden="true">Input</span></th>
 </tr></thead>
 <tbody>
-<tr data-test="boundary"><th scope="row" aria-label="T1 · Full workshop"><span class="cc-matrix-full">T1 · Full workshop</span><span class="cc-matrix-brief" aria-hidden="true">T1</span></th>
+<tr data-test="boundary"><th scope="row" aria-label="T1 - Full workshop"><span class="cc-matrix-full">T1 - Full workshop</span><span class="cc-matrix-brief" aria-hidden="true">T1</span></th>
 <td data-detected="true" class="cc-matrix-detected"><span aria-hidden="true">●</span><span class="visually-hidden">Detected</span></td>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">Not detected by this test</span></td>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">Not detected by this test</span></td>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">Not detected by this test</span></td>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">Not detected by this test</span></td>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">Not detected by this test</span></td>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">Not detected by this test</span></td>
 </tr>
-<tr data-test="duplicate"><th scope="row" aria-label="T2 · Duplicate ID"><span class="cc-matrix-full">T2 · Duplicate ID</span><span class="cc-matrix-brief" aria-hidden="true">T2</span></th>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">Not detected by this test</span></td>
+<tr data-test="duplicate"><th scope="row" aria-label="T2 - Duplicate ID"><span class="cc-matrix-full">T2 - Duplicate ID</span><span class="cc-matrix-brief" aria-hidden="true">T2</span></th>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">Not detected by this test</span></td>
 <td data-detected="true" class="cc-matrix-detected"><span aria-hidden="true">●</span><span class="visually-hidden">Detected</span></td>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">Not detected by this test</span></td>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">Not detected by this test</span></td>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">Not detected by this test</span></td>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">Not detected by this test</span></td>
 </tr>
-<tr data-test="fifo"><th scope="row" aria-label="T3 · FIFO promotion"><span class="cc-matrix-full">T3 · FIFO promotion</span><span class="cc-matrix-brief" aria-hidden="true">T3</span></th>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">Not detected by this test</span></td>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">Not detected by this test</span></td>
+<tr data-test="fifo"><th scope="row" aria-label="T3 - FIFO promotion"><span class="cc-matrix-full">T3 - FIFO promotion</span><span class="cc-matrix-brief" aria-hidden="true">T3</span></th>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">Not detected by this test</span></td>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">Not detected by this test</span></td>
 <td data-detected="true" class="cc-matrix-detected"><span aria-hidden="true">●</span><span class="visually-hidden">Detected</span></td>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">Not detected by this test</span></td>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">Not detected by this test</span></td>
 </tr>
-<tr data-test="nonmutation"><th scope="row" aria-label="T4 · Input unchanged"><span class="cc-matrix-full">T4 · Input unchanged</span><span class="cc-matrix-brief" aria-hidden="true">T4</span></th>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">Not detected by this test</span></td>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">Not detected by this test</span></td>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">Not detected by this test</span></td>
+<tr data-test="nonmutation"><th scope="row" aria-label="T4 - Input unchanged"><span class="cc-matrix-full">T4 - Input unchanged</span><span class="cc-matrix-brief" aria-hidden="true">T4</span></th>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">Not detected by this test</span></td>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">Not detected by this test</span></td>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">Not detected by this test</span></td>
 <td data-detected="true" class="cc-matrix-detected"><span aria-hidden="true">●</span><span class="visually-hidden">Detected</span></td>
 </tr>
 </tbody>
@@ -605,9 +605,9 @@ We can ask a sharper question in this workshop: does our test set notice a speci
 <p><strong>T3</strong> FIFO promotion</p>
 <p><strong>T4</strong> Input unchanged</p>
 </div>
-<p class="cleancode-matrix-legend"><strong>● Detected:</strong> the test fails on that faulty implementation. <strong>—</strong> this test does not expose that bug.</p>
+<p class="cleancode-matrix-legend"><strong>● Detected:</strong> the test fails on that faulty implementation. <strong>-</strong> this test does not expose that bug.</p>
 
-*Table 1. Each cell comes from running the same test–fault combinations as the activity.*
+*Table 1. Each cell comes from running the same test-fault combinations as the activity.*
 
 {% include interactive/article-lab.html id="cleancode-tests" %}
 
@@ -676,7 +676,7 @@ First compute how many places are free in the new capacity. Take at most that ma
 
 Checking only the number promoted can miss a reversed prefix. Checking only the returned state can miss a mutated input. The tests should make both errors visible. After the suite passes, decide whether naming the promoted segment makes the implementation easier to read.
 
-[Reference implementation]({{ site.baseurl }}/assets/code/clean-code-tdd/exercise_solution.py) · [Student starter]({{ site.baseurl }}/assets/code/clean-code-tdd/exercise.py)
+[Reference implementation]({{ site.baseurl }}/assets/code/clean-code-tdd/exercise_solution.py) / [Student starter]({{ site.baseurl }}/assets/code/clean-code-tdd/exercise.py)
 
 </details>
 
@@ -694,22 +694,22 @@ The useful discipline is specific: state the next behavior, choose an example th
 
 ### Concepts and original wording
 
-- [Kent Beck, *Canon TDD*](https://newsletter.kentbeck.com/p/canon-tdd) — test lists, one next runnable test, implementation changes, and restraint in abstraction. The short quotation in section 8 is verbatim.
-- [Martin Fowler, *Test Driven Development*](https://martinfowler.com/bliki/TestDrivenDevelopment.html) — Red–Green–Refactor and interface-first thinking.
-- [Martin Fowler, *Refactoring*](https://refactoring.com/) — behavior-preserving structural changes; the quoted phrase in section 9 is verbatim.
-- [Refactoring catalog: Extract Function](https://refactoring.com/catalog/extractFunction.html) and [Guard Clauses](https://refactoring.com/catalog/replaceNestedConditionalWithGuardClauses.html) — concrete transformations, not mandatory style scores.
-- [Tim Peters, PEP 20](https://peps.python.org/pep-0020/) and [PEP 8](https://peps.python.org/pep-0008/) — Python design preferences, naming, and comments. The opening two-word quotation is verbatim.
-- [Google Engineering Practices, code-review guidance](https://google.github.io/eng-practices/review/reviewer/looking-for.html) — complexity, functionality, and avoiding speculative generality.
-- [Martin Fowler, *Test Coverage*](https://martinfowler.com/bliki/TestCoverage.html) and [*Test Double*](https://martinfowler.com/bliki/TestDouble.html) — interpreting coverage and distinguishing replacement collaborators.
-- [Martin Fowler, *Unit Test*](https://martinfowler.com/bliki/UnitTest.html) and [*Integration Test*](https://martinfowler.com/bliki/IntegrationTest.html) — small behavior checks and checks of cooperating pieces; neither term dictates one universal test boundary.
+- [Kent Beck, *Canon TDD*](https://newsletter.kentbeck.com/p/canon-tdd) - test lists, one next runnable test, implementation changes, and restraint in abstraction. The short quotation in section 8 is verbatim.
+- [Martin Fowler, *Test Driven Development*](https://martinfowler.com/bliki/TestDrivenDevelopment.html) - Red-Green-Refactor and interface-first thinking.
+- [Martin Fowler, *Refactoring*](https://refactoring.com/) - behavior-preserving structural changes; the quoted phrase in section 9 is verbatim.
+- [Refactoring catalog: Extract Function](https://refactoring.com/catalog/extractFunction.html) and [Guard Clauses](https://refactoring.com/catalog/replaceNestedConditionalWithGuardClauses.html) - concrete transformations, not mandatory style scores.
+- [Tim Peters, PEP 20](https://peps.python.org/pep-0020/) and [PEP 8](https://peps.python.org/pep-0008/) - Python design preferences, naming, and comments. The opening two-word quotation is verbatim.
+- [Google Engineering Practices, code-review guidance](https://google.github.io/eng-practices/review/reviewer/looking-for.html) - complexity, functionality, and avoiding speculative generality.
+- [Martin Fowler, *Test Coverage*](https://martinfowler.com/bliki/TestCoverage.html) and [*Test Double*](https://martinfowler.com/bliki/TestDouble.html) - interpreting coverage and distinguishing replacement collaborators.
+- [Martin Fowler, *Unit Test*](https://martinfowler.com/bliki/UnitTest.html) and [*Integration Test*](https://martinfowler.com/bliki/IntegrationTest.html) - small behavior checks and checks of cooperating pieces; neither term dictates one universal test boundary.
 
 ### Documentation, source repositories, and this example
 
 - [pytest: Get Started](https://docs.pytest.org/en/stable/getting-started.html), [fixtures](https://docs.pytest.org/en/stable/how-to/fixtures.html), [parametrization](https://docs.pytest.org/en/stable/how-to/parametrize.html), and [temporary files](https://docs.pytest.org/en/stable/how-to/tmp_path.html).
-- [pytest source on GitHub](https://github.com/pytest-dev/pytest) — runner implementation, tests, and project documentation.
-- [mutmut on GitHub](https://github.com/boxed/mutmut) — a Python mutation tool; [Alberto Savoia's characterization-test example](https://www.artima.com/weblogs/viewpost.jsp?thread=198296) — recording existing behavior.
-- [Python typing documentation](https://docs.python.org/3/library/typing.html) and [pytest flaky-test guidance](https://docs.pytest.org/en/stable/explanation/flaky.html) — runtime annotation limits and uncontrolled test state.
-- [Python: copying](https://docs.python.org/3/library/copy.html) and [JSON](https://docs.python.org/3/library/json.html) — language and library behavior used by the examples.
-- [Python: the assert statement](https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement) — conditions, `AssertionError`, and why ordinary `assert` checks should not be run with `python -O`, which can remove them.
+- [pytest source on GitHub](https://github.com/pytest-dev/pytest) - runner implementation, tests, and project documentation.
+- [mutmut on GitHub](https://github.com/boxed/mutmut) - a Python mutation tool; [Alberto Savoia's characterization-test example](https://www.artima.com/weblogs/viewpost.jsp?thread=198296) - recording existing behavior.
+- [Python typing documentation](https://docs.python.org/3/library/typing.html) and [pytest flaky-test guidance](https://docs.pytest.org/en/stable/explanation/flaky.html) - runtime annotation limits and uncontrolled test state.
+- [Python: copying](https://docs.python.org/3/library/copy.html) and [JSON](https://docs.python.org/3/library/json.html) - language and library behavior used by the examples.
+- [Python: the assert statement](https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement) - conditions, `AssertionError`, and why ordinary `assert` checks should not be run with `python -O`, which can remove them.
 - [Complete workshop project ZIP]({{ site.baseurl }}/assets/code/clean-code-tdd-workshop.zip), [workshop.py]({{ site.baseurl }}/assets/code/clean-code-tdd/workshop.py), and [README]({{ site.baseurl }}/assets/code/clean-code-tdd/README.md).
 - [Recorded Python development runs]({{ site.baseurl }}/assets/data/cleancode/tdd-runs.json) and [cross-implementation fixtures]({{ site.baseurl }}/assets/data/cleancode/workshop-fixtures.json).

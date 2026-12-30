@@ -60,8 +60,8 @@ const yLabels=s=>[...s.matchAll(/<text [^>]*text-anchor="end"[^>]*>(-?[\d.]+)<\/
     assert.deepEqual(yLabels(r.charts[0]),[0,50,100,150,200,250]);
   }
 }
-assert.match(render('01',{c:2,i:110,b:1.3}).readout,/A: 12.00 ps · B: 12.00/);
-assert.match(render('02',{x:.4,b:1}).readout,/0.4000 V · I = 11.475/);
+assert.match(render('01',{c:2,i:110,b:1.3}).readout,/A: 12.00 ps, B: 12.00/);
+assert.match(render('02',{x:.4,b:1}).readout,/0.4000 V, I = 11.475/);
 // Independent values from the notebook's voltage-balance / slope bisections.
 // Also check that the two dots, not just the reported numbers, use the roots.
 {
@@ -127,8 +127,8 @@ assert.equal(offset('17',{x:1,m:4,q:0}),offset('17',{x:1,m:4,q:1}));
 assert(offset('20',{c:14,r:.6})<0);
 assert.equal(offset('20',{c:15,r:1}),0);
 assert(offset('20',{c:14,r:.95})>0);
-assert.match(render('14',{s:15,c:6}).readout,/22.3482 ps · Slew 22.5111/);
-assert.match(render('14',{s:12,c:5}).readout,/18.3958 ps · Slew 18.7235/);
+assert.match(render('14',{s:15,c:6}).readout,/22.3482 ps, Slew 22.5111/);
+assert.match(render('14',{s:12,c:5}).readout,/18.3958 ps, Slew 18.7235/);
 assert.match(render('16',{a:4,u:40,n:22}).readout,/Available 22/);
 // Reading H off the diagram and applying floor(H / 2) - 2 must work at
 // every setting, especially just below 42 µm (21% saving, 43% utilization).
@@ -155,7 +155,7 @@ for(const [b,mv,sign] of [[10,50,'≥'],[12,48,'<']]){
   assert(render('22b',{l:0,b,t:20}).readout.includes(mv+'.00 mV '+sign));
 }
 const last=render('23',{n:8,w:2});
-assert.match(last.readout,/63\.201 ps\s+·\s+x = 25/);
+assert.match(last.readout,/63\.201 ps,\s+x = 25/);
 assert(!last.charts.some(s=>s.includes('Next query')));
 // 18: the two fixed-layout rows must depict identical wire widths.
 const fixedRoutes = [...models['18'].diagrams[1].draw().matchAll(/<polyline [^>]*stroke-width="([^"]+)"/g)];

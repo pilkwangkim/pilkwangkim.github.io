@@ -271,7 +271,7 @@ L 803.52 342.72
    <text style="font-size: 13px; font-family: 'DejaVu Sans'; fill: #183344" transform="translate(77.76 430.848)">Public points have no estimated error bars; the two rows do not define a transfer regression.</text>
   </g>
   <g id="text_20">
-   <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526572" x="38.88" y="474.597305" transform="rotate(-0 38.88 474.597305)">October 6–10 recorded outcomes. Local intervals are conditional OOF comparisons, not calibrated Public uncertainty.</text>
+   <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526572" x="38.88" y="474.597305" transform="rotate(-0 38.88 474.597305)">October 6-10 recorded outcomes. Local intervals are conditional OOF comparisons, not calibrated Public uncertainty.</text>
   </g>
  </g>
  <defs>

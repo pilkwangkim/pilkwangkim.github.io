@@ -57,7 +57,7 @@ A sensor reports `0, 1, 1, 0` as a single object passes in front of it. A 1 mean
 
 The circuit has to keep the previous reading while it stores the new one. If the new bit travels too fast, it can overwrite the very bit we need for the comparison. That is one reason an optimizer in the [ISPD 2027 contest][contest] may deliberately slow down a signal.
 
-**Jump to** · [Two readings](#two-bits) · [Why one edge arrives 40 ps later](#clock-routes) · [Correct timing](#two-samples) · [Hold failure](#first-edge) · [Contest task](#contest-task) · [Scoring](#score) · [Lab](#run)
+**Jump to** - [Two readings](#two-bits) / [Why one edge arrives 40 ps later](#clock-routes) / [Correct timing](#two-samples) / [Hold failure](#first-edge) / [Contest task](#contest-task) / [Scoring](#score) / [Lab](#run)
 
 **When does a flip-flop store a bit?**
 
@@ -237,11 +237,11 @@ Entrants in the [ISPD 2027 contest][contest] write a program that preserves the 
 > **Both the largest shortfall and the total fall within the [scoring tolerances][config].** The [organizers’ results][aesr] give a maximum of **0.7747 ps** against a 10 ps limit and a total of **2.786 ps** against a 1,000 ps limit. The [provisional December formula][scorer] charges only for excess time. [Section 6](#hold-limits) explains the two limits. [Section 7](#public-data) compares these seven violations with the original 195.
 {: .prompt-tip }
 
-**Circuits and timing** · [1. OpenROAD](#openroad) · [2. Clock models](#2-from-ideal-clocks-to-a-fixed-clock-tree) · [3. Timing lab](#timing) · [4. Legal edits](#moves) and [PPA](#ppa) · [5. Operating conditions](#scenes)
+**Circuits and timing** - [1. OpenROAD](#openroad) / [2. Clock models](#2-from-ideal-clocks-to-a-fixed-clock-tree) / [3. Timing lab](#timing) / [4. Legal edits](#moves) and [PPA](#ppa) / [5. Operating conditions](#scenes)
 
-**Scoring and experiments** · [6. Scoring](#score) · [7. AES example](#public-data) · [8. Python examples](#examples) and [local setup](#run) · [9. Reading reports](#optimizer)
+**Scoring and experiments** - [6. Scoring](#score) / [7. AES example](#public-data) / [8. Python examples](#examples) and [local setup](#run) / [9. Reading reports](#optimizer)
 
-**Optimization and submission** · [10. Ranking edits](#rank-edits) · [11. Comparing methods](#compare-methods) · [12. Submission](#delivery)
+**Optimization and submission** - [10. Ranking edits](#rank-edits) / [11. Comparing methods](#compare-methods) / [12. Submission](#delivery)
 
 ## 1. What the optimizer takes in and hands back
 
@@ -393,8 +393,8 @@ The [2025 contest][y25] focused on performance-driven global routing for large d
 
 Return to the **800 ps** period in [Figure 1C](#two-samples). The right register must read 0 at 40 ps and 1 at 840 ps. From [Figure 1A](#capture-window), D must stay stable from 40 ps before each edge (setup) until 35 ps after it (hold). Two samples give us **two intervals when D must be stable**.
 
-- **0–75 ps** for the first sample, 0.
-- **800–875 ps** for the next sample, 1.
+- **0-75 ps** for the first sample, 0.
+- **800-875 ps** for the next sample, 1.
 
 The right D can switch from 0 to 1 **between 75 and 800 ps**, in the gap between those two intervals.
 
@@ -402,7 +402,7 @@ Consider the unbuffered case in [Figure 1D](#first-edge). Two paths end at the r
 
 **Why check both extremes?** Looking only at 770 ps, we might conclude that the old 0 is safe well past 75 ps. Yet the short path preserves it for only 65 ps, 10 ps too little. Compare the **earliest arrival with the lower bound (75 ps)** and the **latest with the upper bound (800 ps)**.
 
-Reports that start the clock at its source, as in [Figure 1B](#clock-routes), use different timestamps. Add the 100 ps it takes the clock to reach the left CK to every time above. The window becomes **175–900 ps** and the two arrivals become **165 ps and 870 ps**. The early arrival still misses by 10 ps. In Figure 6, **Logic + RC** denotes the gates and wiring between the registers.
+Reports that start the clock at its source, as in [Figure 1B](#clock-routes), use different timestamps. Add the 100 ps it takes the clock to reach the left CK to every time above. The window becomes **175-900 ps** and the two arrivals become **165 ps and 870 ps**. The early arrival still misses by 10 ps. In Figure 6, **Logic + RC** denotes the gates and wiring between the registers.
 
 The edge reaches the sender, the **launch register**, at L = 100 ps and the receiver, the **capture register**, at C = 140 ps. Their difference is **clock skew**, here s = C − L = +40 ps. The positive sign means the receiver sees the edge later. A **propagated clock** model computes these arrivals by following the clock cells and wires to each register.
 
@@ -498,7 +498,7 @@ At 780 ps the two slacks sum to zero, so both must be exactly zero. Setting the 
 Keep skew at 40 ps and vary the period. At **800 ps**, the two checks have 20 ps to share. At **780 ps**, only b = 10 ps works, with both slacks exactly zero. At **770 ps**, their sum is −10 ps, so at least one check must fail. The sliders let us vary period and skew to explore the model. Contestants must keep the supplied clock and constraints fixed and edit the data path.
 
 <details class="ispd-proof" markdown="1">
-<summary>Python lab · Which added delays pass both checks?</summary>
+<summary>Python lab - Which added delays pass both checks?</summary>
 
 Each line gives the added delay b, setup slack and hold slack in ps, followed by whether both checks pass. Try changing the period from 800 to 770.
 
@@ -658,7 +658,7 @@ For each arc, the **Liberty** file tabulates delay as a function of input slew a
 <details class="ispd-proof" markdown="1">
 <summary>How does the 50% line in Figure 12 differ from transistor VT?</summary>
 
-**50% is a voltage chosen for timing measurements.** On a 0.8 V supply, mark when a signal crosses 0.4 V. If the input crosses at 10 ps and the output at 35 ps, the delay is 25 ps. If that same output takes 30 ps to rise from 0.08 V to 0.72 V, its 10–90% slew is 30 ps.
+**50% is a voltage chosen for timing measurements.** On a 0.8 V supply, mark when a signal crosses 0.4 V. If the input crosses at 10 ps and the output at 35 ps, the delay is 25 ps. If that same output takes 30 ps to rise from 0.08 V to 0.72 V, its 10-90% slew is 30 ps.
 
 **VT is a property of the transistor.** Keep the timing measurement convention fixed when comparing two cells with different VT values.
 
@@ -695,7 +695,7 @@ Could a buffer also **delay** an early signal as in [Figure 1D](#first-edge)? Ye
 </figure>
 
 <details class="ispd-proof" markdown="1">
-<summary>Elmore delay · What if the midpoint is blocked?</summary>
+<summary>Elmore delay - What if the midpoint is blocked?</summary>
 
 If the only free site is a quarter of the way along, **5/8** of the original wire delay remains. The midpoint would leave **1/2**, but the available site still saves 3/8.
 
@@ -708,7 +708,7 @@ For a quick comparison, square and add the length fractions. The two positions g
 If a path fails setup and there is no room for a buffer, try a faster cell that fits in the same place. Consider a two-input NAND gate in the contest’s [ASAP7 library][asap7]. Hold the input slew at 15 ps and the output load at 4.32 fF. With B high, a falling A makes Y rise. Lowering VT cuts the delay of this transition by **about 5.34 ps under slow conditions and 2.12 ps under fast conditions**. If setup is tightest at the slow corner and hold at the fast corner, the two checks draw on different entries.
 
 <details class="ispd-proof" markdown="1">
-<summary>Lab · How many picoseconds does one ASAP7 NAND swap buy?</summary>
+<summary>Lab - How many picoseconds does one ASAP7 NAND swap buy?</summary>
 
 Find `NAND2x2_ASAP7_75t_R` and `NAND2x2_ASAP7_75t_L` in the [equivalent cell list][cell-groups]. Both are two-input NAND gates with the same nominal drive strength. One has regular threshold voltage (RVT), the other low threshold voltage (LVT). A NAND outputs zero only when both inputs are one. Hold B at one and let A fall from one to zero. Output Y rises. Look for **cell_rise** on the timing arc whose `related_pin` is A. The nearby `rise_transition` table describes the slew of the rising output.
 
@@ -883,7 +883,7 @@ The [six public cases][bench] use the same standard cell library from [ASAP7][as
 
 In the first row, AES has 248 ps between rising edges at BC and 429 ps at WC. BC has faster cells but also 181 ps less time per cycle. To find the larger setup margin, compare the path delay with the deadline at each corner. Check both setup and hold in every scene.
 
-The **hold uncertainty** in the table and the **10 ps scoring tolerance** enter at different stages. A common shift of the same clock edge cancels in the arrival-time difference. The AES constraints add 55 ps to the hold requirement to allow for uncertainty in that difference. The public designs specify 0 ps for setup and 35–55 ps for hold. The scorer then applies the 10 ps tolerance to the resulting **hold WNS** to determine the penalty. Adding that 10 ps to the circuit’s timing constraint would understate slack by 10 ps.
+The **hold uncertainty** in the table and the **10 ps scoring tolerance** enter at different stages. A common shift of the same clock edge cancels in the arrival-time difference. The AES constraints add 55 ps to the hold requirement to allow for uncertainty in that difference. The public designs specify 0 ps for setup and 35-55 ps for hold. The scorer then applies the 10 ps tolerance to the resulting **hold WNS** to determine the penalty. Adding that 10 ps to the circuit’s timing constraint would understate slack by 10 ps.
 
 ### What scan changes
 
@@ -907,7 +907,7 @@ Take three registers A, B and C in that order. Start with three zeros and feed 1
 
 | Shift | Input | A B C |
 |---|---:|---|
-| Start | — | `000` |
+| Start | - | `000` |
 | First | 1 | `100` |
 | Second | 0 | `010` |
 | Third | 0 | `001` |
@@ -946,7 +946,7 @@ Suppose the unweighted hold penalty is 0.30 in one functional scene. In a functi
 | `rc.tcl` or platform RC | Per-corner wire parameters. Nyuzi scales capacitance by 0.9 / 1 / 1.1. |
 | `macros/` | Additional LEF and Liberty for the hard macros on Nyuzi and Coral NPU. |
 
-Load the standard-cell Liberty files (ps, fF) before the macro files (ns, pF). [The first Liberty file sets OpenSTA's units][units]. An SDC `set_units` cannot repair a reversed order here. Macro slew uses 20–80% thresholds and standard cells use 10–90%. Let the timer convert between them.
+Load the standard-cell Liberty files (ps, fF) before the macro files (ns, pF). [The first Liberty file sets OpenSTA's units][units]. An SDC `set_units` cannot repair a reversed order here. Macro slew uses 20-80% thresholds and standard cells use 10-90%. Let the timer convert between them.
 
 Read each exception in its mode. Nyuzi and Coral NPU exclude hold checks starting at input ports or ending at hard-macro inputs. The AES scan test mode excludes hold paths starting at input ports. Do not turn those into blanket setup exceptions. Scan-chain metadata can help with diagnostics, but the evaluator reads the circuit and its constraints.
 
@@ -1465,7 +1465,7 @@ Record the two endpoints with the least slack. After a fix at the first, the sec
 </figure>
 
 <details class="ispd-proof" markdown="1">
-<summary>Python exercise · Find new failures even when the rows change order</summary>
+<summary>Python exercise - Find new failures even when the rows change order</summary>
 
 Both dictionaries pair pin names with BC hold slack in ps. The second lists the pins in a different order. Compare the sets of failing pins. `new - old` gives new failures, `old - new` gives fixes and `old & new` gives pins that failed both times.
 
@@ -1501,7 +1501,7 @@ Delete `H/D` from the second dictionary and the assertion stops the comparison. 
 Back in AES, collect the original BC hold results. Keep this table to match pins against the modified design in Section 9.3.
 
 <details class="ispd-proof" markdown="1">
-<summary>Terminal exercise · Count violations and find the two endpoints with the worst hold slack</summary>
+<summary>Terminal exercise - Count violations and find the two endpoints with the worst hold slack</summary>
 
 In the container shell from Section 8, make sure `$root` points to the original session directory. The `awk` command reads one tab-separated row at a time. Fields `$3`, `$4` and `$5` give the endpoint, startpoint and slack. It prints the totals and the two rows with the least slack. The last two commands display the first 70 lines of the hold and setup reports, respectively.
 

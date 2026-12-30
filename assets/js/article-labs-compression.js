@@ -1,4 +1,4 @@
-/* Fixed source, adjustable forecast; exact integer intervals for 1–8 letters. */
+/* Fixed source, adjustable forecast; exact integer intervals for 1-8 letters. */
 (function () {
   'use strict';
   const symbols = 'ABCD';
@@ -38,7 +38,7 @@
   }
 
   function encode(message) {
-    if (!validMessage(message)) throw new RangeError('Use 1–8 letters A–D');
+    if (!validMessage(message)) throw new RangeError('Use 1-8 letters A-D');
     const intervals = [unit];
     for (const symbol of message) intervals.push(part(intervals.at(-1), symbols.indexOf(symbol)));
     const { lo, hi, scale } = intervals.at(-1);
@@ -85,14 +85,14 @@
     });
     const presets = [
       ['Match P', 'P와 일치', 50], ['Uniform', '균등', 25],
-      ['Swap A/B', 'A·B 교환', 25], ['4:3:2:1', '4:3:2:1', 40]
+      ['Swap A/B', 'A/B 교환', 25], ['4:3:2:1', '4:3:2:1', 40]
     ].map(([en, ko, level], i) => ({
       level, button: ctx.button(en, ko, () => set({ a: level, split: splits[i] }))
     }));
     const h = metric('H(P)', 'H(P)');
     const cross = metric('H(P, Q)', 'H(P, Q)');
-    const extra = metric('KL · extra per symbol', 'KL · 기호당 추가 길이');
-    const total = metric('ABACABAD · ideal bits', 'ABACABAD · 이상적인 길이');
+    const extra = metric('KL (extra per symbol)', 'KL (기호당 추가 길이)');
+    const total = metric('ABACABAD (ideal bits)', 'ABACABAD (이상적인 길이)');
     const read = () => ({ a: Number(a.value), split: split.value });
     function set(s) {
       if (!validForecast(s)) return false;
@@ -111,9 +111,9 @@
       const graph = plot({
         x: [0, 100], y: [1.5, 4.5], xTicks: [1, 25, 50, 75, 99], yTicks: [1.75, 2.5, 3.5, 4.5],
         title: text('Cross-entropy at each Q(A). Minimum at 50%.', 'Q(A)가 50%일 때 cross-entropy가 가장 작습니다.'),
-        xLabel: 'Q(A) (%)', yLabel: text('H(P, Q) · bits per symbol', 'H(P, Q) · 기호당 bit 수'),
+        xLabel: 'Q(A) (%)', yLabel: text('H(P, Q) (bits per symbol)', 'H(P, Q) (기호당 bit 수)'),
         series: [{ color: 'gold', dash: true, points: [[0, m.h], [100, m.h]] }, { color: 'blue', points: curve }],
-        markers: [{ x: s.a, y: m.cross, color: 'blue', label: s.a + '% · ' + format(m.cross) + ' bit' }]
+        markers: [{ x: s.a, y: m.cross, color: 'blue', label: s.a + '%, ' + format(m.cross) + ' bit' }]
       });
       const head = [text('Symbol', '기호'), 'P', 'Q', '−log₂ Q', text('Bits × count', 'bit × 횟수')];
       const table = el('table', { class: 'cp-table' }, [
@@ -134,7 +134,7 @@
       ));
       ctx.view.replaceChildren(graph, table, payload, el('div', { class: 'cp-choice' }, [
         text('Predict ', '매번 '), el('strong', {}, pick),
-        text(' every time · ', ' 선택 시 정답 '), el('strong', {}, correct + '/8'),
+        text(' every time, ', ' 선택 시 정답 '), el('strong', {}, correct + '/8'),
         text(' correct', '')
       ]));
       ctx.status.textContent = text(
@@ -165,7 +165,7 @@
   labs.register('compression-interval', ctx => {
     const { root, text, el, format, metric } = ctx;
     root.classList.add('cp-lab', 'cp-interval');
-    const field = ctx.control('Message · A–D', '메시지 · A–D', { type: 'text', value: 'ABAC' });
+    const field = ctx.control('Message (A-D)', '메시지 (A-D)', { type: 'text', value: 'ABAC' });
     field.setAttribute('autocomplete', 'off');
     field.setAttribute('spellcheck', 'false');
     field.setAttribute('autocapitalize', 'characters');
@@ -194,7 +194,7 @@
     });
     const count = metric('Step', '단계');
     const ideal = metric('Ideal bits so far', '지금까지의 이상적인 길이');
-    const length = metric('Full message · payload', '전체 메시지 · 부호 길이');
+    const length = metric('Full message (payload)', '전체 메시지 부호 길이');
     const message = () => field.value.toUpperCase();
     // The editor saves the text field separately, including any unfinished draft.
     let lastMessage = field.value;
@@ -231,9 +231,9 @@
       back.disabled = !valid || step === 0;
       next.disabled = !valid || step >= word.length;
       if (!valid) {
-        count.textContent = ideal.textContent = length.textContent = '—';
+        count.textContent = ideal.textContent = length.textContent = '-';
         ctx.view.replaceChildren();
-        ctx.status.textContent = text('Enter 1–8 letters using only A, B, C and D.', 'A, B, C, D만 써서 1~8자를 입력하세요.');
+        ctx.status.textContent = text('Enter 1-8 letters using only A, B, C and D.', 'A, B, C, D만 써서 1~8자를 입력하세요.');
         return;
       }
       lastMessage = word;
@@ -257,7 +257,7 @@
         progress,
         label(intervalLabel(parent)),
         rail(parent, step ? sequence[step - 1] : '', pin),
-        step ? el('div', { class: 'cp-zoom' }, ['↓ ', sequence[step - 1], ' · ', intervalLabel(current)]) :
+        step ? el('div', { class: 'cp-zoom' }, ['↓ ', sequence[step - 1], ', ', intervalLabel(current)]) :
           el('div', { class: 'cp-zoom' }, text('Press Next to read one symbol.', '‘다음’을 누를 때마다 기호를 하나씩 읽습니다.')),
         el('div', { class: 'cp-detail' }, [
           text('Current width ', '현재 구간의 폭 '),
@@ -270,7 +270,7 @@
         ...(decoding ? [label(text('Mark at ', '표시점 ') + exact(numerator, denominator))] : []),
         ...(done ? [el('div', { class: 'cp-choice' }, [
           text('Decoded ', '복호화 결과 '), el('strong', {}, decoded.message),
-          text(' · exact match', ' · 원문과 일치')
+          text(' (exact match)', ' (원문과 일치)')
         ])] : [])
       );
       ctx.status.textContent = decoding

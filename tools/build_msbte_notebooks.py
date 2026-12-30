@@ -34,7 +34,7 @@ def notebook_cells(language, *, render_figures=True):
     body = re.sub(r"^\[[^\]]+\]: \S+\s*$", "", body, flags=re.M)
     body = body.replace("{{ site.baseurl }}", SITE)
     body = re.sub(r"^\{:[^\n}]*\}[ \t]*$", "", body, flags=re.M)
-    body = re.sub(r" · \[(?:Executable notebook|실행용 notebook)\].*?(?=\n|$)", "", body)
+    body = re.sub(r" / \[(?:Executable notebook|실행용 notebook)\].*?(?=\n|$)", "", body)
     attachments = {}
 
     def figure(match):

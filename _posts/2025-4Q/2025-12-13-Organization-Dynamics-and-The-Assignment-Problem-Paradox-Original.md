@@ -84,7 +84,7 @@ This systemic imbalance triggers toxic behavioral patterns across the team.
   * Eventually, B becomes a "Flight Risk" and leaves for an organization that assigns roles based on absolute merit.  
 * **Employee A (Defensiveness, Gatekeeping & Silos):**  
   * Deep down, A may subconsciously realize their position is precarious. They know that if B were ever allowed to touch Task $\beta$, B would outperform them (1.4 vs 1.0).  
-  * **The Defensive Response:** To protect their status, A may adopt **Gatekeeping** behaviors—hoarding information, excluding B from meetings related to Task $\beta$, and creating organizational silos.  
+  * **The Defensive Response:** To protect their status, A may adopt **Gatekeeping** behaviors, hoarding information, excluding B from meetings related to Task $\beta$, and creating organizational silos.
   * A's goal shifts from "doing the job well" to "preventing B from proving they can do it better."  
 * **The Manager (Stagnation & Blind Spots):**  
   * By focusing on the static sum (1.8), the manager falls into a "Local Optimization" trap.  

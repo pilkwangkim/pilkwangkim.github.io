@@ -63,7 +63,7 @@ module.exports = ({svg,line,arrow,rect,circle,path,text,poly,curve,palette},a)=>
   function write(){
     const gu=.10,C=2,V=.8,xc=8*Math.log(6),X=t=>64+t*15.5,Y=v=>294-200*v/V;
     const voltage=(t,ga)=>V*(gu+ga*Math.exp(-t*(gu+ga)/C))/(gu+ga);
-    let b=label(280,28,'Fixed pull-up: 0.10 mS    ·    C = 2 fF')
+    let b=label(280,28,'Fixed pull-up: 0.10 mS, C = 2 fF')
       +text(20,62,'Q̅ voltage (V)',18,ink,'start',600);
     for(let j=0;j<=4;j++){
       const v=j*.2;

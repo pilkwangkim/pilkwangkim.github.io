@@ -107,7 +107,7 @@
 
   const register = window.ArticleLabs.register;
   const names = 'ABC', fixed = n => (n / 10).toFixed(1);
-  const edge = ([i, j]) => `${names[i]}–${j + 1}`;
+  const edge = ([i, j]) => `${names[i]}-${j + 1}`;
 
   register('assignment-board', ctx => {
     const { el, text: t } = ctx;
@@ -153,7 +153,7 @@
     function summary(plan, selected) {
       return el('div', { class: 'as-plan' + (selected ? ' as-pick' : '') }, [
         el('span', { class: 'as-label' }, selected ? t('Selected', '현재 배정') : t('Swapped', '맞바꾼 뒤')),
-        el('span', { class: 'as-pairs' }, `α → ${plan.alpha}  ·  β → ${plan.beta}`),
+        el('span', { class: 'as-pairs' }, `α → ${plan.alpha}, β → ${plan.beta}`),
         el('span', { class: 'as-sum' }, [
           `${fixed(plan.a)} + ${fixed(plan.p)} = `, el('strong', {}, fixed(plan.total))
         ])
@@ -261,21 +261,21 @@
           : t('Valid lower bound', 'Lower bound로 쓸 수 있습니다');
       const labelClass = !f.valid ? 'as-invalid' : 'as-valid';
       const verdict = !f.valid
-        ? t(`Slack is negative at A–3 and B–1. We have a plan costing 5, so we cannot claim every plan costs at least ${f.D}. Try a smaller d.`,
-          `A–3과 B–1의 slack이 음수가 됐습니다. 비용이 5인 배정을 이미 찾았으니 최소 비용이 ${f.D} 이상일 수는 없겠죠. d를 줄여 보세요.`)
+        ? t(`Slack is negative at A-3 and B-1. We have a plan costing 5, so we cannot claim every plan costs at least ${f.D}. Try a smaller d.`,
+          `A-3과 B-1의 slack이 음수가 됐습니다. 비용이 5인 배정을 이미 찾았으니 최소 비용이 ${f.D} 이상일 수는 없겠죠. d를 줄여 보세요.`)
         : f.certified
           ? t('Every slack is nonnegative, and all three checked entries are zero. Every plan costs at least 5. This one costs exactly 5.',
             '모든 칸에서 slack이 0 이상이고, 선택한 세 칸에서는 모두 0입니다. 어떻게 배정해도 적어도 5가 드는데, 지금 배정한 대로 하면 정확히 5가 듭니다.')
-          : t('Of the three checked entries, only B–1 has positive slack. Increase d. Can you make that slack zero without making any other entry negative?',
-            '선택한 세 칸 중 B–1에서만 slack이 0보다 큽니다. d를 올려 B–1의 slack을 0으로 만들어 보세요. 다른 칸의 slack이 음수가 되지는 않나요?');
+          : t('Of the three checked entries, only B-1 has positive slack. Increase d. Can you make that slack zero without making any other entry negative?',
+            '선택한 세 칸 중 B-1에서만 slack이 0보다 큽니다. d를 올려 B-1의 slack을 0으로 만들어 보세요. 다른 칸의 slack이 음수가 되지는 않나요?');
       const balance = `${f.D} ${f.slack < 0 ? '−' : '+'} ${Math.abs(f.slack)} = ${f.total}`;
       ctx.view.replaceChildren(
-        el('div', { class: 'as-line' }, [el('strong', {}, 'Slack'), el('span', {}, '✓ A–2, B–1, C–3')]),
+        el('div', { class: 'as-line' }, [el('strong', {}, 'Slack'), el('span', {}, '✓ A-2, B-1, C-3')]),
         slackGrid(el, f, [0, 1], [1]),
         el('div', { class: 'as-line ' + labelClass }, [el('strong', {}, `D = 3 + d = ${f.D}`), el('strong', {}, label)]),
         balanceChart(svg, f),
         el('div', { class: 'as-line' }, [
-          el('span', {}, t('Bar: D · Arrow: slack sum 2 − d', '막대: D · 화살표: slack 합 2 − d')),
+          el('span', {}, t('Bar: D, Arrow: slack sum 2 − d', '막대: D, 화살표: slack 합 2 − d')),
           el('strong', {}, balance)
         ])
       );
@@ -324,7 +324,7 @@
   register('assignment-trace', ctx => {
     const { el, text: t } = ctx;
     const states = [trace(matrix(false)), trace(matrix(true))];
-    const changed = ctx.control('Change C–1: 3 → 1', 'C–1 비용: 3 → 1', { type: 'checkbox', value: false });
+    const changed = ctx.control('Change C-1: 3 → 1', 'C-1 비용: 3 → 1', { type: 'checkbox', value: false });
     let pos = 0;
     const back = ctx.button('Previous', '이전', () => { pos--; render(); });
     const next = ctx.button('Next', '다음', () => { pos++; render(); });
@@ -395,8 +395,8 @@
         line(p, 136, p, 209, 'var(--al-muted)', 1.2, '3 3');
         label(x(p), 127, p);
       }
-      label(x(0), 16, 'A · 0');
-      label(x(10), 16, 'B · 10');
+      label(x(0), 16, 'A (0)');
+      label(x(10), 16, 'B (10)');
       label(150, 34, 't');
       label(265, 100, 't + 1');
       for (const pair of s.best === 'tie' ? [[4, 6], [6, 4]] : [s.best === 'cross' ? [6, 4] : [4, 6]]) {

@@ -111,49 +111,49 @@ L 0 3.5
     <g id="ytick_1">
      <g id="line2d_7"/>
      <g id="text_8">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="418.251745" transform="rotate(-0 290.26 418.251745)">Definition · 80-slice gate</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="418.251745" transform="rotate(-0 290.26 418.251745)">Definition - 80-slice gate</text>
      </g>
     </g>
     <g id="ytick_2">
      <g id="line2d_8"/>
      <g id="text_9">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="378.73955" transform="rotate(-0 290.26 378.73955)">Definition · 64-slice fusion</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="378.73955" transform="rotate(-0 290.26 378.73955)">Definition - 64-slice fusion</text>
      </g>
     </g>
     <g id="ytick_3">
      <g id="line2d_9"/>
      <g id="text_10">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="339.227355" transform="rotate(-0 290.26 339.227355)">Definition · 2D windows</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="339.227355" transform="rotate(-0 290.26 339.227355)">Definition - 2D windows</text>
      </g>
     </g>
     <g id="ytick_4">
      <g id="line2d_10"/>
      <g id="text_11">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="299.71516" transform="rotate(-0 290.26 299.71516)">Raptor · 80-slice fusion</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="299.71516" transform="rotate(-0 290.26 299.71516)">Raptor - 80-slice fusion</text>
      </g>
     </g>
     <g id="ytick_5">
      <g id="line2d_11"/>
      <g id="text_12">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="260.202496" transform="rotate(-0 290.26 260.202496)">Raptor · ConvNeXt-B gate</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="260.202496" transform="rotate(-0 290.26 260.202496)">Raptor - ConvNeXt-B gate</text>
      </g>
     </g>
     <g id="ytick_6">
      <g id="line2d_12"/>
      <g id="text_13">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="220.69077" transform="rotate(-0 290.26 220.69077)">Raptor · 2D windows</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="220.69077" transform="rotate(-0 290.26 220.69077)">Raptor - 2D windows</text>
      </g>
     </g>
     <g id="ytick_7">
      <g id="line2d_13"/>
      <g id="text_14">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="181.178575" transform="rotate(-0 290.26 181.178575)">Raptor · 80-slice gate</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="181.178575" transform="rotate(-0 290.26 181.178575)">Raptor - 80-slice gate</text>
      </g>
     </g>
     <g id="ytick_8">
      <g id="line2d_14"/>
      <g id="text_15">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="141.66638" transform="rotate(-0 290.26 141.66638)">Raptor · 64-slice fusion</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="141.66638" transform="rotate(-0 290.26 141.66638)">Raptor - 64-slice fusion</text>
      </g>
     </g>
    </g>

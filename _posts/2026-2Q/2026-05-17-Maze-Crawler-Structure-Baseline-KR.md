@@ -44,7 +44,7 @@ Baseline의 우선순위는 간단합니다.
 | 층 | 책임 |
 |---|---|
 | 규칙/물리 처리 | 이동, 벽, cooldown, upkeep, scroll timing, 충돌 위험을 규칙으로 고정합니다. |
-| World model | 벽·mine·node의 위치와 로봇의 이동 기록을 저장해 시야 밖의 상태를 추정합니다. |
+| World model | 벽, mine, node의 위치와 로봇의 이동 기록을 저장해 시야 밖의 상태를 추정합니다. |
 | 경로 탐색 | 검증된 지도 정보 위에서 제한된 BFS로 목표를 첫 행동으로 바꿉니다. |
 | 전략층 | Factory의 전진 시점, worker가 길을 여는 순서, scout의 운반 경로와 mine 활용 여부를 결정합니다. |
 | 안전 계획 | 행동을 정규화하고, 다음 칸을 예약하고, 강제 vacate와 불법 행동을 막습니다. |
@@ -281,7 +281,7 @@ world model은 다음을 저장합니다.
 | 벽 기억 | 본 wall bit를 저장하고 반대편 edge 정보도 함께 맞춥니다. |
 | Node 기억 | 발견한 mineable node를 기억합니다. |
 | Mine 기록 | 마지막 관측 시점 이후 시야 밖에서 생산됐을 에너지를 추정합니다. |
-| 현재 시야 | 지금 보이는 칸의 crystal과 아군·적군 로봇을 추적합니다. |
+| 현재 시야 | 지금 보이는 칸의 crystal과 아군과 적군 로봇을 추적합니다. |
 | 배정 기억 | target switching을 줄입니다. |
 | Robot 기록 | movement pattern과 stale unit을 파악하는 데 도움을 줍니다. |
 

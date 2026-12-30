@@ -179,7 +179,7 @@ def path_ledger():
     f.line(35, 265, 505, 265, GRID, 1.25)
     for i, (pin, kind, delay, total, c) in enumerate(
         [
-            ("L/CK", "Clock", "—", 100, MUTED),
+            ("L/CK", "Clock", "-", 100, MUTED),
             ("L/Q", "CK to Q", "+80", 180, TEAL),
             ("U/A", "Wire", "+110", 290, BLUE),
             ("U/Y", "Gate", "+320", 610, TEAL),

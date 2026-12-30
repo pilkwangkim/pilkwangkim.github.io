@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="1320" viewBox="0 0 960 1320" role="img" aria-labelledby="title desc">
-<title id="title">Drude model — electric drive, scattering and steady current</title>
+<title id="title">Drude model - electric drive, scattering and steady current</title>
 <desc id="desc">DC conductivity sigma0=ne squared tau/m*. A single teal curve shows J(t)/(sigma0 E0)=1-exp(-t/tau): the current density parallel to a uniform positive field switched on at time zero, starting from J(0)=0. A gold point marks 1-exp(-1), about 63 percent, at t=tau. The dashed line at one is the steady current. Low-field isotropic parabolic-band Drude response with constant carrier density, positive effective mass and transport relaxation time; this is not an individual electron trajectory.</desc>
 <defs><marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L11 6 L1 11 Z" fill="context-stroke"/></marker></defs>
 <rect width="960" height="1320" fill="#fbfcfb"/>
@@ -101,6 +101,6 @@
 </ns0:g>
 </ns0:svg>
 <line x1="62.00" y1="1190.00" x2="898.00" y2="1190.00" stroke="#dce5e8" stroke-width="1.5"/>
-<text x="62.00" y="1243.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" font-weight="400" fill="#607482" text-anchor="start">Low field · isotropic parabolic band</text>
-<text x="62.00" y="1290.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" font-weight="400" fill="#607482" text-anchor="start">Constant n, m* and τ · E<tspan baseline-shift="sub" font-size="72%">0</tspan> &gt; 0 · J(0) = 0</text>
+<text x="62.00" y="1243.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" font-weight="400" fill="#607482" text-anchor="start">Low field, isotropic parabolic band</text>
+<text x="62.00" y="1290.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" font-weight="400" fill="#607482" text-anchor="start">Constant n, m* and τ, E<tspan baseline-shift="sub" font-size="72%">0</tspan> &gt; 0, J(0) = 0</text>
 </svg>

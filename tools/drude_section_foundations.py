@@ -73,12 +73,12 @@ def charge_conservation(d, compact=False):
     if compact:
         d.math_label(f, "charge-integrated-budget", r"\Delta Q=(I_{\rm left}-I_{\rm right})\Delta t", 300, 904, 31, 535)
         d.math_label(f, "charge-electron-definition", r"\Delta N_e=-\Delta Q/e,\quad e>0", 300, 962, 31, 535)
-        f.text(30, 1034, "Fixed positive background · mean values", 25, d.MUTED)
+        f.text(30, 1034, "Fixed positive background, mean values", 25, d.MUTED)
         f.text(30, 1070, "Arrows show direction, not magnitude.", 24, d.MUTED)
     else:
         d.math_label(f, "charge-integrated-budget", r"\Delta Q=(I_{\rm left}-I_{\rm right})\Delta t,\qquad\Delta N_e=-\Delta Q/e,\quad e>0",
                      600, 709, 31, 1110)
-        f.text(35, 784, "Fixed positive background · mean values · arrows show direction, not magnitude", 25, d.MUTED)
+        f.text(35, 784, "Fixed positive background, mean values. Arrows show direction, not magnitude", 25, d.MUTED)
     f.save("fig-sec01-charge-conservation"+("-mobile" if compact else ""))
 
 
@@ -163,7 +163,7 @@ def mobility(d, compact=False):
         f.text(35, 269, "Same geometry and prescribed field", 29, d.MUTED)
         f.line(850, 258, 1120, 258, d.GOLD, 4.2, arrow=True)
         d.math_label(f, "mobility-field", r"E_0", 790, 240, 31, 100)
-        f.text(35, 310, "Separate channels · matching positive background N_D = n · positive references", 25, d.MUTED)
+        f.text(35, 310, "Separate channels, matching positive background N_D = n, positive references", 25, d.MUTED)
         positions = ((35, 345), (425, 345), (815, 345))
         footer = 820
     cases = (("(a) Reference", 1, 1), ("(b) Higher mobility", 1, 2), ("(c) More carriers", 2, 1))
@@ -277,7 +277,7 @@ def bloch_states(d, compact=False):
     d.math_label(f, "bloch-position-axis", r"x/a", f.width/2,
                  1613 if compact else 1247, 31, 160)
     f.text(f.width/2, 1671 if compact else 1300,
-           "Atomic sites: integer x/a · Same cell factor for all k",
+           "Atomic sites: integer x/a. Same cell factor for all k",
            23 if compact else 27, d.MUTED, "middle")
     f.save("fig-sec07-bloch-states"+("-mobile" if compact else ""))
 

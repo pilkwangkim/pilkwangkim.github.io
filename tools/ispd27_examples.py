@@ -149,7 +149,7 @@ def hold_report():
     _mid(f, 268, 117, "Time from the clock source (ps)", MUTED, 17)
     x0, scale = 65, 2.34
     for i, (title, parts, col) in enumerate((
-        ("Arrival at D", ((100, "Clock to L"), (25, "CK–Q"), (40, "Q to D")), TEAL),
+        ("Arrival at D", ((100, "Clock to L"), (25, "CK-Q"), (40, "Q to D")), TEAL),
         ("Hold until", ((140, "Clock to R"), (35, "Hold")), BLUE),
     )):
         y = 167 + i * 114
@@ -275,7 +275,7 @@ def hold_distribution():
         if i == 0:
             f.text(502, y + 104, "Each bar = 10 endpoints", 17, MUTED, "end", 560)
         f.text(35, y + 162, "Sum", 17, INK, weight=660)
-        # Total deficit in ps. Both panels use an identical 0–1,200 ps scale.
+        # Total deficit in ps. Both panels use an identical 0-1,200 ps scale.
         total = deficit * n
         scale = 0.25
         end = 103 + 1000 * scale

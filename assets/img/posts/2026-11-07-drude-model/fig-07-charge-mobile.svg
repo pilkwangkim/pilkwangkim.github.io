@@ -385,7 +385,7 @@
 </ns0:g>
 </ns0:g>
 </ns0:svg>
-<text x="30.00" y="1719.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="400" fill="#607482" text-anchor="start">Periodic bulk · no contacts</text>
+<text x="30.00" y="1719.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="400" fill="#607482" text-anchor="start">Periodic bulk, no contacts</text>
 <ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" xmlns:ns1="http://www.w3.org/1999/xlink" version="1.1" width="107.813" height="29.613" viewBox="77.150685 55.740971 35.937593 9.870969" x="96.094" y="1758.000" preserveAspectRatio="xMidYMin meet" data-latex="\Omega=\omega_p\tau" data-font-size="30.000">
 <ns0:defs>
 <ns0:path id="frequency-ratio-g0-28" d="M2.929016-3.716065H4.60274C4.732254-3.716065 5.090909-3.716065 5.090909-4.054795C5.090909-4.293898 4.881694-4.293898 4.692403-4.293898H1.902864C1.703611-4.293898 1.315068-4.293898 .876712-3.825654C.547945-3.466999 .268991-2.988792 .268991-2.929016C.268991-2.919054 .268991-2.82939 .388543-2.82939C.468244-2.82939 .488169-2.86924 .547945-2.948941C1.036115-3.716065 1.603985-3.716065 1.8132-3.716065H2.6401L1.663761-.518057C1.62391-.398506 1.564134-.18929 1.564134-.14944C1.564134-.039851 1.633873 .119552 1.853051 .119552C2.181818 .119552 2.231631-.159402 2.261519-.308842L2.929016-3.716065Z" />

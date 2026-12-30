@@ -8,7 +8,7 @@ let assertions = 0;
 const check = (value, message) => { assert(value, message); assertions++; };
 const equal = (actual, expected, message = '') => { assert.deepEqual(actual, expected, message); assertions++; };
 
-// A union–find verifies a spanning tree without using the generator's traversal.
+// A union-find verifies a spanning tree without using the generator's traversal.
 for (const [width, height] of [[4, 4], [6, 4], [7, 5]]) for (let seed = 0; seed < 100; seed++) {
   const maze = new a.MazeCarver(width, height, seed), n = width * height;
   while (!maze.done) {
@@ -65,7 +65,7 @@ for (const [n, count] of [[4, 2], [5, 10], [6, 4]]) {
 equal(a.queenConflict([1, 3], 0), null); check(Boolean(a.queenConflict([1, 3], 2))); equal(a.queenConflict([1], 1), { type: 'row', column: 0 });
 for (const n of [0, 3, 7, 4.5]) { assert.throws(() => new a.QueensDFS(n)); assertions++; }
 
-// Floyd–Warshall builds its own adjacency by character comparisons.
+// Floyd-Warshall builds its own adjacency by character comparisons.
 function wordDistances(preset) {
   const words = preset.words, n = words.length, d = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => i === j ? 0 : Infinity));
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
@@ -159,7 +159,7 @@ function findClass(node, cls) {
 for (const ko of [false, true]) {
   const maze = mount('search-dfs-maze', ko), board = findClass(maze.ctx.view, 'su-maze-board');
   equal(maze.metrics[0].textContent, '1 / 24'); maze.click('Step DFS'); equal(maze.metrics[0].textContent, '2 / 24');
-  maze.click('Run'); equal(timers.size, 1); maze.reset(); equal(timers.size, 0); equal(maze.metrics[0].textContent, '1 / 24'); equal(maze.metrics[2].textContent, '— / —');
+  maze.click('Run'); equal(timers.size, 1); maze.reset(); equal(timers.size, 0); equal(maze.metrics[0].textContent, '1 / 24'); equal(maze.metrics[2].textContent, '- / -');
   maze.click('Finish maze'); equal(maze.metrics[2].textContent, '0 / 10');
   for (const u of a.mazeRoute(new a.MazeCarver(6, 4, 17).run()).slice(1)) board.children[u].fire('click');
   equal(maze.metrics[2].textContent, '10 / 10'); check(/Reached|도착/.test(maze.ctx.status.textContent));
@@ -204,4 +204,4 @@ for (const ko of [false, true]) {
   jugs.controls[0].value = '2-4-3'; jugs.render(); jugs.click('Reveal shortest plan'); equal(jugs.metrics[0].textContent, '0 / ∞'); equal(jugs.metrics[2].textContent, '6 / 0'); jugs.reset(); equal(jugs.controls[0].value, '3-5-4');
 }
 equal(timers.size, 0);
-console.log(JSON.stringify({ status: 'passed', assertions, maze_seeds_per_size: 100, maze_sizes: [[4, 4], [6, 4], [7, 5]], queens_n: [4, 5, 6], word_presets: 3, jug_capacities: 'all 1..8', independent_references: ['union–find tree verification', 'all queen row permutations', 'Floyd–Warshall word graph', 'integer-transfer jug relaxation'], dom_contract: 'EN/KO manual wins, invalid queen move, preset changes, timers, Pause, Reset clears custom state, arrow navigation, bounded saved-queen gallery, solver-state/count preservation and resume', scope: 'Browser geometry requires separate real-screen QA.' }, null, 2));
+console.log(JSON.stringify({ status: 'passed', assertions, maze_seeds_per_size: 100, maze_sizes: [[4, 4], [6, 4], [7, 5]], queens_n: [4, 5, 6], word_presets: 3, jug_capacities: 'all 1..8', independent_references: ['union-find tree verification', 'all queen row permutations', 'Floyd-Warshall word graph', 'integer-transfer jug relaxation'], dom_contract: 'EN/KO manual wins, invalid queen move, preset changes, timers, Pause, Reset clears custom state, arrow navigation, bounded saved-queen gallery, solver-state/count preservation and resume', scope: 'Browser geometry requires separate real-screen QA.' }, null, 2));

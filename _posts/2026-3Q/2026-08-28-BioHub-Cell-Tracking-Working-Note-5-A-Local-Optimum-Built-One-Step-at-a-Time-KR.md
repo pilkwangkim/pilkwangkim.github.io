@@ -134,7 +134,7 @@ interactive_labs: [biohub]
 - 공식 평가 지표: [RoyerLab kaggle-cell-tracking-competition metrics.md](https://github.com/royerlab/kaggle-cell-tracking-competition/blob/main/metrics.md)
 - 이전 글:
   - [작업 기록 1: Lineage Graph 학습과 평가 지표에 맞춘 후처리]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-1-Learned-Lineage-Graphs-KR/)
-  - [작업 기록 2: Public 점수가 멈췄을 때 — OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
+  - [작업 기록 2: Public 점수가 멈췄을 때 - OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
   - [작업 기록 3: OOF 검증으로 걸러낸 후보들]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-3-What-the-OOF-Machine-Refused-KR/)
   - [작업 기록 4: Local 검증에서 놓친 세 가지 조건]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-4-Why-the-Largest-Local-Gain-Did-Not-Show-on-the-Board-KR/)
 - 영문판: [BioHub Cell Tracking Working Note 5: What a Frozen Graph Left Untested]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-5-A-Local-Optimum-Built-One-Step-at-a-Time/)
@@ -154,10 +154,10 @@ interactive_labs: [biohub]
 > **시리즈 소개.** BioHub는 3D microscopy 영상에서 세포의 lineage graph를 복원하는 대회입니다. 학습용 label은 두 embryo에서 촬영한 영상 199편에 붙어 있습니다. Hidden test는 학습에 쓰지 않은 embryo로 구성하며, 그중 29%는 Public 점수에, 나머지 71%는 Private 점수에 반영합니다. 각 편은 당시 기록을 따르며 나중에 확인한 사실과 회고는 따로 표시했습니다.
 {: .prompt-info }
 
-> **나중에 확인한 내용 — 2026-09-23.** 4–5절에서는 당시의 탐색 방식을 돌아봅니다. Public 점수 차이가 ±0.002 이내면 동점으로 보는 기준은 9월 5–6일에 정했습니다. Local comparator와 제출 notebook의 graph 처리 단계가 달랐다는 사실도 9월에 확인했습니다(6편). 8월 28일에 실험 방식을 바꿀 때는 이 차이를 몰랐습니다.
+> **나중에 확인한 내용 - 2026-09-23.** 4-5절에서는 당시의 탐색 방식을 돌아봅니다. Public 점수 차이가 ±0.002 이내면 동점으로 보는 기준은 9월 5-6일에 정했습니다. Local comparator와 제출 notebook의 graph 처리 단계가 달랐다는 사실도 9월에 확인했습니다(6편). 8월 28일에 실험 방식을 바꿀 때는 이 차이를 몰랐습니다.
 {: .prompt-info }
 
-4편에서 Public 점수가 왜 예상과 달랐는지는 끝내 설명하지 못했습니다. Fold를 나누는 기준을 새로 정하고 hold-in 진단을 철회한 뒤, 8월 17–28일에는 comparator를 고정한 채 수정안을 비교했습니다. 대부분 점수가 조금씩만 올랐습니다. 돌이켜보면 같은 pipeline을 계속 다듬기로 결정하기 전에 다른 방법을 충분히 시험했는지부터 따져 봤어야 했습니다.
+4편에서 Public 점수가 왜 예상과 달랐는지는 끝내 설명하지 못했습니다. Fold를 나누는 기준을 새로 정하고 hold-in 진단을 철회한 뒤, 8월 17-28일에는 comparator를 고정한 채 수정안을 비교했습니다. 대부분 점수가 조금씩만 올랐습니다. 돌이켜보면 같은 pipeline을 계속 다듬기로 결정하기 전에 다른 방법을 충분히 시험했는지부터 따져 봤어야 했습니다.
 
 두 차례 진단해 보니 기존 edge 복원 절차로 고칠 수 있는 오류는 일부에 그쳤습니다. 8월 28일에는 이를 “provably exhausted”, 곧 더는 개선할 수 없음이 증명됐다는 뜻으로 해석했습니다. 측정 결과보다 앞서 나간 판단이었습니다. 다른 모델도 대부분 기존 graph의 일부로만 시험했을 뿐, 완성된 pipeline끼리는 아직 비교하지 않았기 때문입니다.
 
@@ -191,7 +191,7 @@ $$
 ### 0.3 고정 기준 graph
 {: id="03-고정-기준-그래프" }
 
-고정 기준 graph의 점수는 199편에서 $$0.6013708666$$이었습니다. 기반 예측은 embryo별로 학습을 나눴고, 후보는 모델·graph·후처리를 고정한 상태에서 비교했습니다. 기준 자체가 움직여 생기는 착시를 줄인 것입니다.
+고정 기준 graph의 점수는 199편에서 $$0.6013708666$$이었습니다. 기반 예측은 embryo별로 학습을 나눴고, 후보는 모델, graph, 후처리를 고정한 상태에서 비교했습니다. 기준 자체가 움직여 생기는 착시를 줄인 것입니다.
 
 여기서 embryo-out은 backbone의 학습 embryo를 나눴다는 뜻입니다. 아래의 prefix는 각 embryo를, hold-in은 모델이 학습한 영상에서 잰 결과를 가리킵니다.
 
@@ -422,7 +422,7 @@ $$
 | 구성 | 점수 | 0.6014 대비 | division 세부 |
 | --- | ---: | ---: | --- |
 | 분기 없는 기반 | 0.6005 | -0.0009 | 현재 division 단계 전체의 가치를 +0.0009로 매김 |
-| 현재 제출본의 엄격한 division 단계 | 0.6014 | — | 현재 기준 |
+| 현재 제출본의 엄격한 division 단계 | 0.6014 | - | 현재 기준 |
 | 정답 oracle, reparenting 허용 | $$\mathbf{0.6571}$$ | $$\mathbf{+0.0557}$$ | $$J_{\mathrm{div}}=0.5577$$; TP 87, FP 5, FN 64; 분기 107개 추가, 그중 37개는 reparenting |
 {: #biohub-table-5 .biohub-table .biohub-records style="--c1: 28%; --c2: 16%; --c3: 19%; --c4: 37%; --table-min: 36rem; --label1: '구성'; --label2: '점수'; --label3: '0.6014 대비'; --label4: 'division 세부'" }
 
@@ -431,7 +431,7 @@ _그림 2. 영상 199편에서 측정한 학습 모델의 이득과 정답을 �
 
 이어서 학습한 division verifier로 reparenting이 가능한 후보들의 순위를 매겼습니다. embryo 단위로 분리해서(prefix-pure), 각 embryo에 적용하는 순위 모델은 다른 embryo로만 학습했습니다. 하루 동안 기하 특징만 쓰는 선형 모델($$+0.0015$$, oracle의 true positive 87개 중 6개)에서 track 특징을 넣은 gradient boosting 순위 모델($$+0.0035$$)로, 다시 appearance 특징까지 넣은 버전($$+0.0053$$, 점수 $$0.6067$$, true positive 11개, false positive 26개)으로 나아갔습니다.
 
-같은 날 한계 두 가지도 쟀습니다. simulation에서 구한 division Jaccard는 각 순위 모델이 학습한 embryo에서 $$0.43$$과 $$0.67$$이었지만, 학습하지 않은 embryo에서는 합쳐서 $$0.062$$였습니다. embryo 사이의 전이 문제가 드러났지만, 이 요약 수치만으로 순위·보정·후보 집단의 영향을 완전히 분리할 수는 없었습니다. 또 후보 생성기는 151개 division 중 75개만 덮었습니다.
+같은 날 한계 두 가지도 쟀습니다. simulation에서 구한 division Jaccard는 각 순위 모델이 학습한 embryo에서 $$0.43$$과 $$0.67$$이었지만, 학습하지 않은 embryo에서는 합쳐서 $$0.062$$였습니다. embryo 사이의 전이 문제가 드러났지만, 이 요약 수치만으로 순위, 보정, 후보 집단의 영향을 완전히 분리할 수는 없었습니다. 또 후보 생성기는 151개 division 중 75개만 덮었습니다.
 
 ### 6.5 local gate와 sanity check
 {: id="65-로컬-게이트와-sanity-check" }
@@ -444,14 +444,14 @@ _그림 2. 영상 199편에서 측정한 학습 모델의 이득과 정답을 �
 
 ## 마무리
 
-comparator를 고정하자 작은 변화도 잴 수 있게 됐지만, 모든 비교에서 detector·node·후보 생성기가 같았습니다. 결과가 0 근처에 머물렀을 때는 pipeline이 최적점에 가까운지, 시험 범위가 좁아서 대안이 보이지 않는지 가릴 수 없었습니다. 두 진단에서 살펴본 대상은 이미 선택한 교체안을 거르는 필터와 생성기 하나로 만들 수 있는 후보뿐이었습니다. 다른 pipeline을 처음부터 끝까지 실행해 채점하지는 않았습니다.
+comparator를 고정하자 작은 변화도 잴 수 있게 됐지만, 모든 비교에서 detector, node, 후보 생성기가 같았습니다. 결과가 0 근처에 머물렀을 때는 pipeline이 최적점에 가까운지, 시험 범위가 좁아서 대안이 보이지 않는지 가릴 수 없었습니다. 두 진단에서 살펴본 대상은 이미 선택한 교체안을 거르는 필터와 생성기 하나로 만들 수 있는 후보뿐이었습니다. 다른 pipeline을 처음부터 끝까지 실행해 채점하지는 않았습니다.
 
-다시 한다면, 실험 초반에 서로 다른 pipeline을 완성해 비교할 시간을 확보하겠습니다. fold와 scorer는 같게 두되 각 pipeline의 node·edge·division 예측은 그대로 살려 비교하고, 그 결과를 보고 어느 pipeline에 시간을 더 쓸지 정하겠습니다.
+다시 한다면, 실험 초반에 서로 다른 pipeline을 완성해 비교할 시간을 확보하겠습니다. fold와 scorer는 같게 두되 각 pipeline의 node, edge, division 예측은 그대로 살려 비교하고, 그 결과를 보고 어느 pipeline에 시간을 더 쓸지 정하겠습니다.
 
 남은 한 달에 실제로 택한 후보는 reparenting을 허용한 division verifier였습니다. 정답 기반 진단은 $$+0.0557$$, 학습 모델은 $$+0.0053$$을 얻었고, v79를 막 제출한 상태였습니다. 8월 28일에는 local 이득이 Public에도 비슷한 크기로 나타나리라고 적었습니다. 다음 결과는 그 기대를 시험하게 됩니다.
 
 <details markdown="1">
-<summary>판단 기록·기준의 변화·남은 질문</summary>
+<summary>판단 기록, 기준의 변화, 남은 질문</summary>
 
 아래 표는 당시의 결정과 그 근거를 정리한 것입니다. 각 조항은 근거가 뒷받침하는 범위로 읽으며, 앞선 모든 실험이 해당 조건을 충족했다는 뜻은 아닙니다.
 
@@ -461,7 +461,7 @@ comparator를 고정하자 작은 변화도 잴 수 있게 됐지만, 모든 비
 
 | 결정 | 당시의 이유 | 돌아온 결과 | 바뀐 것 |
 | --- | --- | --- | --- |
-| 08-05·08-11의 graph 하나 설계 위에서, 고정 embryo-out 기준 graph(0.6013708666)를 objective로 삼음 | fold 문제 이후, 조건이 움직이지 않는 비교 기준이 필요 | 대부분 변화가 없거나 변화 폭이 10⁻⁴ 미만. 예외는 gap filling 파일럿(−0.0003537)과 재학습 matcher(+0.0006686) | 이 공간은 최대 얼마를 줄 수 있나요? |
+| 08-05와 08-11의 graph 하나 설계 위에서, 고정 embryo-out 기준 graph(0.6013708666)를 objective로 삼음 | fold 문제 이후, 조건이 움직이지 않는 비교 기준이 필요 | 대부분 변화가 없거나 변화 폭이 10⁻⁴ 미만. 예외는 gap filling 파일럿(−0.0003537)과 재학습 matcher(+0.0006686) | 이 공간은 최대 얼마를 줄 수 있나요? |
 | ShiftCorr E15(local 약 +0.0006979)를 v78로 제출(08-22) | 처음 보는 embryo에서의 sanity check | 0.921, 동점 | 표시상 동점만으로 local 이득의 전이를 판정할 수 없음 |
 | 선택된 수정 필터와 후보 도달 범위 진단(08-24) | 0에 가까운 결과가 이어진 뒤, 여지가 있기는 한가요? | +0.000365; 빠진 edge 38,060개 중 교체 가능한 것 115개 | C10 |
 | 고정 graph 바깥을 살핌(08-20, 08-26) | 여지는 다른 어디에 있나요? | 외부 모델 이식은 음수이거나 변화 없음; 공유 node edge Jaccard 0.9978; 자식이 둘인 부모 384 대 37 | node와 division의 차이를 따로 시험할 필요 |
@@ -475,7 +475,7 @@ comparator를 고정하자 작은 변화도 잴 수 있게 됐지만, 모든 비
 
 | 조항 | 내용 | 도입 |
 | --- | --- | --- |
-| C1 | 학습·보정·평가의 의존 관계를 분리하고 graph 전체를 채점합니다. 영상만 나눠서는 embryo 간 독립성을 보장할 수 없습니다. | 2편 |
+| C1 | 학습, 보정, 평가의 의존 관계를 분리하고 graph 전체를 채점합니다. 영상만 나눠서는 embryo 간 독립성을 보장할 수 없습니다. | 2편 |
 | C2 | 결과를 보기 전에 통과 기준을 정합니다. | 3편(07-15) |
 | C3 | 규칙을 실제로 적용할 모집단에서 보정합니다. | 3편 |
 | C4 | 구성 요소를 평가할 때는 자체 정확도보다 pipeline 전체를 재현해 만든 graph의 점수를 봅니다. | 3편 |
@@ -521,7 +521,7 @@ comparator를 고정하자 작은 변화도 잴 수 있게 됐지만, 모든 비
 시리즈:
 
 - [1편: Lineage Graph 학습과 평가 지표에 맞춘 후처리]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-1-Learned-Lineage-Graphs-KR/)
-- [2편: Public 점수가 멈췄을 때 — OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
+- [2편: Public 점수가 멈췄을 때 - OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
 - [3편: OOF 검증으로 걸러낸 후보들]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-3-What-the-OOF-Machine-Refused-KR/)
 - [4편: Local 검증에서 놓친 세 가지 조건]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-4-Why-the-Largest-Local-Gain-Did-Not-Show-on-the-Board-KR/)
 - **5편: Graph를 고정했을 때 검증할 수 없었던 것들**

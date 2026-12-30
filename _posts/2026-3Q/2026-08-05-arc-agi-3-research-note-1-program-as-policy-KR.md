@@ -18,7 +18,7 @@ image:
 # ARC-AGI-3 Research Note R1: 한 수에 드는 비용과 program-as-policy의 첫 측정
 {: id="arc-agi-3-research-note-r1-한-수의-값-그리고-program-as-policy--설계에서-첫-실측까지" }
 
-> **같은 token 예산으로 더 많은 level을 끝내려면 어떻게 해야 할까요?** Working Note 1·2편의 실행 기록을 분석하고, 공개 게임을 거의 모두 해결한 EWM과 Schema의 코드와 trace를 대조했습니다. 로컬 27B 모델과 실행당 약 5.8만 token이라는 제약을 염두에 두고 program-as-policy를 설계하고 **첫 예비 실험(P0)**을 진행했습니다. 8월 5일의 기록에 2026년 8월 6일 집계 오류를 정정한 결과도 반영했습니다.
+> **같은 token 예산으로 더 많은 level을 끝내려면 어떻게 해야 할까요?** Working Note 1편과 2편의 실행 기록을 분석하고, 공개 게임을 거의 모두 해결한 EWM과 Schema의 코드와 trace를 대조했습니다. 로컬 27B 모델과 실행당 약 5.8만 token이라는 제약을 염두에 두고 program-as-policy를 설계하고 **첫 예비 실험(P0)**을 진행했습니다. 8월 5일의 기록에 2026년 8월 6일 집계 오류를 정정한 결과도 반영했습니다.
 
 이전 글: [워킹노트 2편]({{ site.baseurl }}{% post_url 2026-3Q/2026-08-04-arc-agi-3-part-2-where-a-perfect-idea-died-KR %})
 
@@ -38,8 +38,8 @@ image:
 |---|---:|
 | 0개 (생각만 하고 행동 없음) | **28%** |
 | 1개 | 43% |
-| 2–4개 | 15% |
-| 5–9개 | 9% |
+| 2-4개 | 15% |
+| 5-9개 | 9% |
 | 10개 이상 | 4% |
 
 턴당 action 수의 중앙값은 **1**이고 평균은 2.06입니다. 한 번 실행할 때 턴 수의 중앙값은 52였고, action 하나에 쓴 token 수의 중앙값은 **600**이었습니다. 전체 턴의 71%에서 agent는 action을 한 번만 실행하거나 아예 실행하지 않았습니다. Action 하나에 600 token을 쓰면 실행당 약 5.8만 token으로 할 수 있는 행동은 약 100번입니다. 기록을 압축해 비용을 600에서 500으로 줄여도 한계가 있습니다. **한 번의 호출로 여러 action을 결정할 수 있는지** 시험한 이유입니다.
@@ -87,7 +87,7 @@ Schema 팀이 공개한 [trace dataset](https://huggingface.co/datasets/schema-h
 | 전이 기록 | 이벤트 로그 | `transitions` 변수 제공 | 변경 없이 sandbox에서 backtest 가능 |
 | 행동 묶음과 예측 불일치 검사 | commit_actions | `action(list)`와 혼합 묶음 중단 기능 | Protocol 조정 |
 | 모델 안에서 탐색 | run_bfs 도구 | Sandbox에서 standard library로 BFS 가능 | Prompt 조정 |
-| 상태 표현 | 내부 상태가 주어지면 전이가 결정됨 | **반복한 화면·action 쌍의 35.5%에서 다음 화면 불일치** | Settled frame 비교, 오차 허용, simulation이 어려운 게임군 구분 |
+| 상태 표현 | 내부 상태가 주어지면 전이가 결정됨 | **반복한 화면, action 쌍의 35.5%에서 다음 화면 불일치** | Settled frame 비교, 오차 허용, simulation이 어려운 게임군 구분 |
 
 최소 변경안(v0)에서는 harness가 게임별로 `{src, notes}`를 보관합니다. 상위 프로세스에서 `def predict(`가 들어 있는 코드 셀을 저장한 뒤, 이후 셀마다 앞에 `world_model_src` 문자열을 넣습니다. 모델은 `exec(world_model_src)`로 코드를 복원할 수 있으므로 sandbox의 protocol을 바꿀 필요가 없습니다.
 
@@ -117,15 +117,15 @@ Wheelhouse의 버전 표기가 정정된 뒤 확인한 vLLM 0.19 계열에서는
 | protocol | 2/4 | **2 / 13** | **415** | **0/4** |
 | full | **3/4** | 1 / 6 | 755 | **0/4** |
 
-**관찰 ① (정정) — 모델은 절차의 일부만 따랐습니다.** 초기 탐색을 하고 여러 action을 묶어 보냈지만, P0에서 다음 상태를 예측하는 `predict`를 작성하고 검증한 경우는 없었습니다.
+**관찰 ① (정정) - 모델은 절차의 일부만 따랐습니다.** 초기 탐색을 하고 여러 action을 묶어 보냈지만, P0에서 다음 상태를 예측하는 `predict`를 작성하고 검증한 경우는 없었습니다.
 
-**관찰 ② — 조건에 따라 비용이 반대 방향으로 움직였습니다.** Baseline은 action당 641 token을 썼습니다. Protocol 조건은 415개로 줄고 턴당 action 수의 p90은 6에서 13으로 늘었습니다. 하지만 같은 지시를 적용한 full 조건은 755개로 약 18% 늘었습니다. 두 조건 모두 `predict`를 작성한 사례가 없었고, 조건당 4회만 실행해 일관된 절감 효과를 확인하기 어려웠습니다.
+**관찰 ② - 조건에 따라 비용이 반대 방향으로 움직였습니다.** Baseline은 action당 641 token을 썼습니다. Protocol 조건은 415개로 줄고 턴당 action 수의 p90은 6에서 13으로 늘었습니다. 하지만 같은 지시를 적용한 full 조건은 755개로 약 18% 늘었습니다. 두 조건 모두 `predict`를 작성한 사례가 없었고, 조건당 4회만 실행해 일관된 절감 효과를 확인하기 어려웠습니다.
 
-**관찰 ③ — m0r0을 완료했지만 원인은 불확실합니다.** predict를 작성하지 않고도 끝냈습니다. 관측이 한 번뿐이어서(n=1) 체계적인 초기 탐색 덕분인지 우연인지 구분하기 어렵습니다.
+**관찰 ③ - m0r0을 완료했지만 원인은 불확실합니다.** predict를 작성하지 않고도 끝냈습니다. 관측이 한 번뿐이어서(n=1) 체계적인 초기 탐색 덕분인지 우연인지 구분하기 어렵습니다.
 
 L2 완료 횟수는 모든 조건에서 0이었고, 표본 수는 조건당 n=4였습니다.
 
-## 6. 부록 — compaction A/B에서 차이가 없었던 항목
+## 6. 부록 - compaction A/B에서 차이가 없었던 항목
 {: id="6-부록-compaction-ab는-중립이었다" }
 
 같은 기간에 진행한 A/B 실험에서는 압축을 하지 않는 조건과 오래된 내용을 버리는 대신 실험 기록과 레벨별 요약을 남기는 조건을 비교했습니다. 보존 조건에서는 56개 transcript 모두에 기록이 들어갔고 “repeatedly inert” 경고는 99회, 레벨 전환 시 요약은 8회 발생했습니다.
@@ -140,10 +140,10 @@ L2 완료 횟수는 모든 조건에서 0이었고, 표본 수는 조건당 n=4�
 
 ## 7. 나머지 갈래의 상태
 
-- **D2 (오프라인 distillation)** — BF16 기본 모델에 LoRA를 적용하고 병합한 뒤 FP8로 다시 양자화하면 약 28GB로 현재 환경에서 불러올 수 있습니다. Schema trace는 약 8–20M SFT token으로 추정했습니다. 계산 비용은 H100 기준 4–10시간, 수십 달러로 예상했지만, pipeline을 만들고 검증하는 데는 **2–4주**가 필요해 prompt 개선이 한계에 이른 뒤 검토하기로 했습니다.
-- **D3 (token 0 초기 탐색)** — “Explore Before You Solve”에서 $h_1$은 첫 level의 human baseline입니다. 탐색 예산 $B_{\max}=\max(5,\min(30,0.4\,h_1))$은 $h_1=30$이면 12회이고, 30회 상한에는 $h_1\ge75$일 때만 닿습니다. 논문에서 클릭 한 번으로 성공했다고 보고한 네 게임은 같은 연구가 지적한 라이브러리의 승리 판정 오류가 영향을 줬을 수 있습니다. 해당 사례의 원인은 확인되지 않았습니다. D1에서는 미리 정한 순서로 약 10개 action을 시험합니다.
-- **D4 (관측 압축)** — Schema의 hex 행 encoding(프레임당 약 1.3천 token)을 참고해 D1에 일부 반영했습니다.
-- **D5 (clone 사이의 프로그램 공유)** — 탐색을 맡은 agent가 action 묶음 대신 **world model의 소스 코드**를 공유하는 구상입니다. D1에서 검증을 마친 상태 전이 기록을 활용하면 추가 작업이 적습니다. 실제 채점에서 이 방식이 효과를 내려면 hidden set에 같은 게임이 반복돼야 합니다.
+- **D2 (오프라인 distillation)** - BF16 기본 모델에 LoRA를 적용하고 병합한 뒤 FP8로 다시 양자화하면 약 28GB로 현재 환경에서 불러올 수 있습니다. Schema trace는 약 8-20M SFT token으로 추정했습니다. 계산 비용은 H100 기준 4-10시간, 수십 달러로 예상했지만, pipeline을 만들고 검증하는 데는 **2-4주**가 필요해 prompt 개선이 한계에 이른 뒤 검토하기로 했습니다.
+- **D3 (token 0 초기 탐색)** - “Explore Before You Solve”에서 $h_1$은 첫 level의 human baseline입니다. 탐색 예산 $B_{\max}=\max(5,\min(30,0.4\,h_1))$은 $h_1=30$이면 12회이고, 30회 상한에는 $h_1\ge75$일 때만 닿습니다. 논문에서 클릭 한 번으로 성공했다고 보고한 네 게임은 같은 연구가 지적한 라이브러리의 승리 판정 오류가 영향을 줬을 수 있습니다. 해당 사례의 원인은 확인되지 않았습니다. D1에서는 미리 정한 순서로 약 10개 action을 시험합니다.
+- **D4 (관측 압축)** - Schema의 hex 행 encoding(프레임당 약 1.3천 token)을 참고해 D1에 일부 반영했습니다.
+- **D5 (clone 사이의 프로그램 공유)** - 탐색을 맡은 agent가 action 묶음 대신 **world model의 소스 코드**를 공유하는 구상입니다. D1에서 검증을 마친 상태 전이 기록을 활용하면 추가 작업이 적습니다. 실제 채점에서 이 방식이 효과를 내려면 hidden set에 같은 게임이 반복돼야 합니다.
 
 ## 8. P1 결과, 그리고 갈림길
 
@@ -162,8 +162,8 @@ P1에서는 대회 조건을 재현해 56회 실행했습니다. 실행당 약 5
 
 EWM에서는 prompt로 탐색과 검증의 순서를 지시합니다. Controller가 각 단계의 실행을 강제하지는 않습니다. 다음 두 가지를 따로 시험할 수 있습니다.
 
-1. **Harness에서 절차를 확인하는 방식(P1b)** — 처음 N턴은 자유롭게 탐색합니다. 이후에는 `predict`가 초기 골격과 다르고, harness가 직접 실행한 backtest에서 화면이 바뀐 전이를 예컨대 80% 이상 재현해야 `action()`을 허용합니다. 비교할 전이가 없으면 탐색을 더 합니다. sim-free로 분류했거나 탐색과 수정 횟수가 정한 한도에 이르면 기존 방식으로 돌아갑니다.
-2. **Distillation(D2)** — Prompt만으로 유도하기 어려운 행동을 가중치에 반영하는 방법입니다. 앞서 검토한 대로 2–4주가 필요한 실험(§7)이며, SFT로 이런 행동을 학습시킬 수 있는지 확인합니다.
+1. **Harness에서 절차를 확인하는 방식(P1b)** - 처음 N턴은 자유롭게 탐색합니다. 이후에는 `predict`가 초기 골격과 다르고, harness가 직접 실행한 backtest에서 화면이 바뀐 전이를 예컨대 80% 이상 재현해야 `action()`을 허용합니다. 비교할 전이가 없으면 탐색을 더 합니다. sim-free로 분류했거나 탐색과 수정 횟수가 정한 한도에 이르면 기존 방식으로 돌아갑니다.
+2. **Distillation(D2)** - Prompt만으로 유도하기 어려운 행동을 가중치에 반영하는 방법입니다. 앞서 검토한 대로 2-4주가 필요한 실험(§7)이며, SFT로 이런 행동을 학습시킬 수 있는지 확인합니다.
 
 두 방식 모두 **prompt에 적힌 지시와 모델이 실제로 수행한 행동을 구분해 측정해야 합니다.** Transcript에 함수 이름이 남았다는 사실만으로는 모델이 그 함수를 작성하거나 실행했다고 볼 수 없습니다.
 
@@ -171,7 +171,7 @@ EWM에서는 prompt로 탐색과 검증의 순서를 지시합니다. Controller
 
 ### Sources
 
-- [EWM 공개 코드](https://github.com/astroseger/arc-3-agents-baseline1) · [논문](https://arxiv.org/abs/2605.05138) · [ablation 후속](https://arxiv.org/abs/2607.15439)
+- [EWM 공개 코드](https://github.com/astroseger/arc-3-agents-baseline1) / [논문](https://arxiv.org/abs/2605.05138) / [ablation 후속](https://arxiv.org/abs/2607.15439)
 - [Schema trace dataset](https://huggingface.co/datasets/schema-harness/arc-agi-3-schema-traces) (자가보고, ARC Prize 미검증)
-- [Explore Before You Solve](https://arxiv.org/abs/2605.25931) · [Tycho](https://arxiv.org/abs/2607.28287) · [Tam et al.](https://arxiv.org/abs/2408.02442)
+- [Explore Before You Solve](https://arxiv.org/abs/2605.25931) / [Tycho](https://arxiv.org/abs/2607.28287) / [Tam et al.](https://arxiv.org/abs/2408.02442)
 - 우리 측정: 56런 시뮬 transcript 2,982턴 / P0 12런 3암 commit / compaction A/B (표에서 계산한 조건당 56회) (2026-08-05)

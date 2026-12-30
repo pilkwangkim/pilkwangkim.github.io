@@ -100,7 +100,7 @@
 </ns0:g>
 </ns0:g>
 </ns0:svg>
-<text x="35.00" y="310.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#607482" text-anchor="start">Separate channels · matching positive background N<tspan baseline-shift="sub" font-size="72%">D</tspan> = n · positive references</text>
+<text x="35.00" y="310.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#607482" text-anchor="start">Separate channels, matching positive background N<tspan baseline-shift="sub" font-size="72%">D</tspan> = n, positive references</text>
 <rect x="35.00" y="345.00" width="350.00" height="450.00" fill="#ffffff" stroke="#dce5e8" stroke-width="1.8"/>
 <text x="55.00" y="382.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="500" fill="#203649" text-anchor="start">(a) Reference</text>
 <ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" xmlns:ns1="http://www.w3.org/1999/xlink" version="1.1" width="106.595" height="18.500" viewBox="77.001245 58.361146 34.385573 5.967606" x="156.702" y="410.000" preserveAspectRatio="xMidYMin meet" data-latex="n=n_{\rm ref}" data-font-size="31.000">

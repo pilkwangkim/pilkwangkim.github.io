@@ -87,8 +87,8 @@ if len(TEAMS) != SUMMARY["team_count"] or len({r["team_id"] for r in TEAMS}) != 
     raise ValueError("Leaderboard coverage mismatch")
 OUR = next(r for r in TEAMS if r["team_id"] == SUMMARY["our_team"]["team_id"])
 CANDIDATE_LABELS = {
-    213: "S6F", 219: "H", 220: "D2c", 226: "K-eq", 227: "C2 · own 50%",
-    229: "C2 · own 25%", 231: "K-W", 233: "C1U", 234: "N2", 235: "S6FX", 236: "K-W2",
+    213: "S6F", 219: "H", 220: "D2c", 226: "K-eq", 227: "C2, own 50%",
+    229: "C2, own 25%", 231: "K-W", 233: "C1U", 234: "N2", 235: "S6FX", 236: "K-W2",
 }
 CANDIDATES = []
 for version, label in CANDIDATE_LABELS.items():
@@ -245,7 +245,7 @@ def candidates(mobile=False):
             if row["selected"]:
                 fig.patches.append(plt.Rectangle((.035, y-.036), .93, .055, transform=fig.transFigure,
                                                   color=COL["light"], zorder=-1))
-            fig.text(.055, y+.003, f"v{row['version']} · {row['label']}", fontsize=18,
+            fig.text(.055, y+.003, f"v{row['version']} - {row['label']}", fontsize=18,
                      weight="bold" if row["selected"] else "normal", color=COL["ink"])
             ax = fig.add_axes([.075, y-.025, .56, .018])
             ax.plot([row["private"],row["public"]],[0,0],color=COL["gray"],lw=1.5)
@@ -254,7 +254,7 @@ def candidates(mobile=False):
             ax.set(xlim=(.93,.96),ylim=(-1,1));ax.axis("off")
             for x,key,col in [(.76,"public","blue"),(.92,"private","copper")]:
                 fig.text(x,y-.018,f"{row[key]:.3f}",fontsize=19,color=COL[col],ha="center")
-        fig.text(.075,.085,"Dumbbell axis: 0.930–0.960 AUC",fontsize=13,color=COL["muted"])
+        fig.text(.075,.085,"Dumbbell axis: 0.930-0.960 AUC",fontsize=13,color=COL["muted"])
         fig.text(.045,.040,"One row = one submission, not a family estimate.\n"
                  "No rank or causal contribution is inferred for a model.",fontsize=12.5,
                  color=COL["muted"],linespacing=1.5)
@@ -330,7 +330,7 @@ def shakeup(mobile=False):
     style(a,mobile);style(b,mobile)
     retained=[SUMMARY["retention"][str(k)]["same_top_k"] for k in (10,100,500)]
     if mobile:
-        fig.text(.045,.077,f"Top-k retained: {retained[0]}/10 · {retained[1]}/100 · {retained[2]}/500",
+        fig.text(.045,.077,f"Top-k retained: {retained[0]}/10, {retained[1]}/100, {retained[2]}/500",
                  fontsize=13.6,color=COL["ink"],weight="bold")
         fig.text(.045,.025,"Private position follows the returned API order.\n"
                  "Dashed lines: no rank change / no displayed score gap.\n"

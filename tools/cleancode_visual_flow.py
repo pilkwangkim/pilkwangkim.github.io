@@ -75,11 +75,11 @@ def fig01(mobile):
     c = Canvas(mobile, 1000 if mobile else 670)
     if mobile:
         c.text(24, 35, "One cancellation", 32, weight="bold")
-        c.text(24, 80, "capacity = 2 · cancel(A)", 28, MUTED, mono=True)
+        c.text(24, 80, "capacity = 2, cancel(A)", 28, MUTED, mono=True)
         c.text(24, 125, "Input snapshot", 30, weight="bold")
         _array(c, [130, 290], 250, ["A", "B"], "confirmed", 24,
                crossed="A", label_y=170)
-        _array(c, [130, 290], 420, ["C", "D"], "waiting · FIFO", 24,
+        _array(c, [130, 290], 420, ["C", "D"], "waiting (FIFO)", 24,
                promotion="C", label_y=340)
         # The shortest clear mobile route runs between the two state snapshots.
         _route(c, [(130,476), (130,524), (290,524), (290,644)])
@@ -88,7 +88,7 @@ def fig01(mobile):
         _array(c, [130, 290], 700, ["B", "C"], "confirmed", 24,
                promotion="C", label_y=620)
         _array(c, [130, 290], 880, ["D"], "waiting", 24, label_y=800)
-        c.text(24, 970, "Input unchanged · list indices", 28, MUTED)
+        c.text(24, 970, "Input unchanged - list indices", 28, MUTED)
     else:
         c.text(32, 36, "Cancel A; promote the first waiting ID", 32, weight="bold")
         c.text(32, 85, "capacity = 2", 28, MUTED, mono=True)
@@ -98,7 +98,7 @@ def fig01(mobile):
                crossed="A", label_y=184)
         _array(c, [660, 800], 263, ["B", "C"], "confirmed", 602,
                promotion="C", label_y=184)
-        _array(c, [130, 270], 486, ["C", "D"], "waiting · FIFO", 54,
+        _array(c, [130, 270], 486, ["C", "D"], "waiting (FIFO)", 54,
                promotion="C", label_y=575)
         _array(c, [660, 800], 486, ["D"], "waiting", 602, label_y=575)
         # Surviving IDs keep their relative order, not their old array indices.
@@ -154,13 +154,13 @@ def fig03(mobile):
         _cell(c,240,730,"[B]",TEAL,TP,size=90)
         c.text(240,820,"copy_state()",28,GOLD,ha="center",mono=True)
         c.text(240,868,"5 pass",28,MUTED,ha="center")
-        c.text(240,909,"0 fail · same tests",28,MUTED,ha="center")
+        c.text(240,909,"0 fail - same tests",28,MUTED,ha="center")
     else:
         c.text(32,36,"One behavior, three checkpoints",32,weight="bold")
         _curve(c,[(243,235),(330,105),(630,105),(717,235)],RED,2.8)
         c.text(480,90,"Implement",28,RED,ha="center")
-        _outcome(c,190,235,"A",RED,"RED","4 pass · 1 fail")
-        _outcome(c,770,235,"B",TEAL,"GREEN","5 pass · 0 fail")
+        _outcome(c,190,235,"A",RED,"RED","4 pass, 1 fail")
+        _outcome(c,770,235,"B",TEAL,"GREEN","5 pass, 0 fail")
         # A test defines the reference value around which the structure changes.
         c.text(480,340,"Same test",30,INK,ha="center",weight="bold")
         c.text(480,385,"cancel(A)",30,INK,ha="center",mono=True)
@@ -171,7 +171,7 @@ def fig03(mobile):
         c.text(480,510,"REFACTOR",30,GOLD,ha="center",weight="bold")
         _cell(c,480,580,"[B]",TEAL,TP,size=90)
         c.text(480,655,"copy_state()",28,GOLD,ha="center",mono=True)
-        c.text(480,700,"5 pass · 0 fail · same tests",28,MUTED,ha="center")
+        c.text(480,700,"5 pass, 0 fail - same tests",28,MUTED,ha="center")
         _curve(c,[(427,580),(135,590),(30,415),(30,295),
                   (30,235),(90,235),(137,235)],MUTED,2.0)
         c.text(190,440,"Next behavior",28,MUTED,ha="center")
@@ -225,7 +225,7 @@ def fig04(mobile):
         _route(c,[(457,315),(468,315),(468,714),(408,738)],GOLD,2.3)
         _route(c,[(240,684),(240,734)],GOLD,2.3)
         _helper(c,24,752,432)
-        c.text(24,1003,"After · calls one helper",30,TEAL,weight="bold")
+        c.text(24,1003,"After - calls one helper",30,TEAL,weight="bold")
         _caller(c,24,1060,"register")
         _caller(c,24,1184,"cancel")
         _route(c,[(337,1108),(421,1108),(421,943)],TEAL,2.2)

@@ -14,7 +14,7 @@
 <rect x="30.00" y="696.00" width="540.00" height="112.00" rx="8" fill="#f2f6f6" stroke="#d9e2e6" stroke-width="1.5"/>
 <text x="53.00" y="740.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="500" fill="#a46e26" text-anchor="start">Right reservoir</text>
 <text x="53.00" y="783.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" font-weight="400" fill="#a46e26" text-anchor="start">f<tspan baseline-shift="sub" font-size="72%">n</tspan>⁻(L,E) = fR(E)</text>
-<text x="300.00" y="290.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="400" fill="#203649" text-anchor="middle">Uniform wire · subband n</text>
+<text x="300.00" y="290.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="400" fill="#203649" text-anchor="middle">Uniform wire, subband n</text>
 <rect x="90.00" y="315.00" width="420.00" height="238.00" rx="4" fill="#ffffff" stroke="#d9e2e6" stroke-width="1.5"/>
 <path d="M 35.00,252.00 L 35.00,375.00 L 110.00,375.00" fill="none" stroke="#2b6090" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
 <path d="M 565.00,696.00 L 565.00,485.00 L 490.00,485.00" fill="none" stroke="#a46e26" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>

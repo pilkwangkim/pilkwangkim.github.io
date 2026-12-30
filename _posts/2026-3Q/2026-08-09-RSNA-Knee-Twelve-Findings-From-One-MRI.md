@@ -90,7 +90,7 @@ Consider this invented fragment, used only to illustrate the extraction problem:
 
 The first sentence supports absence of one finding, the second supports presence of another, and the third requires interpretation of severity against the target definition. The remaining findings are unmentioned. Their absence from the text does not determine their state in the images. Both a present finding and an absent finding can go unreported.
 
-A rule extractor can normalize text, recognize anatomy, and handle negation. Its output is inspectable, but its coverage depends on vocabulary and sentence structure in each language. An LLM reader can interpret a wider range of wording. Neither directly observes an image finding omitted from the report, although other wording may support an inference. This separates extraction error—misreading information that is present—from information that was never written down.
+A rule extractor can normalize text, recognize anatomy, and handle negation. Its output is inspectable, but its coverage depends on vocabulary and sentence structure in each language. An LLM reader can interpret a wider range of wording. Neither directly observes an image finding omitted from the report, although other wording may support an inference. This separates extraction error (misreading information that is present) from information that was never written down.
 
 ![Why an unmentioned finding has more than one possible image label]({{ site.baseurl }}/assets/img/posts/rsna-knee-series/part0-evidence.png){: width="1920" height="1040" }
 _Figure 2. Either image state can lead to no mention. Encoding that case as negative, unknown, or a soft target is a supervision decision; the schematic does not estimate reporting frequencies._

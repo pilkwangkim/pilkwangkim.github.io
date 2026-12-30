@@ -200,7 +200,7 @@ False positives rose from $$19$$ to $$96$$, yet the simultaneous TP increase out
 ### 1.2 The Sanity Check on Public
 
 The Public sanity check tested the local decision on unseen embryos. Its reading was written before the score: $$0.947$$ or more would support the labels, $$0.944$$ to $$0.946$$ would be neutral, and below $$0.944$$ would mean the hand rows or the lower threshold hurt.
-It returned $$0.939$$, a loss of $$0.005$$ and below the adverse line written for that submission. It also lies outside the $$\pm0.002$$ tie band formalized on September 5–6 (Section 3). The project set this band independently of the display precision.
+It returned $$0.939$$, a loss of $$0.005$$ and below the adverse line written for that submission. It also lies outside the $$\pm0.002$$ tie band formalized on September 5-6 (Section 3). The project set this band independently of the display precision.
 
 On the four example movies, which hold only three annotated divisions, v85's edge counts were exactly v83's. That made hidden division precision a plausible explanation, without measuring either hidden metric term.
 
@@ -385,7 +385,7 @@ _Figure 2. Peaks on one frame of a bright example movie, through the deployed pa
 ### 6.2 Why Local Validation Could Not See It
 
 The deployed-stack replay runs the deployed code with embryo-out weights, whose primaries sit at mean logits of about $$-6$$ to $$-9$$; in those tested compositions the aligned student added recall. That did not guarantee benign alignment for other weights.
-Local evaluation had never used the deployed primary. The submitted pair—the old all-train primary and the new student—therefore had no measured score before release.
+Local evaluation had never used the deployed primary. The submitted pair (the old all-train primary and the new student) therefore had no measured score before release.
 The regimes disagreed even on a movie's cell count: on one example movie with a supplied estimate of $$32{,}795$$ cells, the v87 kernel produced $$18{,}423$$ nodes, a ratio of $$0.56$$, and the replay $$47{,}740$$, a ratio of $$1.46$$.
 Changes sensitive to node counts had thus been evaluated on graphs with excess detections on this movie, where v87 produced fewer nodes than the supplied estimate.
 
@@ -425,7 +425,7 @@ It returned $$0.943$$, $$-0.003$$ against v87, while its official score on the f
 v90 was v89 with E switched off, a matched control specified after v89's score and so not an independent replication.
 Its scores on the four example movies were identical to v87's, and it returned $$0.946$$, the same score as v87.
 
-The matched v89–v90 comparison supports a negative Public effect of E in this pipeline, at the project's investigation threshold of $$0.003$$. E was dropped despite its local gain. The v87–v90 tie left smaller effects of the validity repairs unresolved.
+The matched v89-v90 comparison supports a negative Public effect of E in this pipeline, at the project's investigation threshold of $$0.003$$. E was dropped despite its local gain. The v87-v90 tie left smaller effects of the validity repairs unresolved.
 With v87, this is how the week read single changes: one axis per submission, or a matched arm (C16).
 
 ---
@@ -459,7 +459,7 @@ The base in this separate CPU run scored about $$0.0004$$ above the v87 and v90 
 
 | Composition | Official score | Paired delta |
 | --- | ---: | ---: |
-| base: deployed detection and association | 0.8898631853 | — |
+| base: deployed detection and association | 0.8898631853 | - |
 | A: deployed detection, student association | 0.8905639836 | A−base +0.0007007983 |
 | Q: A plus the student in detection, quantile alignment | 0.8818274412 | Q−A -0.0087365423 |
 | P: A plus the student in detection, probability blend | 0.8736703501 | P−A -0.0168936334 |
@@ -472,7 +472,7 @@ The association-only change A with embryo-out models on the same movies gave $$-
 
 ## Closing
 
-Scoring v88's actual output against its parent exposed the alignment failure on the labeled examples—a check that had been omitted before submission. The hand-label experiments left a different uncertainty: Public comparisons had changed both labels and operating points.
+Scoring v88's actual output against its parent exposed the alignment failure on the labeled examples, a check that had been omitted before submission. The hand-label experiments left a different uncertainty: Public comparisons had changed both labels and operating points.
 
 None of the tested pseudo-detector integrations had both positive local evidence and a working deployed composition. With embryo-out and kernel-regime results able to disagree, how should the final two candidates be chosen?
 

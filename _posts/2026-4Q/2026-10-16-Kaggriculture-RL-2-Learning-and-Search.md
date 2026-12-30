@@ -1,6 +1,6 @@
 ---
 title: "Kaggriculture RL, Part 2: How BC, PPO, and Search Improve a Strategy"
-description: "Trace a single-RTX-5090 BC–PPO pipeline and the winning planner through real code: action probabilities, gradients, joint investment candidates, future production, labor costs, market effects, and independent evaluation."
+description: "Trace a single-RTX-5090 BC-PPO pipeline and the winning planner through real code: action probabilities, gradients, joint investment candidates, future production, labor costs, market effects, and independent evaluation."
 date: 2026-10-16 10:00:00 +0900
 categories: [AI, Kaggle]
 tags: [kaggriculture, reinforcement-learning, behavior-cloning, planning, ppo, search]
@@ -48,7 +48,7 @@ People designed the inputs, representations, and ways to make changes. Algorithm
 
 ## 1. From replays to a policy on one RTX 5090
 
-The [10th-place single-RTX-5090 writeup](https://www.kaggle.com/competitions/kaggriculture/writeups/10th-place-bc-ppo-on-a-single-rtx-5090) describes a relatively modest setup. The author trained BC on recent games from strong agents, then continued with PPO in a JAX environment, generating fresh experience in batches of 64 games. The reported times—about 3.5 hours for data preparation and BC, followed by about 19 hours of PPO—come from the author. The public code explains that the original BC checkpoint was lost and replaced by a retrained one. The historical training run and the published reproduction procedure are therefore not the same execution.
+The [10th-place single-RTX-5090 writeup](https://www.kaggle.com/competitions/kaggriculture/writeups/10th-place-bc-ppo-on-a-single-rtx-5090) describes a relatively modest setup. The author trained BC on recent games from strong agents, then continued with PPO in a JAX environment, generating fresh experience in batches of 64 games. The reported times (about 3.5 hours for data preparation and BC, followed by about 19 hours of PPO) come from the author. The public code explains that the original BC checkpoint was lost and replaced by a retrained one. The historical training run and the published reproduction procedure are therefore not the same execution.
 
 The code reference here is public commit `8aa3476`. Its model takes the visible farm and market information and outputs worker tasks, targets, quantities, and market orders. It makes concrete decisions every turn rather than merely selecting one of a few prewritten strategies.
 
@@ -60,7 +60,7 @@ $$
 2{,}380\times719\times2=3{,}422{,}440
 $$
 
-Those 3.42 million samples are not 3.42 million independent games. They are **successive observation–action pairs within games**. The split contains 1,891 training games and 489 development games, with both seats of a game kept in the same split. Putting one seat in training and the other in validation would make the evaluation optimistic: the two seats share a market and random events.
+Those 3.42 million samples are not 3.42 million independent games. They are **successive observation-action pairs within games**. The split contains 1,891 training games and 489 development games, with both seats of a game kept in the same split. Putting one seat in training and the other in validation would make the evaluation optimistic: the two seats share a market and random events.
 
 The conversion centers on [`build_episode()`](https://github.com/KawattaTaido/kaggriculture-release/blob/8aa34764564fa94848912a5abede8475ac48d3db/kaggri/tools/bc_lb.py#L348-L477):
 
@@ -107,7 +107,7 @@ Winning does not appear directly in this loss. It measures **how little probabil
 
 ### Logits, gradients, and one update
 
-A network need not directly output probabilities summing to 1. It can output an unrestricted real number—a **logit** $z_i$—for each action, then apply softmax. Exponentiation makes every $e^{z_i}$ positive. Dividing by their sum produces probabilities that add up to 1, with larger logits receiving more probability.
+A network need not directly output probabilities summing to 1. It can output an unrestricted real number (a **logit** $z_i$) for each action, then apply softmax. Exponentiation makes every $e^{z_i}$ positive. Dividing by their sum produces probabilities that add up to 1, with larger logits receiving more probability.
 
 $$
 \begin{aligned}
@@ -251,7 +251,7 @@ r_t(\theta)&=\frac{\pi_\theta(a_t\mid s_t)}{\pi_{\mathrm{old}}(a_t\mid s_t)},\\
 \end{aligned}
 $$
 
-Implementations subtract log probabilities and apply `exp` to recover this ratio. PPO maximizes the following clipped objective for a sample. Here, the update hyperparameter is $\varepsilon=0.2$, giving a comparison interval of 0.8–1.2. Training code minimizes the negative of this objective.
+Implementations subtract log probabilities and apply `exp` to recover this ratio. PPO maximizes the following clipped objective for a sample. Here, the update hyperparameter is $\varepsilon=0.2$, giving a comparison interval of 0.8-1.2. Training code minimizes the negative of this objective.
 
 For example, `old_logp = log(0.20)` is approximately −1.6094, and `new_logp = log(0.22)` is approximately −1.5141. Exponentiating their difference gives 1.1. This measures **how much more or less likely the same action has become since collection**. The $A_t$ in the next expression is the advantage already calculated for that experience.
 
@@ -293,7 +293,7 @@ for advantage, new_p in [(1, .22), (1, .30), (-1, .10),
     print(advantage, new_p, round(term, 2))
 ```
 
-The final numbers are `1.1, 1.2, -0.8, -1.5`. Clipping does not forcibly confine the probability to 0.16–0.24. Other samples sharing the network weights, or other loss terms, can move it beyond that interval. Implementations therefore also monitor KL divergence, a measure of distribution change, and may stop updates. Even a small average KL does not guarantee that a deployed policy choosing only its highest-probability action will preserve its behavior. The [PPO paper](https://arxiv.org/abs/1707.06347) and [Spinning Up's equations and explanation](https://spinningup.openai.com/en/latest/algorithms/ppo.html#key-equations) explain the clipping distinction. The 5090 implementation's update is in [`ppo.py`](https://github.com/KawattaTaido/kaggriculture-release/blob/8aa34764564fa94848912a5abede8475ac48d3db/kaggri/train/ppo.py#L204-L274).
+The final numbers are `1.1, 1.2, -0.8, -1.5`. Clipping does not forcibly confine the probability to 0.16-0.24. Other samples sharing the network weights, or other loss terms, can move it beyond that interval. Implementations therefore also monitor KL divergence, a measure of distribution change, and may stop updates. Even a small average KL does not guarantee that a deployed policy choosing only its highest-probability action will preserve its behavior. The [PPO paper](https://arxiv.org/abs/1707.06347) and [Spinning Up's equations and explanation](https://spinningup.openai.com/en/latest/algorithms/ppo.html#key-equations) explain the clipping distinction. The 5090 implementation's update is in [`ppo.py`](https://github.com/KawattaTaido/kaggriculture-release/blob/8aa34764564fa94848912a5abede8475ac48d3db/kaggri/train/ppo.py#L204-L274).
 
 {% include interactive/article-lab.html id="kaggriculture-ppo" %}
 
@@ -335,7 +335,7 @@ This input format differs from the single-5090 implementation. Both encode obser
 
 A **token** here is not a word. It is a position representing an entity such as a field tile or worker. Each position holds 124 numerical **features**. The shape `719 × 264 × 124` means that each of 719 decisions has 264 information positions, each represented by 124 numbers. The 30 label positions correspond to 20 unit actions and 10 ordered market slots. Nonexistent units and ignored targets are excluded from supervised action cross-entropy. Entropy and teacher KL still apply to real units and all ten market slots at those observations. [Label and regularization handling](https://github.com/msdsm/kaggriculture-1st-solution/blob/84057a0fda4238ccdebc46f9bf5496c6c4b2e00d/docs/data.md#L35-L39)
 
-The 264 tokens cover 200 tiles across the two farms, up to 40 units, global state, commodities, estimated opponent inventory, market-order positions, and related information. **Attention** learns which other positions to consult when interpreting a position—for example, a worker's nearby crops and relevant market demand. A Transformer repeats this operation through a network. Instead of receiving the opponent's actual hidden inventory, the model uses estimates derived from changes in observations.
+The 264 tokens cover 200 tiles across the two farms, up to 40 units, global state, commodities, estimated opponent inventory, market-order positions, and related information. **Attention** learns which other positions to consult when interpreting a position, for example, a worker's nearby crops and relevant market demand. A Transformer repeats this operation through a network. Instead of receiving the opponent's actual hidden inventory, the model uses estimates derived from changes in observations.
 
 Alignment matters. An observation in `steps[t]` is paired with the action stored in `steps[t+1]`, because the action is recorded on the row after execution. Shifting that pairing by one row breaks the question BC is meant to learn: what did the agent see before choosing this action?
 
@@ -572,7 +572,7 @@ Producing 100 extra tomatoes does not necessarily earn 100 times the current tom
 
 The planner aggregates projected production across the farm, then advances market inventories by commodity and date. [`trade_difference()`](https://github.com/msdsm/kaggriculture-1st-solution/blob/84057a0fda4238ccdebc46f9bf5496c6c4b2e00d/python/kaggriculture/search/terminal_search.cpp#L192-L230) calculates the cash difference generated by predicted trades on both sides. The objective depends on our revenue and on how our supply changes the opponent's sales revenue.
 
-Suppose market inventory is 10,000 tomatoes and only we sell three units in sequence. Applying the code's pricing and rounding yields sale prices of 60, 57, and 56, totaling 173—not the 180 obtained by pricing all three at 60. Larger volumes or simultaneous opponent supply make the distinction more important.
+Suppose market inventory is 10,000 tomatoes and only we sell three units in sequence. Applying the code's pricing and rounding yields sale prices of 60, 57, and 56, totaling 173, not the 180 obtained by pricing all three at 60. Larger volumes or simultaneous opponent supply make the distinction more important.
 
 For today's trades, goods must reach the warehouse before they can be sold. Revenue cannot be counted while a worker is still carrying the product at the far end of a field. [`market_timeline.inc`](https://github.com/msdsm/kaggriculture-1st-solution/blob/84057a0fda4238ccdebc46f9bf5496c6c4b2e00d/python/kaggriculture/search/market_timeline.inc#L1-L80) extracts necessary `PICKUP` and `DROP` events from routes and processes warehouse capacity and market-order slots in sequence. Rather than recreating the entire world at every empty turn, it sparsely processes events that affect trading outcomes.
 
@@ -758,7 +758,7 @@ The winners' final BC data combined 849 seat trajectories from strong public age
 
 The data generator made underrepresented conditions more frequent. It changed the revealed shop types while retaining the normal reveal timing, rather than showing the policy future information early. Results in this deliberately modified distribution are not estimates of performance under the ordinary competition distribution. [`shop_scenarios.py`](https://github.com/msdsm/kaggriculture-1st-solution/blob/84057a0fda4238ccdebc46f9bf5496c6c4b2e00d/python/kaggriculture/data/shop_scenarios.py#L15-L34)
 
-Retraining BC on planner-generated observation–action pairs teaches the network to reproduce those operations in similar situations. Subsequent PPO adjusts action probabilities using outcomes in states that the policy actually reaches while playing.
+Retraining BC on planner-generated observation-action pairs teaches the network to reproduce those operations in similar situations. Subsequent PPO adjusts action probabilities using outcomes in states that the policy actually reaches while playing.
 
 The pieces contribute different abilities. Search uses a human-designed economic model to produce strong demonstrations in particular worlds. The network generalizes across demonstrations and executes quickly. PPO changes that function using outcomes from its own experience. No single component supplies every function of the others.
 
@@ -776,9 +776,9 @@ Suppose there is one seed and two workers on different empty tiles, each choosin
 
 | First worker | Seeds left | Second worker's conditional probabilities | Joint probability |
 | --- | ---: | --- | ---: |
-| Plant | 0 | Plant 0, wait 1 | Plant–wait $0.6\times1=0.6$ |
-| Wait | 1 | Plant 0.8, wait 0.2 | Wait–plant $0.4\times0.8=0.32$ |
-| Wait | 1 | Plant 0.8, wait 0.2 | Wait–wait $0.4\times0.2=0.08$ |
+| Plant | 0 | Plant 0, wait 1 | Plant-wait $0.6\times1=0.6$ |
+| Wait | 1 | Plant 0.8, wait 0.2 | Wait-plant $0.4\times0.8=0.32$ |
+| Wait | 1 | Plant 0.8, wait 0.2 | Wait-wait $0.4\times0.2=0.08$ |
 
 These three probabilities sum to 1. Independent sampling without the mask would assign $0.6\times0.8=0.48$ to the impossible outcome in which both workers plant.
 
@@ -792,7 +792,7 @@ We also tried to modify existing strategies, found small improvements in records
 
 A model selecting prewritten routes can learn which route to use. It cannot invent early investments or task arrangements absent from those routes. A rule that changes one fertilizer or seed-purchase decision can improve that situation, but it does not jointly replan workers, land, and crop transitions.
 
-A BC–PPO model can change actions every turn, while a planner can change staffing and task composition together. Rather than asking which algorithm is universally superior, ask **which decisions must change to address the present failure, and whether the model can change them**.
+A BC-PPO model can change actions every turn, while a planner can change staffing and task composition together. Rather than asking which algorithm is universally superior, ask **which decisions must change to address the present failure, and whether the model can change them**.
 
 If the next competition exposes weak tomato farming, distinguish these cases before enlarging the model or renting more GPUs:
 
@@ -811,10 +811,10 @@ BC computes teacher-action probabilities and gradients across many observations.
 
 According to the authors' records, the retained ancestry of winning Agent A contains approximately 8.29 million PPO games. This is not the total workload including discarded experiments, teacher generation, critic fitting, and evaluation. It cannot be presented as having the cost of the single-5090 example. Conversely, that single-GPU result also contradicts the claim that trying BC → PPO requires the winners' hardware scale. The practical requirement is to **validate a complete improvement loop within the available resources**.
 
-Start with a small connected process. Convert one teacher game into observation–action samples and check that a small BC policy can operate the farm to completion. Collect a rollout containing action probabilities and values, then inspect how one PPO update changes actual choices. If new behavior is needed, first check whether the planner can represent and modify that plan. Raise throughput after the process works.
+Start with a small connected process. Convert one teacher game into observation-action samples and check that a small BC policy can operate the farm to completion. Collect a rollout containing action probabilities and values, then inspect how one PPO update changes actual choices. If new behavior is needed, first check whether the planner can represent and modify that plan. Raise throughput after the process works.
 
 A benchmark compares candidates. Stronger candidates come from learning a policy from strong demonstrations, improving it with its own rollouts, or searching for a new operating plan. The next computation depends on what the program is capable of changing.
 
 ---
 
-[← Part 1: From Benchmarks to Strategy](/posts/Kaggriculture-RL-1-From-Benchmarks-to-Strategy/) · [Part 3: A Workflow Connecting Logs, Evaluation, and GPU Compute →](/posts/Kaggriculture-RL-3-Next-Competition-Workflow/)
+[← Part 1: From Benchmarks to Strategy](/posts/Kaggriculture-RL-1-From-Benchmarks-to-Strategy/) / [Part 3: A Workflow Connecting Logs, Evaluation, and GPU Compute →](/posts/Kaggriculture-RL-3-Next-Competition-Workflow/)

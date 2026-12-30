@@ -59,12 +59,12 @@ Turn each score $s$ into a cost $M-s$ using the same constant $M$ everywhere. Wi
 
 </details>
 
-Here are three new jobs A, B and C. From now on the **letters name jobs** and the **numbers name people**. Start on the diagonal: A–1, B–2, C–3. Each job costs $3$. Try swapping any two people before looking at the last panel.
+Here are three new jobs A, B and C. From now on the **letters name jobs** and the **numbers name people**. Start on the diagonal: A-1, B-2, C-3. Each job costs $3$. Try swapping any two people before looking at the last panel.
 
 ![Three assignments for the same jobs: diagonal cost 9, a two-person swap costs 13, a three-person cycle costs 3.](/assets/img/posts/2026-12-28-assignment/cycle.svg)
 _A swap replaces two threes with a one and a nine. Rotating all three assignments avoids the nine entirely._
 
-Every swap takes us from $9$ to $13$. Yet A–2, B–3, C–1 costs just $3$. We are at a **local minimum**: nothing in our menu of single swaps helps. The menu is too short. If we now allow three-way moves, how do we know we won't need four?
+Every swap takes us from $9$ to $13$. Yet A-2, B-3, C-1 costs just $3$. We are at a **local minimum**: nothing in our menu of single swaps helps. The menu is too short. If we now allow three-way moves, how do we know we won't need four?
 
 We could try everything. There are $n$ choices for the first row, $n-1$ for the next, and so on: $10!=3{,}628{,}800$ assignments for ten jobs. One more job and one more person multiply that number by eleven.
 
@@ -97,7 +97,7 @@ def greedy(cost):
 assert greedy(C) == 6
 ```
 
-B–2 costs zero. Taking it rules out A–2 at $1$. Next comes C–3 at $2$, leaving A–1 at $4$. We sorted correctly. It was the decision to **never reconsider** B–2 that cost us: paying $2$ more for B–1 would save $3$ on A.
+B-2 costs zero. Taking it rules out A-2 at $1$. Next comes C-3 at $2$, leaving A-1 at $4$. We sorted correctly. It was the decision to **never reconsider** B-2 that cost us: paying $2$ more for B-1 would save $3$ on A.
 
 Write $\pi(i)$ for the column chosen in row $i$. Using every column once makes this list a **permutation**. The cost we want to minimize is
 
@@ -116,7 +116,7 @@ def exhaustive(cost):
 assert exhaustive(C) == (5, (1, 0, 2))
 ```
 
-The code tries all six permutations. In general it does $\Theta(n\cdot n!)$ work: $n!$ permutations and $n$ entries to add for each. Keep it as a judge for small tests. Python starts at zero, so the returned tuple means A–2, B–1, C–3 in the table.
+The code tries all six permutations. In general it does $\Theta(n\cdot n!)$ work: $n!$ permutations and $n$ entries to add for each. Keep it as a judge for small tests. Python starts at zero, so the returned tuple means A-2, B-1, C-3 in the table.
 
 So $1+2+2=5$ beats the greedy total of $6$. But suppose someone handed you just those three pairs, without the exhaustive search. **How could you prove that no arrangement costs four?**
 
@@ -125,9 +125,9 @@ So $1+2+2=5$ beats the greedy total of $6$. But suppose someone handed you just 
 Even if everyone could hire the same person, A would still cost at least $1$, B at least $0$, C at least $2$. The sum $3$ is a **lower bound**: no valid plan can cost less. Subtract these minimum costs from their rows to see what each choice costs *extra*.
 
 ![Row minima of 1, 0 and 2 leave zeros in column 2 for both A and B.](/assets/img/posts/2026-12-28-assignment/prices.svg)
-_A zero means “nothing extra.” A–2 still costs one in the original table._
+_A zero means “nothing extra.” A-2 still costs one in the original table._
 
-A and B can both avoid extra cost only by using column 2. They can't share it. One of them must pay at least $2$ extra: look at A–3 and B–1. So every plan costs at least $3+2=5$. Our three pairs cost exactly that. We've proved they're optimal without generating another plan.
+A and B can both avoid extra cost only by using column 2. They can't share it. One of them must pay at least $2$ extra: look at A-3 and B-1. So every plan costs at least $3+2=5$. Our three pairs cost exactly that. We've proved they're optimal without generating another plan.
 
 This little argument has two very different halves. A valid plan says **we can do it for this much**. A lower bound says **nobody can do it for less than this much**. We can stop when the two numbers meet. But how would a program get the second number without us spotting the conflict for it?
 
@@ -139,7 +139,7 @@ $$
 u_i+v_j\le C_{ij}.
 $$
 
-Start with our row minima, $u=(1,0,2)$, and no column adjustments, $v=(0,0,0)$. At B–1 we have counted zero of the two units. At A–2 we've already counted the full one.
+Start with our row minima, $u=(1,0,2)$, and no column adjustments, $v=(0,0,0)$. At B-1 we have counted zero of the two units. At A-2 we've already counted the full one.
 
 The part of a cell's cost we have not counted yet is the **reduced cost**, also called **slack**:
 
@@ -147,7 +147,7 @@ $$
 r_{ij}=C_{ij}-u_i-v_j\ge 0.
 $$
 
-For instance, choosing A–2, B–1, C–3 leaves $0+2+0$ uncounted. Put the bill back together. The first part is identical for every complete plan because each row and column appears exactly once:
+For instance, choosing A-2, B-1, C-3 leaves $0+2+0$ uncounted. Put the bill back together. The first part is identical for every complete plan because each row and column appears exactly once:
 
 $$
 \begin{aligned}
@@ -185,13 +185,13 @@ Instead of crossing out column 2, ask who could give it up. From B follow an unu
 
 Keep the rows we reached in a set $S=\lbrace B,A\rbrace$ and the occupied columns we reached in $T=\lbrace 2\rbrace$. The paths by which we first reach these points form a **search tree**. A new zero in either row, in column 1 or 3, would let us continue.
 
-Why not increase just B's potential? B–2 already has zero slack. Subtracting anything more would make it negative. We can compensate by decreasing the potential of column 2 by the same amount. But now A–2 has positive slack. Increase A's potential as well and **both zeros survive**.
+Why not increase just B's potential? B-2 already has zero slack. Subtracting anything more would make it negative. We can compensate by decreasing the potential of column 2 by the same amount. But now A-2 has positive slack. Increase A's potential as well and **both zeros survive**.
 
 Two row increases, one column decrease. If each change has size $d$, their sum rises by $d$. The check marks below keep the complete plan from our exhaustive search fixed for comparison. Try $d=1$ and then $d=3$. Can the sum of the potentials ever exceed the cost of that plan and still be a valid bound?
 
 {% include interactive/article-lab.html id="assignment-proof" %}
 
-At $d=1$ the bill is still $5=4+1$. At $d=3$ the alleged bound is six, above a plan we can already afford for five. Look at the negative entries A–3 and B–1: the bookkeeping rule failed there. The four relevant entries before any change were:
+At $d=1$ the bill is still $5=4+1$. At $d=3$ the alleged bound is six, above a plan we can already afford for five. Look at the negative entries A-3 and B-1: the bookkeeping rule failed there. The four relevant entries before any change were:
 
 | Row | To 1 | To 3 |
 |:--|--:|--:|
@@ -219,19 +219,19 @@ Two exits opened. B can take 1 immediately. Or B can take 2 if A moves to 3.
 ![Two ways to add B: take 1 directly, or let A move to 3 and give 2 to B.](/assets/img/posts/2026-12-28-assignment/path.svg)
 _Only A and B are being assigned here. The second option replaces one old pair with two new pairs._
 
-Both routes are **augmenting paths**. They start at an unassigned job, alternate between new and existing links, and end at a free person. On $B\to2\to A\to3$, remove A–2, then add B–2 and A–3. Every interior point trades one partner for another. Both endpoints gain a partner. That's why a path of any length adds exactly one pair.
+Both routes are **augmenting paths**. They start at an unassigned job, alternate between new and existing links, and end at a free person. On $B\to2\to A\to3$, remove A-2, then add B-2 and A-3. Every interior point trades one partner for another. Both endpoints gain a partner. That's why a path of any length adds exactly one pair.
 
 Our tie rule visits the lowest numbered column first, so B takes 1. C can take 3 for no extra cost. All three selected entries are now zero **in the slack table**. Their original costs add to $1+2+2=5$, exactly the bound.
 
-Now change just C–1 from $3$ to $1$ below. The first two jobs still go to the same people. But C's only zero is now in column 1. Follow the search from C: who has to give up a job, and who can take it instead?
+Now change just C-1 from $3$ to $1$ below. The first two jobs still go to the same people. But C's only zero is now in column 1. Follow the search from C: who has to give up a job, and who can take it instead?
 
 {% include interactive/article-lab.html id="assignment-trace" %}
 
-The new row minimum of $1$ gives C an initial slack row of $[0,1,1]$. As before, the potential update lowers $v_2$ from $0$ to $-2$. The slack at C–2 becomes $2-1-(-2)=3$, so the row is now $[0,3,1]$. The search follows $C\to1\to B\to2\to A\to3$. Read it backward: A can move to 3, freeing 2 for B, which frees 1 for C. The new cost is $1+0+3=4$. Freezing either earlier choice would hide that answer.
+The new row minimum of $1$ gives C an initial slack row of $[0,1,1]$. As before, the potential update lowers $v_2$ from $0$ to $-2$. The slack at C-2 becomes $2-1-(-2)=3$, so the row is now $[0,3,1]$. The search follows $C\to1\to B\to2\to A\to3$. Read it backward: A can move to 3, freeing 2 for B, which frees 1 for C. The new cost is $1+0+3=4$. Freezing either earlier choice would hide that answer.
 
 ### Is this just a shortest-path search?
 
-Think of the [grid in A*](/posts/A-Star-From-Scratch/). Here the “map” consists of row and column labels. A path is a set of instructions for changing assignments. The backward step from 1 to B means **undo B–1**, so its old cost comes off the bill. In the example we add links costing $1+0+3$ and remove links costing $2+1$. We filled one more job for a net increase of just $1$.
+Think of the [grid in A*](/posts/A-Star-From-Scratch/). Here the “map” consists of row and column labels. A path is a set of instructions for changing assignments. The backward step from 1 to B means **undo B-1**, so its old cost comes off the bill. In the example we add links costing $1+0+3$ and remove links costing $2+1$. We filled one more job for a net increase of just $1$.
 
 On a fixed map of tight edges, [breadth-first search (BFS)](https://cp-algorithms.com/graph/breadth-first-search.html) finds a route to a free column with the fewest edges. That answers “how few links must change?” It doesn't tell us how to make progress when **no** such route exists.
 
@@ -269,7 +269,7 @@ assert tight_path("C", after, {1: "B", 2: "A"}) == (
 
 </details>
 
-The first search fails at B–2–A. Hungarian keeps those reached rows and columns. They tell us **which potentials can move together**. The next step makes at least one new tight edge available without breaking any of the old matches. That's what the failed search was good for.
+The first search fails at B-2-A. Hungarian keeps those reached rows and columns. They tell us **which potentials can move together**. The next step makes at least one new tight edge available without breaking any of the old matches. That's what the failed search was good for.
 
 ## 4. Why it always finishes with an optimum
 
@@ -299,7 +299,7 @@ Each successful search adds one pair. After $n$ searches we have a tight perfect
 
 [Harold Kuhn drew on work by Dénes Kőnig and Jenő Egerváry](https://egres.elte.hu/www/tr-04-14.html). You can see the connection to the line-drawing version in the first stalled search. Draw a line through every row **outside** $S$ and every column **in** $T$: here, row C and column 2. Every zero is covered, because a zero from a reached row to an unvisited column would have let us keep searching.
 
-The uncovered cells lose $\Delta$ and the double-covered cell C–2 gains $\Delta$. Singly covered cells stay put. Read those three cases against the safety table. This is the same arithmetic. The search starts here from one free row, so these particular lines need not be a *minimum* cover in general.
+The uncovered cells lose $\Delta$ and the double-covered cell C-2 gains $\Delta$. Singly covered cells stay put. Read those three cases against the safety table. This is the same arithmetic. The search starts here from one free row, so these particular lines need not be a *minimum* cover in general.
 
 </details>
 
@@ -474,7 +474,7 @@ $$
 
 The double bars mean straight-line distance in space. The first term penalizes missing the prediction, the second mildly penalizes long jumps even if predicted, and the last rewards convincing image evidence. The note used $\lambda=0.5$ and $\beta=0.75\,\mu\mathrm{m}$. Since $q_{ij}$ has no units, $\beta$ converts it to a distance. A probability advantage of $0.4$ buys $0.30\,\mu\mathrm{m}$ on that edge. It doesn't automatically win the assignment: the other links may have to change too.
 
-The code uses [SciPy's `linear_sum_assignment`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linear_sum_assignment.html), a modified Jonker–Volgenant solver for the same optimization problem. It is not the Python routine above. The note gave implausibly distant pairs a large cost and filtered them afterward. A finite penalty alone cannot forbid a link if a complete assignment would otherwise be impossible.
+The code uses [SciPy's `linear_sum_assignment`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linear_sum_assignment.html), a modified Jonker-Volgenant solver for the same optimization problem. It is not the Python routine above. The note gave implausibly distant pairs a large cost and filtered them afterward. A finite penalty alone cannot forbid a link if a complete assignment would otherwise be impossible.
 
 <details markdown="1">
 <summary>What if a cell leaves and another appears?</summary>

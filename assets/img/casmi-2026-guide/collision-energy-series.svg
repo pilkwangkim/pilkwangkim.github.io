@@ -183,7 +183,7 @@ L 599.705565 104.739448
     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #263541" x="448.222222" y="96.807724" transform="rotate(-0 448.222222 96.807724)">Precursor ≈195.0877</text>
    </g>
    <g id="text_5">
-    <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #263541" x="90" y="80.976" transform="rotate(-0 90 80.976)">EA030309 · 30 % (nominal) CE</text>
+    <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #263541" x="90" y="80.976" transform="rotate(-0 90 80.976)">EA030309 - 30 % (nominal) CE</text>
    </g>
   </g>
   <g id="axes_2">
@@ -352,7 +352,7 @@ L 417.38468 250.943505
     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #263541" x="462" y="247.233103" transform="rotate(-0 462 247.233103)">138.0662</text>
    </g>
    <g id="text_10">
-    <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #263541" x="90" y="231.401379" transform="rotate(-0 90 231.401379)">EA030311 · 60 % (nominal) CE</text>
+    <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #263541" x="90" y="231.401379" transform="rotate(-0 90 231.401379)">EA030311 - 60 % (nominal) CE</text>
    </g>
   </g>
   <g id="axes_3">
@@ -554,7 +554,7 @@ L 308.023231 464.388709
     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #263541" x="258.777778" y="433.708138" transform="rotate(-0 258.777778 433.708138)">110.0713</text>
    </g>
    <g id="text_24">
-    <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #263541" x="90" y="381.826759" transform="rotate(-0 90 381.826759)">EA030312 · 75 % (nominal) CE</text>
+    <text style="font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #263541" x="90" y="381.826759" transform="rotate(-0 90 381.826759)">EA030312 - 75 % (nominal) CE</text>
    </g>
   </g>
   <g id="text_25">
@@ -564,7 +564,7 @@ L 308.023231 464.388709
    <text style="font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #263541" x="360" y="28.077187" transform="rotate(-0 360 28.077187)">One measured molecule, three collision conditions</text>
   </g>
   <g id="text_27">
-   <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #697680" x="86.4" y="535.392" transform="rotate(-0 86.4 535.392)">Caffeine · HCD · LTQ Orbitrap XL · Eawag / MassBank, CC BY. Percent CE is not converted to eV.</text>
+   <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #697680" x="86.4" y="535.392" transform="rotate(-0 86.4 535.392)">Caffeine, HCD, LTQ Orbitrap XL - Eawag / MassBank, CC BY. Percent CE is not converted to eV.</text>
   </g>
  </g>
  <defs>

@@ -158,7 +158,7 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
       sharedY:true,
       render:(input,ko,other=input)=>{
         const {s,h}=input;
-        const f=x=>2+x+h/x, ideal=Math.sqrt(h), ans='D = '+f(s).toFixed(2)+' τ   ·   '+(ko?'최적 크기 ':'Best size ')+ideal.toFixed(2)+'×';
+        const f=x=>2+x+h/x, ideal=Math.sqrt(h), ans='D = '+f(s).toFixed(2)+' τ, '+(ko?'최적 크기 ':'Best size ')+ideal.toFixed(2)+'×';
         // The convex path delay reaches its maximum at s=2 or s=24.
         const load=Math.max(h,other.h);
         const top=10*Math.ceil(Math.max(4+load/2,26+load/24)/10);
@@ -205,11 +205,11 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
         alt:['Ten alternating transitions lead from A rising at zero to A falling at 48 ps and rising at 100 ps.','A의 rising edge부터 48 ps 뒤의 falling edge를 거쳐 100 ps 뒤에 다시 rising edge가 나타나는 과정.'],
         caption:['One round trip changes the logic level at A. A second trip restores it. Each section of the timeline ends at the named output transition.','한 바퀴 돌면 A의 논리값이 반대로 바뀌고, 두 바퀴를 돌아야 처음과 같아집니다. 각 막대는 다음 출력이 바뀌기까지 걸리는 시간입니다.'],
         draw:()=>{
-          let b=bold(278,26,'One period at A · 100 ps');
+          let b=bold(278,26,'One period at A (100 ps)');
           const X=t=>46+4.7*t;
           b+=rect(46,56,48*4.7,80,'#ffead3','none')+rect(X(48),56,52*4.7,80,'#e9f1f9','none');
           b+=logic([[26,127],[46,127],[46,65],[X(48),65],[X(48),127],[516,127],[516,65],[540,65]],127);
-          b+=bold(X(24),107,'High · 48 ps',orange)+bold(X(74),93,'Low · 52 ps',blue);
+          b+=bold(X(24),107,'High (48 ps)',orange)+bold(X(74),93,'Low (52 ps)',blue);
           let t=0;
           for(let i=0;i<=10;i++) {
             const x=X(t);
@@ -226,10 +226,10 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
       }],
       title:['Follow the edge around the ring','한 번의 신호 변화가 ring을 도는 과정'],
       lead:['The dots show the first rise at each node, the shading the first high at A, and the red line the end of one period. Raise NMOS drive first, then add load.','각 node에서 처음 전압이 올라갈 때 점을 찍었습니다. 색칠한 구간은 A가 처음 high인 시간이고 빨간 점선은 한 주기가 끝나는 시점입니다. NMOS의 구동 능력을 먼저 높이고 load를 늘려 보세요.'],
-      controls:[['n','Inverters','Inverter 개수',3,9,2,5,''],['drive','NMOS drive','NMOS 구동 능력',0.8,1.5,0.05,1,'×'],['load','Switched load','충·방전할 load',0.75,1.25,0.01,1,'×']],
+      controls:[['n','Inverters','Inverter 개수',3,9,2,5,''],['drive','NMOS drive','NMOS 구동 능력',0.8,1.5,0.05,1,'×'],['load','Switched load','충방전할 load',0.75,1.25,0.01,1,'×']],
       render:({n,drive,load},ko)=>{
         const tf=8*load/drive,tr=12*load,T=n*(tf+tr),high=(T+tf-tr)/2;
-        return {charts:[edgeTraces(n,tf,tr)],readout:'T = '+T.toFixed(2)+' ps   ·   f = '+(1000/T).toFixed(2)+' GHz',
+        return {charts:[edgeTraces(n,tf,tr)],readout:'T = '+T.toFixed(2)+' ps, f = '+(1000/T).toFixed(2)+' GHz',
           note:ko?'A가 high인 시간은 '+high.toFixed(2)+' ps, low인 시간은 '+(T-high).toFixed(2)+' ps입니다. NMOS의 구동 능력을 높이면 falling delay만 줄어듭니다.':'A stays high for '+high.toFixed(2)+' ps and low for '+(T-high).toFixed(2)+' ps. A faster NMOS shortens only the falling delay.'};
       }
     },
@@ -304,7 +304,7 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
         const b=plot({...cfg,y:[0,5],ylabel:'Speed limit (GHz)',height:275,
           series:[{color:blue,points:curve(.4,1,speed)},{color:red,dash:'4 4',points:[[v,0],[v,speed(v)],[.4,speed(v)]]}],
           dots:[{x:v,y:speed(v),color:red,r:6}]});
-        return {charts:[a,b],readout:total(v).toFixed(3)+' fJ/op   ·   '+speed(v).toFixed(3)+' GHz',
+        return {charts:[a,b],readout:total(v).toFixed(3)+' fJ/op, '+speed(v).toFixed(3)+' GHz',
           note:ko?'이 속도에서 연산 한 번을 끝낼 때까지 leakage로 '+(total(v)-dyn(v)).toFixed(3)+' fJ이 소모됩니다. Leakage를 바꿔도 최대 속도는 같다고 가정합니다.':'Leakage costs '+(total(v)-dyn(v)).toFixed(3)+' fJ per operation at this speed. The speed law is held fixed while leakage changes.'};
       }
     },
@@ -382,13 +382,13 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
             {color:orange,width:2,dash:'4 3',points:[[10*Math.LN2,0],[10*Math.LN2,.4]]},
             {color:red,width:2,dash:'4 3',points:[[t50,0],[t50,.4]]}],
           dots:[{x:t50,y:.4,color:red,r:6},{x:10*Math.LN2,y:.4,color:orange,ring:true,r:8}]}),errorPlot],
-          readout:'t₅₀ = '+t50.toFixed(3)+' ps   ·   Δt = +'+err.toFixed(3)+' ps',
+          readout:'t₅₀ = '+t50.toFixed(3)+' ps, Δt = +'+err.toFixed(3)+' ps',
           note:ko?(err<=.5?'오차가 0.5 ps 이내입니다.':'Time step을 더 줄여 보세요.')+' RC time constant는 여전히 10 ps입니다.':(err<=.5?'Within 0.5 ps.':'Try a smaller step.')+' The capacitor still has the same 10 ps time constant.'};
       }
     },
     '09': {
       diagrams:[{
-        alt:['The cut A–A′ runs through the gate perpendicular to the fin. In section a single gate surrounds three faces of the fin. The circuit symbol separates gate charging from drain-to-source conduction.','Fin을 가로질러 gate 한가운데를 A–A′ 방향으로 자른 단면입니다. Gate 하나가 fin의 세 면을 감쌉니다. 회로 기호에는 gate를 충전하는 전류와 drain에서 source로 흐르는 전류를 따로 표시했습니다.'],
+        alt:['The cut A-A′ runs through the gate perpendicular to the fin. In section a single gate surrounds three faces of the fin. The circuit symbol separates gate charging from drain-to-source conduction.','Fin을 가로질러 gate 한가운데를 A-A′ 방향으로 자른 단면입니다. Gate 하나가 fin의 세 면을 감쌉니다. 회로 기호에는 gate를 충전하는 전류와 drain에서 source로 흐르는 전류를 따로 표시했습니다.'],
         caption:['In (a) the channel runs from source to drain. The cut in (b) shows the thin dielectric between the gate and the silicon fin. In (c), with gate leakage neglected, a changing gate charge still draws current. The blue arrow denotes the channel component only.','(a)에서 channel은 source와 drain을 잇는 방향으로 이어집니다. (b)의 단면을 보면 gate와 Si fin 사이에 얇은 절연막이 있습니다. (c)에서 gate leakage를 무시해도 gate의 전하량이 바뀔 때는 전류가 흐릅니다. 파란 화살표는 drain 전류 중 channel을 통해 흐르는 성분만 나타냅니다.'],
         draw:()=>{
           const oxide='#ebe3f6';
@@ -403,7 +403,7 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
             +path('M380 63 H365 L340 74',orange,1.7)+label(388,69,'Gate',orange,19)
             +path('M146 165 H165 L181 140',blue,1.7)+text(138,171,'Si fin',19,blue,'end',600)
             +line(18,208,542,208,grid,1.5)+line(280,224,280,485,grid,1.5)
-            +head(18,242,'(b) Section A–A′')+head(297,242,'(c) Circuit model');
+            +head(18,242,'(b) Section A-A′')+head(297,242,'(c) Circuit model');
           b+=rect(27,431,226,48,'#f4f6f8',muted,0,1.6)
             +rect(104,331,72,100,sky,blue,0,2)
             +path('M94 431 V331 Q94 321 104 321 H176 Q186 321 186 331 V431 H176 V331 H104 V431 Z',violet,1.8,oxide)
@@ -480,7 +480,7 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
           dots:[{x:.5,y:base/2,color:violet,r:8},{x:.5,y:base*factor/2,color:blue,r:5}]});
         };
         return {charts:[build('Channel conductance (mS)',2,c*mu,other.c*other.mu),build('Mobile charge magnitude (fC)',4,c,other.c)],
-          readout:'U = 0.5 V   ·   '+(c*mu).toFixed(3)+' mS   ·   '+(2*c).toFixed(2)+' fC',
+          readout:'U = 0.5 V, '+(c*mu).toFixed(3)+' mS, '+(2*c).toFixed(2)+' fC',
           note:ko?'두 값 모두 conductance에 영향을 줍니다. 반면 같은 overdrive에서 이 model의 전하량은 oxide capacitance에만 비례합니다.':'Conductance scales with both factors. At fixed overdrive, charge in this model scales only with oxide capacitance.'};
       }
     },
@@ -548,7 +548,7 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
             {color:red,points:[[u,fit(u)],[u,ref(u)]],width:4}],
           dots:[{x:u,y:fit(u),color:blue},{x:u,y:ref(u),color:orange,ring:true}]}),
           difference({label:'Candidate − reference',value:delta,unit:'Ω',span:1300,gain:1200,digits:1,negative:'Candidate lower',positive:'Candidate higher'})],
-          readout:'a = '+a.toFixed(3)+' kΩ·V   ·   ΔR = '+(Math.abs(delta)<1e-10?0:delta/1000).toFixed(3)+' kΩ',
+          readout:'a = '+a.toFixed(3)+' kΩ·V, ΔR = '+(Math.abs(delta)<1e-10?0:delta/1000).toFixed(3)+' kΩ',
           note:why[ko?1:0]};
       }
     }

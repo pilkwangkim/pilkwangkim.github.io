@@ -161,7 +161,7 @@ z
 " clip-path="url(#pb121d68ebf)" style="fill: #426e9c; stroke: #426e9c; stroke-width: 1.7; stroke-linecap: round"/>
    </g>
    <g id="text_1">
-    <text style="font-weight: 700; font-size: 20px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #426e9c" x="273.6" y="349.082225" transform="rotate(-0 273.6 349.082225)">Outer training A · four folds</text>
+    <text style="font-weight: 700; font-size: 20px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #426e9c" x="273.6" y="349.082225" transform="rotate(-0 273.6 349.082225)">Outer training A, four folds</text>
    </g>
    <g id="text_2">
     <text style="font-weight: 700; font-size: 20px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #183344" x="273.6" y="432.62275" transform="rotate(-0 273.6 432.62275)">Teacher trained on A</text>
@@ -173,7 +173,7 @@ z
     <text style="font-weight: 700; font-size: 20px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #183344" x="273.6" y="686.98435" transform="rotate(-0 273.6 686.98435)">Student trained on A</text>
    </g>
    <g id="text_5">
-    <text style="font-weight: 700; font-size: 20px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #277f85" x="273.6" y="841.98595" transform="rotate(-0 273.6 841.98595)">Held-out B · one fold</text>
+    <text style="font-weight: 700; font-size: 20px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #277f85" x="273.6" y="841.98595" transform="rotate(-0 273.6 841.98595)">Held-out B, one fold</text>
    </g>
    <g id="text_6">
     <text style="font-weight: 700; font-size: 20px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #183344" x="273.6" y="913.447025" transform="rotate(-0 273.6 913.447025)">Apply student to MRI in B</text>
@@ -194,7 +194,7 @@ z
    <text style="font-weight: 700; font-size: 22px; font-family: 'DejaVu Sans'; fill: #183344" transform="translate(30.096 154.753956)">held-out student evaluation</text>
   </g>
   <g id="text_11">
-   <text style="font-size: 16px; font-family: 'DejaVu Sans'; fill: #526572" transform="translate(30.096 219.5175)">21st place · A is outer training;</text>
+   <text style="font-size: 16px; font-family: 'DejaVu Sans'; fill: #526572" transform="translate(30.096 219.5175)">21st place - A is outer training;</text>
    <text style="font-size: 16px; font-family: 'DejaVu Sans'; fill: #526572" transform="translate(30.096 239.257625)">B is outer validation.</text>
   </g>
  </g>

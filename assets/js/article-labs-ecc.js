@@ -135,7 +135,7 @@
     setup(ctx); let message = [1, 0, 1, 1], flips = Array(5).fill(false);
     const result = ctx.metric('Receiver parity check', '받은 word의 parity check');
     ctx.button('One flip: position 2', '2번 bit 하나 뒤집기', () => { flips = [false, true, false, false, false]; render(); });
-    ctx.button('Two flips: positions 2, 4', '2번·4번 bit 뒤집기', () => { flips = [false, true, false, true, false]; render(); });
+    ctx.button('Two flips: positions 2, 4', '2번과 4번 bit 뒤집기', () => { flips = [false, true, false, true, false]; render(); });
     ctx.button('Clear flips', '뒤집은 bit 되돌리기', () => { flips.fill(false); render(); });
     function render() {
       const encoded = [...message, parity(message)], active = indices(flips), received = applyFlips(encoded, active), check = parity(received);
@@ -163,12 +163,12 @@
     const mode = select(ctx, 'Decoder', 'Decoder', [{ value: 'hamming', en: 'Hamming (7,4)', ko: 'Hamming (7,4)' }, { value: 'extended', en: 'Extended (8,4): SECDED', ko: 'Extended (8,4): SECDED' }], 'hamming');
     let message = [1, 0, 1, 1], flips = Array(8).fill(false);
     const summary = ctx.metric('Syndrome (s1, s2, s4)', 'Syndrome (s1, s2, s4)'), location = ctx.metric('s1 + 2s2 + 4s4', 's1 + 2s2 + 4s4');
-    for (const [en, ko, positions] of [['Clean', '오류 없음', []], ['Single: 5', '한 bit: 5번', [5]], ['Double: 3, 5', '두 bit: 3·5번', [3, 5]], ['Triple: 3, 5, 6', '세 bit: 3·5·6번', [3, 5, 6]]]) ctx.button(en, ko, () => { flips = flips.map((_, i) => positions.includes(i + 1)); render(); });
+    for (const [en, ko, positions] of [['Clean', '오류 없음', []], ['Single: 5', '한 bit: 5번', [5]], ['Double: 3, 5', '두 bit: 3, 5번', [3, 5]], ['Triple: 3, 5, 6', '세 bit: 3, 5, 6번', [3, 5, 6]]]) ctx.button(en, ko, () => { flips = flips.map((_, i) => positions.includes(i + 1)); render(); });
     function render() {
       const extended = mode.value === 'extended', code = extended ? encodeExtended(message) : encode(message), active = indices(flips).filter(i => i <= code.length), received = applyFlips(code, active), decoded = extended ? decodeExtended(received) : decode(received), s = decoded.syndrome;
       summary.textContent = `(${s.join(', ')})`; location.textContent = String(decoded.index);
       const matched = decoded.data && word(decoded.data, 4) === word(message, 4);
-      const nodes = [heading(ctx, 'Message: click to edit', 'Message: 눌러서 바꾸기'), bitRow(ctx, message, { key: 'message', name: ctx.text('Message bits', 'Message bit'), labels: ['d1', 'd2', 'd3', 'd4'], click: i => { message[i] ^= 1; render(); } }), transmittedReadout(ctx, code), heading(ctx, 'Received: click positions to toggle errors', '받은 word: 눌러서 오류 만들기'), bitRow(ctx, received, { key: 'received', name: ctx.text('Received bits with chosen channel errors', '오류를 넣은 수신 bit'), labels: POSITIONS.slice(0, code.length).map((label, i) => `${i + 1} ${label}`), changed: active, click: i => { flips[i] = !flips[i]; render(); } }), heading(ctx, 'Three checks on positions 1–7', '1–7번 bit에 대한 세 가지 check'), checksDiagram(ctx, received)];
+      const nodes = [heading(ctx, 'Message: click to edit', 'Message: 눌러서 바꾸기'), bitRow(ctx, message, { key: 'message', name: ctx.text('Message bits', 'Message bit'), labels: ['d1', 'd2', 'd3', 'd4'], click: i => { message[i] ^= 1; render(); } }), transmittedReadout(ctx, code), heading(ctx, 'Received: click positions to toggle errors', '받은 word: 눌러서 오류 만들기'), bitRow(ctx, received, { key: 'received', name: ctx.text('Received bits with chosen channel errors', '오류를 넣은 수신 bit'), labels: POSITIONS.slice(0, code.length).map((label, i) => `${i + 1} ${label}`), changed: active, click: i => { flips[i] = !flips[i]; render(); } }), heading(ctx, 'Three checks on positions 1-7', '1-7번 bit에 대한 세 가지 check'), checksDiagram(ctx, received)];
       if (extended) {
         nodes.push(fact(ctx, 'Overall parity of all eight received bits', '받은 8개 bit 전체의 parity', decoded.overall));
         const explanations = {

@@ -368,7 +368,7 @@ class LocalEditorSourceTest
       .example { color: blue; }
       </style>
 
-      [Translation]({{ site.baseurl }}/posts/translation/) · [Home]({{ site.url }}/)
+      [Translation]({{ site.baseurl }}/posts/translation/) / [Home]({{ site.url }}/)
 
       An editable early paragraph.
 

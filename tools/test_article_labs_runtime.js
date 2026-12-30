@@ -6,7 +6,7 @@ assert.deepEqual(parseCSV(''), []);
 assert.throws(() => parseCSV('a,b\n1,2,3'), /column/);
 assert.throws(() => parseCSV('a,a\n1,2'), /Duplicate/);
 assert.throws(() => parseCSV('a,b\n"bad,2'), /Unclosed/);
-assert.equal(format(NaN), '—'); assert.equal(format(0.0000001), '1.00e-7');
+assert.equal(format(NaN), '-'); assert.equal(format(0.0000001), '1.00e-7');
 const settings = { input: '위상 → phase', gates: ['H', 'Z'], cursor: 0 };
 const encoded = encodeSharedState('quantum-circuit-puzzle', settings);
 assert.match(encoded, /^[A-Za-z0-9_-]+$/);

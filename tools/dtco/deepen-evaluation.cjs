@@ -11,7 +11,7 @@ module.exports = (g,a) => {
   // 18. Keep log spacing, but label the actual current rather than a log of a unit.
   function swing(){
     const X=v=>90+1.06*v,Y=i=>226-44*i;
-    let s=text(16,27,'Drain current (nA)  ·  log scale',19,ink,'start',600);
+    let s=text(16,27,'Drain current (nA, log scale)',19,ink,'start',600);
     for(let i=-1;i<=3;i++)s+=line(90,Y(i),514,Y(i),grid,1)
       +text(76,Y(i)+6,10**i,18,muted,'end');
     for(let v=0;v<=400;v+=100)s+=line(X(v),50,X(v),270,grid,1)+text(X(v),294,v,18,muted);
@@ -68,7 +68,7 @@ module.exports = (g,a) => {
   function penalty(){
     const gain=Math.LN2*4*14/6;
     return plot({x:[.2,1.4],y:[5.6,7.6],xticks:[.2,.6,1,1.4],yticks:[5.6,6,6.4,6.8,7.2,7.6],
-      xlabel:'Wire resistance (kΩ)',ylabel:'X2 to X3 at 14 fF  ·  time (ps)',
+      xlabel:'Wire resistance (kΩ)',ylabel:'Time (ps) for X2 to X3 at 14 fF',
       series:[{name:'Extra input delay',points:curve(.2,1.4,r=>Math.LN2*2*(4+r)),color:blue},
         {name:'Output time saved',points:[[.2,gain],[1.4,gain]],color:orange,dash:'7 4'}],
       dots:[.6,1].map(x=>({x,y:Math.LN2*2*(4+x),color:blue})).concat([{x:2/3,y:gain,color:red}])});
@@ -132,8 +132,8 @@ module.exports = (g,a) => {
   memory.render=(v,ko,other=v)=>{
     const r=before(v,ko),ga=.9/v.g,h=seriesG(ga,.9),t=senseTime(v.v,h);
     r.charts.push(discharge(v.v,v.g,other));
-    r.note=(ko?'정적 검사에서 Q: ':'Static Q: ')+(1000*v.v/(1+v.g)).toFixed(1)+' mV  ·  Access: '+ga.toFixed(3)+' mS'
-      +(ko?'  ·  초기 전류: ':'  ·  Initial current: ')+(1000*v.v*h).toFixed(1)+' µA  ·  50 mV: '+t.toFixed(2)+' ps'
+    r.note=(ko?'정적 검사에서 Q: ':'Static Q: ')+(1000*v.v/(1+v.g)).toFixed(1)+' mV, Access: '+ga.toFixed(3)+' mS'
+      +(ko?', 초기 전류: ':', Initial current: ')+(1000*v.v*h).toFixed(1)+' µA , 50 mV: '+t.toFixed(2)+' ps'
       +(ko?(t<=20?' (기한 내)':' (기한 초과)'):(t<=20?' (on time)':' (late)'));
     return r;
   };
@@ -145,7 +145,7 @@ module.exports = (g,a) => {
     caption:['One unit of weight subtracts 1 ps from A but 5 ps from B. The steeper line wins the next evaluation once it passes below the other line.',
       '가중치가 한 단위 커지면 A의 점수는 1 ps, B의 점수는 5 ps씩 줄어듭니다. 교차점 오른쪽에서는 B를 먼저 평가합니다.'],
     draw:()=>plot({x:[0,3],y:[52,70],xticks:[0,1,2,3],yticks:[52,56,60,64,68],
-      xlabel:'Exploration weight',ylabel:'Search score (ps)  ·  lower goes first',
+      xlabel:'Exploration weight',ylabel:'Search score (ps, lower goes first)',
       series:[{name:'A : 64 − w',color:blue,points:[[0,64],[3,61]]},
         {name:'B : 68 − 5w',color:orange,points:[[0,68],[3,53]],dash:'7 4'}],
       dots:[{x:1,y:63,color:red},{x:2,y:62,color:blue},{x:2,y:58,color:orange}]})});

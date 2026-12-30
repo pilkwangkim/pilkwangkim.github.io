@@ -1,5 +1,5 @@
 ---
-title: "DTCO 03 · SPICE로 구한 delay는 어디까지 믿을 수 있을까?"
+title: "DTCO 03 - SPICE로 구한 delay는 어디까지 믿을 수 있을까?"
 description: "출력 전압이 내려갈 때는 두 모델의 예측이 같습니다. 전압이 올라갈 때도 맞을까요? SPICE의 계산 과정과 소자 측정값으로 모델을 맞추는 과정을 하나씩 따져 봅니다."
 date: 2026-12-03 09:00:00 +0900
 categories: [Engineering, VLSI]
@@ -251,7 +251,7 @@ Inverter 두 개를 차례로 연결하고 두 번째 inverter를 전류표로 �
 
 ### 소자 내부의 물리량 중 회로 계산에 필요한 정보는?
 
-Gate를 충전하는 데 필요한 전하량을 알려면 소자 내부의 전하 분포를 직접 구해 볼 수 있습니다. **Technology computer-aided design**(TCAD)에 쓰이는 소자 simulator는 반도체 내부를 작은 영역으로 나눠 계산합니다. Drift–diffusion 계산이라면 contact에 걸린 전압과 물질의 특성을 반영해 각 위치의 전위와 전자, hole이 이동하는 양을 구합니다. 소자 내부의 어느 부분에서 전압이 얼마나 떨어지는지도 확인할 수 있습니다.
+Gate를 충전하는 데 필요한 전하량을 알려면 소자 내부의 전하 분포를 직접 구해 볼 수 있습니다. **Technology computer-aided design**(TCAD)에 쓰이는 소자 simulator는 반도체 내부를 작은 영역으로 나눠 계산합니다. Drift-diffusion 계산이라면 contact에 걸린 전압과 물질의 특성을 반영해 각 위치의 전위와 전자, hole이 이동하는 양을 구합니다. 소자 내부의 어느 부분에서 전압이 얼마나 떨어지는지도 확인할 수 있습니다.
 
 소자 안의 여러 지점에서 전위나 전자 밀도 같은 미지수를 구하려면 계산할 위치와 이웃한 지점 사이의 연결 관계를 정해야 합니다. 이렇게 만든 격자가 **mesh**입니다. Poisson 방정식은 전하 분포와 전위의 관계를 나타냅니다. 이 전위에서 전자와 hole이 어떻게 이동하고 각 위치의 밀도가 어떻게 달라지는지는 transport 식과 continuity 방정식으로 계산합니다. Contact에 거는 전압을 바꾸면 전위와 전하 분포가 모두 바뀔 수 있습니다. [DEVSIM 예제](https://devsim.net/examples_short.html)에서 electrostatics만 풀면 되는 capacitor와 carrier transport까지 계산하는 diode를 비교해 볼 수 있습니다.
 
@@ -357,7 +357,7 @@ Source에서 drain까지 적분하면 $I_D=\beta(UV_{DS}-V_{DS}^2/2)$입니다. 
 
 두 inverter 사이의 배선에는 두 번째 inverter의 gate뿐 아니라 첫 번째 inverter의 **drain**도 연결됩니다. 이 배선에 드나드는 전류를 계산하려면 transistor마다 전체 전하량이 얼마인지뿐 아니라 drain 쪽 전하량이 얼마나 바뀌었는지도 알아야 합니다.
 
-전체 전하량은 같은데 한쪽은 source 부근에, 다른 쪽은 drain 부근에 전하가 몰려 있다고 합시다. 무조건 절반씩 나누면 이 차이가 사라집니다. $q(x)$를 부호까지 포함한 **단위 길이당** mobile charge로 놓고 source 쪽을 $x=0$으로 정합니다. [Ward–Dutton partition](https://docenti.ing.unipi.it/~a008309/mat_stud/PSM/Archive/2020/Optional_Material/articles/Dutton_Ward_JSSC_1978_charge_oriented_cap_model.pdf)에서는 위치에 따라 두 단자에 다음과 같은 가중치를 줍니다.
+전체 전하량은 같은데 한쪽은 source 부근에, 다른 쪽은 drain 부근에 전하가 몰려 있다고 합시다. 무조건 절반씩 나누면 이 차이가 사라집니다. $q(x)$를 부호까지 포함한 **단위 길이당** mobile charge로 놓고 source 쪽을 $x=0$으로 정합니다. [Ward-Dutton partition](https://docenti.ing.unipi.it/~a008309/mat_stud/PSM/Archive/2020/Optional_Material/articles/Dutton_Ward_JSSC_1978_charge_oriented_cap_model.pdf)에서는 위치에 따라 두 단자에 다음과 같은 가중치를 줍니다.
 
 $$
 \begin{aligned}

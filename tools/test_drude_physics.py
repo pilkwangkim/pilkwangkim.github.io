@@ -368,7 +368,7 @@ with contextlib.redirect_stdout(emitted):
             check(published["check_angular_rates"](published["angular_relaxation_rates_reference"]) == "4 cases passed")
 check(seen_blocks == set(block_markers))
 
-# Direct Eq. (27) quadrature, independent of the Maxwell–Boltzmann gamma
+# Direct Eq. (27) quadrature, independent of the Maxwell-Boltzmann gamma
 # average: a constant tau recovers Drude at nondegenerate and degenerate eta.
 nodes, weights = np.polynomial.legendre.leggauss(512)
 y, weights = (nodes+1)/2*10, weights/2*10

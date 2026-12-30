@@ -22,7 +22,7 @@ image:
   hide_caption: true
 ---
 
-[Read in English]({{ site.baseurl }}/posts/Drude-Model-From-Scratch/) · [Python 코드]({{ site.baseurl }}/assets/code/drude-model.py) · [실행 가능한 notebook]({{ site.baseurl }}/assets/notebooks/drude-model-ko.ipynb)
+[Read in English]({{ site.baseurl }}/posts/Drude-Model-From-Scratch/) / [Python 코드]({{ site.baseurl }}/assets/code/drude-model.py) / [실행 가능한 notebook]({{ site.baseurl }}/assets/notebooks/drude-model-ko.ipynb)
 
 도선 양끝에 전압을 걸면 도선 안에 electric field가 생깁니다. 이때 electron은 field와 반대 방향으로 힘을 받습니다. 그러면 도선에는 얼마나 큰 전류가 흐를까요? 전류의 크기는 움직일 수 있는 electron의 수와 평균 속도에 달려 있습니다.
 
@@ -149,9 +149,9 @@ Steady state에서는 continuity equation에 따라 $\partial_xJ_x=0$도 성립�
 <details markdown="1">
 <summary>밀도가 균일하지 않으면 무엇이 달라질까요?</summary>
 
-고정 양전하의 분포는 그대로인데 conduction electron density만 달라지면, 두 전하가 상쇄되지 않는 곳에서 electric field가 위치에 따라 달라집니다. 밀도 차이 때문에 electron이 퍼지는 diffusion도 생기므로, drift만 포함한 $\mathbf J=\sigma\mathbf E$로는 평형이나 전류를 구하기 어려울 수 있습니다. Electron gas의 single-particle state들이 대부분 비어 있어 각 상태의 occupation 확률이 충분히 낮으면, Maxwell–Boltzmann 통계를 쓸 수 있습니다. 이런 기체를 **nondegenerate**라고 합니다. 온도를 일정하게 두면 전류에 drift 항 $en\mu\mathbf E$ 외에 diffusion 항 $+eD\nabla n$이 들어갑니다. $\mu$는 4절에서 정의할 mobility이고, $D$는 단위가 $\mathrm{m^2/s}$인 diffusion coefficient입니다. Electron은 밀도가 낮은 쪽으로 퍼지지만 음전하를 띠므로, diffusion 전류는 밀도가 높아지는 방향을 향합니다.
+고정 양전하의 분포는 그대로인데 conduction electron density만 달라지면, 두 전하가 상쇄되지 않는 곳에서 electric field가 위치에 따라 달라집니다. 밀도 차이 때문에 electron이 퍼지는 diffusion도 생기므로, drift만 포함한 $\mathbf J=\sigma\mathbf E$로는 평형이나 전류를 구하기 어려울 수 있습니다. Electron gas의 single-particle state들이 대부분 비어 있어 각 상태의 occupation 확률이 충분히 낮으면, Maxwell-Boltzmann 통계를 쓸 수 있습니다. 이런 기체를 **nondegenerate**라고 합니다. 온도를 일정하게 두면 전류에 drift 항 $en\mu\mathbf E$ 외에 diffusion 항 $+eD\nabla n$이 들어갑니다. $\mu$는 4절에서 정의할 mobility이고, $D$는 단위가 $\mathrm{m^2/s}$인 diffusion coefficient입니다. Electron은 밀도가 낮은 쪽으로 퍼지지만 음전하를 띠므로, diffusion 전류는 밀도가 높아지는 방향을 향합니다.
 
-균일한 도선에서는 밀도 차이가 없으므로 diffusion 항이 사라집니다. 19절에서는 작은 전하 진동을 다루되, 파장이 길어 압력의 영향을 무시할 수 있는 경우에 한해 식을 선형화합니다. 두 예제 모두 일반적인 drift–diffusion 소자 모형보다 범위가 좁습니다.
+균일한 도선에서는 밀도 차이가 없으므로 diffusion 항이 사라집니다. 19절에서는 작은 전하 진동을 다루되, 파장이 길어 압력의 영향을 무시할 수 있는 경우에 한해 식을 선형화합니다. 두 예제 모두 일반적인 drift-diffusion 소자 모형보다 범위가 좁습니다.
 
 </details>
 
@@ -210,7 +210,7 @@ Electric field를 끄면 식 (6)에는 $d\mathbf u/dt=-\mathbf u/\tau$만 남고
 
 Scattering을 한 번만 겪어도 이전 진행 방향의 영향이 완전히 사라지는 모델에서는 relaxation time이 두 scattering event 사이의 평균 시간과 같습니다. 실제로는 scattering을 겪고도 원래 진행 방향의 성분이 일부 남을 수 있습니다. 이 경우 식 (6)과 같은 형태를 쓰더라도, $\tau$는 사건이 얼마나 자주 일어나는지가 아니라 평균 drift가 얼마나 빨리 줄어드는지로 정합니다. 두 시간의 차이는 14절에서 계산합니다.
 
-지금까지는 위치에 관계없이 같은 electric field와 평균 속도를 쓰고, 감쇠는 평균 속도에 비례한다고 놓았습니다. 밀도나 압력 차이가 운동을 일으키는 경우, 또는 영역 사이에서 momentum이 전달되는 경우는 다루지 않습니다. 결정에서는 electron의 bare mass $m_0$ 대신 방향에 따라 달라지지 않는 양의 질량 $m^{\ast}$를 쓸 수 있는 조건이 따로 있습니다(7–9절).
+지금까지는 위치에 관계없이 같은 electric field와 평균 속도를 쓰고, 감쇠는 평균 속도에 비례한다고 놓았습니다. 밀도나 압력 차이가 운동을 일으키는 경우, 또는 영역 사이에서 momentum이 전달되는 경우는 다루지 않습니다. 결정에서는 electron의 bare mass $m_0$ 대신 방향에 따라 달라지지 않는 양의 질량 $m^{\ast}$를 쓸 수 있는 조건이 따로 있습니다(7-9절).
 
 <figure class="drude-figure">
 <picture class="rsna-results-figure">
@@ -243,7 +243,7 @@ $$
 
 질량이 양수인 이 모형에서 mobility $\mu$는 양수입니다. $\mathbf u=-\mu\mathbf E$의 음의 부호는 electron의 drift 방향을 나타냅니다. Conductivity $\sigma_0$는 electron을 얼마나 쉽게 움직일 수 있는지뿐 아니라, 전류를 운반할 electron이 얼마나 많은지에도 달려 있습니다. 그래서 mobility가 높아도 electron density가 낮으면 conductivity가 낮을 수 있지요.
 
-전류가 $\mathbf E$에 비례하려면 electric field가 electron의 속도 분포를 크게 바꾸지 않아야 합니다. 이렇게 electric field에 비례하는 1차 항만으로 충분한 **low-field** 영역에서는 **linear response**가 성립합니다. 이때는 electric field를 걸기 전의 electron density와 질량을 그대로 쓸 수 있고, 가열이나 scattering의 변화로 $\tau$가 크게 달라지지 않습니다. 결정에서는 전류에 기여하는 에너지 범위에서 질량을 일정하게 근사할 수 있어야 합니다(7–9절). 이 조건을 만족하는 electric field의 범위는 물질마다 다릅니다.
+전류가 $\mathbf E$에 비례하려면 electric field가 electron의 속도 분포를 크게 바꾸지 않아야 합니다. 이렇게 electric field에 비례하는 1차 항만으로 충분한 **low-field** 영역에서는 **linear response**가 성립합니다. 이때는 electric field를 걸기 전의 electron density와 질량을 그대로 쓸 수 있고, 가열이나 scattering의 변화로 $\tau$가 크게 달라지지 않습니다. 결정에서는 전류에 기여하는 에너지 범위에서 질량을 일정하게 근사할 수 있어야 합니다(7-9절). 이 조건을 만족하는 electric field의 범위는 물질마다 다릅니다.
 
 Mobility의 SI 단위는 $\mathrm{m^2/(V\,s)}$입니다. $\mathrm{cm^2/(V\,s)}$로 바꾸려면 $10^4$를 곱합니다. 밀도는 길이 단위가 분모에 있으므로 환산 방향이 반대입니다. $1\,\mathrm{cm}^{-3}=10^6\,\mathrm{m}^{-3}$입니다.
 
@@ -260,7 +260,7 @@ $$
 \tag{8}
 $$
 
-**Resistivity** $\varrho_{\rm el}$의 단위는 $\Omega\,\mathrm m$입니다. 기호가 비슷하지만 charge density $\rho$와는 다른 물리량입니다. Resistivity가 같은 도선이라도 길수록 저항이 크고, 단면적이 넓을수록 저항이 작습니다. $n,m^{\ast},\tau$가 일정하면 $I$–$V$ 그래프는 직선입니다. 전압을 높이면서 도선이 가열되거나 electron density와 scattering rate가 달라지면 이 관계가 직선에서 벗어날 수 있습니다. 강한 electric field에서 나타나는 velocity saturation도 한 예입니다. Ballistic transport에서는 작은 전압에서 $I$–$V$가 직선이어도 저항이 길이에 비례할 이유가 없습니다. 이때는 $R=L/(\sigma_0 A)$를 그대로 쓸 수 없습니다.
+**Resistivity** $\varrho_{\rm el}$의 단위는 $\Omega\,\mathrm m$입니다. 기호가 비슷하지만 charge density $\rho$와는 다른 물리량입니다. Resistivity가 같은 도선이라도 길수록 저항이 크고, 단면적이 넓을수록 저항이 작습니다. $n,m^{\ast},\tau$가 일정하면 $I$-$V$ 그래프는 직선입니다. 전압을 높이면서 도선이 가열되거나 electron density와 scattering rate가 달라지면 이 관계가 직선에서 벗어날 수 있습니다. 강한 electric field에서 나타나는 velocity saturation도 한 예입니다. Ballistic transport에서는 작은 전압에서 $I$-$V$가 직선이어도 저항이 길이에 비례할 이유가 없습니다. 이때는 $R=L/(\sigma_0 A)$를 그대로 쓸 수 없습니다.
 
 <figure class="drude-figure">
 <picture class="rsna-results-figure">
@@ -556,7 +556,7 @@ $u_{\rm demo}$는 lattice 간격 $a$마다 같은 모양을 되풀이하고, pha
 <source media="(max-width: 560px)" srcset="{% include media-url.html src='/assets/img/posts/2026-11-07-drude-model/fig-sec07-bloch-states-mobile.svg' %}" width="600" height="1710">
 <img src="/assets/img/posts/2026-11-07-drude-model/fig-sec07-bloch-states.svg" alt="Lattice site마다 peak가 반복되는 주기함수에 서로 다른 Bloch phase factor를 곱했을 때의 실수부와 허수부." width="1200" height="1330">
 </picture>
-<figcaption markdown="span">그림 7. (a) 정수 위치의 lattice site $x/a=j$마다 같은 모양의 peak가 반복됩니다. (b–d)는 $ka=0,\pi/4,\pi$에서 전체 함수의 실수부와 허수부를 파란색과 금색으로 그린 것입니다. 회색 점선은 $\pm u_{\rm demo}$이며 모든 행의 세로축은 같은 상대 진폭입니다. 한 시각의 공간 분포를 그렸으며 electron이 움직인 경로는 아닙니다.</figcaption>
+<figcaption markdown="span">그림 7. (a) 정수 위치의 lattice site $x/a=j$마다 같은 모양의 peak가 반복됩니다. (b-d)는 $ka=0,\pi/4,\pi$에서 전체 함수의 실수부와 허수부를 파란색과 금색으로 그린 것입니다. 회색 점선은 $\pm u_{\rm demo}$이며 모든 행의 세로축은 같은 상대 진폭입니다. 한 시각의 공간 분포를 그렸으며 electron이 움직인 경로는 아닙니다.</figcaption>
 </figure>
 
 {% include interactive/article-lab.html id="drude-bloch" %}
@@ -647,7 +647,7 @@ Bloch eigenstate 하나는 결정 전체에 퍼져 있습니다. 특정 위치 �
 ## 8. Wave packet의 운동과 effective mass
 {: id="drude-08" }
 
-### Wave packet 중심의 위치·속도·가속도
+### Wave packet 중심의 위치/속도/가속도
 
 한곳에 모인 정규화된 electron wave packet $\lvert\psi(t)\rangle$을 생각해 보겠습니다. 위치의 기댓값을 packet의 중심으로 잡으면, 이 중심을 시간에 따라 미분해 속도와 가속도를 정의할 수 있습니다.
 
@@ -684,7 +684,7 @@ $$
 \tag{18}
 $$
 
-아래첨자 $i,j$는 직교좌표의 성분을 구분합니다. 첫째 식은 band의 기울기가 packet 중심의 group velocity를 정한다는 뜻이고, 둘째 식은 외력이 crystal momentum을 바꾸는 속도를 나타냅니다. 이 근사는 wavevector 분포가 좁을 때 씁니다. 결정에서 $\hbar\mathbf k$는 lattice 간격을 평행이동할 때의 위상으로 정해지며, 일반적으로 electron의 mechanical momentum과 다릅니다. 따라서 free electron에서처럼 group velocity를 항상 $\hbar\mathbf k/m_0$로 구할 수는 없습니다. Electric field만 있으면 $U_{\rm ext}=-e\varphi$이고 $\mathbf F=-e\mathbf E$입니다. 여기서는 magnetic field와 Berry curvature에 따른 보정을 제외합니다. [Tong, Secs. 3.2.1–3.2.3][dynamics]
+아래첨자 $i,j$는 직교좌표의 성분을 구분합니다. 첫째 식은 band의 기울기가 packet 중심의 group velocity를 정한다는 뜻이고, 둘째 식은 외력이 crystal momentum을 바꾸는 속도를 나타냅니다. 이 근사는 wavevector 분포가 좁을 때 씁니다. 결정에서 $\hbar\mathbf k$는 lattice 간격을 평행이동할 때의 위상으로 정해지며, 일반적으로 electron의 mechanical momentum과 다릅니다. 따라서 free electron에서처럼 group velocity를 항상 $\hbar\mathbf k/m_0$로 구할 수는 없습니다. Electric field만 있으면 $U_{\rm ext}=-e\varphi$이고 $\mathbf F=-e\mathbf E$입니다. 여기서는 magnetic field와 Berry curvature에 따른 보정을 제외합니다. [Tong, Secs. 3.2.1-3.2.3][dynamics]
 
 외력이 $\mathbf k(t)$를 바꾸면 packet은 band에서 기울기가 다른 곳으로 옮겨 갈 수 있습니다. 그에 따라 달라지는 group velocity를 시간에 대해 미분하면 packet 중심의 가속도가 나옵니다. 연쇄 법칙을 쓰면
 
@@ -875,7 +875,7 @@ $$
 
 $T$는 kelvin으로 나타낸 양의 절대온도입니다. Boltzmann 상수 $k_B$를 곱한 $k_BT$는 온도에 해당하는 에너지 척도입니다. Thermal equilibrium에서 occupation은 $f_0(\epsilon)=1/[1+\exp((\epsilon-\mu_F)/(k_BT))]$입니다. **chemical potential** $\mu_F$의 단위는 에너지입니다. 아래첨자로 mobility $\mu$와 구분합니다. 온도와 electron density를 알고 있다면, occupation을 모두 합했을 때 그 밀도가 나오도록 chemical potential을 정합니다.
 
-이 **Fermi–Dirac 분포**에는 spin까지 같은 한 상태에 electron이 둘 이상 들어갈 수 없다는 조건이 반영되어 있습니다. $\epsilon=\mu_F$에서 occupation은 $1/2$입니다. 이보다 에너지가 충분히 낮으면 상태가 대부분 차 있고, 충분히 높으면 대부분 비어 있습니다. 저온의 **degenerate** electron gas에서 두 경우를 잇는 구간은 $\mu_F$ 근처에 좁게 모여 있습니다. 약한 electric field에 따라 occupation이 바뀌는 곳도 주로 이 구간입니다. 온도가 오르면 이 구간이 넓어집니다. 반면 nondegenerate electron gas에서는 occupation이 전반적으로 낮고, electron이 열에너지 규모의 범위에 걸쳐 퍼져 있습니다. Thermal equilibrium에서는 반대 방향의 전류가 상쇄되지만, 분포에 작은 변화 $\delta f=f-f_0$가 생기면 전류가 흐를 수 있습니다.
+이 **Fermi-Dirac 분포**에는 spin까지 같은 한 상태에 electron이 둘 이상 들어갈 수 없다는 조건이 반영되어 있습니다. $\epsilon=\mu_F$에서 occupation은 $1/2$입니다. 이보다 에너지가 충분히 낮으면 상태가 대부분 차 있고, 충분히 높으면 대부분 비어 있습니다. 저온의 **degenerate** electron gas에서 두 경우를 잇는 구간은 $\mu_F$ 근처에 좁게 모여 있습니다. 약한 electric field에 따라 occupation이 바뀌는 곳도 주로 이 구간입니다. 온도가 오르면 이 구간이 넓어집니다. 반면 nondegenerate electron gas에서는 occupation이 전반적으로 낮고, electron이 열에너지 규모의 범위에 걸쳐 퍼져 있습니다. Thermal equilibrium에서는 반대 방향의 전류가 상쇄되지만, 분포에 작은 변화 $\delta f=f-f_0$가 생기면 전류가 흐를 수 있습니다.
 
 에너지가 같고 속도는 각각 $+v$와 $-v$인 두 상태를 같은 비중으로 세어 보겠습니다. 처음에 $f_+=f_-=0.500$이면 occupation의 합은 $1.000$이고, 속도를 곱해 더한 값은 0입니다. 그런데 $f_+=0.499$, $f_-=0.501$로 바꾸면 occupation의 합은 여전히 $1.000$이지만, 속도를 곱한 합은
 
@@ -953,7 +953,7 @@ $$
 \tag{28}
 $$
 
-따라서 electron 분포가 Fermi–Dirac 분포여도, 수송에 기여하는 에너지 범위에서 band가 포물선이고 transport time을 상수로 둘 수 있으면 간단한 Drude 식이 성립합니다. 다만 electron이 어느 에너지에 주로 분포하는지에 따라 어떤 scattering이 중요한지는 달라질 수 있습니다. [Tong, Sec. 3.2.5][dynamics]; [Giustino, transport discussion and erratum][giustino]
+따라서 electron 분포가 Fermi-Dirac 분포여도, 수송에 기여하는 에너지 범위에서 band가 포물선이고 transport time을 상수로 둘 수 있으면 간단한 Drude 식이 성립합니다. 다만 electron이 어느 에너지에 주로 분포하는지에 따라 어떤 scattering이 중요한지는 달라질 수 있습니다. [Tong, Sec. 3.2.5][dynamics]; [Giustino, transport discussion and erratum][giustino]
 
 <details markdown="1">
 <summary>Integration by parts로 Drude 식을 얻는 과정과 particle conservation</summary>
@@ -1207,7 +1207,7 @@ $$
 
 구면파의 계수 $f_{\rm sc}$는 $1/r$에 곱해지므로 길이 단위를 갖습니다. 에너지 단위의 matrix element $M_{ba}$나 단위가 없는 transition amplitude $c_b(t)$와 구분해야 합니다. [Zwiebach, Scattering, Sec. 7.3][born]; [Tong, Scattering Theory, Sec. 6.3][tong-scattering]
 
-3차원에서 어느 방향으로 얼마나 넓게 퍼지는지는 **solid angle**로 잽니다. 구면의 작은 조각에 해당하는 solid angle은 $d\Omega=\sin\theta\,d\theta\,d\phi$입니다. **Differential cross section**은 특정 방향으로 **단위 시간·단위 solid angle당** 흩어진 입자 수를 incident flux, 즉 단위 면적·단위 시간당 들어오는 입자 수로 나눈 값입니다. 단위는 면적/steradian입니다.
+3차원에서 어느 방향으로 얼마나 넓게 퍼지는지는 **solid angle**로 잽니다. 구면의 작은 조각에 해당하는 solid angle은 $d\Omega=\sin\theta\,d\theta\,d\phi$입니다. **Differential cross section**은 특정 방향으로 **단위 시간당, 단위 solid angle당** 흩어진 입자 수를 incident flux, 즉 단위 면적당, 단위 시간당 들어오는 입자 수로 나눈 값입니다. 단위는 면적/steradian입니다.
 
 $$
 \begin{aligned}
@@ -1238,7 +1238,7 @@ $$
 
 Born 근사를 쓰려면 계산하려는 에너지 범위에서 scattering potential이 충분히 약해야 합니다. Impurity concentration이 낮으면 impurity별 scattering을 독립적으로 다루기 쉽습니다. 그렇다고 impurity 하나가 만드는 potential까지 약해지는 것은 아닙니다. 실제 물질에 적용할 때는 potential과 screening, wavefunction을 정한 뒤 perturbation 근사가 성립하는지 따로 확인해야 합니다.
 
-## 14. Angular scattering의 quantum·transport relaxation time
+## 14. Angular scattering의 quantum, transport relaxation time
 {: id="drude-14" }
 
 Electron의 진행 방향이 조금 꺾이든 완전히 뒤집히든 scattering 횟수는 똑같이 한 번입니다. 하지만 조금 꺾였을 때는 원래 방향의 속도 성분이 거의 그대로 남지만, 방향이 뒤집히면 그 성분의 부호까지 바뀝니다. 따라서 전류가 얼마나 빨리 줄어드는지는 scattering 횟수뿐 아니라 방향이 얼마나 바뀌는지에도 달려 있습니다.
@@ -1254,7 +1254,7 @@ $$
 
 Electric field $\mathbf E$와 electron의 wavevector $\mathbf k$ 사이의 각도를 $\alpha$라고 두겠습니다. Scattering 전후의 각도 $\theta$와는 다른 각도입니다. 에너지를 고정하면 식 (26)의 occupation 변화는 $\delta f=A\cos\alpha$ 꼴입니다. $A$는 부호를 갖는 작은 실수 계수이며, 앞의 도선 단면적과는 관계없습니다. Electric field를 기준으로 서로 반대쪽 반구의 occupation이 반대 부호로 바뀌는 이 모양을 dipole이라 부릅니다. Electric field 반대쪽으로 움직이는 electron 상태는 occupation이 늘고, electric field 쪽으로 움직이는 상태는 occupation이 줄어듭니다. Electron이 음전하를 띠므로 전류는 electric field 방향으로 흐릅니다. Occupation이 모든 방향에서 같다면 반대 방향끼리 기여가 상쇄되어 순전류가 없습니다.
 
-Scattering angle을 고정하고 입사 축 주위의 방위각을 평균하면, $\widehat{\mathbf k}^{\prime}$에서 입사 방향에 수직인 성분은 상쇄됩니다. 그러면 scattering 후 방향에서의 occupation 변화는 평균적으로 $A\cos\alpha\cos\theta$입니다. 여기서 원래 방향의 occupation 변화를 빼면, scattering angle을 적분하기 전의 유입·유출 차이는 $A\cos\alpha(\cos\theta-1)$이 됩니다. 따라서 이 분포에 식 (39)를 적용하면 $C=-\delta f/\tau_{\rm tr}$이고, 두 relaxation rate는 다음과 같습니다.
+Scattering angle을 고정하고 입사 축 주위의 방위각을 평균하면, $\widehat{\mathbf k}^{\prime}$에서 입사 방향에 수직인 성분은 상쇄됩니다. 그러면 scattering 후 방향에서의 occupation 변화는 평균적으로 $A\cos\alpha\cos\theta$입니다. 여기서 원래 방향의 occupation 변화를 빼면, scattering angle을 적분하기 전의 유입과 유출 차이는 $A\cos\alpha(\cos\theta-1)$이 됩니다. 따라서 이 분포에 식 (39)를 적용하면 $C=-\delta f/\tau_{\rm tr}$이고, 두 relaxation rate는 다음과 같습니다.
 
 $$
 \begin{aligned}
@@ -1281,7 +1281,7 @@ $$
 {% include interactive/article-lab.html id="drude-angle" %}
 
 <details markdown="1">
-<summary>Elastic scattering의 유입·유출 항에서 Pauli factor가 상쇄되는 이유</summary>
+<summary>Elastic scattering의 유입과 유출 항에서 Pauli factor가 상쇄되는 이유</summary>
 
 같은 가중치의 두 방향 상태 사이에 양방향 transition rate가 같은 elastic scattering이 일어나면, 유입 항에서 유출 항을 뺀 occupation 인자는 다음과 같습니다.
 
@@ -1289,7 +1289,7 @@ $$
 f'(1-f)-f(1-f')=f'-f.
 $$
 
-이처럼 유입과 유출을 함께 계산하면 Pauli factor가 상쇄됩니다. 식 (39)는 같은 에너지에서 방향에 따라 달랐던 occupation이 고르게 되는 과정을 나타냅니다. Electron 하나가 Pauli blocking의 제약을 받으며 특정 state에서 빠져나갈 확률과는 다릅니다. 식 (35)의 single-particle scattering time $\tau_q$를 해석할 때도 이 둘을 구별해야 합니다. Elastic scattering은 각 에너지의 electron 수를 바꾸지 않으므로 에너지 분포가 처음에 Fermi–Dirac 분포와 달랐다면 식 (39)만으로는 그 차이가 사라지지 않습니다. Inelastic scattering이나 electron 사이의 collision에서는 일반적으로 에너지와 occupation이 transition rate에 미치는 영향도 고려해야 합니다.
+이처럼 유입과 유출을 함께 계산하면 Pauli factor가 상쇄됩니다. 식 (39)는 같은 에너지에서 방향에 따라 달랐던 occupation이 고르게 되는 과정을 나타냅니다. Electron 하나가 Pauli blocking의 제약을 받으며 특정 state에서 빠져나갈 확률과는 다릅니다. 식 (35)의 single-particle scattering time $\tau_q$를 해석할 때도 이 둘을 구별해야 합니다. Elastic scattering은 각 에너지의 electron 수를 바꾸지 않으므로 에너지 분포가 처음에 Fermi-Dirac 분포와 달랐다면 식 (39)만으로는 그 차이가 사라지지 않습니다. Inelastic scattering이나 electron 사이의 collision에서는 일반적으로 에너지와 occupation이 transition rate에 미치는 영향도 고려해야 합니다.
 
 </details>
 
@@ -1336,7 +1336,7 @@ $$
 
 Scattering 후 방향은 모든 solid angle에서 고르게 나옵니다. 따라서 14절의 각도 가중치가 평균 1이 되어 $\tau_{\rm tr}=\tau_q$입니다. $a_B$는 Born amplitude의 크기이지 defect의 반지름이 아닙니다. Fourier 성분을 상수로 둔 것은 3차원에서 유한한 범위에 작용하는 약한 potential을 낮은 momentum transfer에서 근사한 결과입니다. $a_B$만으로 모든 momentum transfer에서의 potential을 정할 수는 없습니다.
 
-상태 하나로 가는 진폭만으로는 전체 scattering rate를 구할 수 없습니다. 에너지를 보존하면서 도달할 수 있는 상태를 모두 세어야 합니다. Isotropic parabolic band에서는 같은 에너지의 상태가 wavevector 공간의 한 구면에 놓입니다. 에너지 구간에 들어오는 상태를 세려면 이 구면 주위의 얇은 층을 보면 됩니다. 그 부피는 $4\pi k^2dk$입니다. 앞서 conductivity를 구할 때와 같이 이 값을 $(2\pi)^3$로 나누고, $dK/dk=\hbar^2k/m^{\ast}$를 써서 에너지 변수로 바꾸면 단위 부피·단위 에너지·**spin 하나당** density of states는
+상태 하나로 가는 진폭만으로는 전체 scattering rate를 구할 수 없습니다. 에너지를 보존하면서 도달할 수 있는 상태를 모두 세어야 합니다. Isotropic parabolic band에서는 같은 에너지의 상태가 wavevector 공간의 한 구면에 놓입니다. 에너지 구간에 들어오는 상태를 세려면 이 구면 주위의 얇은 층을 보면 됩니다. 그 부피는 $4\pi k^2dk$입니다. 앞서 conductivity를 구할 때와 같이 이 값을 $(2\pi)^3$로 나누고, $dK/dk=\hbar^2k/m^{\ast}$를 써서 에너지 변수로 바꾸면 단위 부피당, 단위 에너지당, **spin 하나당** density of states는
 
 $$
 \begin{aligned}
@@ -1398,7 +1398,7 @@ $$
 
 Diffusive transport에서 도선 내부의 저항을 계산할 때는 시료가 mean free path보다 충분히 커야 합니다. Electron이 그 거리를 가는 동안 electric field가 electron 분포를 크게 바꾸지 않아야 합니다. $k\ell$이 크면 electron이 진행 방향을 잃기 전까지 파동의 위상이 변하는 길이 척도인 $1/k$보다 훨씬 멀리 갈 수 있습니다. 이는 weak disorder와 맞는 결과입니다. 그렇다고 개별 defect에 Born 근사를 바로 쓸 수 있는 것은 아닙니다. 근사가 잘 맞는지는 해당 defect가 만드는 potential의 세기와 범위도 알아야 판단할 수 있습니다.
 
-## 16. Screened Coulomb scattering의 quantum·transport rate
+## 16. Screened Coulomb scattering의 quantum, transport rate
 {: id="drude-16" }
 
 앞의 short-range 예제에서는 Fourier transform이 각도에 따라 달라지지 않아 두 lifetime이 같았습니다. Elastic scattering이라고 해서 항상 그런 것은 아닙니다. 공간에서 완만하게 변하는 potential은 wavevector가 조금만 바뀌는 scattering을 더 잘 일으킬 수 있습니다. 전하를 띤 defect가 그 예입니다. Defect 주위의 이동 전하가 재배치되고 배경 물질이 분극하면 멀리까지 미치는 electric field가 약해집니다. 이 현상을 **screening**이라고 합니다. 방향에 무관한 간단한 screened potential energy와 그 Fourier transform은 다음과 같습니다.
@@ -1507,7 +1507,7 @@ Defect potential이 강하거나 nonlocal screening, electron 사이의 상관�
 ## 17. Longitudinal acoustic phonon의 deformation-potential scattering
 {: id="drude-17" }
 
-정적인 impurity로 인해 scattering이 일어나면 electron의 진행 방향은 바뀌어도 에너지는 그대로입니다. Electron과 lattice 사이의 에너지 교환까지 설명하려면 lattice의 운동을 포함해야 합니다. Lattice가 진동하면 원자의 위치와 함께 electron의 Hamiltonian이 변합니다. **Phonon**은 그 lattice vibration의 양자입니다. Electron–phonon matrix element는 원자 변위에 따른 Hamiltonian의 변화를 scattering 전후의 electron 상태 사이에서 계산한 값입니다.
+정적인 impurity로 인해 scattering이 일어나면 electron의 진행 방향은 바뀌어도 에너지는 그대로입니다. Electron과 lattice 사이의 에너지 교환까지 설명하려면 lattice의 운동을 포함해야 합니다. Lattice가 진동하면 원자의 위치와 함께 electron의 Hamiltonian이 변합니다. **Phonon**은 그 lattice vibration의 양자입니다. Electron-phonon matrix element는 원자 변위에 따른 Hamiltonian의 변화를 scattering 전후의 electron 상태 사이에서 계산한 값입니다.
 
 Lattice 전체를 평행이동하면 bulk band edge는 그대로입니다. 반면 lattice를 누르거나 늘리면 원자 사이의 간격이 달라져 band edge의 에너지도 바뀝니다. Longitudinal acoustic **deformation-potential** 모델에서는 electron이 원자의 절대 위치가 아니라 국소적인 부피 변화에 반응한다고 봅니다. Conduction-band edge의 이동량을 부피의 상대 변화에 비례한다고 두면
 
@@ -1516,7 +1516,7 @@ U_{\rm ac}(\mathbf r)=D\,\nabla\cdot\mathbf u_{\rm lat}(\mathbf r).
 \tag{52}
 $$
 
-$\mathbf u_{\rm lat}$는 lattice의 변위입니다. Electron의 drift $\mathbf u$와 기호는 비슷하지만 전혀 다른 물리량입니다. 변위의 divergence는 부피가 얼마나 늘거나 줄었는지를 나타내는 무차원 strain입니다. $D$는 strain에 따른 band edge의 이동량을 정하므로 에너지 단위를 갖습니다. 면적/시간 단위인 2절의 diffusion coefficient $D$와 구분합니다. 이 모델은 여러 electron–phonon coupling 가운데 부피 변화가 band edge를 이동시키는 효과를 다룹니다. [Bardeen and Shockley][deformation]
+$\mathbf u_{\rm lat}$는 lattice의 변위입니다. Electron의 drift $\mathbf u$와 기호는 비슷하지만 전혀 다른 물리량입니다. 변위의 divergence는 부피가 얼마나 늘거나 줄었는지를 나타내는 무차원 strain입니다. $D$는 strain에 따른 band edge의 이동량을 정하므로 에너지 단위를 갖습니다. 면적/시간 단위인 2절의 diffusion coefficient $D$와 구분합니다. 이 모델은 여러 electron-phonon coupling 가운데 부피 변화가 band edge를 이동시키는 효과를 다룹니다. [Bardeen and Shockley][deformation]
 
 Normal mode는 원자들이 일정한 패턴을 이루며 함께 진동하는 방식입니다. Wavevector에 따라 이어지는 mode의 계열을 phonon branch라고 합니다. Longitudinal acoustic branch 하나를 잡아 $q=\lvert\mathbf q\rvert$, $\omega_q=v_sq$로 둡니다. $v_s$는 음속입니다. Longitudinal은 변위가 wavevector와 평행하다는 뜻이고, acoustic은 $q$가 0으로 가면 frequency도 0으로 간다는 뜻입니다. 변위를 양자화하고 mode의 임의 위상을 phonon operator의 정의에 포함하면 electron과 phonon 사이의 coupling 계수는
 
@@ -1573,7 +1573,7 @@ $$
 \tag{54}
 $$
 
-Phonon을 흡수하면 electron의 에너지가 늘고, 방출하면 줄어듭니다. Emission에 붙는 1 덕분에 처음부터 비어 있는 mode에도 자발 방출이 가능합니다. 식 (54)는 Pauli blocking을 적용하기 전의 transition rate입니다. Electron이 처음 상태에 있고 final state는 비어 있어야 한다는 조건은 gain–loss collision equation에 넣습니다. 여기서는 작은 wavevector의 intraband normal process만 다룹니다. 일반적으로는 crystal momentum의 보존 관계에 reciprocal-lattice vector가 더해질 수도 있습니다.
+Phonon을 흡수하면 electron의 에너지가 늘고, 방출하면 줄어듭니다. Emission에 붙는 1 덕분에 처음부터 비어 있는 mode에도 자발 방출이 가능합니다. 식 (54)는 Pauli blocking을 적용하기 전의 transition rate입니다. Electron이 처음 상태에 있고 final state는 비어 있어야 한다는 조건은 gain-loss collision equation에 넣습니다. 여기서는 작은 wavevector의 intraband normal process만 다룹니다. 일반적으로는 crystal momentum의 보존 관계에 reciprocal-lattice vector가 더해질 수도 있습니다.
 
 식 (54)에서는 electron의 momentum 변화도 정해져 있어서 아무 phonon이나 흡수하거나 방출할 수는 없습니다. 처음 electron의 wavevector와 phonon wavevector 사이의 각도를 $\alpha$라고 하면, parabolic band의 최종 에너지를 구할 때 $\lvert\mathbf k\pm\mathbf q\rvert^2=k^2+q^2\pm2kq\cos\alpha$가 들어갑니다. Electron이 얻거나 잃는 에너지를 $\hbar v_sq$로 놓고 속력 $v=\hbar k/m^{\ast}$를 쓰면
 
@@ -1583,7 +1583,7 @@ $$
 \cos\alpha_{\rm em}=\frac{v_s}{v}+\frac{q}{2k}.
 $$
 
-$k$와 $q$를 정했을 때 이 값이 −1과 1 사이에 있어야 실제 각도가 존재합니다. 즉, phonon 하나를 만들 에너지가 있더라도 보존식을 모두 만족하는 final state가 없으면 emission은 일어나지 않습니다. [MIT 6.730의 electron–phonon scattering 강의][mit-solid]
+$k$와 $q$를 정했을 때 이 값이 −1과 1 사이에 있어야 실제 각도가 존재합니다. 즉, phonon 하나를 만들 에너지가 있더라도 보존식을 모두 만족하는 final state가 없으면 emission은 일어나지 않습니다. [MIT 6.730의 electron-phonon scattering 강의][mit-solid]
 
 이처럼 scattering 전후의 electron 에너지가 다르면 한 energy shell에서 빠져나간 electron이 다른 shell로 들어갑니다. 따라서 일반적인 inelastic scattering에서는 shell을 따로 떼어 계산하거나, 앞서 쓴 각도 인자 $1-\cos\theta$만으로 전류의 감소율을 구할 수 없습니다.
 
@@ -1609,12 +1609,12 @@ $$
 \tag{56}
 $$
 
-이제 scattering rate가 각도에 따라 달라지지 않으므로 이 근사에서는 transport time과 single-particle time이 같습니다. Electron 에너지의 변화를 그대로 포함하는 원래의 inelastic 문제에는 이 결론을 적용할 수 없습니다. [MIT 6.730, electron–phonon scattering lectures][mit-solid]; [Giustino, Sec. III and erratum][giustino]
+이제 scattering rate가 각도에 따라 달라지지 않으므로 이 근사에서는 transport time과 single-particle time이 같습니다. Electron 에너지의 변화를 그대로 포함하는 원래의 inelastic 문제에는 이 결론을 적용할 수 없습니다. [MIT 6.730, electron-phonon scattering lectures][mit-solid]; [Giustino, Sec. III and erratum][giustino]
 
 <figure class="drude-figure">
 <picture class="rsna-results-figure">
 <source media="(max-width: 560px)" srcset="{% include media-url.html src='/assets/img/posts/2026-11-07-drude-model/fig-sec17-acoustic-phonons-mobile.svg' %}" width="600" height="1620">
-<img src="/assets/img/posts/2026-11-07-drude-model/fig-sec17-acoustic-phonons.svg" alt="Classical longitudinal mode의 displacement·strain과 phonon absorption·emission의 occupation factor." width="1200" height="970">
+<img src="/assets/img/posts/2026-11-07-drude-model/fig-sec17-acoustic-phonons.svg" alt="Classical longitudinal mode의 displacement, strain과 phonon absorption/emission의 occupation factor." width="1200" height="970">
 </picture>
 <figcaption markdown="span">그림 17. (a) Strain은 고전적인 lattice 변위를 공간에 대해 미분한 값입니다. 따라서 변위가 가장 큰 위치와 band edge가 가장 크게 변하는 위치는 다릅니다. 이 그림은 mode의 공간 패턴을 그린 것이며, phonon 수가 정해진 quantum state의 평균 변위를 그린 것이 아닙니다. (b) 흡수와 방출에 곱해지는 Bose occupation factor를 비교했습니다. $\hbar\omega_q/(k_BT)$가 작을수록 점선의 high-occupation 근사가 잘 맞습니다. Electron의 에너지 변화까지 무시할 수 있는지는 별도로 판단해야 합니다.</figcaption>
 </figure>
@@ -1648,16 +1648,16 @@ assert phonon_energy_max < 0.14 * KB * temperature
 assert phonon_energy_max < 0.07 * kinetic
 ```
 
-수치 예제로 $D=5\,\mathrm{eV}$, $\rho_m=5000\,\mathrm{kg/m^3}$, $v_s=5000\,\mathrm{m/s}$인 등방적 물질을 가정했습니다. Elastic scattering에서의 기하학적 상한 $q\le2k$로 계산한 phonon 에너지는 약 $3.372\,\mathrm{meV}$입니다. 이 값은 $k_BT=25.852\,\mathrm{meV}$의 약 $0.130$, $K=50\,\mathrm{meV}$의 약 $0.0674$입니다. 에너지 변화를 작다고 근사한 것이지 0이라고 한 것은 아닙니다. 온도가 더 낮거나 transition threshold에 가깝거나 optical·polar·intervalley phonon을 다룬다면 식 (56)의 근사가 여전히 맞는지 다시 확인해야 합니다.
+수치 예제로 $D=5\,\mathrm{eV}$, $\rho_m=5000\,\mathrm{kg/m^3}$, $v_s=5000\,\mathrm{m/s}$인 등방적 물질을 가정했습니다. Elastic scattering에서의 기하학적 상한 $q\le2k$로 계산한 phonon 에너지는 약 $3.372\,\mathrm{meV}$입니다. 이 값은 $k_BT=25.852\,\mathrm{meV}$의 약 $0.130$, $K=50\,\mathrm{meV}$의 약 $0.0674$입니다. 에너지 변화를 작다고 근사한 것이지 0이라고 한 것은 아닙니다. 온도가 더 낮거나 transition threshold에 가깝거나 optical, polar, intervalley phonon을 다룬다면 식 (56)의 근사가 여전히 맞는지 다시 확인해야 합니다.
 
 <details markdown="1">
-<summary>실제 물질의 electron–phonon matrix element는 어떻게 구할까요?</summary>
+<summary>실제 물질의 electron-phonon matrix element는 어떻게 구할까요?</summary>
 
 Electron의 Bloch state와 phonon mode를 구하고, 각 normal mode의 변위가 screening을 포함한 electron potential을 어떻게 바꾸는지 계산합니다. 이 potential 변화를 scattering 전후의 Bloch state 사이에 넣어 적분하고, phonon 변위의 정규화 인자를 곱하면 matrix element가 됩니다. Scattering 전후의 band와 electron wavevector, phonon의 wavevector와 branch에 따라 값이 달라집니다.
 
 Deformation-potential 모델은 긴 파장 근사에서 이 복잡한 의존성을 strain에 따른 band edge의 기울기 하나로 나타냅니다. First-principles 방법에서는 mode마다 potential이 어떻게 변하는지와 electron 상태 사이의 overlap을 직접 구합니다. 그 결과로 mobility를 얻으려면 occupation과 에너지 보존을 반영한 transport equation까지 풀어야 합니다. Transition probability를 모두 더해 $\tau$ 하나를 정하는 것만으로는 충분하지 않습니다.
 
-[EPW][epw]는 electron–phonon interpolation과 transport 계산을 구현합니다. 바탕이 되는 matrix-element formalism은 [Giustino의 review][giustino]에서 유도합니다. [2019 erratum][giustino-erratum]에는 current density의 정규화와 선형화한 transport equation의 정정 내용이 실려 있습니다.
+[EPW][epw]는 electron-phonon interpolation과 transport 계산을 구현합니다. 바탕이 되는 matrix-element formalism은 [Giustino의 review][giustino]에서 유도합니다. [2019 erratum][giustino-erratum]에는 current density의 정규화와 선형화한 transport equation의 정정 내용이 실려 있습니다.
 
 </details>
 
@@ -1916,7 +1916,7 @@ $$
 
 </details>
 
-## 20. 연습문제: electric field·band curvature·scattering rate
+## 20. 연습문제: electric field, band curvature, scattering rate
 {: id="drude-20" }
 
 {% include interactive/article-lab.html id="drude-quiz" %}
@@ -1978,7 +1978,7 @@ Electric field는 음수입니다. 처음에는 $J=0$이지만 $\partial_tJ=(n_0
 <figure class="drude-figure">
 <picture class="rsna-results-figure">
 <source media="(max-width: 560px)" srcset="{% include media-url.html src='/assets/img/posts/2026-11-07-drude-model/fig-sec20-exercise-input-mobile.svg' %}" width="600" height="1300">
-<img src="/assets/img/posts/2026-11-07-drude-model/fig-sec20-exercise-input.svg" alt="Coding 문제에 주어진 forward·perpendicular angular bin과 각 bin의 rate weight." width="1200" height="800">
+<img src="/assets/img/posts/2026-11-07-drude-model/fig-sec20-exercise-input.svg" alt="Coding 문제에 주어진 forward, perpendicular angular bin과 각 bin의 rate weight." width="1200" height="800">
 </picture>
 <figcaption markdown="span">그림 20. 가로축의 양의 방향이 electron이 들어오는 방향입니다. 진행 방향이 그대로인 구간과 직각으로 꺾이는 구간의 rate를 각각 막대로 나타냈습니다. 막대의 값에 solid angle 적분의 가중치가 이미 들어 있으므로 다시 정규화하지 않고 합합니다. 진행 방향이 그대로인 첫 번째 구간은 테스트용이며, 다른 quantum state로의 transition을 뜻하지 않습니다.</figcaption>
 </figure>
@@ -2032,16 +2032,16 @@ $1-\cos\theta$는 모든 scattering angle에서 0 이상 2 이하이므로 $0\le
 
 - H. A. Haus and J. R. Melcher, [*Electromagnetic Fields and Energy*, Chapter 7][electrostatics] 및 [Section 7.7][charge-relaxation]. 전하 보존, 전도, electroquasistatic charge relaxation.
 - TU Delft, [*Open Solid State Notes*: Drude model][drude-notes]. 평균 속도에 대한 운동 방정식에서 conductivity와 mobility의 관계를 유도합니다. 본문의 각도 scattering 모델은 이를 바탕으로 event time과 transport time을 구분합니다.
-- D. Tong, [*Electromagnetism*, Sections 7.6.1–7.6.3][tong-em]. Drude AC response, dielectric response, plasma oscillation.
+- D. Tong, [*Electromagnetism*, Sections 7.6.1-7.6.3][tong-em]. Drude AC response, dielectric response, plasma oscillation.
 - D. Tong, [*Solid State Physics*, Chapter 2][bands] 및 [Chapter 3, Section 3.2][dynamics]. Bloch state, tight binding, group velocity, inverse-effective-mass tensor, Bloch oscillation.
 - R. Fitzpatrick, [Ehrenfest's Theorem][ehrenfest]. 위치와 momentum의 기댓값이 전체 힘에 따라 어떻게 변하는지, packet 중심의 운동에 고전 근사를 적용할 수 있는 조건은 무엇인지 설명합니다.
 - B. Zwiebach, MIT 8.06, [Chapter 4: Time-Dependent Perturbation Theory, Section 4.3.1][golden] (2018). 유한 시간에서 구한 transition amplitude가 연속적인 final state에 대해 golden rule로 이어지는 과정을 설명합니다. MIT 8.321의 [Lecture 26][golden-lecture] (2017)도 참고할 수 있습니다.
-- B. Zwiebach, MIT 8.06, [Chapter 7: Scattering, Section 7.3][born] (2018); D. Tong, [*Topics in Quantum Mechanics*, Chapter 6, Sections 6.2–6.3][tong-scattering]. Cross section, Born approximation, screened Coulomb scattering.
+- B. Zwiebach, MIT 8.06, [Chapter 7: Scattering, Section 7.3][born] (2018); D. Tong, [*Topics in Quantum Mechanics*, Chapter 6, Sections 6.2-6.3][tong-scattering]. Cross section, Born approximation, screened Coulomb scattering.
 - S. Kim, S. Woo and H. Min, [“Vertex corrections to the dc conductivity in anisotropic multiband systems”][transport-time], *Physical Review B* **99**, 165107 (2019), DOI: 10.1103/PhysRevB.99.165107. 각도에 따른 transport 가중치를 쓸 수 있는 조건과, scalar relaxation time으로는 부족한 경우를 다룹니다.
-- J. Bardeen and W. Shockley, [“Deformation Potentials and Mobilities in Non-Polar Crystals”][deformation], *Physical Review* **80**, 72–80 (1950), DOI: 10.1103/PhysRev.80.72.
-- MIT 6.730, [*Physics for Solid-State Applications*, lecture notes][mit-solid] (2003). Effective mass와 electron–phonon scattering의 유도.
+- J. Bardeen and W. Shockley, [“Deformation Potentials and Mobilities in Non-Polar Crystals”][deformation], *Physical Review* **80**, 72-80 (1950), DOI: 10.1103/PhysRev.80.72.
+- MIT 6.730, [*Physics for Solid-State Applications*, lecture notes][mit-solid] (2003). Effective mass와 electron-phonon scattering의 유도.
 - F. Giustino, [“Electron-phonon interactions from first principles”][giustino], *Reviews of Modern Physics* **89**, 015003 (2017), DOI: 10.1103/RevModPhys.89.015003; [Erratum][giustino-erratum], **91**, 019901 (2019). Matrix element, quasiparticle lifetime, transport. 전류와 kinetic equation은 정정된 식을 사용해야 합니다.
-- [EPW documentation][epw]과 [source repository][epw-source]. 하나의 scalar relaxation time을 쓰는 예제와 달리, first-principles electron–phonon 및 transport 계산을 구현합니다.
+- [EPW documentation][epw]과 [source repository][epw-source]. 하나의 scalar relaxation time을 쓰는 예제와 달리, first-principles electron-phonon 및 transport 계산을 구현합니다.
 - [NIST CODATA constants][constants]. 실행 코드에 사용한 SI 상수와 electron 질량.
 
 [electrostatics]: https://web.mit.edu/6.013_book/www/chapter7/7.html

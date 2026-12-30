@@ -132,7 +132,7 @@ L 752.544 100.8
     <g id="ytick_2">
      <g id="line2d_12"/>
      <g id="text_8">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="352.319062" transform="rotate(-0 290.26 352.319062)">v235  S6FX · final-only</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="352.319062" transform="rotate(-0 290.26 352.319062)">v235  S6FX (final-only)</text>
      </g>
     </g>
     <g id="ytick_3">
@@ -150,19 +150,19 @@ L 752.544 100.8
     <g id="ytick_5">
      <g id="line2d_15"/>
      <g id="text_11">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="220.019062" transform="rotate(-0 290.26 220.019062)">v229  C2 · own share 0.25</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="220.019062" transform="rotate(-0 290.26 220.019062)">v229  C2, own share 0.25</text>
      </g>
     </g>
     <g id="ytick_6">
      <g id="line2d_16"/>
      <g id="text_12">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="175.919062" transform="rotate(-0 290.26 175.919062)">v227  C2 · own share 0.50</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="175.919062" transform="rotate(-0 290.26 175.919062)">v227  C2, own share 0.50</text>
      </g>
     </g>
     <g id="ytick_7">
      <g id="line2d_17"/>
      <g id="text_13">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="131.819062" transform="rotate(-0 290.26 131.819062)">v219  H · public-only reference</text>
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #183344" x="290.26" y="131.819062" transform="rotate(-0 290.26 131.819062)">v219  H (public-only reference)</text>
      </g>
     </g>
    </g>

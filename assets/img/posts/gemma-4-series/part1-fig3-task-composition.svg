@@ -91,7 +91,7 @@ L 662.4 104.832
     <text style="font-size: 14px; font-family: 'Arial'; text-anchor: start; fill: #183044" x="72" y="127.524426" transform="rotate(-0 72 127.524426)">FastAPI</text>
    </g>
    <g id="text_7">
-    <text style="font-size: 14px; font-family: 'Arial'; text-anchor: end; fill: #183044" x="662.4" y="127.524426" transform="rotate(-0 662.4 127.524426)">67 · 51.9%</text>
+    <text style="font-size: 14px; font-family: 'Arial'; text-anchor: end; fill: #183044" x="662.4" y="127.527708" transform="rotate(-0 662.4 127.527708)">67 (51.9%)</text>
    </g>
    <g id="patch_3">
     <path d="M 72 143.614189 
@@ -105,7 +105,7 @@ z
     <text style="font-size: 14px; font-family: 'Arial'; text-anchor: start; fill: #183044" x="72" y="178.386313" transform="rotate(-0 72 178.386313)">Rich</text>
    </g>
    <g id="text_9">
-    <text style="font-size: 14px; font-family: 'Arial'; text-anchor: end; fill: #183044" x="662.4" y="178.386313" transform="rotate(-0 662.4 178.386313)">48 · 37.2%</text>
+    <text style="font-size: 14px; font-family: 'Arial'; text-anchor: end; fill: #183044" x="662.4" y="178.389594" transform="rotate(-0 662.4 178.389594)">48 (37.2%)</text>
    </g>
    <g id="patch_4">
     <path d="M 72 194.476075 
@@ -119,7 +119,7 @@ z
     <text style="font-size: 14px; font-family: 'Arial'; text-anchor: start; fill: #183044" x="72" y="229.2482" transform="rotate(-0 72 229.2482)">Requests</text>
    </g>
    <g id="text_11">
-    <text style="font-size: 14px; font-family: 'Arial'; text-anchor: end; fill: #183044" x="662.4" y="229.2482" transform="rotate(-0 662.4 229.2482)">13 · 10.1%</text>
+    <text style="font-size: 14px; font-family: 'Arial'; text-anchor: end; fill: #183044" x="662.4" y="229.251481" transform="rotate(-0 662.4 229.251481)">13 (10.1%)</text>
    </g>
    <g id="patch_5">
     <path d="M 72 245.337962 
@@ -133,7 +133,7 @@ z
     <text style="font-size: 14px; font-family: 'Arial'; text-anchor: start; fill: #183044" x="72" y="280.110087" transform="rotate(-0 72 280.110087)">HTTPX</text>
    </g>
    <g id="text_13">
-    <text style="font-size: 14px; font-family: 'Arial'; text-anchor: end; fill: #183044" x="662.4" y="280.110087" transform="rotate(-0 662.4 280.110087)">1 · 0.8%</text>
+    <text style="font-size: 14px; font-family: 'Arial'; text-anchor: end; fill: #183044" x="662.4" y="280.113368" transform="rotate(-0 662.4 280.113368)">1 (0.8%)</text>
    </g>
    <g id="patch_6">
     <path d="M 72 296.199849 
@@ -148,7 +148,7 @@ z
    <text style="font-weight: 700; font-size: 21px; font-family: 'Arial'; text-anchor: start; fill: #183044" x="50.4" y="30.007406" transform="rotate(-0 50.4 30.007406)">Development tasks by repository</text>
   </g>
   <g id="text_15">
-   <text style="font-size: 14px; font-family: 'Arial'; text-anchor: start; fill: #5c6d78" x="50.4" y="64.479562" transform="rotate(-0 50.4 64.479562)">129 tasks · 4 Python projects · Inventory: 25 September 2026</text>
+   <text style="font-size: 14px; font-family: 'Arial'; text-anchor: start; fill: #5c6d78" x="50.4" y="64.479562" transform="rotate(-0 50.4 64.479562)">129 tasks in 4 Python projects - Inventory: 25 September 2026</text>
   </g>
   <g id="text_16">
    <text style="font-size: 13px; font-family: 'Arial'; text-anchor: start; fill: #5c6d78" x="50.4" y="361.296" transform="rotate(-0 50.4 361.296)">FastAPI + Rich: 115 / 129 tasks (89.1%)</text>

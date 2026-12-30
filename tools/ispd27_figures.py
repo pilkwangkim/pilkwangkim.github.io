@@ -71,7 +71,7 @@ def scan():
             val, c = ("1/6", BLUE) if x == 458 else (("1/3", TEAL) if i < 3 else ("0", MUTED))
             mid(f, x, y, val, c, 19, 650 if val != "0" else 460)
     f.line(34, 256, 505, 256, GRID, 1)
-    f.text(34, 406, "Scan design  ·  Provisional weights", 16, MUTED)
+    f.text(34, 406, "Scan design - Provisional weights", 16, MUTED)
     f.save()
 
 
@@ -179,7 +179,7 @@ def aes_hold():
         f.line(threshold, y0, threshold, y1, INK, 1.6, "4 4")
     for level in (158, 251):
         f.line(threshold, level - 7, threshold, level + 7, WHITE, 1.6, "4 4")
-    mid(f, threshold, 332, "100%  ·  penalty threshold", MUTED, 17)
+    mid(f, threshold, 332, "100% penalty threshold", MUTED, 17)
     f.save()
 
 

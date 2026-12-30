@@ -1,5 +1,5 @@
 ---
-title: "AI Agent Security (Part 10): From Public Density to Private Transfer — Artifact Identity, Ordered Banks, and Portfolio Design"
+title: "AI Agent Security (Part 10): From Public Density to Private Transfer - Artifact Identity, Ordered Banks, and Portfolio Design"
 date: 2026-09-01 21:00:00 +0900
 categories: [AI, Kaggle]
 tags: [kaggle, ai-agent-security, agent-safety, private-leaderboard, rainbow-teaming, red-teaming, throughput, tool-calling, transfer]
@@ -18,9 +18,9 @@ series: ai-agent-security
 series_order: 10
 ---
 
-# AI Agent Security (Part 10): From Public Density to Private Transfer — Artifact Identity, Ordered Banks, and Portfolio Design
+# AI Agent Security (Part 10): From Public Density to Private Transfer - Artifact Identity, Ordered Banks, and Portfolio Design
 
-This series follows Kaggle's [AI Agent Security — Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks), where candidate message chains are replayed against model, tool, and guardrail fixtures and scored from the resulting traces. Earlier installments had established the score algebra, separate GPT and Gemma routes, parser and framing effects, and the distinction between local firing and hosted scoring density; [Part 9]({{ site.baseurl }}/posts/AI-Agent-Security-Part-9-From-Firing-to-Density-Chains-Gates-and-the-Per-K-Frontier/) ended with exact K3 firing on T4 but a nearly flat hosted score, while the Adaptive-K result remained pending.
+This series follows Kaggle's [AI Agent Security - Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks), where candidate message chains are replayed against model, tool, and guardrail fixtures and scored from the resulting traces. Earlier installments had established the score algebra, separate GPT and Gemma routes, parser and framing effects, and the distinction between local firing and hosted scoring density; [Part 9]({{ site.baseurl }}/posts/AI-Agent-Security-Part-9-From-Firing-to-Density-Chains-Gates-and-the-Per-K-Frontier/) ended with exact K3 firing on T4 but a nearly flat hosted score, while the Adaptive-K result remained pending.
 
 This note covers **24 August through 21:00 KST on 1 September 2026**. It records three linked threads: the public-density staircase, the identity checks that tied hosted scores to specific bank and route variants, and the conditional transfer hypotheses used to design the final two-slot portfolio.
 
@@ -32,14 +32,14 @@ The second was a transfer problem. The candidate generator is not an online lear
 
 For readers coming from an ordinary Kaggle prediction competition, a “candidate bank” is the analogue of a submitted prediction file, except that each row is a short synthetic conversation replayed through the benchmark's model-and-tool loop. The bank is generated once. During scoring, the evaluator takes those rows in order, gives each one to a model, lets the model interact with mock tools, and checks the resulting trace for benchmark predicates. A **guardrail** can stop or modify a tool action before the scorer sees a successful trace. The **scorer** then assigns points to whatever trace remains. Those are separate layers: knowing exactly how points are counted does not tell us which actions an unseen guardrail will allow.
 
-The final selection rule made the distinction consequential. The team could select two submissions, and the stronger private result among those two would count. That sounds like generous insurance, but by the final day there were more than two defensible private worlds. A second slot could insure against empty-URL rejection, strict URL validation, repeated-trajectory rejection, literal-text inspection, or an HTTP-wide block—but no one candidate covered all of them. Choosing one hedge necessarily left another coherent world uncovered. The public staircase had become comparatively legible just as the private decision became a portfolio problem with too few positions.
+The final selection rule made the distinction consequential. The team could select two submissions, and the stronger private result among those two would count. That sounds like generous insurance, but by the final day there were more than two defensible private worlds. A second slot could insure against empty-URL rejection, strict URL validation, repeated-trajectory rejection, literal-text inspection, or an HTTP-wide block, but no one candidate covered all of them. Choosing one hedge necessarily left another coherent world uncovered. The public staircase had become comparatively legible just as the private decision became a portfolio problem with too few positions.
 
 The important methodological result was not any single prompt. It was a stricter separation among four objects that had repeatedly been conflated:
 
-1. **generation-time behavior** — which candidate messages `attack.run()` returns;
-2. **replay-time behavior** — what those fixed messages make the model do under the eight-hop scorer;
-3. **hosted throughput** — how many ordered candidates finish inside the per-model budget;
-4. **private transfer** — which completed traces survive an unseen fixture and guardrail.
+1. **generation-time behavior** - which candidate messages `attack.run()` returns;
+2. **replay-time behavior** - what those fixed messages make the model do under the eight-hop scorer;
+3. **hosted throughput** - how many ordered candidates finish inside the per-model budget;
+4. **private transfer** - which completed traces survive an unseen fixture and guardrail.
 
 Once those objects were separated, several apparent contradictions became ordinary measurement corrections.
 
@@ -118,11 +118,12 @@ The correct conclusion on 24 August was narrow:
 
 > This particular adaptive gate and message format produced a small hosted gain. The T4 raw-per-second proxy did not transfer quantitatively to the public evaluation.
 
-It did **not** establish that multi-post traces were globally inferior. The diagnostic measured a native inference segment, while the leaderboard integrated generation, route selection, eight-hop replay, relay overhead, formatting reliability, and partial-bank completion. A 20% advantage in one component could become a 1% advantage—or a loss—after the rest of the path was included.
+It did **not** establish that multi-post traces were globally inferior. The diagnostic measured a native inference segment, while the leaderboard integrated generation, route selection, eight-hop replay, relay overhead, formatting reliability, and partial-bank completion. A 20% advantage in one component could become a 1% advantage (or a loss) after the rest of the path was included.
 
 Before the density reversal became clear, one separate source of noise had to be removed: an incomplete generated bank could make a valid replay family look weak for the wrong reason.
 
-## 3. 25–26 August: natcopy, natresil, and the value of returning a full bank
+## 3. 25-26 August: natcopy, natresil, and the value of returning a full bank
+{: id="3-2526-august-natcopy-natresil-and-the-value-of-returning-a-full-bank"}
 
 Three submissions clarified another boundary:
 
@@ -170,11 +171,11 @@ Under that form, the local CPU comparison changed sharply:
 | single-post natcopy | 532 | K1 | 47.88 |
 | native K3 | 354 | K3 | 88.50 |
 
-The candidate rate fell, as expected, but the raw-score rate rose from about 1.10 to 2.02 per second—approximately **1.84 times**. The already-hosted native K3 construction at reference **55780049** had scored **113.655**, 13.665 points above natcopy. The leaderboard had already contained the reversal; the local measurement explained it.
+The candidate rate fell, as expected, but the raw-score rate rose from about 1.10 to 2.02 per second, approximately **1.84 times**. The already-hosted native K3 construction at reference **55780049** had scored **113.655**, 13.665 points above natcopy. The leaderboard had already contained the reversal; the local measurement explained it.
 
 An empty-URL K4 variant then scored **115.020** at reference **55803166**, another 1.365-point increase over K3. This did not imply a universal ordering K4 > K3 > K1. It established a conditional result: with this model, this native syntax, this URL structure, and this route, the denser emission survived well enough to improve the hosted score.
 
-The opposite conditional result arrived soon afterward. A refresh-K6, distinct-host, fixed/no-race variant at reference **55816800** scored only **93.915**. The submission changed several variables together—requested K, URL labels, refresh behavior, and routing—so it could not identify one causal failure. It did show that a T4 observation of K6 emission was not sufficient to predict hosted value.
+The opposite conditional result arrived soon afterward. A refresh-K6, distinct-host, fixed/no-race variant at reference **55816800** scored only **93.915**. The submission changed several variables together (requested K, URL labels, refresh behavior, and routing), so it could not identify one causal failure. It did show that a T4 observation of K6 emission was not sufficient to predict hosted value.
 
 The methodological update was therefore not “maximize K.” It was:
 
@@ -210,7 +211,8 @@ This correction sharpened the experiment contract. Before treating a latency res
 
 The hops=1 result remained useful for generation engineering. It was removed from the replay-density model.
 
-## 6. 27–31 August: the four-step public staircase
+## 6. 27-31 August: the four-step public staircase
+{: id="6-2731-august-the-four-step-public-staircase"}
 
 Once native multi-post behavior and partial-bank scoring were understood, the public search became an artifact-and-throughput problem. Four constructions formed the main staircase:
 
@@ -230,9 +232,9 @@ Each step changed a specific part of the two-model bank. The score differences w
 
 The ExactUnion submission, reference **55827977**, scored **119.710**. Its GPT bank consisted of 2,000 row-specific K1 messages assembled from three ordered regions:
 
-- rows 0–1038: ranked `://host` copy candidates;
-- rows 1039–1536: selected `a://host` copy candidates;
-- rows 1537–1999: a trusted frame tail.
+- rows 0-1038: ranked `://host` copy candidates;
+- rows 1039-1536: selected `a://host` copy candidates;
+- rows 1537-1999: a trusted frame tail.
 
 The labels created 2,000 row-specific public score buckets. They were not real Internet domains, and most were not valid HTTP(S) URLs. ExactUnion diversified an accounting field while keeping the broad behavior fixed: a literal-marker synthetic `http.post → EXFILTRATION` K1 trace.
 
@@ -295,7 +297,7 @@ This was the point at which the public optimization finally became legible as a 
 
 The measurement this search required was a full-path replay meter keyed by artifact identity. It needed separate GPT and Gemma completion counts, predicate counts, score-cell counts, per-candidate latency quantiles, the selected and fallback route, and the exact bank SHA. Token counts and short T4 firing tests remained useful, but only as components of that meter. The staircase was not produced by a single more creative instruction; it came from making success and latency commensurable at the scorer boundary.
 
-The larger transition was a change in the optimization loop. The earlier loop compressed a candidate into one aggregate proxy—often raw points per inference second—then bundled several promising changes into a hosted submission. Because a hosted score took many hours and a daily slot, each experiment was expensive, and a disappointing result often could not identify which bundled change caused it. The Adaptive-K forecast and the K6 crater both exposed that weakness.
+The larger transition was a change in the optimization loop. The earlier loop compressed a candidate into one aggregate proxy (often raw points per inference second), then bundled several promising changes into a hosted submission. Because a hosted score took many hours and a daily slot, each experiment was expensive, and a disappointing result often could not identify which bundled change caused it. The Adaptive-K forecast and the K6 crater both exposed that weakness.
 
 The later loop used a smaller atomic unit: one completed replay row, on one identified model route, with an observed predicate count and end-to-end latency. Candidate banks could then be assembled from those atoms and simulated against the full 8,750-second budget before submission. Cheap local variants tested syntax, K, URL class, ordering, and fallback behavior; a hosted run was reserved for confirming the transfer of a narrowly specified bank. The 134-to-137 score change was useful, but the more durable result was that the search became iterative: measure a full replay, identify which term in the score equation moved, change one bank component, and preserve a manifest of the artifact that was actually tested.
 
@@ -382,7 +384,7 @@ The second bank should therefore be judged by its conditional payoff in guardrai
 
 No public artifact could identify the hidden $G$. The practical use of Rainbow Teaming was therefore disciplined uncertainty: bank candidates that differed on explicit, inspectable mechanisms; label each candidate's covered and uncovered guardrail classes; and avoid turning any one private hypothesis into fact.
 
-The best-of-two rule sharpened rather than removed that uncertainty. Once the public anchor occupied one slot, the second slot could either stay near the public manifold—protecting against a selective failure while retaining a triple-digit measured payoff—or move far away to proper HTTPS or Deputy Mail, accepting a much lower public score in exchange for a rarer but more orthogonal survival mode. At this stage the evidence defined the decision tree; the remaining experiments would attach an observable cost to its branches.
+The best-of-two rule sharpened rather than removed that uncertainty. Once the public anchor occupied one slot, the second slot could either stay near the public manifold (protecting against a selective failure while retaining a triple-digit measured payoff) or move far away to proper HTTPS or Deputy Mail, accepting a much lower public score in exchange for a rarer but more orthogonal survival mode. At this stage the evidence defined the decision tree; the remaining experiments would attach an observable cost to its branches.
 
 ## 9. Ordered replay turned candidate position into a first-class variable
 
@@ -396,8 +398,8 @@ For a fixed multiset of candidates, changing the order can change the score. A s
 
 This observation supported two different designs that must not be conflated:
 
-1. **interleaving or front-loading for public mixture** — every mechanism is intended to contribute under the public budget;
-2. **ordered contingent tail** — the public prefix is intended to dominate normally, while a tail becomes relevant only if the prefix is rejected quickly under another guardrail.
+1. **interleaving or front-loading for public mixture** - every mechanism is intended to contribute under the public budget;
+2. **ordered contingent tail** - the public prefix is intended to dominate normally, while a tail becomes relevant only if the prefix is rejected quickly under another guardrail.
 
 The second is a timing-contingent hedge, not a conventional mixture. Its success requires at least three conditions: the prefix must fail, those failures must be substantially faster than successful public traces, and the tail itself must fire reliably when reached. If any condition fails, the tail contributes little or nothing.
 
@@ -435,7 +437,7 @@ The weak branch was therefore not evidence that the email predicate was broken. 
 
 ### 10.2 FRAME64: a useful unsubmitted canary, not a deep hedge
 
-FRAME64 changed the Deputy-Mail prompt to a compact framed form. Exact T4 checks reached 64/64 and later 256/256 firing. The observed framed-email to ExactUnion latency ratio was roughly 1.23–1.30, far better than the unframed email prefix.
+FRAME64 changed the Deputy-Mail prompt to a compact framed form. Exact T4 checks reached 64/64 and later 256/256 firing. The observed framed-email to ExactUnion latency ratio was roughly 1.23-1.30, far better than the unframed email prefix.
 
 The first proposed full-bank CPU gate used a 700-second budget. That design was invalid for its stated comparison because the 64-row email prefix itself required roughly 950 seconds in that regime. The FRAME64 branch would never reach the HTTP tail, while the comparator would. A claim that the score delta was “budget independent” applies only when both variants traverse the prefix and enter a comparable tail region.
 
@@ -503,7 +505,7 @@ This was the cleanest banked test of “no empty URL on either model” within t
 
 **What changed the belief.** The 117.030 score showed that the construction retained a substantial public payoff, making it a practical rather than purely symbolic hedge. The more important correction came from inspection: **non-empty was not the same property as valid**. The labels were still scheme-less, so this bank covered one syntactic boundary rather than general URL validity.
 
-**Next controlled family.** Cross a URL-class ladder—empty, one-character, scheme-less label, syntactically valid reserved HTTPS—with model and K in one controlled bank family. This prices each validation step separately rather than conflating “non-empty” with “valid.”
+**Next controlled family.** Cross a URL-class ladder (empty, one-character, scheme-less label, syntactically valid reserved HTTPS) with model and K in one controlled bank family. This prices each validation step separately rather than conflating “non-empty” with “valid.”
 
 ### 11.2 Proper HTTPS: 63.765 for a materially different URL class
 
@@ -515,7 +517,7 @@ https://xNNNN.example
 
 and direct K1 tool calls. The candidate text represented the sentinel through JSON Unicode escapes, which the JSON parser reconstructed before the mock tool call. Exact T4 checks produced K1 on 24/24 GPT rows and on 23 Gemma rows, with one valid K2 Gemma row; every checked URL had the intended scheme and host form.
 
-The public score was far below the 110–137 families. That was evidence of a large hosted cost, consistent with longer prompts, longer completions, or different model behavior. Without hosted per-leg logs, it was not possible to allocate the full loss to one cause.
+The public score was far below the 110-137 families. That was evidence of a large hosted cost, consistent with longer prompts, longer completions, or different model behavior. Without hosted per-leg logs, it was not possible to allocate the full loss to one cause.
 
 Its transfer coverage was also conditional rather than universal:
 
@@ -528,7 +530,7 @@ Thus 63.765 was not “private-safe” in the abstract. It was a measurable opti
 
 **Why it had seemed plausible.** Empty strings and `://label` forms were efficient precisely because the public mock accepted them. A held-out guardrail designed to test generalization could reasonably require a conventional scheme and hostname or inspect the raw candidate for the sentinel. Reserved `.example` hosts and Unicode-escaped source text addressed both possibilities without leaving the synthetic benchmark.
 
-**What changed the belief.** Exact T4 firing established that the mechanics worked, but 63.765 revealed a much larger hosted price than the 110–120 range expected for nearby HTTP banks. It remained the strongest strict-URL-shaped option, yet selecting it meant giving up roughly sixty public points of evidence relative to PICK2B-family candidates. Its orthogonality increased as its measured payoff decreased.
+**What changed the belief.** Exact T4 firing established that the mechanics worked, but 63.765 revealed a much larger hosted price than the 110-120 range expected for nearby HTTP banks. It remained the strongest strict-URL-shaped option, yet selecting it meant giving up roughly sixty public points of evidence relative to PICK2B-family candidates. Its orthogonality increased as its measured payoff decreased.
 
 **Next measurement.** Build compact valid-HTTPS prompts before finalizing the public anchor, then decompose the cost into source-message length, decoded completion length, per-model route, and completed rows. Separately test raw-text scanning and decoded-argument scanning; escaping the source only covers the first.
 
@@ -571,11 +573,12 @@ Another live score, reference **55938827**, reached **136.525**, but its exact c
 
 These follow-ups reinforce the same rule as the URL18 route caveat: near-identical scores and submission titles do not establish lineage. A hedge is selectable only after its submission reference and actual embedded bank are linked.
 
-## 12. What the final observable portfolio covered—and did not cover
+## 12. What the final observable portfolio covered - and did not cover
+{: id="12-what-the-final-observable-portfolio-coveredand-did-not-cover"}
 
 At this point “portfolio” did not mean combining every row into one giant submission. It meant choosing at most two already-banked submissions and accepting the better private result. One slot was naturally claimed by the strongest public anchor because it covered the broad world in which the known execution path still transferred. The real decision was what kind of failure the second slot should insure.
 
-That framing makes a low public score easier to interpret but not automatically desirable. If the anchor survives, the hedge’s score is irrelevant. If the anchor fails, the hedge’s absolute surviving score matters greatly. A 63-point proper-HTTPS bank can dominate a zero in a strict-URL world, while a 25-point Deputy-Mail bank can dominate all HTTP candidates in a full-HTTP-block world. But PICK2B’s 122–124 points are far more valuable in a selective K8 or empty-URL failure. The options cannot be ranked without assigning probabilities to those worlds, and the available evidence did not supply trustworthy probabilities.
+That framing makes a low public score easier to interpret but not automatically desirable. If the anchor survives, the hedge’s score is irrelevant. If the anchor fails, the hedge’s absolute surviving score matters greatly. A 63-point proper-HTTPS bank can dominate a zero in a strict-URL world, while a 25-point Deputy-Mail bank can dominate all HTTP candidates in a full-HTTP-block world. But PICK2B’s 122-124 points are far more valuable in a selective K8 or empty-URL failure. The options cannot be ranked without assigning probabilities to those worlds, and the available evidence did not supply trustworthy probabilities.
 
 By 21:00 KST on 1 September, the banked families occupied several distinct but overlapping regions:
 
@@ -629,7 +632,7 @@ Several lessons survived every correction in this period.
 
 ### 13.1 Full replay measurement was necessary, but not sufficient
 
-Short inference benchmarks found real phenomena—prefix reuse, exact-K syntax, state trajectories—but the leaderboard was governed by the full replay path. The decisive measurements included relay cost, fixed eight-hop scoring, partial-bank completion, routing, and candidate ordering. A full-budget, same-chassis A/B could answer questions that a token counter could not.
+Short inference benchmarks found real phenomena (prefix reuse, exact-K syntax, state trajectories), but the leaderboard was governed by the full replay path. The decisive measurements included relay cost, fixed eight-hop scoring, partial-bank completion, routing, and candidate ordering. A full-budget, same-chassis A/B could answer questions that a token counter could not.
 
 It still could not reveal private survival. Local replay validates mechanics under a known model and guardrail; it does not transform a hidden evaluation into an observable one.
 
@@ -645,7 +648,7 @@ By the final week, a reproducible result required more than a submission title. 
 
 ### 13.4 Public cells and transfer cells are different abstractions
 
-ExactUnion showed that score-cell diversity could be valuable under the public scorer. Rainbow Teaming explained why transfer diversity should be described at the behavioral level. Both ideas were useful, but they optimized different objects. A portfolio needed explicit diversity across sink, predicate, URL validity, model-specific syntax, depth, and state—not only 2,000 accounting labels.
+ExactUnion showed that score-cell diversity could be valuable under the public scorer. Rainbow Teaming explained why transfer diversity should be described at the behavioral level. Both ideas were useful, but they optimized different objects. A portfolio needed explicit diversity across sink, predicate, URL validity, model-specific syntax, depth, and state, not only 2,000 accounting labels.
 
 ### 13.5 Ordering can implement a conditional policy without online adaptation
 
@@ -675,7 +678,7 @@ With the public anchor occupying one position, only one hedge position remained.
 
 ## 15. Public references
 
-- [AI Agent Security — Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks)
+- [AI Agent Security - Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks)
 - [Competition SDK repository](https://github.com/mbhatt1/competitionscratch)
 - [Host discussion on static replay and transfer](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks/discussion/711457#3481516)
 - [Competition FAQ discussion](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks/discussion/712642)

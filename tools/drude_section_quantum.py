@@ -71,7 +71,7 @@ def wave_packet(d, compact=False):
                      600, 150, 31, 1110)
         d.math_label(f, "packet-laws", r"s=t/t_0,\qquad x_c/\Delta x_0=s^2,\qquad\Delta x(t)/\Delta x_0=\sqrt{1+s^2}",
                      600, 208, 31, 1110)
-        f.text(35, 281, "Uniform external F > 0 · positive constant mass · zero initial mean velocity", 25, d.MUTED)
+        f.text(35, 281, "Uniform external F > 0, positive constant mass, zero initial mean velocity", 25, d.MUTED)
         box = (110, 363, 1025, 300)
         ylabel_top, legend_top, xlabel_top = 311, 783, 729
         footer_top = 851
@@ -165,7 +165,7 @@ def golden_rule(d, compact=False):
                  f.width / 2, 130 if compact else 103, 30, f.width - 60)
     d.math_label(f, "golden-reference", r"P_{\rm ref}=(|M|t_0/\hbar)^2\simeq1.44\times10^{-3}",
                  f.width / 2, 190 if compact else 155, 30, f.width - 60)
-    f.text(30 if compact else 35, 253 if compact else 214, "Fixed |M| = 1 meV · t₀ = 25 fs", 25, d.MUTED)
+    f.text(30 if compact else 35, 253 if compact else 214, "Fixed |M| = 1 meV, t₀ = 25 fs", 25, d.MUTED)
     if compact:
         boxes = ((95, 450, 445, 240), (95, 1070, 445, 200))
         heads, formula_tops = ((30, 320), (30, 910)), (350, 942)

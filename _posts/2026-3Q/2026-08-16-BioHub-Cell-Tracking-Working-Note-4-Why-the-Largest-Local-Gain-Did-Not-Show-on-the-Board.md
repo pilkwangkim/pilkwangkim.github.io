@@ -152,7 +152,7 @@ html[lang="ko"] .content table.biohub-table { word-break: keep-all; }
 > **About this series.** BioHub asks competitors to reconstruct cell lineage graphs from 3D microscopy movies. The labeled training set contains 199 movies from two embryos; Public scores cover 29% of the hidden test set, and Private scores cover the remaining 71%. The hidden test comes from embryos not seen in training. Each note follows the record through its stated period; later findings and retrospective comments are marked separately.
 {: .prompt-info }
 
-> **Later context — September 23, 2026.** The September 2 audit traced the +0.0144 and +0.0313 results to mixed-embryo policy folds; Section 3 uses that finding to explain the distinction from the August protocol changes. Public differences within ±0.002 are read as ties under the September 5–6 rule, with differences of about 0.003 or more prompting investigation.
+> **Later context - September 23, 2026.** The September 2 audit traced the +0.0144 and +0.0313 results to mixed-embryo policy folds; Section 3 uses that finding to explain the distinction from the August protocol changes. Public differences within ±0.002 are read as ties under the September 5-6 rule, with differences of about 0.003 or more prompting investigation.
 {: .prompt-info }
 
 July left seven reference graphs unreconciled. The August record contained three gaps in local validation: the reverse-association submission scored $$0.913$$ against a written expectation of $$0.918$$; a separate composition used folds that mixed the embryos; and a detection diagnostic used movies the deployed model had trained on. The fold construction was traced later, as noted above. Neither it nor the hold-in diagnostic explained the first discrepancy.
@@ -180,7 +180,7 @@ The board displays three decimals. For this retrospective reading, differences w
 
 ## 1. Why the Board Went First to the Division Stage
 
-The July division ensemble had a local gain of $$+0.000949$$ and a Public difference of $$+0.004$$. That observation justified another comparison of the division stage, but not a conversion from local to Public gain. I used early August submissions to explore its budget, model weights, and variants. The matched comparisons below show what those submissions could—and could not—resolve.
+The July division ensemble had a local gain of $$+0.000949$$ and a Public difference of $$+0.004$$. That observation justified another comparison of the division stage, but not a conversion from local to Public gain. I used early August submissions to explore its budget, model weights, and variants. The matched comparisons below show what those submissions could (and could not) resolve.
 
 The first five days used twenty-eight submissions: three on 08-01 (KST) that returned no score (section 6.1), and twenty-five in five portfolios, four on the division stage and one, on 08-03, a designed sanity check (section 2).
 The remaining eleven days used two.
@@ -211,9 +211,9 @@ The table shows the best of the four, chosen on labeled movies: harmonic fusion 
 | quantity | forward anchor | harmonic reverse fusion | delta |
 | --- | ---: | ---: | ---: |
 | patched official score | 0.7401015 | 0.7474288 | +0.0073273 |
-| adjusted edge Jaccard | — | — | +0.0073683 |
-| node recall | — | — | +0.0172533 |
-| division Jaccard | — | — | -0.0004099 |
+| adjusted edge Jaccard | - | - | +0.0073683 |
+| node recall | - | - | +0.0172533 |
+| division Jaccard | - | - | -0.0004099 |
 {: #biohub-table-2 .biohub-table .biohub-numeric style="--c1: 34%; --c2: 22%; --c3: 22%; --c4: 22%; --table-min: 36rem; --label1: 'quantity'; --label2: 'forward anchor'; --label3: 'harmonic reverse fusion'; --label4: 'delta'" }
 
 It improved 119 movies and worsened 80; both embryos gained, $$+0.0194505$$ on the 71-movie embryo and $$+0.0057244$$ on the 128-movie one.
@@ -230,13 +230,13 @@ For the reverse field alone the expectation was $$0.918$$ (interval $$0.914$$ to
 
 | arm | association field | learned division stage | expected | Public |
 | --- | --- | --- | ---: | ---: |
-| forward control (July) | forward | none | — | 0.912 |
-| incumbent | forward | additive | — | 0.916 |
+| forward control (July) | forward | none | - | 0.912 |
+| incumbent | forward | additive | - | 0.916 |
 | reverse field alone | reverse, harmonic | none | 0.918 | 0.913 |
 | linear fusion alone | reverse, linear | none | 0.917 | 0.912 |
 | reverse field plus division | reverse, harmonic | additive, budget 0.012 | 0.920 | 0.917 |
-| forks collapsed | reverse, harmonic | exclusive, budget 0.024 | — | 0.919 |
-| forks collapsed, smaller budget | reverse, harmonic | exclusive, budget 0.012 | — | 0.920 |
+| forks collapsed | reverse, harmonic | exclusive, budget 0.024 | - | 0.919 |
+| forks collapsed, smaller budget | reverse, harmonic | exclusive, budget 0.012 | - | 0.920 |
 {: #biohub-table-3 .biohub-table .biohub-records style="--c1: 25%; --c2: 23%; --c3: 28%; --c4: 12%; --c5: 12%; --table-min: 44rem; --label1: 'arm'; --label2: 'association field'; --label3: 'learned division stage'; --label4: 'expected'; --label5: 'Public'" }
 
 All three expectations were missed low, by three to five thousandths.

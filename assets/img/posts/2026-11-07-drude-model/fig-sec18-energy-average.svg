@@ -4,7 +4,7 @@
 <defs><marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L11 6 L1 11 Z" fill="context-stroke"/></marker></defs>
 <rect width="1200" height="950" fill="#fbfcfb"/>
 <text x="35.00" y="53.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="36" font-weight="600" fill="#203649" text-anchor="start">Mobility uses a different energy weight from particle counting</text>
-<text x="35.00" y="106.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="400" fill="#607482" text-anchor="start">3D parabolic band · Maxwell–Boltzmann occupations</text>
+<text x="35.00" y="106.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="400" fill="#607482" text-anchor="start">3D parabolic band, Maxwell-Boltzmann occupations</text>
 <text x="75.00" y="182.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="500" fill="#203649" text-anchor="start">(a) Normalized energy weights</text>
 <text x="820.00" y="182.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="500" fill="#203649" text-anchor="start">(b) Time averages</text>
 <ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" xmlns:ns1="http://www.w3.org/1999/xlink" version="1.1" width="217.891" height="74.730" viewBox="77.001245 52.801993 72.630241 24.910081" x="296.055" y="220.000" preserveAspectRatio="xMidYMin meet" data-latex="w_{\rm p}(y)=\frac{y^{1/2}e^{-y}}{\Gamma(3/2)}" data-font-size="30.000">

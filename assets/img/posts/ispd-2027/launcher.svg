@@ -16,7 +16,7 @@
 <text x="115.5" y="214" text-anchor="middle" fill="#142e45" font-size="17" font-weight="560">Tool time</text>
 <rect x="197" y="162" width="306" height="68" rx="3" fill="#eaf1fd" stroke="none" stroke-width="1.5"/>
 <text x="350.0" y="189" text-anchor="middle" fill="#275bb2" font-size="18" font-weight="650">Evaluate DEF + Verilog</text>
-<text x="350.0" y="214" text-anchor="middle" fill="#142e45" font-size="17" font-weight="560">Legality  ·  routing  ·  STA</text>
+<text x="350.0" y="214" text-anchor="middle" fill="#142e45" font-size="17" font-weight="560">Legality, routing, STA</text>
 <path d="M350 231L350.0 245.5" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <path d="M350 253L346.09 244.5L353.91 244.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
 <text x="126" y="276" text-anchor="middle" fill="#52677b" font-size="17" font-weight="560">baseline.csv</text>

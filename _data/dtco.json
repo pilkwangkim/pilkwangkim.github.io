@@ -1,5 +1,5 @@
 {
-  "version": "fbfe8bbfd901",
+  "version": "4253e68ac059",
   "scripts": [
     "/assets/js/dtco-models.js",
     "/assets/js/dtco-lab.js"
@@ -75,8 +75,8 @@
         "ko": "두 모델의 차이를 가장 확실히 보여 주는 두 번째 측정 조건은 무엇일까요?"
       },
       "initial": {
-        "en": "a = 0.250 kΩ·V   ·   ΔR = -0.500 kΩ",
-        "ko": "a = 0.250 kΩ·V   ·   ΔR = -0.500 kΩ"
+        "en": "a = 0.250 kΩ·V, ΔR = -0.500 kΩ",
+        "ko": "a = 0.250 kΩ·V, ΔR = -0.500 kΩ"
       },
       "note": {
         "en": "ΔR is the candidate resistance minus the reference at the vertical line. Lowering the overdrive below 0.50 V amplifies the difference in channel resistance.",
@@ -149,8 +149,8 @@
         "ko": "중심을 양쪽으로 옮겨 보세요. 정사각형이 어느 pin의 경계부터 벗어날까요?"
       },
       "initial": {
-        "en": "INV.A · NAND.B",
-        "ko": "INV.A · NAND.B"
+        "en": "INV.A, NAND.B",
+        "ko": "INV.A, NAND.B"
       },
       "note": {
         "en": "A red outline means no input pin fully contains the square. The same coordinates can reach a different input on the other cell.",
@@ -305,8 +305,8 @@
         "ko": "저항을 같은 비율로 줄인다면 어느 길이에서 driver보다 배선을 바꾸는 편이 유리할까요?"
       },
       "initial": {
-        "en": "Reduction in Elmore moment\nDriver: 2 ps · Wire: 0.6 ps",
-        "ko": "Elmore moment 감소량\nDriver: 2 ps · Wire: 0.6 ps"
+        "en": "Reduction in Elmore moment\nDriver: 2 ps, Wire: 0.6 ps",
+        "ko": "Elmore moment 감소량\nDriver: 2 ps, Wire: 0.6 ps"
       },
       "note": {
         "en": "Cutting driver resistance saves more time. The two cuts break even at about 376.56 µm.",
@@ -383,8 +383,8 @@
         "ko": "같은 직사각형 안에서 위치가 바뀌면 네 가중치는 어떻게 달라질까요?"
       },
       "initial": {
-        "en": "Delay 22.3482 ps · Slew 22.5111 ps",
-        "ko": "Delay 22.3482 ps · Slew 22.5111 ps"
+        "en": "Delay 22.3482 ps, Slew 22.5111 ps",
+        "ko": "Delay 22.3482 ps, Slew 22.5111 ps"
       },
       "note": {
         "en": "Vary input slew to change the curves. At large loads the output slew barely depends on the input slew here.",
@@ -461,8 +461,8 @@
         "ko": "Clock 주기만 늘려도 해결되지 않는 문제는 어느 쪽인가요?"
       },
       "initial": {
-        "en": "Setup -20 ps · Hold -5 ps",
-        "ko": "Setup -20 ps · Hold -5 ps"
+        "en": "Setup -20 ps, Hold -5 ps",
+        "ko": "Setup -20 ps, Hold -5 ps"
       },
       "note": {
         "en": "A longer period improves only setup slack. Adding 1 ps of skew buys 1 ps of setup slack but costs 1 ps of hold slack. Both checks pass on or above the blue line and on or left of the violet line.",
@@ -548,8 +548,8 @@
         "ko": "Cell 면적이 얼마나 줄어들면 이 단면에 배선 17개를 다 놓지 못할까요?"
       },
       "initial": {
-        "en": "Core area 1600 µm² · Available 18",
-        "ko": "Core 면적 1600 µm² · 사용 가능 18"
+        "en": "Core area 1600 µm², Available 18",
+        "ko": "Core 면적 1600 µm², 사용 가능 18"
       },
       "note": {
         "en": "This cut has enough tracks. It does not guarantee pin access.",
@@ -630,8 +630,8 @@
         "ko": "수정 뒤에 남은 여유로 조건이 불리해져도 버틸 수 있을까요?"
       },
       "initial": {
-        "en": "Setup 10 ps · Hold 3 ps\nA: 265 ps · B: 246 ps",
-        "ko": "Setup 10 ps · Hold 3 ps\nA: 265 ps · B: 246 ps"
+        "en": "Setup 10 ps, Hold 3 ps\nA: 265 ps, B: 246 ps",
+        "ko": "Setup 10 ps, Hold 3 ps\nA: 265 ps, B: 246 ps"
       },
       "note": {
         "en": "Path A arrives later and sets the setup slack. Stress delays both late arrivals by 12 ps, leaving their difference unchanged. Added area: 2 units.",
@@ -708,12 +708,12 @@
         "ko": "각 전력 한도에서 어느 쪽이 더 빠를까요? 주어진 설정과 보간 결과를 구분해서 보세요."
       },
       "initial": {
-        "en": "A / B : 2.214 / 2.500 GHz  ·  19.00 / 15.00 mW",
-        "ko": "A / B : 2.214 / 2.500 GHz  ·  19.00 / 15.00 mW"
+        "en": "A / B : 2.214 / 2.500 GHz, 19.00 / 15.00 mW",
+        "ko": "A / B : 2.214 / 2.500 GHz, 19.00 / 15.00 mW"
       },
       "note": {
-        "en": "Frequency gain of B over A: 12.9% · power saving: 21.1%.",
-        "ko": "A 대비 B의 속도 증가율 12.9% · 전력 절감률 21.1%."
+        "en": "Frequency gain of B over A: 12.9%, power saving: 21.1%.",
+        "ko": "A 대비 B의 속도 증가율 12.9%, 전력 절감률 21.1%."
       }
     },
     "19": {
@@ -782,8 +782,8 @@
         "ko": "공간만 더 주면 80 ps를 맞출 수 있을까요? 전력도 더 필요할까요?"
       },
       "initial": {
-        "en": "u = 2  ·  b = 0  ·  7 mW  ·  84 ps",
-        "ko": "u = 2  ·  b = 0  ·  7 mW  ·  84 ps"
+        "en": "u = 2, b = 0, 7 mW, 84 ps",
+        "ko": "u = 2, b = 0, 7 mW, 84 ps"
       },
       "note": {
         "en": "Even the fastest affordable point in red misses 80 ps.",
@@ -864,8 +864,8 @@
         "ko": "Load를 그대로 두고 배선만 바꾸면 언제 X2보다 X3가 빨라질까요?"
       },
       "initial": {
-        "en": "X3 : 43.576 ps  ·  X3 − X2 : -0.092 ps",
-        "ko": "X3 : 43.576 ps  ·  X3 − X2 : -0.092 ps"
+        "en": "X3 : 43.576 ps, X3 − X2 : -0.092 ps",
+        "ko": "X3 : 43.576 ps, X3 − X2 : -0.092 ps"
       },
       "note": {
         "en": "Compared with 1 kΩ, X3 − X2 decreases by 0.555 ps. X2 and X3 tie at 13.8 fF. Above that load X3 is faster than X2.",
@@ -942,8 +942,8 @@
         "ko": "Correlation이 커지면 yield가 높아지는 경우와 낮아지는 경우를 각각 찾아보세요."
       },
       "initial": {
-        "en": "σ = 12.00 ps  ·  Yield = 79.77%",
-        "ko": "σ = 12.00 ps  ·  Yield = 79.77%"
+        "en": "σ = 12.00 ps, Yield = 79.77%",
+        "ko": "σ = 12.00 ps, Yield = 79.77%"
       },
       "note": {
         "en": "At the same deadline, independent gates give 96.15%.",
@@ -1098,12 +1098,12 @@
         "ko": "Static margin은 가장 큰데 20 ps 안에 읽지 못하는 조건은 무엇일까요?"
       },
       "initial": {
-        "en": "Read SNM : 220.0 mV  ·  Hold : 280.0 mV",
-        "ko": "Read SNM : 220.0 mV  ·  Hold : 280.0 mV"
+        "en": "Read SNM : 220.0 mV, Hold : 280.0 mV",
+        "ko": "Read SNM : 220.0 mV, Hold : 280.0 mV"
       },
       "note": {
-        "en": "Static Q: 80.0 mV  ·  Access: 0.100 mS  ·  Initial current: 72.0 µA  ·  50 mV: 14.34 ps (on time)",
-        "ko": "정적 검사에서 Q: 80.0 mV  ·  Access: 0.100 mS  ·  초기 전류: 72.0 µA  ·  50 mV: 14.34 ps (기한 내)"
+        "en": "Static Q: 80.0 mV, Access: 0.100 mS, Initial current: 72.0 µA , 50 mV: 14.34 ps (on time)",
+        "ko": "정적 검사에서 Q: 80.0 mV, Access: 0.100 mS, 초기 전류: 72.0 µA , 50 mV: 14.34 ps (기한 내)"
       }
     },
     "23": {
@@ -1162,8 +1162,8 @@
         {
           "number": 16,
           "alt": {
-            "en": "A new power–delay point adds a rectangle between two existing points of the frontier.",
-            "ko": "새로운 power–delay 조합을 추가하면 기존 두 점 사이에 직사각형만큼 면적이 늘어납니다."
+            "en": "A new power-delay point adds a rectangle between two existing points of the frontier.",
+            "ko": "새로운 power-delay 조합을 추가하면 기존 두 점 사이에 직사각형만큼 면적이 늘어납니다."
           },
           "caption": {
             "en": "Smaller is better on both axes. The candidate adds 2 mW × 15 ps of dominated area against the same reference.",
@@ -1189,8 +1189,8 @@
         "ko": "처음 두 조건의 탐색 기록을 비교한 뒤 마지막 평가에서 무엇을 찾았는지 보세요."
       },
       "initial": {
-        "en": "Best so far: 65.726 ps  ·  Next setting: 28",
-        "ko": "현재 최단 delay: 65.726 ps  ·  다음 설정: 28"
+        "en": "Best so far: 65.726 ps, Next setting: 28",
+        "ko": "현재 최단 delay: 65.726 ps, 다음 설정: 28"
       },
       "note": {
         "en": "Query order including next: 0 → 20 → 40 → 12 → 28",
@@ -1293,8 +1293,8 @@
         "ko": "Load가 얼마일 때 B의 전류와 capacitance가 늘어난 효과가 서로 상쇄될까요?"
       },
       "initial": {
-        "en": "A: 8.00 ps · B: 8.36 ps · Δ = 0.36 ps",
-        "ko": "A: 8.00 ps · B: 8.36 ps · Δ = 0.36 ps"
+        "en": "A: 8.00 ps, B: 8.36 ps, Δ = 0.36 ps",
+        "ko": "A: 8.00 ps, B: 8.36 ps, Δ = 0.36 ps"
       },
       "note": {
         "en": "Below zero, B is faster. Equal currents give equal slopes.",
@@ -1397,8 +1397,8 @@
         "ko": "입력을 5 mV만 바꿔도 교점이 얼마나 멀리 움직이는지 보세요."
       },
       "initial": {
-        "en": "Vout = 0.4000 V · I = 11.475 µA",
-        "ko": "Vout = 0.4000 V · I = 11.475 µA"
+        "en": "Vout = 0.4000 V, I = 11.475 µA",
+        "ko": "Vout = 0.4000 V, I = 11.475 µA"
       },
       "note": {
         "en": "Read the output voltage at the intersection on the horizontal axis. The same voltage appears on the vertical axis below.",
@@ -1492,8 +1492,8 @@
         "ko": "출력이 0.4 V를 지나고도 입력이 계속 올라가는 경우를 찾아보세요."
       },
       "initial": {
-        "en": "tPHL = 18.40 ps · VGS @ Vout = 0.4 V: 0.800 V · Iavg = 108.0 µA",
-        "ko": "tPHL = 18.40 ps · VGS @ Vout = 0.4 V: 0.800 V · Iavg = 108.0 µA"
+        "en": "tPHL = 18.40 ps, VGS @ Vout = 0.4 V: 0.800 V, Iavg = 108.0 µA",
+        "ko": "tPHL = 18.40 ps, VGS @ Vout = 0.4 V: 0.800 V, Iavg = 108.0 µA"
       },
       "note": {
         "en": "Shading marks the charge removed between crossings. The last plot pairs voltages from the same instant. Integration step: 0.02 ps.",
@@ -1547,7 +1547,7 @@
             "ko": "소자의 세 단자 사이에 연결한 capacitor 세 개."
           },
           "caption": {
-            "en": "Only two branches meet the gate. The drain–source branch adds output charge without a direct contribution to Cgg.",
+            "en": "Only two branches meet the gate. The drain-source branch adds output charge without a direct contribution to Cgg.",
             "ko": "Gate에는 두 갈래만 연결됩니다. Drain과 source 사이의 capacitor는 출력의 전하량에 영향을 주지만 Cgg에는 직접 들어가지 않습니다."
           },
           "height": 352,
@@ -1600,8 +1600,8 @@
         "ko": "전하량은 같아도 최대 전류가 다른 두 경우를 찾아보세요."
       },
       "initial": {
-        "en": "ΔQg = 1.60 fC · Imax = 80.0 µA",
-        "ko": "ΔQg = 1.60 fC · Imax = 80.0 µA"
+        "en": "ΔQg = 1.60 fC, Imax = 80.0 µA",
+        "ko": "ΔQg = 1.60 fC, Imax = 80.0 µA"
       },
       "note": {
         "en": "For 20 ps the gate rises while the drain falls. The falling drain adds 20 µA to the current drawn from the driver during that interval.",
@@ -1633,8 +1633,8 @@
         "ko": "Drain 전압이 일찍 오르면 어느 쪽이 빠를까요? 두 시간이 같아지는 조건도 찾아보세요."
       },
       "initial": {
-        "en": "A: 12.500 ps · B: 12.444 ps · B − A: -55.6 fs",
-        "ko": "A: 12.500 ps · B: 12.444 ps · B − A: -55.6 fs"
+        "en": "A: 12.500 ps, B: 12.444 ps, B − A: -55.6 fs",
+        "ko": "A: 12.500 ps, B: 12.444 ps, B − A: -55.6 fs"
       },
       "note": {
         "en": "B arrives first. An earlier drain rise adds more charge to remove before the crossing, favoring the stronger driver.",
@@ -1711,8 +1711,8 @@
         "ko": "서로 다른 단을 빠르게 해 주면서 전체 delay는 같은 두 크기는 무엇일까요?"
       },
       "initial": {
-        "en": "D = 18.00 τ   ·   Best size 8.00×",
-        "ko": "D = 18.00 τ   ·   최적 크기 8.00×"
+        "en": "D = 18.00 τ, Best size 8.00×",
+        "ko": "D = 18.00 τ, 최적 크기 8.00×"
       },
       "note": {
         "en": "Red marks your choice. Violet marks the continuous optimum. The second stage alone never shows a minimum here.",
@@ -1798,8 +1798,8 @@
         "ko": "Load도 커지면 NMOS 전류가 늘어난 효과가 한 주기 전체에 얼마나 남을까요?"
       },
       "initial": {
-        "en": "T = 100.00 ps   ·   f = 10.00 GHz",
-        "ko": "T = 100.00 ps   ·   f = 10.00 GHz"
+        "en": "T = 100.00 ps, f = 10.00 GHz",
+        "ko": "T = 100.00 ps, f = 10.00 GHz"
       },
       "note": {
         "en": "A stays high for 48.00 ps and low for 52.00 ps. A faster NMOS shortens only the falling delay.",
@@ -1876,8 +1876,8 @@
         "ko": "어느 전압에서 한 번의 연산에 드는 leakage energy가 가장 클까요?"
       },
       "initial": {
-        "en": "2.500 fJ/op   ·   0.800 GHz",
-        "ko": "2.500 fJ/op   ·   0.800 GHz"
+        "en": "2.500 fJ/op, 0.800 GHz",
+        "ko": "2.500 fJ/op, 0.800 GHz"
       },
       "note": {
         "en": "Leakage costs 1.250 fJ per operation at this speed. The speed law is held fixed while leakage changes.",
@@ -1954,8 +1954,8 @@
         "ko": "시간 간격을 줄이면서 교점을 보세요. 실제 회로의 RC도 바뀌었을까요?"
       },
       "initial": {
-        "en": "t₅₀ = 10.000 ps   ·   Δt = +3.069 ps",
-        "ko": "t₅₀ = 10.000 ps   ·   Δt = +3.069 ps"
+        "en": "t₅₀ = 10.000 ps, Δt = +3.069 ps",
+        "ko": "t₅₀ = 10.000 ps, Δt = +3.069 ps"
       },
       "note": {
         "en": "Try a smaller step. The capacitor still has the same 10 ps time constant.",
@@ -1979,8 +1979,8 @@
         {
           "number": 4,
           "alt": {
-            "en": "The cut A–A′ runs through the gate perpendicular to the fin. In section a single gate surrounds three faces of the fin. The circuit symbol separates gate charging from drain-to-source conduction.",
-            "ko": "Fin을 가로질러 gate 한가운데를 A–A′ 방향으로 자른 단면입니다. Gate 하나가 fin의 세 면을 감쌉니다. 회로 기호에는 gate를 충전하는 전류와 drain에서 source로 흐르는 전류를 따로 표시했습니다."
+            "en": "The cut A-A′ runs through the gate perpendicular to the fin. In section a single gate surrounds three faces of the fin. The circuit symbol separates gate charging from drain-to-source conduction.",
+            "ko": "Fin을 가로질러 gate 한가운데를 A-A′ 방향으로 자른 단면입니다. Gate 하나가 fin의 세 면을 감쌉니다. 회로 기호에는 gate를 충전하는 전류와 drain에서 source로 흐르는 전류를 따로 표시했습니다."
           },
           "caption": {
             "en": "In (a) the channel runs from source to drain. The cut in (b) shows the thin dielectric between the gate and the silicon fin. In (c), with gate leakage neglected, a changing gate charge still draws current. The blue arrow denotes the channel component only.",
@@ -2032,8 +2032,8 @@
         "ko": "Conductance 곡선을 포개 보세요. 전하량도 같아질까요?"
       },
       "initial": {
-        "en": "U = 0.5 V   ·   1.000 mS   ·   2.50 fC",
-        "ko": "U = 0.5 V   ·   1.000 mS   ·   2.50 fC"
+        "en": "U = 0.5 V, 1.000 mS, 2.50 fC",
+        "ko": "U = 0.5 V, 1.000 mS, 2.50 fC"
       },
       "note": {
         "en": "Conductance scales with both factors. At fixed overdrive, charge in this model scales only with oxide capacitance.",

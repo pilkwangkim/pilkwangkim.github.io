@@ -10,7 +10,7 @@
 <text x="233" y="117" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#fbfbfa">8</text>
 <path d="M120.73178613185883 103 V72" stroke="#222c34" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
 <circle cx="120.73178613185883" cy="109" r="6" fill="#fbfbfa"/>
-<text x="120.73178613185883" y="65" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#233e54">31 B  ·  3,960,549</text>
+<text x="120.73178613185883" y="65" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#233e54">31 B → 3,960,549</text>
 <text x="23" y="154" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="400" fill="#4d5b67">0</text>
 <path d="M430.7863291501999 85 v-14 h-45" stroke="#895638" stroke-width="1.7" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
 <text x="378.7863291501999" y="77" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#895638">9</text>
@@ -24,5 +24,5 @@
 <text x="23" y="289" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="400" fill="#222c34">16,525,409</text>
 <path d="M437 213 V265" stroke="#895638" stroke-width="2.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
 <text x="437" y="289" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="400" fill="#222c34">16,528,769</text>
-<text x="185.02678571428572" y="335" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#895638">33 B  ·  16,526,724</text>
+<text x="185.02678571428572" y="335" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#895638">33 B → 16,526,724</text>
 </svg>

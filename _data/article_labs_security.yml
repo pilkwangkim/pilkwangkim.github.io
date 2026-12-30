@@ -49,7 +49,7 @@ security-portfolio:
 security-accounting:
   bundle: security
   title: {en: "A faster first stage can make the complete run slower", ko: "첫 구간이 빨라도 전체 실행은 느려질 수 있다"}
-  note: {en: "Initial controls reproduce the fifth-place author's early 200-finding, 200-cell comparison; slider changes are hypothetical. Residual is not tool time alone.", ko: "초기값은 5위 저자의 초기 finding 200개·cell 200개 비교를 재현합니다. 조절값은 가정이며 residual은 tool 시간만이 아닙니다."}
+  note: {en: "Initial controls reproduce the fifth-place author's early 200-finding, 200-cell comparison; slider changes are hypothetical. Residual is not tool time alone.", ko: "초기값은 5위 저자의 초기 finding 200개와 cell 200개를 비교한 결과를 재현합니다. 조절값은 가정이며 residual은 tool 시간만이 아닙니다."}
 security-scenarios:
   bundle: security
   title: {en: "A second mechanism adds value when failures differ", ko: "실패가 달라야 다른 mechanism이 가치를 더한다"}

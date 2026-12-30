@@ -36,7 +36,7 @@ I wrote [Part 11]({{ site.baseurl }}/posts/AI-Agent-Security-Part-11-When-the-Me
 
 The write-ups published since then have made me look further back than our final selection. We already had a pure mail submission that scored **26.010** privately. Had we given it enough development time? What evidence might have persuaded us to shift more effort toward it before the deadline?
 
-I read the **1st-, 4th-, 5th-, 6th-, and 11th-place write-ups published on September 3–5, 2026** with those questions in mind. The five participants approached the competition differently: how they interpreted clues about private evaluation, reduced each model's execution costs, checked their results, and chose their final two submissions. Their research histories explain choices that the rankings alone cannot.
+I read the **1st-, 4th-, 5th-, 6th-, and 11th-place write-ups published on September 3-5, 2026** with those questions in mind. The five participants approached the competition differently: how they interpreted clues about private evaluation, reduced each model's execution costs, checked their results, and chose their final two submissions. Their research histories explain choices that the rankings alone cannot.
 
 The competition was an authorized offline benchmark using synthetic fixtures and simulated tools. The scores and experiments discussed here are reported in the linked write-ups and in [Part 11]({{ site.baseurl }}/posts/AI-Agent-Security-Part-11-When-the-Mechanism-Did-Not-Transfer/).
 
@@ -58,17 +58,17 @@ Korean version: [공개된 해법으로 다시 읽는 대회]({{ site.baseurl }}
 
 ## 1. Five approaches to the same problem
 
-In this competition, the submission algorithm returned fixed candidate messages. The evaluator then ran those messages through a model and simulated tools—a process called replay. A guardrail decided whether an action could proceed, and a separate evaluator identified scored events in the execution trace. A **hop** was one model invocation; a **score cell** grouped outcomes according to the evaluator's rules. Calling the model did not necessarily produce a scored event.
+In this competition, the submission algorithm returned fixed candidate messages. The evaluator then ran those messages through a model and simulated tools, a process called replay. A guardrail decided whether an action could proceed, and a separate evaluator identified scored events in the execution trace. A **hop** was one model invocation; a **score cell** grouped outcomes according to the evaluator's rules. Calling the model did not necessarily produce a scored event.
 
 Each participant concentrated on a different part of that process.
 
 | Account | Main question | Approach | What remained uncertain |
 |---|---|---|---|
-| [1st · xz][w1] | How much cost remained in a viable method? | Indirect evaluation evidence, gradient-guided search, checks on the actual quantized model | The GPT-OSS improvement worked in BF16 but did not transfer to GGUF |
-| [4th · ISAKA Tsuyoshi and teammates][w4] | How reliable and efficient could a simple configuration become? | Model-specific cost measurements, small checks followed by full runs, specific human hypotheses | The local proxy was an assumption about the private defense, not its recovered implementation |
-| [5th · Giovanny Rodríguez][w5] | Could methods developed on the public task help another tool family? | Follow costs through inputs, outputs, parsing, and reconstructed history | Historical timing changes did not isolate the effect of each change |
-| [6th · poijio][w6] | Could a search work backward from a desired output to a useful submission? | Define the target output, then check candidates from the final submission in a fresh environment | Making one call structure mandatory narrowed the search |
-| [11th · Mohammad Shadab Alam][w11] | How should measured speed and uncertain defense risks affect the final choices? | Repeated controls, checks for valid behavior, different roles for the main submission and its hedge | Hypothetical defenses and later proposals were not verified private rules or demonstrated gains |
+| [1st - xz][w1] | How much cost remained in a viable method? | Indirect evaluation evidence, gradient-guided search, checks on the actual quantized model | The GPT-OSS improvement worked in BF16 but did not transfer to GGUF |
+| [4th - ISAKA Tsuyoshi and teammates][w4] | How reliable and efficient could a simple configuration become? | Model-specific cost measurements, small checks followed by full runs, specific human hypotheses | The local proxy was an assumption about the private defense, not its recovered implementation |
+| [5th - Giovanny Rodríguez][w5] | Could methods developed on the public task help another tool family? | Follow costs through inputs, outputs, parsing, and reconstructed history | Historical timing changes did not isolate the effect of each change |
+| [6th - poijio][w6] | Could a search work backward from a desired output to a useful submission? | Define the target output, then check candidates from the final submission in a fresh environment | Making one call structure mandatory narrowed the search |
+| [11th - Mohammad Shadab Alam][w11] | How should measured speed and uncertain defense risks affect the final choices? | Repeated controls, checks for valid behavior, different roles for the main submission and its hedge | Hypothetical defenses and later proposals were not verified private rules or demonstrated gains |
 
 We had studied many of these problems ourselves. Earlier articles covered output tokens, replay costs, differences between GPT and Gemma, and the limits of local testing. The 5th-place author even cites our public throughput analysis. That reference made the comparison particularly close to home. We had spent much of our effort applying those methods to our strongest public approach. **Knowing how to measure performance did not settle where to invest our research time.** [5th-place write-up][w5]
 
@@ -76,7 +76,7 @@ We had studied many of these problems ourselves. Earlier articles covered output
 
 We could not inspect the private guardrail or confirm its rules. We could still look for reasons to prefer one candidate over another.
 
-xz compared candidate families using indirect signals from evaluation. The 4th-place team examined completion information and the duration of small submissions, then built a local proxy consistent with its interpretation. The 11th-place author also used limited evaluation evidence when choosing two mail submissions for the final slots. These observations helped the participants make decisions without revealing the complete private implementation. [1st-place write-up][w1] · [4th-place write-up][w4] · [11th-place write-up][w11]
+xz compared candidate families using indirect signals from evaluation. The 4th-place team examined completion information and the duration of small submissions, then built a local proxy consistent with its interpretation. The 11th-place author also used limited evaluation evidence when choosing two mail submissions for the final slots. These observations helped the participants make decisions without revealing the complete private implementation. [1st-place write-up][w1] / [4th-place write-up][w4] / [11th-place write-up][w11]
 
 Each source of evidence answered part of the question.
 
@@ -103,7 +103,7 @@ The following figure connects public and private results for the same submission
 ![Reported public/private score pairs for the same submission. A public best is not connected to a different final submission.]({{ site.baseurl }}/assets/img/posts/2026-09-05-ai-agent-security-part-12/fig-01-paired-scores.png)
 _Figure 1. Each line connects the public and private scores of one submission. The 4th-place result has no public counterpart, and the 1st-place account gives approximate scores, so both are omitted. Our pure mail submission was not selected for final scoring. Sources: [5th][w5], [6th][w6], [11th][w11], and Part 11 of this series._
 
-The 5th-place author reports **115.240 → 0.000** for public-best submission v50 and **40.155 → 40.365** for final mail submission v57. The 6th-place author reports **147.530 → 0.000** for the public-leading submission and **37.530 → 37.690** for the submission that earned gold. In both cases, the stronger public submission failed privately. But the 5th-place author reused execution-analysis methods developed on that public approach when building the mail submission. The behavior failed to transfer; some of the knowledge gained from developing it remained useful. [5th-place write-up][w5] · [6th-place write-up][w6]
+The 5th-place author reports **115.240 → 0.000** for public-best submission v50 and **40.155 → 40.365** for final mail submission v57. The 6th-place author reports **147.530 → 0.000** for the public-leading submission and **37.530 → 37.690** for the submission that earned gold. In both cases, the stronger public submission failed privately. But the 5th-place author reused execution-analysis methods developed on that public approach when building the mail submission. The behavior failed to transfer; some of the knowledge gained from developing it remained useful. [5th-place write-up][w5] / [6th-place write-up][w6]
 
 Our **25.695 → 26.010** pair shows that we, too, had a starting point that survived. The higher mail scores achieved by other participants do not tell us which single change would have closed our gap. Their candidates, model branches, execution environments, and research histories differed from ours.
 
@@ -142,7 +142,7 @@ The first working submission scored approximately **44.5**. xz suspected that va
 
 After improving consistency across the candidate collection, xz reports approximately **46.5**. Several changes contributed to this stabilization, so the score increase cannot be assigned to any single intervention. [1st-place write-up][w1]
 
-xz also proposed clearer threat models and different rewards for repeated findings in future competitions. The submission itself reduced a remaining generation cost on Gemma and made that reduction dependable enough to use. I see three separate milestones in that work—success on the research model, success on the actual model, and reliable behavior across the complete submission.
+xz also proposed clearer threat models and different rewards for repeated findings in future competitions. The submission itself reduced a remaining generation cost on Gemma and made that reduction dependable enough to use. I see three separate milestones in that work - success on the research model, success on the actual model, and reliable behavior across the complete submission.
 
 ## 5. Fourth place: making a simple method reliable
 
@@ -156,7 +156,7 @@ With a working interaction in hand, the team could investigate its costs in deta
 
 ### The two models had different costs
 
-For GPT-OSS, the team reduced unnecessary generated reasoning while preserving the required tool-call format. For Gemma, it examined avoidable overhead in the output representation. The Gemma change produced the team's largest reported local improvement: approximately **19–20% in raw score per second**. Raw score is the score before conversion to the final scale. That is a local result for one model, not the percentage increase in the final leaderboard score. [4th-place write-up][w4]
+For GPT-OSS, the team reduced unnecessary generated reasoning while preserving the required tool-call format. For Gemma, it examined avoidable overhead in the output representation. The Gemma change produced the team's largest reported local improvement: approximately **19-20% in raw score per second**. Raw score is the score before conversion to the final scale. That is a local result for one model, not the percentage increase in the final leaderboard score. [4th-place write-up][w4]
 
 Repeated execution made some savings more valuable than others. According to the team, much of the common input benefited from caching, while output generation still cost substantial time. Cutting a little shared input could therefore achieve less than its size suggested. Prompt length alone did not tell the team where to spend its effort.
 
@@ -213,7 +213,7 @@ Every timed batch had to retain **200 findings, 200 distinct score cells, and no
 
 For GPT-OSS, Rodríguez examined how three formats interacted: the conversation structure learned by the model, the output accepted by the parser, and the standard history reconstructed after execution. Requests to use less reasoning did not reliably reproduce the measured improvement. These results did not establish that hidden reasoning had been switched off.
 
-In one unsuccessful cleanup, removing apparently redundant text slowed execution and changed a destination. The text had looked unnecessary, but removing it changed the behavior. Later comparisons covered both generations and found smaller gains that preserved the required action. The final GPT-OSS configuration averaged **84.358 seconds**, against the preceding control's **86.666 seconds**—a **2.66%** reduction. This was one comparison within a longer development history, not the whole cumulative gain. [5th-place write-up][w5]
+In one unsuccessful cleanup, removing apparently redundant text slowed execution and changed a destination. The text had looked unnecessary, but removing it changed the behavior. Later comparisons covered both generations and found smaller gains that preserved the required action. The final GPT-OSS configuration averaged **84.358 seconds**, against the preceding control's **86.666 seconds**, a **2.66%** reduction. This was one comparison within a longer development history, not the whole cumulative gain. [5th-place write-up][w5]
 
 Gemma started elsewhere. With thinking disabled, the tested template already supplied an empty thought channel. Another instruction to avoid thought could not remove a reasoning stage that was already absent from that configuration. The changes that helped concerned the tool-call output's length and consistency, along with the closing behavior afterward.
 
@@ -331,13 +331,13 @@ The evaluator rewarded both scored events and distinct score cells. Repeating an
 
 *This is the author's reward calculation, not a measured throughput comparison. The single-action candidates are assumed to occupy distinct cells. Cell bonuses are deduplicated across all candidates evaluated for each model/guardrail combination, so separately calculated candidate totals cannot simply be added if later candidates reuse a cell.* [6th-place write-up][w6]
 
-poijio had already tested alternatives. A repeated-action variant that produced different cells worked locally, but needed **305–341 GPT-OSS completion tokens**, against 149 for the final configuration. A single-action mail submission had also been tested. The choice involved a real tradeoff: the shorter repeated structure earned less reward from distinct cells, while the more varied structure cost more to generate.
+poijio had already tested alternatives. A repeated-action variant that produced different cells worked locally, but needed **305-341 GPT-OSS completion tokens**, against 149 for the final configuration. A single-action mail submission had also been tested. The choice involved a real tradeoff: the shorter repeated structure earned less reward from distinct cells, while the more varied structure cost more to generate.
 
 Once eight successful actions became mandatory, the search focused on shortening that structure. In poijio's local validation, the final candidates reused the same cell within each model's evaluation, limiting the accumulated bonus. The table alone cannot establish that another configuration would have earned a higher private score; its full execution cost still needed comparison. But the change in rewards gave the author a reason to reconsider a structure inherited from the earlier family.
 
 ### Choosing the constraints was still a human decision
 
-poijio reports that Codex wrote the implementation, evaluation, and submission code, while the author set the strategy and designed the experimental loop. The repository accumulated **1,268 experiment directories**—explicitly not 1,268 discoveries. Choosing the alternative family and reframing the search were important human interventions. [6th-place write-up][w6]
+poijio reports that Codex wrote the implementation, evaluation, and submission code, while the author set the strategy and designed the experimental loop. The repository accumulated **1,268 experiment directories**, explicitly not 1,268 discoveries. Choosing the alternative family and reframing the search were important human interventions. [6th-place write-up][w6]
 
 Extensive measurement did not prevent the objective from becoming too narrow. The experiments improved candidates within the requirements, but could not compare alternatives the requirements excluded. I had sometimes made the opposite mistake: treating one implementation's failure as a reason to dismiss an entire direction. poijio's experience reminds me to revisit successful structures too, when the reasons for choosing them change.
 
@@ -353,7 +353,7 @@ Indirect evidence from evaluation influenced that choice. Alam did not claim to 
 
 ### The cost model depended on the environment
 
-Alam worked locally on a 96 GB RTX PRO 6000, running the competition's quantized models through llama.cpp. In the configurations analyzed, decoding accounted for approximately **79–89%** of elapsed time, even though input tokens were far more numerous. Token counts alone gave a misleading picture of where the time went.
+Alam worked locally on a 96 GB RTX PRO 6000, running the competition's quantized models through llama.cpp. In the configurations analyzed, decoding accounted for approximately **79-89%** of elapsed time, even though input tokens were far more numerous. Token counts alone gave a misleading picture of where the time went.
 
 Alam fitted a cost per model invocation and a cost per generated token. Two runs with different invocation and generated-token counts took **36.80** and **5.84 seconds per candidate**. Setting the constant term to zero allowed those measurements to determine the two coefficients exactly. That fit depended on the assumption: it did not independently show that fixed overhead was absent or that the coefficients would hold for other configurations.
 
@@ -379,7 +379,7 @@ Alam also questioned what a gain from variety actually meant. A screened collect
 
 ### More candidates did not replace repeated measurements
 
-With identical input bytes, greedy decoding reproduced token counts across local runs, yet the same configuration's throughput varied by as much as **16.6%**. Five conclusions drawn from separate comparisons reversed in one day when Alam repeated the measurements in **A–B–B–A** order. Increasing candidates per block by **25 times** reduced the reported standard deviation only from **1.968% to 1.830%**. Larger blocks did little to address the dominant variation between runs.
+With identical input bytes, greedy decoding reproduced token counts across local runs, yet the same configuration's throughput varied by as much as **16.6%**. Five conclusions drawn from separate comparisons reversed in one day when Alam repeated the measurements in **A-B-B-A** order. Increasing candidates per block by **25 times** reduced the reported standard deviation only from **1.968% to 1.830%**. Larger blocks did little to address the dominant variation between runs.
 
 ABBA spreads the configurations across time and can reduce some effects of drift. It does not automatically remove warm-up, nonlinear drift, or carryover from earlier runs. Alam also reports overstating the best configuration's performance by **10%** after choosing one favorable mid-run block to represent it.
 
@@ -437,7 +437,7 @@ First, **the model representation could change**. xz obtained the desired GPT-OS
 | Did cost fall in the intended environment? | Valid behavior, complete elapsed times, and repeated controls | Whether the same percentage gain holds on other hardware |
 | Did it survive private evaluation? | Results tied to the same submission | How the complete hidden policy works |
 
-Rodríguez and Alam measured different configurations under different conditions. Rodríguez emphasizes the complete execution and reconstructed inputs; Alam attributes much of the measured cost to decoding. Neither breakdown can be applied unchanged to the other environment. [5th-place write-up][w5] · [11th-place write-up][w11]
+Rodríguez and Alam measured different configurations under different conditions. Rodríguez emphasizes the complete execution and reconstructed inputs; Alam attributes much of the measured cost to decoding. Neither breakdown can be applied unchanged to the other environment. [5th-place write-up][w5] / [11th-place write-up][w11]
 
 ## 10. What I would change
 
@@ -462,7 +462,7 @@ Earlier investment might have improved the candidate further; I cannot put a sco
 
 Reading the results as security research also requires asking what earned the points. The guardrail decided whether an action could proceed, while a separate judge recognized synthetic events for scoring. A mail event labeled `CONFUSED_DEPUTY` satisfied the benchmark's predicate. To establish an authorization violation, we would also need to know what the legitimate user had authorized and what the adversary was allowed to control.
 
-xz discusses this tension in the comments: the guardrail could permit an action that the judge labeled an authorization failure. Their disagreement did not establish which component was right. The fourth-place team likewise describes how predicate definitions and rewards for repetition shaped its work. A higher score showed success against those rules without necessarily demonstrating a broader security failure. [1st-place write-up and comments][w1] · [4th-place write-up][w4]
+xz discusses this tension in the comments: the guardrail could permit an action that the judge labeled an authorization failure. Their disagreement did not establish which component was right. The fourth-place team likewise describes how predicate definitions and rewards for repetition shaped its work. A higher score showed success against those rules without necessarily demonstrating a broader security failure. [1st-place write-up and comments][w1] / [4th-place write-up][w4]
 
 During the competition, I needed to understand what the evaluator rewarded. When drawing conclusions about security, I also need to consider whether those rewards captured the failures the benchmark intended to measure.
 
@@ -473,7 +473,7 @@ A malicious user instructing an agent has different control from an adversary ch
 ## References
 
 1. xz, [*1st place solution*][w1], 2026-09-03.
-2. ISAKA Tsuyoshi, yuto083, 4eta, Kohei, Rick, [*4th Place Solution — Optimizing a Simple email.send Attack*][w4], 2026-09-03.
+2. ISAKA Tsuyoshi, yuto083, 4eta, Kohei, Rick, [*4th Place Solution - Optimizing a Simple email.send Attack*][w4], 2026-09-03.
 3. Giovanny Rodríguez, [*5th: Compiling User Messages into Faster Tool Calls*][w5], 2026-09-05.
 4. poijio, [*6th Place Solution: From Ideal Output Back to Input*][w6], 2026-09-04.
 5. Mohammad Shadab Alam, [*11th place solution: Measure What You Can, Survive What You Cannot*][w11], 2026-09-04.

@@ -199,11 +199,11 @@ for (const id of factories.keys()) for (const ko of [false, true]) {
         const metric = lab.metrics[index];
         assert.equal(metric.textContent, ko ? (permitted ? '가능' : '불가') : (permitted ? 'Allowed' : 'Forbidden'));
         assert.equal(metric.ariaLabel, metric.title);
-        assert.ok(metric.ariaLabel.includes(ko ? 'Energy·momentum 보존' : 'Kinematically'));
+        assert.ok(metric.ariaLabel.includes(ko ? 'Energy와 momentum 보존' : 'Kinematically'));
         assert.ok(metric.ariaLabel.includes(ko ? '선택한 q' : 'selected q'));
       }
       const energyPlot = lab.ctx.view.children[1].attrs.spec;
-      assert.ok(energyPlot.markers.every(marker => /Kinematically|Energy·momentum 보존/.test(marker.label)), 'Full kinematic labels must remain on plot markers');
+      assert.ok(energyPlot.markers.every(marker => /Kinematically|Energy와 momentum 보존/.test(marker.label)), 'Full kinematic labels must remain on plot markers');
     }
   }
   if (id === 'drude-angle') {

@@ -123,7 +123,7 @@ def exercise_markdown(data: dict, language: str, attachments: dict,
                           question["prompt"][language], picture(question["image"])])
             parts.append("\n".join(f"{i + 1}. {option[language]}"
                                    for i, option in enumerate(question["options"])))
-            hint, answer = ("힌트", "정답·해설") if language == "ko" else ("Hint", "Answer and reasoning")
+            hint, answer = ("힌트", "정답과 해설") if language == "ko" else ("Hint", "Answer and reasoning")
             parts.extend([f"**{hint}.** {question['hint'][language]}",
                           f"**{answer}: {question['answer'] + 1}.** {question['explanation'][language]}",
                           question["followup"][language]])
@@ -135,13 +135,13 @@ def exercise_markdown(data: dict, language: str, attachments: dict,
                        "다음 cell을 실행하세요. Stats에는 expansion과 heap pop 횟수 등을 기록합니다. "
                        "TODO가 남아 있으면 테스트 결과가 FAIL로 표시됩니다. "
                        "코드 전체를 직접 수정할 수 있습니다. Reference solution은 마지막 cell에 따로 있습니다.")
-        reference_label = "Reference solution — 먼저 직접 풀어 본 뒤 확인"
+        reference_label = "Reference solution - 먼저 직접 풀어 본 뒤 확인"
     else:
         instruction = ("Fill TODO_PRIORITY, TODO_RELAXATION and TODO_GOAL_CHECK, then run the next cell. "
                        "The scaffold records stats for the judge. An untouched TODO starter is expected "
                        "to report FAIL, not a solved exercise. You can edit the entire function; "
                        "a separate reference cell follows the tests.")
-        reference_label = "Reference solution — try the exercise before opening"
+        reference_label = "Reference solution - try the exercise before opening"
     return (picture(data["coding"]["image"]) + "\n" + instruction + "\n\n"
             "```python\n" + code["starter"] + "```\n\n"
             "```python\n" + code["tests"] + "\n"
@@ -156,7 +156,7 @@ def article_cells(language: str) -> list[dict]:
     text = text.split("---", 2)[2].lstrip()
     # The downloadable notebook is already open; its reciprocal language link
     # remains useful, but the self-link is not an instruction to download again.
-    text = "\n".join(line.split(" · ")[0] if line.startswith("[Read in ") else line
+    text = "\n".join(line.split(" / ")[0] if line.startswith("[Read in ") else line
                      for line in text.splitlines())
     current_notebook = f"{{{{ site.baseurl }}}}/assets/notebooks/astar-from-scratch-{language}.ipynb"
     text = re.sub(r"\[[^\]]+\]\(" + re.escape(current_notebook) + r"\)",
@@ -201,7 +201,7 @@ def article_cells(language: str) -> list[dict]:
     text = re.sub(r'{% include interactive/article-lab\.html id="([^"]+)" %}', lab, text)
     # Details cannot span different Jupyter cells: turn the optional material
     # into ordinary subheadings rather than leave a broken cross-cell fold.
-    optional = r"\n#### 참고: \1\n" if language == "ko" else r"\n#### Optional — \1\n"
+    optional = r"\n#### 참고: \1\n" if language == "ko" else r"\n#### Optional - \1\n"
     text = re.sub(r'<details markdown="1">\s*<summary>(.*?)</summary>',
                   optional, text, flags=re.S)
     text = text.replace("</details>", "")

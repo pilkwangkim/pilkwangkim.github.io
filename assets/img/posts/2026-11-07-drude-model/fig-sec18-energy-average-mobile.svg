@@ -6,7 +6,7 @@
 <text x="30.00" y="48.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="31" font-weight="600" fill="#203649" text-anchor="start">Mobility uses a</text>
 <text x="30.00" y="90.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="31" font-weight="600" fill="#203649" text-anchor="start">transport-weighted average</text>
 <text x="30.00" y="143.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#607482" text-anchor="start">3D parabolic band</text>
-<text x="30.00" y="181.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#607482" text-anchor="start">Maxwell–Boltzmann occupations</text>
+<text x="30.00" y="181.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#607482" text-anchor="start">Maxwell-Boltzmann occupations</text>
 <text x="30.00" y="217.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="500" fill="#203649" text-anchor="start">(a) Normalized energy weights</text>
 <text x="30.00" y="938.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="500" fill="#203649" text-anchor="start">(b) The same time, two averages</text>
 <ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" xmlns:ns1="http://www.w3.org/1999/xlink" version="1.1" width="217.891" height="74.730" viewBox="77.001245 52.801993 72.630241 24.910081" x="208.555" y="249.000" preserveAspectRatio="xMidYMin meet" data-latex="w_{\rm p}(y)=\frac{y^{1/2}e^{-y}}{\Gamma(3/2)}" data-font-size="30.000">

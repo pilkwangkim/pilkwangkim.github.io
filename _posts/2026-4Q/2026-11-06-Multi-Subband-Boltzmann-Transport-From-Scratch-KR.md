@@ -22,7 +22,7 @@ image:
   hide_caption: true
 ---
 
-[Read in English]({{ site.baseurl }}/posts/Multi-Subband-Boltzmann-Transport-From-Scratch/) · [Python reference]({{ site.baseurl }}/assets/code/multi-subband-bte.py) · [Executable notebook]({{ site.baseurl }}/assets/notebooks/multi-subband-bte-ko.ipynb)
+[Read in English]({{ site.baseurl }}/posts/Multi-Subband-Boltzmann-Transport-From-Scratch/) / [Python reference]({{ site.baseurl }}/assets/code/multi-subband-bte.py) / [Executable notebook]({{ site.baseurl }}/assets/notebooks/multi-subband-bte-ko.ipynb)
 
 Electron이 가질 수 있는 에너지를 모두 알아도 전류는 구할 수 없습니다. 각 state가 얼마나 채워져 있는지, 그 state에 있는 electron이 어느 방향으로 얼마나 빠르게 움직이는지도 알아야 합니다. Electron이 이동하거나 collision을 겪어 다른 state로 옮겨 가면 각 state의 occupation이 달라집니다. 이 변화를 나타내는 식이 **Boltzmann transport equation (BTE)**입니다.
 
@@ -34,7 +34,7 @@ Electron이 가질 수 있는 에너지를 모두 알아도 전류는 구할 수
 
 Electron의 운동을 나타내는 공간 좌표를 $x$ 하나로 둡니다. 시간 $t$에 위치 $x$, wavevector $k$ 부근의 local state가 얼마나 채워져 있는지를 **spin 하나당** $f(x,k,t)$로 나타냅니다. 이 값에는 단위가 없으며, fermion의 경우 $0\le f\le1$입니다. Occupation이 0.3이면 같은 조건에서 측정을 반복할 때 그 state에 electron이 있을 확률이 30%라는 뜻입니다. 소자 안의 electron 중 30%가 그곳에 모여 있다는 뜻은 아니지요. 모든 state의 occupation을 더하면 평균 electron 수를 얻습니다. 따라서 이 합이 1이 되도록 정규화하지 않습니다.
 
-위치와 momentum을 좌표로 쓰는 공간을 **phase space**라고 합니다. 여기서 momentum 변수는 $\hbar k$입니다. 각 좌표는 특정 위치와 momentum 부근에 모인 wavepacket이나 state 집합을 나타냅니다. 두 물리량의 정확한 eigenvalue를 동시에 정한다는 뜻은 아닙니다. **Semiclassical description**에서는 에너지와 scattering 확률은 quantum mechanics로 구하고, collision 사이의 이동은 wavepacket 중심의 근사적인 운동식으로 계산합니다. 이 근사를 쓰려면 packet의 폭이 충분히 좁아서 그 안에서 potential이 거의 변하지 않아야 합니다. 동시에 위치와 momentum의 분포 폭은 uncertainty relation을 만족해야 합니다. [Xiao, Chang, and Niu, Secs. IV–V][wavepacket]
+위치와 momentum을 좌표로 쓰는 공간을 **phase space**라고 합니다. 여기서 momentum 변수는 $\hbar k$입니다. 각 좌표는 특정 위치와 momentum 부근에 모인 wavepacket이나 state 집합을 나타냅니다. 두 물리량의 정확한 eigenvalue를 동시에 정한다는 뜻은 아닙니다. **Semiclassical description**에서는 에너지와 scattering 확률은 quantum mechanics로 구하고, collision 사이의 이동은 wavepacket 중심의 근사적인 운동식으로 계산합니다. 이 근사를 쓰려면 packet의 폭이 충분히 좁아서 그 안에서 potential이 거의 변하지 않아야 합니다. 동시에 위치와 momentum의 분포 폭은 uncertainty relation을 만족해야 합니다. [Xiao, Chang, and Niu, Secs. IV-V][wavepacket]
 
 Packet의 velocity가 $v$이고 force $F$가 작용하면 $\dot x=v$, $\hbar\dot k=F$입니다. 가장 간단한 1차원 BTE는 다음과 같습니다.
 
@@ -185,7 +185,7 @@ Transverse momentum을 연속 변수로 두고 wall에서의 반사를 고전역
 
 [변형이 없는 bulk silicon](https://www.iue.tuwien.ac.at/phd/ungersboeck/node28.html)에는 같은 에너지의 valley가 여섯 개 있습니다. 각 valley의 effective mass는 transverse 방향으로 약 $0.19m_0$, longitudinal 방향으로 약 $0.92m_0$입니다. 따라서 아래에서 계산한 subband edge와 전류를 그대로 silicon wire에 적용할 수는 없습니다.
 
-**Effective-mass model**에서는 원자 단위의 potential을 직접 계산하는 대신, 그 효과를 energy–momentum 관계와 $m^{\ast}$에 반영합니다. 아래 wavefunction이 나타내는 것은 원자 간격 규모의 빠른 진동이 아니라, 그 진동을 감싸는 완만한 **envelope**입니다. 세 방향에 같은 $m^{\ast}$를 사용하는 것이 isotropic approximation입니다. $y=0,W$와 $z=0,H$에 hard wall이 있는 균일한 wire 안에서는 다음 effective Hamiltonian을 사용합니다.
+**Effective-mass model**에서는 원자 단위의 potential을 직접 계산하는 대신, 그 효과를 energy-momentum 관계와 $m^{\ast}$에 반영합니다. 아래 wavefunction이 나타내는 것은 원자 간격 규모의 빠른 진동이 아니라, 그 진동을 감싸는 완만한 **envelope**입니다. 세 방향에 같은 $m^{\ast}$를 사용하는 것이 isotropic approximation입니다. $y=0,W$와 $z=0,H$에 hard wall이 있는 균일한 wire 안에서는 다음 effective Hamiltonian을 사용합니다.
 
 $$
 \widehat H=-\frac{\hbar^2}{2m^*}
@@ -270,14 +270,14 @@ assert np.isclose(edge_eV(1, 1, 20, 16), edges[0] / 4)
 <figure class="msbte-figure">
 <picture class="rsna-results-figure">
 <source media="(max-width: 560px)" srcset="{% include media-url.html src='/assets/img/posts/2026-11-06-multi-subband-bte/fig-01-confinement-mobile.svg' %}" width="600" height="1280">
-<img src="/assets/img/posts/2026-11-06-multi-subband-bte/fig-01-confinement.svg" alt="직사각형 단면에서 구한 각 transverse mode의 normalized probability density와, mode별 longitudinal energy–wavevector 관계." width="1200" height="760">
+<img src="/assets/img/posts/2026-11-06-multi-subband-bte/fig-01-confinement.svg" alt="직사각형 단면에서 구한 각 transverse mode의 normalized probability density와, mode별 longitudinal energy-wavevector 관계." width="1200" height="760">
 </picture>
 <figcaption markdown="span">그림 2. 각 transverse eigenstate의 eigenenergy가 subband edge입니다. 여기에 길이 방향의 kinetic energy를 더하면 총에너지를 얻습니다. Transverse mode 번호와 longitudinal momentum의 부호는 서로 다른 정보를 나타냅니다.</figcaption>
 </figure>
 
 {% include interactive/article-lab.html id="msbte-confinement" %}
 
-Mode 1을 고르고 wire의 폭을 10 nm에서 6 nm로 줄여 보세요. 그래프의 축 범위는 고정되어 있습니다. Subband edge가 올라가고 y 방향 분포는 좁아지면서 peak가 높아집니다. 한 좌표에 따른 분포만 남기려면 다른 좌표에 대해 probability density를 적분합니다. 이렇게 얻은 값이 **marginal probability density**입니다. y 방향 그래프는 z에 대해 적분한 값이고, z 방향 그래프는 y에 대해 적분한 값입니다. 각 곡선 아래의 면적은 1입니다. 높이는 그대로이므로 transverse index가 같다면 z 방향 분포도 변하지 않지요. 이번에는 폭을 8 nm로 두고 Mode 2와 3을 번갈아 선택해 보세요. 에너지는 같지만 y·z 방향 분포는 다릅니다. 에너지가 낮은 순서로 mode 번호를 붙이므로 폭을 바꾸면 같은 번호에 해당하는 transverse index 쌍이 달라질 수 있습니다.
+Mode 1을 고르고 wire의 폭을 10 nm에서 6 nm로 줄여 보세요. 그래프의 축 범위는 고정되어 있습니다. Subband edge가 올라가고 y 방향 분포는 좁아지면서 peak가 높아집니다. 한 좌표에 따른 분포만 남기려면 다른 좌표에 대해 probability density를 적분합니다. 이렇게 얻은 값이 **marginal probability density**입니다. y 방향 그래프는 z에 대해 적분한 값이고, z 방향 그래프는 y에 대해 적분한 값입니다. 각 곡선 아래의 면적은 1입니다. 높이는 그대로이므로 transverse index가 같다면 z 방향 분포도 변하지 않지요. 이번에는 폭을 8 nm로 두고 Mode 2와 3을 번갈아 선택해 보세요. 에너지는 같지만 y와 z 방향 분포는 다릅니다. 에너지가 낮은 순서로 mode 번호를 붙이므로 폭을 바꾸면 같은 번호에 해당하는 transverse index 쌍이 달라질 수 있습니다.
 
 ## 5. Quantum mode에서 MS-BTE로: 서로 다른 세 단계
 
@@ -345,7 +345,7 @@ for name, matrix in (("rho", rho), ("M", M), ("D", D), ("R", R)):
 <figure class="msbte-figure">
 <picture class="rsna-results-figure">
 <source media="(max-width: 560px)" srcset="{% include media-url.html src='/assets/img/posts/2026-11-06-multi-subband-bte/fig-07-reduction-mobile.svg' %}" width="600" height="1540">
-<img src="/assets/img/posts/2026-11-06-multi-subband-bte/fig-07-reduction.svg" alt="Electron 하나를 세 basis state로 표현한 density matrix와, basis rotation·coherence 제거·projection을 각각 적용한 결과." width="1200" height="690">
+<img src="/assets/img/posts/2026-11-06-multi-subband-bte/fig-07-reduction.svg" alt="Electron 하나를 세 basis state로 표현한 density matrix와, basis rotation, coherence 제거, projection을 각각 적용한 결과." width="1200" height="690">
 </picture>
 <figcaption markdown="span">그림 3. Unitary rotation으로 basis를 바꿔도 같은 quantum state를 나타냅니다. 반면 off-diagonal entry를 지우거나 일부 state를 제외하면 원래 state와 달라집니다. Matrix entry는 소수 셋째 자리까지 표시했고, trace와 purity는 반올림 전 값으로 계산했습니다. 여기서는 첫 두 state만 섞이므로 세 번째 state의 weight는 0.1로 유지됩니다. 여기서 정규화한 대상은 electron 하나의 확률입니다. 소자의 distribution까지 같은 방식으로 정규화할 필요는 없습니다. 확률의 10%를 제외해도 전류 오차가 꼭 10%인 것은 아닙니다.</figcaption>
 </figure>
@@ -394,7 +394,7 @@ Transverse confinement에서는 경계조건을 만족하는 state만 허용되�
 ## 6. Velocity와 force를 하나의 에너지 함수에서 구하기
 {: id="2-velocity와-force를-하나의-에너지-함수에서-구하기" }
 
-Plane wave 하나는 공간 전체에 퍼져 있으므로 electron이 어느 위치에 모여 있는지 정할 수 없습니다. 서로 가까운 $k$ 값의 state를 합치면 한곳에 모인 **wavepacket**을 만들 수 있습니다. Semiclassical description에서는 이 packet의 중심을 추적합니다. 중심 wavevector $k$에서의 dispersion으로 packet의 운동을 근사하려면 momentum의 분포 폭이 충분히 좁아야 합니다. 동시에 packet 안에서 potential이 거의 변하지 않을 만큼 공간적 크기도 작아야 합니다. 이 두 조건을 함께 만족할 수 있어야 semiclassical 근사를 쓸 수 있습니다. Plane wave 자체를 위치와 momentum이 정확히 정해진 점입자로 취급하는 것은 아닙니다. [Xiao, Chang, and Niu, Secs. IV–V][wavepacket]
+Plane wave 하나는 공간 전체에 퍼져 있으므로 electron이 어느 위치에 모여 있는지 정할 수 없습니다. 서로 가까운 $k$ 값의 state를 합치면 한곳에 모인 **wavepacket**을 만들 수 있습니다. Semiclassical description에서는 이 packet의 중심을 추적합니다. 중심 wavevector $k$에서의 dispersion으로 packet의 운동을 근사하려면 momentum의 분포 폭이 충분히 좁아야 합니다. 동시에 packet 안에서 potential이 거의 변하지 않을 만큼 공간적 크기도 작아야 합니다. 이 두 조건을 함께 만족할 수 있어야 semiclassical 근사를 쓸 수 있습니다. Plane wave 자체를 위치와 momentum이 정확히 정해진 점입자로 취급하는 것은 아닙니다. [Xiao, Chang, and Niu, Secs. IV-V][wavepacket]
 
 균일하지 않은 wire에서는 단면이나 potential의 변화 때문에 edge가 $\epsilon_n(x)$처럼 위치에 따라 달라질 수 있습니다. 균일한 예제는 edge가 일정한 특수한 경우입니다. Scalar parabolic model에서 packet 중심의 운동식은 다음과 같습니다.
 
@@ -428,7 +428,7 @@ $$
 <source media="(max-width: 560px)" srcset="{% include media-url.html src='/assets/img/posts/2026-11-06-multi-subband-bte/fig-05-force-mobile.svg' %}" width="600" height="1200">
 <img src="/assets/img/posts/2026-11-06-multi-subband-bte/fig-05-force.svg" alt="Subband edge가 올라가면 총에너지를 유지한 채 오른쪽으로 움직이는 electron의 longitudinal kinetic energy와 momentum이 줄어듭니다." width="1200" height="750">
 </picture>
-<figcaption markdown="span">총에너지는 170 meV로 일정하고, subband edge는 50 meV에서 120 meV로 올라갑니다. 그만큼 longitudinal kinetic energy가 120 meV에서 50 meV로 줄어들어 오른쪽으로 움직이는 electron이 느려집니다. Kinetic energy가 0이 되는 turning point에는 도달하지 않습니다. Momentum 그래프는 position–momentum space에서 wavepacket 중심이 이동하는 경로를 나타냅니다. Wavefunction의 진동을 그린 그래프는 아닙니다.</figcaption>
+<figcaption markdown="span">총에너지는 170 meV로 일정하고, subband edge는 50 meV에서 120 meV로 올라갑니다. 그만큼 longitudinal kinetic energy가 120 meV에서 50 meV로 줄어들어 오른쪽으로 움직이는 electron이 느려집니다. Kinetic energy가 0이 되는 turning point에는 도달하지 않습니다. Momentum 그래프는 position-momentum space에서 wavepacket 중심이 이동하는 경로를 나타냅니다. Wavefunction의 진동을 그린 그래프는 아닙니다.</figcaption>
 </figure>
 
 </details>
@@ -468,7 +468,7 @@ p_{\rm mixture}(x)&=\frac{1}{\mathcal L}.
 \end{aligned}
 $$
 
-Cosine 항은 두 amplitude를 더한 뒤 절댓값을 제곱할 때 생기는 cross term입니다. Population만으로는 relative phase를 알 수 없으므로 이 항을 복원할 수 없습니다. 따라서 transverse mode로 separation of variables를 했다는 이유만으로 interference까지 무시해도 되는 것은 아닙니다. 무엇을 계산하려는지, 실제 coherence가 어느 길이·시간 척도까지 유지되는지를 함께 고려해야 합니다. Collision이 없는 BTE도 여전히 population model입니다. Scattering이 없다고 이미 버린 phase 정보를 되찾을 수는 없습니다.
+Cosine 항은 두 amplitude를 더한 뒤 절댓값을 제곱할 때 생기는 cross term입니다. Population만으로는 relative phase를 알 수 없으므로 이 항을 복원할 수 없습니다. 따라서 transverse mode로 separation of variables를 했다는 이유만으로 interference까지 무시해도 되는 것은 아닙니다. 무엇을 계산하려는지, 실제 coherence가 어느 길이와 시간 척도까지 유지되는지를 함께 고려해야 합니다. Collision이 없는 BTE도 여전히 population model입니다. Scattering이 없다고 이미 버린 phase 정보를 되찾을 수는 없습니다.
 
 </details>
 
@@ -529,14 +529,14 @@ $\lvert\phi_n\rvert^2$의 단위는 $\mathrm{m}^{-2}$이므로 $N_n\lvert\phi_n\
 
 **Reservoir**는 wire와 electron을 주고받아도 thermal equilibrium을 유지할 만큼 큰 contact입니다. Wire에서 빠져나간 electron은 reservoir에 흡수된 뒤 그 안에서 다시 equilibrium에 도달합니다. Electron을 막는 hard wall과는 역할이 다릅니다. 온도 $T$에 따라 occupation이 에너지에 대해 얼마나 완만하게 변하는지가 달라집니다. **Chemical potential** $\mu$는 state가 대부분 채워진 에너지 영역과 대부분 비어 있는 영역을 나누는 기준입니다. Transport에서는 reservoir의 이 값을 **electrochemical potential** 또는 Fermi level이라고도 부릅니다. Electrostatic contribution까지 포함한 값이며, 총에너지 $E$와 같은 기준으로 잽니다. 모든 electron이 $\mu$라는 에너지를 가진다는 뜻은 아닙니다.
 
-서로 독립적인 fermionic state의 equilibrium occupation은 **Fermi–Dirac distribution**으로 주어집니다.
+서로 독립적인 fermionic state의 equilibrium occupation은 **Fermi-Dirac distribution**으로 주어집니다.
 
 $$
 f_{\rm FD}(E;\mu,T)=\frac{1}{1+\exp[(E-\mu)/(k_BT)]}.
 \tag{20}
 $$
 
-$k_B$는 온도를 에너지 척도 $k_BT$로 바꾸는 Boltzmann constant입니다. $T>0$일 때 $E=\mu$에서 occupation은 $1/2$입니다. $\mu$보다 훨씬 낮은 에너지에서는 1에, 훨씬 높은 에너지에서는 0에 가까워집니다. $T\to0$이면 계단 모양이 됩니다. $300\,\mathrm K$에서 $k_BT\simeq25.85\,\mathrm{meV}$입니다. Fermi–Dirac statistics와 chemical potential의 자세한 설명은 [MIT statistical-mechanics 강의 노트][fermi]에서 볼 수 있습니다.
+$k_B$는 온도를 에너지 척도 $k_BT$로 바꾸는 Boltzmann constant입니다. $T>0$일 때 $E=\mu$에서 occupation은 $1/2$입니다. $\mu$보다 훨씬 낮은 에너지에서는 1에, 훨씬 높은 에너지에서는 0에 가까워집니다. $T\to0$이면 계단 모양이 됩니다. $300\,\mathrm K$에서 $k_BT\simeq25.85\,\mathrm{meV}$입니다. Fermi-Dirac statistics와 chemical potential의 자세한 설명은 [MIT statistical-mechanics 강의 노트][fermi]에서 볼 수 있습니다.
 
 Single-particle Hamiltonian만으로는 electron이 thermal equilibrium에 있는지 알 수 없습니다. Reservoir가 thermal equilibrium을 유지한다고 별도로 가정해야 합니다. Spin을 하나로 고정한 state가 비어 있을 때와 electron 하나로 채워져 있을 때의 equilibrium statistical weight를 각각 $w_0=1$, $w_1=\exp[-(E-\mu)/(k_BT)]$로 둡니다. 이를 정규화하면 $f=w_1/(w_0+w_1)$이 되어 식 (20)을 얻습니다. 예를 들어 $E-\mu=k_BT\ln3$이면 $w_1=1/3$이고 occupation은 $1/4$입니다. 에너지 차이의 부호를 바꾸면 $w_1=3$이고 occupation은 $3/4$가 됩니다.
 
@@ -627,7 +627,7 @@ W_{b\to a}f_b(1-f_a)
 \tag{24}
 $$
 
-입니다. Gain 항에서는 출발 state $b$가 채워져 있고 도착 state $a$가 비어 있어야 합니다. Loss 항은 그 반대입니다. $1-f$는 **Pauli blocking**을 나타냅니다. 이미 채워진 single-particle state에는 같은 spin의 electron이 하나 더 들어갈 수 없다는 뜻입니다. 이 모델은 미리 정한 scatterer나 bath가 일으키는 one-electron transition을 다루며, occupation들이 서로 독립적이라고 가정합니다. 가장 일반적인 BTE collision integral은 아닙니다. Electron–electron scattering에는 two-particle transition kernel과 추가 occupation factor가 필요합니다. Continuum limit에서는 state 수를 세는 가중치를 반영해 합을 적분으로 바꿉니다.
+입니다. Gain 항에서는 출발 state $b$가 채워져 있고 도착 state $a$가 비어 있어야 합니다. Loss 항은 그 반대입니다. $1-f$는 **Pauli blocking**을 나타냅니다. 이미 채워진 single-particle state에는 같은 spin의 electron이 하나 더 들어갈 수 없다는 뜻입니다. 이 모델은 미리 정한 scatterer나 bath가 일으키는 one-electron transition을 다루며, occupation들이 서로 독립적이라고 가정합니다. 가장 일반적인 BTE collision integral은 아닙니다. Electron-electron scattering에는 two-particle transition kernel과 추가 occupation factor가 필요합니다. Continuum limit에서는 state 수를 세는 가중치를 반영해 합을 적분으로 바꿉니다.
 
 예를 들어 $f_a=0.8$, $f_b=0.2$이고, 두 방향의 rate가 $W_{a\to b}=W_{b\to a}=1000\,\mathrm{s}^{-1}$로 같다고 가정합니다. $a$로 들어오는 gain은 $1000(0.2)(0.2)=40\,\mathrm{s}^{-1}$, 빠져나가는 loss는 $1000(0.8)(0.8)=640\,\mathrm{s}^{-1}$입니다. 따라서 $C_a=-600\,\mathrm{s}^{-1}$, $C_b=+600\,\mathrm{s}^{-1}$입니다. State 하나의 occupation이 줄어든 만큼 다른 state에서 늘어납니다. 미분값이 음수라고 electron이 없어진 것은 아닙니다.
 
@@ -655,7 +655,7 @@ $$
 
 </details>
 
-Lattice vibration에 의한 scattering에서는 electron이 **phonon**과 $\hbar\omega$의 에너지를 주고받습니다. Phonon을 흡수하면 $E_b=E_a+\hbar\omega$, 방출하면 $E_b=E_a-\hbar\omega$입니다. 각 rate에는 phonon occupation에 따른 인자도 들어갑니다. Lattice는 electron과 에너지를 주고받으면서 일정한 온도를 유지하는 큰 환경, 즉 **thermal bath**로 작용할 수 있습니다. Electron만의 에너지는 보존되지 않을 수 있지만, electron과 bath를 합친 전체 에너지는 보존됩니다. Contact reservoir는 들어오는 electron의 occupation을 정하고, phonon bath는 흡수·방출 rate를 정합니다. 실제 material 모델에서는 모든 event에 같은 rate를 넣지 않고 scattering mechanism별로 구분합니다.
+Lattice vibration에 의한 scattering에서는 electron이 **phonon**과 $\hbar\omega$의 에너지를 주고받습니다. Phonon을 흡수하면 $E_b=E_a+\hbar\omega$, 방출하면 $E_b=E_a-\hbar\omega$입니다. 각 rate에는 phonon occupation에 따른 인자도 들어갑니다. Lattice는 electron과 에너지를 주고받으면서 일정한 온도를 유지하는 큰 환경, 즉 **thermal bath**로 작용할 수 있습니다. Electron만의 에너지는 보존되지 않을 수 있지만, electron과 bath를 합친 전체 에너지는 보존됩니다. Contact reservoir는 들어오는 electron의 occupation을 정하고, phonon bath는 흡수와 방출 rate를 정합니다. 실제 material 모델에서는 모든 event에 같은 rate를 넣지 않고 scattering mechanism별로 구분합니다.
 
 ### 전류가 0이어도 equilibrium이 아닐 수 있는 이유
 {: id="전류가-0인-것만으로-equilibrium을-확인할-수는-없다" }
@@ -764,7 +764,7 @@ N_n(x)&=\int_{\epsilon_n}^{\infty}
 \tag{31}
 $$
 
-입니다. $h=2\pi\hbar$이며, $w_{n,s}$는 한 방향에 대해 단위 길이·단위 에너지당 가능한 state 수입니다. Spin도 포함합니다. $h$와 velocity에 SI 단위를 사용했다면, 이 적분의 에너지는 joule 단위여야 합니다.
+입니다. $h=2\pi\hbar$이며, $w_{n,s}$는 한 방향에 대해 단위 길이당, 단위 에너지당 가능한 state 수입니다. Spin도 포함합니다. $h$와 velocity에 SI 단위를 사용했다면, 이 적분의 에너지는 joule 단위여야 합니다.
 
 Density에 곱해지는 weight는 edge 근처에서 $1/\sqrt{E-\epsilon_n}$로 발산합니다. 적분값 자체는 유한하지만, threshold에 직접 값을 대입하는 수치 적분은 문제가 됩니다. **Quadrature**는 여러 지점의 함수값에 weight를 곱해 더하는 수치 적분 방법입니다. 함수값이 발산하는 지점을 그대로 사용해서는 안 됩니다. 반면 flux에서는 speed가 상쇄되어 $v_n w_{n,s}=g_s/h$가 됩니다. 느린 branch에는 같은 에너지 구간에 더 많은 state가 있지만, 각 electron의 speed는 작기 때문입니다. 이런 threshold singularity는 energy-space nanowire BTE의 discretization을 어렵게 하는 요인입니다. [Noei et al.][noei]
 
@@ -1086,7 +1086,7 @@ assert np.isclose(ballistic_current_A(edges, .150, .100),
 
 $T\to0$에서 두 chemical potential이 모두 edge보다 높으면, 이 ballistic model에서 spin degeneracy가 있는 channel 하나의 전류는 $I_e=(2e/h)(\mu_L-\mu_R)$입니다. $\mu_L-\mu_R=eV$로 energy-equivalent bias를 정의하면 small-signal conductance는 $2e^2/h\simeq77.48\,\mu\mathrm S$입니다. [NIST conductance quantum][nist]
 
-Scattering이 있으면 energy shell마다 transport equation을 풀어, 위치에 따라 일정한 $q(E)$를 구한 뒤 에너지에 대해 적분합니다. 모든 shell에 같은 fitted transmission을 넣는 방식과는 다릅니다. 여기서는 elastic scattering만 일어나므로 각 shell을 독립적으로 풀 수 있습니다. Phonon의 방출·흡수가 있으면 서로 다른 에너지의 occupation이 연결되므로, 이 independent-shell solver를 그대로 사용할 수 없습니다.
+Scattering이 있으면 energy shell마다 transport equation을 풀어, 위치에 따라 일정한 $q(E)$를 구한 뒤 에너지에 대해 적분합니다. 모든 shell에 같은 fitted transmission을 넣는 방식과는 다릅니다. 여기서는 elastic scattering만 일어나므로 각 shell을 독립적으로 풀 수 있습니다. Phonon의 방출과 흡수가 있으면 서로 다른 에너지의 occupation이 연결되므로, 이 independent-shell solver를 그대로 사용할 수 없습니다.
 
 **Energy shell**은 같은 총에너지에서 electron이 진행할 수 있는 모든 branch를 묶어 부르는 말입니다. 폭이 $\Delta E$인 좁은 energy bin의 전류 기여는 약 $\Delta I_e=(g_se/h)q(E)\Delta E$입니다. Spin factor가 2일 때 $1\,\mathrm{meV}$ 폭의 bin에서 $q=0.2$라면 약 $15.50\,\mathrm{nA}$가 됩니다. 이 변환을 적용하면 solver가 반환하는 dimensionless face flux에서 ampere 단위의 전류를 얻습니다.
 
@@ -1137,7 +1137,7 @@ Reference module은 계수가 일정하다는 점을 이용해 기본 설정에�
 <details markdown="1">
 <summary>Energy grid, threshold weight, mode truncation 확인하기</summary>
 
-전류를 적분할 때는 모든 subband edge를 경계로 에너지 구간을 나눕니다. Quadrature node는 각 구간 안쪽에 두고 threshold 자체에는 두지 않습니다. 수치 적분을 할 때는 $\mu_L,\mu_R$ 부근도 구간을 잘게 나누어, contact occupation이 $k_BT$ 정도의 에너지 범위에서 변하는 모습을 구분할 수 있어야 합니다. Reference의 Gauss–Legendre 옵션은 구간을 먼저 나눈 뒤 quadrature node를 배치합니다. Node 수를 늘리면서 적분값이 수렴하는지 확인합니다. 기본 설정인 analytic integral에는 quadrature error가 없지만, 유한한 upper cutoff와 spatial grid, 계산에 포함한 mode 수에 따른 오차는 여전히 남습니다.
+전류를 적분할 때는 모든 subband edge를 경계로 에너지 구간을 나눕니다. Quadrature node는 각 구간 안쪽에 두고 threshold 자체에는 두지 않습니다. 수치 적분을 할 때는 $\mu_L,\mu_R$ 부근도 구간을 잘게 나누어, contact occupation이 $k_BT$ 정도의 에너지 범위에서 변하는 모습을 구분할 수 있어야 합니다. Reference의 Gauss-Legendre 옵션은 구간을 먼저 나눈 뒤 quadrature node를 배치합니다. Node 수를 늘리면서 적분값이 수렴하는지 확인합니다. 기본 설정인 analytic integral에는 quadrature error가 없지만, 유한한 upper cutoff와 spatial grid, 계산에 포함한 mode 수에 따른 오차는 여전히 남습니다.
 
 Density를 구할 때는 $1/v$ weight도 처리해야 합니다. Edge $\epsilon_n$ 근처에서 $E=\epsilon_n+u^2$로 치환하면 $dE=2u\,du$가 $1/u$ singularity를 상쇄합니다. State-counting weight가 발산하지 않도록 $k$를 변수로 적분하는 방법도 있습니다.
 
@@ -1154,14 +1154,14 @@ Density를 구할 때는 $1/v$ weight도 처리해야 합니다. Edge $\epsilon_
 
 | 검증 항목 | 만족해야 할 결과 | 확인할 수 있는 오류 |
 | :--- | :--- | :--- |
-| Confinement scaling | 단면의 두 길이를 모두 2배로 늘리면 confinement energy는 1/4 | Geometry·단위 오류 |
+| Confinement scaling | 단면의 두 길이를 모두 2배로 늘리면 confinement energy는 1/4 | Geometry, 단위 오류 |
 | 같은 contact 조건 | 같은 총에너지에서 공통 Fermi occupation, net current 0 | 잘못된 inflow나 collision balance |
 | Elastic exchange | DOS weight를 곱한 collision 변화의 합이 0 | Occupation과 particle count의 혼동 |
 | Subband 하나 | Grid를 세분화하면 식 (36), (37)로 수렴 | Conservation은 만족하지만 값은 부정확한 경우 |
-| 모든 cell face | Stationary state에서 전체 electron flux가 일정 | 인위적인 particle source·sink |
-| Occupation 범위 | 이 elastic 모델에서는 같은 총에너지의 inflow occupation 중 최솟값과 최댓값 사이에 있어야 합니다. Inelastic scattering이 있으면 일반적으로 $0\le f\le 1$인지 확인합니다. | 부호·matrix 구성 오류 |
+| 모든 cell face | Stationary state에서 전체 electron flux가 일정 | 인위적인 particle source와 sink |
+| Occupation 범위 | 이 elastic 모델에서는 같은 총에너지의 inflow occupation 중 최솟값과 최댓값 사이에 있어야 합니다. Inelastic scattering이 있으면 일반적으로 $0\le f\le 1$인지 확인합니다. | 부호, matrix 구성 오류 |
 | Ballistic energy integral | 식 (41)과 일치 | Spin, eV/J 변환, energy quadrature 오류 |
-| Cell 수, energy grid, mode 수 | 더 세밀하게 계산해도 observable의 차이가 허용오차 이내 | 공간·에너지·mode 중 하나만 수렴을 확인한 경우 |
+| Cell 수, energy grid, mode 수 | 더 세밀하게 계산해도 observable의 차이가 허용오차 이내 | 공간, 에너지, mode 중 하나만 수렴을 확인한 경우 |
 {: .msbte-table }
 
 [Reference Python file]({{ site.baseurl }}/assets/code/multi-subband-bte.py)의 `solve_shell`은 cell별 occupation, mode별 face flux와 최대 절대 residual을 반환합니다. 한 subband에서 두 inflow가 다를 때는 face flux를 $f_L-f_R$로 나눈 transmission을 식 (39)와 비교합니다. Grid를 세분화하면 face flux는 `single_mode_exact`가 계산한 continuum 값에 가까워집니다. **Residual**은 계산한 값을 discretized equation에 대입했을 때 좌변과 우변 사이에 남는 차이입니다. Residual, flux continuity, analytic solution과의 비교는 각각 확인하는 대상이 다릅니다. Linear-system residual이 작다고 물리 모델까지 맞는 것은 아닙니다.
@@ -1189,7 +1189,7 @@ Potential $\varphi$를 임시로 정하면 transverse Hamiltonian에 conduction-
 
 Schrödinger equation, Poisson equation, subband transport equation을 이렇게 결합한 소자 모델은 [Ben Abdallah et al.][abdallah]에서 다룹니다. 실제 material을 다루는 multi-valley 구현에서는 material model과 transverse state를 바탕으로 scattering도 계산합니다. [Caruso et al.][caruso]
 
-위의 solver는 subband edge를 고정합니다. 따라서 gate에 따른 channel charge의 변화, source/drain depletion, self-consistent transistor $I$–$V$ curve는 계산하지 않습니다. 이런 결과를 구하려면 Poisson equation뿐 아니라 서로 맞는 geometry, contact condition, material parameter도 갖춰야 합니다.
+위의 solver는 subband edge를 고정합니다. 따라서 gate에 따른 channel charge의 변화, source/drain depletion, self-consistent transistor $I$-$V$ curve는 계산하지 않습니다. 이런 결과를 구하려면 Poisson equation뿐 아니라 서로 맞는 geometry, contact condition, material parameter도 갖춰야 합니다.
 
 <details markdown="1">
 <summary>Scalar effective mass에서 valley와 nonparabolic band로 확장하기</summary>
@@ -1219,7 +1219,7 @@ Mode 수를 늘릴 때는 마지막으로 포함한 mode의 occupation만 보지
 | :--- | :--- | :--- |
 | Grid / basis BTE | Distribution을 이산화하거나 basis function으로 전개 | State와 에너지에 quantum confinement가 반영되어야 함 |
 | Monte Carlo BTE 또는 MS-BTE | 모든 distribution 값을 저장하는 대신 trajectory와 collision event를 sampling | Sampling으로 생략한 coherence가 복원되지는 않으며, noise의 수렴도 확인해야 함 |
-| Moment 또는 drift–diffusion model | Closure assumption을 적용해 density, mean energy 같은 양만 유지 | 강한 nonthermal distribution을 몇 개의 moment만으로 구분하지 못할 수 있음 |
+| Moment 또는 drift-diffusion model | Closure assumption을 적용해 density, mean energy 같은 양만 유지 | 강한 nonthermal distribution을 몇 개의 moment만으로 구분하지 못할 수 있음 |
 | Real-space quantum transport | NEGF 등으로 공간상의 quantum amplitude와 correlation을 유지 | 더 자세한 계산에서도 적절한 Hamiltonian과 scattering model이 필요함 |
 | Coupled mode-space quantum transport | Quantum equation을 transverse mode로 전개하고 coherent coupling을 유지 | Mode를 사용한다고 Boltzmann이나 diagonal-population approximation이 필요한 것은 아님 |
 {: .msbte-table }
@@ -1337,7 +1337,7 @@ def elastic_collision_reference(f, v, K):
 print(check_collision(elastic_collision_reference))
 ```
 
-Continuous collision equation에서는 $0\le f\le1$이 유지됩니다. $f_a=0$일 때 미분값은 음수가 아니고, $f_a=1$일 때는 양수가 아니므로 이 범위 밖으로 벗어나지 않습니다. **Explicit Euler update**로 $f^{\rm new}=f+\Delta t\,C[f]$를 계산할 때는 $\Delta t$를 충분히 작게 잡아야 합니다. 모든 branch에서 $\Delta t\,v_a\sum_b\kappa_{ab}\le1$이면 새 occupation은 이전 occupation들의 **convex combination**이 됩니다. 즉, 이전 값에 음이 아닌 계수를 곱해 더하고 그 계수의 합이 1이므로, 새 값은 이전 값들의 범위 안에 있습니다. Collision 식이 맞아도 time step을 너무 크게 잡으면 occupation이 0–1 범위를 벗어날 수 있습니다.
+Continuous collision equation에서는 $0\le f\le1$이 유지됩니다. $f_a=0$일 때 미분값은 음수가 아니고, $f_a=1$일 때는 양수가 아니므로 이 범위 밖으로 벗어나지 않습니다. **Explicit Euler update**로 $f^{\rm new}=f+\Delta t\,C[f]$를 계산할 때는 $\Delta t$를 충분히 작게 잡아야 합니다. 모든 branch에서 $\Delta t\,v_a\sum_b\kappa_{ab}\le1$이면 새 occupation은 이전 occupation들의 **convex combination**이 됩니다. 즉, 이전 값에 음이 아닌 계수를 곱해 더하고 그 계수의 합이 1이므로, 새 값은 이전 값들의 범위 안에 있습니다. Collision 식이 맞아도 time step을 너무 크게 잡으면 occupation이 0-1 범위를 벗어날 수 있습니다.
 
 이 test는 collision operator를 검증합니다. 소자 solver 전체를 검증하는 것은 아닙니다. Contact, streaming, energy integration, material 모델의 타당성은 각각 따로 확인해야 합니다.
 
@@ -1348,21 +1348,21 @@ BTE는 electron의 이동과 collision에 따른 occupation 변화를 나타냅�
 ## References
 
 - K. Rupp, T. Grasser, and A. Jüngel, [“Deterministic Numerical Solution of the Boltzmann Transport Equation”][bulk]. 6차원 phase space, Monte Carlo와 deterministic angular expansion의 비교, 메모리 사용량 감소. 본문의 저장량은 예시로 계산한 값이며, 이 논문에서 측정한 benchmark가 아닙니다.
-- N. Ben Abdallah and F. Méhats, [“Semiclassical analysis of the Schrödinger equation with a partially confining potential”][limit], *Journal de Mathématiques Pures et Appliquées* **84**, 580–614 (2005). DOI: 10.1016/j.matpur.2004.10.004. 구속되지 않은 방향의 partial semiclassical limit. Collisionless transport를 다루며, 모든 소자 scattering model을 유도한 것은 아닙니다.
-- G. Milovanović, [*Numerical Modeling of Quantum Cascade Lasers*, Sec. 4.2][kinetics], TU Wien doctoral thesis (2011). Subband kinetics와 Markov·diagonal approximation을 다룹니다. Eigenstate 자체에 포함된 quantum structure와 state 사이의 coherence를 구분합니다.
-- M. V. Fischetti, S. E. Laux, and A. Kumar, [“Simulation of Quantum Transport in Small Semiconductor Devices”][closure], *SISPAD 2005*, pp. 19–22, Sec. II. Initial/injected state와 diagonal closure의 관계. Markov·mean-field assumption은 별도 단계로 다룹니다.
-- A. Martinez, A. R. Brown, A. Asenov, and N. Seoane, [“A comparison between a fully-3D real-space versus coupled mode-space NEGF in the study of variability in gate-all-around Si nanowire MOSFET”][modespace], *SISPAD 2009*, pp. 194–197. Mode-space quantum transport, 유한한 mode 수에 따른 정확도, 전류를 기준으로 한 convergence 비교.
+- N. Ben Abdallah and F. Méhats, [“Semiclassical analysis of the Schrödinger equation with a partially confining potential”][limit], *Journal de Mathématiques Pures et Appliquées* **84**, 580-614 (2005). DOI: 10.1016/j.matpur.2004.10.004. 구속되지 않은 방향의 partial semiclassical limit. Collisionless transport를 다루며, 모든 소자 scattering model을 유도한 것은 아닙니다.
+- G. Milovanović, [*Numerical Modeling of Quantum Cascade Lasers*, Sec. 4.2][kinetics], TU Wien doctoral thesis (2011). Subband kinetics와 Markov, diagonal approximation을 다룹니다. Eigenstate 자체에 포함된 quantum structure와 state 사이의 coherence를 구분합니다.
+- M. V. Fischetti, S. E. Laux, and A. Kumar, [“Simulation of Quantum Transport in Small Semiconductor Devices”][closure], *SISPAD 2005*, pp. 19-22, Sec. II. Initial/injected state와 diagonal closure의 관계. Markov와 mean-field assumption은 별도 단계로 다룹니다.
+- A. Martinez, A. R. Brown, A. Asenov, and N. Seoane, [“A comparison between a fully-3D real-space versus coupled mode-space NEGF in the study of variability in gate-all-around Si nanowire MOSFET”][modespace], *SISPAD 2009*, pp. 194-197. Mode-space quantum transport, 유한한 mode 수에 따른 정확도, 전류를 기준으로 한 convergence 비교.
 - ABINIT documentation, [“fold2bloch”][folding]. Supercell 표현에 따른 Brillouin-zone folding. Hard-wall transverse quantization과는 다른 과정입니다.
-- N. Ben Abdallah, M. J. Cáceres, J. A. Carrillo, and F. Vecil, [“A deterministic solver for a hybrid quantum-classical transport model in nanoMOSFETs”][abdallah], *Journal of Computational Physics* **228**, 6553–6571 (2009). DOI: 10.1016/j.jcp.2009.06.001. Transverse Schrödinger–Poisson과 longitudinal subband transport를 결합한 모델 및 deterministic numerical method.
-- M. Noei, T. Linn, and C. Jungemann, [“A numerical approach to quasi-ballistic transport and plasma oscillations in junctionless nanowire transistors”][noei], *Journal of Computational Electronics* **19**, 975–986 (2020). DOI: 10.1007/s10825-020-01488-4. Wire MS-BTE, contact treatment, phase-space discretization을 다루는 open-access 논문. 논문에서 선택한 statistics·scattering approximation이 위의 모든 모델과 같지는 않습니다.
-- E. Caruso et al., [“Modeling Nanoscale III–V Channel MOSFETs with the Self-Consistent Multi-Valley/Multi-Subband Monte Carlo Approach”][caruso], *Electronics* **10**, 2472 (2021). DOI: 10.3390/electronics10202472. 실제 material 모델로의 확장, material scattering, 별도로 추가하는 longitudinal quantum correction.
-- G. Baccarani, E. Gnani, A. Gnudi, and S. Reggiani, [“Quasi-Ballistic Transport in Nanowire Field-Effect Transistors”][elastic], *SISPAD 2008*, pp. 5–8. Elastic 1D BTE의 analytic solution. Electron의 진행 방향이 바뀌는 것과 energy relaxation의 차이.
+- N. Ben Abdallah, M. J. Cáceres, J. A. Carrillo, and F. Vecil, [“A deterministic solver for a hybrid quantum-classical transport model in nanoMOSFETs”][abdallah], *Journal of Computational Physics* **228**, 6553-6571 (2009). DOI: 10.1016/j.jcp.2009.06.001. Transverse Schrödinger-Poisson과 longitudinal subband transport를 결합한 모델 및 deterministic numerical method.
+- M. Noei, T. Linn, and C. Jungemann, [“A numerical approach to quasi-ballistic transport and plasma oscillations in junctionless nanowire transistors”][noei], *Journal of Computational Electronics* **19**, 975-986 (2020). DOI: 10.1007/s10825-020-01488-4. Wire MS-BTE, contact treatment, phase-space discretization을 다루는 open-access 논문. 논문에서 선택한 statistics, scattering approximation이 위의 모든 모델과 같지는 않습니다.
+- E. Caruso et al., [“Modeling Nanoscale III-V Channel MOSFETs with the Self-Consistent Multi-Valley/Multi-Subband Monte Carlo Approach”][caruso], *Electronics* **10**, 2472 (2021). DOI: 10.3390/electronics10202472. 실제 material 모델로의 확장, material scattering, 별도로 추가하는 longitudinal quantum correction.
+- G. Baccarani, E. Gnani, A. Gnudi, and S. Reggiani, [“Quasi-Ballistic Transport in Nanowire Field-Effect Transistors”][elastic], *SISPAD 2008*, pp. 5-8. Elastic 1D BTE의 analytic solution. Electron의 진행 방향이 바뀌는 것과 energy relaxation의 차이.
 - MIT, [8.321 Quantum Theory I, Lecture 26][golden] (2017). Time-dependent perturbation theory에서 transition rate를 얻는 과정.
-- MIT, [8.333 Statistical Mechanics I, Fermi–Dirac statistics notes][fermi] (2025). Equilibrium occupation과 chemical potential.
+- MIT, [8.333 Statistical Mechanics I, Fermi-Dirac statistics notes][fermi] (2025). Equilibrium occupation과 chemical potential.
 - NIST, [CODATA conductance quantum][nist]. $2e^2/h$의 값.
 - Purdue University, [NEMO: Realistic Dispersion Relationships][dispersion]. Parabolic effective-mass approximation과 적용 범위.
-- D. Xiao, M.-C. Chang, and Q. Niu, [“Berry phase effects on electronic properties”][wavepacket], *Reviews of Modern Physics* **82**, 1959–2007 (2010), Secs. IV–V. Wavepacket의 구성과 semiclassical 근사에 필요한 길이·시간 척도 조건. 여기서는 scalar parabolic limit만 사용합니다.
-- C. W. J. Beenakker, [“Random-matrix theory of quantum transport”][localization], *Reviews of Modern Physics* **69**, 731–808 (1997). Phase-coherent disordered wire, phase breaking, localization.
+- D. Xiao, M.-C. Chang, and Q. Niu, [“Berry phase effects on electronic properties”][wavepacket], *Reviews of Modern Physics* **82**, 1959-2007 (2010), Secs. IV-V. Wavepacket의 구성과 semiclassical 근사에 필요한 길이와 시간 척도 조건. 여기서는 scalar parabolic limit만 사용합니다.
+- C. W. J. Beenakker, [“Random-matrix theory of quantum transport”][localization], *Reviews of Modern Physics* **69**, 731-808 (1997). Phase-coherent disordered wire, phase breaking, localization.
 
 [abdallah]: https://doi.org/10.1016/j.jcp.2009.06.001
 [noei]: https://link.springer.com/article/10.1007/s10825-020-01488-4

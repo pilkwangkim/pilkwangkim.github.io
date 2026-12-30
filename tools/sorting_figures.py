@@ -376,7 +376,7 @@ def fig05(mobile):
             branch(ax, p[a], p[b], yn, mobile)
         for key in ["abc", "bac", "acb", "cab", "bca", "cba"]:
             text(ax, *p[key], " < ".join(key), color=TEAL, size=20, weight="bold")
-        text(ax, 480, 702, "3 distinct keys · 6 possible orders · worst-case height 3", size=21)
+        text(ax, 480, 702, "3 distinct keys, 6 possible orders, worst-case height 3", size=21)
         text(ax, 480, 758, r"$2^h\geq 3!\quad\Longrightarrow\quad h\geq\lceil\log_2(3!)\rceil=3$", size=23)
     else:
         text(ax, w/2, 98, "First comparison: a < b ?", color=BLUE, weight="bold")
@@ -496,7 +496,7 @@ def network_panel(ax, y, mobile):
         text(ax, base, y+382, f"S{round((fraction-.16)/.34)+1}", color=MUTED,
              size=16 if mobile else 18)
     text(ax, w/2, y+437, "Arrow points to the smaller output.", size=16 if mobile else 20)
-    text(ax, w/2, y+485, "6 comparators · 3 parallel stages", color=BLUE,
+    text(ax, w/2, y+485, "6 comparators, 3 parallel stages", color=BLUE,
          size=17 if mobile else 21)
     text(ax, w/2, y+541, r"Work: $\Theta(n\log^2 n)$", color=TEAL)
     text(ax, w/2, y+590, r"Depth: $\Theta(\log^2 n)$", color=TEAL)
@@ -556,7 +556,7 @@ def fig08(mobile):
     for x in [unknown_left, unknown_right]:
         line(ax, x, top+105, x, top+118, GOLD)
     line(ax, unknown_left, top+118, unknown_right, top+118, GOLD)
-    text(ax, (unknown_left+unknown_right)/2, top+151, "Unknown: indexes 1–2",
+    text(ax, (unknown_left+unknown_right)/2, top+151, "Unknown: indexes 1-2",
          color=GOLD, size=16 if mobile else 20)
     return fig
 

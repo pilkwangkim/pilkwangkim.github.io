@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the train example, binary codes and entropy bounds in sections 1–3.
+"""Draw the train example, binary codes and entropy bounds in sections 1-3.
 
 Run python3 -B tools/compression_foundations.py from the draft or blog root.
 """
@@ -199,7 +199,7 @@ def timetable():
 def new_day():
     c = canvas(251, "Two probabilities traded places",
                "A doubles in frequency and B halves. The codebook still gives B the one-bit code.")
-    for i, (table, caption) in enumerate([(Q, "Yesterday · Q"), (P, "Today · P")]):
+    for i, (table, caption) in enumerate([(Q, "Yesterday (Q)"), (P, "Today (P)")]):
         x = 20
         y = 53+113*i
         c.text(x, y-16, caption, 22, INK, 700, "start")
@@ -437,7 +437,7 @@ def choices():
                        COPPER if target else SLATE, 700 if target else 500, mono=True)
             else:
                 c.text(x+width/2, y+58, "Already known", 19, COPPER, 600)
-        c.text(392, y+26, "1"*length or "—", 24, COPPER, 700, mono=True)
+        c.text(392, y+26, "1"*length or "-", 24, COPPER, 700, mono=True)
         c.text(392, y+58, "1 bit" if length == 1 else f"{length} bits", 19, INK, 500)
     c.save("fig-choices")
 

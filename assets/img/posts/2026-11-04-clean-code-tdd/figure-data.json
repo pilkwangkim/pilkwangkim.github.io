@@ -164,7 +164,7 @@
             "font_css_px": 18.93
           },
           {
-            "text": "waiting \u00b7 FIFO",
+            "text": "waiting (FIFO)",
             "bbox_source_px": [
               54.0,
               81.0,
@@ -381,11 +381,11 @@
             "font_css_px": 19.61
           },
           {
-            "text": "Confirmed \u00b7 capacity 2",
+            "text": "Confirmed (capacity 2)",
             "bbox_source_px": [
               36.0,
               645.0,
-              352.0,
+              356.0,
               673.0
             ],
             "font_source_px": 28.0,
@@ -414,11 +414,11 @@
             "font_css_px": 22.99
           },
           {
-            "text": "Waiting \u00b7 FIFO",
+            "text": "Waiting (FIFO)",
             "bbox_source_px": [
               489.0,
               645.0,
-              682.88,
+              686.88,
               673.0
             ],
             "font_source_px": 28.0,
@@ -678,7 +678,7 @@
             "font_css_px": 18.93
           },
           {
-            "text": "C \u2260 D  \u00b7  assert actual == expected  \u2192  FAIL",
+            "text": "C \u2260 D  \u2192  assert actual == expected  \u2192  FAIL",
             "bbox_source_px": [
               95.0,
               22.0,
@@ -781,11 +781,11 @@
             "font_css_px": 20.28
           },
           {
-            "text": "4 pass \u00b7 1 fail",
+            "text": "4 pass, 1 fail",
             "bbox_source_px": [
-              96.88,
+              101.31,
               390.0,
-              283.12,
+              278.69,
               418.0
             ],
             "font_source_px": 28.0,
@@ -814,11 +814,11 @@
             "font_css_px": 20.28
           },
           {
-            "text": "5 pass \u00b7 0 fail",
+            "text": "5 pass, 0 fail",
             "bbox_source_px": [
-              676.88,
+              681.31,
               390.0,
-              863.12,
+              858.69,
               418.0
             ],
             "font_source_px": 28.0,
@@ -902,11 +902,11 @@
             "font_css_px": 18.93
           },
           {
-            "text": "5 pass \u00b7 0 fail \u00b7 same tests",
+            "text": "5 pass, 0 fail - same tests",
             "bbox_source_px": [
-              297.0,
+              300.81,
               16.0,
-              663.0,
+              659.19,
               44.0
             ],
             "font_source_px": 28.0,
@@ -1465,11 +1465,11 @@
             "font_css_px": 21.87
           },
           {
-            "text": "capacity = 2 \u00b7 cancel(A)",
+            "text": "capacity = 2, cancel(A)",
             "bbox_source_px": [
               24.0,
               906.0,
-              429.0,
+              412.12,
               934.0
             ],
             "font_source_px": 28.0,
@@ -1542,7 +1542,7 @@
             "font_css_px": 19.13
           },
           {
-            "text": "waiting \u00b7 FIFO",
+            "text": "waiting (FIFO)",
             "bbox_source_px": [
               24.0,
               646.0,
@@ -1707,11 +1707,11 @@
             "font_css_px": 19.13
           },
           {
-            "text": "Input unchanged \u00b7 list indices",
+            "text": "Input unchanged - list indices",
             "bbox_source_px": [
               24.0,
               16.0,
-              435.75,
+              437.0,
               44.0
             ],
             "font_source_px": 28.0,
@@ -1792,11 +1792,11 @@
             "font_css_px": 19.82
           },
           {
-            "text": "Before \u00b7 capacity 2",
+            "text": "Before (capacity 2)",
             "bbox_source_px": [
               24.0,
               901.0,
-              286.5,
+              290.5,
               929.0
             ],
             "font_source_px": 28.0,
@@ -2111,11 +2111,11 @@
             "font_css_px": 19.13
           },
           {
-            "text": "FAIL \u00b7 identities differ",
+            "text": "FAIL - identities differ",
             "bbox_source_px": [
-              86.56,
+              86.0,
               41.0,
-              393.44,
+              394.0,
               69.0
             ],
             "font_source_px": 29.0,
@@ -2379,11 +2379,11 @@
             "font_css_px": 19.13
           },
           {
-            "text": "0 fail \u00b7 same tests",
+            "text": "0 fail - same tests",
             "bbox_source_px": [
-              115.62,
+              115.0,
               37.0,
-              364.38,
+              365.0,
               65.0
             ],
             "font_source_px": 28.0,
@@ -2598,11 +2598,11 @@
             "font_css_px": 19.13
           },
           {
-            "text": "After \u00b7 calls one helper",
+            "text": "After - calls one helper",
             "bbox_source_px": [
               24.0,
               282.5,
-              362.62,
+              363.88,
               311.5
             ],
             "font_source_px": 30.0,
@@ -2881,11 +2881,11 @@
             "font_css_px": 19.13
           },
           {
-            "text": "save spy \u00b7 records state",
+            "text": "save spy records state",
             "bbox_source_px": [
-              37.5,
+              54.38,
               48.0,
-              442.5,
+              425.62,
               76.0
             ],
             "font_source_px": 28.0,
@@ -2931,11 +2931,11 @@
             "font_css_px": 22.76
           },
           {
-            "text": "Capacity 1 \u00b7 A confirmed \u00b7 B waiting",
+            "text": "Capacity 1 - A confirmed, B waiting",
             "bbox_source_px": [
-              83.25,
+              94.81,
               590.5,
-              1588.75,
+              1577.19,
               671.5
             ],
             "font_source_px": 84.0,
@@ -3068,7 +3068,7 @@
         "rendering": "flat vector; one fixed test across implementation stages"
       },
       "kind": "code-native-flat",
-      "sha256": "3c727f99cfb9d17c01a8e43fb4600178b86acefb6eb6d11c344228678e8f268f",
+      "sha256": "4597ba705ef47b41f993d84ff73b0f07ce2273014134719854246640eb489c44",
       "provenance": "cover-provenance.json"
     }
   ],

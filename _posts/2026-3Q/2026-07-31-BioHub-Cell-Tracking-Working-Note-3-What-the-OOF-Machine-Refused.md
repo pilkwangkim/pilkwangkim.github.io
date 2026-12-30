@@ -151,7 +151,7 @@ html[lang="ko"] .content table.biohub-table { word-break: keep-all; }
 > **About this series.** BioHub asks competitors to reconstruct cell lineage graphs from 3D microscopy movies. The labeled training set contains 199 movies from two embryos; Public scores cover 29% of the hidden test set, and Private scores cover the remaining 71%. The hidden test comes from embryos not seen in training. Each note follows the record through its stated period; later findings and retrospective comments are marked separately.
 {: .prompt-info }
 
-> **Later context — September 23, 2026.** The ±0.002 Public tie rule used here was adopted on September 5–6. Later audits also distinguished the backbone's embryo-out split from policy folds that held out movies within the same embryos; that distinction was not yet resolved in the July decisions.
+> **Later context - September 23, 2026.** The ±0.002 Public tie rule used here was adopted on September 5-6. Later audits also distinguished the backbone's embryo-out split from policy folds that held out movies within the same embryos; that distinction was not yet resolved in the July decisions.
 {: .prompt-info }
 
 Between July 15 and 31, the OOF program proposed in Note 2 began producing decisions. This was the “OOF machine”: a workflow for predicting, replaying graph stages and applying written gates. Replaying the graph stages improved the raw model output by $$+0.052187$$, but most new interventions failed their gates. Three problems recurred: a rule acted on a different population from the one used to calibrate it; a better component metric produced a worse graph; and gains were measured on incompatible reference graphs.
@@ -196,7 +196,7 @@ The ILP is the solver: an integer linear program that chooses which candidate no
 | --- | ---: | ---: | ---: |
 | official score | 0.647453 | 0.699640 | +0.052187 |
 | node recall | 0.916820 | 0.911433 | -0.005387 |
-| movies improved | — | 183 of 199 | — |
+| movies improved | - | 183 of 199 | - |
 {: #biohub-table-1 .biohub-table .biohub-numeric style="--c1: 34%; --c2: 22%; --c3: 22%; --c4: 22%; --table-min: 36rem; --label1: 'quantity'; --label2: 'raw model graph'; --label3: 'after exact replay'; --label4: 'delta'" }
 
 The stages gained about $$+0.052$$ on these held-out predictions. This supported keeping them as the baseline, while leaving open how their effect would change with a different detector or graph.
@@ -239,7 +239,7 @@ Note 2 had left open whether a second, independently seeded model adds informati
 From 07-20 through 07-23 seventeen submissions varied the mixing rule in the association channel: logit mixtures, margin-adaptive mixing, consensus gates and basin searches all read between $$0.905$$ and $$0.908$$ in the submission record (my log reads one of them $$0.909$$).
 None was better than the strongest single-seed graph, about $$0.909$$ in my log around 07-19/20, under this series' later reading rule; the weakest read $$0.003$$ to $$0.004$$ lower.
 Edge reweighting on a fixed point set went back to the local replay, which measures it at $$10^{-4}$$.
-The step of about $$+0.006$$ from the $$0.902$$–$$0.903$$ band where Note 2 ended to that $$0.909$$ is attributable to no experiment in this window.
+The step of about $$+0.006$$ from the $$0.902$$-$$0.903$$ band where Note 2 ended to that $$0.909$$ is attributable to no experiment in this window.
 
 ### 3.2 Or Through the Node Field? An Ablation Pair
 
@@ -397,8 +397,8 @@ A fixed equal-weight percentile rule combined them, and only a small top fractio
 
 | arm | outer cross-fit delta | folds |
 | --- | ---: | --- |
-| seed A alone (the single-seed control) | +0.000661 | — |
-| seed B alone | +0.000834 | — |
+| seed A alone (the single-seed control) | +0.000661 | - |
+| seed B alone | +0.000834 | - |
 | **two-seed percentile ensemble** | +0.000949 | all four positive; the same action fraction (0.016) in every fold |
 | three-seed ensemble | +0.000697 | action fractions 0.064 / 0.032 / 0.032 / 0.024 |
 {: #biohub-table-5 .biohub-table .biohub-records style="--c1: 36%; --c2: 22%; --c3: 42%; --table-min: 0; --label1: 'arm'; --label2: 'outer cross-fit delta'; --label3: 'folds'" }
@@ -516,7 +516,7 @@ Over $$109$$ scored submissions the board answered what the local replay could n
 | --- | --- | --- | --- |
 | 07-15: write gates and budget before any result | a gate set after seeing the result can favor it | nine refusals on predeclared grounds; the budget went untracked | C2 |
 | 07-17: exact replay of the graph stages on OOF | know their held-out value before replacing any | +0.052187; 11,020 edge FNs with both endpoints unmatched | turned the program to which points exist |
-| 07-20 to 07-25: two-seed and node-field questions to the board | the local replay froze the point set; Note 2 left the two-seed question open | mixes 0.905–0.909; field average 0.911, ablation 0.910 | node field to the board for now; edge reweighting to the local replay |
+| 07-20 to 07-25: two-seed and node-field questions to the board | the local replay froze the point set; Note 2 left the two-seed question open | mixes 0.905-0.909; field average 0.911, ablation 0.910 | node field to the board for now; edge reweighting to the local replay |
 | refuse selector, flow gate, parent matcher, proposal ensemble | gates written before each run | 26.7× firing rate; sign reversal; parent-choice gains did not satisfy graph-score gates; probes 0.004 lower | C3, C4 |
 | 07-28: division ensemble with its single-seed control | first division approval (+0.000949, 4/4 folds); sanity check | both 0.916, +0.004 | motivated further division experiments |
 | 07-30/31: pre-solver activation at several budgets | strongest structural result; sanity check | seven submissions, no score | C6 |

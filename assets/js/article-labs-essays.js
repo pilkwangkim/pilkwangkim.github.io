@@ -9,8 +9,8 @@
     const gap = ctx.metric('Difference U₂ − U₁', '차이 U₂ − U₁');
     ctx.onChange(() => {
       const result = assignment(...fields.map(f => Number(f.value))); gap.textContent = ctx.format(result.second - result.first, 3);
-      ctx.view.replaceChildren(ctx.table([ctx.text('Assignment', '배치'), ctx.text('Total utility', '총효용')], [['A → α · B → β', ctx.format(result.first)], ['A → β · B → α', ctx.format(result.second)]]),
-        ctx.el('p', {}, ctx.text('B’s advantage on α: ', 'α에서 B의 우위: ') + ctx.format(result.minorGap) + ' · ' + ctx.text('on β: ', 'β에서: ') + ctx.format(result.majorGap)));
+      ctx.view.replaceChildren(ctx.table([ctx.text('Assignment', '배치'), ctx.text('Total utility', '총효용')], [['A → α, B → β', ctx.format(result.first)], ['A → β, B → α', ctx.format(result.second)]]),
+        ctx.el('p', {}, ctx.text('B’s advantage on α: ', 'α에서 B의 우위: ') + ctx.format(result.minorGap) + ', ' + ctx.text('on β: ', 'β에서: ') + ctx.format(result.majorGap)));
       ctx.status.textContent = ctx.text('Each person receives exactly one task. These numbers describe the essay’s simplified allocation problem.', '한 사람에게 과업 하나씩 배정합니다. 이 숫자는 에세이의 단순화된 배치 문제를 나타냅니다.');
     });
   });

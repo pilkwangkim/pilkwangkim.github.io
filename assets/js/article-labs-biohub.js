@@ -128,7 +128,7 @@
           : ctx.text('Only if the policy used the same split', '정책도 같은 분할로 학습한 경우에만 분리됨');
       selection.textContent = epoch.checked ? ctx.text('Yes: epoch-selection path', '있음: epoch 선택 경로') : ctx.text('Fixed epoch in this example', '이 예제는 epoch 고정');
       clear(ctx); ctx.view.append(ctx.table([ctx.text('Fold', 'Fold'), 'Train A', 'Train B', 'Eval A', 'Eval B'], rows));
-      const svg = ctx.svg('svg', { class: 'al-chart', viewBox: '0 0 640 220', role: 'img', 'aria-label': ctx.text('Training and evaluation embryo membership', '학습·평가 배아 구성') });
+      const svg = ctx.svg('svg', { class: 'al-chart', viewBox: '0 0 640 220', role: 'img', 'aria-label': ctx.text('Training and evaluation embryo membership', '학습용/평가용 배아 구성') });
       rows.forEach((r, i) => {
         const y = 20 + i * 45;
         [[r[1], r[2]], [r[3], r[4]]].forEach((counts, j) => { const left = 90 + j * 300; counts.forEach((n, c) => { if (n) svg.append(ctx.svg('rect', { x: left + (c ? counts[0] : 0), y, width: n, height: 25, fill: c ? 'var(--al-gold)' : 'var(--al-blue)' })); }); });
@@ -169,7 +169,7 @@
     const step = ctx.control('Inspect a stage', '살펴볼 단계', { type: 'select', value: '1', options: [{ value: '0', en: 'Target error population', ko: '목표 오류 모집단' }, { value: '1', en: 'Candidate reach', ko: '후보가 닿는 범위' }, { value: '2', en: 'Last recorded stage', ko: '마지막 기록 단계' }] });
     const reach = ctx.metric('Count in selected stage', '선택 단계의 수'), coverage = ctx.metric('Fraction of starting population', '출발 모집단 대비 비율');
     ctx.onChange(() => {
-      const rows = pool.value === 'swaps' ? [[ctx.text('Missing GT edges', '누락 GT edge'), 38060], [ctx.text('Replacement exists', '대체 후보 있음'), 183], [ctx.text('At most topology-legal swaps', '최대 topology-legal swap'), 115]] : [[ctx.text('Annotated divisions', '주석 분열'), 151], [ctx.text('Parent and daughters matched', 'Parent·두 daughter 매칭'), 107], [ctx.text('At least one existing parent–daughter edge', '기존 parent–daughter edge가 하나 이상'), 101]];
+      const rows = pool.value === 'swaps' ? [[ctx.text('Missing GT edges', '누락 GT edge'), 38060], [ctx.text('Replacement exists', '대체 후보 있음'), 183], [ctx.text('At most topology-legal swaps', '최대 topology-legal swap'), 115]] : [[ctx.text('Annotated divisions', '주석 분열'), 151], [ctx.text('Parent and daughters matched', 'Parent와 두 daughter 매칭'), 107], [ctx.text('At least one existing parent-daughter edge', '기존 parent-daughter edge가 하나 이상'), 101]];
       const selected = rows[number(step)]; reach.textContent = selected[1].toLocaleString(); coverage.textContent = `${ctx.format(100 * selected[1] / rows[0][1], 2)}%`;
       clear(ctx); ctx.view.append(ctx.table([ctx.text('Stage', '단계'), ctx.text('Count', '수'), ctx.text('Starting population', '출발 모집단 대비')], rows.map(([name, n], i) => [`${i === number(step) ? '→ ' : ''}${name}`, n.toLocaleString(), `${ctx.format(100 * n / rows[0][1], 2)}%`])));
       paragraph(ctx, pool.value === 'swaps' ? 'The selected-action filter (3,178 historical swaps, +0.000365) is another population. It does not enumerate the generator or all graph edits.' : 'These are fixed-node geometry diagnostics. A ranker cannot recover events outside its proposal pool, and geometric reach alone does not establish a useful precision.', pool.value === 'swaps' ? '이미 선택된 과거 swap 3,178개를 거른 +0.000365 진단은 다른 모집단입니다. Generator 전체나 가능한 graph 편집 전체를 열거한 결과가 아닙니다.' : '고정 node의 geometry 진단입니다. Ranker는 후보가 없는 사건을 복원할 수 없으며, geometry로 도달할 수 있다는 사실만으로 precision을 알 수 없습니다.');
@@ -178,7 +178,7 @@
   });
 
   register('biohub-tail', ctx => {
-    const arm = ctx.control('Detector composition', '검출기 구성', { type: 'select', value: '0', options: tailRecords.map((r, i) => ({ value: String(i), en: r[0], ko: ['Primary·기존 threshold', 'Primary·엄격한 threshold', '세 번째 field·작은 비중', '새 peak 합집합', '빈 영역 보충 합집합'][i] })) });
+    const arm = ctx.control('Detector composition', '검출기 구성', { type: 'select', value: '0', options: tailRecords.map((r, i) => ({ value: String(i), en: r[0], ko: ['Primary (기존 threshold)', 'Primary (엄격한 threshold)', '세 번째 field (작은 비중)', '새 peak 합집합', '빈 영역 보충 합집합'][i] })) });
     const share = ctx.control('Assumed tail share', '가정한 tail 비율', { type: 'range', min: 0, max: 1, step: .01, value: .1 });
     const delta = ctx.metric('Movie-count mixture Δ', '영상 수 가중 혼합 Δ'), boundary = ctx.metric('Zero-crossing tail share', '0이 되는 tail 비율');
     ctx.onChange(() => {
@@ -200,7 +200,7 @@
       change.textContent = `${r.weightedDelta >= 0 ? '+' : ''}${ctx.format(r.weightedDelta)}`; boundary.textContent = ctx.format(r.precisionBoundary, 3);
       clear(ctx); ctx.view.append(ctx.plot({ x: [0, 1], y: [0, 1], xLabel: 'Starting J', yLabel: 'Precision', title: ctx.text('Precision required by the starting Jaccard', '출발 Jaccard에 따른 필요 precision'), series: [{ points: Array.from({ length: 51 }, (_, i) => [i / 50, (i / 50) / (1 + i / 50)]), color: 'blue', label: 'J / (1 + J)' }, { points: [[0, number(precision)], [1, number(precision)]], color: 'gold', dash: true, label: ctx.text('Added precision', '추가 precision') }], markers: [{ x: r.start, y: r.precisionBoundary, color: 'blue', label: `J=${ctx.format(r.start, 3)}` }] }));
       ctx.view.append(ctx.table([ctx.text('Counts', '사건 수'), 'TP', 'FP', 'FN', 'J'], [[ctx.text('Before', '전'), ...counts, ctx.format(r.start)], [ctx.text('After expected additions', '추가 후 기대 사건 수'), counts[0] + r.recovered, ctx.format(counts[1] + r.addedFP, 1), counts[2] - r.recovered, ctx.format(r.next)]]));
-      ctx.status.textContent = ctx.text('Additional true events recover existing FN; false-event counts may be fractional expectations at the chosen precision. Existing matches and all edge/node terms stay fixed.', '추가 true event는 기존 FN을 복원합니다. 선택한 precision에 따른 false event 수는 소수인 기대값일 수 있습니다. 기존 사건 매칭과 edge·node 항은 고정했습니다.');
+      ctx.status.textContent = ctx.text('Additional true events recover existing FN; false-event counts may be fractional expectations at the chosen precision. Existing matches and all edge/node terms stay fixed.', '추가 true event는 기존 FN을 복원합니다. 선택한 precision에 따른 false event 수는 소수인 기대값일 수 있습니다. 기존 사건 매칭과 edge와 node 항은 고정했습니다.');
     });
   });
 
@@ -208,7 +208,7 @@
     const background = ctx.control('Primary background logit', 'Primary 배경 logit', { type: 'range', min: -16, max: -4, step: .5, value: -14.5 });
     const width = ctx.control('Secondary peak width', 'Secondary peak 폭', { type: 'range', min: 1, max: 5, step: .25, value: 3 });
     const weight = ctx.control('Secondary blend weight', 'Secondary 혼합 비중', { type: 'range', min: 0, max: 1, step: .025, value: .475 });
-    const align = ctx.control('Whole-frame mean / standard-deviation alignment', '전체 frame 평균·표준편차 정렬', { type: 'checkbox', value: true });
+    const align = ctx.control('Whole-frame mean / standard-deviation alignment', '전체 frame 평균과 표준편차 정렬', { type: 'checkbox', value: true });
     const count = ctx.metric('Peaks: primary / blended', 'Peak: primary / 혼합'), means = ctx.metric('Mean logits P / S', '평균 logit P / S');
     ctx.onChange(() => {
       const positions = Array.from({ length: 81 }, (_, i) => i), centers = [15, 40, 65];
@@ -247,8 +247,8 @@
       source.disabled = !usesPlugin;
       clear(ctx); question.textContent = ctx.text(...questions[arm.value]);
       const settings = arm.value === 'adapt' ? 'θᴅ' : arm.value === 'new' ? 'θ₁' : 'θ₀', components = arm.value === 'new' ? ['A₀', 'B₁', 'C₁'] : ['A₀', 'B₀', 'C₀'];
-      ctx.view.append(ctx.table([ctx.text('Detector', '검출기'), ctx.text('Association', 'Association'), ctx.text('Graph policy', 'Graph 정책'), ctx.text('Operating choices', '운영 설정'), 'D'], [[...components, settings, usesPlugin ? source.value : '—']]));
-      if (usesPlugin) paragraph(ctx, source.value === 'proposals' ? 'New proposals change the population seen by the linker. Test candidate usefulness separately from a particular frozen linker’s compatibility.' : source.value === 'features' ? 'A new scale changes what downstream thresholds mean. A declared training-side calibration tests a specific compatibility hypothesis.' : 'Division evidence needs a consumer that preserves compatible forks through relinking, pruning and serialization.', source.value === 'proposals' ? '새 제안은 linker가 보는 모집단을 바꿉니다. 후보의 유용성과 특정 고정 linker의 호환성을 나누어 시험합니다.' : source.value === 'features' ? '척도가 달라지면 후속 threshold의 의미도 바뀝니다. 학습 측에서 선언한 calibration은 구체적인 호환성 가설을 시험합니다.' : '분열 증거를 쓰려면 재연결·pruning·직렬화를 거쳐 호환되는 fork를 유지하는 consumer가 필요합니다.');
+      ctx.view.append(ctx.table([ctx.text('Detector', '검출기'), ctx.text('Association', 'Association'), ctx.text('Graph policy', 'Graph 정책'), ctx.text('Operating choices', '운영 설정'), 'D'], [[...components, settings, usesPlugin ? source.value : '-']]));
+      if (usesPlugin) paragraph(ctx, source.value === 'proposals' ? 'New proposals change the population seen by the linker. Test candidate usefulness separately from a particular frozen linker’s compatibility.' : source.value === 'features' ? 'A new scale changes what downstream thresholds mean. A declared training-side calibration tests a specific compatibility hypothesis.' : 'Division evidence needs a consumer that preserves compatible forks through relinking, pruning and serialization.', source.value === 'proposals' ? '새 제안은 linker가 보는 모집단을 바꿉니다. 후보의 유용성과 특정 고정 linker의 호환성을 나누어 시험합니다.' : source.value === 'features' ? '척도가 달라지면 후속 threshold의 의미도 바뀝니다. 학습 측에서 선언한 calibration은 구체적인 호환성 가설을 시험합니다.' : '분열 증거를 쓰려면 재연결, pruning, 직렬화를 거쳐 호환되는 fork를 유지하는 consumer가 필요합니다.');
       ctx.status.textContent = ctx.text('This is an experiment-design schematic. Changing the arm states what is tested; it assigns no score to an unrun alternative. Refitting a learned head changes a component, rather than only θ.', '실험 설계의 모식도입니다. 실험군 변경은 무엇을 시험하는지 정하며, 미실행 대안의 점수를 만들지 않습니다. 학습된 head를 다시 맞추는 것은 θ 조정만이 아니라 component 변경입니다.');
     });
   });

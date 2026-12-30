@@ -19,7 +19,7 @@ image:
   hide_caption: true
 ---
 
-[Read in English]({{ site.baseurl }}/posts/Sorting-From-Scratch/) · [직접 실행하는 Python notebook]({{ site.baseurl }}/assets/notebooks/sorting-from-scratch-ko.ipynb) · [Python 구현 모음]({{ site.baseurl }}/assets/code/sorting-reference.py)
+[Read in English]({{ site.baseurl }}/posts/Sorting-From-Scratch/) / [직접 실행하는 Python notebook]({{ site.baseurl }}/assets/notebooks/sorting-from-scratch-ko.ipynb) / [Python 구현 모음]({{ site.baseurl }}/assets/code/sorting-reference.py)
 
 `[7, 2, 5, 2, 9, 1, 8, 3]`을 작은 수부터 나열하기는 어렵지 않습니다. 숫자가 만 개, 백만 개로 늘어나면 어떨까요? 같은 결과를 얻는 데 컴퓨터가 얼마나 많은 일을 해야 하는지는 정렬 방법에 따라 크게 달라집니다.
 
@@ -90,7 +90,7 @@ $$
 | $r$ | 이미 정렬된 run의 수. |
 {: .sorting-compact-table }
 
-**Unit-cost comparison model**에서는 key 두 개의 비교, record reference 하나의 읽기·쓰기, 크기가 제한된 index의 계산을 각각 $O(1)$로 봅니다. 이 연산들이 실제 CPU에서 모두 같은 시간이 걸린다는 뜻은 아닙니다. 긴 문자열을 비교하려면 여러 글자를 읽어야 할 수 있고, 매우 큰 정수의 비교 비용은 bit 수에 따라 달라집니다.
+**Unit-cost comparison model**에서는 key 두 개의 비교, record reference 하나의 읽기와 쓰기, 크기가 제한된 index의 계산을 각각 $O(1)$로 봅니다. 이 연산들이 실제 CPU에서 모두 같은 시간이 걸린다는 뜻은 아닙니다. 긴 문자열을 비교하려면 여러 글자를 읽어야 할 수 있고, 매우 큰 정수의 비교 비용은 bit 수에 따라 달라집니다.
 
 Deterministic algorithm이 입력 $A$를 처리하는 데 필요한 작업량을 $T(A)$라고 하면, best case와 worst case는 다음과 같이 정의합니다.
 
@@ -164,7 +164,7 @@ $$
 \tag{6}
 $$
 
-Fisher–Yates shuffle 한 번의 비용은 $\Theta(n)$입니다. 정렬 여부를 확인하는 scan은 최대 $O(n)$이 걸립니다. 정렬되지 않았다는 것을 scan 도중에 알아내더라도, 배열을 섞는 데 이미 linear time을 썼습니다. 따라서 처음에 정렬되지 않은 distinct-key 입력의 expected total time은 $\Theta(n\,n!)$입니다. 처음부터 정렬돼 있었다면 한 번의 검사로 끝나므로 $\Theta(n)$입니다.
+Fisher-Yates shuffle 한 번의 비용은 $\Theta(n)$입니다. 정렬 여부를 확인하는 scan은 최대 $O(n)$이 걸립니다. 정렬되지 않았다는 것을 scan 도중에 알아내더라도, 배열을 섞는 데 이미 linear time을 썼습니다. 따라서 처음에 정렬되지 않은 distinct-key 입력의 expected total time은 $\Theta(n\,n!)$입니다. 처음부터 정렬돼 있었다면 한 번의 검사로 끝나므로 $\Theta(n)$입니다.
 
 Worst case를 “$n!$번”으로 생각하면 안 됩니다. **유한한 횟수로 upper bound를 정할 수 없기 때문입니다.** 어떤 유한한 $m$을 골라도 $(1-p)^m>0$이므로, 그만큼 섞고도 실패할 확률이 남습니다. 이상적인 independent shuffle은 확률 1로 종료하지만, 정해진 횟수 안에 성공한다고 보장할 수는 없습니다. 같은 key가 여러 개라면 정렬 조건을 만족하는 labeled permutation도 여러 개가 되어 성공 확률이 달라집니다.
 
@@ -684,7 +684,7 @@ $$
 
 예를 들어 정렬 순위가 `2`와 `5`인 두 record를 보겠습니다. 그 사이에는 순위 `2, 3, 4, 5`가 있습니다. 이 중 `3`이나 `4`가 먼저 pivot이 되면 두 record는 서로 다른 recursive call로 넘어가므로 이후에 직접 비교될 일이 없습니다. `2`나 `5`가 먼저 pivot이 되면 다른 끝점과 비교합니다. 네 순위가 먼저 pivot으로 뽑힐 확률은 같으므로, 이 두 record를 비교할 확률은 $2/4$입니다. 위 식은 이 확률을 모든 pair에 대해 더한 것입니다. 덕분에 가능한 recursion tree를 하나씩 나열하지 않고도 expected comparison count를 구할 수 있습니다.
 
-$H_n$이 logarithmic하게 증가하는 이유는 calculus 없이도 확인할 수 있습니다. Index 2–3, 4–7, 8–15처럼 항들을 묶어 보겠습니다. 완성된 block마다 항 수는 두 배가 되고 각 항의 크기는 절반 정도가 되므로, block의 합은 $1/2$과 $1$ 사이에 있습니다. 이런 block이 $\Theta(\log n)$개 있습니다. 마지막에 남는 불완전한 block의 합도 최대 1이므로, 전체 harmonic sum은 logarithmic하게 증가합니다.
+$H_n$이 logarithmic하게 증가하는 이유는 calculus 없이도 확인할 수 있습니다. Index 2-3, 4-7, 8-15처럼 항들을 묶어 보겠습니다. 완성된 block마다 항 수는 두 배가 되고 각 항의 크기는 절반 정도가 되므로, block의 합은 $1/2$과 $1$ 사이에 있습니다. 이런 block이 $\Theta(\log n)$개 있습니다. 마지막에 남는 불완전한 block의 합도 최대 1이므로, 전체 harmonic sum은 logarithmic하게 증가합니다.
 
 모든 key가 같으면 3-way partition 한 번으로 처리가 끝나고, 양쪽 recursive call에 남는 record가 없습니다. 따라서 중복을 허용한 입력 전체에서 best case는 $\Theta(n)$입니다. Key가 모두 다른 입력만 고려할 때의 best case인 $\Theta(n\log n)$과는 구분해야 합니다.
 
@@ -843,7 +843,7 @@ $$
 
 Key가 $\{0,\ldots,K-1\}$ 범위의 정수라면 그 값을 array index로 바로 쓸 수 있습니다. 먼저 histogram으로 각 key의 개수를 셉니다. 그다음 prefix sum으로 key별 record를 넣을 위치를 계산합니다.
 
-Key가 `[2, 0, 2, 1, 0]`이면 count는 `[2, 1, 2]`입니다. 시작 위치는 `[0, 2, 3]`이 됩니다. 0 두 개가 index 0–1을 차지하고, 1 하나가 index 2, 2 두 개가 index 3–4를 차지하기 때문입니다.
+Key가 `[2, 0, 2, 1, 0]`이면 count는 `[2, 1, 2]`입니다. 시작 위치는 `[0, 2, 3]`이 됩니다. 0 두 개가 index 0-1을 차지하고, 1 하나가 index 2, 2 두 개가 index 3-4를 차지하기 때문입니다.
 
 Count는 각 key가 **몇 개 있는지**, offset은 그 key를 넣을 구간이 **어디서 시작하는지**를 나타냅니다. Key `2`의 첫 위치를 구하려면 `0`과 `1`의 개수를 더하면 됩니다. 이 record들이 모두 `2`보다 앞에 와야 하기 때문입니다. 여기에 `2`의 개수까지 더하면 시작 위치가 아니라 해당 구간 바로 다음의 index가 나옵니다.
 
@@ -915,7 +915,7 @@ $$
 
 Counting sort가 입력 크기 $n$에 대해 linear time에 끝나려면 key 범위 $K$가 $K=O(n)$을 만족해야 합니다. ID가 다섯 개뿐이어도 값이 0부터 백만까지 흩어져 있으면 위 구현에는 histogram slot이 1,000,001개나 필요합니다. Key가 넓은 범위에 드문드문 있으면 대부분의 공간이 비게 되지요.
 
-음수가 있어도 최솟값 $m$을 알고 있으면 모든 key에서 이 값을 빼면 됩니다. `key(item) - m`을 index로 쓰고, 범위는 $K=\max k-\min k+1$로 잡습니다. Array index만 바뀔 뿐 key 사이의 대소관계는 유지됩니다. 숫자만 정렬한다면 histogram의 count만큼 각 숫자를 output에 써도 됩니다. 하지만 record 전체와 stability를 유지하려면 위처럼 각 record를 제자리에 넣는 scatter가 필요합니다. Prefix count와 scatter는 [Princeton의 key-indexed counting·radix 자료](https://www.cs.princeton.edu/courses/archive/fall12/cos226/lectures/51StringSorts-2x2.pdf)에서도 핵심 연산입니다.
+음수가 있어도 최솟값 $m$을 알고 있으면 모든 key에서 이 값을 빼면 됩니다. `key(item) - m`을 index로 쓰고, 범위는 $K=\max k-\min k+1$로 잡습니다. Array index만 바뀔 뿐 key 사이의 대소관계는 유지됩니다. 숫자만 정렬한다면 histogram의 count만큼 각 숫자를 output에 써도 됩니다. 하지만 record 전체와 stability를 유지하려면 위처럼 각 record를 제자리에 넣는 scatter가 필요합니다. Prefix count와 scatter는 [Princeton의 key-indexed counting과 radix 자료](https://www.cs.princeton.edu/courses/archive/fall12/cos226/lectures/51StringSorts-2x2.pdf)에서도 핵심 연산입니다.
 
 ## 14. LSD radix sort: digit별 stable 정렬 <span class="sorting-section-anchor" id="14-lsd-radix-sort-한-자리씩-맞춘-순서를-다음-pass까지-유지하기"></span>
 
@@ -995,7 +995,7 @@ Signed integer도 값의 범위를 알면 모든 key에서 같은 최솟값을 �
 
 {% include interactive/article-lab.html id="sorting-distribution" %}
 
-전체 key를 한 번에 처리하는 counting sort와 base 2·10의 stable LSD pass를 비교해 보세요. Label을 따라가면 digit이 같은 record 사이에서 이전 순서가 유지되는지 확인할 수 있습니다. Key 비교를 줄였다고 다른 비용까지 없어지는 것은 아닙니다. Histogram 갱신, prefix sum 계산, record 쓰기에도 비용이 듭니다.
+전체 key를 한 번에 처리하는 counting sort와 base 2, 10의 stable LSD pass를 비교해 보세요. Label을 따라가면 digit이 같은 record 사이에서 이전 순서가 유지되는지 확인할 수 있습니다. Key 비교를 줄였다고 다른 비용까지 없어지는 것은 아닙니다. Histogram 갱신, prefix sum 계산, record 쓰기에도 비용이 듭니다.
 
 ## 15. Bucket sort: 구간을 나누는 방법과 input distribution <span class="sorting-section-anchor" id="15-bucket-sort-어떤-입력에서-평균적으로-빠른가"></span>
 
@@ -1071,7 +1071,8 @@ Bucket 크기의 제곱을 보면 input distribution이 왜 중요한지 알 수
 
 ## 16. Hybrid sort: 여러 알고리즘을 함께 쓰는 이유 <span class="sorting-section-anchor" id="16-실제-정렬-구현은-여러-방법을-조합한다"></span>
 
-### 16.1 Python sort: run·Timsort·Powersort <span class="sorting-section-anchor" id="161-python-sort-stability와-이미-정렬된-run-활용하기"></span>
+### 16.1 Python sort: run, Timsort, Powersort <span class="sorting-section-anchor" id="161-python-sort-stability와-이미-정렬된-run-활용하기"></span>
+{: id="161-python-sort-runtimsortpowersort-"}
 
 일반적인 Python 프로그램에서는 `sorted(records, key=...)`나 `records.sort(key=...)`를 쓰면 됩니다. `sorted`는 새 list를 반환하고, `list.sort()`는 원래 list를 바꾼 뒤 `None`을 반환합니다. Python은 record마다 key function을 한 번만 호출하며 stable sort를 보장합니다. 이는 앞서 작성한 짧은 예제 함수의 특성이 아니라 Python API가 보장하는 동작입니다. [Python Sorting HOWTO](https://docs.python.org/3/howto/sorting.html).
 
@@ -1109,7 +1110,8 @@ Depth threshold는 $\log n$에 비례하도록 정합니다. Heapsort로 전환�
 
 실제 입력을 처리하다 보면 작은 partition, 중복 key, 이미 정렬된 run, 비교 비용이 큰 key 등 여러 조건을 만나게 됩니다. 하나의 알고리즘만 고집하기보다 구간의 크기와 특성에 맞는 방법을 조합하는 편이 유리할 수 있습니다.
 
-## 17. Sorting network·gap sequence와 cost model <span class="sorting-section-anchor" id="17-조금-색다른-정렬-무엇을-줄이고-있는-걸까"></span>
+## 17. Sorting network, gap sequence와 cost model <span class="sorting-section-anchor" id="17-조금-색다른-정렬-무엇을-줄이고-있는-걸까"></span>
+{: id="17-sorting-networkgap-sequence와-cost-model-"}
 
 <details markdown="1">
 <summary>Bitonic network, Shell sort, stooge sort, sleep sort</summary>
@@ -1247,7 +1249,8 @@ $$
 
 Quadratic time보다도 느립니다. Recursion을 사용한다고 항상 효율적인 divide-and-conquer가 되는 것은 아닙니다. Subproblem의 개수와 크기, 그리고 서로 얼마나 겹치는지가 전체 비용을 결정합니다.
 
-### 17.4 Sleep sort: timer·scheduling·key의 크기 <span class="sorting-section-anchor" id="sleep-sort--scheduling--"></span>
+### 17.4 Sleep sort: timer, scheduling, key의 크기 <span class="sorting-section-anchor" id="sleep-sort--scheduling--"></span>
+{: id="sleep-sort-timerschedulingkey--"}
 
 숫자마다 task를 하나 만들고, 그 값에 비례하는 시간만큼 sleep한 뒤 출력하게 하는 방법도 있습니다. Sleep sort라는 이름의 장난스러운 아이디어입니다. 값의 순서를 결정하는 일을 timer, scheduler, output synchronization에 맡긴 셈입니다. 값이 서로 가까우면 task가 깨어나는 순서가 뒤집힐 수 있습니다. 음수와 큰 값을 어떻게 처리할지, timer resolution과 thread 생성 비용은 어떻게 고려할지도 정해야 합니다.
 
@@ -1272,7 +1275,7 @@ Quadratic time보다도 느립니다. Recursion을 사용한다고 항상 효율
 | Binary heap, early-stop sift | 모든 key가 같으면 $\Theta(n)$ | $\Theta(n\log n)$ | $\Theta(n\log n)$ | $O(1)$ | No |
 | Stable counting | $\Theta(n+K)$ | Parameter 값이 같으면 왼쪽과 동일 | $\Theta(n+K)$ | $\Theta(n+K)$ | Yes |
 | LSD radix | $\Theta(n+d(n+b))$ | $d,b$를 고정하면 왼쪽과 동일 | Parameter 값이 같으면 왼쪽과 동일 | $O(n+b)$ | Yes |
-| Insertion-bucket | 각 bucket 안이 정렬돼 있으면 $\Theta(n+k)$ | Bucket index가 independent·uniform이고 $k=\Theta(n)$이면 expected time $\Theta(n)$ | $\Theta(n^2+k)$ | $\Theta(n+k)$ | Yes |
+| Insertion-bucket | 각 bucket 안이 정렬돼 있으면 $\Theta(n+k)$ | Bucket index가 independent/uniform이고 $k=\Theta(n)$이면 expected time $\Theta(n)$ | $\Theta(n^2+k)$ | $\Theta(n+k)$ | Yes |
 {: .sorting-summary-table }
 
 표에서 quicksort의 expected time은 입력을 무작위로 뽑아 구한 평균이 아닙니다. 입력은 고정하고, random pivot을 고르는 과정에 대해 구한 값입니다. Quicksort와 heapsort의 입력을 서로 다른 key로 제한하면 best-case time도 $\Theta(n\log n)$입니다. Bucket sort의 $k$는 key function이 아니라 bucket 수이고, counting sort의 $K$는 가능한 정수 key의 수입니다. 길이가 0이나 1인 입력은 별도로 처리하는 boundary case이지, 다른 asymptotic bound를 뜻하지 않습니다.
@@ -1281,11 +1284,12 @@ Quadratic time보다도 느립니다. Recursion을 사용한다고 항상 효율
 
 평균 비교 횟수의 작은 차이보다 stability, 메모리 사용량, worst-case guarantee, 비교 한 번의 비용이 더 중요할 때도 있습니다. Benchmark에서는 record와 key, input distribution, 출력 조건을 맞춰야 합니다. 작은 정수 배열 하나에서 빨랐던 구현이 모든 입력에서 더 빠르다고 단정할 수는 없습니다.
 
-## 19. 연습문제: stability·time complexity·invariant <span class="sorting-section-anchor" id="19-그림으로-풀어-보는-다섯-문제"></span>
+## 19. 연습문제: stability, time complexity, invariant <span class="sorting-section-anchor" id="19-그림으로-풀어-보는-다섯-문제"></span>
+{: id="19-연습문제-stabilitytime-complexityinvariant-"}
 
 다섯 문제에서 정렬 결과가 지켜야 할 조건, 필요한 최소 작업량, partition 후의 구간, key 범위에 대한 가정, loop invariant를 확인해 보세요. 각 문제의 입력 그림과 조건을 보고 판단해야 합니다. 숫자의 순서만 맞아도 stability나 one-pass classification 조건은 어길 수 있습니다.
 
-답을 고르면 **선택한 보기**가 맞거나 틀린 이유가 나옵니다. 힌트에서는 정답 대신 확인해야 할 조건을 알려 줍니다. 이전·다음 문제로 이동해도 선택한 답은 유지되고, Reset을 누르면 초기화됩니다. 종이에 풀고 싶다면 아래에 모아 둔 입력 그림을 이용하면 됩니다.
+답을 고르면 **선택한 보기**가 맞거나 틀린 이유가 나옵니다. 힌트에서는 정답 대신 확인해야 할 조건을 알려 줍니다. 이전/다음 문제로 이동해도 선택한 답은 유지되고, Reset을 누르면 초기화됩니다. 종이에 풀고 싶다면 아래에 모아 둔 입력 그림을 이용하면 됩니다.
 
 {% include interactive/article-lab.html id="sorting-quiz" %}
 
@@ -1323,7 +1327,7 @@ $$
 
 브라우저에서는 이 세 가지 선택을 여덟 test case로 검사합니다. 임의의 Python 코드를 실행하는 방식은 아닙니다. 각 결과를 펼치면 입력, 실행 결과, 정답과 함께 마지막 pointer 위치, iteration 수, record 쓰기 횟수가 나옵니다. 숫자가 우연히 정렬됐더라도 마지막 record를 분류하지 않았다면 FAIL입니다. LIMIT는 iteration 안전 한도에 도달했다는 뜻이고, INVARIANT는 pointer 관계가 잘못됐다는 뜻입니다.
 
-[Python starter]({{ site.baseurl }}/assets/code/sorting-code-test.py)에는 counter와 안전장치가 구현돼 있어 그대로 실행할 수 있습니다. TODO로 표시한 세 가지 선택 중 일부는 일부러 틀리게 해 두었습니다. TODO 1–3을 모두 확인하고 잘못된 선택을 고친 뒤 테스트를 다시 실행하면 됩니다. Notebook에도 같은 starter와 테스트, 별도의 reference solution이 들어 있습니다. 처음 설정으로도 여덟 test case 중 세 개는 통과합니다. 몇 개를 통과했다고 끝내지 말고, 여덟 개를 모두 통과시킨 뒤 invariant를 이용해 다른 입력에서도 성립하는 이유를 설명해 보세요.
+[Python starter]({{ site.baseurl }}/assets/code/sorting-code-test.py)에는 counter와 안전장치가 구현돼 있어 그대로 실행할 수 있습니다. TODO로 표시한 세 가지 선택 중 일부는 일부러 틀리게 해 두었습니다. TODO 1-3을 모두 확인하고 잘못된 선택을 고친 뒤 테스트를 다시 실행하면 됩니다. Notebook에도 같은 starter와 테스트, 별도의 reference solution이 들어 있습니다. 처음 설정으로도 여덟 test case 중 세 개는 통과합니다. 몇 개를 통과했다고 끝내지 말고, 여덟 개를 모두 통과시킨 뒤 invariant를 이용해 다른 입력에서도 성립하는 이유를 설명해 보세요.
 
 <details markdown="1">
 <summary>Reference solution과 termination proof</summary>
@@ -1371,10 +1375,10 @@ Linear time에 끝나는 이유는 각 record를 정해진 세 종류 중 하나
 
 ## 참고문헌
 
-- [Sedgewick·Wayne, elementary sorting methods](https://algs4.cs.princeton.edu/21elementary/): selection, insertion, Shell sort와 구현 조건.
-- [Princeton Merge API](https://algs4.cs.princeton.edu/code/javadoc/edu/princeton/cs/algs4/Merge.html): stable merge의 time·space complexity.
-- [Sedgewick·Wayne, quicksort](https://algs4.cs.princeton.edu/23quicksort/index.php): partition과 같은 key의 처리.
-- [Sedgewick·Wayne, priority queues](https://algs4.cs.princeton.edu/24pq/): binary heap, bottom-up build, heapsort.
+- [Sedgewick과 Wayne, elementary sorting methods](https://algs4.cs.princeton.edu/21elementary/): selection, insertion, Shell sort와 구현 조건.
+- [Princeton Merge API](https://algs4.cs.princeton.edu/code/javadoc/edu/princeton/cs/algs4/Merge.html): stable merge의 time/space complexity.
+- [Sedgewick과 Wayne, quicksort](https://algs4.cs.princeton.edu/23quicksort/index.php): partition과 같은 key의 처리.
+- [Sedgewick과 Wayne, priority queues](https://algs4.cs.princeton.edu/24pq/): binary heap, bottom-up build, heapsort.
 - [MIT 6.006, lower bounds and linear-time sorting](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-7-counting-sort-radix-sort-lower-bounds-for-sorting/): comparison model, counting, radix.
 - [Princeton string-sorting lecture](https://www.cs.princeton.edu/courses/archive/fall12/cos226/lectures/51StringSorts-2x2.pdf): key-indexed counting과 LSD radix.
 - [Python Sorting HOWTO](https://docs.python.org/3/howto/sorting.html): stability, key function, Python API.

@@ -3,9 +3,9 @@
 <desc id="desc">A single change adds 912 bits to the repeat-flag stream. It adds 16 bits to the packet made using a shared language model.</desc>
 <rect x="0" y="0" width="460" height="330" rx="0" fill="#fbfbfa"/>
 <rect x="19" y="14" width="19" height="19" rx="1" fill="#233e54"/>
-<text x="48" y="31" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#222c34">8 · 8 · 8</text>
+<text x="48" y="31" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#222c34">8, 8, 8</text>
 <rect x="165" y="14" width="19" height="19" rx="1" fill="#895638"/>
-<text x="194" y="31" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#222c34">8 · 8 · 9</text>
+<text x="194" y="31" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#222c34">8, 8, 9</text>
 <text x="439" y="31" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#4d5b67">bits</text>
 <path d="M19 46 H441" stroke="#c5cdd2" stroke-width="1" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
 <text x="19" y="72" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">Original UTF-8</text>

@@ -91,7 +91,7 @@ L 301.392 130.248
     <text style="font-size: 14px; font-family: 'Arial'; text-anchor: start; fill: #183044" x="29.808" y="159.807596" transform="rotate(-0 29.808 159.807596)">FastAPI</text>
    </g>
    <g id="text_7">
-    <text style="font-size: 14px; font-family: 'Arial'; text-anchor: end; fill: #183044" x="301.392" y="159.807596" transform="rotate(-0 301.392 159.807596)">67 · 51.9%</text>
+    <text style="font-size: 14px; font-family: 'Arial'; text-anchor: end; fill: #183044" x="301.392" y="159.810877" transform="rotate(-0 301.392 159.810877)">67 (51.9%)</text>
    </g>
    <g id="patch_3">
     <path d="M 29.808 182.993434 
@@ -105,7 +105,7 @@ z
     <text style="font-size: 14px; font-family: 'Arial'; text-anchor: start; fill: #183044" x="29.808" y="228.981936" transform="rotate(-0 29.808 228.981936)">Rich</text>
    </g>
    <g id="text_9">
-    <text style="font-size: 14px; font-family: 'Arial'; text-anchor: end; fill: #183044" x="301.392" y="228.981936" transform="rotate(-0 301.392 228.981936)">48 · 37.2%</text>
+    <text style="font-size: 14px; font-family: 'Arial'; text-anchor: end; fill: #183044" x="301.392" y="228.985217" transform="rotate(-0 301.392 228.985217)">48 (37.2%)</text>
    </g>
    <g id="patch_4">
     <path d="M 29.808 252.167774 
@@ -119,7 +119,7 @@ z
     <text style="font-size: 14px; font-family: 'Arial'; text-anchor: start; fill: #183044" x="29.808" y="298.156275" transform="rotate(-0 29.808 298.156275)">Requests</text>
    </g>
    <g id="text_11">
-    <text style="font-size: 14px; font-family: 'Arial'; text-anchor: end; fill: #183044" x="301.392" y="298.156275" transform="rotate(-0 301.392 298.156275)">13 · 10.1%</text>
+    <text style="font-size: 14px; font-family: 'Arial'; text-anchor: end; fill: #183044" x="301.392" y="298.159557" transform="rotate(-0 301.392 298.159557)">13 (10.1%)</text>
    </g>
    <g id="patch_5">
     <path d="M 29.808 321.342113 
@@ -133,7 +133,7 @@ z
     <text style="font-size: 14px; font-family: 'Arial'; text-anchor: start; fill: #183044" x="29.808" y="367.330615" transform="rotate(-0 29.808 367.330615)">HTTPX</text>
    </g>
    <g id="text_13">
-    <text style="font-size: 14px; font-family: 'Arial'; text-anchor: end; fill: #183044" x="301.392" y="367.330615" transform="rotate(-0 301.392 367.330615)">1 · 0.8%</text>
+    <text style="font-size: 14px; font-family: 'Arial'; text-anchor: end; fill: #183044" x="301.392" y="367.333896" transform="rotate(-0 301.392 367.333896)">1 (0.8%)</text>
    </g>
    <g id="patch_6">
     <path d="M 29.808 390.516453 
@@ -149,7 +149,7 @@ z
    <text style="font-weight: 700; font-size: 19px; font-family: 'Arial'; fill: #183044" transform="translate(23.184 52.965188)">by repository</text>
   </g>
   <g id="text_15">
-   <text style="font-size: 13.5px; font-family: 'Arial'; fill: #5c6d78" transform="translate(23.184 74.827125)">129 tasks · 4 Python projects</text>
+   <text style="font-size: 13.5px; font-family: 'Arial'; fill: #5c6d78" transform="translate(23.184 74.827125)">129 tasks in 4 Python projects</text>
    <text style="font-size: 13.5px; font-family: 'Arial'; fill: #5c6d78" transform="translate(23.184 91.918441)">Inventory: 25 September 2026</text>
   </g>
   <g id="text_16">

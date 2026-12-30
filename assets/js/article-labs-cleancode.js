@@ -165,14 +165,14 @@
   const paragraph = (ctx, en, ko, attrs = {}) => ctx.el('p', attrs, ctx.text(en, ko));
   function codeBlock(ctx, code, title) { return ctx.el('div', { class: 'cc-code' }, [title ? ctx.el('strong', {}, title) : null, ctx.el('pre', { tabindex: '0' }, ctx.el('code', {}, code))]); }
   function stateCard(ctx, state, title) {
-    return ctx.el('section', { class: 'cc-state-card', 'aria-label': title }, [ctx.el('strong', {}, title), ctx.el('p', {}, `${ctx.text('Capacity', '정원')}: ${state.capacity}`), ...[['confirmed', state.confirmed, 'Confirmed', '확정'], ['waiting', state.waiting, 'Waiting · FIFO →', '대기 · FIFO →']].map(([key, values, en, ko]) => ctx.el('div', { class: 'cc-lane' }, [ctx.el('span', { class: 'cc-lane-label' }, ctx.text(en, ko)), ctx.el('div', { class: 'cc-tokens', 'data-list': key }, values.length ? values.map((id, i) => ctx.el('span', { class: 'cc-token', 'aria-label': `${id}, ${i + 1}` }, id)) : ctx.el('span', { class: 'cc-empty' }, '∅'))]))]);
+    return ctx.el('section', { class: 'cc-state-card', 'aria-label': title }, [ctx.el('strong', {}, title), ctx.el('p', {}, `${ctx.text('Capacity', '정원')}: ${state.capacity}`), ...[['confirmed', state.confirmed, 'Confirmed', '확정'], ['waiting', state.waiting, 'Waiting (FIFO →)', '대기 (FIFO →)']].map(([key, values, en, ko]) => ctx.el('div', { class: 'cc-lane' }, [ctx.el('span', { class: 'cc-lane-label' }, ctx.text(en, ko)), ctx.el('div', { class: 'cc-tokens', 'data-list': key }, values.length ? values.map((id, i) => ctx.el('span', { class: 'cc-token', 'aria-label': `${id}, ${i + 1}` }, id)) : ctx.el('span', { class: 'cc-empty' }, '∅'))]))]);
   }
   function validKeys(state, keys) { return state && typeof state === 'object' && !Array.isArray(state) && Object.keys(state).sort().join(',') === keys.slice().sort().join(','); }
   function boundedIndex(value, length) { return Number.isInteger(value) && value >= 0 && value < length; }
   function selectOptions(items) { return items.map(item => ({ value: item.id, en: item.name[0], ko: item.name[1] })); }
   registerLab('cleancode-state', ctx => {
     setup(ctx);
-    const capacity = ctx.control('Capacity · fixed until Reset', '정원 · 초기화 전까지 고정', { type: 'select', value: '2', options: [1, 2, 3, 4].map(n => ({ value: String(n), en: `${n} ${n === 1 ? 'seat' : 'seats'}`, ko: `${n}명` })) });
+    const capacity = ctx.control('Capacity (fixed until Reset)', '정원 (초기화 전까지 고정)', { type: 'select', value: '2', options: [1, 2, 3, 4].map(n => ({ value: String(n), en: `${n} ${n === 1 ? 'seat' : 'seats'}`, ko: `${n}명` })) });
     const participant = ctx.control('Participant ID', '참가자 ID', { type: 'select', value: 'A', options: ids.map(value => ({ value, en: value, ko: value })) });
     const count = ctx.metric('Actions / limit', '실행한 동작 / 최대'), occupancy = ctx.metric('Confirmed / capacity', '확정 / 정원');
     let history = [], fixedCapacity = 2;
@@ -186,7 +186,7 @@
       explanation.textContent = translated(ctx, ruleText[history.length ? rule(result.previous, history[history.length - 1]) : 'start']);
       historyView.replaceChildren(ctx.el('summary', {}, ctx.text(`Action history (${history.length})`, `실행 기록 (${history.length})`)), ctx.el('ol', {}, history.map(action => ctx.el('li', {}, `${action.operation}("${action.participant_id}")`))));
       count.textContent = `${history.length} / 30`; occupancy.textContent = `${result.current.confirmed.length} / ${fixedCapacity}`;
-      ctx.status.textContent = ctx.text('A–F · capacity 1–4 · source state is preserved · Reset starts a new history.', 'A–F · 정원 1–4명 · 원본 상태 유지 · ‘초기값으로’를 누르면 새 기록을 시작합니다.');
+      ctx.status.textContent = ctx.text('IDs A-F, capacity 1-4. The original state is preserved. Reset starts a new history.', 'ID는 A-F, 정원은 1-4명입니다. 원본 상태는 유지됩니다. ‘초기값으로’를 누르면 새 기록을 시작합니다.');
       registerButton.disabled = cancelButton.disabled = history.length >= 30;
     }
     function act(operation) {
@@ -214,9 +214,9 @@
     function paint() {
       const index = snapshots.findIndex(item => item.id === step.value), item = snapshots[index];
       if (!item) return;
-      position.textContent = `${index + 1} / ${snapshots.length}`; outcome.textContent = `${item.outcome.toUpperCase()} · exit ${item.exit_code}`;
-      body.replaceChildren(paragraph(ctx, 'Saved Python execution record · no Python or pytest runs in this browser.', '저장된 Python 실행 기록 · 브라우저에서 Python이나 pytest를 실행하지 않습니다.', { class: 'cc-record-label' }), ctx.el('h4', {}, ctx.ko ? item.title.ko : item.title.en), codeBlock(ctx, item.code, ctx.text('Implementation snapshot', '구현 스냅샷')), codeBlock(ctx, item.test, ctx.text('Test snapshot', '테스트 스냅샷')), codeBlock(ctx, `${item.command}\n\n${item.output_excerpt || item.stdout}`, ctx.text('Recorded command and output', '실제 실행 명령과 출력')), paragraph(ctx, item.failure_reason.en, item.failure_reason.ko, { class: 'cc-feedback', role: 'status' }));
-      ctx.status.textContent = `Python ${records.python_version} · pytest ${records.pytest_version} · ${item.summary}`;
+      position.textContent = `${index + 1} / ${snapshots.length}`; outcome.textContent = `${item.outcome.toUpperCase()}, exit ${item.exit_code}`;
+      body.replaceChildren(paragraph(ctx, 'Saved Python execution record. No Python or pytest runs in this browser.', '저장된 Python 실행 기록입니다. 브라우저에서 Python이나 pytest를 실행하지 않습니다.', { class: 'cc-record-label' }), ctx.el('h4', {}, ctx.ko ? item.title.ko : item.title.en), codeBlock(ctx, item.code, ctx.text('Implementation snapshot', '구현 스냅샷')), codeBlock(ctx, item.test, ctx.text('Test snapshot', '테스트 스냅샷')), codeBlock(ctx, `${item.command}\n\n${item.output_excerpt || item.stdout}`, ctx.text('Recorded command and output', '실제 실행 명령과 출력')), paragraph(ctx, item.failure_reason.en, item.failure_reason.ko, { class: 'cc-feedback', role: 'status' }));
+      ctx.status.textContent = `Python ${records.python_version}, pytest ${records.pytest_version}, ${item.summary}`;
       previous.disabled = index === 0; next.disabled = index === snapshots.length - 1;
     }
     const previous = ctx.button('Previous record', '이전 기록', () => { const i = snapshots.findIndex(item => item.id === step.value); if (i > 0) { step.value = snapshots[i - 1].id; paint(); } });
@@ -227,15 +227,15 @@
   registerLab('cleancode-refactor', ctx => {
     setup(ctx);
     const selected = ctx.control('Registration input', '신청 입력', { type: 'select', value: 'at-capacity', options: selectOptions(refactorCases) });
-    const variant = ctx.control('Compare with before', '변경 전과 비교', { type: 'select', value: 'after', options: [{ value: 'after', en: 'After · guard clauses', ko: '변경 후 · guard clause' }, { value: 'faulty', en: 'Faulty · wrong boundary', ko: '오류 버전 · 잘못된 경계' }] });
+    const variant = ctx.control('Compare with before', '변경 전과 비교', { type: 'select', value: 'after', options: [{ value: 'after', en: 'After (guard clauses)', ko: '변경 후 (guard clause)' }, { value: 'faulty', en: 'Faulty (wrong boundary)', ko: '오류 버전 (잘못된 경계)' }] });
     const result = ctx.metric('Selected input', '선택한 입력');
     const body = ctx.el('div', { class: 'cc-refactor' }); ctx.view.append(body);
     function paint() {
       const comparison = compareRefactor(selected.value, variant.value);
       result.textContent = comparison.same ? ctx.text('Same returned state', '반환 상태가 같음') : ctx.text('Counterexample found', '반례 발견');
-      const codes = ctx.el('details', { class: 'cc-variants' }, [ctx.el('summary', {}, ctx.text('Compare finite JavaScript implementations', '고정된 JavaScript 구현 비교')), paragraph(ctx, 'All variants use copyState = state => ({capacity: state.capacity, confirmed: [...state.confirmed], waiting: [...state.waiting]}). Inputs have already passed the same state and ID validation.', '모든 버전은 copyState = state => ({capacity: state.capacity, confirmed: [...state.confirmed], waiting: [...state.waiting]})를 사용합니다. 입력에는 동일한 상태·ID 검증을 미리 적용합니다.'), codeBlock(ctx, refactorVariants.before, ctx.text('Before · nested branches', '변경 전 · 중첩 분기')), codeBlock(ctx, refactorVariants[variant.value], ctx.text('Selected variant', '선택한 버전'))]);
+      const codes = ctx.el('details', { class: 'cc-variants' }, [ctx.el('summary', {}, ctx.text('Compare finite JavaScript implementations', '고정된 JavaScript 구현 비교')), paragraph(ctx, 'All variants use copyState = state => ({capacity: state.capacity, confirmed: [...state.confirmed], waiting: [...state.waiting]}). Inputs have already passed the same state and ID validation.', '모든 버전은 copyState = state => ({capacity: state.capacity, confirmed: [...state.confirmed], waiting: [...state.waiting]})를 사용합니다. 입력에는 동일한 상태와 ID 검증을 미리 적용합니다.'), codeBlock(ctx, refactorVariants.before, ctx.text('Before (nested branches)', '변경 전 (중첩 분기)')), codeBlock(ctx, refactorVariants[variant.value], ctx.text('Selected variant', '선택한 버전'))]);
       body.replaceChildren(stateCard(ctx, comparison.initial, `register(state, "${comparison.participant_id}")`), ctx.el('div', { class: 'cc-state-pair' }, [stateCard(ctx, comparison.expected, ctx.text('Before result', '변경 전 결과')), stateCard(ctx, comparison.actual, ctx.text('Selected result', '선택한 버전의 결과'))]), paragraph(ctx, comparison.same ? 'These implementations return the same state for this input. This finite comparison is not a proof for every input.' : 'The workshop is exactly full. Changing >= to > confirms one extra participant: this changes the rule, so it is not a refactor.', comparison.same ? '이 입력에서는 두 구현의 반환 상태가 같습니다. 유한한 입력 비교가 모든 입력에 대한 증명은 아닙니다.' : '정원이 정확히 찬 상태입니다. >=를 >로 바꾸면 한 명을 더 확정합니다. 규칙이 달라졌으므로 refactor가 아닙니다.', { class: 'cc-feedback', role: 'status' }), codes);
-      ctx.status.textContent = ctx.text('Observable result: capacity and ordered confirmed/waiting IDs. No cleanliness score.', '관찰하는 결과: 정원과 순서가 있는 확정·대기 ID.');
+      ctx.status.textContent = ctx.text('Observable result: capacity and ordered confirmed/waiting IDs. No cleanliness score.', '관찰하는 결과: 정원과 순서가 있는 확정/대기 ID.');
     }
     ctx.onChange(paint);
     ctx.stateLink('cleancode-refactor', { read: () => ({ input: selected.value, variant: variant.value }), write: state => { if (!validKeys(state, ['input', 'variant']) || !refactorCases.some(item => item.id === state.input) || !['after', 'faulty'].includes(state.variant)) return false; selected.value = state.input; variant.value = state.variant; paint(); return true; } });
@@ -252,7 +252,7 @@
       if (!chosen.length) body.append(paragraph(ctx, 'No tests selected: none of these faults is checked.', '테스트를 선택하지 않아 어떤 오류도 검사하지 않습니다.'));
       for (const bug of bugIds) {
         const section = ctx.el('section', { class: 'cc-bug-card' }, ctx.el('h4', {}, translated(ctx, bugLabels[bug])));
-        section.append(ctx.el('ul', { class: 'cc-matrix-list' }, matrix.map(row => { const item = row.results.find(item => item.bug === bug), test = testCases.find(test => test.id === row.test); return ctx.el('li', { class: item.passed ? 'cc-pass' : 'cc-fail' }, `${item.passed ? 'PASS' : 'FAIL'} · ${translated(ctx, test.name)}`); })));
+        section.append(ctx.el('ul', { class: 'cc-matrix-list' }, matrix.map(row => { const item = row.results.find(item => item.bug === bug), test = testCases.find(test => test.id === row.test); return ctx.el('li', { class: item.passed ? 'cc-pass' : 'cc-fail' }, `${item.passed ? 'PASS' : 'FAIL'}, ${translated(ctx, test.name)}`); })));
         const failure = matrix.map(row => row.results.find(item => item.bug === bug)).find(item => !item.passed);
         if (failure) section.append(ctx.el('details', {}, [ctx.el('summary', {}, ctx.text('Exact failing counterexample', '실패한 사례 자세히 보기')), codeBlock(ctx, `${JSON.stringify(failure.initial)}\n${failure.action.operation}(state, "${failure.action.participant_id}")\n${ctx.text('Assert', '검사 대상')}: ${failure.assertion === 'source' ? ctx.text('unchanged source', '바뀌지 않은 원본') : ctx.text('returned state', '반환 상태')}\n${ctx.text(failure.assertion === 'source' ? 'Expected source state' : 'Expected returned state', failure.assertion === 'source' ? '기대 원본 상태' : '기대 반환 상태')}: ${JSON.stringify(failure.expected)}\n${ctx.text(failure.assertion === 'source' ? 'Actual source state' : 'Actual returned state', failure.assertion === 'source' ? '실제 원본 상태' : '실제 반환 상태')}:   ${JSON.stringify(failure.actual)}`)]));
         body.append(section);

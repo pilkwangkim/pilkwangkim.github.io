@@ -131,7 +131,7 @@ html[lang="ko"] .content table.biohub-table { word-break: keep-all; }
 - Competition: [BioHub - Cell Tracking During Development](https://www.kaggle.com/competitions/biohub-cell-tracking-during-development)
 - Official metric notes: [RoyerLab kaggle-cell-tracking-competition metrics.md](https://github.com/royerlab/kaggle-cell-tracking-competition/blob/main/metrics.md)
 - Previous note: [BioHub Cell Tracking Working Note 1: Learned Lineage Graphs and Metric-Aware Repair]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-1-Learned-Lineage-Graphs/)
-- Korean version: [BioHub Cell Tracking 작업 기록 2: Public 점수가 멈췄을 때 — OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
+- Korean version: [BioHub Cell Tracking 작업 기록 2: Public 점수가 멈췄을 때 - OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
 {% assign biohub_next = site.posts | where: "slug", "BioHub-Cell-Tracking-Working-Note-3-What-the-OOF-Machine-Refused" | first %}
 {% if biohub_next %}
 - Follow-up: [BioHub Cell Tracking Working Note 3: What the OOF Machine Refused]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-3-What-the-OOF-Machine-Refused/)
@@ -151,7 +151,7 @@ html[lang="ko"] .content table.biohub-table { word-break: keep-all; }
 > **About this series.** BioHub asks competitors to reconstruct cell lineage graphs from 3D microscopy movies. The labeled training set contains 199 movies from two embryos; Public scores cover 29% of the hidden test set, and Private scores cover the remaining 71%. The hidden test comes from embryos not seen in training. Each note follows the record through its stated period; later findings and retrospective comments are marked separately.
 {: .prompt-info }
 
-> **Later context — September 23, 2026.** On July 18 the division metric was patched, and the announced rescore later moved the leading Public score from about 0.970 to about 0.942. The ±0.002 Public tie rule used here was adopted on September 5–6.
+> **Later context - September 23, 2026.** On July 18 the division metric was patched, and the announced rescore later moved the leading Public score from about 0.970 to about 0.942. The ±0.002 Public tie rule used here was adopted on September 5-6.
 {: .prompt-info }
 
 Note 1 ended by asking which structural errors could be corrected on an unseen embryo. The recalibrated UNET400 anchor had reached about $$0.902$$ on Public, but further checkpoint, threshold and blend variants gave little separation. Most inherited the anchor's downstream calibration, so this plateau could not distinguish correlated model errors from calibration mismatch.
@@ -180,7 +180,7 @@ I then explored checkpoints, detection thresholds, TTA, center conditions, and m
 | Center confirmation only for ambiguous gaps | 0.901 | a narrow confirmation rule; no resolved gain over the anchor. |
 | broad Center validation of every synthetic gap | 0.898 | 0.003 below conditional confirmation; useful repairs may have been vetoed. |
 | detection-threshold brackets | 0.899 | the tested threshold brackets did not beat the anchor. |
-| shared-point association TTA | 0.899--0.900 | the tested TTA settings did not improve the calibrated graph. |
+| shared-point association TTA | 0.899-0.900 | the tested TTA settings did not improve the calibrated graph. |
 | fixed-ratio independent-seed blends | about 0.901 | the tested ratios did not beat the anchor. |
 | low-margin seed consensus | about 0.901 | the tested conditional gate did not expose a clear gain. |
 {: #biohub-table-1 .biohub-table .biohub-records style="--c1: 36%; --c2: 18%; --c3: 46%; --table-min: 0; --label1: 'experiment family'; --label2: 'representative score'; --label3: 'observation'" }

@@ -107,7 +107,7 @@ def short_range(d, compact=False):
         f.text(30, 143, "3D parabolic band", 25, d.MUTED)
         f.text(30, 181, "Fixed mass and impurity model", 25, d.MUTED)
     else:
-        f.text(35, 106, "3D parabolic band · fixed mass and impurity model", 27, d.MUTED)
+        f.text(35, 106, "3D parabolic band, fixed mass and impurity model", 27, d.MUTED)
     if compact:
         boxes = ((95, 330, 445, 270), (95, 910, 445, 270))
         heads = ((30, 225), (30, 805))
@@ -216,9 +216,9 @@ def energy_average(d, compact=False):
              ("Mobility uses a", "transport-weighted average"), compact)
     if compact:
         f.text(30, 143, "3D parabolic band", 25, d.MUTED)
-        f.text(30, 181, "Maxwell–Boltzmann occupations", 25, d.MUTED)
+        f.text(30, 181, "Maxwell-Boltzmann occupations", 25, d.MUTED)
     else:
-        f.text(35, 106, "3D parabolic band · Maxwell–Boltzmann occupations", 27, d.MUTED)
+        f.text(35, 106, "3D parabolic band, Maxwell-Boltzmann occupations", 27, d.MUTED)
     if compact:
         f.text(30, 217, "(a) Normalized energy weights", 29, weight=500)
         weight_box = (95, 410, 445, 260)

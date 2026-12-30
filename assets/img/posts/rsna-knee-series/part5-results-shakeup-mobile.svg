@@ -20459,7 +20459,7 @@ z
    <text style="font-size: 13.5px; font-family: 'DejaVu Sans'; fill: #526572" transform="translate(24.624 186.886969)">different submissions.</text>
   </g>
   <g id="text_33">
-   <text style="font-weight: 700; font-size: 13.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #183344" x="24.624" y="863.928" transform="rotate(-0 24.624 863.928)">Top-k retained: 7/10 · 84/100 · 418/500</text>
+   <text style="font-weight: 700; font-size: 13.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #183344" x="24.624" y="863.928" transform="rotate(-0 24.624 863.928)">Top-k retained: 7/10, 84/100, 418/500</text>
   </g>
   <g id="text_34">
    <text style="font-size: 11.8px; font-family: 'DejaVu Sans'; fill: #526572" transform="translate(24.624 878.38)">Private position follows the returned API order.</text>

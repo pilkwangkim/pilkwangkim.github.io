@@ -19,7 +19,7 @@ module.exports = (g, a) => {
         xlabel:'Time after input step (ps)',ylabel:'Output voltage (V)',height:350,
         series:[{points:[[0,.4],[35,.4]],color:muted,width:1.6,dash:'4 4'},
           ...loads.map(({c,color})=>({color,dash:'4 4',width:1.8,points:[[t50(c),0],[t50(c),.4]]})),
-          ...loads.map(({c,color})=>({color,name:c+' fF · '+t50(c).toFixed(2)+' ps',
+          ...loads.map(({c,color})=>({color,name:c+' fF ('+t50(c).toFixed(2)+' ps)',
             points:curve(0,35,t=>.8*Math.exp(-t/(2*c)))}))],
         dots:loads.map(({c,color})=>({x:t50(c),y:.4,color,r:6}))});
     }
@@ -33,7 +33,7 @@ module.exports = (g, a) => {
     draw:()=>plot({x:[0,10],y:[-3,3],xticks:[0,2,4,6,8,10],yticks:[-3,-2,-1,0,1,2,3],
       xlabel:'Time in stage time constants (t / τ)',ylabel:'Voltage deviation / initial deviation',height:380,
       series:[1.8,2.2].map((A,i)=>({color:i?orange:blue,dash:i?'':'7 4',
-        name:'A = '+A+(i?' · growing':' · decaying'),
+        name:'A = '+A+(i?' (growing)':' (decaying)'),
         points:curve(0,10,u=>Math.exp((A/2-1)*u)*Math.cos(Math.sqrt(3)*A*u/2),380)}))})
   });
 
@@ -86,8 +86,8 @@ module.exports = (g, a) => {
       const root=(Math.sqrt(3)-1)/2.5;
       return plot({x:[0,.55],y:[-.42,.6],xticks:[0,.1,.2,.3,.4,.5],yticks:[-.4,-.2,0,.2,.4,.6],
         xlabel:'Trial voltage (V)',ylabel:'Current residual (mA)',height:369,
-        series:[{name:'DC · 0.400 V',points:curve(0,.55,dc),color:blue},
-          {name:'Step · 0.293 V',points:curve(0,.55,v=>dc(v)+.5*v),color:orange},
+        series:[{name:'DC (0.400 V)',points:curve(0,.55,dc),color:blue},
+          {name:'Step (0.293 V)',points:curve(0,.55,v=>dc(v)+.5*v),color:orange},
           {points:[[.4,0],[.4,.2]],color:red,width:3.5}],
         dots:[{x:root,y:0,color:orange,r:6},{x:.4,y:0,color:blue,r:6},{x:.4,y:.2,color:red,r:5}]});
     }
@@ -108,7 +108,7 @@ module.exports = (g, a) => {
         +rect(X(0)-11,49,11,76,ink,'none')+rect(X(2),49,11,76,ink,'none')
         +line(X(1),49,X(1),125,muted,1.6)
         +label(39,94,'+',ink,24)+label(539,94,'−',ink,24)
-        +label(X(.5),80,'Layer 1 · 6 fF',blue,20)+label(X(1.5),80,'Layer 2 · 3 fF',orange,20)
+        +label(X(.5),80,'Layer 1 (6 fF)',blue,20)+label(X(1.5),80,'Layer 2 (3 fF)',orange,20)
         +text(X(.5),110,'Drop: 0.2 V',19,blue)+text(X(1.5),110,'Drop: 0.4 V',19,orange)
         +text(18,169,'(b) Potential (V)',21,ink,'start',650)
         +line(X(1),125,X(1),Y(0),muted,1.4,'5 5');
@@ -132,8 +132,8 @@ module.exports = (g, a) => {
       '파란 선은 첫 측정값에 맞는 조합, 주황색 선은 두 번째 측정값에 맞는 조합입니다. 두 값에 모두 맞는 건 빨간 교점뿐입니다. 두 선의 높이 차이는 저항의 오차가 아니라 각 측정값에서 역산한 a의 차이입니다.'],
     draw:()=>plot({x:[0,1.3],y:[0,.7],xticks:[0,.3,.6,.9,1.2],yticks:[0,.1,.2,.3,.4,.5,.6,.7],height:383,
       xlabel:'Access resistance (kΩ)',ylabel:'Channel coefficient a (kΩ·V)',
-      series:[{name:'0.50 V · 1.3 kΩ',points:curve(0,1.3,r=>.5*(1.3-r)),color:blue},
-        {name:'0.25 V · 2.3 kΩ',points:curve(0,1.3,r=>.25*(2.3-r)),color:orange},
+      series:[{name:'0.50 V, 1.3 kΩ',points:curve(0,1.3,r=>.5*(1.3-r)),color:blue},
+        {name:'0.25 V, 2.3 kΩ',points:curve(0,1.3,r=>.25*(2.3-r)),color:orange},
         {color:red,width:1.75,dash:'5 4',points:[[0,.5],[.3,.5],[.3,0]]}],
       dots:[{x:.3,y:.5,color:red,r:7}]})
   });

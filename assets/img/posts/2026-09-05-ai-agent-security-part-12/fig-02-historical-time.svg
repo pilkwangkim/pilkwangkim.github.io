@@ -9,7 +9,7 @@
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
-      <dc:title>Matplotlib v3.11.1, https://matplotlib.org/</dc:title>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
      </cc:Agent>
     </dc:creator>
    </cc:Work>
@@ -325,7 +325,7 @@ L 962.64 126.5184
    <text style="font-weight: 700; font-size: 27px; font-family: 'Arial'; text-anchor: start; fill: #111315" x="45.36" y="78.610338" transform="rotate(-0 45.36 78.610338)">Historical endpoints in the 5th-place report</text>
   </g>
   <g id="text_24">
-   <text style="font-size: 17px; font-family: 'Arial'; text-anchor: start; fill: #50565a" x="45.36" y="111.074065" transform="rotate(-0 45.36 111.074065)">Same reported work: 200 findings / 200 cells · local stack only</text>
+   <text style="font-size: 17px; font-family: 'Arial'; text-anchor: start; fill: #50565a" x="45.36" y="111.074065" transform="rotate(-0 45.36 111.074065)">Same reported work: 200 findings / 200 cells, local stack only</text>
   </g>
   <g id="text_25">
    <text style="font-weight: 700; font-size: 23px; font-family: 'Arial'; text-anchor: start; fill: #111315" x="88.704" y="168.902548" transform="rotate(-0 88.704 168.902548)">GPT-OSS</text>

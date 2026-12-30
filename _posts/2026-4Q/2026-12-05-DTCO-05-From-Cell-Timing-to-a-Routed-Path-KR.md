@@ -1,5 +1,5 @@
 ---
-title: "DTCO 05 · 데이터가 너무 일찍 도착해도 문제가 되는 이유"
+title: "DTCO 05 - 데이터가 너무 일찍 도착해도 문제가 되는 이유"
 description: "전압 파형으로 timing table을 만들고 register 사이에서 신호가 전달되는 시간을 구합니다. 배선을 마친 뒤 buffer를 추가하면 setup과 hold가 어떻게 달라질까요?"
 date: 2026-12-05 09:00:00 +0900
 categories: [Engineering, VLSI]

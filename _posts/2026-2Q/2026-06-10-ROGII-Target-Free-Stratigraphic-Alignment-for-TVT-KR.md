@@ -363,7 +363,7 @@ MD -> TVT
 | 방법 | 잘 맞는 경우 | 약한 경우 |
 |---|---|---|
 | Direct prefix calibration | 예측 시작점 근처의 작은 local offset | 후반 구간이 앞부분과 다른 추세를 보일 때 |
-| DTW | GR 패턴이 늘어나거나 압축된 구간 | TVT가 되돌아가거나 GR 결측·반복 motif로 match가 모호할 때 |
+| DTW | GR 패턴이 늘어나거나 압축된 구간 | TVT가 되돌아가거나 GR 결측, 반복 motif로 match가 모호할 때 |
 | Beam path | 해당 구간에서 가능한 후보 경로가 여러 개일 때 | search grid가 true path를 놓칠 때 |
 | PF | 불확실성을 순차적으로 들고 가야 할 때 | likelihood가 길게 약하거나 noisy할 때 |
 | Formation estimate | 공간적으로 일관된 dipping surface가 있을 때 | 시추공별 local offset이 지배적일 때 |

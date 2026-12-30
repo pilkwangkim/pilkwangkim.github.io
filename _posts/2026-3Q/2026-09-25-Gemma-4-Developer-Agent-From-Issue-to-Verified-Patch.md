@@ -100,7 +100,7 @@ article .content .mermaid * {
 [Read in Korean]({{ site.baseurl }}/posts/Gemma-4-Developer-Agent-From-Issue-to-Verified-Patch-KR/)
 
 {% assign gemma_part2 = site.posts | where: "translation_key", "gemma-4-developer-agent-02" | where: "lang", "en" | first %}
-> **Update — October 23, 2026.** This guide preserves the September 25 specification and its unscored teaching example. The allowed model sizes, thinking settings, protected-file handling, and error recovery have since changed; the code below is version-specific. Our later working reference is a different public package, not a scored version of this example.{% if gemma_part2 %} [Part 2]({{ site.baseurl }}{{ gemma_part2.url }}) follows those changes and the subsequent experiments.{% endif %}
+> **Update - October 23, 2026.** This guide preserves the September 25 specification and its unscored teaching example. The allowed model sizes, thinking settings, protected-file handling, and error recovery have since changed; the code below is version-specific. Our later working reference is a different public package, not a scored version of this example.{% if gemma_part2 %} [Part 2]({{ site.baseurl }}{{ gemma_part2.url }}) follows those changes and the subsequent experiments.{% endif %}
 
 ## The task: turn a new issue into a verified patch
 
@@ -110,7 +110,7 @@ that a program behaves incorrectly, together with that program's source code. Th
 must investigate the report and change the code. The location and the repair are both
 part of the problem.
 
-Under the September 25 rules of the [Google — Gemma 4 Developer Agent Competition][competition],
+Under the September 25 rules of the [Google - Gemma 4 Developer Agent Competition][competition],
 every model-backed agent uses the same permitted Gemma base model. We build the procedure around
 it: how to find relevant code, make an edit, check the result, and decide what to do next. Kaggle
 runs that procedure on hidden issues and evaluates the resulting patches. **We submit a way of
@@ -122,7 +122,7 @@ read them all before continuing.
 - **What the competition asks:** [Kaggle overview and evaluation][competition], followed by the [data and harness guide][data] and [rules][rules]. These define the actual task and permitted submission.
 - **Why an open model is relevant:** Google's [Gemma 4 announcement][gemma-launch]. Read it for the wider motivation; the competition selects one particular model and runtime.
 - **Where repository-level evaluation comes from:** the [SWE-bench paper][swebench-paper] and [GitHub repository][swebench-code]. They explain the move from writing a function to repairing an existing project.
-- **What a small coding agent looks like:** [mini-SWE-agent's documentation][mini-docs] and [GitHub][mini-code]. Follow one model–tool interaction before studying a large framework.
+- **What a small coding agent looks like:** [mini-SWE-agent's documentation][mini-docs] and [GitHub][mini-code]. Follow one model-tool interaction before studying a large framework.
 - **What we will actually configure:** the competition's [official evaluation packages][wheelhouse] and [ADK Agent Config documentation][adk]. The competition's restricted format takes precedence over general ADK examples.
 
 ### From predictions to repairs
@@ -481,7 +481,7 @@ extracted patch is transferred to verification.
 {: .quick-summary }
 
 In the inspected `swegemma 0.2.7`, environment setup records the prepared file state in a baseline commit and points the tag
-`_swegemma_baseline`—a name for that version—to it. The agent then edits files in `/workspace`. Git already tracks
+`_swegemma_baseline` (a name for that version) to it. The agent then edits files in `/workspace`. Git already tracks
 existing files such as `query/limits.py`, so an edit to that file appears in a diff. A newly
 created file such as `repro_limit.py` is initially **untracked** and does not appear in an
 ordinary diff. The released `submit_patch()` tool handles that distinction with these commands:
@@ -664,7 +664,7 @@ the code-trained Codex model and HumanEval. HumanEval gives a model a Python fun
 specification and checks its generated implementation with tests. The important idea for
 our purposes is **functional correctness**: two pieces of code can look different and
 still compute the right result. Conversely, code that looks convincing can fail when run.
-[Paper][humaneval-paper] · [HumanEval GitHub][humaneval-code]
+[Paper][humaneval-paper] / [HumanEval GitHub][humaneval-code]
 
 The paper also considers multiple sampled answers. Finding a correct answer somewhere
 among several candidates is a different achievement from producing a correct first
@@ -678,7 +678,7 @@ Our opening bug report did not. Someone first had to discover the helper.
 and an ICLR 2023 paper. Its central pattern alternates reasoning, actions, and observations:
 the model acts, learns something from the result, and decides what to do next. Its original
 experiments were not this repository-repair task, but the mechanism gives us a useful way
-to understand a coding agent. [Paper][react-paper] · [Authors' examples][react-project]
+to understand a coding agent. [Paper][react-paper] / [Authors' examples][react-project]
 
 In our limit example, reading the request handler could reveal that zero survives parsing.
 The next search should then move downstream. If the agent continues rewriting the parser,
@@ -693,7 +693,7 @@ and was presented at ICLR 2024. It constructs tasks from issues, historical repo
 states, and human changes, then uses execution to evaluate generated repairs. The system
 must understand and modify software that already exists. The challenge now includes
 finding the relevant code and respecting its surrounding behavior.
-[Paper][swebench-paper] · [Benchmark GitHub][swebench-code]
+[Paper][swebench-paper] / [Benchmark GitHub][swebench-code]
 
 That structure explains the Gemma data bundle: an issue alone is insufficient without the
 right repository version, and a patch alone is insufficient without a way to verify it.
@@ -707,7 +707,7 @@ score or test rule from another SWE-bench variant would answer a different quest
 the interface between model and computer. Search summaries, bounded file views, editing
 feedback, and history management affect whether an agent can carry out a repair. An
 excellent diagnosis is of little help if the next edit is malformed or the useful search
-match disappears in a huge observation. [Paper][sweagent-paper] · [Project GitHub][sweagent-code]
+match disappears in a huge observation. [Paper][sweagent-paper] / [Project GitHub][sweagent-code]
 
 This is directly relevant to the questions we can test here. Should a tool return a whole
 file or a focused range? Should the agent edit a short matching string or rewrite a large
@@ -719,7 +719,7 @@ best settings for Gemma; it shows why interface choices belong in the experiment
 The OpenHands paper, first released in 2024 and accepted at ICLR 2025, describes a broader
 platform with an agent, runtime, actions, observations, skills, and delegation. Its
 architecture makes a useful distinction: deciding to run a command and actually executing
-that command are separate responsibilities. [Paper][openhands-paper] · [Project GitHub][openhands-code]
+that command are separate responsibilities. [Paper][openhands-paper] / [Project GitHub][openhands-code]
 
 Gemma's competition harness is its own system, not OpenHands. Nevertheless, this separation
 helps diagnose failures. A model can request an appropriate test while the runtime cannot
@@ -733,14 +733,14 @@ The mini-SWE-agent project, publicly released in 2025, makes a small, inspectabl
 loop a deliberate design goal. Its documentation emphasizes a simple interaction pattern
 and readable trajectories. It provides a useful implementation to study when a complex
 agent framework makes it difficult to see what the model actually received and did.
-[Documentation][mini-docs] · [GitHub][mini-code]
+[Documentation][mini-docs] / [GitHub][mini-code]
 
 There is a related lesson in *Agentless: Demystifying LLM-based Software Engineering
 Agents* (2024). It explores a prescribed sequence of localization, repair, and validation
 rather than letting the model freely choose every next action. The two projects are not
 the same design. Together, they give us a productive question: which decisions need model
 judgment, and which can be made reliably by a simpler procedure?
-[Agentless paper][agentless-paper] · [GitHub][agentless-code]
+[Agentless paper][agentless-paper] / [GitHub][agentless-code]
 
 None of these projects is a drop-in Kaggle submission. Their value is to make the design
 space visible. A baseline can be simple while still being a serious research control.
@@ -1182,7 +1182,7 @@ turned this practice task into an answer lookup.
 |---|---|
 | CPU machine | Rules, task inventory and split are recorded; agent files and archive layout are inspectable. |
 | Docker with prepared task data | The historical repository and dependencies can be reconstructed; unchanged/reference controls can be checked without inference. |
-| Compatible GPU host | Gemma serves model requests and the full agent–tool–verification path can be exercised. |
+| Compatible GPU host | Gemma serves model requests and the full agent-tool-verification path can be exercised. |
 {: .quick-summary }
 
 This order catches missing snapshots and dependency failures before an expensive model run. The
@@ -1192,7 +1192,7 @@ for checking the first two levels.
 The first GPU session should answer operational questions: can the model call the tools,
 can the harness extract the patch, and how much time does each stage take? Start with one
 issue, then two or three preselected development issues whose traces can all be read.
-Once the path works, a panel of roughly 8–12 issues can expose timing and failure patterns
+Once the path works, a panel of roughly 8-12 issues can expose timing and failure patterns
 before a broader quality comparison. These are planning sizes, conditional on the frozen
 split and available compute, not statistically reliable evaluations.
 
@@ -2310,8 +2310,8 @@ The host's runtime clarification, investigation of graph issues, and pending ans
 external-model distillation are concrete events to watch. A timeout change could alter
 how unfinished work is scored. A data update could change which graph comparisons are
 meaningful. A teacher-model ruling could admit or rule out a proposed source of training
-trajectories. [Runtime discussion][runtime-discussion] · [Graph discussion][graph-discussion]
-· [Distillation discussion][distillation-discussion]
+trajectories. [Runtime discussion][runtime-discussion] / [Graph discussion][graph-discussion]
+/ [Distillation discussion][distillation-discussion]
 
 Versioned agents, fixed task sets, and recorded runtimes preserve the comparison when host
 conditions change. Retain the old evidence, identify which part of the experiment an update

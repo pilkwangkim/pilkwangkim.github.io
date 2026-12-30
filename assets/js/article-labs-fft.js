@@ -272,7 +272,7 @@
         const subtract = rounded(b) < 0 ? '(' + number(b) + ')' : number(b);
         const exact = [a, b].every(x => Math.abs(x - rounded(x)) < 1e-12);
         return el('div', { class: 'fft-difference', style: 'color:' + color }, [
-          el('b', {}, label + ' · x[' + i + '] − x[' + j + ']'),
+          el('b', {}, label + ' = x[' + i + '] − x[' + j + ']'),
           el('div', {}, number(a) + ' − ' + subtract),
           el('strong', {}, (exact ? '= ' : '≈ ') + number(a - b))
         ]);
@@ -326,7 +326,7 @@
       trace.dot([s.m, length(sum)], gold, 4);
       ctx.view.replaceChildren(
         key(ctx, [['↗', blue, text('Terms', '각 항')], ['●', gold, text('Sum', '합')]]),
-        plane.canvas, el('div', { class: 'fft-axis' }, text('Real →   ·   Imaginary ↑', '실수부 →   ·   허수부 ↑')),
+        plane.canvas, el('div', { class: 'fft-axis' }, text('Real → / Imaginary ↑', '실수부 → / 허수부 ↑')),
         key(ctx, [['━', blue, '|Sₘ|']]), trace.canvas,
         el('div', { class: 'fft-axis' }, text('Number of terms', '더한 항의 개수'))
       );
@@ -399,8 +399,8 @@
 
   labs.register('fft-reuse', ctx => {
     const { el, text } = ctx;
-    const even = ctx.metric('Even n · E', '짝수 위치의 합 E');
-    const odd = ctx.metric('Odd n · Q', '홀수 위치의 합 Q');
+    const even = ctx.metric('Even n (E)', '짝수 위치의 합 E');
+    const odd = ctx.metric('Odd n (Q)', '홀수 위치의 합 Q');
     setup(ctx, 'reuse', [
       ['Bin k', 'Bin k'], ['Sample n', '위치 n'], ['Change Δx', '변화량 Δx']
     ], [], s => {
@@ -475,7 +475,7 @@
           ['○', blue, 'X[' + s.k + '] = E + Q'],
           ['●', gold, 'X[' + (s.k + 4) + '] = E − Q']
         ]), plane.canvas,
-        el('div', { class: 'fft-axis' }, text('Real →   ·   Imaginary ↑', '실수부 →   ·   허수부 ↑'))
+        el('div', { class: 'fft-axis' }, text('Real → / Imaginary ↑', '실수부 → / 허수부 ↑'))
       );
       ctx.status.textContent = !s.odd
         ? text('O = 0, so both outputs equal 1 for every k.', 'O = 0이면 k를 어떻게 바꿔도 두 값 모두 1입니다.')

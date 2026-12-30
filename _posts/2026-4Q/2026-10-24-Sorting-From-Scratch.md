@@ -19,13 +19,13 @@ image:
   hide_caption: true
 ---
 
-[Read in Korean]({{ site.baseurl }}/posts/Sorting-From-Scratch-KR/) · [Executable Python notebook]({{ site.baseurl }}/assets/notebooks/sorting-from-scratch-en.ipynb) · [Python reference implementations]({{ site.baseurl }}/assets/code/sorting-reference.py)
+[Read in Korean]({{ site.baseurl }}/posts/Sorting-From-Scratch-KR/) / [Executable Python notebook]({{ site.baseurl }}/assets/notebooks/sorting-from-scratch-en.ipynb) / [Python reference implementations]({{ site.baseurl }}/assets/code/sorting-reference.py)
 
 Take eight numbers: `[7, 2, 5, 2, 9, 1, 8, 3]`. Their sorted order is easy to recognize. What is less obvious is how much work a computer must do to find it.
 
 One approach repeatedly swaps neighboring numbers that are out of order. Another divides the array and merges already ordered pieces. A third chooses a pivot and separates smaller values from larger ones. If the values are small integers, a frequency array can place them without asking which of two values is smaller at all.
 
-These are not successive versions of the same algorithm. They exploit different information. The reason one takes quadratic time and another takes linearithmic or linear time is the amount of unresolved ordering each operation removes—and the assumptions that make that operation possible.
+These are not successive versions of the same algorithm. They exploit different information. The reason one takes quadratic time and another takes linearithmic or linear time is the amount of unresolved ordering each operation removes, and the assumptions that make that operation possible.
 
 ## 1. Sorting correctness and stability <span class="sorting-section-anchor" id="1-what-does-a-sorting-algorithm-promise"></span>
 
@@ -162,7 +162,7 @@ $$
 \tag{6}
 $$
 
-One Fisher–Yates shuffle takes $\Theta(n)$ work. A sortedness scan takes at most $O(n)$; even if an unsuccessful scan stops early, the shuffle already costs linear work. The expected total is therefore $\Theta(n\,n!)$ for initially unsorted distinct-key inputs. If the initial array is already sorted, the first scan finishes in $\Theta(n)$ without shuffling.
+One Fisher-Yates shuffle takes $\Theta(n)$ work. A sortedness scan takes at most $O(n)$; even if an unsuccessful scan stops early, the shuffle already costs linear work. The expected total is therefore $\Theta(n\,n!)$ for initially unsorted distinct-key inputs. If the initial array is already sorted, the first scan finishes in $\Theta(n)$ without shuffling.
 
 The worst case is **unbounded**, not “$n!$ shuffles.” For every finite $m$, $(1-p)^m>0$: there is still a positive chance of failing that many times. Ideal independent shuffling terminates with probability one, but no finite number of shuffles guarantees success. With duplicate values, several labeled permutations may satisfy the key ordering, so the success probability changes.
 
@@ -678,11 +678,11 @@ $$
 \tag{17}
 $$
 
-where $H_n=\sum_{j=1}^n1/j=\Theta(\log n)$. This exact formula uses the standard distinct-key quicksort model with one comparison per pivot–record classification. It does not mean every possible pair is compared. The shown three-way Python code may make two key comparisons for a classification; its constant differs, but the expected order of growth does not.
+where $H_n=\sum_{j=1}^n1/j=\Theta(\log n)$. This exact formula uses the standard distinct-key quicksort model with one comparison per pivot-record classification. It does not mean every possible pair is compared. The shown three-way Python code may make two key comparisons for a classification; its constant differs, but the expected order of growth does not.
 
 For example, consider the records of sorted ranks `2` and `5`. The relevant interval contains ranks `2, 3, 4, 5`. If rank `3` or `4` becomes a pivot first, it separates the two records, which will never meet in a later recursive call. If rank `2` or `5` is first, it is compared with the other endpoint. Two of the four equally likely first pivots permit that comparison, giving probability $2/4$. The sum above adds these probabilities over pairs: an expected count can be computed without listing every possible recursion tree.
 
-The logarithm in $H_n$ can be seen without calculus. Group the terms into blocks with indices 2–3, 4–7, 8–15, and so on. Each complete block contains a power-of-two number of terms and sums to between $1/2$ and $1$. There are $\Theta(\log n)$ such blocks; a final incomplete block adds at most one. Thus the whole harmonic sum has logarithmic growth.
+The logarithm in $H_n$ can be seen without calculus. Group the terms into blocks with indices 2-3, 4-7, 8-15, and so on. Each complete block contains a power-of-two number of terms and sums to between $1/2$ and $1$. There are $\Theta(\log n)$ such blocks; a final incomplete block adds at most one. Thus the whole harmonic sum has logarithmic growth.
 
 With all keys equal, three-way partitioning handles the entire input in one linear pass and makes no nonempty recursive calls. Its best case over inputs allowing duplicates is therefore $\Theta(n)$, not $\Theta(n\log n)$. With distinct keys, balanced partitions give the latter best-case order.
 
@@ -700,7 +700,7 @@ A heap is not a fully sorted array. In a **max-heap**, every parent is at least 
 
 In a zero-based array, index $i$ has children $2i+1$ and $2i+2$. The layout is a complete binary tree: all levels are full except possibly the last, which is filled from the left. Its height is $\Theta(\log n)$.
 
-For `[3, 1, 6, 5, 2, 4, 7]`, the root is index `0` with value `3`; its children are indices `1, 2` with values `1, 6`. Index `1` owns children `3, 4` with values `5, 2`; index `2` owns children `5, 6` with values `4, 7`. The array itself stores the tree—no node objects or links are needed.
+For `[3, 1, 6, 5, 2, 4, 7]`, the root is index `0` with value `3`; its children are indices `1, 2` with values `1, 6`. Index `1` owns children `3, 4` with values `5, 2`; index `2` owns children `5, 6` with values `4, 7`. The array itself stores the tree - no node objects or links are needed.
 
 Leaves at indices `3` through `6` already satisfy heap order because they have no children. Bottom-up repair starts at `n // 2 - 1 = 2`:
 
@@ -841,7 +841,7 @@ This does not say that every individual input requires $n\log n$ work. An algori
 
 If keys are integers in $\{0,\ldots,K-1\}$, the key can directly index an array. A histogram counts each key. Prefix sums then identify where records with that key belong.
 
-For keys `[2, 0, 2, 1, 0]`, the counts are `[2, 1, 2]`. The starting offsets are `[0, 2, 3]`: two zeros occupy positions 0–1, one one occupies position 2, and two twos occupy positions 3–4.
+For keys `[2, 0, 2, 1, 0]`, the counts are `[2, 1, 2]`. The starting offsets are `[0, 2, 3]`: two zeros occupy positions 0-1, one one occupies position 2, and two twos occupy positions 3-4.
 
 The counts answer **how many** records each key has. The offsets answer **where their reserved space begins**. These are different questions. To find the first slot for key `2`, add the counts for keys `0` and `1`, because all those records must precede every `2`. Do not add the count for `2` itself: that would give the end of its reserved interval, not the beginning.
 
@@ -1321,7 +1321,7 @@ The code has three decisions to complete: whether the unknown interval includes 
 
 The browser evaluates those bounded decisions against eight cases; it does not execute arbitrary Python. Each result expands to show the input, actual and expected output, final pointers, iteration count, and record writes. A FAIL may mean that the last record was never classified even though the numbers happen to be sorted. LIMIT means the iteration safety budget was reached; INVARIANT identifies invalid pointer relationships.
 
-The [Python starter]({{ site.baseurl }}/assets/code/sorting-code-test.py) is runnable with counters and safety checks already connected. Some of its three marked decisions are deliberately wrong; review TODOs 1–3, fix the incorrect choices, and rerun the tests. The same starter, fixtures and a separate reference solution are in the notebook. Three of the eight cases pass with the initial choices, so a few successful examples are not enough: all eight must pass, and the invariant must explain why the rules work for every legal input.
+The [Python starter]({{ site.baseurl }}/assets/code/sorting-code-test.py) is runnable with counters and safety checks already connected. Some of its three marked decisions are deliberately wrong; review TODOs 1-3, fix the incorrect choices, and rerun the tests. The same starter, fixtures and a separate reference solution are in the notebook. Three of the eight cases pass with the initial choices, so a few successful examples are not enough: all eight must pass, and the invariant must explain why the rules work for every legal input.
 
 <details markdown="1">
 <summary>Reference solution and termination proof</summary>

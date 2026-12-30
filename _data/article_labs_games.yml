@@ -1,7 +1,7 @@
 games-orbit-intercept:
   bundle: games
   title: {en: "Re-aim when the ship count changes", ko: "함선 수를 바꾸면 도착 위치도 다시 조준하기"}
-  note: {en: "Authored isolated scene: board [0,100]², sun center (50,50), radius 10 and safety margin 1.5; fleet speed follows the article. Source (8,20), source/target radii 3/2, orbit radius 30, launch clearance 0.1 and an 80-turn exact-integer search are example settings. The example omits intervening planets, other fleets and combat.", ko: "작성한 독립 장면입니다. 보드 [0,100]², 태양 중심 (50,50), 반지름 10·안전 여유 1.5와 원문의 함대 속도식을 씁니다. 출발점 (8,20), 출발·목표 반지름 3·2, 공전 반지름 30, 발사 여유 0.1과 정수 턴을 정확히 맞추는 80턴 탐색은 예제 설정입니다. 경로를 가로막는 다른 행성이나 함대, 전투는 모의하지 않습니다."}
+  note: {en: "Authored isolated scene: board [0,100]², sun center (50,50), radius 10 and safety margin 1.5; fleet speed follows the article. Source (8,20), source/target radii 3/2, orbit radius 30, launch clearance 0.1 and an 80-turn exact-integer search are example settings. The example omits intervening planets, other fleets and combat.", ko: "작성한 독립 장면입니다. 보드 [0,100]², 태양 중심 (50,50), 반지름 10, 안전 여유 1.5와 원문의 함대 속도식을 씁니다. 이 예제에서 출발점은 (8,20)이고 출발점과 목표점의 반지름은 각각 3과 2입니다. 공전 반지름은 30, 발사 여유는 0.1로 두고 80턴 안에 정수 턴 조건을 정확히 만족하는 경로를 찾습니다. 경로를 가로막는 다른 행성이나 함대, 전투는 모의하지 않습니다."}
 games-maze-tempo:
   bundle: games
   title: {en: "Transfer energy without trapping the factory", ko: "Factory의 길을 막지 않고 에너지 전달하기"}
@@ -9,4 +9,4 @@ games-maze-tempo:
 games-pokemon-policy:
   bundle: games
   title: {en: "Blend scores, then preserve the legal menu", ko: "점수를 섞어도 합법 선택 메뉴는 지키기"}
-  note: {en: "The expert, global and rule scores share a 0–1 scale. Weights are normalized. For the requested number of picks, the policy uses rules if coverage is below 0.6 or the gap between the last selected and first unselected score is too small. These gates illustrate routing, without estimating calibration or competitive strength. The initial 60-card deck contract is outside this in-play example.", ko: "expert, global, rule 점수는 이미 0~1로 맞췄다고 가정하고 가중치의 합을 1로 맞춥니다. coverage가 0.6보다 낮거나 선택 경계에서 점수 차이가 작으면 규칙을 따릅니다. 가령 두 개를 고를 때는 2위와 3위의 점수를 비교합니다. 보정 정확도나 대회 강도를 추정하지 않는 routing 예제입니다. 최초 60장 덱 반환은 이 경기 중 예제의 범위 밖입니다."}
+  note: {en: "The expert, global and rule scores share a 0-1 scale. Weights are normalized. For the requested number of picks, the policy uses rules if coverage is below 0.6 or the gap between the last selected and first unselected score is too small. These gates illustrate routing, without estimating calibration or competitive strength. The initial 60-card deck contract is outside this in-play example.", ko: "expert, global, rule 점수는 이미 0~1로 맞췄다고 가정하고 가중치의 합을 1로 맞춥니다. coverage가 0.6보다 낮거나 선택 경계에서 점수 차이가 작으면 규칙을 따릅니다. 가령 두 개를 고를 때는 2위와 3위의 점수를 비교합니다. 보정 정확도나 대회 강도를 추정하지 않는 routing 예제입니다. 최초 60장 덱 반환은 이 경기 중 예제의 범위 밖입니다."}

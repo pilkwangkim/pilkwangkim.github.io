@@ -4,9 +4,9 @@
   const SIZE = [96, 96, 128];
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
   const PLANES = {
-    axial: { axes: [0, 1], fixed: 2, size: [96, 96], en: 'Axial · x–y', ko: 'Axial · x–y' },
-    coronal: { axes: [0, 2], fixed: 1, size: [96, 128], en: 'Coronal · x–z', ko: 'Coronal · x–z' },
-    sagittal: { axes: [1, 2], fixed: 0, size: [96, 128], en: 'Sagittal · y–z', ko: 'Sagittal · y–z' }
+    axial: { axes: [0, 1], fixed: 2, size: [96, 96], en: 'Axial (x-y)', ko: 'Axial (x-y)' },
+    coronal: { axes: [0, 2], fixed: 1, size: [96, 128], en: 'Coronal (x-z)', ko: 'Coronal (x-z)' },
+    sagittal: { axes: [1, 2], fixed: 0, size: [96, 128], en: 'Sagittal (y-z)', ko: 'Sagittal (y-z)' }
   };
   const STRUCTURES = [
     { c: [48, 48, 107], r: [14, 17, 40], grey: .68 },
@@ -76,7 +76,7 @@
     const coordinates = ctx.el('details', { class: 'rv-coordinates' }, ctx.el('summary', {}, ctx.text('Position coordinates (mm)', '위치 좌표 (mm)')));
     coords.forEach(input => coordinates.append(input.closest('.al-control'))); ctx.ui.append(coordinates);
     const pitch = ctx.metric('Crop sampling pitch', 'Crop sampling 간격'), intensity = ctx.metric('Shared point intensity', '공통 위치의 밝기');
-    const provenance = ctx.el('p', { class: 'rv-provenance' }, ctx.text('Synthetic knee phantom · the three planes sample one volume.', '합성 무릎 모형 · 세 단면은 같은 3차원 모형을 자릅니다.'));
+    const provenance = ctx.el('p', { class: 'rv-provenance' }, ctx.text('Synthetic knee phantom. The three planes sample one volume.', '합성 무릎 모형의 세 단면은 같은 3차원 모형을 자릅니다.'));
     const panels = ctx.el('div', { class: 'rv-planes' });
     const tiles = {};
     for (const [key, p] of Object.entries(PLANES)) {

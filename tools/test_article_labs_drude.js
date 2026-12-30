@@ -177,7 +177,7 @@ for (const id of factories.keys()) for (const ko of [false, true]) {
   }
   if (id === 'drude-charge') for (const omega of [.1, .45, .5, .55, 1, 3]) for (const time of [0, .1, 2, 12]) {
     assert.equal(lab.state.write({ omega, time }), true); roundTrip(lab, id, ko);
-    assert.equal(lab.metrics[3].textContent, omega > .5 ? Math.sqrt(omega ** 2 - .25).toFixed(4) : '—');
+    assert.equal(lab.metrics[3].textContent, omega > .5 ? Math.sqrt(omega ** 2 - .25).toFixed(4) : '-');
     assert.equal(lab.metrics[4].textContent, (.009473765728943724 / omega).toFixed(4));
     const charts=lab.ctx.view.children.slice(0,4).map(e=>e.attrs.spec), u=m.chargeUnits(omega), p=m.chargeMode(time,omega);
     assert.deepEqual(JSON.parse(JSON.stringify(charts.map(c=>[c.x,c.y]))),[[[0,1.2],[-3.5,3.5]],[[0,10],[-3.5,3.5]],[[0,10],[-1,1]],[[0,10],[-3,3]]]);

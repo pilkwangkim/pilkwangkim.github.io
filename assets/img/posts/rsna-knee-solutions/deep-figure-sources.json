@@ -145,12 +145,12 @@
         },
         {
           "slices": 44,
-          "span": "2–98% span",
+          "span": "2-98% span",
           "score": 0.917
         },
         {
           "slices": 64,
-          "span": "2–98% span",
+          "span": "2-98% span",
           "score": 0.928
         }
       ],
@@ -210,53 +210,53 @@
   "files": [
     {
       "path": "assets/img/posts/rsna-knee-solutions/pairwise-complementarity.png",
-      "bytes": 158940,
-      "sha256": "5aa7878ebfd4b8744582909f3a9382af21c10adb96bebd6359c699ff7bf0ad12"
+      "bytes": 160035,
+      "sha256": "d5f00d3c4c924a836cff32ca502c6e678347752496e2f5d87827b39e4ea87bed"
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/pairwise-complementarity.svg",
-      "bytes": 31423,
-      "sha256": "2b5651696f1c0f7741ab70d0d1c14fc919dbcc3082dbc3efd26acd0cb3f7839a"
+      "bytes": 31407,
+      "sha256": "759dcc568e2fabff5ec57b1025960749eef74be604319ffa202ea11ccb8a414a"
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/composition-placement.png",
-      "bytes": 184067,
-      "sha256": "0325e0ca5f52e88d39ba90f497f1b5a7eb3626e3ee88ddc36452fb7c60ad3a14"
+      "bytes": 184192,
+      "sha256": "fffa1a202128c3c9765b2769d3a427444a3dc3cf52929ea23cd173e4ac219bb7"
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/composition-placement.svg",
-      "bytes": 13051,
-      "sha256": "9369476141c9e57ce56e4dddf3fd3f9c1e2898783a9604951944a72578e7e361"
+      "bytes": 13050,
+      "sha256": "e491c03d4672182761f936a49b41037c651097d04aafa47f0468bdad58fbdbeb"
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/teacher-anchor.png",
-      "bytes": 141717,
-      "sha256": "622e2e7a30bf34bcc1d2dbb2a1e132a1353ba6d6da51719301f638f136839f5e"
+      "bytes": 141801,
+      "sha256": "6267d57c74a0412215cd34f6d30d3cab0a0f3e3244d96715804ac5a50a018fc3"
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/teacher-anchor.svg",
-      "bytes": 14270,
-      "sha256": "db71427676e5956b958f5f7f9b077da8cba05f56bc2dc5a2dc38a36bf4150d10"
+      "bytes": 14268,
+      "sha256": "22143a5a4682a8c4c40a4c5bb10618eef6f7f59f726d828e1ad09e1ff56b8c76"
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/sampling-density.png",
-      "bytes": 169218,
-      "sha256": "8f373272682fef39d18fd09bb87b7c4bb13b3febb60ae4ade5ef36de1b48953e"
+      "bytes": 169134,
+      "sha256": "333aa6f6bbdd30bcd1a83e0dbb381d8ed089c9ed672fb627345aeb9e114d841f"
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/sampling-density.svg",
-      "bytes": 10025,
-      "sha256": "e56b4b3bdde7a10ad8bfa441030ef214578709af51cbb29af8aad9700408239a"
+      "bytes": 10020,
+      "sha256": "8da9b8cbfb7f93350069700b7806ef1127f9f93b618ccfbc2b705aa61c25427b"
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/pairwise-complementarity-mobile.png",
-      "bytes": 131190,
-      "sha256": "60e101125cb93cbf6693bc7aa95352e2ec3c76cd99a9a0b3face7dc767208ba0"
+      "bytes": 131277,
+      "sha256": "f1f3b2dd5806f59672b60e97b87eaae9f6277570ef912b50ee8ed2d76a3de9da"
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/pairwise-complementarity-mobile.svg",
-      "bytes": 31794,
-      "sha256": "56ba0864e716998d67a817c85f355d8ba7e228c6addf1f65c452cd4440d55fbd"
+      "bytes": 31778,
+      "sha256": "4d12a1e35160ef014ce1d33a3ceee64a55f85c9e49e1911b7f74a481e35b40ec"
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/composition-placement-mobile.png",
@@ -270,23 +270,23 @@
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/teacher-anchor-mobile.png",
-      "bytes": 94755,
-      "sha256": "cec8a41d2f5da808b8de672cbc2b2f2a86fb1b32890d433e05f28b60a2d212a6"
+      "bytes": 94646,
+      "sha256": "124f45fa7f9ef13c87d381a0b233a55fd81a199e47623dd9dea76abb46b9daed"
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/teacher-anchor-mobile.svg",
-      "bytes": 16359,
-      "sha256": "bb5433672d1ecd4fc5dee06c548cc5ad7dff35f275186ed5ee977a38646104fd"
+      "bytes": 16357,
+      "sha256": "19d8bdefe605aab3a3ef39cfc9004100ead1827f6d76319f96e76a0d57cffce9"
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/sampling-density-mobile.png",
-      "bytes": 109816,
-      "sha256": "9ae6b3114987f41aa36295dbf3f54893635b26db53c253f8f13ff7151ccbe577"
+      "bytes": 110189,
+      "sha256": "ae28de760c6b01a3233cf06d20eb25626378004fd26b4594eb9b5019e46743c9"
     },
     {
       "path": "assets/img/posts/rsna-knee-solutions/sampling-density-mobile.svg",
-      "bytes": 10146,
-      "sha256": "6edd3d41b0b7f863d8a9b2bbd3dd42d9ed453fc4ecb3f0dd4828219bc8e8bd52"
+      "bytes": 10141,
+      "sha256": "1877747114258e616a7c2ac9bf3e95bd0ee35c56c98c8763918c4f949b5dc4b6"
     }
   ]
 }

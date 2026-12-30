@@ -91,7 +91,7 @@ def local_flow():
         if i < 3:
             f.line(117, y + 26, 503, y + 26, GRID, 1)
     f.path("M92 363v20q0 8 8 8h9", GRID, 1.8)
-    f.text(117, 397, "input/summary.csv  ·  input/final_timing/", 17, BLUE)
+    f.text(117, 397, "input/summary.csv - input/final_timing/", 17, BLUE)
     f.save()
 
 
@@ -159,7 +159,7 @@ def launcher():
     f.path("M37 151v-10H503v10", BLUE, 1.8)
     for x, w, head, desc, bg, c in [
         (37, 157, "run.sh", "Tool time", MINT, TEAL),
-        (197, 306, "Evaluate DEF + Verilog", "Legality  ·  routing  ·  STA", SKY, BLUE),
+        (197, 306, "Evaluate DEF + Verilog", "Legality, routing, STA", SKY, BLUE),
     ]:
         f.rect(x, 162, w, 68, bg, r=3)
         _mid(f, x + w / 2, 189, head, c, 18, 650)
@@ -205,7 +205,7 @@ def policy():
     f.line(110, 362, 430, 362, TEAL, 1.8)
     f.arrow(270, 362, 270, 383, TEAL)
     _mid(f, 270, 409, "Compare at equal verification budgets", TEAL, 19, 650)
-    _mid(f, 270, 437, "Score change  ·  Rejections  ·  Elapsed time", MUTED, 17)
+    _mid(f, 270, 437, "Score change, rejections, elapsed time", MUTED, 17)
     f.save()
 
 

@@ -134,7 +134,7 @@ interactive_labs: [biohub]
 - 공식 평가 지표: [RoyerLab kaggle-cell-tracking-competition metrics.md](https://github.com/royerlab/kaggle-cell-tracking-competition/blob/main/metrics.md)
 - 이전 글:
   - [작업 기록 1: Lineage Graph 학습과 평가 지표에 맞춘 후처리]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-1-Learned-Lineage-Graphs-KR/)
-  - [작업 기록 2: Public 점수가 멈췄을 때 — OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
+  - [작업 기록 2: Public 점수가 멈췄을 때 - OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
   - [작업 기록 3: OOF 검증으로 걸러낸 후보들]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-3-What-the-OOF-Machine-Refused-KR/)
   - [작업 기록 4: Local 검증에서 놓친 세 가지 조건]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-4-Why-the-Largest-Local-Gain-Did-Not-Show-on-the-Board-KR/)
   - [작업 기록 5: Graph를 고정했을 때 검증할 수 없었던 것들]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-5-A-Local-Optimum-Built-One-Step-at-a-Time-KR/)
@@ -155,12 +155,12 @@ interactive_labs: [biohub]
 > **시리즈 소개.** BioHub는 3D microscopy 영상에서 세포의 lineage graph를 복원하는 대회입니다. 학습용 label은 두 embryo에서 촬영한 영상 199편에 붙어 있습니다. Hidden test는 학습에 쓰지 않은 embryo로 구성하며, 그중 29%는 Public 점수에, 나머지 71%는 Private 점수에 반영합니다. 각 편은 당시 기록을 따르며 나중에 확인한 사실과 회고는 따로 표시했습니다.
 {: .prompt-info }
 
-> **나중에 확인한 내용 — 2026-09-23.** 9월 4일까지 진행한 embryo-out replay에는 실제로 제출한 가중치를 쓰지 않았습니다. 이 가중치로 다시 평가한 결과는 7편에 있습니다. Public 점수 차이가 ±0.002 이내면 동점으로 보는 기준은 9월 5–6일에 정했습니다.
+> **나중에 확인한 내용 - 2026-09-23.** 9월 4일까지 진행한 embryo-out replay에는 실제로 제출한 가중치를 쓰지 않았습니다. 이 가중치로 다시 평가한 결과는 7편에 있습니다. Public 점수 차이가 ±0.002 이내면 동점으로 보는 기준은 9월 5-6일에 정했습니다.
 {: .prompt-info }
 
 5편에서 division verifier를 적용했을 때 local replay 점수는 $$+0.0053$$ 올랐습니다. 그런데 8월 29일에 제출한 v79의 Public 점수는 직전의 $$0.921$$보다 $$0.014$$ 높은 $$0.935$$였습니다. 두 수치가 왜 이렇게 차이 나는지 알기 위해 local 검증에서 실제로 무엇을 측정했는지 다시 확인했습니다.
 
-8월 29일–9월 4일에는 division 단계를 통째로 끈 채 제출해 이 단계가 Public 점수에 얼마나 기여하는지 확인했습니다. 더 큰 차이는 local 평가에서 드러났습니다. 제출 코드의 graph 처리 단계를 embryo-out 가중치로 재현하자 같은 영상 199편에서 점수가 기존 comparator보다 $$0.149$$ 높았습니다. 검증에 쓰는 코드와 후보 집단을 제출 조건에 맞추자 유망한 verifier 재학습 방법을 찾았고, 예전에 시험한 수정안의 우선순위도 달라졌습니다.
+8월 29일-9월 4일에는 division 단계를 통째로 끈 채 제출해 이 단계가 Public 점수에 얼마나 기여하는지 확인했습니다. 더 큰 차이는 local 평가에서 드러났습니다. 제출 코드의 graph 처리 단계를 embryo-out 가중치로 재현하자 같은 영상 199편에서 점수가 기존 comparator보다 $$0.149$$ 높았습니다. 검증에 쓰는 코드와 후보 집단을 제출 조건에 맞추자 유망한 verifier 재학습 방법을 찾았고, 예전에 시험한 수정안의 우선순위도 달라졌습니다.
 
 ---
 
@@ -187,7 +187,7 @@ v79는 local 판단을 처음 보는 embryo에서 확인하는 sanity check였�
 
 ---
 
-## 1. 첫 가설 — Division verifier의 학습 데이터 부족
+## 1. 첫 가설 - Division verifier의 학습 데이터 부족
 {: id="1-첫-해석-division-verifier의-데이터가-부족하다" }
 
 $$0.935$$에 대한 첫 해석은 division verifier가 통하니 더 밀어붙이자는 것이었습니다.
@@ -362,9 +362,9 @@ v83은 재학습의 sanity check였고, 결과를 어떻게 읽을지 제출 전
 그래서 C12에 따라 후보 선택에는 제출 런타임 모듈을 그대로 쓰고, 다시 만든 테이블은 학습에만 사용했습니다.
 미리 정한 교체 기준을 충족한 설정이 없어 배포 당시의 threshold와 cap을 유지했습니다. 분기가 없는 base $$0.7489$$ 대비 $$0.7535$$로 $$+0.0046$$이었고, 두 embryo 모두에서 점수가 올랐습니다. 설정을 바꾸려면 두 embryo에서 모두 점수가 떨어지지 않으면서 전체 점수가 배포 설정보다 $$0.001$$ 이상 높아야 했습니다.
 
-추가한 분기 수와 채점되는 division 오류 수는 같지 않습니다. 희소한 annotation 아래에서 평가할 정답 맥락이 없는 정상 구조의 분기는 무시될 수 있습니다. 그러나 부모가 매칭되지 않았다는 이유만으로 FP에서 빠지는 것은 아닙니다. 수정된 채점기는 자식·후손을 통해 판별한 cross-component 분기나 malformed 분기 같은 잘못된 구조도 FP로 셉니다.
+추가한 분기 수와 채점되는 division 오류 수는 같지 않습니다. 희소한 annotation 아래에서 평가할 정답 맥락이 없는 정상 구조의 분기는 무시될 수 있습니다. 그러나 부모가 매칭되지 않았다는 이유만으로 FP에서 빠지는 것은 아닙니다. 수정된 채점기는 자식, 후손을 통해 판별한 cross-component 분기나 malformed 분기 같은 잘못된 구조도 FP로 셉니다.
 전체 학습 데이터로 학습한 in-sample 실행은 division을 $$4{,}662$$개 적용했지만 FP는 $$71$$개, TP는 $$42$$개였습니다. embryo-out 조건에서는 영상당 cap을 네 배 범위로 바꿔도 점수가 $$0.7536$$, $$0.7535$$, $$0.7535$$였습니다. 이 실행들에서 추가로 고른 division 대부분은 채점 집계를 바꾸지 않았습니다.
-local에서는 도달 가능한 division $$79$$개 중 $$8$$개만 복원했습니다. 다음 실험에서 후보 순위를 개선할 이유였습니다. 해당 후보들의 hidden test TP·FP는 알 수 없었습니다.
+local에서는 도달 가능한 division $$79$$개 중 $$8$$개만 복원했습니다. 다음 실험에서 후보 순위를 개선할 이유였습니다. 해당 후보들의 hidden test TP와 FP는 알 수 없었습니다.
 
 ---
 
@@ -477,7 +477,7 @@ local 검증에는 두 불일치가 있었습니다. comparator는 제출 notebo
 hidden test의 division 집계는 여전히 알 수 없었습니다. local에서는 올바른 후보가 있어도 verifier가 놓치는 division이 많아 직접 label을 붙이기 시작했습니다. 첫 $$69$$건 뒤 runtime replay는 $$0.7535$$에서 $$0.7547$$로 올랐습니다. 다음 질문은 제출 pipeline의 코드만 재현하면 hidden test에서의 효과도 판단할 수 있느냐는 것이었습니다.
 
 <details markdown="1">
-<summary>판단 기록·기준의 변화·남은 질문</summary>
+<summary>판단 기록, 기준의 변화, 남은 질문</summary>
 
 아래 표는 당시의 결정과 그 근거를 정리한 것입니다. 각 조항은 근거가 뒷받침하는 범위로 읽으며, 앞선 모든 실험이 해당 조건을 충족했다는 뜻은 아닙니다.
 
@@ -501,7 +501,7 @@ hidden test의 division 집계는 여전히 알 수 없었습니다. local에서
 
 | 조항 | 내용 | 도입 |
 | --- | --- | --- |
-| C1 | 학습·보정·평가의 의존 관계를 분리하고 graph 전체를 채점합니다. 영상만 나눠서는 embryo 간 독립성을 보장할 수 없습니다. | 2편 |
+| C1 | 학습, 보정, 평가의 의존 관계를 분리하고 graph 전체를 채점합니다. 영상만 나눠서는 embryo 간 독립성을 보장할 수 없습니다. | 2편 |
 | C2 | 결과를 보기 전에 통과 기준을 정합니다. | 3편(07-15) |
 | C3 | 규칙을 실제로 적용할 모집단에서 보정합니다. | 3편 |
 | C4 | 구성 요소를 평가할 때는 자체 정확도보다 pipeline 전체를 재현해 만든 graph의 점수를 봅니다. | 3편 |
@@ -549,7 +549,7 @@ hidden test의 division 집계는 여전히 알 수 없었습니다. local에서
 시리즈:
 
 - [1편: Lineage Graph 학습과 평가 지표에 맞춘 후처리]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-1-Learned-Lineage-Graphs-KR/)
-- [2편: Public 점수가 멈췄을 때 — OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
+- [2편: Public 점수가 멈췄을 때 - OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
 - [3편: OOF 검증으로 걸러낸 후보들]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-3-What-the-OOF-Machine-Refused-KR/)
 - [4편: Local 검증에서 놓친 세 가지 조건]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-4-Why-the-Largest-Local-Gain-Did-Not-Show-on-the-Board-KR/)
 - [5편: Graph를 고정했을 때 검증할 수 없었던 것들]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-5-A-Local-Optimum-Built-One-Step-at-a-Time-KR/)

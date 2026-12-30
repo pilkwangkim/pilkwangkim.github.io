@@ -104,7 +104,7 @@ def desktop():
     left, right, width = 0.18, 5.90, 5.32
     lc, rc, center = 2.84, 8.56, 5.70
     text(ax, center, 11.46, "NEGF: dynamics and occupations", 26, weight="semibold")
-    note(ax, center, 11.06, "Coherent, elastic transport • prescribed device potential", size=17)
+    note(ax, center, 11.06, "Coherent, elastic transport with prescribed device potential", size=17)
     text(ax, lc, 10.63, "DEVICE DYNAMICS", 18, BLUE, "semibold")
     text(ax, rc, 10.63, "LEAD BOUNDARIES", 18, TEAL, "semibold")
 
@@ -123,7 +123,7 @@ def desktop():
 
     text(ax, rc, 10.06, "Isolated semi-infinite leads", 21, weight="semibold")
     text(ax, rc, 9.62, LEAD, 26)
-    note(ax, rc, 9.28, "device–surface coupling", color=TEAL, size=17)
+    note(ax, rc, 9.28, "device-surface coupling", color=TEAL, size=17)
     text(ax, rc, 8.47, "Surface response", 21, weight="semibold")
     text(ax, rc, 7.99, SURFACE, 27)
     text(ax, rc, 7.48, LEAD_GREEN, 23)
@@ -159,7 +159,7 @@ def desktop():
     box(ax, 3.20, 2.27, 5.0, 1.14, AMBER, AMBER_FILL)
     text(ax, center, 3.14, "Independent reservoir input", 20, AMBER, "semibold")
     text(ax, center, 2.79, FERMI, 25)
-    note(ax, center, 2.43, "Fermi–Dirac occupation", color=AMBER, size=17)
+    note(ax, center, 2.43, "Fermi-Dirac occupation", color=AMBER, size=17)
 
     box(ax, left, 0.73, width, 1.10)
     text(ax, lc, 1.58, "Contact-fed correlation", 21, weight="semibold")
@@ -208,7 +208,7 @@ def mobile():
     box(ax, x, 12.05, width, 1.16, TEAL, TEAL_FILL)
     text(ax, center, 12.93, "Isolated semi-infinite leads", 17.5, weight="semibold")
     text(ax, center, 12.52, LEAD, 23)
-    note(ax, center, 12.23, "device–surface coupling", color=TEAL, size=15)
+    note(ax, center, 12.23, "device-surface coupling", color=TEAL, size=15)
     box(ax, x, 10.41, width, 1.32, TEAL, TEAL_FILL)
     text(ax, center, 11.44, "Surface response", 18, weight="semibold")
     text(ax, center, 11.02, SURFACE, 24)
@@ -248,7 +248,7 @@ def mobile():
     box(ax, x, 3.45, width, 1.12, AMBER, AMBER_FILL)
     text(ax, center, 4.30, "Independent reservoir input", 17.5, AMBER, "semibold")
     text(ax, center, 3.90, FERMI, 23)
-    note(ax, center, 3.62, "Fermi–Dirac occupation", color=AMBER, size=15)
+    note(ax, center, 3.62, "Fermi-Dirac occupation", color=AMBER, size=15)
 
     box(ax, x, 1.96, width, 1.10)
     text(ax, center, 2.77, "Contact-fed correlation", 18, weight="semibold")

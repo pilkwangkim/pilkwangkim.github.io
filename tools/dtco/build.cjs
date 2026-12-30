@@ -52,7 +52,7 @@ const subjects=[
   ['A two-stage buffer','Sizing the second stage'],
   ['Replacing a capacitor','Solving one step at a time'],
   ['Cell boundaries','Access from the wire'],
-  ['12 ps input slew  ·  5 fF load','Load sweep at 12 ps input slew'],
+  ['12 ps input slew, 5 fF load','Load sweep at 12 ps input slew'],
   ['Power at a given frequency','Changing the design'],
   ['Variation in two gates','Variation in a path']
 ];

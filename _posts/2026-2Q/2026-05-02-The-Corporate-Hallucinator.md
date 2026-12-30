@@ -52,7 +52,7 @@ In the boardroom, the tactical deployment of a confident, ad-hoc fabrication is 
 
 **Momentum supersedes veracity.**
 
-When confronted with an unexpected inquiry, the imperative is to offer a seamlessly rationalized—if entirely invented—response to bridge the gap.
+When confronted with an unexpected inquiry, the imperative is to offer a seamlessly rationalized (if entirely invented) response to bridge the gap.
 Should new evidence dismantle a claim, the survival strategy is not to confess ignorance, but to pivot seamlessly, generating a revised narrative without missing a beat.
 
 The ability to stitch together an authoritative-sounding sentence from disparate fragments of overheard information is the ultimate corporate survival skill.
@@ -66,7 +66,7 @@ One would naturally assume that the relentless pursuit of absolute, empirical tr
 Yet, the corporate reality violently flips this logic on its head, leaving genuine experts watching in quiet despair.
 When a true subject-matter expert pauses to calibrate their response, deploying the caveats inherent in genuine scientific inquiry, they are swiftly penalized by management as indecisive or incompetent.
 
-Conversely, those who weaponize their eloquence, delivering streams of confident, unalloyed nonsense—acutely aware that the executives lack the specialized literacy to fact-check them—are the ones who secure promotions and outsized influence.
+Conversely, those who weaponize their eloquence, delivering streams of confident, unalloyed nonsense (acutely aware that the executives lack the specialized literacy to fact-check them) are the ones who secure promotions and outsized influence.
 
 ## **6. A Perverse Incentive Structure**
 
@@ -74,7 +74,7 @@ We are trapped in a **perverse incentive structure** that feels like an inescapa
 As organizations evolve into dizzyingly complex mosaics of specialized disciplines, top leadership can no longer audit the truth of every claim.
 
 Fluency becomes a flawed proxy for competence; unyielding confidence is tragically mistaken for correctness.
-The sheer complexity of the technology paradoxically empowers those who can distill it into a compelling, accessible—and fundamentally hallucinated—narrative.
+The sheer complexity of the technology paradoxically empowers those who can distill it into a compelling, accessible (and fundamentally hallucinated) narrative.
 
 ## **7. Not A Bug**
 

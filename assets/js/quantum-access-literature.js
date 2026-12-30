@@ -181,8 +181,8 @@
     const externalLink = (label,url) => {
       const a = htmlElement('a','',label); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a;
     };
-    const name = (node) => node.label.replace(/\s*·\s*\d{4}$/, '');
-    const paperLabel = (node) => (node.seed ? 'P' + node.seed_index + ' · ' : '') + node.label;
+    const name = (node) => node.label.replace(/\s*\(\d{4}\)$/, '');
+    const paperLabel = (node) => (node.seed ? 'P' + node.seed_index + ' / ' : '') + node.label;
     const localized = (node,field) => node.i18n && node.i18n[ko ? 'ko' : 'en'] && node.i18n[ko ? 'ko' : 'en'][field] || node[field] || '';
     const sourceByDoi = new Map(nodes.map((node) => [normalizeDoi(node.doi),node]));
     const pairByKey = new Map(couplings.map((pair) => [pair.key,pair]));
@@ -223,7 +223,7 @@
     function showTooltip(node,trigger,event) {
       if(panMode || suppressGraphClick || drag && drag.moved) return;
       hideTooltip(); tooltipTrigger = trigger; tooltipFromFocus = !event;
-      tooltip.replaceChildren(htmlElement('div','qal-tooltip-meta',paperLabel(node) + ' · ' + (node.journal || '')),htmlElement('h4','qal-tooltip-title',node.title));
+      tooltip.replaceChildren(htmlElement('div','qal-tooltip-meta',paperLabel(node) + ' / ' + (node.journal || '')),htmlElement('h4','qal-tooltip-title',node.title));
       const summary = firstParagraph(localized(node,'summary'));
       if(summary) tooltip.append(htmlElement('p','qal-tooltip-summary',summary));
       const scope = firstParagraph(localized(node,'limitation'));
@@ -305,7 +305,7 @@
       g.addEventListener('blur',() => { if(tooltipTrigger === g) hideTooltip(); });
       g.append(node.seed ? svgElement('circle',{r:11,class:'qal-node-shape'}) : svgElement('path',{d:'M0 -12L12 0L0 12L-12 0Z',class:'qal-node-shape context'}));
       if(options.showLabel!==false){g.append(svgElement('text',{x:(options.labelX||0)/scale,y:labelY/scale,'text-anchor':'middle',class:'qal-node-label',style:'font-size:'+13.5/scale+'px;stroke-width:'+5/scale+'px'},name(node)));
-      g.append(svgElement('text',{x:(options.labelX||0)/scale,y:(labelY+17)/scale,'text-anchor':'middle',class:'qal-node-year',style:'font-size:'+12/scale+'px;stroke-width:'+4/scale+'px'},(node.seed ? 'P' + node.seed_index + ' · ' : '') + node.year));}
+      g.append(svgElement('text',{x:(options.labelX||0)/scale,y:(labelY+17)/scale,'text-anchor':'middle',class:'qal-node-year',style:'font-size:'+12/scale+'px;stroke-width:'+4/scale+'px'},(node.seed ? 'P' + node.seed_index + ' / ' : '') + node.year));}
       g.append(svgElement('circle',{r:22/scale,class:'qal-hit'}));
       g.addEventListener('click',() => {if(suppressGraphClick){suppressGraphClick=false;return;}choosePaper(node.id);});
       g.addEventListener('keydown',(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); choosePaper(node.id); const activeNode=root.querySelector('[data-qal-panel="'+state.view+'"] [data-paper="' + node.id + '"]'); if(activeNode)activeNode.focus(); } });
@@ -365,7 +365,7 @@
         if(manual&&manual.dragged.has(node.id))el.dataset.manualPosition='true';plot.append(el);
       });
       saveManualViewport(width,height);
-      find('citation-caption').textContent=t('Network contains ','표시된 논문 ')+visible.length+t(' papers and ','편 · 확인된 인용 ')+edges.length+t(' verified links. Labels are decluttered; use the paper list for every title. Layout distances are not calendar intervals.','개. 저자·연도 표시가 겹치면 일부를 생략합니다. 전체 제목은 논문 목록에서 확인할 수 있습니다. 논문 사이의 거리는 실제 시간 간격을 나타내지 않습니다.');
+      find('citation-caption').textContent=t('Network contains ','표시된 논문 ')+visible.length+t(' papers and ','편, 확인된 인용 ')+edges.length+t(' verified links. Labels are decluttered; use the paper list for every title. Layout distances are not calendar intervals.','개. 저자와 연도 표시가 겹치면 일부를 생략합니다. 전체 제목은 논문 목록에서 확인할 수 있습니다. 논문 사이의 거리는 실제 시간 간격을 나타내지 않습니다.');
       if(visible.length===1)find('citation-caption').textContent+=' '+t('No direct neighbor was found within this collection and filter. Explore another branch or shared foundations.','현재 필터 조건에서는 직접 연결된 논문이 없습니다. 연구 주제를 바꾸거나 공통 선행연구를 확인해 보세요.');
     }
 
@@ -401,7 +401,7 @@
 
     function drawInspector() {
       const node=byId.get(state.paper),rich=node.rich&&(node.rich[ko?'ko':'en']||node.rich);inspector.replaceChildren();
-      inspector.append(htmlElement('div','qal-meta',(node.seed ? 'P'+node.seed_index+' · ':t('Context paper · ','관련 논문 · '))+node.year+' · '+(node.journal||'')));
+      inspector.append(htmlElement('div','qal-meta',(node.seed ? 'P'+node.seed_index+' / ':t('Context paper / ','관련 논문 / '))+node.year+' / '+(node.journal||'')));
       const title=htmlElement('h3','',node.title);title.id='qal-selected-paper-title';title.tabIndex=-1;inspector.append(title);
       inspector.append(htmlElement('div','qal-meta',(node.authors||[]).join(', ')));
       if(!rich){const dl=htmlElement('dl'); [[t('Contribution','요약'),localized(node,'summary')],[t('Scope','적용 범위'),localized(node,'limitation')]].forEach(([label,value])=>{if(value){const row=htmlElement('div');row.append(htmlElement('dt','',label),htmlElement('dd','',value));dl.append(row);}});inspector.append(dl);}
@@ -415,9 +415,9 @@
       [[true,t('Cites within this collection','이 논문이 인용한 선행연구')],[false,t('Cited by within this collection','이 논문을 인용한 후속연구')]].forEach(([outgoing,title])=>{
         const edges=data.edges.filter((edge)=>outgoing?edge.source===node.id:edge.target===node.id),group=htmlElement('div');group.append(htmlElement('h4','',title+' ('+edges.length+')'));
         if(!edges.length)group.append(htmlElement('span','qal-meta',t('No verified link within this collection.','이 지도에 포함된 논문 중에서는 확인된 인용 관계가 없습니다.')));
-        else{const list=htmlElement('ul');edges.forEach((edge)=>{const other=byId.get(outgoing?edge.target:edge.source);if(!other)return;const item=htmlElement('li');item.append(paperButton(other,'qal-related-paper',true));if(edge.evidence_url)item.append(document.createTextNode(' · '),externalLink(referenceLabel(edge.reference_key)||t('record','기록'),edge.evidence_url));list.append(item);});group.append(list);}groups.append(group);
+        else{const list=htmlElement('ul');edges.forEach((edge)=>{const other=byId.get(outgoing?edge.target:edge.source);if(!other)return;const item=htmlElement('li');item.append(paperButton(other,'qal-related-paper',true));if(edge.evidence_url)item.append(document.createTextNode(' / '),externalLink(referenceLabel(edge.reference_key)||t('record','기록'),edge.evidence_url));list.append(item);});group.append(list);}groups.append(group);
       });inspector.append(groups);
-      inspector.append(htmlElement('div','qal-meta',t('OpenAlex cumulative citations: ','OpenAlex 누적 피인용 수: ')+(node.cited_by_count==null?t('unavailable','미확인'):node.cited_by_count)+' · '+data.snapshot_date+' · '+t('Counts reflect age and coverage, not a quality ranking.','논문이 발표된 시기와 OpenAlex의 수록 범위에 따라 달라지며, 연구의 우열을 나타내는 순위는 아닙니다.')));
+      inspector.append(htmlElement('div','qal-meta',t('OpenAlex cumulative citations: ','OpenAlex 누적 피인용 수: ')+(node.cited_by_count==null?t('unavailable','미확인'):node.cited_by_count)+' / '+data.snapshot_date+' / '+t('Counts reflect age and coverage, not a quality ranking.','논문이 발표된 시기와 OpenAlex의 수록 범위에 따라 달라지며, 연구의 우열을 나타내는 순위는 아닙니다.')));
     }
 
     function updatePaperOptions() {
@@ -448,7 +448,7 @@
       drawInspector();updateUrlLinks();
       const seeds=nodes.filter((node)=>node.seed).length,context=nodes.length-seeds;
       find('context-count').textContent=t('Include ','관련 논문 ')+context+t(' context papers','편 포함');
-      find('status').textContent=t('Evidence snapshot: ','데이터 수집일: ')+data.snapshot_date+' · '+seeds+t(' seed + ','편의 기준 논문 + ')+context+t(' context papers','편의 관련 논문');
+      find('status').textContent=t('Evidence snapshot: ','데이터 수집일: ')+data.snapshot_date+' / '+seeds+t(' seed + ','편의 기준 논문 + ')+context+t(' context papers','편의 관련 논문');
       root.dataset.qalView=state.view;root.dataset.qalPaper=state.paper;root.dataset.qalScope=state.scope;root.dataset.qalBranch=state.branch;
     }
 
@@ -524,7 +524,7 @@
     window.addEventListener('pointerup',stopDrag);window.addEventListener('pointercancel',stopDrag);
     citationSvg.addEventListener('keydown',(event)=>{if(event.target!==citationSvg)return;const steps={ArrowLeft:[35,0],ArrowRight:[-35,0],ArrowUp:[0,35],ArrowDown:[0,-35]};if(!steps[event.key])return;event.preventDefault();graphTransform.x+=steps[event.key][0];graphTransform.y+=steps[event.key][1];saveManualViewport(graphWidth(),560);redrawGraph();});
 
-    couplings.forEach((pair)=>{const option=htmlElement('option','',paperLabel(byId.get(pair.source))+' ↔ '+paperLabel(byId.get(pair.target))+' · '+pair.count);option.value=pair.key;pairSelect.append(option);});
+    couplings.forEach((pair)=>{const option=htmlElement('option','',paperLabel(byId.get(pair.source))+' ↔ '+paperLabel(byId.get(pair.target))+' / '+pair.count);option.value=pair.key;pairSelect.append(option);});
     paperSelect.addEventListener('change',()=>choosePaper(paperSelect.value));
     pairSelect.addEventListener('change',()=>{const pair=pairByKey.get(pairSelect.value);commit({pair:pair.key,paper:pair.source});});
     find('context').addEventListener('change',()=>commit({context:find('context').checked}));

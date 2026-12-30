@@ -153,7 +153,7 @@ html[lang="ko"] .content table.biohub-table { word-break: keep-all; }
 > **About this series.** BioHub asks competitors to reconstruct cell lineage graphs from 3D microscopy movies. The labeled training set contains 199 movies from two embryos; Public scores cover 29% of the hidden test set, and Private scores cover the remaining 71%. The hidden test comes from embryos not seen in training. Each note follows the record through its stated period; later findings and retrospective comments are marked separately.
 {: .prompt-info }
 
-> **Later context — September 23, 2026.** Sections 4–5 look back on the search design, and Public differences within ±0.002 are read as ties under the September 5–6 rule. September also revealed that the local comparator ran different graph stages from the submitted notebook (Note 6); that mismatch was not established at the August 28 reset.
+> **Later context - September 23, 2026.** Sections 4-5 look back on the search design, and Public differences within ±0.002 are read as ties under the September 5-6 rule. September also revealed that the local comparator ran different graph stages from the submitted notebook (Note 6); that mismatch was not established at the August 28 reset.
 {: .prompt-info }
 
 Note 4 left an unexplained Public result, a revised fold protocol and a retracted hold-in diagnostic. Between August 17 and 28 I froze a comparator and tested changes around it. Most returned little. Looking back, the question was whether those tests covered enough alternatives to justify staying with the same pipeline.
@@ -231,7 +231,7 @@ For the detector seed, my first summary quoted only the positive fold ($$+5.6\ti
 The retrained matcher gained $$+0.0006685607$$ over the pre-matcher graph ($$0.6006730$$), $$+0.0014526$$ on one prefix and $$+0.0005501$$ on the other, across 3,207 edits, with the division false-positive count unchanged.
 A later version, ShiftCorr E15, shipped as v78 through a notebook required to reproduce the local replay predictions byte for byte. Its comparator scored $$0.6013708666$$, about $$+0.0006979$$ over the pre-matcher graph.
 
-Shipped on 08-22 as a sanity check—a Public submission testing a local decision on unseen embryos—v78 scored $$0.921$$. The unchanged displayed score neither established nor refuted transfer of the roughly $$+0.0006979$$ local gain. After repeated nulls and small gains, I next asked how many errors the repair procedure could reach at all.
+Shipped on 08-22 as a sanity check (a Public submission testing a local decision on unseen embryos), v78 scored $$0.921$$. The unchanged displayed score neither established nor refuted transfer of the roughly $$+0.0006979$$ local gain. After repeated nulls and small gains, I next asked how many errors the repair procedure could reach at all.
 
 ### 1.2 Three representations, zero actions
 
@@ -281,7 +281,7 @@ An earlier plan quoted local-to-Public ratios of $$0.14\times$$ to $$0.9\times$$
 
 The August 26 summary described an oracle bound, and the August 28 review called the comparator's action space “provably exhausted.” That reading helped redirect the work toward nodes and divisions.
 
-Looking back, it overreached. The $$+0.000365$$ filter considered only 3,178 already-selected swaps and excluded TP/FP tradeoffs that might still improve the score. The coverage replay examined one reconstructed generator. Neither enumerated all feasible graph edits or their combinations. The justified conclusion was that these two procedures offered little additional reach—not that the pipeline had reached an optimum.
+Looking back, it overreached. The $$+0.000365$$ filter considered only 3,178 already-selected swaps and excluded TP/FP tradeoffs that might still improve the score. The coverage replay examined one reconstructed generator. Neither enumerated all feasible graph edits or their combinations. The justified conclusion was that these two procedures offered little additional reach, not that the pipeline had reached an optimum.
 
 I summarize the lesson as C10:
 
@@ -398,7 +398,7 @@ The effect of a change $$L$$ depends on its baseline: $$\Delta_L(B)=S(L\circ B)-
 
 With a month to the 09-29 deadline, I chose to investigate division candidates inside the pipeline that already met the runtime limit.
 
-Division Jaccard enters the score with weight $$0.1$$: $$S=J^{\mathrm{adjusted}}_{\mathrm{edge}}+0.1J_{\mathrm{division}}$$. For weeks I had treated it mainly as a guard, after one edit cost about $$-0.00018$$. But the division packages in Notes 3–4 had moved Public by $$0.004$$ where the local replay credited about $$0.001$$, and the independent reference in Section 3.2 emitted 384 two-child parents to our 37. I therefore inspected candidate reach on the 199-movie embryo-out graphs. A fork below is a node with two outgoing edges, representing a predicted division.
+Division Jaccard enters the score with weight $$0.1$$: $$S=J^{\mathrm{adjusted}}_{\mathrm{edge}}+0.1J_{\mathrm{division}}$$. For weeks I had treated it mainly as a guard, after one edit cost about $$-0.00018$$. But the division packages in Notes 3-4 had moved Public by $$0.004$$ where the local replay credited about $$0.001$$, and the independent reference in Section 3.2 emitted 384 two-child parents to our 37. I therefore inspected candidate reach on the 199-movie embryo-out graphs. A fork below is a node with two outgoing edges, representing a predicted division.
 
 | quantity | value |
 | --- | ---: |
@@ -419,7 +419,7 @@ In oracle mode across all 199 graphs, a daughter could be moved to a new parent 
 | arm | score | delta vs 0.6014 | division detail |
 | --- | ---: | ---: | --- |
 | fork-free base | 0.6005 | -0.0009 | measures the whole deployed division stage at +0.0009 |
-| deployed strict stage | 0.6014 | — | the incumbent |
+| deployed strict stage | 0.6014 | - | the incumbent |
 | ground-truth oracle, reparenting allowed | $$\mathbf{0.6571}$$ | $$\mathbf{+0.0557}$$ | $$J_{\mathrm{div}}=0.5577$$; 87 TP, 5 FP, 64 FN; 107 forks added, 37 by reparenting |
 {: #biohub-table-5 .biohub-table .biohub-records style="--c1: 28%; --c2: 16%; --c3: 19%; --c4: 37%; --table-min: 36rem; --label1: 'arm'; --label2: 'score'; --label3: 'delta vs 0.6014'; --label4: 'division detail'" }
 
@@ -436,7 +436,7 @@ A predeclared hold-in gate checked that division edits would not damage the edge
 
 The candidate, v79, went to the board as a sanity check late on 08-28: it had the strongest local support of the window, after earlier division packages had shown larger Public than local deltas.
 The one expectation written that day was that the gain would reach the board at a similar order, not damped like edge deltas.
-The two division pairs of Notes 3–4, $$+0.000949$$ and $$+0.0010142$$ locally with a $$+0.004$$ Public step each, suggested a direction but supplied no reliable transfer rate.
+The two division pairs of Notes 3-4, $$+0.000949$$ and $$+0.0010142$$ locally with a $$+0.004$$ Public step each, suggested a direction but supplied no reliable transfer rate.
 A clear drop would falsify the candidate; when this window closed, the board had not answered.
 
 ---

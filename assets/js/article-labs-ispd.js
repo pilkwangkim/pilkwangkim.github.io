@@ -104,7 +104,7 @@
       const b = Number(delay.value);
       const r = timing(Number(period.value), Number(skew.value), b);
       const range = !r.feasible ? text('None', '없음') :
-        r.lower === r.upper ? ps(r.lower) : r.lower + '–' + ps(r.upper);
+        r.lower === r.upper ? ps(r.lower) : r.lower + '-' + ps(r.upper);
       ctx.view.replaceChildren(
         check('setup', 'Setup slack', text('Latest', '가장 늦은 도착'), text('By', '상한'),
           660, r.latest, r.setupLimit, r.setup),

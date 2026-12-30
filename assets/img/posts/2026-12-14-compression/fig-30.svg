@@ -2,7 +2,7 @@
 <title id="title">Two probabilities traded places</title>
 <desc id="desc">A doubles in frequency and B halves. The codebook still gives B the one-bit code.</desc>
 <rect x="0" y="0" width="460" height="251" rx="0" fill="#fbfbfa"/>
-<text x="20" y="37" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#222c34">Yesterday · Q</text>
+<text x="20" y="37" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#222c34">Yesterday (Q)</text>
 <text x="440" y="37" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="500" fill="#4d5b67">A → 10   B → 0</text>
 <rect x="21" y="53" width="103.0" height="65" rx="1" fill="#233e54"/>
 <text x="72.5" y="77" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">A</text>
@@ -16,7 +16,7 @@
 <rect x="388.5" y="53" width="50.5" height="65" rx="1" fill="#e3e0e2"/>
 <text x="413.75" y="77" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#514e55">D</text>
 <text x="413.75" y="106" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#514e55">1/8</text>
-<text x="20" y="150" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#222c34">Today · P</text>
+<text x="20" y="150" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#222c34">Today (P)</text>
 <text x="440" y="150" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="500" fill="#4d5b67">A → 10   B → 0</text>
 <rect x="21" y="166" width="208.0" height="65" rx="1" fill="#233e54"/>
 <text x="125.0" y="190" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="21" font-weight="600" fill="#fbfbfa">A</text>

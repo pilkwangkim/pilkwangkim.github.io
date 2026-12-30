@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
-<title id="title">Drude model — electric drive, scattering and steady current</title>
+<title id="title">Drude model - electric drive, scattering and steady current</title>
 <desc id="desc">DC conductivity sigma0=ne squared tau/m*. A single teal curve shows J(t)/(sigma0 E0)=1-exp(-t/tau): the current density parallel to a uniform positive field switched on at time zero, starting from J(0)=0. A gold point marks 1-exp(-1), about 63 percent, at t=tau. The dashed line at one is the steady current. Low-field isotropic parabolic-band Drude response with constant carrier density, positive effective mass and transport relaxation time; this is not an individual electron trajectory.</desc>
 <defs><marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L11 6 L1 11 Z" fill="context-stroke"/></marker></defs>
 <rect width="1600" height="1000" fill="#fbfcfb"/>
@@ -37,7 +37,7 @@
 </ns0:g>
 </ns0:g>
 </ns0:svg>
-<text x="80.00" y="703.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="400" fill="#607482" text-anchor="start">Carrier density · effective mass</text>
+<text x="80.00" y="703.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="400" fill="#607482" text-anchor="start">Carrier density and effective mass</text>
 <text x="80.00" y="747.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="400" fill="#607482" text-anchor="start">Transport relaxation time</text>
 <line x1="731.00" y1="365.00" x2="731.00" y2="795.00" stroke="#dce5e8" stroke-width="1.5"/>
 <text x="847.00" y="388.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" font-weight="500" fill="#203649" text-anchor="start">Current after switch-on</text>
@@ -103,6 +103,6 @@
 </ns0:g>
 </ns0:svg>
 <line x1="80.00" y1="901.00" x2="1520.00" y2="901.00" stroke="#dce5e8" stroke-width="1.5"/>
-<text x="80.00" y="954.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="400" fill="#607482" text-anchor="start">Low field · isotropic parabolic band · constant n, m* and τ</text>
-<text x="1520.00" y="954.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="400" fill="#607482" text-anchor="end">E<tspan baseline-shift="sub" font-size="72%">0</tspan> &gt; 0 · J(0) = 0</text>
+<text x="80.00" y="954.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="400" fill="#607482" text-anchor="start">Low field, isotropic parabolic band, constant n, m* and τ</text>
+<text x="1520.00" y="954.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="400" fill="#607482" text-anchor="end">E<tspan baseline-shift="sub" font-size="72%">0</tspan> &gt; 0, J(0) = 0</text>
 </svg>

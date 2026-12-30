@@ -30,7 +30,7 @@ module.exports=({plot,curve,palette},models)=>{
             {color:orange,name:'B earlier',points:curve(0,7,gap,70)},
             {color:blue,name:'A earlier',points:curve(7,14,gap,70)}],
           dots:[{x:d,y:delta,color:delta<0?orange:delta>0?blue:muted,r:8}]})],
-        readout:'A: '+a(d).toFixed(3)+' ps · B: '+b(d).toFixed(3)+' ps · B − A: '+delta.toFixed(1)+' fs',
+        readout:'A: '+a(d).toFixed(3)+' ps, B: '+b(d).toFixed(3)+' ps, B − A: '+delta.toFixed(1)+' fs',
         note:delta===0?(ko?'두 출력이 모두 12 ps에 0.4 V가 됩니다. 그때까지 drain 전압은 0.2 V 올랐습니다.':'Both reach 0.4 V at 12 ps. The drain has risen by 0.2 V at that instant.')
           :delta<0?(ko?'B가 먼저 도달합니다. Drain 전압이 일찍 오를수록 두 소자가 각각 빼내야 할 전하량이 늘어 전류가 큰 B가 유리합니다.':'B arrives first. An earlier drain rise adds more charge to remove before the crossing, favoring the stronger driver.')
           :d>=b(d)?(ko?'A가 먼저 도달합니다. Drain 전압이 오르기 전에 이미 두 출력 모두 0.4 V에 도달했습니다.':'A arrives first. Both outputs reach 0.4 V before the drain starts to rise.')

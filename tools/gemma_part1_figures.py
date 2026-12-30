@@ -42,14 +42,14 @@ def title(fig, headline, detail, mobile):
 def composition(mobile):
     fig = plt.figure(figsize=(4.6, 6.7) if mobile else (10, 5.2))
     title(fig, "Development tasks\nby repository" if mobile else "Development tasks by repository",
-          "129 tasks · 4 Python projects\nInventory: 25 September 2026" if mobile else
-          "129 tasks · 4 Python projects · Inventory: 25 September 2026", mobile)
+          "129 tasks in 4 Python projects\nInventory: 25 September 2026" if mobile else
+          "129 tasks in 4 Python projects - Inventory: 25 September 2026", mobile)
     ax = fig.add_axes([.09, .16, .82, .57] if mobile else [.10, .18, .82, .54])
     colors = [TEAL, BLUE, NEUTRAL, NEUTRAL]
     for i, ((name, count), color) in enumerate(zip(COUNTS, colors)):
         y = 6 - 2 * i
         ax.text(0, y + .55, name, ha="left", va="center", fontsize=14)
-        ax.text(1, y + .55, f"{count} · {count/129:.1%}",
+        ax.text(1, y + .55, f"{count} ({count/129:.1%})",
                 transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=14)
         ax.barh(y, count, height=.45, color=color, zorder=3)
     ax.set(xlim=(0, 75), ylim=(-.65, 7.3), yticks=[], xticks=[0, 25, 50, 75], xlabel="Tasks")
@@ -65,7 +65,7 @@ def budget(mobile):
     fig = plt.figure(figsize=(4.6, 7.2) if mobile else (10, 5.6))
     title(fig, "Sharing the\n12-hour budget" if mobile else "Agent work and setup share the 12-hour budget",
           "120 sequential tasks\nEach session uses its full cap" if mobile else
-          "120 sequential tasks · Each session uses its full cap", mobile)
+          "120 sequential tasks. Each session uses its full cap", mobile)
     ax = fig.add_axes([.25, .28, .66, .44] if mobile else [.18, .24, .75, .45])
     for i, minutes in enumerate(range(1, 7)):
         used, left, y = 2 * minutes, 12 - 2 * minutes, 5 - i
@@ -93,7 +93,7 @@ def paired(mobile):
     fig = plt.figure(figsize=(4.6, 7.3) if mobile else (10, 6))
     title(fig, "One net gain,\nfive changed results" if mobile else "One net gain, five changed outcomes",
           "Same 12 tasks\nPair results on each issue" if mobile else
-          "Same 12 tasks · Pair each candidate result with its baseline result", mobile)
+          "Same 12 tasks. Pair each candidate result with its baseline result", mobile)
     ax = fig.add_axes([.25, .24, .68, .44] if mobile else [.25, .20, .62, .48])
     cells = [(0, 1, 2, "Both\nsolve", "#e6ecec", INK),
              (1, 1, 2, "Only\nbaseline", "#f2e3da", ORANGE),

@@ -133,7 +133,7 @@
     function render() {
       const s = read(), p = transitionSummary(s.couplingMeV, s.timeFs, s.probeMeV / 1000);
       peak.textContent = value(p.peakProbability); probability.textContent = value(p.probeProbability); area.textContent = value(p.energyAreaEV * 1000);
-      scale.textContent = p.energyScaleEV === null ? '— (t=0)' : value(p.energyScaleEV * 1000);
+      scale.textContent = p.energyScaleEV === null ? '- (t=0)' : value(p.energyScaleEV * 1000);
       scale.ariaLabel = scale.title = p.energyScaleEV === null
         ? ctx.text('The energy scale ℏ/t is undefined at t=0.', 't=0에서는 energy scale ℏ/t가 정의되지 않습니다.')
         : ctx.text(`Energy scale ℏ/t: ${scale.textContent} meV.`, `Energy scale ℏ/t: ${scale.textContent} meV입니다.`);
@@ -186,7 +186,7 @@
           markers: [{ x: s.q, y: p.rateFactor, color: 'gold', label: 'q' }], xTicks: [0, 1, 2, 3, 4], yTicks: [0, 3, 6, 9] }),
         explanation(ctx, 'At fixed g=1 eV nm, increasing the width lowers U(0) but preserves Ũ(0)=g. At fixed U(0)=1/√(2π) eV, a wider potential instead has g=(ℓ/1 nm) eV nm, so its zero-transfer amplitude grows. The selected constraint changes the curves; all three axis ranges stay fixed.', 'g=1 eV nm로 고정하고 폭을 늘리면 U(0)는 낮아지지만 Ũ(0)=g는 그대로입니다. 반대로 U(0)=1/√(2π) eV로 고정하면 적분한 세기는 g=(ℓ/1 nm) eV nm로 커지고 transfer가 0일 때의 amplitude도 커집니다. 선택한 조건에 따라 곡선은 달라지지만 세 그래프의 축 범위는 그대로입니다.')
       );
-      ctx.status.textContent = ctx.text('Fixed reference values: ℓ0=1 nm, gref=1 eV nm. All axis ranges are fixed. |Ũ|² is not a rate without the normalization length and final-state/kinematic prefactors. Momentum transfer is ℏq.', '기준값 ℓ0=1 nm, gref=1 eV nm와 모든 축 범위를 고정했습니다. |Ũ|²에 normalization length와 final-state·kinematic prefactor까지 반영해야 rate를 구할 수 있습니다. Momentum transfer는 ℏq입니다.');
+      ctx.status.textContent = ctx.text('Fixed reference values: ℓ0=1 nm, gref=1 eV nm. All axis ranges are fixed. |Ũ|² is not a rate without the normalization length and final-state/kinematic prefactors. Momentum transfer is ℏq.', '기준값 ℓ0=1 nm, gref=1 eV nm와 모든 축 범위를 고정했습니다. |Ũ|²에 normalization length와 final-state/kinematic prefactor까지 반영해야 rate를 구할 수 있습니다. Momentum transfer는 ℏq입니다.');
     }
     const preset = (en, ko, s) => ctx.button(en, ko, () => { write(s); render(); });
     preset('Wide, same g', '폭 2배, 같은 g', { width: 2, q: 1, mode: 'integral' });

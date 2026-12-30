@@ -33,7 +33,7 @@ In [Part 0]({{ site.baseurl }}/posts/RSNA-Knee-Twelve-Findings-From-One-MRI/), I
 
 For a study, I distinguish the soft training target $q_i^{(\ell)}$, the image model's prediction $p_i=f_\theta(X_i)$, and a binary validation reference $y_i^{(r)}$. The superscript $\ell$ identifies the training-label construction; $r$ identifies the reference interpretation. The training target may contain probabilities or uncertainty values, whereas the validation reference must define positive and negative cases for AUC. Changing either changes the comparison, even when the MRI inputs stay fixed.
 
-The first label improvements were substantial. On the 58 supplied expert-annotated studies, rule-derived labels achieved about 0.812 macro AUC, compared with about 0.873 for a Sonnet report reader. Richer report interpretation was worth pursuing. The later rank-averaged Sonnet–Opus labels exposed the limit of using that agreement alone:
+The first label improvements were substantial. On the 58 supplied expert-annotated studies, rule-derived labels achieved about 0.812 macro AUC, compared with about 0.873 for a Sonnet report reader. Richer report interpretation was worth pursuing. The later rank-averaged Sonnet-Opus labels exposed the limit of using that agreement alone:
 
 | Comparison | Earlier setup | Revised setup |
 |---|---:|---:|
@@ -46,7 +46,7 @@ The reader can use explicit wording, diagnostic conclusions, and descriptions of
 
 ## Rank transformations of predictions and training targets
 
-AUC depends on ordering. Applying the same strictly increasing transformation to one predictor's scores preserves its positive–negative ordering, apart from numerical ties. This property is why I consider rank averaging when combining outputs whose scales differ.
+AUC depends on ordering. Applying the same strictly increasing transformation to one predictor's scores preserves its positive-negative ordering, apart from numerical ties. This property is why I consider rank averaging when combining outputs whose scales differ.
 
 A percentile rank is nevertheless a position in a distribution, not a probability. An example at the 60th percentile need not have a 60% probability of containing a finding. If most reports are negative for that finding, even many negative examples can receive middle-ranking values. Replacing probability targets with ranks therefore changes what the image model is asked to predict.
 
@@ -77,7 +77,7 @@ The finer, or `wide`, label schema was intended to express more of the report's 
 
 The initial table had reversed that order. I first interpreted its low correlation with the earlier labels, 0.557, as evidence of a different supervision signal; correcting the ordering raised the correlation to 0.878. Only after that correction could I usefully compare whether a finer schema improved image supervision.
 
-The corrected table's model still lost roughly 0.013–0.027 under the report-derived references. Its target-level results were much less uniform:
+The corrected table's model still lost roughly 0.013-0.027 under the report-derived references. Its target-level results were much less uniform:
 
 | Findings grouped by how often reports left them unmentioned | Mean model AUC change |
 |---|---:|
@@ -93,7 +93,7 @@ A matched run that masked low-confidence wide-label cells improved by a reported
 ![Report omission, downstream model changes, and the matched masking comparison]({{ site.baseurl }}/assets/img/posts/rsna-knee-series/part1-omission-mask.png){: width="1920" height="1200" }
 _Figure 2. The omission groups and the masking comparison describe different comparisons: the first compares the corrected wide-label model with its baseline, and the second changes masking within the wide-label recipe. The masking interval is the reported study-resampling interval for that matched comparison. It is not an uncertainty estimate for all label schemes._
 
-Evaluation needs the same care. A reference that marks unmentioned findings negative can reward a model for reproducing that reporting habit. Removing those cells from training may reduce agreement with the reference without worsening image-finding prediction. Masking also removed studies with no supervised cells left—40 under the wide table—so comparisons must use shared eligible studies. Target-level changes and multiple references can help locate the disagreement; neither a label-table score nor a single masked-run score establishes clinical accuracy.
+Evaluation needs the same care. A reference that marks unmentioned findings negative can reward a model for reproducing that reporting habit. Removing those cells from training may reduce agreement with the reference without worsening image-finding prediction. Masking also removed studies with no supervised cells left (40 under the wide table), so comparisons must use shared eligible studies. Target-level changes and multiple references can help locate the disagreement; neither a label-table score nor a single masked-run score establishes clinical accuracy.
 
 ## Crop, resolution, and anatomical coverage
 
@@ -108,7 +108,7 @@ _Figure 3. Rounded effects from the paired comparisons, relative to 336 pixels a
 
 Pitch does not explain the entire difference: the 336-pixel, 100 mm representation beat the nearly pitch-matched 448-pixel, 130 mm representation by about 0.002. Cropping also changes which anatomy and background enter the model. I therefore favor the smaller representation. The larger grid has not shown enough additional value in this combination to justify its extra computation.
 
-The image-input comparisons were also less sensitive to the reference labels than the reader swaps. In the tested set, pixel-side deltas varied across references by about 0.0002–0.0009, while label-side deltas varied by 0.0068–0.0073 and sometimes changed sign. This does not establish any reader as ground truth. It helps distinguish changes whose direction survives a different reference from those that need a more cautious interpretation.
+The image-input comparisons were also less sensitive to the reference labels than the reader swaps. In the tested set, pixel-side deltas varied across references by about 0.0002-0.0009, while label-side deltas varied by 0.0068-0.0073 and sometimes changed sign. This does not establish any reader as ground truth. It helps distinguish changes whose direction survives a different reference from those that need a more cautious interpretation.
 
 ## OOF predictions and reference labels
 
@@ -127,7 +127,7 @@ S_r(P)=\frac{1}{12}\sum_{t=1}^{12}
 \operatorname{AUC}\!\left(y_t^{(r)},p_{P,t}^{\mathrm{OOF}}\right).
 $$
 
-The reference determines which studies count as positive and negative for each target. Changing how a reader interprets an uncertain phrase or an omission changes the positive–negative pairs used by AUC. The image predictions can stay identical while the measured score changes.
+The reference determines which studies count as positive and negative for each target. Changing how a reader interprets an uncertain phrase or an omission changes the positive-negative pairs used by AUC. The image predictions can stay identical while the measured score changes.
 
 ![Training supervision, held-out MRI predictions, and the different references used to evaluate them]({{ site.baseurl }}/assets/img/posts/rsna-knee-series/part1-evaluation.png){: width="1920" height="1040" }
 _Figure 4. Image holdout and reference independence are separate properties. OOF addresses whether the image learner fitted a study; it does not establish how accurately or independently a report reader defines that study's findings._
@@ -186,7 +186,7 @@ Two first-fold retests addressed that concern:
 | Open all 12 blocks, learning rate $2\times10^{-5}$, 30 epochs | 0.8429 |
 | DINOv2-small control | 0.8795 |
 
-The extended run peaked at epoch 48 and ended at 0.8393. The two retests recovered about 0.006–0.007, but left a substantial gap to the control. Having measured how much additional training recovered, I am giving this line a lower priority. I am keeping its completed OOF for combinations with other models.
+The extended run peaked at epoch 48 and ended at 0.8393. The two retests recovered about 0.006-0.007, but left a substantial gap to the control. Having measured how much additional training recovered, I am giving this line a lower priority. I am keeping its completed OOF for combinations with other models.
 
 A best epoch near the end does not establish insufficient training by itself. A cyclic learning rate becomes small at the end of each cycle, so peaks can accumulate there even without a large gain from another cycle. Here I actually extended training and observed performance fall after its new peak. Opening all blocks and changing the rate tested another adaptation strategy; the two retests do not establish that every possible recipe would fail.
 

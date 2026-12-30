@@ -90,7 +90,7 @@ def cover():
     ax.plot([102, 536], [554, 554], color=TEAL, lw=3)
     label(ax, 100, 645, r"$x^5-5x+1$", size=60, color=INK)
     label(ax, 100, 770, r"$S_5\;\supset\;A_5=A_5'$", size=59, color=MUTED)
-    label(ax, 1118, 828, r"$A_5$  ·  60 elements", size=58, ha="center", color=TEAL)
+    label(ax, 1118, 828, r"$A_5$ (60 elements)", size=58, ha="center", color=TEAL)
     fig._cover_graph = {"vertices": 60, "edges": 90, "degree": 3,
                         "a": list(a), "b": list(b), "embedding": "adjacency-preserving"}
     return fig

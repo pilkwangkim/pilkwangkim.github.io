@@ -294,7 +294,7 @@ def confinement(mobile=False):
     f=Figure(w,h,"Transverse probability densities and longitudinal subbands",
              "Panel a shows the first three energy-ordered hard-wall modes n=1,2,3, corresponding to (ny,nz)=(1,1),(2,1),(1,2), in a 10 by 8 nanometre section. Horizontal is y and vertical is z. All density maps share the scale 0 to 4/(W H)=0.05 per square nanometre and integrate to one. Panel b plots the associated parabolic dispersions, using blue, gold, and red consistently for modes one, two, and three. Their edges are 50.7,110.1,143.5 meV for mass 0.19 m0. Legends are outside the curves.")
     f.text(30,46,"Confinement and dispersion",31,weight=500)
-    f.text(30,88,"W = 10 nm · H = 8 nm · m* = 0.19m₀",25,MUTED)
+    f.text(30,88,"W = 10 nm, H = 8 nm, m* = 0.19m₀",25,MUTED)
     f.text(30,141,"(a) Transverse probability density",27 if mobile else 28,weight=500)
     if mobile:
         maps=[(40+180*i,200,140,112) for i in range(3)]
@@ -354,7 +354,7 @@ def contacts(mobile=False):
         f.rect(30,696,540,112,PALE,GRID,8)
         f.text(53,740,"Right reservoir",28,GOLD,weight=500)
         f.text(53,783,"fₙ⁻(L,E) = fR(E)",30,GOLD)
-        f.text(300,290,"Uniform wire · subband n",27,INK,"middle")
+        f.text(300,290,"Uniform wire, subband n",27,INK,"middle")
         f.rect(90,315,420,238,WHITE,GRID,4)
         f.path([(35,252),(35,375),(110,375)],BLUE,3,arrow=True)
         f.path([(565,696),(565,485),(490,485)],GOLD,3,arrow=True)
@@ -375,7 +375,7 @@ def contacts(mobile=False):
         f.text(142,282,"fL(E)",31,BLUE,"middle")
         f.text(1057,216,"Right reservoir",25,GOLD,"middle",500)
         f.text(1057,282,"fR(E)",31,GOLD,"middle")
-        f.text(600,163,"Uniform wire · subband n",28,INK,"middle")
+        f.text(600,163,"Uniform wire, subband n",28,INK,"middle")
         f.rect(330,200,540,155,WHITE,GRID,4)
         f.line(225,238,350,238,BLUE,3.7,arrow=True)
         f.line(850,238,975,238,BLUE,3.2,arrow=True,dash=True)
@@ -420,7 +420,7 @@ def elastic(mobile=False):
     f=Figure(w,h,"Elastic transitions conserve total energy, not longitudinal kinetic energy",
              "Panel a shows an elastic same-direction transition at E=130 meV from mode one (blue) to mode two (gold). Their positive wavenumbers are 0.629 and 0.315 per nanometre. The teal arrow is a transition between states, not a real-space trajectory. Mode three (red dashed) is closed because its edge 143.5 meV exceeds E. Panel b accounts for the same total energy: mode one has transverse and axial kinetic energies 50.7 and 79.3 meV; mode two has 110.1 and 19.9 meV. In each stack the sum is 130 meV. No new scattering rate is inferred from this kinematic diagram.")
     f.text(30,46,"Elastic inter-subband scattering",30 if mobile else 32,weight=500)
-    f.text(30,88,"E = 130 meV · W = 10 nm · H = 8 nm",25,MUTED)
+    f.text(30,88,"E = 130 meV, W = 10 nm, H = 8 nm",25,MUTED)
     f.text(30 if mobile else 80,145,"(a) Equal-total-energy states",28,weight=500)
     if mobile:
         plot=(85,220,465,330)
@@ -485,16 +485,16 @@ def profiles(mobile=False):
     body_legend(f,[("f⁺  (v > 0)",BLUE,False),("f⁻  (v < 0)",GOLD,True)],
                 (65,320) if mobile else (650,925),141 if mobile else 90,25)
     if mobile:
-        f.text(30,205,"(a) Ballistic · βL = 0",29,weight=500)
+        f.text(30,205,"(a) Ballistic (βL = 0)",29,weight=500)
         profile_panel(f,(85,267,465,260),0,28)
         f.line(30,709,570,709,GRID,1.4)
-        f.text(30,756,"(b) Elastic reversal · βL = 2",29,weight=500)
+        f.text(30,756,"(b) Elastic reversal (βL = 2)",29,weight=500)
         profile_panel(f,(85,818,465,260),2,28)
         f.circle(80,1264,5,MUTED)
         f.text(100,1273,"Fixed incoming occupations",26,MUTED)
     else:
-        f.text(85,157,"(a) Ballistic · βL = 0",29,weight=500)
-        f.text(690,157,"(b) Elastic reversal · βL = 2",29,weight=500)
+        f.text(85,157,"(a) Ballistic (βL = 0)",29,weight=500)
+        f.text(690,157,"(b) Elastic reversal (βL = 2)",29,weight=500)
         profile_panel(f,(85,225,465,300),0)
         profile_panel(f,(690,225,465,300),2)
         f.circle(393,709,5,MUTED)
@@ -507,7 +507,7 @@ def force(mobile=False):
     f=Figure(w,h,"A rising subband edge converts axial kinetic energy into potential energy",
              "The prescribed subband edge epsilon(x)=50+70x/L meV rises from 50 to 120 meV while total energy is 170 meV. Panel a shows the energy gap K_n=E-epsilon_n. Panel b shows k_x(x)=sqrt(2 m* (E-epsilon_n(x)))/hbar for mass 0.19m0. A right mover slows from positive k about 0.774 to 0.499 per nanometre without turning. The arrow follows increasing x, not a changing quantum phase. The force is minus the derivative of the included subband energy.")
     f.text(30,46,"A rising edge slows the electron",30 if mobile else 32,weight=500)
-    f.text(30,89,"εₙ(x) = (50 + 70x/L) meV · E = 170 meV",24 if mobile else 26,MUTED)
+    f.text(30,89,"εₙ(x) = (50 + 70x/L) meV, E = 170 meV",24 if mobile else 26,MUTED)
     if mobile:
         boxes=((85,220,465,260),(85,790,465,240))
         f.text(30,151,"(a) Energy conversion",29,weight=500)

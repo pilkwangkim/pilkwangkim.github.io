@@ -1720,7 +1720,7 @@ z
    </g>
   </g>
   <g id="text_22">
-   <!-- E0005 · thinking off (blue) · E0050 · reasoning 512 (orange) · same runtime and sampling settings -->
+   <!-- E0005 - thinking off (blue) - E0050 - reasoning 512 (orange) - same runtime and sampling settings -->
    <g style="fill: #5c6d78" transform="translate(43.950313 37.019672) scale(0.105 -0.105)">
     <defs>
      <path id="ArialMT-45" d="M 506 0 
@@ -1738,11 +1738,11 @@ L 3925 0
 L 506 0 
 z
 " transform="scale(0.015625)"/>
-     <path id="ArialMT-b7" d="M 744 1991 
-L 744 2631 
-L 1384 2631 
-L 1384 1991 
-L 744 1991 
+     <path id="ArialMT-2d" d="M 203 1375
+L 203 1941
+L 1931 1941
+L 1931 1375
+L 203 1375
 z
 " transform="scale(0.015625)"/>
      <path id="ArialMT-74" d="M 1650 503 
@@ -1958,7 +1958,7 @@ z
     <use xlink:href="#ArialMT-30" transform="translate(177.929688 0)"/>
     <use xlink:href="#ArialMT-35" transform="translate(233.544922 0)"/>
     <use xlink:href="#ArialMT-20" transform="translate(289.160156 0)"/>
-    <use xlink:href="#ArialMT-b7" transform="translate(316.943359 0)"/>
+    <use xlink:href="#ArialMT-2d" transform="translate(316.943359 0)"/>
     <use xlink:href="#ArialMT-20" transform="translate(350.244141 0)"/>
     <use xlink:href="#ArialMT-74" transform="translate(378.027344 0)"/>
     <use xlink:href="#ArialMT-68" transform="translate(405.810547 0)"/>
@@ -1980,7 +1980,7 @@ z
     <use xlink:href="#ArialMT-65" transform="translate(1054.451172 0)"/>
     <use xlink:href="#ArialMT-29" transform="translate(1110.066406 0)"/>
     <use xlink:href="#ArialMT-20" transform="translate(1143.367188 0)"/>
-    <use xlink:href="#ArialMT-b7" transform="translate(1171.150391 0)"/>
+    <use xlink:href="#ArialMT-2d" transform="translate(1171.150391 0)"/>
     <use xlink:href="#ArialMT-20" transform="translate(1204.451172 0)"/>
     <use xlink:href="#ArialMT-45" transform="translate(1232.234375 0)"/>
     <use xlink:href="#ArialMT-30" transform="translate(1298.933594 0)"/>
@@ -1988,7 +1988,7 @@ z
     <use xlink:href="#ArialMT-35" transform="translate(1410.164062 0)"/>
     <use xlink:href="#ArialMT-30" transform="translate(1465.779297 0)"/>
     <use xlink:href="#ArialMT-20" transform="translate(1521.394531 0)"/>
-    <use xlink:href="#ArialMT-b7" transform="translate(1549.177734 0)"/>
+    <use xlink:href="#ArialMT-2d" transform="translate(1549.177734 0)"/>
     <use xlink:href="#ArialMT-20" transform="translate(1582.478516 0)"/>
     <use xlink:href="#ArialMT-72" transform="translate(1610.261719 0)"/>
     <use xlink:href="#ArialMT-65" transform="translate(1643.5625 0)"/>
@@ -2013,7 +2013,7 @@ z
     <use xlink:href="#ArialMT-65" transform="translate(2560.945312 0)"/>
     <use xlink:href="#ArialMT-29" transform="translate(2616.560547 0)"/>
     <use xlink:href="#ArialMT-20" transform="translate(2649.861328 0)"/>
-    <use xlink:href="#ArialMT-b7" transform="translate(2677.644531 0)"/>
+    <use xlink:href="#ArialMT-2d" transform="translate(2677.644531 0)"/>
     <use xlink:href="#ArialMT-20" transform="translate(2710.945312 0)"/>
     <use xlink:href="#ArialMT-73" transform="translate(2738.728516 0)"/>
     <use xlink:href="#ArialMT-61" transform="translate(2788.728516 0)"/>

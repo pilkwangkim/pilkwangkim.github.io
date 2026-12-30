@@ -38,9 +38,9 @@
         <button class="negf-scenario" data-negf-scenario-wide disabled type="button">{% if negf_ko %}Well 폭 24 nm{% else %}Wider well: 24 nm{% endif %}</button>
       </div>
       <dl class="negf-readouts" aria-label="{% if negf_ko %}계산 결과{% else %}Calculation results{% endif %}">
-        <div><dt>{% if negf_ko %}입사 에너지{% else %}Probe energy{% endif %}</dt><dd data-negf-probe-energy>—</dd></div>
-        <div><dt>{% if negf_ko %}선택한 에너지의 T(E){% else %}Transmission at probe{% endif %}</dt><dd data-negf-probe-transmission>—</dd></div>
-        <div><dt>{% if negf_ko %}첫 resonance 에너지{% else %}First resonance{% endif %}</dt><dd><span data-negf-first-resonance>—</span><small data-negf-first-width></small></dd></div>
+        <div><dt>{% if negf_ko %}입사 에너지{% else %}Probe energy{% endif %}</dt><dd data-negf-probe-energy>-</dd></div>
+        <div><dt>{% if negf_ko %}선택한 에너지의 T(E){% else %}Transmission at probe{% endif %}</dt><dd data-negf-probe-transmission>-</dd></div>
+        <div><dt>{% if negf_ko %}첫 resonance 에너지{% else %}First resonance{% endif %}</dt><dd><span data-negf-first-resonance>-</span><small data-negf-first-width></small></dd></div>
       </dl>
       <button class="negf-reset" data-negf-reset disabled type="button">{% if negf_ko %}초기값으로{% else %}Reset{% endif %}</button>
     </div>

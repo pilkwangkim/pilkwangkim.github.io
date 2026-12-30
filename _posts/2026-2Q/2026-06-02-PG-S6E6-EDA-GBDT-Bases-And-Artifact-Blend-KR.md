@@ -346,7 +346,7 @@ $$
 
 `M`과 `O/B`는 각각 g−r가 1 이상인 구간과 0 미만인 구간입니다. 실제 별의 분광형을 나타내는 값이 아니므로 heatmap에서 `M`은 거의 모두 `GALAXY`이고 `O/B`는 `QSO` 쪽으로 치우친 결과도 이해할 수 있습니다. `Red_Sequence`도 대부분 `GALAXY`입니다. 다만 `Blue_Cloud`처럼 여러 class가 섞인 그룹도 있고, 다른 색 구간에도 소수 class가 남아 있습니다. 따라서 범주만 보고 label을 확정하기는 어렵습니다.
 
-두 색지수를 축으로 그린 color–color diagram에서도 class가 일부 겹칩니다.
+두 색지수를 축으로 그린 color-color diagram에서도 class가 일부 겹칩니다.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-02-pg-s6e6-eda-gbdt-artifact-blend/fig-06-astro-color-color-diagram.png" alt="PG S6E6 u-g versus g-r color-color diagram" width="82%">

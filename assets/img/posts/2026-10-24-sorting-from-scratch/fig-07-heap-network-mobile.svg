@@ -2244,8 +2244,8 @@ z
     </g>
    </g>
    <g id="text_28">
-    <!-- 6 comparators · 3 parallel stages -->
-    <g style="fill: #315d80" transform="translate(32.211328 782.290938) scale(0.17 -0.17)">
+    <!-- 6 comparators, 3 parallel stages -->
+    <g style="fill: #315d80" transform="translate(34.912734 782.290938) scale(0.17 -0.17)">
      <defs>
       <path id="DejaVuSans-36" d="M 2113 2584 
 Q 1688 2584 1439 2293 
@@ -2277,11 +2277,13 @@ Q 2619 4750 2861 4703
 Q 3103 4656 3366 4563 
 z
 " transform="scale(0.015625)"/>
-      <path id="DejaVuSans-b7" d="M 684 2619 
-L 1344 2619 
-L 1344 1825 
-L 684 1825 
-L 684 2619 
+      <path id="DejaVuSans-2c" d="M 750 794
+L 1409 794
+L 1409 256
+L 897 -744
+L 494 -744
+L 750 256
+L 750 794
 z
 " transform="scale(0.015625)"/>
       <path id="DejaVuSans-67" d="M 2906 1791 
@@ -2332,26 +2334,25 @@ z
      <use xlink:href="#DejaVuSans-6f" transform="translate(575.341797 0)"/>
      <use xlink:href="#DejaVuSans-72" transform="translate(636.523438 0)"/>
      <use xlink:href="#DejaVuSans-73" transform="translate(677.636719 0)"/>
-     <use xlink:href="#DejaVuSans-20" transform="translate(729.736328 0)"/>
-     <use xlink:href="#DejaVuSans-b7" transform="translate(761.523438 0)"/>
-     <use xlink:href="#DejaVuSans-20" transform="translate(793.310547 0)"/>
-     <use xlink:href="#DejaVuSans-33" transform="translate(825.097656 0)"/>
-     <use xlink:href="#DejaVuSans-20" transform="translate(888.720703 0)"/>
-     <use xlink:href="#DejaVuSans-70" transform="translate(920.507812 0)"/>
-     <use xlink:href="#DejaVuSans-61" transform="translate(983.984375 0)"/>
-     <use xlink:href="#DejaVuSans-72" transform="translate(1045.263672 0)"/>
-     <use xlink:href="#DejaVuSans-61" transform="translate(1086.376953 0)"/>
-     <use xlink:href="#DejaVuSans-6c" transform="translate(1147.65625 0)"/>
-     <use xlink:href="#DejaVuSans-6c" transform="translate(1175.439453 0)"/>
-     <use xlink:href="#DejaVuSans-65" transform="translate(1203.222656 0)"/>
-     <use xlink:href="#DejaVuSans-6c" transform="translate(1264.746094 0)"/>
-     <use xlink:href="#DejaVuSans-20" transform="translate(1292.529297 0)"/>
-     <use xlink:href="#DejaVuSans-73" transform="translate(1324.316406 0)"/>
-     <use xlink:href="#DejaVuSans-74" transform="translate(1376.416016 0)"/>
-     <use xlink:href="#DejaVuSans-61" transform="translate(1415.625 0)"/>
-     <use xlink:href="#DejaVuSans-67" transform="translate(1476.904297 0)"/>
-     <use xlink:href="#DejaVuSans-65" transform="translate(1540.380859 0)"/>
-     <use xlink:href="#DejaVuSans-73" transform="translate(1601.904297 0)"/>
+     <use xlink:href="#DejaVuSans-2c" transform="translate(729.736328 0)"/>
+     <use xlink:href="#DejaVuSans-20" transform="translate(761.523438 0)"/>
+     <use xlink:href="#DejaVuSans-33" transform="translate(793.310547 0)"/>
+     <use xlink:href="#DejaVuSans-20" transform="translate(856.933594 0)"/>
+     <use xlink:href="#DejaVuSans-70" transform="translate(888.720703 0)"/>
+     <use xlink:href="#DejaVuSans-61" transform="translate(952.197266 0)"/>
+     <use xlink:href="#DejaVuSans-72" transform="translate(1013.476562 0)"/>
+     <use xlink:href="#DejaVuSans-61" transform="translate(1054.589844 0)"/>
+     <use xlink:href="#DejaVuSans-6c" transform="translate(1115.869141 0)"/>
+     <use xlink:href="#DejaVuSans-6c" transform="translate(1143.652344 0)"/>
+     <use xlink:href="#DejaVuSans-65" transform="translate(1171.435547 0)"/>
+     <use xlink:href="#DejaVuSans-6c" transform="translate(1232.958984 0)"/>
+     <use xlink:href="#DejaVuSans-20" transform="translate(1260.742188 0)"/>
+     <use xlink:href="#DejaVuSans-73" transform="translate(1292.529297 0)"/>
+     <use xlink:href="#DejaVuSans-74" transform="translate(1344.628906 0)"/>
+     <use xlink:href="#DejaVuSans-61" transform="translate(1383.837891 0)"/>
+     <use xlink:href="#DejaVuSans-67" transform="translate(1445.117188 0)"/>
+     <use xlink:href="#DejaVuSans-65" transform="translate(1508.59375 0)"/>
+     <use xlink:href="#DejaVuSans-73" transform="translate(1570.117188 0)"/>
     </g>
    </g>
    <g id="text_29">

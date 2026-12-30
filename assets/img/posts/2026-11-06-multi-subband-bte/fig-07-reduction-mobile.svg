@@ -4,7 +4,7 @@
 <defs><marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 11 6 L 1 11 Z" fill="context-stroke"/></marker></defs>
 <rect width="600" height="1540" fill="#fbfcfb"/>
 <text x="30.00" y="46.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="30" font-weight="600" fill="#203649" text-anchor="start">Basis change, dephasing, truncation</text>
-<text x="30.00" y="88.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#657887" text-anchor="start">Basis vectors 1, 2, 3 · θ = π/6</text>
+<text x="30.00" y="88.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#657887" text-anchor="start">Basis vectors 1, 2, 3, θ = π/6</text>
 <text x="30.00" y="140.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="600" fill="#203649" text-anchor="start">(a) Original state</text>
 <text x="106.00" y="179.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#657887" text-anchor="middle">1</text>
 <text x="56.00" y="238.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#657887" text-anchor="end">1</text>

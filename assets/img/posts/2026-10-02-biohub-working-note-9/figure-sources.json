@@ -1005,9 +1005,9 @@
           ]
         },
         {
-          "text": "SERIES · PART 9",
+          "text": "SERIES - PART 9",
           "bounds_px": [
-            1929.25,
+            1929.375,
             1134.0,
             2090.0,
             1153.0
@@ -1043,11 +1043,11 @@
           ]
         },
         {
-          "text": "A: detector · B: association · C: graph policy · D: new evidence",
+          "text": "A: detector, B: association, C: graph policy, D: new evidence",
           "bounds_px": [
             90.0,
             179.0,
-            957.5,
+            926.5,
             208.0
           ]
         },
@@ -1270,11 +1270,11 @@
           ]
         },
         {
-          "text": "A: detector · B: association\nC: graph policy · D: new evidence",
+          "text": "A: detector, B: association\nC: graph policy, D: new evidence",
           "bounds_px": [
             30.0,
             203.0,
-            481.125,
+            470.5,
             264.5
           ]
         },
@@ -1466,7 +1466,7 @@
   "outputs": [
     {
       "file": "cover.png",
-      "sha256": "a3ef7423b8db3cb1ff08e1db28ab4ee6b1274070311c50e9d515bf65970945e9"
+      "sha256": "24a16e0b7e8b82f394ee228db69c51c23bf2ab8eb6d8b07e051a7d80614b892c"
     },
     {
       "file": "fig-01-private-submissions-mobile.png",
@@ -1486,15 +1486,15 @@
     },
     {
       "file": "fig-03-component-and-composition-mobile.png",
-      "sha256": "9061502684d4a5c0b08a2f69bfbe9e96d4f76a94d9043c5201463e96ea98fcf8"
+      "sha256": "b2d741bfadca63da7dc9d09c47e56616a050cd65b24ca1ed592793d92e9b260a"
     },
     {
       "file": "fig-03-component-and-composition.png",
-      "sha256": "ce142e053151a04f494dc16e348a7922cda10eb29fbb784f311325bfea3ab0ed"
+      "sha256": "36ead766833c92ab08937f31d72d59fe8943cf159b250dbdfaa7132104bfe651"
     },
     {
       "file": "cover.svg",
-      "sha256": "1d348cc3754ef90dc6cbc2f88208b3dca92800bbce3de82d8a7afa58ec252060"
+      "sha256": "c5f91da2f4fc3cd1363632e6233269eaefd2b769affa002fcf17d2c15db5577f"
     },
     {
       "file": "fig-01-private-submissions-mobile.svg",
@@ -1514,11 +1514,11 @@
     },
     {
       "file": "fig-03-component-and-composition-mobile.svg",
-      "sha256": "db7ac73fabd21e0e06c85476a9c4fc50c0873b30d66239319c94e6ee2388b1ab"
+      "sha256": "4d410c808402715587417e5c19e7bcbea1379f885cca0329f8b081b4e7917a30"
     },
     {
       "file": "fig-03-component-and-composition.svg",
-      "sha256": "660a2d23832917bb53d6fa8ac6c0e4bb3eef88fef4d9c97b1e9ca83c4cd58fd8"
+      "sha256": "05c56806b435a5bb34e18d3d9befcd098928c9e7dcbd2fc5285cd0454a4fdd0e"
     }
   ],
   "visual_review": {

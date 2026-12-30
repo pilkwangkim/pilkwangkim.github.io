@@ -33,5 +33,5 @@
 <path d="M291.0 258L291.0 307" stroke="#142e45" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 4"/>
 <path d="M291.0 151L291.0 165" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 4"/>
 <path d="M291.0 244L291.0 258" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="4 4"/>
-<text x="291.0" y="332" text-anchor="middle" fill="#52677b" font-size="17" font-weight="600">100%  ·  penalty threshold</text>
+<text x="291.0" y="332" text-anchor="middle" fill="#52677b" font-size="17" font-weight="600">100% penalty threshold</text>
 </svg>

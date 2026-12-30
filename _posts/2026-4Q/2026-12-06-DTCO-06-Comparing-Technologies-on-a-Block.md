@@ -1,5 +1,5 @@
 ---
-title: "DTCO 06 · Which technology would you choose for a camera chip?"
+title: "DTCO 06 - Which technology would you choose for a camera chip?"
 description: "Compare two filters at the same power, find the limiting path and choose a gate size and wire resistance together."
 date: 2026-12-06 09:00:00 +0900
 categories: [Engineering, VLSI]
@@ -500,7 +500,7 @@ Hold X2 fixed and change the wire. The estimate falls from 45.055 ps to 43.668 p
 
 Put the remaining 356 ps back into the calculation. With the two-node model, X2 gives a stage time of 399.923 ps. That leaves only 0.077 ps. If another stage still needs 400 ps, the larger cell cannot raise the clock at all. It can only provide a little extra margin here.
 
-**Design exercise.** Suppose that at 2.50 GHz the complete filter with X2 on the new wire draws 14.99 mW. For a control pattern that makes one full low–high–low cycle every four clocks, what happens if we enlarge ten identical receivers? Assume each has space for X3 and the only energy change is in the added capacitance at 0.8 V.
+**Design exercise.** Suppose that at 2.50 GHz the complete filter with X2 on the new wire draws 14.99 mW. For a control pattern that goes from low to high and back to low every four clocks, what happens if we enlarge ten identical receivers? Assume each has space for X3 and the only energy change is in the added capacitance at 0.8 V.
 
 <details markdown="1">
 <summary>Convert a change in energy per transition into a change in block power</summary>

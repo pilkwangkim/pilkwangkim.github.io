@@ -28,7 +28,7 @@
     });
   }
   function format(value, digits) {
-    if (!Number.isFinite(Number(value))) return '—';
+    if (!Number.isFinite(Number(value))) return '-';
     value = Number(value); digits = digits === undefined ? 4 : digits;
     if (value === 0) value = 0;
     if (value !== 0 && Math.abs(value) < 1e-4) return value.toExponential(2);

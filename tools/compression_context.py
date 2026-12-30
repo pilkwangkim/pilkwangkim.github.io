@@ -238,7 +238,7 @@ def prequential():
         label(c, x+25, 32, f"q({key})", 19, DARK[key])
     for i, token in enumerate("AAAB"):
         y = 49+i*51
-        label(c, 18, y+25, "A"*i if i else "—", 20)
+        label(c, 18, y+25, "A"*i if i else "-", 20)
         a = (i+1)/(i+2)*258
         area(c, 99, y, a-1, 37, f"{i+1}/{i+2}", NAVY, PAPER, 19)
         area(c, 99+a, y, 258-a, 37, f"1/{i+2}", STEEL, PAPER, 18)

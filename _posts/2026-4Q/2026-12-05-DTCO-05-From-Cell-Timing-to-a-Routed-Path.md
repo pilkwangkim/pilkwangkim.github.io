@@ -1,5 +1,5 @@
 ---
-title: "DTCO 05 · Will the data arrive between the two clock limits?"
+title: "DTCO 05 - Will the data arrive between the two clock limits?"
 description: "Build a timing table from voltage traces and follow a path between registers. Compare setup and hold before and after a change to the routed circuit."
 date: 2026-12-05 09:00:00 +0900
 categories: [Engineering, VLSI]
@@ -56,7 +56,7 @@ Read the waveform experiment backwards. We wanted a **falling output**, so for a
 
 Slow the input ramp but leave the load alone. The NMOS takes longer to turn on fully and the PMOS can continue to supply current while the output falls. Now restore the input and increase only the load. Even with the same transistor currents at the same voltages, more charge has to leave Y. These are two independent ways to change the measured delay: the gate before us sets the input waveform, while the gates and wires after us set the load.
 
-At a fixed **PVT corner** — a specified process model, supply voltage and temperature — a **nonlinear delay model** (NLDM) tabulates two functions for the falling output:
+At a fixed **PVT corner** (a specified process model, supply voltage and temperature), a **nonlinear delay model** (NLDM) tabulates two functions for the falling output:
 
 $$
 \begin{aligned}

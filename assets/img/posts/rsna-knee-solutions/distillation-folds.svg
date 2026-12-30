@@ -194,7 +194,7 @@ L 432 324.2232
 " clip-path="url(#p5b9345b200)" style="fill: none; stroke: #426e9c; stroke-width: 1.7; stroke-linecap: square"/>
    </g>
    <g id="text_1">
-    <text style="font-weight: 700; font-size: 19px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #426e9c" x="432" y="169.422194" transform="rotate(-0 432 169.422194)">Outer training A · four folds</text>
+    <text style="font-weight: 700; font-size: 19px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #426e9c" x="432" y="169.422194" transform="rotate(-0 432 169.422194)">Outer training A, four folds</text>
    </g>
    <g id="text_2">
     <text style="font-weight: 700; font-size: 17px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #183344" x="173.664" y="221.456298" transform="rotate(-0 173.664 221.456298)">Teacher</text>
@@ -215,7 +215,7 @@ L 432 324.2232
     <text style="font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #526572" x="690.336" y="244.82804" transform="rotate(-0 690.336 244.82804)">Train on A</text>
    </g>
    <g id="text_8">
-    <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #277f85" x="432" y="377.806163" transform="rotate(-0 432 377.806163)">Held-out B · excluded from teacher and student training</text>
+    <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #277f85" x="432" y="377.806163" transform="rotate(-0 432 377.806163)">Held-out B, excluded from teacher and student training</text>
    </g>
    <g id="text_9">
     <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #183344" x="173.664" y="430.040475" transform="rotate(-0 173.664 430.040475)">MRI in B</text>
@@ -237,7 +237,7 @@ L 432 324.2232
    <text style="font-weight: 700; font-size: 25px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #183344" x="47.52" y="68.388094" transform="rotate(-0 47.52 68.388094)">In-sample teacher targets, held-out student evaluation</text>
   </g>
   <g id="text_15">
-   <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526572" x="47.52" y="94.557656" transform="rotate(-0 47.52 94.557656)">21st place · A is outer training; B is outer validation.</text>
+   <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526572" x="47.52" y="94.557656" transform="rotate(-0 47.52 94.557656)">21st place - A is outer training; B is outer validation.</text>
   </g>
  </g>
  <defs>

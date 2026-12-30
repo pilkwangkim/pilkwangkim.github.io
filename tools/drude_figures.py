@@ -186,7 +186,7 @@ def math_label(f, key, formula, cx, top, font_size=32, max_width=500):
 
 def cover(compact=False):
     w, h = (960, 1320) if compact else (1600, 1000)
-    f = Figure(w, h, "Drude model — electric drive, scattering and steady current",
+    f = Figure(w, h, "Drude model - electric drive, scattering and steady current",
                "DC conductivity sigma0=ne squared tau/m*. A single teal curve shows "
                "J(t)/(sigma0 E0)=1-exp(-t/tau): the current density parallel to a "
                "uniform positive field switched on at time zero, starting from J(0)=0. "
@@ -212,7 +212,7 @@ def cover(compact=False):
         f.text(margin, 288, "From electric fields to steady current", 44, MUTED)
         f.text(margin, 400, "DC conductivity", 35, weight=500)
         math(f, "dc", r"\sigma_0=\frac{ne^2\tau}{m^{\ast}}", 388, 445, 178, 615)
-        f.text(margin, 703, "Carrier density · effective mass", 29, MUTED)
+        f.text(margin, 703, "Carrier density and effective mass", 29, MUTED)
         f.text(margin, 747, "Transport relaxation time", 29, MUTED)
         f.line(731, 365, 731, 795, GRID, 1.5)
         f.text(847, 388, "Current after switch-on", 34, weight=500)
@@ -242,11 +242,11 @@ def cover(compact=False):
     math(f, "time-axis", r"t/\tau", x+plot_w/2, y+plot_h+65, 45 if compact else 39, 180)
     f.line(margin, footer, w-margin, footer, GRID, 1.5)
     if compact:
-        f.text(margin, footer+53, "Low field · isotropic parabolic band", 32, MUTED)
-        f.text(margin, footer+100, "Constant n, m* and τ · E₀ > 0 · J(0) = 0", 32, MUTED)
+        f.text(margin, footer+53, "Low field, isotropic parabolic band", 32, MUTED)
+        f.text(margin, footer+100, "Constant n, m* and τ, E₀ > 0, J(0) = 0", 32, MUTED)
     else:
-        f.text(margin, footer+53, "Low field · isotropic parabolic band · constant n, m* and τ", 27, MUTED)
-        f.text(w-margin, footer+53, "E₀ > 0 · J(0) = 0", 27, MUTED, "end")
+        f.text(margin, footer+53, "Low field, isotropic parabolic band, constant n, m* and τ", 27, MUTED)
+        f.text(w-margin, footer+53, "E₀ > 0, J(0) = 0", 27, MUTED, "end")
     f.save("cover-mobile" if compact else "cover")
 
 
@@ -555,7 +555,7 @@ def scattering(compact=False):
     header(f, "Forward scattering relaxes less momentum per event",
            ("Forward scattering relaxes", "less momentum per event"), compact)
     f.text(30 if compact else 35, 151 if compact else 110,
-           "3D angles · equal total event rate" if compact else "3D angular distributions · equal total event rate",
+           "3D angles, equal total event rate" if compact else "3D angular distributions, equal total event rate",
            25 if compact else 27, MUTED)
     if compact:
         boxes = ((95, 384, 445, 266), (95, 987, 445, 266))
@@ -644,7 +644,7 @@ def charge(compact=False):
     if not compact:
         math_label(f, "plasma-frequency", r"\Omega=\omega_p\tau,\quad\omega_p^2=\frac{n_0e^2}{\varepsilon m^{\ast}}",
              919, 84, 30, 490)
-        f.text(1165, 183, "Periodic bulk · no contacts", 25, MUTED, "end")
+        f.text(1165, 183, "Periodic bulk, no contacts", 25, MUTED, "end")
     if compact:
         boxes = ((95, 312, 445, 300), (95, 1095, 445, 290))
         hs = ((30, 218), (30, 958))
@@ -685,7 +685,7 @@ def charge(compact=False):
             top = 1524+index*66
             f.line(40, top+16, 75, top+16, color, 4.2)
             math_label(f, f"snapshot-field-{index}", formula, 324, top, 30, 470)
-        f.text(30, 1719, "Periodic bulk · no contacts", 26, MUTED)
+        f.text(30, 1719, "Periodic bulk, no contacts", 26, MUTED)
         math_label(f, "frequency-ratio", r"\Omega=\omega_p\tau", 150, 1758, 30, 240)
         math_label(f, "plasma-frequency", r"\omega_p^2=\frac{n_0e^2}{\varepsilon m^{\ast}}",
              429, 1740, 30, 280)

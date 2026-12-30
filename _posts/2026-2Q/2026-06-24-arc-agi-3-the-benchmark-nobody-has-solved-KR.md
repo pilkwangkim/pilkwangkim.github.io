@@ -130,9 +130,9 @@ ARC Prize Foundation은 이 benchmark를 open competition 형태로 운영하면
 
 Kaggle은 여기서 실행 플랫폼 역할을 합니다. 참가자는 코드를 제출하고, Kaggle은 인터넷이 차단된 환경에서 agent를 실행합니다. 즉, 이 대회는 "좋은 prompt를 만들어 hosted LLM을 잘 부르는 능력"이 아니라, **스스로 실행되는 agent를 만드는 능력**을 봅니다.
 
-- **ARC-AGI-1 (2019)** — 정적(static)입니다. 몇 개의 input→output grid 예시를 보고 변환 규칙을 추론한 뒤, 빠진 output grid를 만듭니다.
-- **ARC-AGI-2 (2025)** — 여전히 정적이지만 더 어렵고 조합적입니다. 여러 규칙이 함께 작동하고, 문맥에 따라 규칙이 달라집니다.
-- **ARC-AGI-3 (2026)** — interactive입니다. 이제 output grid 하나를 맞히는 문제가 아닙니다. agent가 직접 환경을 탐색하고, 규칙을 배우고, 목표를 추론하고, action sequence를 계획해야 합니다.
+- **ARC-AGI-1 (2019)** - 정적(static)입니다. 몇 개의 input→output grid 예시를 보고 변환 규칙을 추론한 뒤, 빠진 output grid를 만듭니다.
+- **ARC-AGI-2 (2025)** - 여전히 정적이지만 더 어렵고 조합적입니다. 여러 규칙이 함께 작동하고, 문맥에 따라 규칙이 달라집니다.
+- **ARC-AGI-3 (2026)** - interactive입니다. 이제 output grid 하나를 맞히는 문제가 아닙니다. agent가 직접 환경을 탐색하고, 규칙을 배우고, 목표를 추론하고, action sequence를 계획해야 합니다.
 
 세 버전에서 제시하는 정보와 채점 기준은 다음과 같이 달라졌습니다. 평가 조건이 달라서 표의 점수만으로 버전별 난이도를 비교하기는 어렵습니다.
 
@@ -181,10 +181,10 @@ frame 2:   파란 문이 사라짐
 
 공식 설명에서 ARC-AGI-3는 agentic intelligence를 네 가지 능력으로 나눕니다.
 
-1. **Exploration** — 정보가 그냥 주어지지 않습니다. 행동해서 알아내야 합니다.
-2. **Modeling** — 관측한 frame을 바탕으로 world model을 만들어야 합니다. 즉, 다음 상태를 예측할 수 있어야 합니다.
-3. **Goal-setting** — 목표가 자연어로 주어지지 않습니다. 무엇을 향해 가야 하는지 스스로 추론해야 합니다.
-4. **Planning & execution** — 추론한 목표까지 가는 action sequence를 계획하고, 중간 feedback에 따라 수정해야 합니다.
+1. **Exploration** - 정보가 그냥 주어지지 않습니다. 행동해서 알아내야 합니다.
+2. **Modeling** - 관측한 frame을 바탕으로 world model을 만들어야 합니다. 즉, 다음 상태를 예측할 수 있어야 합니다.
+3. **Goal-setting** - 목표가 자연어로 주어지지 않습니다. 무엇을 향해 가야 하는지 스스로 추론해야 합니다.
+4. **Planning & execution** - 추론한 목표까지 가는 action sequence를 계획하고, 중간 feedback에 따라 수정해야 합니다.
 
 이 네 가지는 추상적인 슬로건이 아닙니다. 각각 매우 구체적인 실패 모드와 연결됩니다.
 
@@ -208,13 +208,13 @@ frame 2:   파란 문이 사라짐
 
 환경은 일부러 단순하게 만들어져 있습니다. 어려워야 하는 부분은 interface 조작이 아니라 reasoning이기 때문입니다.
 
-- **Observation**: 최대 64×64 grid입니다. 각 cell은 0–15 사이의 integer color/state 값을 가집니다. 좌표 원점은 왼쪽 위 `(0,0)`입니다.
-- **Actions**: `RESET`과 표준화된 `ACTION1`–`ACTION7` interface가 있습니다.
-  - `RESET` — level을 다시 시작합니다.
-  - `ACTION1`–`ACTION4` — 보통 위/아래/왼쪽/오른쪽 같은 단순 action입니다.
-  - `ACTION5` — interact, select, rotate, attach/detach, execute 등 game마다 의미가 달라질 수 있습니다.
-  - `ACTION6` — `(x, y)` 좌표 클릭입니다. 좌표는 0–63 범위입니다.
-  - `ACTION7` — undo입니다.
+- **Observation**: 최대 64×64 grid입니다. 각 cell은 0-15 사이의 integer color/state 값을 가집니다. 좌표 원점은 왼쪽 위 `(0,0)`입니다.
+- **Actions**: `RESET`과 표준화된 `ACTION1`-`ACTION7` interface가 있습니다.
+  - `RESET` - level을 다시 시작합니다.
+  - `ACTION1`-`ACTION4` - 보통 위/아래/왼쪽/오른쪽 같은 단순 action입니다.
+  - `ACTION5` - interact, select, rotate, attach/detach, execute 등 game마다 의미가 달라질 수 있습니다.
+  - `ACTION6` - `(x, y)` 좌표 클릭입니다. 좌표는 0-63 범위입니다.
+  - `ACTION7` - undo입니다.
 - **Scale**: technical report 기준으로 25개 public-demo environment와 110개 hidden environment가 있습니다. hidden environment 110개는 55개 semi-private와 55개 fully private으로 나뉩니다.
 
 프로그래밍에 익숙하지 않은 독자라면 grid를 작은 보드게임처럼 생각하면 됩니다.
@@ -476,8 +476,8 @@ ARC-AGI-3에서 agent는 각 game의 level을 순서대로 진행합니다. 환�
 
 이 대회에서 반드시 이해해야 할 것은 public/private split입니다.
 
-- **25 public games** — 소스 코드를 볼 수 있고, 훈련·디버깅에 쓸 수 있습니다.
-- **110 hidden games** — 참가자도 agent도 볼 수 없습니다. 이 중 55개가 public leaderboard 쪽, 55개가 최종 private leaderboard 쪽입니다.
+- **25 public games** - 소스 코드를 볼 수 있고, 훈련과 디버깅에 쓸 수 있습니다.
+- **110 hidden games** - 참가자도 agent도 볼 수 없습니다. 이 중 55개가 public leaderboard 쪽, 55개가 최종 private leaderboard 쪽입니다.
 
 즉, Kaggle에서 "public leaderboard"라고 부르는 점수도 참가자가 미리 본 public game에서 계산되는 것이 아닙니다. leaderboard는 여전히 hidden game에서 계산됩니다. 그래서 public game level을 꽤 많이 풀었는데도 competition score가 **0.00**일 수 있습니다.
 
@@ -792,7 +792,7 @@ Kaggle code competition이 처음이라면 핵심 차이는 이것입니다.
 |---|---|---|
 | 1 | Tufa Labs, **The Duck** | Local Qwen 3.6 27B FP8, live Python REPL, multimodal observation, 오래된 context를 순차적으로 비우는 eviction |
 | 2 | **Reki** | Local Gemma-4-31B, 구조화된 JSON plan과 reflection, legal-action repair, NumPy click fallback |
-| 3 | **forge** | Local Gemma-4-31B, 구조화된 plan과 reflection, 설정 가능한 candidate 생성·선택 framework |
+| 3 | **forge** | Local Gemma-4-31B, 구조화된 plan과 reflection, 설정 가능한 candidate 생성, 선택 framework |
 
 Duck의 공식 milestone 점수는 **1.21%**였습니다. 이 시스템은 model을 policy network로 쓰기보다, 실시간으로 환경을 조사하며 코드를 쓰는 agent로 활용합니다. 매 단계의 observation을 Python 변수로 만들고, model이 추론한 뒤 helper function을 호출하거나 분석 코드를 실행합니다. 이어서 action을 하나 내고 그 결과를 다시 관찰합니다. 상황에 따라 rendered image, raw ASCII grid, segmentation 결과 중 적합한 표현을 골라 봅니다. Context가 가득 차면 오래된 interaction부터 제거해 긴 playthrough를 이어 갑니다.
 
@@ -845,9 +845,9 @@ $$
 
 Kaggle leaderboard가 여전히 2% 아래인데 public notebook과 연구 보고에는 훨씬 높은 점수가 나오는 이유는 크게 세 가지입니다.
 
-1. **Stale score** — Kaggle은 metric이 바뀌어도 오래된 submission을 자동으로 재채점하지 않습니다. 예전 rule로 계산된 점수가 섞여 있을 수 있습니다.
-2. **Patched exploit** — 한동안 public game source를 disk에서 찾아 실제 simulator에 대해 exhaustive search를 돌리는 white-box trick이 가능했습니다. private leaderboard에는 맞지 않고, 해당 경로는 이후 막힌 것으로 알려져 있습니다.
-3. **평가 protocol의 차이** — hosted frontier model 연구는 훨씬 많은 compute를 쓸 수 있고, 일부 public 연구는 실패한 game을 다시 실행하거나 game별 최고 결과를 선택합니다. Kaggle은 hidden game에서 self-contained notebook 하나를 9시간 안에 실행합니다.
+1. **Stale score** - Kaggle은 metric이 바뀌어도 오래된 submission을 자동으로 재채점하지 않습니다. 예전 rule로 계산된 점수가 섞여 있을 수 있습니다.
+2. **Patched exploit** - 한동안 public game source를 disk에서 찾아 실제 simulator에 대해 exhaustive search를 돌리는 white-box trick이 가능했습니다. private leaderboard에는 맞지 않고, 해당 경로는 이후 막힌 것으로 알려져 있습니다.
+3. **평가 protocol의 차이** - hosted frontier model 연구는 훨씬 많은 compute를 쓸 수 있고, 일부 public 연구는 실패한 game을 다시 실행하거나 game별 최고 결과를 선택합니다. Kaggle은 hidden game에서 self-contained notebook 하나를 9시간 안에 실행합니다.
 
 따라서 public notebook score만 기준점으로 삼는 것은 위험합니다. 중요한 것은 **같은 원리가 unseen game에서도 살아남는지, 실제 action을 얼마나 쓰는지, Kaggle runtime 안에서 끝나는지**입니다.
 
@@ -1122,7 +1122,7 @@ score = (
 4. **확정된 사실과 가설을 분리합니다.** 실제로 관찰한 transition은 deterministic cache에 저장합니다. 아직 확실하지 않은 규칙, goal, object 역할은 지지 증거와 반례를 함께 가진 hypothesis ledger에 둡니다.
 5. **Planning을 두 층으로 나눕니다.** 이미 관찰한 transition에서는 shortest-path search로 효율적인 replay를 만들고, 아직 보지 못한 state와 action에만 model이 작성한 program이나 learned prediction을 사용합니다.
 6. **가설이 충돌하는 곳을 탐색합니다.** 단순히 새로운 frame을 만드는 action보다, 그럴듯한 가설들이 서로 다른 결과를 예측하는 action에 정보 가치가 있습니다.
-7. **Milestone #2를 외부 검증 시한으로 삼습니다.** 9월 30일 전에 local suite를 고정하고, 구성요소별 ablation을 수행한 뒤, local model·transition cache·recovery path가 전체 runtime budget을 통과한 경우에만 제출합니다.
+7. **Milestone #2를 외부 검증 시한으로 삼습니다.** 9월 30일 전에 local suite를 고정하고, 구성요소별 ablation을 수행한 뒤, local model, transition cache, recovery path가 전체 runtime budget을 통과한 경우에만 제출합니다.
 
 starter kit에서 실제로 수정해야 하는 부분은 많지 않습니다. 보통 중요한 코드는 `agent/my_agent.py` 안의 `MyAgent` class입니다.
 
@@ -1255,7 +1255,7 @@ frame 관찰
 → 실제 action 하나 실행
 → exact transition 기록
 → 예측과 실제 결과 대조
-→ 가설 유지·수정·폐기
+→ 가설 유지, 수정, 폐기
 ```
 
 실제 action을 실행하는 공통 함수는 단순하게 유지할 수 있습니다.
@@ -1335,11 +1335,11 @@ while not done:
 
 ## 10. 이 대회에서 실제로 얻는 것
 
-- **상금** — milestone pool, top score pool, 그리고 현재로서는 매우 어려운 grand prize가 있습니다.
-- **Paper Prize track** — 점수뿐 아니라 방법론을 설명하는 paper도 별도 보상을 받을 수 있습니다.
-- **Kaggle medal/ranking** — portfolio 관점에서 의미가 있을 수 있습니다.
-- **진짜 open problem에 기여** — public game은 빠르게 풀리고 있지만, Kaggle 제약 안에서 hidden game에 일반화하는 성능은 여전히 바닥에 가깝습니다. 새 아이디어가 기여할 공간이 충분합니다.
-- **RL, world models, program induction의 관계** — 학습 주제로도 매우 좋습니다.
+- **상금** - milestone pool, top score pool, 그리고 현재로서는 매우 어려운 grand prize가 있습니다.
+- **Paper Prize track** - 점수뿐 아니라 방법론을 설명하는 paper도 별도 보상을 받을 수 있습니다.
+- **Kaggle medal/ranking** - portfolio 관점에서 의미가 있을 수 있습니다.
+- **진짜 open problem에 기여** - public game은 빠르게 풀리고 있지만, Kaggle 제약 안에서 hidden game에 일반화하는 성능은 여전히 바닥에 가깝습니다. 새 아이디어가 기여할 공간이 충분합니다.
+- **RL, world models, program induction의 관계** - 학습 주제로도 매우 좋습니다.
 
 ## 11. 제 생각
 

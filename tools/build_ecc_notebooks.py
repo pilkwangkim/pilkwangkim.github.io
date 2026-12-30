@@ -40,7 +40,7 @@ def cells_for(lang):
     # Browser lab anchors do not exist inside the standalone notebook.
     text = re.sub(r"\]\(#(lab-ecc-[a-z]+)\)",
                   lambda m: f"]({SITE}/posts/Error-Correcting-Codes-From-Scratch{suffix}/#{m[1]})", text)
-    text = re.sub(r" · \[(?:Executable notebook|실행용 notebook)\].*?(?=\n|$)", "", text)
+    text = re.sub(r" / \[(?:Executable notebook|실행용 notebook)\].*?(?=\n|$)", "", text)
     pictures = {}
 
     def picture(match):

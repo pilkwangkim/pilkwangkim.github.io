@@ -31,7 +31,7 @@
       target.innerHTML=plots.join('');
       for (const graph of target.children) {
         graph.setAttribute('role','img');
-        graph.setAttribute('aria-label',[...new Set([...graph.querySelectorAll('text')].map(e=>e.textContent))].join(' · '));
+        graph.setAttribute('aria-label',[...new Set([...graph.querySelectorAll('text')].map(e=>e.textContent))].join(', '));
       }
     }
     function render() {
@@ -90,7 +90,7 @@
       snapshot.replaceChildren();
       if (!snapshot.hidden) {
         el(snapshot,'b','',ko?'저장한 조건':'Pinned case');
-        el(snapshot,'p','',[...controls.querySelectorAll('.dtco-label')].map(n=>n.firstChild.textContent+': '+n.lastChild.textContent).join(' · '));
+        el(snapshot,'p','',[...controls.querySelectorAll('.dtco-label')].map(n=>n.firstChild.textContent+': '+n.lastChild.textContent).join(', '));
         snapshot.append(charts.cloneNode(true));
         el(snapshot,'p','',out.textContent);
         if(note.textContent)el(snapshot,'p','',note.textContent);

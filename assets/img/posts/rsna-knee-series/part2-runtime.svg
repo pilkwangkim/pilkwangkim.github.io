@@ -264,22 +264,22 @@ L 803.52 357.84
 " style="fill: none; stroke: #dce4e7; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_5">
-    <path d="M 202.386951 171.833838 
-Q 195.557537 171.595888 188.728123 171.357938 
+    <path d="M 202.387571 171.847338
+Q 195.557953 171.604925 188.728334 171.362512
 " style="fill: none; stroke: #526572; stroke-width: 0.8; stroke-linecap: round"/>
    </g>
    <g id="text_13">
-    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #183344" transform="translate(209.379032 170.643742)">v84 · 0.940</text>
-    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #183344" transform="translate(209.379032 185.047023)">10 members · rank mean</text>
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #183344" transform="translate(209.379032 170.643742)">v84 (0.940)</text>
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #183344" transform="translate(209.379032 185.047023)">10 members, rank mean</text>
    </g>
    <g id="patch_6">
-    <path d="M 202.377849 141.335678 
-Q 195.553965 141.223767 188.730081 141.111856 
+    <path d="M 202.377004 141.341627
+Q 195.553399 141.22775 188.729794 141.113873
 " style="fill: none; stroke: #526572; stroke-width: 0.8; stroke-linecap: round"/>
    </g>
    <g id="text_14">
-    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #183344" transform="translate(209.379032 138.719644)">v101 · 0.941</text>
-    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #183344" transform="translate(209.379032 153.122926)">same 10 · probability mean</text>
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #183344" transform="translate(209.379032 138.719644)">v101 (0.941)</text>
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #183344" transform="translate(209.379032 153.122926)">same 10, probability mean</text>
    </g>
    <g id="patch_7">
     <path d="M 531.925973 325.262553 
@@ -287,7 +287,7 @@ Q 594.959126 323.574708 657.992278 321.886863
 " style="fill: none; stroke: #526572; stroke-width: 0.8; stroke-linecap: round"/>
    </g>
    <g id="text_15">
-    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #183344" transform="translate(400.150232 323.036132)">v94 · 0.935</text>
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #183344" transform="translate(400.150232 323.036132)">v94 (0.935)</text>
     <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #183344" transform="translate(400.150232 337.439413)">60-member package</text>
    </g>
    <g id="patch_8">
@@ -296,7 +296,7 @@ Q 637.156744 260.947848 698.73095 261.412521
 " style="fill: none; stroke: #526572; stroke-width: 0.8; stroke-linecap: round"/>
    </g>
    <g id="text_16">
-    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #183344" transform="translate(443.804968 255.875059)">v100 · 0.937</text>
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #183344" transform="translate(443.804968 255.875059)">v100 (0.937)</text>
     <text style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #183344" transform="translate(443.804968 270.27834)">65-member package</text>
    </g>
   </g>
@@ -307,7 +307,7 @@ Q 637.156744 260.947848 698.73095 261.412521
    <text style="font-weight: 700; font-size: 21px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #183344" x="38.88" y="57.96" transform="rotate(-0 38.88 57.96)">More planned inference did not win these Public comparisons</text>
   </g>
   <g id="text_19">
-   <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #aa6341" x="112.32" y="438.48" transform="rotate(-0 112.32 438.48)">No numeric score: v96 · 65 members · 599.8 planning min · TIMEOUT</text>
+   <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #aa6341" x="112.32" y="438.48" transform="rotate(-0 112.32 438.48)">No numeric score: v96, 65 members, 599.8 planning min, TIMEOUT</text>
   </g>
   <g id="text_20">
    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526572" x="38.88" y="488.637305" transform="rotate(-0 38.88 488.637305)">Contents, operators and read routes differ. These comparisons do not isolate ensemble size or define a runtime boundary.</text>

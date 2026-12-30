@@ -98,7 +98,7 @@
     if (changes.size) parts.push(`${changes.size} text ${changes.size === 1 ? 'change' : 'changes'}`);
     if (metadataChanges.size) parts.push(`${metadataChanges.size} metadata ${metadataChanges.size === 1 ? 'field' : 'fields'}`);
     if (structuredChanges.size) parts.push(`${structuredChanges.size} table/equation ${structuredChanges.size === 1 ? 'change' : 'changes'}`);
-    message(parts.length ? `${parts.join(' · ')} · not saved` : 'Ready · changes stay in local files');
+    message(parts.length ? `${parts.join(', ')} - not saved` : 'Ready - changes stay in local files');
     controls();
   }
 
@@ -609,7 +609,7 @@
         const button = document.createElement('button');
         button.type = 'button';
         const index = [...items.keys()].indexOf(id) + 1;
-        button.textContent = type === 'math' ? `${item.display ? 'Display' : 'Inline'} equation ${index}: ${structureValue(id, item.latex).replace(/\s+/g, ' ').slice(0, 95)}` : `Table ${index}: ${item.rows.length} rows × ${item.rows[0]?.length || 0} columns · ${item.rows[0]?.map(cell => structureValue(cell.id, cell.source)).join(' / ').slice(0, 80) || 'Empty header'}`;
+        button.textContent = type === 'math' ? `${item.display ? 'Display' : 'Inline'} equation ${index}: ${structureValue(id, item.latex).replace(/\s+/g, ' ').slice(0, 95)}` : `Table ${index}: ${item.rows.length} rows × ${item.rows[0]?.length || 0} columns / ${item.rows[0]?.map(cell => structureValue(cell.id, cell.source)).join(' / ').slice(0, 80) || 'Empty header'}`;
         button.addEventListener('click', () => type === 'math' ? openMathEditor(item) : openTableEditor(item));
         li.append(button);
         list.append(li);
@@ -773,7 +773,7 @@
           : selection?.rangeCount && !node.contains(selection.getRangeAt(0).commonAncestorContainer);
         if (crossesBoundary) {
           event.preventDefault();
-          message('Edit one text section at a time · equations and tables are protected');
+          message('Edit one text section at a time. Equations and tables are protected');
           return;
         }
         if (event.inputType === 'insertParagraph' || event.inputType === 'insertLineBreak' || event.inputType.startsWith('format')) event.preventDefault();
@@ -808,7 +808,7 @@
     });
     renderMetadata();
     bindStructures();
-    message(nodes.size || snapshot.metadata || availableMath.size || availableTables.size ? 'Ready · changes stay in local files' : 'No editable text on this page');
+    message(nodes.size || snapshot.metadata || availableMath.size || availableTables.size ? 'Ready - changes stay in local files' : 'No editable text on this page');
     controls();
   }
 
@@ -884,7 +884,7 @@
   toggle.addEventListener('click', () => {
     setEditing(!editing);
     sessionStorage.setItem(`local-editor:editing:${url}`, editing ? '1' : '0');
-    if (!dirtyCount()) message(editing ? 'Click text, a table or an equation to edit' : 'Preview mode · changes stay in local files');
+    if (!dirtyCount()) message(editing ? 'Click text, a table or an equation to edit' : 'Preview mode - changes stay in local files');
   });
   save.addEventListener('click', () => submit('save'));
   undo.addEventListener('click', () => submit('undo'));
@@ -941,7 +941,7 @@
       const position = sessionStorage.getItem(`local-editor:position:${url}`);
       if (position) { window.scrollTo(0, Number(position)); sessionStorage.removeItem(`local-editor:position:${url}`); }
       const notice = sessionStorage.getItem(`local-editor:notice:${url}`);
-      if (notice) { message(notice + (incompleteWidgets ? ' · some experiment settings could not be restored' : '')); sessionStorage.removeItem(`local-editor:notice:${url}`); }
+      if (notice) { message(notice + (incompleteWidgets ? '. Some experiment settings could not be restored' : '')); sessionStorage.removeItem(`local-editor:notice:${url}`); }
     } catch (error) { message(error.message, true); }
   }
   initialize();

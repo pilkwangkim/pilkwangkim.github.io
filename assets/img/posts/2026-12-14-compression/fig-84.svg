@@ -21,5 +21,5 @@
 <rect x="245" y="99" width="11" height="11" rx="1" fill="#4c697f"/>
 <rect x="22" y="195" width="416" height="76" rx="1" fill="#d0dce4"/>
 <text x="230" y="223" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#233e54">Already shared</text>
-<text x="230" y="253" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#222c34">Weights  ·  Tokenizer  ·  Arithmetic</text>
+<text x="230" y="253" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#222c34">Weights, tokenizer, arithmetic</text>
 </svg>

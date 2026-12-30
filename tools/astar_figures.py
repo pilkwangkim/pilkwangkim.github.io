@@ -338,7 +338,7 @@ def fig07(mobile):
         r = search(method)
         label = {"bfs": "BFS", "dijkstra": "Dijkstra", "greedy": "Greedy", "astar": "A*"}[method]
         draw_grid(ax, r, f"{label}: cost {r['cost']}, {r['expanded']} expansions", small=True)
-        ax.text(.5, -.07, f"{r['steps']} moves · green: path · blue: expanded", transform=ax.transAxes,
+        ax.text(.5, -.07, f"{r['steps']} moves, green: path, blue: expanded", transform=ax.transAxes,
                 ha="center", fontsize=13 if mobile else 14, color=MUTED)
     return f
 

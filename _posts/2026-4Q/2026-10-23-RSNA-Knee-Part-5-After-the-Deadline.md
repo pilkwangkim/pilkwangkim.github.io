@@ -23,13 +23,13 @@ interactive_labs: [rsna]
 <nav aria-label="RSNA Knee series" markdown="1">
 **The complete series**
 
-- [Part 0 · One MRI study, twelve findings]({% post_url /2026-3Q/2026-08-09-RSNA-Knee-Twelve-Findings-From-One-MRI %})
-- [Part 1 · Training targets and validation references]({% post_url /2026-3Q/2026-09-20-RSNA-Knee-Part-1-When-the-Score-Stalled %})
-- [Part 2 · Ensembles under a nine-hour limit]({% post_url /2026-4Q/2026-10-04-RSNA-Knee-Part-2-A-Nine-Hour-Ensemble %})
-- [Part 3 · Supervision and Public performance]({% post_url /2026-4Q/2026-10-15-RSNA-Knee-Part-3-When-Labels-and-the-Leaderboard-Disagreed %})
-- [Part 4 · Conflicting evidence and two final candidates]({% post_url /2026-4Q/2026-10-22-RSNA-Knee-Part-4-The-Final-Two-Before-the-Deadline %})
-- [Part 5 · Model building in a changing competition]({% post_url /2026-4Q/2026-10-23-RSNA-Knee-Part-5-After-the-Deadline %}) — this article
-- [Part 6 · A technical review of the leading solutions]({% post_url /2026-4Q/2026-10-25-RSNA-Knee-Top-Solutions-Analysis %})
+- [Part 0 - One MRI study, twelve findings]({% post_url /2026-3Q/2026-08-09-RSNA-Knee-Twelve-Findings-From-One-MRI %})
+- [Part 1 - Training targets and validation references]({% post_url /2026-3Q/2026-09-20-RSNA-Knee-Part-1-When-the-Score-Stalled %})
+- [Part 2 - Ensembles under a nine-hour limit]({% post_url /2026-4Q/2026-10-04-RSNA-Knee-Part-2-A-Nine-Hour-Ensemble %})
+- [Part 3 - Supervision and Public performance]({% post_url /2026-4Q/2026-10-15-RSNA-Knee-Part-3-When-Labels-and-the-Leaderboard-Disagreed %})
+- [Part 4 - Conflicting evidence and two final candidates]({% post_url /2026-4Q/2026-10-22-RSNA-Knee-Part-4-The-Final-Two-Before-the-Deadline %})
+- [Part 5 - Model building in a changing competition]({% post_url /2026-4Q/2026-10-23-RSNA-Knee-Part-5-After-the-Deadline %}) - this article
+- [Part 6 - A technical review of the leading solutions]({% post_url /2026-4Q/2026-10-25-RSNA-Knee-Top-Solutions-Analysis %})
 </nav>
 
 **Competition retrospective**
@@ -55,7 +55,8 @@ Following v229 alone gives 0.943 − 0.957 = −0.014. Comparing my two team lea
 
 I retrieved the [official leaderboard](https://www.kaggle.com/competitions/rsna-knee-abnormality-detection/leaderboard) and my submission history on October 23. The account returned **177 attempts**, of which **154 had both scores**. One of those was a known deployment failure that scored 0.500 on both splits; I separate it from the 153 model-performance observations. The other 23 attempts had no paired numerical result. All values here retain Kaggle's three-decimal display precision. A displayed tie is not proof of identical predictions or exactly equal AUC.
 
-## Public–Private rank changes
+## Public-Private rank changes
+{: id="publicprivate-rank-changes"}
 
 Private was lower than Public for much of the board. Across all 6,425 matched teams, the median difference, Private minus Public, was **−0.016**, with the middle half between **−0.018 and −0.015**. My leaderboard score difference of −0.015 was therefore close to the middle of the observed distribution. The drop was not unusual by itself.
 
@@ -74,7 +75,7 @@ The Public leaders nevertheless remained broadly competitive. Public winner **Ba
 </picture>
 _Figure 1. Official Public ranks are joined to the complete ordered Private leaderboard by team ID. The diagonal marks no change. The score panel uses the Public top 500; I am outside that cohort, so my result is marked only in the rank panel. Team Public best and final Private may come from different submissions._
 
-The large **0.958 Public block** was especially important to my finish. By the final snapshot it contained **1,638 teams**, occupying Public ranks **257–1,894**. Of those teams, **1,239** finished at a displayed Private score of **0.942**. The block's Private scores nevertheless ranged from **0.899 to 0.946**, and its Private positions from **150th to 4,197th**. A common rounded Public score was plainly not enough to identify the final prediction.
+The large **0.958 Public block** was especially important to my finish. By the final snapshot it contained **1,638 teams**, occupying Public ranks **257-1,894**. Of those teams, **1,239** finished at a displayed Private score of **0.942**. The block's Private scores nevertheless ranged from **0.899 to 0.946**, and its Private positions from **150th to 4,197th**. A common rounded Public score was plainly not enough to identify the final prediction.
 
 This density helps explain why a small score advantage could accompany a large rank gain. My v229 finished at 0.943, just above the block's most frequent Private display of 0.942. That does not explain every place gained, or establish that every team in the block ran a copied notebook. It does show why “I moved up more than a thousand places” and “the score advantage was small” can both be true. The broad ordering remained informative; fine distinctions among closely packed candidates were much less secure.
 
@@ -144,7 +145,7 @@ T\* combines definition-guided labels with teacher predictions. Relative to stud
 
 *The label contrasts describe one trained-family pair each. R949F → S6F changes several coupled parts of the system. The table is not a decomposition of independent causal effects.*
 
-The original supervision problem remains important even after those scores are available. Most training studies supplied reports rather than complete expert annotations. An explicit negative, an uncertain statement and an unmentioned finding are different observations. A more capable report reader can interpret a statement that is present; it does not directly observe the image finding omitted from the report. The [report–label inconsistencies discussed during the competition](https://www.kaggle.com/competitions/rsna-knee-abnormality-detection/discussion/733826) therefore belonged inside the modeling question.
+The original supervision problem remains important even after those scores are available. Most training studies supplied reports rather than complete expert annotations. An explicit negative, an uncertain statement and an unmentioned finding are different observations. A more capable report reader can interpret a statement that is present; it does not directly observe the image finding omitted from the report. The [report-label inconsistencies discussed during the competition](https://www.kaggle.com/competitions/rsna-knee-abnormality-detection/discussion/733826) therefore belonged inside the modeling question.
 
 If the training target is $q\in[0,1]$ and the image is $X$, an unrestricted function minimizing the population loss of unweighted binary cross-entropy has optimum
 
@@ -190,11 +191,12 @@ The larger candidates expected to exceed the time limit never produced scores. T
 
 Across the 154 paired numerical outcomes, no displayed Private score exceeded v229's **0.943**. The development process matters more here than reconsidering the last selection alone: why did the completed systems reach this level and stop? The execution failures identify options I lost, but cannot tell me what those options would have scored.
 
-## The Public–Private gap
+## The Public-Private gap
+{: id="the-publicprivate-gap"}
 
-AUC depends on positive–negative pairs within each finding. Changing the held-out studies changes those pairs, and rare findings can be sensitive to which difficult cases appear. Repeated choices informed by Public can also favor that split. In addition, the team-level board compares Public-best submissions with a final selection. These are different mechanisms; one score gap does not tell me their separate contributions.
+AUC depends on positive-negative pairs within each finding. Changing the held-out studies changes those pairs, and rare findings can be sensitive to which difficult cases appear. Repeated choices informed by Public can also favor that split. In addition, the team-level board compares Public-best submissions with a final selection. These are different mechanisms; one score gap does not tell me their separate contributions.
 
-The broad Public–Private score ordering was strong: Spearman correlation across the 6,425 displayed team-score pairs was **0.986**. That is compatible with the final small reversals. A statistic dominated by the board's broad performance range does not make a 0.001 Public advantage a reliable choice among near neighbors.
+The broad Public-Private score ordering was strong: Spearman correlation across the 6,425 displayed team-score pairs was **0.986**. That is compatible with the final small reversals. A statistic dominated by the board's broad performance range does not make a 0.001 Public advantage a reliable choice among near neighbors.
 
 My own experiments need the same distinctions. Better supervision and stronger complete recipes often improved both splits; the late fixed-share H comparison favored different choices on the two splits; extra seeds mostly reached displayed ties. These observations do not support a single verdict that Public was either trustworthy or meaningless. Aggregate scores also cannot establish the clinical cause of a gain, measure model-error correlation, or provide a per-study uncertainty interval. Those analyses would require the corresponding test predictions and labels.
 

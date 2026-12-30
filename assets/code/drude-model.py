@@ -192,7 +192,7 @@ def acoustic_quasielastic_rate(energy, mass, deformation_potential, temperature,
 
 
 def thermal_mb_tau(tau_ref, energy_ref, exponent, temperature):
-    """Conductivity-weighted 3D Maxwell–Boltzmann tau for tau(E)∝E^r.
+    """Conductivity-weighted 3D Maxwell-Boltzmann tau for tau(E)∝E^r.
 
     Weight E^(3/2) exp(-E/kBT); finite for r > -5/2. Not a Fermi-
     degenerate average, nor a number-weighted mean free time.

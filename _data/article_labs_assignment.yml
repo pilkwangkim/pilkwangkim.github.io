@@ -25,8 +25,8 @@ assignment-trace:
     en: "Follow the zeros, one row at a time"
     ko: "행마다 slack이 0인 칸을 찾아 업무를 배정해 보세요"
   note:
-    en: "The initial row potentials are the row minima; column potentials start at zero. The search picks the smallest column number when several columns have the same minimum slack. Check the box to change just one original cost, C–1."
-    ko: "처음에는 각 행의 최솟값을 그 행의 u로 정하고 모든 열의 v는 0으로 둡니다. slack이 가장 작은 열이 여러 개면 번호가 가장 작은 열부터 확인합니다. ‘C–1 비용: 3 → 1’을 선택하면 C를 1번에게 맡길 때의 비용만 바뀝니다."
+    en: "The initial row potentials are the row minima; column potentials start at zero. The search picks the smallest column number when several columns have the same minimum slack. Check the box to change just one original cost, C-1."
+    ko: "처음에는 각 행의 최솟값을 그 행의 u로 정하고 모든 열의 v는 0으로 둡니다. slack이 가장 작은 열이 여러 개면 번호가 가장 작은 열부터 확인합니다. ‘C-1 비용: 3 → 1’을 선택하면 C를 1번에게 맡길 때의 비용만 바뀝니다."
 
 assignment-tracks:
   bundle: assignment

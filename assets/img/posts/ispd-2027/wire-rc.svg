@@ -122,6 +122,6 @@
 <text x="326.0" y="457" text-anchor="middle" fill="#275bb2" font-size="18" font-weight="600">3ℓ / 4</text>
 <circle cx="46" cy="399" r="4" fill="#142e45" stroke="none" stroke-width="1.5"/>
 <circle cx="494" cy="399" r="4" fill="#275bb2" stroke="none" stroke-width="1.5"/>
-<text x="270" y="494" text-anchor="middle" fill="#52677b" font-size="18" font-weight="500">Wire delay only · sum over driven segments</text>
+<text x="270" y="494" text-anchor="middle" fill="#52677b" font-size="18" font-weight="500">Wire delay only - sum over driven segments</text>
 <text x="270" y="520" text-anchor="middle" fill="#142e45" font-size="20" font-weight="600">rc [(ℓ/4)² + (3ℓ/4)²] / 2 = 5rcℓ² / 16</text>
 </svg>

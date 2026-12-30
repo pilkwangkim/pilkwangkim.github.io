@@ -186,7 +186,7 @@ def _wire_rc():
             f.text(mid, y + 109, s, 18, c, "middle", 600)
         f.circle(46, v, 4, INK)
         f.circle(494, v, 4, BLUE if index else INK)
-    f.text(270, 494, "Wire delay only · sum over driven segments", 18, MUTED, "middle")
+    f.text(270, 494, "Wire delay only - sum over driven segments", 18, MUTED, "middle")
     f.text(270, 520, "rc [(ℓ/4)² + (3ℓ/4)²] / 2 = 5rcℓ² / 16", 20, INK, "middle", 600)
     f.save()
 
@@ -205,7 +205,7 @@ def _nand_grid():
     f.path("M335 147 H384 C401 147 395 124 412 124 H455", TEAL, 3.1)
     f.text(470, 131, "Y", 21, TEAL, weight=600)
 
-    f.text(270, 235, "Input slew 15 ps   ·   Output load 4.32 fF", 20, INK, "middle", 600)
+    f.text(270, 235, "Input slew 15 ps, output load 4.32 fF", 20, INK, "middle", 600)
     data = (
         ("RVT", BLUE, SKY, (21.4107, 30.8339, 24.9434, 34.3372)),
         ("LVT", TEAL, MINT, (17.2274, 24.7196, 20.3672, 27.8371)),
@@ -234,7 +234,7 @@ def _nand_grid():
         f.text(cx, 411, f"{avg:.4f}", 20, WHITE, "middle", 650)
     for a, b in ((10, 355), (20, 470)):
         f.text(31, b, str(a), 17, MUTED, "middle", 600)
-    f.text(270, 513, "Rows · slew (ps)    /    Columns · load (fF)", 18, MUTED, "middle")
+    f.text(270, 513, "Rows (slew, ps)    /    Columns (load, fF)", 18, MUTED, "middle")
     f.text(
         270,
         554,
@@ -365,8 +365,8 @@ def _legal_site():
     for side in (-1, 1):
         f.line(cx - 7, top + 28 + 7 * side, cx + 7, top + 28 - 7 * side, RED, 2.8)
     for y, row, status, c in (
-        (425, 2, "Sites 5–7 overlap U4.", RED),
-        (463, 3, "Sites 4–6 fit the buffer.", TEAL),
+        (425, 2, "Sites 5-7 overlap U4.", RED),
+        (463, 3, "Sites 4-6 fit the buffer.", TEAL),
     ):
         f.text(38, y, f"Row {row}", 19, c, weight=650)
         f.text(120, y, status, 19, INK)

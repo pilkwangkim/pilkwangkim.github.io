@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replot NEGF Figures 5–8 at article-readable desktop and mobile sizes.
+"""Replot NEGF Figures 5-8 at article-readable desktop and mobile sizes.
 
 Requires NumPy and Matplotlib. The notebook is read-only; only the required
 function/geometry/sweep portions of cells 2,17,19,23,24,27,32 are executed.

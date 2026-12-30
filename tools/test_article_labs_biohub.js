@@ -48,7 +48,7 @@ for (const [id, factory] of Object.entries(factories)) for (const ko of [false, 
       controls[1].value = source;
       ctx.render(); renders++;
       const hasD = arm === 'plugin' || arm === 'adapt';
-      assert.equal(ctx.rows[0][4], hasD ? source : '—');
+      assert.equal(ctx.rows[0][4], hasD ? source : '-');
       assert.equal(controls[1].disabled, !hasD);
     }
   }

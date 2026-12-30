@@ -134,7 +134,7 @@ interactive_labs: [biohub]
 - 공식 평가 지표: [RoyerLab kaggle-cell-tracking-competition metrics.md](https://github.com/royerlab/kaggle-cell-tracking-competition/blob/main/metrics.md)
 - 이전 글:
   - [작업 기록 1: Lineage Graph 학습과 평가 지표에 맞춘 후처리]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-1-Learned-Lineage-Graphs-KR/)
-  - [작업 기록 2: Public 점수가 멈췄을 때 — OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
+  - [작업 기록 2: Public 점수가 멈췄을 때 - OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
   - [작업 기록 3: OOF 검증으로 걸러낸 후보들]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-3-What-the-OOF-Machine-Refused-KR/)
   - [작업 기록 4: Local 검증에서 놓친 세 가지 조건]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-4-Why-the-Largest-Local-Gain-Did-Not-Show-on-the-Board-KR/)
   - [작업 기록 5: Graph를 고정했을 때 검증할 수 없었던 것들]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-5-A-Local-Optimum-Built-One-Step-at-a-Time-KR/)
@@ -156,7 +156,7 @@ interactive_labs: [biohub]
 > **시리즈 소개.** BioHub는 3D microscopy 영상에서 세포의 lineage graph를 복원하는 대회입니다. 학습용 label은 두 embryo에서 촬영한 영상 199편에 붙어 있습니다. Hidden test는 학습에 쓰지 않은 embryo로 구성하며, 그중 29%는 Public 점수에, 나머지 71%는 Private 점수에 반영합니다. 각 편은 당시 기록을 따르며 나중에 확인한 사실과 회고는 따로 표시했습니다.
 {: .prompt-info }
 
-6편에서 남은 질문은 제출 pipeline을 그대로 실행하면 hidden test에서의 효과까지 판단할 수 있느냐는 것이었습니다. 9월 5–12일에 hand label을 추가하자 영상 199편의 graph 점수는 $$+0.0048$$ 올랐지만 Public 점수는 $$0.005$$ 떨어졌습니다. Pseudo-label detector를 embryo-out primary와 섞은 구성에서는 $$+0.0423$$을 얻었지만, all-train 가중치로 제출한 v88의 점수는 $$0.924$$였습니다.
+6편에서 남은 질문은 제출 pipeline을 그대로 실행하면 hidden test에서의 효과까지 판단할 수 있느냐는 것이었습니다. 9월 5-12일에 hand label을 추가하자 영상 199편의 graph 점수는 $$+0.0048$$ 올랐지만 Public 점수는 $$0.005$$ 떨어졌습니다. Pseudo-label detector를 embryo-out primary와 섞은 구성에서는 $$+0.0423$$을 얻었지만, all-train 가중치로 제출한 v88의 점수는 $$0.924$$였습니다.
 
 Hand label을 검토하면서 division precision이 annotation 기준에 따라 어떻게 달라지는지 살폈습니다. Detector에 실제 제출 가중치를 적용해 보니 정렬 과정에서 peak가 사라졌습니다. Teacher의 leakage를 제거한 대조 실험에서도 쓸 만한 pseudo-label 조합을 찾지 못했습니다. 비교 조건을 맞추려면 코드뿐 아니라 가중치, 후보 집단, label, teacher의 학습 과정도 확인해야 했습니다.
 
@@ -203,7 +203,7 @@ FP는 $$19$$개에서 $$96$$개로 늘었습니다. local에서는 TP 증가의 
 ### 1.2 Public sanity check
 
 Public sanity check는 local 판단이 처음 보는 embryo에서도 유지되는지 확인하는 제출입니다. v85 결과를 해석할 기준은 점수가 나오기 전에 적어 두었습니다. $$0.947$$ 이상이면 label을 지지하는 결과, $$0.944$$~$$0.946$$이면 중립, $$0.944$$ 미만이면 직접 붙인 label이나 낮춘 threshold가 손해를 낸 것으로 읽습니다.
-결과는 $$0.939$$로 $$0.005$$ 떨어졌고, 미리 정한 손실 기준선 아래였습니다. 9월 5–6일에 정리한 $$\pm0.002$$ 동점 범위도 벗어났습니다(3절). 이 범위는 점수 표시 단위와 별도로 프로젝트에서 정한 기준입니다.
+결과는 $$0.939$$로 $$0.005$$ 떨어졌고, 미리 정한 손실 기준선 아래였습니다. 9월 5-6일에 정리한 $$\pm0.002$$ 동점 범위도 벗어났습니다(3절). 이 범위는 점수 표시 단위와 별도로 프로젝트에서 정한 기준입니다.
 
 division 주석이 세 건뿐인 예시 영상 네 편에서 v85의 edge 집계는 v83과 같았습니다. hidden division precision의 손실을 의심할 단서는 됐지만, hidden metric의 어느 항이 변했는지는 알 수 없었습니다.
 
@@ -244,7 +244,7 @@ division 설정을 **precision frontier**로 옮겼습니다. FP를 v83 수준 �
 
 {% include interactive/article-lab.html id="biohub-division" %}
 
-## 2. 실패 원인 추적 — Precision과 label의 정의
+## 2. 실패 원인 추적 - Precision과 label의 정의
 {: id="2-실패-원인-추적-precision부터-그다음은-라벨-자체" }
 
 ### 2.1 Precision frontier에서 다시 시험한 두 번째 배치
@@ -312,7 +312,7 @@ v87 이후 2026-09-10까지는 제출하지 않았습니다.
 
 **다른 부모 후보의 정보를 더해도 division verifier는 충분히 좋아지지 않았습니다.**
 특징 세 개짜리 logistic 모델은 embryo-out AUC $$0.80$$으로 제대로 이어진 딸세포를 구분했습니다. 하지만 런타임에서 threshold $$0.90$$으로 돌린 division verifier는 $$0.7599$$(division TP $$21$$, FP $$39$$)로 기존 특징의 $$0.7605$$(TP $$23$$, FP $$47$$)에 못 미쳤고, 제출 기준과는 거리가 멀었습니다.
-당시에는 이 결과를 기하·외형 신호가 더 이상 도움이 되지 않는다는 뜻으로 읽고 upstream을 살폈습니다. 그러나 실제로 중단한 것은 시험한 특징과 ranker 구성입니다. division 정보를 표현하는 모든 방법의 한계를 확인한 것은 아니었습니다.
+당시에는 이 결과를 기하와 외형 신호가 더 이상 도움이 되지 않는다는 뜻으로 읽고 upstream을 살폈습니다. 그러나 실제로 중단한 것은 시험한 특징과 ranker 구성입니다. division 정보를 표현하는 모든 방법의 한계를 확인한 것은 아니었습니다.
 
 **시험한 graph 구성 상수 중 두 embryo 모두에서 요구한 이득을 낸 것은 없었습니다.**
 replay에서 환경 변수 override가 조용히 무시되던 버그를 고친 뒤, 진단용 영상 12편에서 돌린 설정 14개 중 두 embryo 조건을 통과한 것은 없었습니다.
@@ -321,7 +321,7 @@ $$0.45$$에서는 199편 전체로 $$+0.0081$$과 $$+0.0008$$이었습니다. �
 
 ---
 
-## 5. 두 번째 아이디어 — Annotation이 없는 세포핵에 positive label 부여
+## 5. 두 번째 아이디어 - Annotation이 없는 세포핵에 positive label 부여
 {: id="5-두-번째-아이디어-주석-없는-세포핵에-양성-라벨-주기" }
 
 ### 5.1 가설
@@ -363,7 +363,7 @@ v88의 기준도 점수가 나오기 전에 적었습니다. $$0.943$$ 이하면
 
 ---
 
-## 6. Sanity check 실패 — Local 검증에서 빠진 실제 제출 가중치
+## 6. Sanity check 실패 - Local 검증에서 빠진 실제 제출 가중치
 {: id="6-sanity-check-실패-로컬-검증은-제출-가중치를-돌린-적이-없었다" }
 
 v88은 $$0.924$$로 v87보다 $$-0.022$$였습니다. 악화 기준선보다 한참 아래였고, local gate는 5.2절에서 고쳐 쓴 대로 모두 통과한 상태였습니다.
@@ -458,7 +458,7 @@ teacher 모델의 학습 경로를 바로잡은 대조 실험입니다. 예시 �
 | 작은 embryo 영상 | 0.8474 | 0.8112 | -0.0362 |
 {: #biohub-table-4 .biohub-table .biohub-numeric style="--c1: 40%; --c2: 20%; --c3: 20%; --c4: 20%; --table-min: 36rem; --label1: '평가 범위'; --label2: '정답만 학습'; --label3: 'pseudo student'; --label4: '차이'" }
 
-6편의 augmentation 조합에서 봤던 것처럼, recall 상승과 node 수·edge 오류 증가가 함께 나타났습니다. label node recall은 $$0.936$$에서 $$0.971$$로 올랐지만, 최종 node는 $$24{,}712$$개 늘었고 edge는 TP가 $$83$$개, FP가 $$122$$개 늘었습니다. node 수 보정 항에서만 $$-0.0175$$가 나왔고, division은 그대로였습니다.
+6편의 augmentation 조합에서 봤던 것처럼, recall 상승과 node 수, edge 오류 증가가 함께 나타났습니다. label node recall은 $$0.936$$에서 $$0.971$$로 올랐지만, 최종 node는 $$24{,}712$$개 늘었고 edge는 TP가 $$83$$개, FP가 $$122$$개 늘었습니다. node 수 보정 항에서만 $$-0.0175$$가 나왔고, division은 그대로였습니다.
 2026-09-06에 student의 늘어난 peak를 ILP가 정리한다고 적었던 예상은 철회합니다. leakage를 제거한 대조 실험에서는 그렇지 않았습니다.
 
 대조 실험은 teacher를 바꾸고, 고정된 60 epoch의 모델을 영상 네 편에서 단독으로 실행했습니다. 앞선 15편 primary 패널이나 199편 secondary 혼합 구성을 그대로 다시 돌린 것은 아니므로, 이전 이득 중 leakage의 몫을 분리할 수는 없습니다. 빠진 비교는 유망했던 구성에서 teacher 경로만 바로잡은 대조군이었습니다. C15는 큰 이득에 기대기 전에 그 대조 실험을 먼저 하라는 요구입니다.
@@ -466,11 +466,11 @@ teacher 모델의 학습 경로를 바로잡은 대조 실험입니다. 예시 �
 ### 8.2 정렬 규칙 비교
 {: id="82-다른-정렬-규칙을-시험하다" }
 
-정렬 수정안은 frame 전체 평균에 맞추던 방식을 대체했습니다. 먼저 실제 all-train 가중치로 예시 영상 네 편을 평가했습니다(C14). 별도로 CPU에서 실행한 이 평가의 base 점수는 6.3절의 v87·v90 notebook 출력($$0.889473$$)보다 약 $$0.0004$$ 높습니다. 이는 6.3절 집계에서 edge 한 건을 바꿨을 때와 비슷한 차이입니다. 아래 변화량은 같은 표 안의 base를 기준으로 계산했습니다.
+정렬 수정안은 frame 전체 평균에 맞추던 방식을 대체했습니다. 먼저 실제 all-train 가중치로 예시 영상 네 편을 평가했습니다(C14). 별도로 CPU에서 실행한 이 평가의 base 점수는 6.3절의 v87과 v90 notebook 출력($$0.889473$$)보다 약 $$0.0004$$ 높습니다. 이는 6.3절 집계에서 edge 한 건을 바꿨을 때와 비슷한 차이입니다. 아래 변화량은 같은 표 안의 base를 기준으로 계산했습니다.
 
 | 구성 | 공식 점수 | 대조군 대비 변화 |
 | --- | ---: | ---: |
-| base: 제출 검출과 association | 0.8898631853 | — |
+| base: 제출 검출과 association | 0.8898631853 | - |
 | A: 제출 검출, student association | 0.8905639836 | A−base +0.0007007983 |
 | Q: A에 student를 검출에도 추가, quantile 정렬 | 0.8818274412 | Q−A -0.0087365423 |
 | P: A에 student를 검출에도 추가, 확률 blend | 0.8736703501 | P−A -0.0168936334 |
@@ -488,7 +488,7 @@ v88의 실제 출력을 기반 kernel과 비교해 채점하자 예시 영상에
 시험한 pseudo detector 조합 중 local 근거와 제출 동작을 모두 만족한 것은 없었습니다. embryo-out과 KR의 결과가 엇갈릴 수 있다면, 남은 후보에서 최종 두 개를 어떤 기준으로 골라야 할까요?
 
 <details markdown="1">
-<summary>판단 기록·기준의 변화·남은 질문</summary>
+<summary>판단 기록, 기준의 변화, 남은 질문</summary>
 
 아래 표는 당시의 결정과 그 근거를 정리한 것입니다. 각 조항은 근거가 뒷받침하는 범위로 읽으며, 앞선 모든 실험이 해당 조건을 충족했다는 뜻은 아닙니다.
 
@@ -512,7 +512,7 @@ sanity check로 고른 것은 없습니다. v85와 v88은 적어 둔 기대와 �
 
 | 조항 | 내용 | 도입 |
 | --- | --- | --- |
-| C1 | 학습·보정·평가의 의존 관계를 분리하고 graph 전체를 채점합니다. 영상만 나눠서는 embryo 간 독립성을 보장할 수 없습니다. | 2편 |
+| C1 | 학습, 보정, 평가의 의존 관계를 분리하고 graph 전체를 채점합니다. 영상만 나눠서는 embryo 간 독립성을 보장할 수 없습니다. | 2편 |
 | C2 | 결과를 보기 전에 통과 기준을 정합니다. | 3편(07-15) |
 | C3 | 규칙을 실제로 적용할 모집단에서 보정합니다. | 3편 |
 | C4 | 구성 요소를 평가할 때는 자체 정확도보다 pipeline 전체를 재현해 만든 graph의 점수를 봅니다. | 3편 |
@@ -525,7 +525,7 @@ sanity check로 고른 것은 없습니다. v85와 v88은 적어 둔 기대와 �
 | C11 | 통과 기준은 결과에 따라 결론을 내릴 수 있게 정합니다. | 5편 |
 | C12 | Local 검증에서는 실제 제출 pipeline을 그대로 재현합니다. | 6편 |
 | C13 | 단계를 통째로 제거해 그 효과를 잽니다. Metric의 각 항에 미치는 영향을 분리하려면 추가 가정을 밝힙니다. | 6편 |
-| C14 **(신규)** | Kernel regime(실제 제출 가중치·코드)에서 검증하고, 제출 전에는 notebook의 출력을 이전 버전과 비교해 채점합니다. | 7편 |
+| C14 **(신규)** | Kernel regime(실제 제출 가중치, 코드)에서 검증하고, 제출 전에는 notebook의 출력을 이전 버전과 비교해 채점합니다. | 7편 |
 | C15 **(신규)** | 개선 폭이 크면 leakage가 없는 대조 실험부터 실행합니다. | 7편 |
 | C16 **(신규)** | 한 번에 한 가지만 바꿔 제출합니다. 여러 조건을 바꾼다면 조건을 맞춘 대조군도 함께 제출합니다. | 7편 |
 | C17 **(신규)** | Label은 채점 기준을 따릅니다. 먼저 labeler의 판정을 정답과 대조합니다. | 7편 |
@@ -561,7 +561,7 @@ sanity check로 고른 것은 없습니다. v85와 v88은 적어 둔 기대와 �
 시리즈:
 
 - [1편: Lineage Graph 학습과 평가 지표에 맞춘 후처리]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-1-Learned-Lineage-Graphs-KR/)
-- [2편: Public 점수가 멈췄을 때 — OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
+- [2편: Public 점수가 멈췄을 때 - OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
 - [3편: OOF 검증으로 걸러낸 후보들]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-3-What-the-OOF-Machine-Refused-KR/)
 - [4편: Local 검증에서 놓친 세 가지 조건]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-4-Why-the-Largest-Local-Gain-Did-Not-Show-on-the-Board-KR/)
 - [5편: Graph를 고정했을 때 검증할 수 없었던 것들]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-5-A-Local-Optimum-Built-One-Step-at-a-Time-KR/)

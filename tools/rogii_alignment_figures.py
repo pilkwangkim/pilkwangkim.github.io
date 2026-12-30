@@ -214,7 +214,7 @@ def selector():
         lo,hi=zedges[row:row+2]
         ax.fill_between(xedges[col:col+2],lo,hi,color=[pale,sand][(col+row)%2])
         mid=xedges[col]+920
-        label(ax,mid,hi-9 if i!=3 else hi-26,f'Region {i}   ·   PF scale {scale}',weight='bold')
+        label(ax,mid,hi-9 if i!=3 else hi-26,f'Region {i} - PF scale {scale}',weight='bold')
         label(ax,mid,hi-19 if i!=3 else hi-37,f'Beam {beam:.0%}    Hold {hold:.0%}')
     for count,span,name,region in [(3836,100.02,'000d7d20',0),(6014,176.49,'00bbac68',3),(4301,144.81,'00e12e8b',2)]:
         assert region == int(count>4840)+2*np.searchsorted(zedges[1:3],span,side='right')

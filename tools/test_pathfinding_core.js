@@ -5,7 +5,7 @@ const { makePreset, neighbors, heuristic, runSearch, parsePriority, priorityTest
 let assertions = 0;
 const check = (condition, message) => { assertions++; assert(condition, message); };
 check(!sameCost(Infinity, 1) && !sameCost(1, Infinity) && sameCost(Infinity, Infinity), 'Finite and unreachable costs cannot match');
-// Bellman–Ford relaxes every directed edge; it shares neither heap nor search state.
+// Bellman-Ford relaxes every directed edge; it shares neither heap nor search state.
 function bellmanFord(map, movement, reverse = false) {
   const n = map.cells.length, distance = Array(n).fill(Infinity); distance[reverse ? map.goal : map.start] = 0;
   for (let pass = 0; pass < n - 1; pass++) {
@@ -54,7 +54,7 @@ for (let trial = 0; trial < 120; trial++) {
     const baseH = movement === 4 ? 'manhattan' : 'octile';
     for (const kind of [baseH, 'euclidean', 'zero']) {
       const result = runSearch(map, { algorithm: 'astar', movement, heuristic: kind });
-      check(sameCost(result.cost, exact), `A* versus Bellman–Ford trial ${trial}/${movement}/${kind}`);
+      check(sameCost(result.cost, exact), `A* versus Bellman-Ford trial ${trial}/${movement}/${kind}`);
       if (result.found) check(sameCost(pathCost(map, result, movement), exact), 'Reconstructed route cost');
       for (let u = 0; u < n; u++) if (map.cells[u]) {
         const h = heuristic(map, u, kind); check(h <= back[u] + 1e-9, 'Base heuristic admissibility');
@@ -62,7 +62,7 @@ for (let trial = 0; trial < 120; trial++) {
       }
     }
     const dijkstra = runSearch(map, { algorithm: 'dijkstra', movement, heuristic: baseH });
-    check(sameCost(dijkstra.cost, exact), 'Dijkstra versus Bellman–Ford');
+    check(sameCost(dijkstra.cost, exact), 'Dijkstra versus Bellman-Ford');
     // Random downward perturbations preserve admissibility but need not be consistent.
     const hValues = back.map(h => Number.isFinite(h) ? h * random() : 0); hValues[map.goal] = 0;
     check(sameCost(runSearch(map, { movement, heuristic: baseH, hValues }).cost, exact), 'Admissible inconsistent heuristic with reopening');
@@ -126,4 +126,4 @@ for (const expected of figure.weighted_astar.filter(row => row.weight <= 3)) {
   assert.deepEqual(coordinates(result.expandedOrder), expected.expanded_nodes); assertions++;
   assert.deepEqual(coordinates(result.selectedOrder), expected.pop_order); assertions++;
 }
-console.log(JSON.stringify({ status: 'passed', assertions, random_maps: 120, movements: [4, 8], independent_reference: 'Bellman–Ford', cases: ['optimality', 'path-cost reconstruction', 'admissibility', 'consistency', 'reopening', 'stale heap', 'weighted bound', 'DFS/BFS contrast', 'corner cutting', 'start=goal', 'deterministic ties', 'parser rejection'] }, null, 2));
+console.log(JSON.stringify({ status: 'passed', assertions, random_maps: 120, movements: [4, 8], independent_reference: 'Bellman-Ford', cases: ['optimality', 'path-cost reconstruction', 'admissibility', 'consistency', 'reopening', 'stale heap', 'weighted bound', 'DFS/BFS contrast', 'corner cutting', 'start=goal', 'deterministic ties', 'parser rejection'] }, null, 2));

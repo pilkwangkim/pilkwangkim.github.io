@@ -297,7 +297,7 @@ L 382.40934 91.872191
 " style="fill: none; stroke: #697680; stroke-linecap: round"/>
    </g>
    <g id="text_18">
-    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #263541" x="414.70691" y="78.268155" transform="rotate(-0 414.70691 78.268155)">138.0662 · base peak</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #263541" x="414.70691" y="78.268155" transform="rotate(-0 414.70691 78.268155)">138.0662 (base peak)</text>
    </g>
    <g id="patch_6">
     <path d="M 206.368393 189.502241
@@ -309,7 +309,7 @@ L 273.805164 262.224133
 " style="fill: none; stroke: #697680; stroke-linecap: round"/>
    </g>
    <g id="text_19">
-    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #263541" x="197.70691" y="183.425317" transform="rotate(-0 197.70691 183.425317)">110.0713 · 0.2148</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #263541" x="197.70691" y="183.425317" transform="rotate(-0 197.70691 183.425317)">110.0713 (0.2148)</text>
    </g>
    <g id="patch_7">
     <path d="M 512.80276 225.995367
@@ -321,14 +321,14 @@ L 566.669328 285.59634
 " style="fill: none; stroke: #697680; stroke-linecap: round"/>
    </g>
    <g id="text_20">
-    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #263541" x="504.262465" y="219.908413" transform="rotate(-0 504.262465 219.908413)">195.0878 · 0.1056</text>
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #263541" x="504.262465" y="219.908413" transform="rotate(-0 504.262465 219.908413)">195.0878 (0.1056)</text>
    </g>
    <g id="text_21">
-    <text style="font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #263541" x="56.484688" y="28.077187" transform="rotate(-0 56.484688 28.077187)">Caffeine · measured HCD spectrum · EA030312</text>
+    <text style="font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #263541" x="56.484688" y="28.077187" transform="rotate(-0 56.484688 28.077187)">Caffeine - measured HCD spectrum - EA030312</text>
    </g>
   </g>
   <g id="text_22">
-   <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #697680" x="56.484688" y="360.573187" transform="rotate(-0 56.484688 360.573187)">[M+H]+ · LTQ Orbitrap XL · 75% nominal CE (not eV) · Eawag / MassBank, CC BY</text>
+   <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #697680" x="56.484688" y="360.573187" transform="rotate(-0 56.484688 360.573187)">[M+H]+ - LTQ Orbitrap XL, 75% nominal CE (not eV) - Eawag / MassBank, CC BY</text>
   </g>
  </g>
  <defs>

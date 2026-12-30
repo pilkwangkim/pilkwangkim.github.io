@@ -204,7 +204,7 @@ def architecture(mobile=False):
         s.line(217,472,217,427,TEAL,2,True)
         s.text(42,444,'tool call',16,INK)
         s.text(237,465,'observation',16,TEAL)
-        s.terminal(60,490,280,109,'Harness / agent loop', [('read · edit · test',INK)],17)
+        s.terminal(60,490,280,109,'Harness / agent loop', [('read, edit, test',INK)],17)
         s.line(180,606,180,661,INK,2,True)
         s.line(217,661,217,606,TEAL,2,True)
         s.text(47,643,'tools',16,INK)

@@ -134,7 +134,7 @@ interactive_labs: [biohub]
 - 공식 평가 지표: [RoyerLab kaggle-cell-tracking-competition metrics.md](https://github.com/royerlab/kaggle-cell-tracking-competition/blob/main/metrics.md)
 - 이전 글:
   - [작업 기록 1: Lineage Graph 학습과 평가 지표에 맞춘 후처리]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-1-Learned-Lineage-Graphs-KR/)
-  - [작업 기록 2: Public 점수가 멈췄을 때 — OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
+  - [작업 기록 2: Public 점수가 멈췄을 때 - OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
   - [작업 기록 3: OOF 검증으로 걸러낸 후보들]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-3-What-the-OOF-Machine-Refused-KR/)
 - 영문판: [BioHub Cell Tracking Working Note 4: Three Gaps in Local Validation]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-4-Why-the-Largest-Local-Gain-Did-Not-Show-on-the-Board/)
 - 후속 글: [BioHub Cell Tracking 작업 기록 5: Graph를 고정했을 때 검증할 수 없었던 것들]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-5-A-Local-Optimum-Built-One-Step-at-a-Time-KR/)
@@ -153,7 +153,7 @@ interactive_labs: [biohub]
 > **시리즈 소개.** BioHub는 3D microscopy 영상에서 세포의 lineage graph를 복원하는 대회입니다. 학습용 label은 두 embryo에서 촬영한 영상 199편에 붙어 있습니다. Hidden test는 학습에 쓰지 않은 embryo로 구성하며, 그중 29%는 Public 점수에, 나머지 71%는 Private 점수에 반영합니다. 각 편은 당시 기록을 따르며 나중에 확인한 사실과 회고는 따로 표시했습니다.
 {: .prompt-info }
 
-> **나중에 확인한 내용 — 2026-09-23.** +0.0144와 +0.0313은 두 embryo의 영상이 섞인 policy fold에서 얻은 결과입니다. 이 사실을 명시한 시점은 9월 2일 점검 때였습니다. 3절의 fold 구성은 그때 확인한 내용이며, 8월에 평가 규약을 바꾼 시점과는 구분해야 합니다. 9월 5–6일에 정한 기준에 따라 Public 점수 차이가 ±0.002 이내면 동점으로 보고, 약 0.003 이상이면 원인을 조사했습니다.
+> **나중에 확인한 내용 - 2026-09-23.** +0.0144와 +0.0313은 두 embryo의 영상이 섞인 policy fold에서 얻은 결과입니다. 이 사실을 명시한 시점은 9월 2일 점검 때였습니다. 3절의 fold 구성은 그때 확인한 내용이며, 8월에 평가 규약을 바꾼 시점과는 구분해야 합니다. 9월 5-6일에 정한 기준에 따라 Public 점수 차이가 ±0.002 이내면 동점으로 보고, 약 0.003 이상이면 원인을 조사했습니다.
 {: .prompt-info }
 
 7월에는 기준 graph 일곱 개를 하나로 통일하지 못했습니다. 8월에는 local 검증에서 세 가지 문제가 드러났습니다. 역방향 association을 적용한 제출은 예상 점수 $$0.918$$에 못 미치는 $$0.913$$을 받았습니다. 다른 조합을 검증할 때는 모든 fold에 두 embryo의 영상이 섞여 있었습니다. Detector를 진단할 때는 제출 모델이 이미 학습한 영상을 사용했습니다. 다만 혼합 fold나 hold-in 진단만으로는 첫 제출의 Public 점수가 예상보다 낮았던 이유를 설명할 수 없었습니다.
@@ -165,11 +165,11 @@ interactive_labs: [biohub]
 ## 0. local 수치가 재는 것과 Public을 읽는 방법
 {: id="0-로컬-수치가-재는-것과-public을-읽는-방법" }
 
-Local 평가 수치는 거의 모두 **research replay**에서 나옵니다. 학습 영상 199편을 예측하되, 각 영상에는 다른 embryo의 영상으로 학습한 fold 모델을 적용합니다. 이어서 graph 구성 과정 전체를 다시 돌린 다음, 7월에 수정된 공식 평가 지표로 채점합니다. 검출·association backbone의 학습은 embryo별로 나눴으며, 여기서는 이 분할을 **embryo-out**이라고 부릅니다. 3절에서는 그 분할과 후속 policy fold·gating 모델의 학습을 구분합니다. **movie-out**은 영상만 나누므로 같은 embryo의 다른 영상이 학습에 들어갑니다.
+Local 평가 수치는 거의 모두 **research replay**에서 나옵니다. 학습 영상 199편을 예측하되, 각 영상에는 다른 embryo의 영상으로 학습한 fold 모델을 적용합니다. 이어서 graph 구성 과정 전체를 다시 돌린 다음, 7월에 수정된 공식 평가 지표로 채점합니다. 검출, association backbone의 학습은 embryo별로 나눴으며, 여기서는 이 분할을 **embryo-out**이라고 부릅니다. 3절에서는 그 분할과 후속 policy fold, gating 모델의 학습을 구분합니다. **movie-out**은 영상만 나누므로 같은 embryo의 다른 영상이 학습에 들어갑니다.
 
 replay의 기준 점수는 $$0.74$$ 부근이고, 199편 전체로 학습한 제출 pipeline은 Public에서 $$0.9$$ 부근입니다. 3편의 기준 graph 일곱 개($$0.60$$~$$0.74$$)도 아직 하나로 정리되지 않았으므로, 비교는 한 환경 안의 변화량으로만 하고 환경이 다른 점수끼리 수준을 비교하지 않습니다.
 
-**연결 score map**은 연속한 두 frame의 세포 사이에 놓일 수 있는 후보 edge마다 점수를 매깁니다. **분기(fork)**는 다음 frame의 후속 node가 두 개인 예측 세포이고, 채점기는 추가적인 matching·구조 조건을 적용해 실제 division 또는 잘못 예측한 division으로 셀지를 정합니다. **분열 단계(division stage)**는 track이 어디서 두 딸세포로 갈라지는지 정하는 학습 모델로, 점수에서 가중치 $$0.1$$을 받는 division 항에 반영됩니다. **action budget**은 이 단계가 추가할 수 있는 division의 수나 비율을 제한합니다. 아래의 소수 값은 비율로 정한 action budget입니다.
+**연결 score map**은 연속한 두 frame의 세포 사이에 놓일 수 있는 후보 edge마다 점수를 매깁니다. **분기(fork)**는 다음 frame의 후속 node가 두 개인 예측 세포이고, 채점기는 추가적인 matching, 구조 조건을 적용해 실제 division 또는 잘못 예측한 division으로 셀지를 정합니다. **분열 단계(division stage)**는 track이 어디서 두 딸세포로 갈라지는지 정하는 학습 모델로, 점수에서 가중치 $$0.1$$을 받는 division 항에 반영됩니다. **action budget**은 이 단계가 추가할 수 있는 division의 수나 비율을 제한합니다. 아래의 소수 값은 비율로 정한 action budget입니다.
 
 08-01 시점의 기준 제출본은 정방향 association graph에 학습된 division 단계를 붙인 버전이었고, Public 점수는 $$0.916$$이었습니다. Public은 소수 셋째 자리까지 표시합니다. 이 회고에서는 9월에 도입한 판단 규칙을 적용해 $$\pm 0.002$$ 이내를 동점으로 봅니다. 이 범위는 표시 단위보다 넓으며, 통계적 동등성을 뜻하지 않습니다.
 
@@ -206,9 +206,9 @@ association 모델은 후보 edge마다 한 세포에서 다음 frame의 후속 
 | 항목 | 정방향 기준 | 조화 평균 역방향 합성 | 변화량 |
 | --- | ---: | ---: | ---: |
 | 공식 점수(수정판) | 0.7401015 | 0.7474288 | +0.0073273 |
-| adjusted edge Jaccard | — | — | +0.0073683 |
-| node recall | — | — | +0.0172533 |
-| division Jaccard | — | — | -0.0004099 |
+| adjusted edge Jaccard | - | - | +0.0073683 |
+| node recall | - | - | +0.0172533 |
+| division Jaccard | - | - | -0.0004099 |
 {: #biohub-table-2 .biohub-table .biohub-numeric style="--c1: 34%; --c2: 22%; --c3: 22%; --c4: 22%; --table-min: 36rem; --label1: '항목'; --label2: '정방향 기준'; --label3: '조화 평균 역방향 합성'; --label4: '변화량'" }
 
 영상 119편이 좋아지고 80편이 나빠졌습니다. 두 embryo 모두 올랐고, 71편짜리 embryo는 $$+0.0194505$$, 128편짜리 embryo는 $$+0.0057244$$였습니다.
@@ -221,13 +221,13 @@ association 모델은 후보 edge마다 한 세포에서 다음 frame의 후속 
 
 | 구성 | 연결 score map | 학습된 division 단계 | 기대치 | Public |
 | --- | --- | --- | ---: | ---: |
-| 정방향 대조군(7월) | 정방향 | 없음 | — | 0.912 |
-| 기준 제출본 | 정방향 | 추가 방식 | — | 0.916 |
+| 정방향 대조군(7월) | 정방향 | 없음 | - | 0.912 |
+| 기준 제출본 | 정방향 | 추가 방식 | - | 0.916 |
 | 역방향 연결 score map 단독 | 역방향, 조화 평균 | 없음 | 0.918 | 0.913 |
 | 선형 합성 단독 | 역방향, 선형 | 없음 | 0.917 | 0.912 |
 | 역방향 연결 score map + division 단계 | 역방향, 조화 평균 | 추가 방식, 적용량 0.012 | 0.920 | 0.917 |
-| 분기 접기 | 역방향, 조화 평균 | 분기 대체 방식, 적용량 0.024 | — | 0.919 |
-| 분기 접기, 작은 적용량 | 역방향, 조화 평균 | 분기 대체 방식, 적용량 0.012 | — | 0.920 |
+| 분기 접기 | 역방향, 조화 평균 | 분기 대체 방식, 적용량 0.024 | - | 0.919 |
+| 분기 접기, 작은 적용량 | 역방향, 조화 평균 | 분기 대체 방식, 적용량 0.012 | - | 0.920 |
 {: #biohub-table-3 .biohub-table .biohub-records style="--c1: 25%; --c2: 23%; --c3: 28%; --c4: 12%; --c5: 12%; --table-min: 44rem; --label1: '구성'; --label2: '연결 score map'; --label3: '학습된 division 단계'; --label4: '기대치'; --label5: 'Public'" }
 
 세 구성의 실제 점수는 예상보다 0.003~0.005씩 낮았습니다. 역방향 연결 score map은 단독으로 약 0.006을 더할 것으로 예상했지만, 어느 pipeline에서든 0.001을 더했습니다. division 단계는 어느 연결 score map에서든 0.004를 더했고, replay에서 추정한 개선 폭은 0.001 정도였습니다. 같은 $$0.012$$ 적용량에서 division 단계를 분기 대체 방식으로 바꾸자 $$0.917$$이 $$0.920$$이 됐는데, 나중에 정한 Public 조사 기준에 걸친 차이입니다. 적용량을 두 배로 늘리면 $$0.919$$로 동점이었습니다.
@@ -423,7 +423,7 @@ embryo-out 199편에서 association이 완벽하면 replay 점수는 $$0.7346$$�
 새 규약 덕분에 비교 조건이 더 분명해졌습니다. 그래도 서로 독립적인 embryo는 두 개뿐이었습니다.
 
 <details markdown="1">
-<summary>판단 기록·기준의 변화·남은 질문</summary>
+<summary>판단 기록, 기준의 변화, 남은 질문</summary>
 
 아래 표는 당시의 결정과 그 근거를 정리한 것입니다. 각 조항은 근거가 뒷받침하는 범위로 읽으며, 앞선 모든 실험이 해당 조건을 충족했다는 뜻은 아닙니다.
 
@@ -447,7 +447,7 @@ embryo-out 199편에서 association이 완벽하면 replay 점수는 $$0.7346$$�
 
 | 조항 | 내용 | 도입 |
 | --- | --- | --- |
-| C1 | 학습·보정·평가의 의존 관계를 분리하고 graph 전체를 채점합니다. 영상만 나눠서는 embryo 간 독립성을 보장할 수 없습니다. | 2편 |
+| C1 | 학습, 보정, 평가의 의존 관계를 분리하고 graph 전체를 채점합니다. 영상만 나눠서는 embryo 간 독립성을 보장할 수 없습니다. | 2편 |
 | C2 | 결과를 보기 전에 통과 기준을 정합니다. | 3편(07-15) |
 | C3 | 규칙을 실제로 적용할 모집단에서 보정합니다. | 3편 |
 | C4 | 구성 요소를 평가할 때는 자체 정확도보다 pipeline 전체를 재현해 만든 graph의 점수를 봅니다. | 3편 |
@@ -495,6 +495,6 @@ embryo-out 199편에서 association이 완벽하면 replay 점수는 $$0.7346$$�
 시리즈:
 
 - [1편: Lineage Graph 학습과 평가 지표에 맞춘 후처리]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-1-Learned-Lineage-Graphs-KR/)
-- [2편: Public 점수가 멈췄을 때 — OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
+- [2편: Public 점수가 멈췄을 때 - OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
 - [3편: OOF 검증으로 걸러낸 후보들]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-3-What-the-OOF-Machine-Refused-KR/)
 - **4편: Local 검증에서 놓친 세 가지 조건**

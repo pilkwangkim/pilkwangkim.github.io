@@ -1,6 +1,6 @@
 ---
 title: "Google Quantum Circuit Compilation 소개"
-description: "Quantum circuit에서 qubit 수와 gate 비용을 어떻게 줄일 수 있을까요? invsqrt·DQI·분자 Hamiltonian 과제의 회로 구조와 비용식, baseline 검증 결과를 비교합니다."
+description: "Quantum circuit에서 qubit 수와 gate 비용을 어떻게 줄일 수 있을까요? invsqrt, DQI, 분자 Hamiltonian 과제의 회로 구조와 비용식, baseline 검증 결과를 비교합니다."
 date: 2026-10-23 10:00:00 +0900
 categories: [AI, Kaggle]
 tags: [kaggle, quantum-circuit-compilation, quantum-computing, coding-agents, verification, optimization, working-note]
@@ -9,7 +9,7 @@ interactive_labs: [quantum, quantum-workbench]
 mermaid: true
 image:
   path: /assets/img/posts/quantum-circuit-compilation/cover-3-flat-schematic.webp
-  alt: "compute–Z–uncompute 회로와 CZ 회로가 입력별로 같은 phase를 남깁니다."
+  alt: "compute-Z-uncompute 회로와 CZ 회로가 입력별로 같은 phase를 남깁니다."
   width: 1672
   height: 941
   fit: contain
@@ -29,17 +29,17 @@ series_order: 0
 
 Quantum algorithm을 처음 접하면 Fourier transform이나 phase estimation, 분자 simulation을 떠올리기 쉽습니다. 그런데 회로를 그리다 보면 정수 연산 하나에도 여러 선택이 필요합니다. 정수 두 개를 더하거나 곱하려면 qubit이 몇 개 필요할까요? 표에서 값 하나를 읽는 데 gate를 얼마나 써야 할까요? 계산에 쓴 보조 qubit은 어떻게 다시 0으로 돌려놓을까요? 알고리즘이 이 연산을 반복해서 호출한다면, 호출 한 번에 드는 비용이 전체 자원 사용량을 좌우할 수 있습니다.
 
-[Google Quantum AI — Verifiable Quantum Circuit Compilation][competition]은 quantum algorithm에서 비용이 많이 드는 세 가지 subroutine을 최적화하는 대회입니다. 목표는 **같은 결과를 내면서 필요한 qubit 수와 gate 비용을 줄이는 것**입니다. 고전 프로그램에서 자주 호출하는 함수를 최적화하는 일과 비슷합니다. 다만 quantum circuit에서는 입력 사이의 relative phase와 보조 qubit의 최종 상태까지 확인해야 합니다.
+[Google Quantum AI - Verifiable Quantum Circuit Compilation][competition]은 quantum algorithm에서 비용이 많이 드는 세 가지 subroutine을 최적화하는 대회입니다. 목표는 **같은 결과를 내면서 필요한 qubit 수와 gate 비용을 줄이는 것**입니다. 고전 프로그램에서 자주 호출하는 함수를 최적화하는 일과 비슷합니다. 다만 quantum circuit에서는 입력 사이의 relative phase와 보조 qubit의 최종 상태까지 확인해야 합니다.
 
 어떤 subroutine을 1,000번 호출하고 매번 비용이 큰 gate를 8,000개씩 쓴다고 가정해 보겠습니다. 이 부분에만 gate가 800만 개 필요합니다. 호출당 gate 수를 6,000개로 줄이면 전체는 600만 개가 됩니다. 반면 qubit은 다음 호출에서 다시 쓸 수 있으므로, 계산 중 동시에 필요한 개수로 비용을 따집니다.
 
 | 활용 분야 | 이 대회에서 최적화할 부분 | 전체 알고리즘에서 하는 일 |
 |---|---|---|
 | Coulomb interaction simulation | `invsqrt`: inverse square root에 비례하는 phase | 입자 간 거리에 따른 상호작용 계산 |
-| Decoded Quantum Interferometry | `dqi`: Reed–Solomon decoding과 phase 보정 | error pattern 복원과 측정 과정에서 생긴 phase 보정 |
+| Decoded Quantum Interferometry | `dqi`: Reed-Solomon decoding과 phase 보정 | error pattern 복원과 측정 과정에서 생긴 phase 보정 |
 | 분자의 electronic structure simulation | `dfthcsos`: factorization, 각도 조회, 회전 구성 | quantum circuit에 Hamiltonian 구현 |
 
-세 과제의 활용 분야는 서로 다르지만, 처음 확인할 사항은 같습니다. 회로에 어떤 입력을 넣는지, 어떤 출력을 내야 하는지, 허용오차는 얼마인지, 비용은 어떻게 계산하는지를 알아야 합니다. 각 과제의 물리적·수학적 배경은 [공식 배경 설명][domain]을 참고하면 됩니다.
+세 과제의 활용 분야는 서로 다르지만, 처음 확인할 사항은 같습니다. 회로에 어떤 입력을 넣는지, 어떤 출력을 내야 하는지, 허용오차는 얼마인지, 비용은 어떻게 계산하는지를 알아야 합니다. 각 과제의 물리적, 수학적 배경은 [공식 배경 설명][domain]을 참고하면 됩니다.
 
 ## 1. qubit, amplitude, phase부터 이해하기
 
@@ -188,7 +188,7 @@ $$
 \end{aligned}
 $$
 
-실제 회로에서는 f(x)를 정해진 bit 수로 근사합니다. 마지막의 **uncomputation**을 마치면 계산에 쓴 register는 원래 상태로 돌아가고, 입력별로 적용한 phase만 남습니다. uncomputation을 하려면 gate의 순서를 뒤집는 동시에 각 gate의 역연산을 적용해야 합니다. X·CX·CCX는 같은 연산을 다시 적용하면 되지만, 일반적인 회전은 각도의 부호도 바꿔야 합니다.
+실제 회로에서는 f(x)를 정해진 bit 수로 근사합니다. 마지막의 **uncomputation**을 마치면 계산에 쓴 register는 원래 상태로 돌아가고, 입력별로 적용한 phase만 남습니다. uncomputation을 하려면 gate의 순서를 뒤집는 동시에 각 gate의 역연산을 적용해야 합니다. X, CX, CCX는 같은 연산을 다시 적용하면 되지만, 일반적인 회전은 각도의 부호도 바꿔야 합니다.
 
 ![Phase를 적용한 뒤 scratch를 복원하는 회로와 측정으로 임시 AND 값을 지우는 과정](/assets/img/posts/quantum-circuit-compilation/fig-02-uncomputation.svg){: width="1200" height="1010" }
 
@@ -225,9 +225,9 @@ m=0이면 그대로 두면 됩니다. m=1일 때는 CZ(a,b)를 적용합니다. 
 | 구현 단계 | invsqrt를 예로 들면 | 정해야 할 것 |
 |---|---|---|
 | 필요한 기능 | 입력 x의 inverse square root에 비례하는 phase 적용 | 대회의 입출력 조건에 맞춥니다. |
-| 수치 알고리즘 | normalization·근사식·Newton 보정 | 근사 차수, 구간 수, 보정 횟수 |
-| 정수 구현 | fixed-point 곱셈·덧셈·shift | bit 정밀도, 하위 bit 생략, register 재사용 |
-| reversible gate | CX·CCX·phase·MBU | 덧셈 회로, AND uncomputation, scratch 재사용 시점 |
+| 수치 알고리즘 | normalization, 근사식, Newton 보정 | 근사 차수, 구간 수, 보정 횟수 |
+| 정수 구현 | fixed-point 곱셈, 덧셈, shift | bit 정밀도, 하위 bit 생략, register 재사용 |
+| reversible gate | CX, CCX, phase, MBU | 덧셈 회로, AND uncomputation, scratch 재사용 시점 |
 | 실제 하드웨어 | logical gate를 물리 연산으로 구현 | 이 대회에서 직접 실행하거나 최적화하지는 않습니다. |
 
 이 대회에서 **compilation**은 수치 알고리즘을 고르고 이를 reversible circuit으로 구현하는 일까지 포함합니다. 둘 중 어느 쪽을 바꿔도 허용오차는 지켜야 합니다. 점수는 생성된 회로가 얼마나 많은 자원을 쓰는지에 따라 달라집니다. 회로를 만드는 프로그램의 실행 시간은 점수에 들어가지 않습니다.
@@ -237,7 +237,7 @@ m=0이면 그대로 두면 됩니다. m=1일 때는 CZ(a,b)를 적용합니다. 
 
 비용식의 Q는 **logical qubit** 수입니다. 실제 장비에서 logical qubit 하나를 오류로부터 보호하려면 여러 physical qubit이 필요할 수 있습니다. 따라서 Q=260이라고 해서 물리 소자가 260개라는 뜻은 아닙니다. 실제 장비 규모를 계산하려면 물리적 오류율과 quantum error correction 방식도 알아야 합니다.
 
-gate도 종류에 따라 비용이 다릅니다. 이 대회에서는 Toffoli 같은 non-Clifford 연산을 비싸게 셉니다. `invsqrt`는 T gate 4개를 Toffoli 하나로 환산하고, 임의 각도 회전에는 필요한 정밀도에 따라 rotation synthesis 비용을 더합니다. Clifford는 X·CX·Z·H 등이 속한 gate 집합이며, T와 Toffoli는 여기에 포함되지 않습니다. T는 $\lvert 1\rangle$ 항에 $e^{i\pi/4}$를 곱하는 phase gate입니다. 비용식에서 Clifford를 무료로 센다는 것은 계산상의 약속이지, 실제 장비에서 실행 시간이 전혀 들지 않는다는 뜻은 아닙니다.
+gate도 종류에 따라 비용이 다릅니다. 이 대회에서는 Toffoli 같은 non-Clifford 연산을 비싸게 셉니다. `invsqrt`는 T gate 4개를 Toffoli 하나로 환산하고, 임의 각도 회전에는 필요한 정밀도에 따라 rotation synthesis 비용을 더합니다. Clifford는 X, CX, Z, H 등이 속한 gate 집합이며, T와 Toffoli는 여기에 포함되지 않습니다. T는 $\lvert 1\rangle$ 항에 $e^{i\pi/4}$를 곱하는 phase gate입니다. 비용식에서 Clifford를 무료로 센다는 것은 계산상의 약속이지, 실제 장비에서 실행 시간이 전혀 들지 않는다는 뜻은 아닙니다.
 
 `invsqrt`의 비용은 logical qubit 수 Q와 gate 환산 비용 C를 곱한 값입니다. Q나 C를 줄였더라도 다른 값이 늘었다면 전체 비용은 오히려 커질 수 있습니다.
 
@@ -291,7 +291,7 @@ $$
 
 같은 회로를 같은 salt로 다시 실행하면 똑같은 의사난수 표본을 검사합니다. 여러 번 실행했다고 독립적인 검증을 추가한 것은 아닙니다. 반면 회로가 달라지면 hash도 바뀌므로, 같은 salt를 써도 난수열이 달라집니다. 측정 결과에 따라 조건부 gate의 실행 횟수나 실패율이 달라지는 회로라면 비용도 영향을 받을 수 있습니다.
 
-**전체 로컬 검증**은 정해진 회로·환경·salt로 공식 검사량을 완료한 결과입니다. Kaggle은 다른 실행 환경과 비공개 salt를 사용합니다.
+**전체 로컬 검증**은 정해진 회로, 환경, salt로 공식 검사량을 완료한 결과입니다. Kaggle은 다른 실행 환경과 비공개 salt를 사용합니다.
 
 ## 5. invsqrt: inverse square root를 계산하는 회로
 
@@ -307,7 +307,7 @@ V_{ij}\propto \frac{1}{\lVert\mathbf r_i-\mathbf r_j\rVert}
 =\frac{1}{\sqrt{(x_i-x_j)^2+(y_i-y_j)^2+(z_i-z_j)^2}}.
 $$
 
-거리의 제곱을 정수 $x$로 표현하면 필요한 계산은 $1/\sqrt{x}$입니다. simulation에서는 시간에 따른 변화를 작은 단계로 나누어 계산합니다. 한 단계 동안 potential energy가 상태에 미치는 효과는 time evolution operator $e^{-iV\Delta t/\hbar}$로 나타낼 수 있습니다. 위치에 따라 potential energy가 다르므로 각 항의 phase도 다르게 바뀝니다. 대회가 요구하는 회로에는 단위·부호·배율을 별도로 지정해 두었습니다.
+거리의 제곱을 정수 $x$로 표현하면 필요한 계산은 $1/\sqrt{x}$입니다. simulation에서는 시간에 따른 변화를 작은 단계로 나누어 계산합니다. 한 단계 동안 potential energy가 상태에 미치는 효과는 time evolution operator $e^{-iV\Delta t/\hbar}$로 나타낼 수 있습니다. 위치에 따라 potential energy가 다르므로 각 항의 phase도 다르게 바뀝니다. 대회가 요구하는 회로에는 단위, 부호, 배율을 별도로 지정해 두었습니다.
 
 electron 218개로 만들 수 있는 서로 다른 쌍은 $\binom{218}{2}=23{,}653$개입니다. 매 시간 단계마다 같은 연산을 수만 번 호출한다면, 호출 한 번에서 gate 몇 개만 줄여도 전체 계산량을 상당히 줄일 수 있습니다. inverse square root처럼 간단해 보이는 함수가 중요한 최적화 대상이 되는 이유입니다. [공식 Domain Context](https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/overview/domain-context)
 
@@ -447,11 +447,11 @@ Phase를 적용한 다음에는 shift부터 Newton 계산, polynomial, 구간 �
 | Denormalization | 300 | 300 | 배율을 적용하는 controlled shift |
 | 합계 | 3,874 | 3,861 | 총 7,735 |
 
-![공식 invsqrt baseline 회로의 compute·uncompute 단계별 Toffoli count](/assets/img/posts/quantum-circuit-compilation/fig-04-invsqrt-cost.svg){: width="1152" height="768" }
+![공식 invsqrt baseline 회로의 compute/uncompute 단계별 Toffoli count](/assets/img/posts/quantum-circuit-compilation/fig-04-invsqrt-cost.svg){: width="1152" height="768" }
 
 *그림 4. baseline의 Toffoli 계열 gate는 총 7,735개입니다. 원본 회로를 정적으로 분석한 결과이며, 최종 비용에는 rotation synthesis 비용도 추가됩니다.*
 
-곱셈·제곱·뺄셈에 compute와 uncompute를 합쳐 6,902개, 전체의 약 89%가 들어갑니다. 따라서 Python 코드를 짧게 만드는 것보다 산술 구조와 정밀도를 바꾸는 쪽이 회로 비용에 직접적인 영향을 줍니다. 여기에 phase rotation의 synthesis 비용이 추가됩니다. 기존 로컬 결과에서 이 비용은 Toffoli 약 253개에 해당했습니다.
+곱셈, 제곱, 뺄셈에 compute와 uncompute를 합쳐 6,902개, 전체의 약 89%가 들어갑니다. 따라서 Python 코드를 짧게 만드는 것보다 산술 구조와 정밀도를 바꾸는 쪽이 회로 비용에 직접적인 영향을 줍니다. 여기에 phase rotation의 synthesis 비용이 추가됩니다. 기존 로컬 결과에서 이 비용은 Toffoli 약 253개에 해당했습니다.
 
 Uncompute가 절반 가까이를 차지한다고 해서 측정으로 그 비용을 전부 없앨 수 있는 것은 아닙니다. 임시 AND를 지우는 `del_and`에는 이미 **measurement-based uncomputation**을 사용합니다. `_add_row`는 compute와 uncompute 양쪽에서 partial product의 AND를 만들고, 덧셈 또는 뺄셈을 한 뒤 해당 AND를 측정해 지웁니다. carry와 이전 accumulator 값까지 복원해야 하는 계산 전체에 임시 AND 하나의 처리 방식을 그대로 적용할 수는 없습니다.
 
@@ -471,17 +471,18 @@ Uncompute가 절반 가까이를 차지한다고 해서 측정으로 그 비용�
 |---|---|---|
 | 작업용 qubit 재사용 | 동시에 필요하지 않은 값을 같은 logical wire에 저장 | 이전 값이 0으로 돌아오는 시점과 입력 보존 여부 |
 | 중간 정밀도 조정 | 필요 없는 하위 partial product와 carry를 생략 | 구간 경계와 큰 $x$에서의 가장 큰 오차, rotation synthesis에 남는 여유 |
-| 초기 근사 재설계 | 구간 수·polynomial 차수·lookup 크기 조정 | 초깃값 계산에서 아낀 비용과 Newton 계산의 bit 폭을 늘리는 데 드는 비용 비교 |
+| 초기 근사 재설계 | 구간 수, polynomial 차수, lookup 크기 조정 | 초깃값 계산에서 아낀 비용과 Newton 계산의 bit 폭을 늘리는 데 드는 비용 비교 |
 | Shift 구조 변경 | unary flag로 제어하는 shift를 다른 구조로 구현 | 제어 bit 계산과 uncompute까지 포함한 순비용 절감 여부 |
-| 산술 구현 변경 | 곱셈·제곱·덧셈의 reversible 구현을 변경 | carry, overflow, signed/unsigned, truncation 규칙의 일치 여부 |
+| 산술 구현 변경 | 곱셈, 제곱, 덧셈의 reversible 구현을 변경 | carry, overflow, signed/unsigned, truncation 규칙의 일치 여부 |
 
-처음에는 정밀도·polynomial·wire 배치 중 한 가지만 바꾸고, 원본과 같은 조건으로 검증하는 편이 좋습니다. 여러 요소를 동시에 바꾸면 비용이 줄어든 이유나 검증에 실패한 원인을 알아내기 어렵습니다.
+처음에는 정밀도, polynomial, wire 배치 중 한 가지만 바꾸고, 원본과 같은 조건으로 검증하는 편이 좋습니다. 여러 요소를 동시에 바꾸면 비용이 줄어든 이유나 검증에 실패한 원인을 알아내기 어렵습니다.
 
 공식 코드는 `nr_reference_circuit.py`의 `Precision` → `_compute_y1` → `_phase_by_bits` → `build_nr_circuit` 순서로 읽어 보세요. `_compute_y1`에서 호출하는 `_normalize`, `_horner`, `_square`, `_multiply_m`, `_correct`, `_multiply_y0`, `_denormalize`가 각 산술 단계를 구현합니다. `fixed_point_model`은 이와 별도로 작성된 수치 모델이므로, 모델에서 계산한 오차와 실제 생성 회로의 검증 결과를 구분해야 합니다.
 
-## 6. DQI: 조합 최적화에 Reed–Solomon decoder를 쓰는 이유
+## 6. DQI: 조합 최적화에 Reed-Solomon decoder를 쓰는 이유
+{: id="6-dqi-조합-최적화에-reedsolomon-decoder를-쓰는-이유"}
 
-DQI의 목표는 조건을 많이 만족하는 polynomial을 찾는 조합 최적화입니다. 이때 **superposition을 유지하면서 오류 정보를 저장한 register를 정리하는 quantum subroutine**이 필요합니다. 이 subroutine을 Reed–Solomon decoder로 구현합니다.
+DQI의 목표는 조건을 많이 만족하는 polynomial을 찾는 조합 최적화입니다. 이때 **superposition을 유지하면서 오류 정보를 저장한 register를 정리하는 quantum subroutine**이 필요합니다. 이 subroutine을 Reed-Solomon decoder로 구현합니다.
 
 ### 6.1 DQI로 찾으려는 polynomial
 {: id="61-먼저-어떤-다항식을-찾으려는지-보자" }
@@ -519,7 +520,7 @@ $$
 
 왼쪽에서는 error pattern $e$와 syndrome $B^Te$가 entangled 상태입니다. Syndrome에 Fourier transform을 적용해 원하는 interference를 얻으려면 오른쪽처럼 error register를 먼저 0으로 되돌려야 합니다. Error pattern을 직접 측정하면 superposition이 바뀝니다. 그래서 syndrome에서 오류를 측정 없이 reversible하게 복원한 뒤 원래 error register에 XOR합니다. 그러면 $\lvert e\oplus e\rangle=\lvert 0\rangle$가 됩니다. 여기서 syndrome으로 오류를 복원하는 역할은 **error-correcting decoder**가 맡습니다.
 
-복원할 수 있는 오류 수에는 한계가 있습니다. 대회에서 쓰는 Reed–Solomon code는 길이 4,095, dimension 4,025, minimum distance 71이며, 최대 35개의 **symbol error**를 유일하게 복원할 수 있습니다. 여기서 35는 bit error의 개수를 뜻하지 않습니다. Symbol 하나를 12 bit로 표현하며, 오류값이 0이 아닌 위치가 최대 35개라는 뜻입니다.
+복원할 수 있는 오류 수에는 한계가 있습니다. 대회에서 쓰는 Reed-Solomon code는 길이 4,095, dimension 4,025, minimum distance 71이며, 최대 35개의 **symbol error**를 유일하게 복원할 수 있습니다. 여기서 35는 bit error의 개수를 뜻하지 않습니다. Symbol 하나를 12 bit로 표현하며, 오류값이 0이 아닌 위치가 최대 35개라는 뜻입니다.
 
 실제 DQI 구성에서는 qubit을 줄이려고 오류 symbol을 하나씩 계산한 뒤 X basis에서 측정하는 **measurement-based uncomputation** (MBU)를 사용합니다. workspace는 줄어들지만, 측정 결과에 따라 superposition의 각 항에 부호가 생깁니다. decoder는 syndrome에서 error pattern을 복원해 이 부호를 상쇄하는 데 쓰입니다. 자세한 구성은 [Reversible decoder와 MBU 논문](https://arxiv.org/abs/2510.10967)에 설명되어 있습니다.
 
@@ -635,7 +636,7 @@ characteristic 2인 field에서는 −와 +가 같은 연산입니다. $\sigma$�
 
 | 단계 | 계산할 것 | 공식 회로 생성기의 동작 |
 |---|---|---|
-| Key equation 풀기 | $\sigma,\Omega$ | Proos–Zalka 방식으로 동기화한 **extended Euclidean algorithm** (EEA), 기본 222단계 |
+| Key equation 풀기 | $\sigma,\Omega$ | Proos-Zalka 방식으로 동기화한 **extended Euclidean algorithm** (EEA), 기본 222단계 |
 | Chien search | 오류가 있는 위치 | 모든 4,095개 위치에서 $\sigma(\alpha^{-j})=0$인지 평가 |
 | Forney 계산과 phase 적용 | 오류값과 mask가 정하는 부호 | $\Omega$, $\sigma'$의 inverse, mask로 phase를 적용한 뒤 임시값 정리 |
 | Uncomputation | workspace 복원 | EEA와 초기 정렬을 거꾸로 실행해 원래 syndrome과 0으로 초기화된 workspace 복원 |
@@ -665,7 +666,7 @@ $$
 
 오류 개수 $w$를 정한 뒤에는 그 조건 안에서 오류 위치와 0이 아닌 값을 균등하게 선택합니다. $w$의 기대값은 약 31.05입니다. 따라서 오류가 적은 입력에서만 decoder를 시험해 보고 공식 분포에서도 잘 동작할 것으로 판단해서는 안 됩니다.
 
-syndrome이 달라졌거나 workspace에 계산값이 남으면 값 검사 실패입니다. 값은 맞지만 부호가 다르면 phase 검사 실패로 셉니다. 둘을 중복 집계하지는 않습니다. 실패 횟수의 합을 $k$, 전체 shot 수를 $N$이라 할 때 비용식에는 관측 비율 $k/N$ 대신 one-sided Clopper–Pearson upper bound $\epsilon_+$를 사용합니다.
+syndrome이 달라졌거나 workspace에 계산값이 남으면 값 검사 실패입니다. 값은 맞지만 부호가 다르면 phase 검사 실패로 셉니다. 둘을 중복 집계하지는 않습니다. 실패 횟수의 합을 $k$, 전체 shot 수를 $N$이라 할 때 비용식에는 관측 비율 $k/N$ 대신 one-sided Clopper-Pearson upper bound $\epsilon_+$를 사용합니다.
 
 $$
 \mathrm{cost}_{\mathrm{DQI}}=R(\epsilon_+)Q^2T,
@@ -691,11 +692,11 @@ $$
 
 | 접근 | 확인할 가설 | 유지해야 할 조건 | 확인할 결과 |
 |---|---|---|---|
-| workspace 재사용 | 사용 시점이 겹치지 않는 workspace 공유 | syndrome 입력과 각 단계의 초기화·정리 조건 | $Q$ 감소, 추가 계산을 반영한 $Q^2T$ |
+| workspace 재사용 | 사용 시점이 겹치지 않는 workspace 공유 | syndrome 입력과 각 단계의 초기화와 정리 조건 | $Q$ 감소, 추가 계산을 반영한 $Q^2T$ |
 | GF 곱셈과 inverse | 같은 field 연산에 필요한 Toffoli와 workspace 절감 | irreducible polynomial, bit basis, 0 입력 처리 방식 | 연산과 uncomputation을 합한 비용 |
-| EEA 저장과 addressing | polynomial·나머지·pointer 저장 비용 절감 | key equation과 reversible 복원에 필요한 정보 | 전체 decoder의 $Q$, $T$ |
-| Chien·Forney | 위치별 inverse와 phase 계산을 공유하거나 구현 변경 | 4,095개 위치와 mask 조건 | 반복 구간의 총비용과 workspace의 0 복원 여부 |
-| 다른 decoding algorithm | Berlekamp–Massey 등 다른 reversible 구현과 비용 비교 | 같은 syndrome·field·mask·입력 분포 | 완성된 회로의 공식 비용과 실패율 upper bound |
+| EEA 저장과 addressing | polynomial, 나머지, pointer 저장 비용 절감 | key equation과 reversible 복원에 필요한 정보 | 전체 decoder의 $Q$, $T$ |
+| Chien/Forney | 위치별 inverse와 phase 계산을 공유하거나 구현 변경 | 4,095개 위치와 mask 조건 | 반복 구간의 총비용과 workspace의 0 복원 여부 |
+| 다른 decoding algorithm | Berlekamp-Massey 등 다른 reversible 구현과 비용 비교 | 같은 syndrome, field, mask, 입력 분포 | 완성된 회로의 공식 비용과 실패율 upper bound |
 
 처음부터 decoder 전체를 바꾸면 field 표현, 위치 순서, key equation, phase mask, uncomputation 중 어느 부분이 잘못됐는지 찾기 어렵습니다. 작은 field에서 손으로 계산해 수학을 확인하고, 연산 하나를 reversible하게 구현한 다음, 같은 입출력 조건을 유지하며 공식 크기로 늘리는 편이 좋습니다.
 
@@ -722,7 +723,7 @@ Hamiltonian H는 electron의 운동과 상호작용을 나타내는 operator입�
 | h⁽²⁾ₚqrs | two-electron term의 계수 | orbital 번호 네 개로 인덱싱하는 tensor |
 | H | 전체 electron system의 Hamiltonian | 위 계수들로 표현하는 operator |
 
-one-electron term은 electron 하나의 운동과 외부 환경의 영향을, two-electron term은 electron 사이의 상호작용을 나타냅니다. creation·annihilation operator의 순서와 계수 convention에 따라 식의 모양이 달라질 수 있어 공식 코드도 지정된 방식으로 계수를 변환합니다. **two-electron coefficient에는 p,q,r,s라는 index 네 개가 붙습니다.**
+one-electron term은 electron 하나의 운동과 외부 환경의 영향을, two-electron term은 electron 사이의 상호작용을 나타냅니다. creation/annihilation operator의 순서와 계수 convention에 따라 식의 모양이 달라질 수 있어 공식 코드도 지정된 방식으로 계수를 변환합니다. **two-electron coefficient에는 p,q,r,s라는 index 네 개가 붙습니다.**
 
 각 index가 N개의 값을 가지므로 계수의 수는 단순히 세면 N⁴입니다. N=76이면 76⁴=33,362,176개입니다. 대칭성을 이용해 중복을 줄여도, 계수마다 개별 분기를 만드는 회로는 너무 커집니다. 그래서 먼저 고전 컴퓨터에서 계수의 구조를 압축하고, quantum circuit은 압축한 데이터만 읽어 계산하도록 구성합니다.
 
@@ -896,12 +897,12 @@ word register에 B₀가 있을 때 δ₁을 XOR하면 B₁으로 바뀝니다. 
 |---|---|---|
 | factorization 수치 | R,B,C를 정하는 배열 shape와 가중치 | 기준 적분과의 reconstruction error 및 normalization 계산 |
 | rotation 표현 | `tree_edges`, word 정밀도와 batch 크기 | 회로가 읽은 각도로 unit vector 복원 |
-| 각도 로딩 | `angle_k_0`, …, `angle_k_(K−1)` 회로 | 모든 주소에서 forward·inverse 방향을 64 shots씩 검사 |
+| 각도 로딩 | `angle_k_0`, …, `angle_k_(K−1)` 회로 | 모든 주소에서 forward/inverse 방향을 64 shots씩 검사 |
 | 나머지 회로 | 전체 회로를 직접 제출하지는 않음 | state preparation과 Givens rotation을 공식 비용식으로 계산 |
 
 `submission.npz`에서 `U`는 배열 shape를 정하는 데 사용합니다. **실제 vector는 ANGLE 회로가 출력하는 각도로 복원합니다.** U 배열에 넣은 vector가 아무리 좋아도, 회로의 각도가 그 vector를 표현하지 못하면 원하는 결과로 평가받을 수 없습니다. 제출한 `H1_I`와 `Hsym_lower`는 사용하지 않고 공식 symmetry shift를 적용합니다.
 
-각 ANGLE 회로는 입력 주소를 유지하고 scratch qubit을 0으로 복원해야 합니다. 의도하지 않은 ±1 phase가 남아도 안 됩니다. shot마다 출력 word가 다르거나 padding·inverse 조회·phase 검사에 실패하면 거부됩니다. **제출 대상은 각도를 이진 word로 출력하는 Boolean oracle**입니다. Givens rotation 자체를 `Z_POW`로 구현해 제출하는 것이 아니며, `Z_POW` 사용도 금지됩니다.
+각 ANGLE 회로는 입력 주소를 유지하고 scratch qubit을 0으로 복원해야 합니다. 의도하지 않은 ±1 phase가 남아도 안 됩니다. shot마다 출력 word가 다르거나 padding, inverse 조회, phase 검사에 실패하면 거부됩니다. **제출 대상은 각도를 이진 word로 출력하는 Boolean oracle**입니다. Givens rotation 자체를 `Z_POW`로 구현해 제출하는 것이 아니며, `Z_POW` 사용도 금지됩니다.
 
 ### 7.8 최적화가 전체 비용에 미치는 영향
 {: id="78-전체-비용에서-개선-효과를-확인한다" }
@@ -930,14 +931,14 @@ state preparation과 각도 조회는 순서대로 실행하므로 temporary wor
 |---|---:|
 | R,B,C / b_rot / J / batch 수 K | 65,60,60 / 12 / 8 / 10 |
 | ANGLE 회로 하나 | 119 qubit, 3,974 Toffoli |
-| ANGLE 전체 forward·inverse 조회 | 79,480 Toffoli |
+| ANGLE 전체 forward/inverse 조회 | 79,480 Toffoli |
 | outer state preparation / inner state preparation / Givens | 846 / 9,461 / 3,450 Toffoli |
 | 전체 T_total | 93,237 |
 | 전체 Q_total | 730 = persistent 186 + 공유 temporary 544 |
 | raw Λ / E_gap | 약 308.45594 / 3.96548 Ha |
 | λ_eff / 과제 비용 | 약 49.30137 / 3.3556×10⁹ |
 
-기준 설정에서는 ANGLE 조회에 전체 Toffoli의 약 85%를 씁니다. 한편 전체 qubit 중 상당수는 state preparation에 필요한 공유 temporary workspace 544개입니다. 따라서 조회 회로의 Toffoli를 줄이는 작업과 factorization 크기·정밀도를 바꿔 state preparation 공간을 줄이는 작업은 각각 다른 비용 항에 영향을 줍니다. 조회에 scratch qubit을 더 배정하더라도 공유 공간 544개와 ANGLE의 128개 제한 안에 머문다면 전체 Q가 늘지 않을 수 있습니다. 실제 적용 가능성은 회로 배치와 공식 비용식으로 확인해야 합니다.
+기준 설정에서는 ANGLE 조회에 전체 Toffoli의 약 85%를 씁니다. 한편 전체 qubit 중 상당수는 state preparation에 필요한 공유 temporary workspace 544개입니다. 따라서 조회 회로의 Toffoli를 줄이는 작업과 factorization 크기, 정밀도를 바꿔 state preparation 공간을 줄이는 작업은 각각 다른 비용 항에 영향을 줍니다. 조회에 scratch qubit을 더 배정하더라도 공유 공간 544개와 ANGLE의 128개 제한 안에 머문다면 전체 Q가 늘지 않을 수 있습니다. 실제 적용 가능성은 회로 배치와 공식 비용식으로 확인해야 합니다.
 
 통과 조건은 `error_1 ≤ 20 mHa`, `error_2 ≤ 20 mHa`, 각 ANGLE 회로 `≤128` qubit, `Λ>49.0`, `E_gap>3.914898 Ha`, `0<E_gap<2Λ`입니다. Λ와 E_gap의 하한에는 **등호를 허용하지 않습니다.** 두 오차는 각각 one-electron coefficient와 two-electron coefficient tensor를 얼마나 정확히 복원했는지 평가하는 Frobenius residual입니다. **이 조건을 통과해도 실제 many-electron ground-state energy의 오차가 20 mHa 이하라고 보장되는 것은 아닙니다.**
 
@@ -946,16 +947,16 @@ state preparation과 각도 조회는 순서대로 실행하므로 temporary wor
 
 | 접근 | 먼저 고정할 것 | 바꾸는 것 | 통과 후 비교할 것 |
 |---|---|---|---|
-| 조회 회로 개선 | factorization·tree·각도 word | 주소 분기, 공유 논리, QROM 구성 | 같은 word를 읽을 때의 ANGLE Toffoli와 temp |
-| batch 크기 탐색 | factorization·tree·정밀도 | J와 batch 수 | 128 qubit 제한, 전체 T와 Q |
-| rotation tree·rounding 개선 | 고정밀 factorization | tree와 각도 quantization | 복원 후 error_1·error_2·λ_eff |
-| factorization 자체 개선 | 공식 적분·shift·최종 평가식 | R,B,C와 u,w,W | 오차 조건을 만족하는 후보의 λ_eff×T_total×Q_total |
+| 조회 회로 개선 | factorization, tree, 각도 word | 주소 분기, 공유 논리, QROM 구성 | 같은 word를 읽을 때의 ANGLE Toffoli와 temp |
+| batch 크기 탐색 | factorization, tree, 정밀도 | J와 batch 수 | 128 qubit 제한, 전체 T와 Q |
+| rotation tree, rounding 개선 | 고정밀 factorization | tree와 각도 quantization | 복원 후 error_1, error_2, λ_eff |
+| factorization 자체 개선 | 공식 적분, shift, 최종 평가식 | R,B,C와 u,w,W | 오차 조건을 만족하는 후보의 λ_eff×T_total×Q_total |
 
 처음에는 기준 각도 표를 고정하고 QROM 생성기부터 살펴보는 편이 이해하기 쉽습니다. 각도까지 함께 바꾸면 조회 회로의 버그인지, factorization의 근사 오차인지, quantization의 영향인지 원인을 나누기 어렵습니다. 수치 최적화가 익숙하다면 고정밀 factorization을 먼저 개선할 수도 있습니다. 다만 최종 회로에서 쓸 정밀도로 각도를 변환한 뒤 reconstruction error를 다시 확인해야 합니다.
 
-검토할 만한 방법으로는 scratch를 더 사용해 여러 주소를 묶어 처리하는 QROM, 반복되는 출력 bit의 논리를 공유하는 회로, batch·tree·rounding 방식을 함께 선택하는 최적화가 있습니다. 어떤 방법이 실제로 유리한지는 공식 제한을 통과한 회로의 비용을 비교해야 알 수 있습니다.
+검토할 만한 방법으로는 scratch를 더 사용해 여러 주소를 묶어 처리하는 QROM, 반복되는 출력 bit의 논리를 공유하는 회로, batch, tree, rounding 방식을 함께 선택하는 최적화가 있습니다. 어떤 방법이 실제로 유리한지는 공식 제한을 통과한 회로의 비용을 비교해야 알 수 있습니다.
 
-소스는 `SCORING_README.md`의 worked example → `example_submission/angle_k_reference_circuit.py`의 batch별 XOR 표 → `verify.py`의 `evaluate_words` → `scoreinfra/dfthc_math.py`의 vector·계수 복원 순으로 읽어 보세요. 회로가 word를 정확히 출력하는지 확인하는 검사와, 그 word로 복원한 Hamiltonian의 오차를 평가하는 검사를 따로 이해할 수 있습니다.
+소스는 `SCORING_README.md`의 worked example → `example_submission/angle_k_reference_circuit.py`의 batch별 XOR 표 → `verify.py`의 `evaluate_words` → `scoreinfra/dfthc_math.py`의 vector, 계수 복원 순으로 읽어 보세요. 회로가 word를 정확히 출력하는지 확인하는 검사와, 그 word로 복원한 Hamiltonian의 오차를 평가하는 검사를 따로 이해할 수 있습니다.
 
 ## 8. 비용 절감과 leaderboard 점수의 관계
 {: id="8-비용을-줄이면-리더보드-점수는-얼마나-오를까" }
@@ -994,7 +995,7 @@ $$
 
 ## 9. 공식 파일을 받고 실행 환경을 준비하기
 
-공식 배포본에는 `train.csv`, `test.csv` 같은 학습·평가 데이터 대신 회로, verifier, 수치 자료가 들어 있습니다. 2026년 10월 23일 받은 공식 배포본은 34개 파일, 압축 해제 후 약 1.04 GB입니다. 주요 파일의 위치는 다음과 같습니다.
+공식 배포본에는 `train.csv`, `test.csv` 같은 학습과 평가 데이터 대신 회로, verifier, 수치 자료가 들어 있습니다. 2026년 10월 23일 받은 공식 배포본은 34개 파일, 압축 해제 후 약 1.04 GB입니다. 주요 파일의 위치는 다음과 같습니다.
 
 ```text
 official/
@@ -1050,7 +1051,7 @@ kaggle competitions download google-verifiable-quantum-circuit-compilation -p do
 kaggle kernels pull metric/google-quantum-ai-metric -p metric
 ```
 
-공식 baseline 회로와 verifier는 수정하지 않고 보관합니다. 후보 회로는 다른 디렉터리에 만들고, 나중에 같은 파일을 비교할 수 있도록 원본·후보·verifier의 SHA-256을 기록해 둡니다. metric notebook은 과제별 검증뿐 아니라 파일을 읽을 수 있는지, 허용 gate와 register 규칙을 지켰는지, 제출 구조가 맞는지도 확인합니다. **과제별 스크립트에서 PASS를 받았더라도 전체 제출 검사는 따로 해야 합니다.**
+공식 baseline 회로와 verifier는 수정하지 않고 보관합니다. 후보 회로는 다른 디렉터리에 만들고, 나중에 같은 파일을 비교할 수 있도록 원본, 후보, verifier의 SHA-256을 기록해 둡니다. metric notebook은 과제별 검증뿐 아니라 파일을 읽을 수 있는지, 허용 gate와 register 규칙을 지켰는지, 제출 구조가 맞는지도 확인합니다. **과제별 스크립트에서 PASS를 받았더라도 전체 제출 검사는 따로 해야 합니다.**
 
 아래 결과는 macOS에서 소스 코드로 직접 빌드한 `kickmix`로 얻었습니다. Kaggle Linux binary를 빌드한 소스 commit은 공개되지 않아 두 구현이 일치하는지는 확인하지 못했습니다.
 
@@ -1088,7 +1089,7 @@ VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1 \
   2> runs/invsqrt-full-001/stderr.log
 ```
 
-위 shell 명령에는 timeout이 없습니다. 로컬 측정에서는 부모 프로세스가 최대 1,800초로 제한하고 시작·종료 시각과 로그를 기록했습니다.
+위 shell 명령에는 timeout이 없습니다. 로컬 측정에서는 부모 프로세스가 최대 1,800초로 제한하고 시작과 종료 시각과 로그를 기록했습니다.
 
 출력은 파일에 저장하므로 실행 중에는 터미널에 아무것도 나오지 않을 수 있습니다. 실행을 마치면 다음 명령으로 결과를 확인합니다.
 
@@ -1137,11 +1138,11 @@ project/
 ├── .agents/skills/             # 반복해서 쓰는 실행 절차
 ├── .agent_runtime/exchange/    # 날짜별 검토 요청과 응답
 ├── data/official/<snapshot>/   # 수정하지 않은 공식 원본과 manifest
-├── candidates/                # 필요해질 때 추가할 생성 코드·후보
-└── runs/<run-id>/              # 한 실행의 결과·로그·실행 기록
+├── candidates/                # 필요해질 때 추가할 생성 코드, 후보
+└── runs/<run-id>/              # 한 실행의 결과, 로그, 실행 기록
 ```
 
-실행 기록에는 **원본과 후보별 코드·환경·난수·자원 한도, 전체 검증 통과 여부, 비용과 시간**을 남기세요. 실패하거나 중단된 시도도 보관해 두는 편이 좋습니다. 그래야 검사 도중에 멈춰 비용이 작게 나온 결과와 끝까지 검증을 통과한 후보를 구별할 수 있습니다.
+실행 기록에는 **원본과 후보별 코드, 환경, 난수, 자원 한도, 전체 검증 통과 여부, 비용과 시간**을 남기세요. 실패하거나 중단된 시도도 보관해 두는 편이 좋습니다. 그래야 검사 도중에 멈춰 비용이 작게 나온 결과와 끝까지 검증을 통과한 후보를 구별할 수 있습니다.
 
 agent 간 검토 의견은 날짜별 exchange 문서에, 결정은 `DECISIONS.md`, 다음 작업은 `TODO.md`, 측정값은 실행 기록에 남깁니다.
 
@@ -1169,35 +1170,35 @@ submission.zip
 | 2026-10-22 | 대회 시작 |
 | 2026-11-20 | 중간 마일스톤 상 기준 시각 |
 | 2027-01-04 | Longest Leader 집계 종료 및 해당 공개 자료 마감 |
-| 2027-01-13 | 참가 규칙 동의·팀 병합 마감 |
+| 2027-01-13 | 참가 규칙 동의, 팀 병합 마감 |
 | 2027-01-20 | 최종 제출 마감 |
 
-총상금은 150,000달러입니다. 팀원은 최대 5명이고 하루에 최대 5회 제출할 수 있으며, 최종 평가용으로 고를 수 있는 제출은 2개입니다. 중간·선두 유지·과제별 추가 상에는 자료 공개 등 별도 조건이 있으므로 [상금 안내][prizes]와 [규칙][rules]를 확인합니다. 일정이나 배포 패키지가 바뀔 수 있으니 실제로 참가하거나 제출하기 전에는 공식 안내를 다시 읽어야 합니다.
+총상금은 150,000달러입니다. 팀원은 최대 5명이고 하루에 최대 5회 제출할 수 있으며, 최종 평가용으로 고를 수 있는 제출은 2개입니다. 중간, 선두 유지, 과제별 추가 상에는 자료 공개 등 별도 조건이 있으므로 [상금 안내][prizes]와 [규칙][rules]를 확인합니다. 일정이나 배포 패키지가 바뀔 수 있으니 실제로 참가하거나 제출하기 전에는 공식 안내를 다시 읽어야 합니다.
 
 처음 참가한다면 공식 원본을 받은 뒤 `invsqrt` baseline을 실행해 PASS와 비용부터 확인하면 됩니다. 그다음에는 바꿀 부분을 하나 정하고, 같은 검증 조건에서 baseline과 비교합니다.
 
 ## 13. 대회 전망
 {: id="13-대회는-어떻게-흘러갈까" }
 
-Santa 2023에서는 퍼즐의 수학적 구조에 맞는 연산을 만들고, 연산 사이의 상쇄를 찾아 이동 횟수를 줄였습니다. Santa 2024에서는 단어 순서를 탐색하되, 가벼운 neural network로 후보를 먼저 걸러 비싼 Gemma 평가 횟수를 줄였습니다. [Santa 2023 공개 해법](https://github.com/wata-orz/santa2023_permutation_puzzle) · [Santa 2024 공개 해법](https://github.com/Lgeu/santa2024)
+Santa 2023에서는 퍼즐의 수학적 구조에 맞는 연산을 만들고, 연산 사이의 상쇄를 찾아 이동 횟수를 줄였습니다. Santa 2024에서는 단어 순서를 탐색하되, 가벼운 neural network로 후보를 먼저 걸러 비싼 Gemma 평가 횟수를 줄였습니다. [Santa 2023 공개 해법](https://github.com/wata-orz/santa2023_permutation_puzzle) / [Santa 2024 공개 해법](https://github.com/Lgeu/santa2024)
 
 종합 점수는 세 과제의 비용 개선 배율을 geometric mean으로 합친 값입니다. 따라서 나머지 두 과제의 비용이 같다면, 어느 과제든 하나의 비용을 절반으로 줄일 때 종합 점수는 $2^{1/3}$배가 됩니다. 과제별 최고 성능에도 각각 10,000달러의 상금이 있으므로, 한 과제를 깊게 파는 참가자와 세 과제를 나눠 맡는 팀이 모두 나올 만합니다. [공식 상금 안내][prizes]
 
 다만 Toffoli 수만 줄여서는 충분하지 않습니다. 특히 DQI의 비용에는 Q²이 들어갑니다. 같은 실패율 상한에서 Toffoli 수를 절반으로 줄이더라도 qubit 수가 기존의 $\sqrt{2}$배가 되면 비용은 그대로입니다. 따라서 빠른 고전 decoder를 그대로 옮기기보다는, 중간값을 적게 저장하고 uncomputation을 싸게 만드는 설계가 중요할 것입니다.
 
-초반에는 공개 회로를 대회 조건에 맞춰 옮기는 것만으로도 큰 개선이 나올 가능성이 있습니다. [Gu 등의 논문](https://arxiv.org/html/2610.22367v1)과 [공개 코드](https://github.com/andigu/uncompute)는 DQI의 EEA를 Berlekamp–Massey로 바꾸고, uncomputation에 필요한 중간값 저장도 줄였습니다. 다만 논문과 대회의 조건·비용식이 모두 같지는 않으므로 실제 이득은 공식 verifier로 다시 확인해야 합니다. 이후에는 이 구현을 다듬는 작업과 근사식·decoder·factorization·QROM을 새로 설계하는 작업이 함께 진행될 것으로 보입니다.
+초반에는 공개 회로를 대회 조건에 맞춰 옮기는 것만으로도 큰 개선이 나올 가능성이 있습니다. [Gu 등의 논문](https://arxiv.org/html/2610.22367v1)과 [공개 코드](https://github.com/andigu/uncompute)는 DQI의 EEA를 Berlekamp-Massey로 바꾸고, uncomputation에 필요한 중간값 저장도 줄였습니다. 다만 논문과 대회의 조건과 비용식이 모두 같지는 않으므로 실제 이득은 공식 verifier로 다시 확인해야 합니다. 이후에는 이 구현을 다듬는 작업과 근사식, decoder, factorization, QROM을 새로 설계하는 작업이 함께 진행될 것으로 보입니다.
 
-중간 시상과 longest-leader 시상에는 공개 notebook 조건도 있어, 개선 아이디어가 대회 도중 공유될 동기가 있습니다. longest-leader 상의 공개 기한은 별도로 정해져 있습니다. 후반에는 그렇게 알려진 방법을 얼마나 잘 구현하느냐와 함께, phase 오차와 DQI 실패율에 충분한 여유를 남겼는지가 중요해질 것입니다. Public과 Private은 같은 제출 회로를 서로 다른 salt와 측정 결과로 검사합니다. 특정 salt에서 한 번 잘 나온 결과보다, 다른 검사에서도 통과할 회로를 만드는 편이 최종 순위에 유리할 것입니다. [공식 상금 안내][prizes] · [평가 방식][evaluation] · [metric 구현][metric]
+중간 시상과 longest-leader 시상에는 공개 notebook 조건도 있어, 개선 아이디어가 대회 도중 공유될 동기가 있습니다. longest-leader 상의 공개 기한은 별도로 정해져 있습니다. 후반에는 그렇게 알려진 방법을 얼마나 잘 구현하느냐와 함께, phase 오차와 DQI 실패율에 충분한 여유를 남겼는지가 중요해질 것입니다. Public과 Private은 같은 제출 회로를 서로 다른 salt와 측정 결과로 검사합니다. 특정 salt에서 한 번 잘 나온 결과보다, 다른 검사에서도 통과할 회로를 만드는 편이 최종 순위에 유리할 것입니다. [공식 상금 안내][prizes] / [평가 방식][evaluation] / [metric 구현][metric]
 
 ## 참고 자료
 
-- [Kaggle 대회][competition] · [평가][evaluation] · [데이터][data] · [도메인 설명][domain] · [일정][timeline] · [규칙][rules]
-- [공식 Google Quantum AI Metric][metric] — 제출 로딩, 사전 검사, 세 과제 점수 결합의 구현.
-- [Khattar 등, *Leveraging verifiable structure in quantum circuits to find more efficient compilations with agentic AI*][paper] — 대회 동반 논문.
-- [Qualtran의 kickmix 문서][kickmix-docs] · [이번 로컬 빌드의 소스 커밋][kickmix-pin]
-- [DFTHC starter kit][starter-kit] · [starter notebook][starter-notebook]
-- [Gu 등, *Discovering state-of-the-art quantum circuits with large language models*][gu-paper] · [구현 저장소][uncompute]
-- [Kaggle CLI][kaggle-cli] — 다운로드와 인증 설정.
+- [Kaggle 대회][competition] / [평가][evaluation] / [데이터][data] / [도메인 설명][domain] / [일정][timeline] / [규칙][rules]
+- [공식 Google Quantum AI Metric][metric] - 제출 로딩, 사전 검사, 세 과제 점수 결합의 구현.
+- [Khattar 등, *Leveraging verifiable structure in quantum circuits to find more efficient compilations with agentic AI*][paper] - 대회 동반 논문.
+- [Qualtran의 kickmix 문서][kickmix-docs] / [이번 로컬 빌드의 소스 커밋][kickmix-pin]
+- [DFTHC starter kit][starter-kit] / [starter notebook][starter-notebook]
+- [Gu 등, *Discovering state-of-the-art quantum circuits with large language models*][gu-paper] / [구현 저장소][uncompute]
+- [Kaggle CLI][kaggle-cli] - 다운로드와 인증 설정.
 
 [competition]: https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation
 [evaluation]: https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/overview/evaluation

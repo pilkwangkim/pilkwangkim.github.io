@@ -3,9 +3,9 @@
 <desc id="desc">In a binary example, 8 occurs ten times out of ten in training and nine out of ten on a second set. Overconfidence hurts the second set.</desc>
 <rect x="0" y="0" width="460" height="308" rx="0" fill="#fbfbfa"/>
 <path d="M24 23 h27" stroke="#4c697f" stroke-width="3.4" fill="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="5 4"/>
-<text x="59" y="30" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4c697f">Train · 10 of 10</text>
+<text x="59" y="30" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4c697f">Train - 10 of 10</text>
 <path d="M242 23 h27" stroke="#895638" stroke-width="3.4" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
-<text x="277" y="30" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">Held out · 9 of 10</text>
+<text x="277" y="30" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#895638">Held out - 9 of 10</text>
 <path d="M57 242 H418" stroke="#c5cdd2" stroke-width="1.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>
 <text x="44" y="248" text-anchor="end" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#4d5b67">0</text>
 <path d="M57 197.5 H418" stroke="#c5cdd2" stroke-width="1.125" fill="none" stroke-linecap="butt" stroke-linejoin="miter"/>

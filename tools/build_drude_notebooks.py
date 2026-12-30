@@ -33,7 +33,7 @@ def notebook_cells(language):
     body = re.sub(r"^\[[^\]]+\]: \S+\s*$", "", body, flags=re.M)
     body = body.replace("{{ site.baseurl }}", SITE)
     body = re.sub(r"^\{:[^\n}]*\}[ \t]*$", "", body, flags=re.M)
-    body = re.sub(r" · \[[^\]\n]+\]\([^)\n]*/assets/notebooks/drude-model-(?:en|ko)\.ipynb\)", "", body)
+    body = re.sub(r" / \[[^\]\n]+\]\([^)\n]*/assets/notebooks/drude-model-(?:en|ko)\.ipynb\)", "", body)
     attachments = {}
 
     def figure(match):

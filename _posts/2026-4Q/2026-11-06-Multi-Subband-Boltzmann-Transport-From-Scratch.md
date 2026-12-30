@@ -22,7 +22,7 @@ image:
   hide_caption: true
 ---
 
-[Read in Korean]({{ site.baseurl }}/posts/Multi-Subband-Boltzmann-Transport-From-Scratch-KR/) · [Python reference]({{ site.baseurl }}/assets/code/multi-subband-bte.py) · [Executable notebook]({{ site.baseurl }}/assets/notebooks/multi-subband-bte-en.ipynb)
+[Read in Korean]({{ site.baseurl }}/posts/Multi-Subband-Boltzmann-Transport-From-Scratch-KR/) / [Python reference]({{ site.baseurl }}/assets/code/multi-subband-bte.py) / [Executable notebook]({{ site.baseurl }}/assets/notebooks/multi-subband-bte-en.ipynb)
 
 Knowing an electron's allowed energies does not tell us the electric current. We must also know which states are occupied, how their occupants move, and how collisions redistribute them. The **Boltzmann transport equation (BTE)** balances these changes.
 
@@ -34,7 +34,7 @@ There are two different questions: **which physical information must be retained
 
 First consider transport along one coordinate $x$. Write $f(x,k,t)$ for the dimensionless occupation **per spin** of a local electron state near position $x$ and wavevector $k$ at time $t$. For fermions, $0\le f\le1$. In this statistical description, occupation 0.3 means that state is occupied with probability 0.3, not that 30% of all electrons in the device are there. Summing occupations over available states counts particles; the occupations are not normalized to sum to one.
 
-Position and momentum together form **phase space**; here the momentum variable is $\hbar k$. These labels resolve local wavepackets or neighborhoods of states, not simultaneous exact position and momentum eigenvalues. A **semiclassical** description uses quantum energies and scattering probabilities but follows the approximate motion of packet centres between collisions. A wavepacket must be sufficiently localized compared with the scale of potential variation; its position and momentum spreads still obey the uncertainty relation. [Xiao, Chang, and Niu, Secs. IV–V][wavepacket]
+Position and momentum together form **phase space**; here the momentum variable is $\hbar k$. These labels resolve local wavepackets or neighborhoods of states, not simultaneous exact position and momentum eigenvalues. A **semiclassical** description uses quantum energies and scattering probabilities but follows the approximate motion of packet centres between collisions. A wavepacket must be sufficiently localized compared with the scale of potential variation; its position and momentum spreads still obey the uncertainty relation. [Xiao, Chang, and Niu, Secs. IV-V][wavepacket]
 
 If a packet moves with velocity $v$ and experiences force $F$, then $\dot x=v$ and $\hbar\dot k=F$. The simplest one-dimensional BTE is
 
@@ -46,7 +46,7 @@ $$
 \tag{1}
 $$
 
-Each term has units of inverse time. A collision term is a rate of change of occupation, not a force and not necessarily a loss of particles. For example, take **elastic** (energy-conserving) exchange between two equally weighted states, with the same unblocked coefficient $r$ in both directions—**reciprocal** exchange. The first state's net change is $r(f_2-f_1)$. The individual gain and loss include Pauli blocking; their cancellation in this net expression, and unequal state-counting weights, will be treated explicitly when constructing the collision model.
+Each term has units of inverse time. A collision term is a rate of change of occupation, not a force and not necessarily a loss of particles. For example, take **elastic** (energy-conserving) exchange between two equally weighted states, with the same unblocked coefficient $r$ in both directions, **reciprocal** exchange. The first state's net change is $r(f_2-f_1)$. The individual gain and loss include Pauli blocking; their cancellation in this net expression, and unequal state-counting weights, will be treated explicitly when constructing the collision model.
 
 The left side is a derivative **along a trajectory**, written using derivatives at fixed $x,k$. With no collisions, an occupation profile is carried along trajectories. At a fixed location, however, the occupation may change as different parts of that profile pass by. A **stationary** solution sets $\partial_t f=0$; it need not have zero velocity or zero current.
 
@@ -141,7 +141,7 @@ In free-flight mode, change the time and follow the peak. In relaxation mode, co
 
 ## 3. Why a direct BTE calculation can become expensive
 
-For a three-dimensional bulk model, the distribution is $f_b(\mathbf r,\mathbf k,t)$: three position coordinates, three wavevector coordinates, time, and a discrete band label $b$. A **band** labels a distinct branch of the material's allowed energy–momentum relation. These are six phase-space variables, plus time, for a **one-particle distribution**, not the $3N$ positions of every electron. For one band, the corresponding equation has the structure
+For a three-dimensional bulk model, the distribution is $f_b(\mathbf r,\mathbf k,t)$: three position coordinates, three wavevector coordinates, time, and a discrete band label $b$. A **band** labels a distinct branch of the material's allowed energy-momentum relation. These are six phase-space variables, plus time, for a **one-particle distribution**, not the $3N$ positions of every electron. For one band, the corresponding equation has the structure
 
 $$
 \partial_t f_b+
@@ -185,7 +185,7 @@ Use an illustrative **effective mass** $m^*=0.19m_0$ in all directions; $m_0$ is
 
 [Unstrained bulk silicon](https://www.iue.tuwien.ac.at/phd/ungersboeck/node28.html) has six equivalent valleys. Each has a transverse effective mass of about $0.19m_0$ and a longitudinal mass of about $0.92m_0$. The subband edges and currents calculated below therefore do not directly predict those of a silicon wire.
 
-Within an **effective-mass model**, the rapidly varying atomic potential is accounted for through a smooth energy–momentum relation and the parameter $m^{\ast}$. The wavefunction below describes the slowly varying **envelope**, not its additional atomic-scale oscillations inside a crystal. The same $m^{\ast}$ in each direction is the isotropic approximation. For a uniform wire with hard walls at $y=0,W$ and $z=0,H$, the effective Hamiltonian inside the wire is
+Within an **effective-mass model**, the rapidly varying atomic potential is accounted for through a smooth energy-momentum relation and the parameter $m^{\ast}$. The wavefunction below describes the slowly varying **envelope**, not its additional atomic-scale oscillations inside a crystal. The same $m^{\ast}$ in each direction is the isotropic approximation. For a uniform wire with hard walls at $y=0,W$ and $z=0,H$, the effective Hamiltonian inside the wire is
 
 $$
 \widehat H=-\frac{\hbar^2}{2m^*}
@@ -394,7 +394,7 @@ Transverse confinement quantizes allowed motion through a boundary-value problem
 ## 6. Velocity and force come from the same energy
 {: id="2-velocity-and-force-come-from-the-same-energy" }
 
-A plane wave is spatially extended, so a transport trajectory is not the path of that exact stationary state. A **wavepacket** combines nearby $k$ values and can have an approximately localized centre. A semiclassical description follows that centre while using the subband dispersion for its energy. It requires a packet narrow enough in momentum to have a useful central $k$, yet small enough in position that the potential varies little across it. This is a scale assumption, not an exact point-particle interpretation of a plane wave. [Xiao, Chang, and Niu, Secs. IV–V][wavepacket]
+A plane wave is spatially extended, so a transport trajectory is not the path of that exact stationary state. A **wavepacket** combines nearby $k$ values and can have an approximately localized centre. A semiclassical description follows that centre while using the subband dispersion for its energy. It requires a packet narrow enough in momentum to have a useful central $k$, yet small enough in position that the potential varies little across it. This is a scale assumption, not an exact point-particle interpretation of a plane wave. [Xiao, Chang, and Niu, Secs. IV-V][wavepacket]
 
 In a nonuniform wire, a changing cross-section or potential can make the edge $\epsilon_n(x)$ depend on position. The uniform example is the special case with constant edges. For the scalar parabolic model, the equations for the packet centre are
 
@@ -428,7 +428,7 @@ $$
 <source media="(max-width: 560px)" srcset="{% include media-url.html src='/assets/img/posts/2026-11-06-multi-subband-bte/fig-05-force-mobile.svg' %}" width="600" height="1200">
 <img src="/assets/img/posts/2026-11-06-multi-subband-bte/fig-05-force.svg" alt="A rising subband edge reduces the longitudinal kinetic energy and momentum of a right-moving electron while total energy stays fixed." width="1200" height="750">
 </picture>
-<figcaption markdown="span">The prescribed edge rises from 50 to 120 meV while total energy stays at 170 meV. Longitudinal kinetic energy falls from 120 to 50 meV, so a right mover slows down without reaching a turning point. The momentum plot shows the semiclassical centre's path in position–momentum space, not an oscillating wavefunction.</figcaption>
+<figcaption markdown="span">The prescribed edge rises from 50 to 120 meV while total energy stays at 170 meV. Longitudinal kinetic energy falls from 120 to 50 meV, so a right mover slows down without reaching a turning point. The momentum plot shows the semiclassical centre's path in position-momentum space, not an oscillating wavefunction.</figcaption>
 </figure>
 
 </details>
@@ -530,14 +530,14 @@ $\lvert\phi_n\rvert^2$ has units $\mathrm{m}^{-2}$, so $N_n\lvert\phi_n\rvert^2$
 
 A **reservoir** is a large contact assumed to maintain thermal equilibrium even while exchanging electrons with the small wire. Electrons leaving the wire are absorbed and re-equilibrated there; the contact is not an extra hard wall. Its temperature $T$ describes thermal broadening. Its **chemical potential** $\mu$ sets the energy around which states change from mostly occupied to mostly empty. In transport notation this reservoir energy is also called its **electrochemical potential** or Fermi level: it uses the same total-energy reference as $E$, including the electrostatic contribution. It is not the energy of every electron.
 
-For independent fermionic states, the equilibrium occupation is the **Fermi–Dirac distribution**:
+For independent fermionic states, the equilibrium occupation is the **Fermi-Dirac distribution**:
 
 $$
 f_{\rm FD}(E;\mu,T)=\frac{1}{1+\exp[(E-\mu)/(k_BT)]}.
 \tag{20}
 $$
 
-$k_B$ is Boltzmann's constant: it converts temperature into the energy scale $k_BT$. At positive $T$, the occupation equals $1/2$ at $E=\mu$. Far below $\mu$ it approaches 1; far above it approaches 0. As $T\to0$, it becomes a step. At $300\,\mathrm K$, $k_BT\simeq25.85\,\mathrm{meV}$. The Fermi–Dirac statistics and chemical potential are discussed in [MIT's statistical-mechanics notes][fermi].
+$k_B$ is Boltzmann's constant: it converts temperature into the energy scale $k_BT$. At positive $T$, the occupation equals $1/2$ at $E=\mu$. Far below $\mu$ it approaches 1; far above it approaches 0. As $T\to0$, it becomes a step. At $300\,\mathrm K$, $k_BT\simeq25.85\,\mathrm{meV}$. The Fermi-Dirac statistics and chemical potential are discussed in [MIT's statistical-mechanics notes][fermi].
 
 Thermal equilibrium is physical input in addition to the single-particle Hamiltonian. For one state per spin, the equilibrium statistical weights of the empty and occupied possibilities are $w_0=1$ and $w_1=\exp[-(E-\mu)/(k_BT)]$. Normalizing these two weights gives $f=w_1/(w_0+w_1)$, which is Eq. (20). For example, $E-\mu=k_BT\ln3$ gives $w_1=1/3$ and occupation $1/4$; changing the sign gives $w_1=3$ and occupation $3/4$.
 
@@ -628,7 +628,7 @@ W_{b\to a}f_b(1-f_a)
 \tag{24}
 $$
 
-The gain term requires an occupied source $b$ and an empty destination $a$. The loss term requires the reverse. The factors $1-f$ express **Pauli blocking**: an already occupied single-particle state cannot accept another electron of the same spin. This is an independent-occupation model of one-electron transitions caused by prescribed scatterers or a bath, not the most general BTE collision integral. Electron–electron scattering needs a two-particle transition kernel and additional occupation factors. In the continuum limit the sum becomes an integral with the appropriate state-counting measure.
+The gain term requires an occupied source $b$ and an empty destination $a$. The loss term requires the reverse. The factors $1-f$ express **Pauli blocking**: an already occupied single-particle state cannot accept another electron of the same spin. This is an independent-occupation model of one-electron transitions caused by prescribed scatterers or a bath, not the most general BTE collision integral. Electron-electron scattering needs a two-particle transition kernel and additional occupation factors. In the continuum limit the sum becomes an integral with the appropriate state-counting measure.
 
 For example, take $f_a=0.8$, $f_b=0.2$, and reciprocal rates $W_{a\to b}=W_{b\to a}=1000\,\mathrm{s}^{-1}$. The gain into $a$ is $1000(0.2)(0.2)=40\,\mathrm{s}^{-1}$ and its loss is $1000(0.8)(0.8)=640\,\mathrm{s}^{-1}$. Thus $C_a=-600\,\mathrm{s}^{-1}$ while $C_b=+600\,\mathrm{s}^{-1}$. Electrons move between states; a negative occupation derivative is not disappearance of charge.
 
@@ -765,7 +765,7 @@ $$
 
 $h=2\pi\hbar$. The weight $w_{n,s}$ is the number of states per length and per energy for one direction, including spin. Energies in these integrals are in joules when SI values of $h$ and velocity are used.
 
-The density weight diverges as $1/\sqrt{E-\epsilon_n}$ near an edge. The divergence is integrable, but evaluating it exactly at the threshold is a bad **quadrature** rule—a numerical integration rule that replaces an integral by a weighted sum of sampled values. By contrast, speed cancels from the flux: $v_n w_{n,s}=g_s/h$. Slow states contribute more density per energy interval but less velocity per electron. Threshold singularities are a known difficulty of energy-space nanowire BTE discretizations. [Noei et al.][noei]
+The density weight diverges as $1/\sqrt{E-\epsilon_n}$ near an edge. The divergence is integrable, but evaluating it exactly at the threshold is a bad **quadrature** rule, a numerical integration rule that replaces an integral by a weighted sum of sampled values. By contrast, speed cancels from the flux: $v_n w_{n,s}=g_s/h$. Slow states contribute more density per energy interval but less velocity per electron. Threshold singularities are a known difficulty of energy-space nanowire BTE discretizations. [Noei et al.][noei]
 
 At $130\,\mathrm{meV}$ in the example wire, the two speeds are about $3.83\times10^5$ and $1.92\times10^5\,\mathrm{m/s}$. Treating the DOS as constant across a narrow $1\,\mathrm{meV}$ window near that energy gives approximately 1.26 and 2.52 available states per micrometre **per direction**, including spin. The slower mode has about twice the density weight. Multiplying each weight by its speed removes that difference in the flux formula.
 
@@ -901,7 +901,7 @@ When $f_L=f_R$, Eq. (36) gives $f_+=f_-=f_L$ and zero current for any $\beta$. T
 <details markdown="1">
 <summary>Is 1/β the mean free path? A factor-of-two trap</summary>
 
-In a homogeneous one-subband system, the unblocked reversal-rate coefficient is $r=v\beta$. In the dilute limit, where final states are almost empty, reversals form a **Poisson process**—independent events at a constant rate—with mean distance $v/r=1/\beta$. At finite occupation, Pauli blocking changes the rate of accepted individual events; that simple event-distance interpretation no longer applies automatically.
+In a homogeneous one-subband system, the unblocked reversal-rate coefficient is $r=v\beta$. In the dilute limit, where final states are almost empty, reversals form a **Poisson process** (independent events at a constant rate) with mean distance $v/r=1/\beta$. At finite occupation, Pauli blocking changes the rate of accepted individual events; that simple event-distance interpretation no longer applies automatically.
 
 The net directional imbalance nevertheless obeys $d(f_+-f_-)/dt=-2r(f_+-f_-)$ when streaming is absent, by the elastic Pauli cancellation. Its momentum-relaxation time is $\tau_m=1/(2r)$, not $1/r$.
 
@@ -1035,7 +1035,7 @@ Two preset experiments make the comparisons explicit:
 
 The lab also reports a **transmission grid error** when an analytic benchmark applies. For two equally injected modes with identical coefficients, each mode has an effective reversal coefficient $\alpha=\beta+\gamma/2$: half of the inter-mode coupling connects to the opposite direction, while coupling to the identical same-direction occupation cancels. Replace $\beta$ by $\alpha$ in Eq. (39) to compare the finite-grid and continuum transmission. At $\beta=\gamma=0.04\,\mathrm{nm}^{-1}$, $L=100\,\mathrm{nm}$, and 12 cells, the grid gives 0.20 rather than $1/7$, a 40% overestimate despite conserving face flux. Increase the cell count to reduce it. This benchmark does not apply to unequal mode-selective inflows; the lab marks that case separately rather than reporting a misleading error.
 
-## 15. Integrating energy gives a current—and a ballistic benchmark
+## 15. Integrating energy gives a current - and a ballistic benchmark
 {: id="12-integrating-energy-gives-a-currentand-a-ballistic-benchmark" }
 
 For the uniform ballistic wire, insert Eq. (22) into Eq. (31):
@@ -1135,7 +1135,7 @@ The reference module exploits the same constant-coefficient structure to integra
 <details markdown="1">
 <summary>Energy grids, threshold weights, and mode truncation</summary>
 
-For current, split an energy integration interval at every subband edge. Use quadrature nodes strictly inside each interval, not exactly on a threshold. In a numerical integration, also resolve the contact steps near $\mu_L,\mu_R$ on the $k_BT$ scale. The reference's optional Gauss–Legendre calculation does this before placing quadrature nodes; raising the node count tests integration error. Its default analytic interval calculation has no quadrature error, but still has a finite upper cutoff, a spatial grid, and a retained-mode truncation.
+For current, split an energy integration interval at every subband edge. Use quadrature nodes strictly inside each interval, not exactly on a threshold. In a numerical integration, also resolve the contact steps near $\mu_L,\mu_R$ on the $k_BT$ scale. The reference's optional Gauss-Legendre calculation does this before placing quadrature nodes; raising the node count tests integration error. Its default analytic interval calculation has no quadrature error, but still has a finite upper cutoff, a spatial grid, and a retained-mode truncation.
 
 For density, the $1/v$ factor needs additional care. Near edge $\epsilon_n$, set $E=\epsilon_n+u^2$. Then $dE=2u\,du$ cancels the $1/u$ singularity. Alternatively integrate density in $k$, whose state-counting measure is nonsingular.
 
@@ -1187,7 +1187,7 @@ A simple mixing update replaces a trial potential by a weighted average of the o
 
 The coupling of Schrödinger, Poisson, and subband transport equations is the device-model architecture studied by [Ben Abdallah et al.][abdallah]. Realistic multi-valley implementations also compute scattering from the material model and transverse states. [Caruso et al.][caruso]
 
-The implementation here holds the subband edges fixed. It therefore does not compute gate-controlled channel charge, source/drain depletion, or a self-consistent transistor $I$–$V$ curve. Adding a Poisson equation without consistent geometry, contact conditions, and material parameters would not supply those predictions automatically.
+The implementation here holds the subband edges fixed. It therefore does not compute gate-controlled channel charge, source/drain depletion, or a self-consistent transistor $I$-$V$ curve. Adding a Poisson equation without consistent geometry, contact conditions, and material parameters would not supply those predictions automatically.
 
 <details markdown="1">
 <summary>From a scalar effective mass to valleys and nonparabolic bands</summary>
@@ -1217,7 +1217,7 @@ Three choices should not be conflated: **physical model**, **state representatio
 | :--- | :--- | :--- |
 | Grid / basis BTE | Discretize the distribution or expand it in basis functions | Quantum confinement must still enter the states/energies |
 | Monte Carlo BTE or MS-BTE | Sample trajectories and collision events instead of storing every distribution value | Sampling does not restore omitted coherence; noise needs convergence checks |
-| Moment or drift–diffusion model | Retain quantities such as density and mean energy, with closure assumptions | A few moments need not resolve a strongly nonthermal distribution |
+| Moment or drift-diffusion model | Retain quantities such as density and mean energy, with closure assumptions | A few moments need not resolve a strongly nonthermal distribution |
 | Real-space quantum transport | Keep spatial quantum amplitudes and correlations, for example in NEGF | More detail does not remove the need for a valid Hamiltonian and scattering model |
 | Coupled mode-space quantum transport | Express quantum equations in transverse modes and retain their coherent coupling | Using modes does not require a Boltzmann or diagonal-population approximation |
 {: .msbte-table }
@@ -1342,21 +1342,21 @@ The connection is now complete: BTE balances motion and collisions; confinement 
 ## References
 
 - K. Rupp, T. Grasser, and A. Jüngel, [“Deterministic Numerical Solution of the Boltzmann Transport Equation”][bulk]. Six-dimensional phase space, Monte Carlo versus deterministic angular expansions, and memory reduction. The storage numbers above are illustrative counts, not reported benchmarks from this paper.
-- N. Ben Abdallah and F. Méhats, [“Semiclassical analysis of the Schrödinger equation with a partially confining potential”][limit], *Journal de Mathématiques Pures et Appliquées* **84**, 580–614 (2005). DOI: 10.1016/j.matpur.2004.10.004. A partial semiclassical limit in the unconfined direction; collisionless transport rather than a derivation of all device scattering models.
+- N. Ben Abdallah and F. Méhats, [“Semiclassical analysis of the Schrödinger equation with a partially confining potential”][limit], *Journal de Mathématiques Pures et Appliquées* **84**, 580-614 (2005). DOI: 10.1016/j.matpur.2004.10.004. A partial semiclassical limit in the unconfined direction; collisionless transport rather than a derivation of all device scattering models.
 - G. Milovanović, [*Numerical Modeling of Quantum Cascade Lasers*, Sec. 4.2][kinetics], TU Wien doctoral thesis (2011). Subband kinetics, Markov and diagonal approximations, and the distinction between quantum structure already present in eigenstates and coherence between states.
-- M. V. Fischetti, S. E. Laux, and A. Kumar, [“Simulation of Quantum Transport in Small Semiconductor Devices”][closure], *SISPAD 2005*, pp. 19–22, Sec. II. Initial/injected states and diagonal closure; Markov and mean-field assumptions are separate steps.
-- A. Martinez, A. R. Brown, A. Asenov, and N. Seoane, [“A comparison between a fully-3D real-space versus coupled mode-space NEGF in the study of variability in gate-all-around Si nanowire MOSFET”][modespace], *SISPAD 2009*, pp. 194–197. Mode-space quantum transport, finite-mode accuracy, and current-based convergence comparisons.
+- M. V. Fischetti, S. E. Laux, and A. Kumar, [“Simulation of Quantum Transport in Small Semiconductor Devices”][closure], *SISPAD 2005*, pp. 19-22, Sec. II. Initial/injected states and diagonal closure; Markov and mean-field assumptions are separate steps.
+- A. Martinez, A. R. Brown, A. Asenov, and N. Seoane, [“A comparison between a fully-3D real-space versus coupled mode-space NEGF in the study of variability in gate-all-around Si nanowire MOSFET”][modespace], *SISPAD 2009*, pp. 194-197. Mode-space quantum transport, finite-mode accuracy, and current-based convergence comparisons.
 - ABINIT documentation, [“fold2bloch”][folding]. Brillouin-zone folding associated with supercell representations; distinct from hard-wall transverse quantization.
-- N. Ben Abdallah, M. J. Cáceres, J. A. Carrillo, and F. Vecil, [“A deterministic solver for a hybrid quantum-classical transport model in nanoMOSFETs”][abdallah], *Journal of Computational Physics* **228**, 6553–6571 (2009). DOI: 10.1016/j.jcp.2009.06.001. Coupled transverse Schrödinger–Poisson and longitudinal subband transport; deterministic numerical methods.
-- M. Noei, T. Linn, and C. Jungemann, [“A numerical approach to quasi-ballistic transport and plasma oscillations in junctionless nanowire transistors”][noei], *Journal of Computational Electronics* **19**, 975–986 (2020). DOI: 10.1007/s10825-020-01488-4. Open-access wire MS-BTE, contact treatment, and phase-space discretization. Its chosen statistics/scattering approximations are not identical to every model above.
-- E. Caruso et al., [“Modeling Nanoscale III–V Channel MOSFETs with the Self-Consistent Multi-Valley/Multi-Subband Monte Carlo Approach”][caruso], *Electronics* **10**, 2472 (2021). DOI: 10.3390/electronics10202472. Realistic model extensions, material scattering, and explicitly added longitudinal quantum corrections.
-- G. Baccarani, E. Gnani, A. Gnudi, and S. Reggiani, [“Quasi-Ballistic Transport in Nanowire Field-Effect Transistors”][elastic], *SISPAD 2008*, pp. 5–8. Elastic one-dimensional BTE solutions and the distinction between angular redistribution and energy relaxation.
+- N. Ben Abdallah, M. J. Cáceres, J. A. Carrillo, and F. Vecil, [“A deterministic solver for a hybrid quantum-classical transport model in nanoMOSFETs”][abdallah], *Journal of Computational Physics* **228**, 6553-6571 (2009). DOI: 10.1016/j.jcp.2009.06.001. Coupled transverse Schrödinger-Poisson and longitudinal subband transport; deterministic numerical methods.
+- M. Noei, T. Linn, and C. Jungemann, [“A numerical approach to quasi-ballistic transport and plasma oscillations in junctionless nanowire transistors”][noei], *Journal of Computational Electronics* **19**, 975-986 (2020). DOI: 10.1007/s10825-020-01488-4. Open-access wire MS-BTE, contact treatment, and phase-space discretization. Its chosen statistics/scattering approximations are not identical to every model above.
+- E. Caruso et al., [“Modeling Nanoscale III-V Channel MOSFETs with the Self-Consistent Multi-Valley/Multi-Subband Monte Carlo Approach”][caruso], *Electronics* **10**, 2472 (2021). DOI: 10.3390/electronics10202472. Realistic model extensions, material scattering, and explicitly added longitudinal quantum corrections.
+- G. Baccarani, E. Gnani, A. Gnudi, and S. Reggiani, [“Quasi-Ballistic Transport in Nanowire Field-Effect Transistors”][elastic], *SISPAD 2008*, pp. 5-8. Elastic one-dimensional BTE solutions and the distinction between angular redistribution and energy relaxation.
 - MIT, [8.321 Quantum Theory I, Lecture 26][golden] (2017). Transition rates from time-dependent perturbation theory.
-- MIT, [8.333 Statistical Mechanics I, Fermi–Dirac statistics notes][fermi] (2025). Equilibrium occupation and chemical potential.
+- MIT, [8.333 Statistical Mechanics I, Fermi-Dirac statistics notes][fermi] (2025). Equilibrium occupation and chemical potential.
 - NIST, [CODATA conductance quantum][nist]. Value of $2e^2/h$.
 - Purdue University, [NEMO: Realistic Dispersion Relationships][dispersion]. Parabolic effective-mass approximation and its limits.
-- D. Xiao, M.-C. Chang, and Q. Niu, [“Berry phase effects on electronic properties”][wavepacket], *Reviews of Modern Physics* **82**, 1959–2007 (2010), Secs. IV–V. Wavepacket construction and semiclassical scale assumptions; only the scalar parabolic limit is used here.
-- C. W. J. Beenakker, [“Random-matrix theory of quantum transport”][localization], *Reviews of Modern Physics* **69**, 731–808 (1997). Phase-coherent disordered wires, phase breaking, and localization.
+- D. Xiao, M.-C. Chang, and Q. Niu, [“Berry phase effects on electronic properties”][wavepacket], *Reviews of Modern Physics* **82**, 1959-2007 (2010), Secs. IV-V. Wavepacket construction and semiclassical scale assumptions; only the scalar parabolic limit is used here.
+- C. W. J. Beenakker, [“Random-matrix theory of quantum transport”][localization], *Reviews of Modern Physics* **69**, 731-808 (1997). Phase-coherent disordered wires, phase breaking, and localization.
 
 [abdallah]: https://doi.org/10.1016/j.jcp.2009.06.001
 [noei]: https://link.springer.com/article/10.1007/s10825-020-01488-4

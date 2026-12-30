@@ -1,5 +1,5 @@
 ---
-title: "DTCO 02 · How big should a buffer be? Delay, power and energy"
+title: "DTCO 02 - How big should a buffer be? Delay, power and energy"
 description: "Choose a buffer for an enable signal, check its delay against a ring oscillator and calculate the energy cost of each pulse."
 date: 2026-12-02 09:00:00 +0900
 categories: [Engineering, VLSI]
@@ -117,7 +117,7 @@ For the original row the quickest buffer takes $18\tau$. Does it meet the deadli
 <details markdown="1">
 <summary>Why a geometric progression minimizes the delay</summary>
 
-For $N$ inverters in a chain with sizes $s_1=1,\ldots,s_N$, write $s_{N+1}=H=C_L/C_0$. Multiplying the successive ratios $h_i=s_{i+1}/s_i$ cancels every intermediate size. The product is $H$. Their sum is smallest when they are equal, by the arithmetic–geometric mean inequality:
+For $N$ inverters in a chain with sizes $s_1=1,\ldots,s_N$, write $s_{N+1}=H=C_L/C_0$. Multiplying the successive ratios $h_i=s_{i+1}/s_i$ cancels every intermediate size. The product is $H$. Their sum is smallest when they are equal, by the arithmetic-geometric mean inequality:
 
 $$
 D_{\min}(N)=N\left(p+H^{1/N}\right).
@@ -483,7 +483,7 @@ At $1$ GHz our $5$ fF node draws $1.6$ µW on average for that activity. A repor
 
 {% include dtco/diagram.html unit="07" panel="2" %}
 
-Consider an OR gate whose inputs change from high–low to low–high. Either endpoint should give high. If the first input falls before the second rises, both can briefly be low. Given enough time, the output falls all the way to ground and has to be charged again. The bottom trace shows one such event between samples spaced $1$ ns apart. The sampler still reads exactly the same bits. The meter now records three charges, or $9.6$ fJ over $4$ ns, for an average of $2.4$ µW.
+Consider an OR gate whose inputs change from (high, low) to (low, high). Either endpoint should give high. If the first input falls before the second rises, both can briefly be low. Given enough time, the output falls all the way to ground and has to be charged again. The bottom trace shows one such event between samples spaced $1$ ns apart. The sampler still reads exactly the same bits. The meter now records three charges, or $9.6$ fJ over $4$ ns, for an average of $2.4$ µW.
 
 Even without the glitch there is a subtle difference between **energy drawn** and **heat generated** over this window. Two rises draw $6.4$ fJ. The final high leaves $1.6$ fJ on the capacitor. The heat is therefore $4.8$ fJ. Comparing the same initial and final capacitor states, as in the opening pulse, removes that boundary term.
 

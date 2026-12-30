@@ -5,7 +5,7 @@
     {% assign chapter = site.data.dtco.articles[unit].chapter %}
     <div class="dtco-row">
       <a href="#unit-{{ unit }}">{{ chapter[page.lang] | escape }}</a>
-      <a class="dtco-notebook" href="{{ '/assets/notebooks/dtco/' | relative_url }}{{ unit }}-{{ page.lang }}.ipynb" aria-label="{{ chapter[page.lang] | escape }} · {% if page.lang == 'ko' %}실습 파일 다운로드{% else %}Download notebook{% endif %}" download>↓ .ipynb</a>
+      <a class="dtco-notebook" href="{{ '/assets/notebooks/dtco/' | relative_url }}{{ unit }}-{{ page.lang }}.ipynb" aria-label="{{ chapter[page.lang] | escape }}, {% if page.lang == 'ko' %}실습 파일 다운로드{% else %}Download notebook{% endif %}" download>↓ .ipynb</a>
     </div>
   {% endfor %}
 </nav>

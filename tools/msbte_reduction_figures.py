@@ -45,11 +45,11 @@ def bte_streaming(mobile=False):
     f.text(30,47,"Two solvable limits of the BTE",31,weight=600)
     if mobile:
         # Wrap the physical distinction instead of shrinking a long subtitle.
-        f.text(30,88,"Exact solutions · independent examples",25,MUTED)
+        f.text(30,88,"Exact solutions for independent examples",25,MUTED)
         boxes=((85,235,465,285),(85,875,465,285))
         heads=((30,133),(30,773))
     else:
-        f.text(30,90,"Exact solutions · independent initial-value problems",26,MUTED)
+        f.text(30,90,"Exact solutions for independent initial-value problems",26,MUTED)
         boxes=((85,250,465,285),(690,250,465,285))
         heads=((85,147),(690,147))
     for (x,y), title, equation in zip(heads,
@@ -63,11 +63,11 @@ def bte_streaming(mobile=False):
         f.path([(X(x),Y(streaming_occupation(x,t))) for x in xs],color,3.8)
     if mobile:
         legend(f,(("0 ps",BLUE),("1 ps",TEAL),("2 ps",GOLD)),(61,236,411),648)
-        f.text(30,696,"v = 20 nm/ps · σ = 12 nm",26,MUTED)
+        f.text(30,696,"v = 20 nm/ps, σ = 12 nm",26,MUTED)
         f.line(30,727,570,727,GRID,1.5)
     else:
         legend(f,(("0 ps",BLUE),("1 ps",TEAL),("2 ps",GOLD)),(70,235,400),650)
-        f.text(85,700,"v = 20 nm/ps · σ = 12 nm",26,MUTED)
+        f.text(85,700,"v = 20 nm/ps, σ = 12 nm",26,MUTED)
     X,Y=axes(f,boxes[1],(0,4),(0,1),(0,2,4),(0,.5,1),"t (ps)","Occupation f",25)
     ts=[4*i/200 for i in range(201)]
     f.line(X(0),Y(.5),X(4),Y(.5),MUTED,1.7,dash=True)
@@ -160,7 +160,7 @@ def reduction(mobile=False):
     f=Figure(width,height,"Exact basis rotation, dephasing, and truncation are different operations",
              "An algebraic one-electron example starts from c=(sqrt(0.6),sqrt(0.3),sqrt(0.1)) and rho=c c-transpose. A real orthogonal pi-over-six rotation mixes basis vectors one and two. The transformed matrix U-transpose rho U still has trace one and purity one. Dephasing in the new basis keeps diagonal entries approximately 0.89242346,0.00757654,0.1 but removes all off-diagonal entries; trace stays one and purity becomes 0.80647704. Retaining only basis vectors one and two gives P D P with trace 0.9. It is not renormalized; the omitted trace is 0.1. All matrix entries in this example are nonnegative and share one zero-to-one color scale. Numbers are rounded to three decimals. The outlined two-by-two block is retained; gray cells are omitted. These basis vectors are not claimed to be a physical subband calculation.")
     f.text(30,46,"Basis change, dephasing, truncation",30 if mobile else 32,weight=600)
-    f.text(30,88,"Basis vectors 1, 2, 3 · θ = π/6",25,MUTED)
+    f.text(30,88,"Basis vectors 1, 2, 3, θ = π/6",25,MUTED)
     if not mobile:
         f.text(900,61,"Matrix-entry value",22,MUTED)
         matrix_colorbar(f,916,80)

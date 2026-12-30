@@ -134,7 +134,7 @@ interactive_labs: [biohub]
 - 공식 평가 지표: [RoyerLab kaggle-cell-tracking-competition metrics.md](https://github.com/royerlab/kaggle-cell-tracking-competition/blob/main/metrics.md)
 - 이전 글:
   - [작업 기록 1: Lineage Graph 학습과 평가 지표에 맞춘 후처리]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-1-Learned-Lineage-Graphs-KR/)
-  - [작업 기록 2: Public 점수가 멈췄을 때 — OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
+  - [작업 기록 2: Public 점수가 멈췄을 때 - OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
 - 영문판: [BioHub Cell Tracking Working Note 3: What the OOF Machine Refused]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-3-What-the-OOF-Machine-Refused/)
 - 후속 글: [BioHub Cell Tracking 작업 기록 4: Local 검증에서 놓친 세 가지 조건]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-4-Why-the-Largest-Local-Gain-Did-Not-Show-on-the-Board-KR/)
 
@@ -152,10 +152,10 @@ interactive_labs: [biohub]
 > **시리즈 소개.** BioHub는 3D microscopy 영상에서 세포의 lineage graph를 복원하는 대회입니다. 학습용 label은 두 embryo에서 촬영한 영상 199편에 붙어 있습니다. Hidden test는 학습에 쓰지 않은 embryo로 구성하며, 그중 29%는 Public 점수에, 나머지 71%는 Private 점수에 반영합니다. 각 편은 당시 기록을 따르며 나중에 확인한 사실과 회고는 따로 표시했습니다.
 {: .prompt-info }
 
-> **나중에 확인한 내용 — 2026-09-23.** Public 점수 차이가 ±0.002 이내면 동점으로 보는 기준은 9월 5–6일에 정했습니다. 이후 점검에서 backbone은 embryo별로 나눠 학습했지만, 일부 policy fold는 같은 embryo 안에서 영상만 나눴다는 사실도 확인했습니다. 7월에 실험 결과를 해석할 때는 이 차이를 충분히 고려하지 못했습니다.
+> **나중에 확인한 내용 - 2026-09-23.** Public 점수 차이가 ±0.002 이내면 동점으로 보는 기준은 9월 5-6일에 정했습니다. 이후 점검에서 backbone은 embryo별로 나눠 학습했지만, 일부 policy fold는 같은 embryo 안에서 영상만 나눴다는 사실도 확인했습니다. 7월에 실험 결과를 해석할 때는 이 차이를 충분히 고려하지 못했습니다.
 {: .prompt-info }
 
-7월 15–31일에는 2편에서 설계한 OOF 평가로 첫 결과를 얻었습니다. 예측을 만든 다음 graph 처리 단계를 다시 실행하고, 미리 정해 둔 기준에 따라 후보를 평가했습니다. 기존 처리 단계를 재현하자 모델이 직접 만든 graph보다 점수가 $$+0.052187$$ 올랐지만, 새 수정안 대부분은 기준을 넘지 못했습니다. 보정할 때와 실제로 적용할 때의 후보가 달랐고, 각 구성 요소의 정확도가 높아져도 최종 graph 점수는 오히려 낮아지곤 했습니다. 개선 폭을 잴 때 기준으로 삼은 graph도 제각각이었습니다.
+7월 15-31일에는 2편에서 설계한 OOF 평가로 첫 결과를 얻었습니다. 예측을 만든 다음 graph 처리 단계를 다시 실행하고, 미리 정해 둔 기준에 따라 후보를 평가했습니다. 기존 처리 단계를 재현하자 모델이 직접 만든 graph보다 점수가 $$+0.052187$$ 올랐지만, 새 수정안 대부분은 기준을 넘지 못했습니다. 보정할 때와 실제로 적용할 때의 후보가 달랐고, 각 구성 요소의 정확도가 높아져도 최종 graph 점수는 오히려 낮아지곤 했습니다. 개선 폭을 잴 때 기준으로 삼은 graph도 제각각이었습니다.
 
 네 가지 정책이 local 평가를 통과했습니다. Division ensemble과 단일 seed 대조군은 Public에서 모두 $$+0.004$$를 기록했고, node를 추가한 후보는 일곱 번 제출해도 점수가 나오지 않았습니다. Graph를 어떻게 고칠지 구체적으로 시험할 수 있게 됐지만, 기준 graph 일곱 개에서 따로 잰 개선 폭으로 후보의 우열을 가릴 수는 없었습니다.
 
@@ -163,7 +163,7 @@ interactive_labs: [biohub]
 
 ## 0. 첫 결과 전에 적어 둔 통과 기준
 
-7월 15일, 첫 결과가 나오기 전에 후보 채택 기준과 제출 예산을 적었습니다. 먼저 fold별 예측에서 복원 가능한 오류를 찾고, 작은 graph 수정 하나를 시험하기로 했습니다. 최종 graph가 전체적으로 좋아지고 두 embryo 모두에서 나빠지지 않으며, fold별 성능과 수정 개수 조건까지 만족하면 전체 자료로 다시 학습해 제출하는 순서였습니다. 제출 기회는 3+2로 배분했습니다. 기준점·후보·ablation을 먼저 내고, 그 결과에 따라 후속 비교를 최대 두 번 더 합니다. 결과가 좋다는 이유로 채택 기준까지 바꾸지 않으려는 장치였습니다.
+7월 15일, 첫 결과가 나오기 전에 후보 채택 기준과 제출 예산을 적었습니다. 먼저 fold별 예측에서 복원 가능한 오류를 찾고, 작은 graph 수정 하나를 시험하기로 했습니다. 최종 graph가 전체적으로 좋아지고 두 embryo 모두에서 나빠지지 않으며, fold별 성능과 수정 개수 조건까지 만족하면 전체 자료로 다시 학습해 제출하는 순서였습니다. 제출 기회는 3+2로 배분했습니다. 기준점, 후보, ablation을 먼저 내고, 그 결과에 따라 후속 비교를 최대 두 번 더 합니다. 결과가 좋다는 이유로 채택 기준까지 바꾸지 않으려는 장치였습니다.
 
 공식 점수는 adjusted edge Jaccard에 division Jaccard의 10분의 1을 더한 값입니다. adjusted edge Jaccard는 예측 node 수가 영상의 추정 세포 수보다 많으면 감점하고, edge와 division의 일치 여부는 주석이 있는 곳에서만 평가합니다. 다만 node 수를 보정할 때는 주석이 없는 곳도 포함해 영상 전체에서 예측한 node를 셉니다. operator $$R$$는 다음 조건을 모두 만족할 때만 승격했습니다.
 
@@ -192,7 +192,7 @@ $$\Delta S$$는 결정론적 pipeline 전체를 replay한 뒤 잰 공식 합산 
 | --- | ---: | ---: | ---: |
 | 공식 점수 | 0.647453 | 0.699640 | +0.052187 |
 | node recall | 0.916820 | 0.911433 | -0.005387 |
-| 개선된 영상 | — | 199편 중 183편 | — |
+| 개선된 영상 | - | 199편 중 183편 | - |
 {: #biohub-table-1 .biohub-table .biohub-numeric style="--c1: 34%; --c2: 22%; --c3: 22%; --c4: 22%; --table-min: 36rem; --label1: '항목'; --label2: '모델 원본 graph'; --label3: 'replay 후'; --label4: '변화'" }
 
 이 held-out 예측에서는 처리 단계를 더한 점수가 약 $$+0.052$$ 높았습니다. 이를 기준 pipeline으로 유지할 근거는 됐지만, detector나 graph가 바뀌어도 효과가 같거나 더 개선할 여지가 없다는 뜻은 아닙니다. node recall은 줄면서 최종 점수는 올랐다는 점도 눈여겨볼 만했습니다.
@@ -212,9 +212,10 @@ $$\Delta S$$는 결정론적 pipeline 전체를 replay한 뒤 잰 공식 합산 
 
 ---
 
-## 2. 정책 학습·보정·평가를 나눠 내린 첫 판단
+## 2. 정책 학습, 보정, 평가를 나눠 내린 첫 판단
+{: id="2-정책-학습보정평가를-나눠-내린-첫-판단"}
 
-edge 교체 실험에서 검증한 가설은 간단했습니다. OOF로 학습한 순위 모델이 pipeline의 edge 중 바꿔야 할 것을 가려낼 수 있다면, 두 embryo 모두에서 처음 보는 영상의 점수가 올라야 합니다. 07-19에 고정된 $$200$$ epoch capture 위에서 nested 5-fold cross-fit을 마쳤습니다. 정책 학습, threshold 보정, 최종 평가를 서로 겹치지 않는 영상 집합에서 했고, threshold를 fold별 중앙값으로 고정해서 test 영상에 fold 구분이 필요 없습니다. 결과는 교체 $$1{,}447$$건으로 $$+0.0002706$$이었고, 두 embryo prefix 모두 양수였습니다. 영상 단위로 학습·보정·평가를 분리한 이 결과를 근거로 후보를 채택했습니다. 이 정도의 작은 이득으로는 뚜렷한 Public 변화를 기대하기 어려웠습니다.
+edge 교체 실험에서 검증한 가설은 간단했습니다. OOF로 학습한 순위 모델이 pipeline의 edge 중 바꿔야 할 것을 가려낼 수 있다면, 두 embryo 모두에서 처음 보는 영상의 점수가 올라야 합니다. 07-19에 고정된 $$200$$ epoch capture 위에서 nested 5-fold cross-fit을 마쳤습니다. 정책 학습, threshold 보정, 최종 평가를 서로 겹치지 않는 영상 집합에서 했고, threshold를 fold별 중앙값으로 고정해서 test 영상에 fold 구분이 필요 없습니다. 결과는 교체 $$1{,}447$$건으로 $$+0.0002706$$이었고, 두 embryo prefix 모두 양수였습니다. 영상 단위로 학습, 보정, 평가를 분리한 이 결과를 근거로 후보를 채택했습니다. 이 정도의 작은 이득으로는 뚜렷한 Public 변화를 기대하기 어려웠습니다.
 
 ---
 
@@ -226,7 +227,7 @@ edge 교체 실험에서 검증한 가설은 간단했습니다. OOF로 학습�
 ### 3.1 두 번째 seed가 association에 미치는 영향
 {: id="31-두-번째-시드는-association에서-도움이-되는가" }
 
-2편은 독립된 seed로 학습한 두 번째 모델이, 두 모델을 함께 보정한 혼합에서 쓸 만한 정보를 더하느냐는 질문도 남겼습니다. 07-20부터 07-23까지 17번 제출하면서 association 경로의 혼합 규칙을 바꿔 봤습니다. logit 혼합, margin-adaptive 혼합, consensus 조건, basin search 모두 제출 기록상 $$0.905$$에서 $$0.908$$ 사이였습니다(제 실험 기록에는 그중 하나가 $$0.909$$로 적혀 있습니다). 제 로그에서 가장 강한 single-seed graph는 07-19/20 무렵 약 $$0.909$$였고, 이 시리즈에 나중의 동점 기준을 적용하면 이보다 나은 변형은 없었습니다. 가장 약한 것은 $$0.003$$–$$0.004$$ 낮았습니다. 고정된 점 집합 위의 edge 가중치 조정은 $$10^{-4}$$ 단위까지 재는 OOF 검증에 맡겼습니다. 2편이 끝난 $$0.902$$–$$0.903$$ 구간에서 이 $$0.909$$까지 오른 약 $$+0.006$$은 이 기간의 어느 실험 덕분인지 특정할 수 없습니다.
+2편은 독립된 seed로 학습한 두 번째 모델이, 두 모델을 함께 보정한 혼합에서 쓸 만한 정보를 더하느냐는 질문도 남겼습니다. 07-20부터 07-23까지 17번 제출하면서 association 경로의 혼합 규칙을 바꿔 봤습니다. logit 혼합, margin-adaptive 혼합, consensus 조건, basin search 모두 제출 기록상 $$0.905$$에서 $$0.908$$ 사이였습니다(제 실험 기록에는 그중 하나가 $$0.909$$로 적혀 있습니다). 제 로그에서 가장 강한 single-seed graph는 07-19/20 무렵 약 $$0.909$$였고, 이 시리즈에 나중의 동점 기준을 적용하면 이보다 나은 변형은 없었습니다. 가장 약한 것은 $$0.003$$-$$0.004$$ 낮았습니다. 고정된 점 집합 위의 edge 가중치 조정은 $$10^{-4}$$ 단위까지 재는 OOF 검증에 맡겼습니다. 2편이 끝난 $$0.902$$-$$0.903$$ 구간에서 이 $$0.909$$까지 오른 약 $$+0.006$$은 이 기간의 어느 실험 덕분인지 특정할 수 없습니다.
 
 ### 3.2 두 모델의 detection map을 결합한 효과
 {: id="32-두-모델의-검출맵을-섞으면-달라질까" }
@@ -363,8 +364,8 @@ $$
 
 | 구성 | outer cross-fit 변화 | fold |
 | --- | ---: | --- |
-| seed A 단독 (single-seed 대조군) | +0.000661 | — |
-| seed B 단독 | +0.000834 | — |
+| seed A 단독 (single-seed 대조군) | +0.000661 | - |
+| seed B 단독 | +0.000834 | - |
 | **2-seed percentile ensemble** | +0.000949 | 네 fold 모두 양수, 모든 fold에서 같은 action fraction(0.016) |
 | 3-seed ensemble | +0.000697 | action fraction 0.064 / 0.032 / 0.032 / 0.024 |
 {: #biohub-table-5 .biohub-table .biohub-records style="--c1: 36%; --c2: 22%; --c3: 42%; --table-min: 0; --label1: '구성'; --label2: 'outer cross-fit 변화'; --label3: 'fold'" }
@@ -407,7 +408,7 @@ candidate-proposal 모델의 같은 가중치에서 나온 제안을 두 위치�
 
 다른 적용 위치 비교에서는 기준 graph도 달랐습니다. track-fragment matcher는 optimizer 뒤에서 edge 교체 $$3{,}224$$건으로 $$+0.0006325$$를 얻어 모든 gate를 통과했고, hidden test에서 안전하게 돌도록 만든 버전의 sanity check는 matcher를 더하기 전 설정과 같은 $$0.912$$였습니다. 동점이고, 실패는 보이지 않았습니다. 같은 matcher를 optimizer 앞으로 옮기자 outer cross-fit은 $$+0.0000178$$로 0과 구분되지 않았습니다(두 수치는 node recall이 약 6포인트 다른 기준 graph에서 잰 것이라 비율로 비교할 수 없습니다). 5절의 division hyperedge는 앞으로 옮겨도 효과가 없었습니다.
 
-optimizer 전에 node를 넣으면 optimizer가 고를 수 있는 후보가 늘어납니다. 이 점이 해당 구성을 시험한 이유였습니다. 그러나 edge와 division 실험은 기준 graph·예산·후속 필터가 서로 달랐으므로, 어느 적용 위치가 보편적으로 낫다고 정리할 수는 없습니다.
+optimizer 전에 node를 넣으면 optimizer가 고를 수 있는 후보가 늘어납니다. 이 점이 해당 구성을 시험한 이유였습니다. 그러나 edge와 division 실험은 기준 graph, 예산, 후속 필터가 서로 달랐으므로, 어느 적용 위치가 보편적으로 낫다고 정리할 수는 없습니다.
 
 ---
 
@@ -459,19 +460,19 @@ backbone 예측은 두 embryo를 나눠 만들었습니다. 반면 위 정책들
 가장 큰 비교 문제는 아직 하나로 맞추지 못한 기준 graph 일곱 개였습니다. Public에서는 division 변경을 제한적으로 확인했지만, 점수가 없는 일곱 제출로는 node 삽입 후보의 hidden test 성능을 알 수 없었습니다. 다음 배포에서는 proposal 추론을 영상당 모델 하나로 줄일 계획이었습니다. local 이득끼리 비교하려면 공통 replay 기준도 필요했습니다.
 
 <details markdown="1">
-<summary>판단 기록·기준의 변화·남은 질문</summary>
+<summary>판단 기록, 기준의 변화, 남은 질문</summary>
 
 아래 표는 당시의 결정이며, 선택 기준은 이후 검토까지 반영해 정리했습니다. 각 결론의 범위는 시험한 구성에 한정됩니다. 구성 하나의 실패로 모델 계열 전체를 기각하지는 않습니다.
 
 ## 10. 판단 기록
 
-후보는 07-15에 적은 규칙으로 판정했습니다. 정확한 점수 변화가 baseline을 넘을 것, 두 embryo와 모든 outer fold에서 음수가 아닐 것, 수정 개수가 제한 안에 있을 것, 학습·보정·평가를 서로 겹치지 않는 영상에서 할 것. 채점된 제출 $$109$$건에서 leaderboard는 OOF 검증이 아직 물을 수 없던 질문, 무엇보다 어떤 점이 존재하느냐에 답했고, local 판정의 sanity check 역할도 했습니다.
+후보는 07-15에 적은 규칙으로 판정했습니다. 정확한 점수 변화가 baseline을 넘을 것, 두 embryo와 모든 outer fold에서 음수가 아닐 것, 수정 개수가 제한 안에 있을 것, 학습, 보정, 평가를 서로 겹치지 않는 영상에서 할 것. 채점된 제출 $$109$$건에서 leaderboard는 OOF 검증이 아직 물을 수 없던 질문, 무엇보다 어떤 점이 존재하느냐에 답했고, local 판정의 sanity check 역할도 했습니다.
 
 | 판단 | 당시의 이유 | 결과 | 바뀐 것 |
 | --- | --- | --- | --- |
 | 07-15: 결과가 나오기 전에 gate와 예산을 적어 둠 | 결과에 맞춘 사후 기준을 피하기 위해 | 미리 정한 근거로 아홉 번 기각, 예산은 관리되지 않음 | C2 |
 | 07-17: graph 처리 단계를 OOF에서 그대로 replay | 변경 전 held-out 성능 확인 | +0.052187, 양 끝이 모두 매칭되지 않은 edge FN 11,020개 | 계획의 방향을 어떤 점이 존재하느냐로 돌림 |
-| 07-20~07-25: 2-seed와 detection map 질문을 leaderboard에 물음 | OOF 검증은 점 집합을 고정해 둠, 2편에서 2-seed 질문이 남아 있었음 | 혼합 0.905–0.909, detection map 평균 0.911, ablation 0.910 | detection map은 당분간 leaderboard로, edge 가중치 조정은 OOF 검증으로 |
+| 07-20~07-25: 2-seed와 detection map 질문을 leaderboard에 물음 | OOF 검증은 점 집합을 고정해 둠, 2편에서 2-seed 질문이 남아 있었음 | 혼합 0.905-0.909, detection map 평균 0.911, ablation 0.910 | detection map은 당분간 leaderboard로, edge 가중치 조정은 OOF 검증으로 |
 | 선택 모델, flow 조건, parent matcher, proposal ensemble 기각 | 실행 전에 적어 둔 gate | 작동 비율 26.7×, 부호 반전, parent 지표 개선과 graph 성능의 불일치, probe 0.004 낮음 | C3, C4 |
 | 07-28: division ensemble을 single-seed 대조군과 함께 제출 | division 쪽 첫 승인(+0.000949, fold 4/4), sanity check | 둘 다 0.916, +0.004 | 관찰: 이 division 구성의 Public 변화가 local 변화보다 컸음 |
 | 07-30/31: pre-solver activation을 여러 예산으로 제출 | 가장 강한 구조적 결과, sanity check | 제출 일곱 번, 점수 없음 | C6 |
@@ -482,7 +483,7 @@ backbone 예측은 두 embryo를 나눠 만들었습니다. 반면 위 정책들
 
 | 조항 | 내용 | 도입 |
 | --- | --- | --- |
-| C1 | 학습·보정·평가의 의존 관계를 분리하고 graph 전체를 채점합니다. 영상만 나눠서는 embryo 간 독립성을 보장할 수 없습니다. | 2편 |
+| C1 | 학습, 보정, 평가의 의존 관계를 분리하고 graph 전체를 채점합니다. 영상만 나눠서는 embryo 간 독립성을 보장할 수 없습니다. | 2편 |
 | C2 **(신규)** | 결과를 보기 전에 통과 기준을 정합니다. | 3편(07-15) |
 | C3 **(신규)** | 규칙을 실제로 적용할 모집단에서 보정합니다. | 3편 |
 | C4 **(신규)** | 구성 요소를 평가할 때는 자체 정확도보다 pipeline 전체를 재현해 만든 graph의 점수를 봅니다. | 3편 |
@@ -516,7 +517,7 @@ backbone 예측은 두 embryo를 나눠 만들었습니다. 반면 위 정책들
 
 ### 열린 질문
 
-1. 모델 학습과 정책 학습·보정에서 평가 embryo를 모두 제외해도 이득이 남나요?
+1. 모델 학습과 정책 학습, 보정에서 평가 embryo를 모두 제외해도 이득이 남나요?
 2. local 기준 graph 일곱 개를 하나의 replay 환경으로 맞출 수 있나요?
 3. local 변화량과 leaderboard 변화량은 경로별로 어떤 관계인가요? 점 하나가 아니라 여러 개로 확인할 수 있나요?
 4. 양 끝이 모두 매칭되지 않은 잔여 오류는 detector를 바꿔서 줄일 수 있기는 한가요?
@@ -527,5 +528,5 @@ backbone 예측은 두 embryo를 나눠 만들었습니다. 반면 위 정책들
 시리즈:
 
 - [1편: Lineage Graph 학습과 평가 지표에 맞춘 후처리]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-1-Learned-Lineage-Graphs-KR/)
-- [2편: Public 점수가 멈췄을 때 — OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
+- [2편: Public 점수가 멈췄을 때 - OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
 - **3편: OOF 검증으로 걸러낸 후보들**

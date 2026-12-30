@@ -30,9 +30,9 @@ TRACES = GEMMA / ("data/runs/workers/runpod-ada/55050a6a6963d6d17762/B7f79efa3e8
 BG, INK, MUTED, GRID, NEUTRAL = "#fbfbf8", "#183044", "#5c6d78", "#d7dfe1", "#a2adb4"
 # Fixed agent identities across all figures. Hypothetical scenarios use grays.
 BLUE, ORANGE, AQUA = "#3b6fa1", "#bc6537", "#25806f"
-OFF_LABEL = "E0005 · thinking off"
-ON_LABEL = "E0050 · reasoning 512"
-REFERENCE_LABEL = "E0052 · Budget-Fit reference"
+OFF_LABEL = "E0005 - thinking off"
+ON_LABEL = "E0050 - reasoning 512"
+REFERENCE_LABEL = "E0052 - Budget-Fit reference"
 
 plt.rcParams.update({
     "font.family": "Arial", "font.size": 12, "text.color": INK, "axes.labelcolor": INK,
@@ -87,7 +87,7 @@ def fig_leaderboard():
     ax.set_ylabel("Teams")
     ax.set_xlabel("Displayed Public score / inferred solved tasks (second row, assuming N = 58)", labelpad=12)
     heading(fig, "Public leaderboard: team-best scores",
-            f"22 Oct 2026 · 06:15 UTC · {len(rows):,} scored teams · teal marks the reference's score group")
+            f"22 Oct 2026, 06:15 UTC, {len(rows):,} scored teams. Teal marks the reference's score group")
     save(fig, "part2-fig1-leaderboard")
 
 
@@ -104,8 +104,8 @@ def fig_hosted_scores():
     ax = fig.add_subplot(grid[0])
     status = fig.add_subplot(grid[1], sharex=ax)
     recessive(ax)
-    events = [("2026-09-25 18:36", "data reissued"), ("2026-09-27 10:37", "v23–25"),
-              ("2026-09-30 19:08", "v26–28"), ("2026-10-08 19:18", "v29–30"), ("2026-10-12 19:51", "v31")]
+    events = [("2026-09-25 18:36", "data reissued"), ("2026-09-27 10:37", "v23-25"),
+              ("2026-09-30 19:08", "v26-28"), ("2026-10-08 19:18", "v29-30"), ("2026-10-12 19:51", "v31")]
     for i, (when, label) in enumerate(events):
         t = datetime.strptime(when, "%Y-%m-%d %H:%M")
         ax.axvline(t, color=GRID, linewidth=1.2, linestyle=(0, (4, 3)), zorder=0)
@@ -136,7 +136,7 @@ def fig_hosted_scores():
     for key, (label, color, marker) in groups.items():
         ax.scatter(*series[key], s=78, marker=marker, color=color, edgecolor=BG, linewidth=2, zorder=4, label=label)
     for t, score in same_zip:
-        ax.annotate("E0053 · same ZIP", (t, score), xytext=(-10, -23), textcoords="offset points",
+        ax.annotate("E0053 (same ZIP)", (t, score), xytext=(-10, -23), textcoords="offset points",
                     ha="right", va="top", fontsize=10.5, color=MUTED,
                     arrowprops=dict(arrowstyle="-", color=NEUTRAL, linewidth=0.8))
     # A separate categorical axis ensures unavailable scores never look like zeros.
@@ -149,7 +149,7 @@ def fig_hosted_scores():
     for t, eid in pending:
         status.scatter(t, 0, s=65, marker="o", facecolors="none", edgecolors=INK,
                        linewidth=1.5, zorder=3)
-        status.annotate(f"{eid} · E4B", (t, 0), xytext=(-9, 0), textcoords="offset points",
+        status.annotate(f"{eid} (E4B)", (t, 0), xytext=(-9, 0), textcoords="offset points",
                         va="center", ha="right", fontsize=10.5)
     status.set_ylim(-0.55, 2.55)
     status.set_yticks([0, 1, 2], ["Pending", "Error", "12 h timeout"], fontsize=10.5)
@@ -169,7 +169,7 @@ def fig_hosted_scores():
                bbox_to_anchor=(0.075, 0.815), ncol=4, frameon=False, fontsize=11,
                handletextpad=0.25, columnspacing=1.0)
     heading(fig, "Hosted scores across public artifact updates",
-            f"{len(rows)} frozen submission records · dashed lines mark public artifact publications")
+            f"{len(rows)} frozen submission records. Dashed lines mark public artifact publications")
     save(fig, "part2-fig2-hosted-scores")
 
 
@@ -185,7 +185,7 @@ def call_sequences(eid):
     return runs
 
 
-BUCKETS = [(1, 1, "1"), (2, 2, "2"), (3, 3, "3"), (4, 4, "4"), (5, 9, "5–9"), (10, 19, "10–19"), (20, 10**9, "20+")]
+BUCKETS = [(1, 1, "1"), (2, 2, "2"), (3, 3, "3"), (4, 4, "4"), (5, 9, "5-9"), (10, 19, "10-19"), (20, 10**9, "20+")]
 
 
 def hazard(runs):
@@ -223,7 +223,7 @@ def fig_repeat_hazard():
                                        (-0.35, "n (512)", h_on, ORANGE)):
         ax.text(-0.38, y, label, transform=transform, ha="right", va="center", fontsize=10.5, color=color)
         for i in range(len(BUCKETS)):
-            count = observed[i][1] if i in observed and observed[i][1] >= 5 else "—"
+            count = observed[i][1] if i in observed and observed[i][1] >= 5 else "-"
             ax.text(i, y, str(count), transform=transform, ha="center", va="center", fontsize=10.5, color=MUTED)
     ax.axhline(q_off, color=BLUE, linewidth=1, linestyle=(0, (4, 3)))
     ax.text(len(BUCKETS) - 1 + 0.15, q_off + 0.035,
@@ -237,7 +237,7 @@ def fig_repeat_hazard():
     ax.set_ylabel("Probability the next call is identical")
     ax.legend(loc="upper left", frameon=False, fontsize=10.5)
     heading(fig, "Observed continuation probability by streak length",
-            "22 tasks per bundle · n counts adjacent tool-call pairs · buckets with n < 5 omitted")
+            "22 tasks per bundle. n counts adjacent tool-call pairs. Buckets with n < 5 omitted")
     save(fig, "part2-fig3-repeat-hazard")
     return q_off, h_off, h_on
 
@@ -261,7 +261,7 @@ def fig_reasoning():
         ax.set_xticks([])
         ax.set_title(title, loc="left", fontsize=11, fontweight="bold", pad=12)
     heading(fig, "Reasoning and execution outcomes on the same 22 tasks",
-            f"{OFF_LABEL} (blue) · {ON_LABEL} (orange) · same runtime and sampling settings")
+            f"{OFF_LABEL} (blue) - {ON_LABEL} (orange) - same runtime and sampling settings")
     save(fig, "part2-fig4-reasoning")
 
 
@@ -293,7 +293,7 @@ def fig_time_cliff():
     ax.set_xlabel("Multiplier applied to per-task time (setup + agent session)", labelpad=10)
     ax.set_ylabel("Probability of completing within 12 h")
     heading(fig, "Hypothetical runtime multiplier and completion probability",
-            "Illustration only · 120 independent tasks · 20 min startup · baseline SD 2.5 min; mean and SD scale together")
+            "Illustration only - 120 independent tasks, 20 min startup, baseline SD 2.5 min; mean and SD scale together")
     save(fig, "part2-fig5-time-cliff")
     return {mu: (p_finish(mu, 2.5), p_finish(mu * 1.18, 2.5 * 1.18)) for mu, *_ in cases}
 

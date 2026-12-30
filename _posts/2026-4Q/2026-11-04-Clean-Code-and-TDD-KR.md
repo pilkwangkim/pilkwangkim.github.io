@@ -19,7 +19,7 @@ image:
   hide_caption: true
 ---
 
-[Python + pytest 실습 프로젝트 ZIP]({{ site.baseurl }}/assets/code/clean-code-tdd-workshop.zip) · [핵심 구현 코드]({{ site.baseurl }}/assets/code/clean-code-tdd/workshop.py) · [실제 테스트 실행 기록]({{ site.baseurl }}/assets/data/cleancode/tdd-runs.json)
+[Python + pytest 실습 프로젝트 ZIP]({{ site.baseurl }}/assets/code/clean-code-tdd-workshop.zip) / [핵심 구현 코드]({{ site.baseurl }}/assets/code/clean-code-tdd/workshop.py) / [실제 테스트 실행 기록]({{ site.baseurl }}/assets/data/cleancode/tdd-runs.json)
 
 정원이 두 명인 워크숍에 A와 B가 참가를 확정했습니다. C와 D는 신청한 순서대로 기다리고 있습니다. A가 취소하면 누가 빈자리를 채워야 할까요? B와 C가 확정 명단에 남고 D는 계속 기다려야 합니다. 말로는 한 줄이면 충분한 규칙도 코드 여러 곳에 흩어져 있으면 고치기 어렵습니다. 어디를 고치고, 무엇을 확인해야 다른 동작까지 바뀌지 않았다고 안심할 수 있을까요?
 
@@ -29,7 +29,7 @@ Tim Peters는 *The Zen of Python*에서 다음과 같이 썼습니다.
 
 > Readability counts.
 
-— [PEP 20](https://peps.python.org/pep-0020/). 읽기 쉬운 코드가 중요하다는 뜻입니다. 그렇다고 짧게 쓰기만 하면 되는 것은 아닙니다. 짧은 식이 규칙을 감출 수도 있고, 조금 긴 이름이 의도를 더 분명히 드러낼 수도 있습니다. 테스트는 수정한 동작을 확인하는 데 도움이 되지만, 설계에 관한 모든 판단을 대신하지는 않습니다.
+[PEP 20](https://peps.python.org/pep-0020/). 읽기 쉬운 코드가 중요하다는 뜻입니다. 그렇다고 짧게 쓰기만 하면 되는 것은 아닙니다. 짧은 식이 규칙을 감출 수도 있고, 조금 긴 이름이 의도를 더 분명히 드러낼 수도 있습니다. 테스트는 수정한 동작을 확인하는 데 도움이 되지만, 설계에 관한 모든 판단을 대신하지는 않습니다.
 
 ## 1. 함수의 역할과 바꾸려는 동작
 {: id="1-함수의-줄-수보다-바꾸려는-동작부터-보자" }
@@ -100,7 +100,7 @@ A, B, C, D 순으로 신청한 다음 A의 신청을 취소해 보세요. 결과
 <details markdown="1">
 <summary>입력 검사와 이 예제에서 다루는 범위</summary>
 
-다운로드한 구현은 상태의 field, 정수인 정원, list의 내용, ID 중복, 인원 조건을 검사합니다. `True`와 `False`는 참·거짓을 나타내는 Python의 `bool` 값입니다. Python은 이를 여러 정수 연산에서 1과 0처럼 다루지만, 여기서는 정원으로 허용하지 않습니다. 잘못된 상태나 ID를 받으면 `ValueError`를 발생시킵니다. 이는 값이 허용 조건에 맞지 않는다는 것을 알리는 exception입니다. 공백만 있는 문자열도 비어 있지는 않으므로, 이 단순한 ID 규칙에서는 허용합니다.
+다운로드한 구현은 상태의 field, 정수인 정원, list의 내용, ID 중복, 인원 조건을 검사합니다. `True`와 `False`는 참과 거짓을 나타내는 Python의 `bool` 값입니다. Python은 이를 여러 정수 연산에서 1과 0처럼 다루지만, 여기서는 정원으로 허용하지 않습니다. 잘못된 상태나 ID를 받으면 `ValueError`를 발생시킵니다. 이는 값이 허용 조건에 맞지 않는다는 것을 알리는 exception입니다. 공백만 있는 문자열도 비어 있지는 않으므로, 이 단순한 ID 규칙에서는 허용합니다.
 
 정원 변경은 마지막 과제에서 추가합니다. 그전까지 하나의 실행 중인 프로그램이 요청을 하나씩 순서대로 처리합니다. 파일 저장을 붙인다고 동시 신청 처리, 인증, 프로그램이 중단돼도 안전한 저장까지 구현되는 것은 아닙니다. 그런 기능에는 별도의 요구사항과 검사가 필요합니다.
 
@@ -144,7 +144,7 @@ def test_cancelling_confirmed_promotes_first_waiting():
 
 첫 assertion은 반환한 상태를 확인하고, 둘째는 호출자가 넘긴 원본 상태가 유지됐는지 확인합니다. 반환값이 맞더라도 원본까지 바꿔 버리는 구현이 있을 수 있기 때문입니다.
 
-이 구성을 **Arrange–Act–Assert**라고도 부릅니다. `before`를 준비하고, `cancel`을 호출하고, 결과를 검사하는 순서입니다.
+이 구성을 **Arrange-Act-Assert**라고도 부릅니다. `before`를 준비하고, `cancel`을 호출하고, 결과를 검사하는 순서입니다.
 
 기댓값은 워크숍의 규칙에서 정합니다. `expected = cancel(before, "A")`로 기댓값을 만든 뒤 다른 `cancel` 호출 결과와 비교하면 같은 버그를 양쪽에 반복할 수 있습니다. **Test oracle**은 테스트가 정답을 판단하는 근거를 뜻합니다. 여기서는 FIFO 규칙을 보고 직접 적은 상태가 그 역할을 합니다. Beck도 테스트를 통과시키려고 실제 계산 결과를 기댓값에 그대로 붙여 넣는 일을 경계합니다. [*Canon TDD*, “Make it Pass”](https://newsletter.kentbeck.com/p/canon-tdd).
 
@@ -202,7 +202,7 @@ clean-code-tdd/
 ## 5. TDD로 확인할 동작 하나 고르기
 {: id="5-tdd는-다음에-확인할-동작-하나를-고른다" }
 
-**Red–Green–Refactor**는 작은 개발 주기의 세 단계를 뜻합니다.
+**Red-Green-Refactor**는 작은 개발 주기의 세 단계를 뜻합니다.
 
 1. **Red.** 다음에 필요한 동작이 없거나 잘못되어 테스트가 실패합니다.
 2. **Green.** 그 테스트와 기존 테스트를 통과하도록 구현을 바꿉니다.
@@ -218,7 +218,7 @@ clean-code-tdd/
 <div class="cleancode-figure-mobile">
 <img src="{{ site.baseurl }}/assets/img/posts/2026-11-04-clean-code-tdd/fig-03-cycle-mobile.svg" alt="Red, Green, Refactor 각 단계의 예를 세로로 배치했습니다." width="480" height="960">
 </div>
-*Figure 3. 정원은 한 명이고 A가 확정, B가 대기 중입니다. A를 취소한 뒤의 확정 명단이 `[A] → [B] → [B]`로 바뀝니다. 숫자는 저장된 전체 테스트의 통과·실패 개수이며, 회색 경로는 다음에 확인할 동작을 고르는 과정입니다.*
+*Figure 3. 정원은 한 명이고 A가 확정, B가 대기 중입니다. A를 취소한 뒤의 확정 명단이 `[A] → [B] → [B]`로 바뀝니다. 숫자는 저장된 전체 테스트의 통과/실패 개수이며, 회색 경로는 다음에 확인할 동작을 고르는 과정입니다.*
 
 {% include interactive/article-lab.html id="cleancode-tdd" %}
 
@@ -349,7 +349,7 @@ shallow["confirmed"].append("B")
 assert before["confirmed"] == ["A", "B"]
 ```
 
-`dict(before)`는 바깥 dict를 새로 만들지만 안쪽 list는 공유합니다. **Aliasing**은 서로 다른 참조가 같은 object를 가리키는 경우를 뜻합니다. 어느 참조로 `append`를 호출해도 같은 list가 바뀝니다. Python의 단순 대입 자체는 object를 복사하지 않습니다. [Python, *copy — Shallow and deep copy operations*](https://docs.python.org/3/library/copy.html).
+`dict(before)`는 바깥 dict를 새로 만들지만 안쪽 list는 공유합니다. **Aliasing**은 서로 다른 참조가 같은 object를 가리키는 경우를 뜻합니다. 어느 참조로 `append`를 호출해도 같은 list가 바뀝니다. Python의 단순 대입 자체는 object를 복사하지 않습니다. [Python, *copy - Shallow and deep copy operations*](https://docs.python.org/3/library/copy.html).
 
 `register_worked`처럼 각 list를 따로 복사하면 이 상태 구조에서는 충분합니다. List의 원소가 내용을 바꿀 수 없는 문자열이기 때문입니다. 더 복잡하게 중첩된 모든 구조에 그대로 적용할 수 있는 deep-copy 방법이라는 뜻은 아닙니다. List처럼 그 자리에서 내용을 바꿀 수 있는 object를 **mutable**하다고 합니다. 문자열은 내용을 그 자리에서 바꿀 수 없으므로 **immutable**합니다.
 
@@ -371,7 +371,7 @@ assert before["confirmed"] == ["A", "B"]
 
 > Duplication is a hint, not a command.
 
-— [*Canon TDD*](https://newsletter.kentbeck.com/p/canon-tdd). 중복은 살펴볼 단서이지, 무조건 없애라는 명령은 아니라는 뜻입니다. 비슷해 보이는 식도 서로 다른 정책을 구현하고 있어서 나중에 따로 바뀔 수 있습니다. 반대로 같은 워크숍 규칙이 여러 곳에 반복되면 수정할 때 일부를 놓치기 쉽습니다. 모양이 비슷한지보다 같은 이유로 바뀌는 코드인지가 중요합니다.
+[*Canon TDD*](https://newsletter.kentbeck.com/p/canon-tdd). 중복은 살펴볼 단서이지, 무조건 없애라는 명령은 아니라는 뜻입니다. 비슷해 보이는 식도 서로 다른 정책을 구현하고 있어서 나중에 따로 바뀔 수 있습니다. 반대로 같은 워크숍 규칙이 여러 곳에 반복되면 수정할 때 일부를 놓치기 쉽습니다. 모양이 비슷한지보다 같은 이유로 바뀌는 코드인지가 중요합니다.
 
 ## 9. Refactoring에서 유지해야 하는 동작
 {: id="9-refactoring은-약속한-동작을-유지한다" }
@@ -380,7 +380,7 @@ Fowler의 정의에는 다음 표현이 들어 있습니다.
 
 > without changing its observable behavior.
 
-— [*Refactoring*](https://refactoring.com/). 외부에서 관찰할 수 있는 동작은 바꾸지 않는다는 뜻입니다.
+[*Refactoring*](https://refactoring.com/). 외부에서 관찰할 수 있는 동작은 바꾸지 않는다는 뜻입니다.
 
 이 API에서는 반환한 상태, 명단 순서, 문서에 정한 오류, 호출자의 입력이 바뀌는지가 관찰할 동작에 포함됩니다. 지역변수 이름을 바꾸면서 이 동작들을 유지할 수 있습니다. 하지만 대기 명단의 앞이 아니라 뒤에서 승급하도록 바꾸면 동작이 달라집니다. 코드가 짧아졌더라도 refactoring이라고 할 수 없습니다.
 
@@ -402,7 +402,7 @@ def copy_state(state):
     }
 ```
 
-`register`와 `cancel`은 이 helper를 호출한 뒤 각자의 규칙을 처리합니다. 참가자 ID 검사와 확정·대기 명단에 누구를 넣을지 결정하는 코드는 각 함수에 남습니다. 공통 준비 코드를 한곳으로 옮겨도 자리를 받는 사람은 달라지지 않습니다. [Fowler, *Extract Function*](https://refactoring.com/catalog/extractFunction.html).
+`register`와 `cancel`은 이 helper를 호출한 뒤 각자의 규칙을 처리합니다. 참가자 ID 검사와 확정, 대기 명단에 누구를 넣을지 결정하는 코드는 각 함수에 남습니다. 공통 준비 코드를 한곳으로 옮겨도 자리를 받는 사람은 달라지지 않습니다. [Fowler, *Extract Function*](https://refactoring.com/catalog/extractFunction.html).
 
 <div class="cleancode-figure-desktop">
 <img src="{{ site.baseurl }}/assets/img/posts/2026-11-04-clean-code-tdd/fig-04-refactor.svg" alt="같은 입력에서 같은 결과가 나오도록 유지하면서 중복된 준비 코드를 역할별로 정리합니다." width="960" height="810">
@@ -410,7 +410,7 @@ def copy_state(state):
 <div class="cleancode-figure-mobile">
 <img src="{{ site.baseurl }}/assets/img/posts/2026-11-04-clean-code-tdd/fig-04-refactor-mobile.svg" alt="외부에 공개한 contract와 내부 구현에서 바꿀 수 있는 부분을 구분했습니다." width="480" height="1300">
 </div>
-*Figure 4. 두 함수에서 반복하던 상태 검사와 두 list의 복사를 공통 helper인 `copy_state`로 옮깁니다. 참가자 ID 검사와 신청·취소 규칙은 각 함수에 남습니다. 연결선은 추출한 코드와 호출의 관계를 나타냅니다.*
+*Figure 4. 두 함수에서 반복하던 상태 검사와 두 list의 복사를 공통 helper인 `copy_state`로 옮깁니다. 참가자 ID 검사와 신청, 취소 규칙은 각 함수에 남습니다. 연결선은 추출한 코드와 호출의 관계를 나타냅니다.*
 
 조건문의 중첩을 줄이는 것도 refactoring의 한 예입니다. 이미 신청한 ID를 다시 받은 경우처럼 추가할 일이 없으면 바로 반환합니다. 그러면 이후 코드에서는 나머지 경우만 다루면 됩니다. 이 패턴이 **guard clause**입니다. 아래 실습은 Figure 4의 함수 추출과는 별도로, 이 조건문 정리를 비교합니다.
 
@@ -485,7 +485,7 @@ def test_invalid_capacity_is_rejected(capacity):
 
 **Unit test**는 작게 정한 동작 단위를 집중해서 확인합니다. 여기서는 파일 없이 워크숍 API를 호출할 수 있습니다. **Integration test**는 여러 부분이 함께 작동하는지 확인합니다. 검사할 범위를 구분하는 이름이지, unit test가 반드시 함수 하나만 호출해야 한다거나 integration test가 원격 서비스에 접속해야 한다는 뜻은 아닙니다. [Fowler, *Unit Test*](https://martinfowler.com/bliki/UnitTest.html), [*Integration Test*](https://martinfowler.com/bliki/IntegrationTest.html).
 
-다음 integration test에서는 실제 JSON 변환, 파일 쓰기·읽기, 다시 변환하기, 상태 검사를 함께 실행합니다.
+다음 integration test에서는 실제 JSON 변환, 파일 쓰기와 읽기, 다시 변환하기, 상태 검사를 함께 실행합니다.
 
 ```python
 from storage import load_workshop, save_workshop
@@ -580,28 +580,28 @@ def test_executes_but_checks_nothing():
 <th scope="col" aria-label="원본 상태 변경"><span class="cc-matrix-full">원본 상태 변경</span><span class="cc-matrix-brief" aria-hidden="true">입력</span></th>
 </tr></thead>
 <tbody>
-<tr data-test="boundary"><th scope="row" aria-label="T1 · 정원이 찬 경우"><span class="cc-matrix-full">T1 · 정원이 찬 경우</span><span class="cc-matrix-brief" aria-hidden="true">T1</span></th>
+<tr data-test="boundary"><th scope="row" aria-label="T1 - 정원이 찬 경우"><span class="cc-matrix-full">T1 - 정원이 찬 경우</span><span class="cc-matrix-brief" aria-hidden="true">T1</span></th>
 <td data-detected="true" class="cc-matrix-detected"><span aria-hidden="true">●</span><span class="visually-hidden">오류 검출</span></td>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
 </tr>
-<tr data-test="duplicate"><th scope="row" aria-label="T2 · 중복 ID"><span class="cc-matrix-full">T2 · 중복 ID</span><span class="cc-matrix-brief" aria-hidden="true">T2</span></th>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
+<tr data-test="duplicate"><th scope="row" aria-label="T2 - 중복 ID"><span class="cc-matrix-full">T2 - 중복 ID</span><span class="cc-matrix-brief" aria-hidden="true">T2</span></th>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
 <td data-detected="true" class="cc-matrix-detected"><span aria-hidden="true">●</span><span class="visually-hidden">오류 검출</span></td>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
 </tr>
-<tr data-test="fifo"><th scope="row" aria-label="T3 · FIFO 승급"><span class="cc-matrix-full">T3 · FIFO 승급</span><span class="cc-matrix-brief" aria-hidden="true">T3</span></th>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
+<tr data-test="fifo"><th scope="row" aria-label="T3 - FIFO 승급"><span class="cc-matrix-full">T3 - FIFO 승급</span><span class="cc-matrix-brief" aria-hidden="true">T3</span></th>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
 <td data-detected="true" class="cc-matrix-detected"><span aria-hidden="true">●</span><span class="visually-hidden">오류 검출</span></td>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
 </tr>
-<tr data-test="nonmutation"><th scope="row" aria-label="T4 · 입력 보존"><span class="cc-matrix-full">T4 · 입력 보존</span><span class="cc-matrix-brief" aria-hidden="true">T4</span></th>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
-<td data-detected="false"><span aria-hidden="true">—</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
+<tr data-test="nonmutation"><th scope="row" aria-label="T4 - 입력 보존"><span class="cc-matrix-full">T4 - 입력 보존</span><span class="cc-matrix-brief" aria-hidden="true">T4</span></th>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
+<td data-detected="false"><span aria-hidden="true">-</span><span class="visually-hidden">이 테스트로는 검출하지 못함</span></td>
 <td data-detected="true" class="cc-matrix-detected"><span aria-hidden="true">●</span><span class="visually-hidden">오류 검출</span></td>
 </tr>
 </tbody>
@@ -613,9 +613,9 @@ def test_executes_but_checks_nothing():
 <p><strong>T3</strong> FIFO 승급</p>
 <p><strong>T4</strong> 입력 보존</p>
 </div>
-<p class="cleancode-matrix-legend"><strong>● 오류 검출:</strong> 해당 오류 구현에서 테스트가 실패합니다. <strong>—</strong> 이 테스트만으로는 해당 오류를 검출하지 못합니다.</p>
+<p class="cleancode-matrix-legend"><strong>● 오류 검출:</strong> 해당 오류 구현에서 테스트가 실패합니다. <strong>-</strong> 이 테스트만으로는 해당 오류를 검출하지 못합니다.</p>
 
-*Table 1. 각 셀은 아래 실습과 같은 테스트·오류 구현 조합을 실행한 결과입니다.*
+*Table 1. 각 셀은 아래 실습과 같은 테스트, 오류 구현 조합을 실행한 결과입니다.*
 
 {% include interactive/article-lab.html id="cleancode-tests" %}
 
@@ -685,7 +685,7 @@ python -m pytest -q exercise_tests
 
 승급 인원수만 확인하면 가져온 순서가 뒤집혀도 놓칠 수 있습니다. 반환한 상태만 확인하면 입력을 바꾼 버그를 놓칠 수 있습니다. 테스트에서 둘 다 구별할 수 있어야 합니다. 테스트를 통과한 뒤에는 승급할 명단 부분에 이름을 붙이는 것이 읽는 데 도움이 되는지 살펴보세요.
 
-[참고 구현]({{ site.baseurl }}/assets/code/clean-code-tdd/exercise_solution.py) · [실습 시작 코드]({{ site.baseurl }}/assets/code/clean-code-tdd/exercise.py)
+[참고 구현]({{ site.baseurl }}/assets/code/clean-code-tdd/exercise_solution.py) / [실습 시작 코드]({{ site.baseurl }}/assets/code/clean-code-tdd/exercise.py)
 
 </details>
 
@@ -703,22 +703,22 @@ TDD만으로 명세가 정확한지, 중요한 동작을 빠짐없이 검사했�
 
 ### 개념과 원문 인용
 
-- [Kent Beck, *Canon TDD*](https://newsletter.kentbeck.com/p/canon-tdd) — 테스트 목록, 다음 테스트 하나, 구현 수정, 성급한 추상화를 피하는 판단. 8절의 짧은 인용은 원문 그대로입니다.
-- [Martin Fowler, *Test Driven Development*](https://martinfowler.com/bliki/TestDrivenDevelopment.html) — Red–Green–Refactor와 interface를 먼저 생각하는 방식.
-- [Martin Fowler, *Refactoring*](https://refactoring.com/) — 동작을 유지하면서 구조를 바꾸는 작업. 9절의 짧은 표현은 원문 그대로 인용했습니다.
-- [Refactoring catalog: Extract Function](https://refactoring.com/catalog/extractFunction.html), [Guard Clauses](https://refactoring.com/catalog/replaceNestedConditionalWithGuardClauses.html) — 구체적인 변경 방법. 모든 코드에 강제할 점수표는 아닙니다.
-- [Tim Peters, PEP 20](https://peps.python.org/pep-0020/), [PEP 8](https://peps.python.org/pep-0008/) — Python의 설계 지침, 이름, 주석. 도입부의 두 단어 인용도 원문 그대로입니다.
-- [Google Engineering Practices, code review 지침](https://google.github.io/eng-practices/review/reviewer/looking-for.html) — 복잡성, 기능 검토, 아직 필요하지 않은 일반화.
-- [Martin Fowler, *Test Coverage*](https://martinfowler.com/bliki/TestCoverage.html), [*Test Double*](https://martinfowler.com/bliki/TestDouble.html) — coverage 해석과 테스트 대역의 구분.
-- [Martin Fowler, *Unit Test*](https://martinfowler.com/bliki/UnitTest.html), [*Integration Test*](https://martinfowler.com/bliki/IntegrationTest.html) — 작은 동작과 여러 부분의 연동을 검사하는 방법. 검사할 범위를 함수 개수 하나로 정하지는 않습니다.
+- [Kent Beck, *Canon TDD*](https://newsletter.kentbeck.com/p/canon-tdd) - 테스트 목록, 다음 테스트 하나, 구현 수정, 성급한 추상화를 피하는 판단. 8절의 짧은 인용은 원문 그대로입니다.
+- [Martin Fowler, *Test Driven Development*](https://martinfowler.com/bliki/TestDrivenDevelopment.html) - Red-Green-Refactor와 interface를 먼저 생각하는 방식.
+- [Martin Fowler, *Refactoring*](https://refactoring.com/) - 동작을 유지하면서 구조를 바꾸는 작업. 9절의 짧은 표현은 원문 그대로 인용했습니다.
+- [Refactoring catalog: Extract Function](https://refactoring.com/catalog/extractFunction.html), [Guard Clauses](https://refactoring.com/catalog/replaceNestedConditionalWithGuardClauses.html) - 구체적인 변경 방법. 모든 코드에 강제할 점수표는 아닙니다.
+- [Tim Peters, PEP 20](https://peps.python.org/pep-0020/), [PEP 8](https://peps.python.org/pep-0008/) - Python의 설계 지침, 이름, 주석. 도입부의 두 단어 인용도 원문 그대로입니다.
+- [Google Engineering Practices, code review 지침](https://google.github.io/eng-practices/review/reviewer/looking-for.html) - 복잡성, 기능 검토, 아직 필요하지 않은 일반화.
+- [Martin Fowler, *Test Coverage*](https://martinfowler.com/bliki/TestCoverage.html), [*Test Double*](https://martinfowler.com/bliki/TestDouble.html) - coverage 해석과 테스트 대역의 구분.
+- [Martin Fowler, *Unit Test*](https://martinfowler.com/bliki/UnitTest.html), [*Integration Test*](https://martinfowler.com/bliki/IntegrationTest.html) - 작은 동작과 여러 부분의 연동을 검사하는 방법. 검사할 범위를 함수 개수 하나로 정하지는 않습니다.
 
 ### 문서, GitHub, 예제 파일
 
 - [pytest: Get Started](https://docs.pytest.org/en/stable/getting-started.html), [fixtures](https://docs.pytest.org/en/stable/how-to/fixtures.html), [parametrization](https://docs.pytest.org/en/stable/how-to/parametrize.html), [임시 파일](https://docs.pytest.org/en/stable/how-to/tmp_path.html).
-- [pytest GitHub](https://github.com/pytest-dev/pytest) — runner의 구현, 테스트, 프로젝트 문서.
-- [mutmut GitHub](https://github.com/boxed/mutmut) — Python mutation 도구. [Alberto Savoia의 characterization test 예제](https://www.artima.com/weblogs/viewpost.jsp?thread=198296) — 현재 동작을 관찰해 기록하는 방법.
-- [Python typing 문서](https://docs.python.org/3/library/typing.html), [pytest flaky test 설명](https://docs.pytest.org/en/stable/explanation/flaky.html) — type annotation의 runtime 한계와 통제하지 않은 테스트 상태.
-- [Python: copying](https://docs.python.org/3/library/copy.html), [JSON](https://docs.python.org/3/library/json.html) — 예제에서 사용하는 언어·library의 동작.
-- [Python: assert 문](https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement) — 조건 검사와 `AssertionError`. 일반 `assert`를 생략할 수 있는 `python -O` 옵션은 이 검사에 사용하지 않습니다.
+- [pytest GitHub](https://github.com/pytest-dev/pytest) - runner의 구현, 테스트, 프로젝트 문서.
+- [mutmut GitHub](https://github.com/boxed/mutmut) - Python mutation 도구. [Alberto Savoia의 characterization test 예제](https://www.artima.com/weblogs/viewpost.jsp?thread=198296) - 현재 동작을 관찰해 기록하는 방법.
+- [Python typing 문서](https://docs.python.org/3/library/typing.html), [pytest flaky test 설명](https://docs.pytest.org/en/stable/explanation/flaky.html) - type annotation의 runtime 한계와 통제하지 않은 테스트 상태.
+- [Python: copying](https://docs.python.org/3/library/copy.html), [JSON](https://docs.python.org/3/library/json.html) - 예제에서 사용하는 언어, library의 동작.
+- [Python: assert 문](https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement) - 조건 검사와 `AssertionError`. 일반 `assert`를 생략할 수 있는 `python -O` 옵션은 이 검사에 사용하지 않습니다.
 - [전체 실습 프로젝트 ZIP]({{ site.baseurl }}/assets/code/clean-code-tdd-workshop.zip), [workshop.py]({{ site.baseurl }}/assets/code/clean-code-tdd/workshop.py), [README]({{ site.baseurl }}/assets/code/clean-code-tdd/README.md).
 - [Python 개발 단계의 실제 실행 기록]({{ site.baseurl }}/assets/data/cleancode/tdd-runs.json), [구현 간 비교에 사용한 사례]({{ site.baseurl }}/assets/data/cleancode/workshop-fixtures.json).

@@ -154,7 +154,7 @@ html[lang="ko"] .content table.biohub-table { word-break: keep-all; }
 > **About this series.** BioHub asks competitors to reconstruct cell lineage graphs from 3D microscopy movies. The labeled training set contains 199 movies from two embryos; Public scores cover 29% of the hidden test set, and Private scores cover the remaining 71%. The hidden test comes from embryos not seen in training. Each note follows the record through its stated period; later findings and retrospective comments are marked separately.
 {: .prompt-info }
 
-> **Later context — September 23, 2026.** This account ends on September 4. Note 7 adds a second evaluation using the deployed weights, which the embryo-out replay described here did not use. The ±0.002 Public tie rule was adopted on September 5–6.
+> **Later context - September 23, 2026.** This account ends on September 4. Note 7 adds a second evaluation using the deployed weights, which the embryo-out replay described here did not use. The ±0.002 Public tie rule was adopted on September 5-6.
 {: .prompt-info }
 
 The division verifier from Note 5 gained $$+0.0053$$ in its local replay. On August 29, v79 scored $$0.935$$ against the preceding $$0.921$$, a Public increase of $$+0.014$$. That discrepancy prompted an investigation of what the local replay was measuring.
@@ -254,9 +254,9 @@ $$
 
 $$+0.032$$ for v79 versus v81, and $$+0.034$$ for v80 versus v81. Since v81 had no forks, its division contribution was zero. The applied stage could still alter edges, so the subtraction did not isolate division Jaccard.
 
-**If** the hidden adjusted-edge change were negligible, dividing by $$0.1$$ would put division Jaccard near $$0.32$$–$$0.34$$, versus $$0.062$$ locally. The display precision alone gives roughly $$0.31$$–$$0.33$$ for the $$+0.032$$ difference under that assumption. The example movies did not establish the hidden edge effect, so these remain conditional estimates.
+**If** the hidden adjusted-edge change were negligible, dividing by $$0.1$$ would put division Jaccard near $$0.32$$-$$0.34$$, versus $$0.062$$ locally. The display precision alone gives roughly $$0.31$$-$$0.33$$ for the $$+0.032$$ difference under that assumption. The example movies did not establish the hidden edge effect, so these remain conditional estimates.
 
-The $$+0.032$$–$$+0.034$$ package effect also differs from v79's $$+0.014$$ improvement over the earlier division recipe.
+The $$+0.032$$-$$+0.034$$ package effect also differs from v79's $$+0.014$$ improvement over the earlier division recipe.
 
 For example, if the edge term contributed 0.002 of the overall 0.032 gain, the change in division Jaccard would be (0.032 − 0.002) / 0.1 = 0.30. The same displayed Public gain supports different estimates depending on the assumed edge contribution.
 

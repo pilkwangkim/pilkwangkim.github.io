@@ -4,7 +4,7 @@
 <defs><marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 11 6 L 1 11 Z" fill="context-stroke"/></marker></defs>
 <rect width="600" height="1280" fill="#fbfcfb"/>
 <text x="30.00" y="46.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="31" font-weight="500" fill="#203649" text-anchor="start">Confinement and dispersion</text>
-<text x="30.00" y="88.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#657887" text-anchor="start">W = 10 nm · H = 8 nm · m* = 0.19m₀</text>
+<text x="30.00" y="88.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#657887" text-anchor="start">W = 10 nm, H = 8 nm, m* = 0.19m₀</text>
 <text x="30.00" y="141.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="500" fill="#203649" text-anchor="start">(a) Transverse probability density</text>
 <text x="30.00" y="600.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="400" fill="#657887" text-anchor="start">4/(WH) = 0.050 nm⁻²</text>
 <text x="30.00" y="645.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="400" fill="#657887" text-anchor="start">∫ |φ<tspan baseline-shift="sub" font-size="72%">n</tspan>|² dy dz = 1</text>

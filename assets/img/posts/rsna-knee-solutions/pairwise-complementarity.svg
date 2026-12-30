@@ -390,7 +390,7 @@ z
 " clip-path="url(#pcca0784065)" style="fill: #dcecee; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
-    <text style="font-weight: 700; font-size: 20px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #183344" x="42.8112" y="177.319025" transform="rotate(-0 42.8112 177.319025)">A · Complementary errors</text>
+    <text style="font-weight: 700; font-size: 20px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #183344" x="42.8112" y="177.319025" transform="rotate(-0 42.8112 177.319025)">A - Complementary errors</text>
    </g>
    <g id="text_2">
     <text style="font-weight: 700; font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #183344" x="134.01504" y="218.976152" transform="rotate(-0 134.01504 218.976152)">Base</text>
@@ -513,7 +513,7 @@ z
     <text style="font-weight: 700; font-size: 18px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #277f85" x="723.69504" y="323.186139" transform="rotate(-0 723.69504 323.186139)">AUC 1.00</text>
    </g>
    <g id="text_42">
-    <text style="font-weight: 700; font-size: 20px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #183344" x="42.8112" y="374.138225" transform="rotate(-0 42.8112 374.138225)">B · A shared hard negative</text>
+    <text style="font-weight: 700; font-size: 20px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #183344" x="42.8112" y="374.138225" transform="rotate(-0 42.8112 374.138225)">B - A shared hard negative</text>
    </g>
    <g id="text_43">
     <text style="font-weight: 700; font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #183344" x="134.01504" y="415.795352" transform="rotate(-0 134.01504 415.795352)">Base</text>
@@ -643,10 +643,10 @@ z
    <text style="font-weight: 700; font-size: 25px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #183344" x="47.52" y="70.836094" transform="rotate(-0 47.52 70.836094)">The same component AUC, different ensemble outcomes</text>
   </g>
   <g id="text_85">
-   <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526572" x="47.52" y="106.437656" transform="rotate(-0 47.52 106.437656)">Assumed four-study examples · two positives, two negatives</text>
+   <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526572" x="47.52" y="106.437656" transform="rotate(-0 47.52 106.437656)">Assumed four-study examples, two positives, two negatives</text>
   </g>
   <g id="text_86">
-   <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526572" x="47.52" y="565.632" transform="rotate(-0 47.52 565.632)">Pair credit: 1 = correct order   ·   0.5 = tie   ·   0 = reversed</text>
+   <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526572" x="47.52" y="565.632" transform="rotate(-0 47.52 565.632)">Pair credit: 1 = correct order, 0.5 = tie, 0 = reversed</text>
   </g>
  </g>
  <defs>

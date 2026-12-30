@@ -177,7 +177,7 @@
   }
   register('search-dfs-maze', ctx => {
     setup(ctx);
-    const size = ctx.control('Maze size', 'Maze 크기', { type: 'select', value: '6x4', options: [{ value: '4x4', en: '4 × 4 — tiny', ko: '4 × 4 · 작게' }, { value: '6x4', en: '6 × 4 — explore', ko: '6 × 4 · 기본' }, { value: '7x5', en: '7 × 5 — longer stack', ko: '7 × 5 · 더 긴 stack' }] });
+    const size = ctx.control('Maze size', 'Maze 크기', { type: 'select', value: '6x4', options: [{ value: '4x4', en: '4 × 4 (tiny)', ko: '4 × 4 (작게)' }, { value: '6x4', en: '6 × 4 (explore)', ko: '6 × 4 (기본)' }, { value: '7x5', en: '7 × 5 (longer stack)', ko: '7 × 5 (더 긴 stack)' }] });
     const seed = ctx.control('Random seed', 'Random seed', { type: 'number', value: 17, min: 0, max: 999999, step: 1 });
     const visitedMetric = ctx.metric('Visited / all cells', '방문한 cell / 전체'), stackMetric = ctx.metric('Stack depth / backtracks', 'Stack 깊이 / backtrack'), routeMetric = ctx.metric('Your route / unique route', '내 경로 / 유일한 경로');
     let maze, cells = [], signature = '', player = [0], revealed = false, message = '';
@@ -220,8 +220,8 @@
         cell.setAttribute('aria-label', `${coordinate(u)}${u === 0 ? ', start' : u === n - 1 ? ', goal' : ''}; ${maze.visited.has(u) ? 'visited' : 'unvisited'}`);
       });
       visitedMetric.textContent = `${maze.visited.size} / ${n}`; stackMetric.textContent = `${maze.stack.length} / ${maze.backtracks}`;
-      const unique = maze.done ? mazeRoute(maze) : []; routeMetric.textContent = `${maze.done ? player.length - 1 : '—'} / ${unique.length ? unique.length - 1 : '—'}`;
-      phase.textContent = maze.done ? ctx.text('Maze ready — click a passage from S toward G.', 'Maze 완성 · S에서 G까지 직접 이동해 보세요.') : ctx.text('Construction: DFS removes walls, not a route search.', '생성 중 · DFS로 벽을 없애고 있습니다. 경로 탐색과는 다릅니다.');
+      const unique = maze.done ? mazeRoute(maze) : []; routeMetric.textContent = `${maze.done ? player.length - 1 : '-'} / ${unique.length ? unique.length - 1 : '-'}`;
+      phase.textContent = maze.done ? ctx.text('Maze ready. Click a passage from S toward G.', 'Maze가 완성됐습니다. S에서 G까지 직접 이동해 보세요.') : ctx.text('Construction: DFS removes walls, not a route search.', 'Maze를 만드는 중입니다. DFS로 벽을 없애고 있습니다. 경로 탐색과는 다릅니다.');
       trace.replaceChildren(label(ctx, 'Stack bottom → top (last 10 cells)', 'Stack 바닥 → 꼭대기 (마지막 10개)'), pills(ctx, maze.stack.slice(-10).map(coordinate)));
       const e = maze.event;
       note.textContent = maze.done ? ctx.text(`${n - 1} passages connect ${n} cells: one simple route joins every pair. Step/backtrack actions: ${maze.steps}.`, `${n}개 cell을 ${n - 1}개 통로로 연결했습니다. 어떤 두 cell 사이에도 simple route가 하나뿐입니다. DFS 동작은 ${maze.steps}번입니다.`) : e.type === 'carve' ? ctx.text(`Unvisited neighbor ${coordinate(e.to)}: carve one wall and push it.`, `아직 방문하지 않은 ${coordinate(e.to)} 쪽 벽을 없애고 stack에 넣습니다.`) : e.type === 'backtrack' ? ctx.text(`No unvisited neighbor at ${coordinate(e.from)}: pop and return.`, `${coordinate(e.from)}에는 방문하지 않은 이웃이 없어 pop하고 돌아갑니다.`) : ctx.text('Every wall starts closed. Choose Step DFS to carve the first passage.', '처음에는 모든 벽이 닫혀 있습니다. DFS 한 단계를 눌러 첫 통로를 만드세요.');
@@ -246,7 +246,7 @@
     let solver, manual = [], mode = 'manual', cells = [], signature = '', warning = '', rejected = null, selectedSolution = null;
     const phase = ctx.el('p', { class: 'su-phase' }), board = ctx.el('div', { class: 'su-queen-board', role: 'grid', 'aria-label': ctx.text('N-Queens constraint board', 'N-Queens constraint board') }), detail = ctx.el('p', { class: 'su-caption' });
     const gallery = ctx.el('div', { class: 'su-saved-solutions', hidden: true }), galleryOptions = ctx.el('div', { class: 'su-solution-grid', role: 'group', 'aria-label': ctx.text('Saved queen solutions', '저장한 Queen 배치') });
-    gallery.append(label(ctx, 'Saved solutions — choose a placement to inspect', '저장한 해 · 배치를 골라 확인하세요.'), galleryOptions);
+    gallery.append(label(ctx, 'Choose a saved solution to inspect', '저장한 해에서 배치를 골라 확인하세요.'), galleryOptions);
     ctx.view.append(phase, board, pills(ctx, [ctx.text('♛: queen', '♛: Queen'), ctx.text('·: safe in next column', '·: 다음 column에서 안전'), ctx.text('×: pruned square', '×: 놓을 수 없음')]), detail, gallery);
     const animation = clock(ctx, () => { mode = 'solver'; solver.step(); }, paint, () => solver.done);
     function rows() { return mode === 'manual' ? manual : selectedSolution !== null ? solver.solutions[selectedSolution] : solver.event.type === 'solution' ? solver.event.rows : solver.rows; }
@@ -290,9 +290,9 @@
         animation.stop(); selectedSolution = Number(value); warning = ''; rejected = null; paint(); galleryOptions.children[selectedSolution]?.focus();
       });
       queensMetric.textContent = `${placed.length} / ${solver.n}`; trialsMetric.textContent = `${solver.checked} / ${solver.pruned}`; solutionsMetric.textContent = `${solver.solutions.length} / ${solver.backtracks}`;
-      phase.textContent = mode === 'manual' ? next === solver.n ? ctx.text('Solved! No queens attack one another.', '성공! 서로 공격하는 Queen이 없습니다.') : ctx.text(`Your turn — choose a safe square in column ${next + 1}.`, `직접 도전 · ${next + 1}번째 column의 안전한 칸을 고르세요.`) : selectedSolution !== null ? ctx.text(`Saved solution ${selectedSolution + 1} of ${solver.solutions.length}: [${placed.map(r => r + 1).join(', ')}].`, `저장한 해 ${selectedSolution + 1} / ${solver.solutions.length}: [${placed.map(r => r + 1).join(', ')}].`) : ctx.text(`DFS state: [${placed.map(r => r + 1).join(', ')}] — row per column, numbered from 1.`, `DFS state: [${placed.map(r => r + 1).join(', ')}] · 각 column의 row를 1부터 적었습니다.`);
+      phase.textContent = mode === 'manual' ? next === solver.n ? ctx.text('Solved! No queens attack one another.', '성공! 서로 공격하는 Queen이 없습니다.') : ctx.text(`Your turn. Choose a safe square in column ${next + 1}.`, `${next + 1}번째 column의 안전한 칸을 고르세요.`) : selectedSolution !== null ? ctx.text(`Saved solution ${selectedSolution + 1} of ${solver.solutions.length}: [${placed.map(r => r + 1).join(', ')}].`, `저장한 해 ${selectedSolution + 1} / ${solver.solutions.length}: [${placed.map(r => r + 1).join(', ')}].`) : ctx.text(`DFS state: [${placed.map(r => r + 1).join(', ')}] - row per column, numbered from 1.`, `DFS state: [${placed.map(r => r + 1).join(', ')}], 각 column의 row를 1부터 적었습니다.`);
       detail.textContent = mode === 'manual' ? ctx.text('A dead end is useful: undo one queen and try another row. The solver starts independently from the empty board.', '더 놓을 칸이 없으면 Queen 하나를 되돌리고 다른 row를 골라 보세요. Solver는 빈 board에서 별도로 시작합니다.') : selectedSolution !== null ? ctx.text(`Read-only saved placement, not the current DFS stack. The list gives each column's row, numbered from 1. ${solver.done ? 'Choose another saved solution to compare; the search is complete.' : 'Step DFS or Run returns to the paused search without changing its counts.'}`, `현재 DFS stack이 아니라 저장한 배치입니다. 각 column의 row를 1부터 적었습니다. ${solver.done ? '다른 해를 골라 비교해 보세요. 탐색은 이미 끝났습니다.' : 'DFS 한 단계나 실행을 누르면 멈춘 탐색을 이어 갑니다. 배치를 보는 동안 탐색 횟수는 바뀌지 않습니다.'}`) : event.type === 'reject' ? ctx.text(`Check (${event.row + 1},${event.column + 1}): reject a ${event.conflict.type} conflict before creating any descendants.`, `(${event.row + 1},${event.column + 1}) 후보는 ${event.conflict.type === 'row' ? 'row' : 'diagonal'}가 겹칩니다. 그 아래 state는 만들지 않습니다.`) : event.type === 'place' ? ctx.text(`Safe row ${event.row + 1}: push a queen and descend to the next column.`, `${event.row + 1}번째 row는 안전합니다. Queen을 놓고 다음 column으로 내려갑니다.`) : event.type === 'solution' ? ctx.text(`Solution ${solver.solutions.length}: save this complete placement; the next step continues backtracking.`, `${solver.solutions.length}번째 해를 저장했습니다. 다음 단계에서는 backtracking을 계속합니다.`) : event.type === 'backtrack' ? ctx.text('All rows tried in this column: remove the previous queen and resume its next row.', '이 column의 row를 모두 검사했습니다. 이전 Queen을 되돌리고 다음 row를 검사합니다.') : ctx.text('Each step checks one candidate or makes one return; no unsafe partial placement is expanded.', '한 단계마다 후보 하나를 검사하거나 한 번 되돌아갑니다. 충돌하는 partial placement에서는 더 내려가지 않습니다.');
-      ctx.status.textContent = warning || (mode === 'solver' && solver.done ? ctx.text(`Search exhausted: ${solver.solutions.length} solutions. Counts include rotated and reflected placements separately.`, `탐색을 마쳤습니다. 해는 ${solver.solutions.length}개입니다. 회전·대칭으로 겹치는 배치도 각각 셉니다.`) : ctx.text('Search state is a partial placement, not a chessboard square. DFS explores the decision tree; constraints prune branches.', 'Search state는 체스판의 칸이 아니라 Queen의 partial placement입니다. DFS로 decision tree를 탐색하고 constraint로 branch를 줄입니다.'));
+      ctx.status.textContent = warning || (mode === 'solver' && solver.done ? ctx.text(`Search exhausted: ${solver.solutions.length} solutions. Counts include rotated and reflected placements separately.`, `탐색을 마쳤습니다. 해는 ${solver.solutions.length}개입니다. 회전이나 대칭으로 겹치는 배치도 각각 셉니다.`) : ctx.text('Search state is a partial placement, not a chessboard square. DFS explores the decision tree; constraints prune branches.', 'Search state는 체스판의 칸이 아니라 Queen의 partial placement입니다. DFS로 decision tree를 탐색하고 constraint로 branch를 줄입니다.'));
     }
     ctx.onReset(resetBoard);
     ctx.onChange(() => { if (signature !== size.value) resetBoard(); paint(); });
@@ -313,7 +313,7 @@
     let preset, chain, search, reference, signature = '', message = '';
     const challenge = ctx.el('p', { class: 'su-phase' }), route = ctx.el('div'), moves = ctx.el('div', { class: 'su-word-options' }), solution = ctx.el('div'), layers = ctx.el('div', { class: 'su-layers' }), queue = ctx.el('p', { class: 'su-caption' });
     const dictionary = ctx.el('details', { class: 'su-dictionary' }, ctx.el('summary', {}, ctx.text('Show the complete dictionary', '전체 dictionary 보기'))), words = ctx.el('div'); dictionary.append(words);
-    ctx.view.append(challenge, route, label(ctx, 'Choose one neighboring word:', '한 글자만 다른 word를 고르세요.'), moves, solution, label(ctx, 'BFS layers — blue frontier; gray expanded', 'BFS layer · 파랑은 frontier, 회색은 expanded'), layers, queue, dictionary);
+    ctx.view.append(challenge, route, label(ctx, 'Choose one neighboring word:', '한 글자만 다른 word를 고르세요.'), moves, solution, label(ctx, 'BFS layers - blue frontier; gray expanded', 'BFS layer에서 파랑은 frontier, 회색은 expanded'), layers, queue, dictionary);
     const animation = clock(ctx, () => search.step(), paint, () => search.done);
     function resetWords() { animation.stop(); preset = wordPresets.find(p => p.id === presetField.value); if (!preset) throw new Error('Unknown word preset'); signature = preset.id; chain = [preset.start]; search = wordBFS(preset); reference = wordBFS(preset).run(); message = ''; }
     ctx.button('Undo move', '한 번 되돌리기', () => { if (chain.length > 1) chain.pop(); message = ''; paint(); });
@@ -323,7 +323,7 @@
     ctx.button('Reveal shortest chain', '최단 chain 보기', () => { animation.stop(); search.run(); paint(); });
     function paint() {
       const current = chain[chain.length - 1], won = current === preset.goal;
-      challenge.textContent = ctx.text(`${preset.start} → ${preset.goal}: replace one letter per move.`, `${preset.start} → ${preset.goal} · 한 번에 한 글자만 바꾸세요.`);
+      challenge.textContent = ctx.text(`${preset.start} → ${preset.goal}: replace one letter per move.`, `${preset.start} → ${preset.goal} - 한 번에 한 글자만 바꾸세요.`);
       route.replaceChildren(routeView(ctx, chain));
       choiceButtons(ctx, moves, wordNeighbors(preset.words, current).map(w => ({ value: w, en: w })), '', w => { if (chain.length > 40) { message = ctx.text('40 moves reached. Restart or undo to continue.', '40번까지 이동했습니다. 되돌리거나 처음부터 다시 시작하세요.'); } else { chain.push(w); message = ''; } paint(); });
       words.replaceChildren(pills(ctx, preset.words));
@@ -353,7 +353,7 @@
     const movesMetric = ctx.metric('Your actions / minimum', '내 동작 / 최소 동작'), stateMetric = ctx.metric('Current state (A, B)', '현재 state (A, B)'), bfsMetric = ctx.metric('BFS expanded / frontier', 'BFS expanded / frontier');
     let preset, history, search, reference, signature = '', message = '';
     const challenge = ctx.el('p', { class: 'su-phase' }), vessels = ctx.el('div', { class: 'su-vessels' }), actions = ctx.el('div', { class: 'su-jug-actions' }), route = ctx.el('div'), solution = ctx.el('div'), layers = ctx.el('div', { class: 'su-layers' });
-    ctx.view.append(challenge, vessels, actions, route, solution, label(ctx, 'BFS layers — states are pairs of volumes', 'BFS layer · state는 두 volume의 쌍'), layers);
+    ctx.view.append(challenge, vessels, actions, route, solution, label(ctx, 'BFS layers - states are pairs of volumes', 'BFS layer에서 state는 두 volume의 쌍'), layers);
     const animation = clock(ctx, () => search.step(), paint, () => search.done);
     function resetJugs() { animation.stop(); preset = jugPresets.find(p => p.id === presetField.value); if (!preset) throw new Error('Unknown jug preset'); signature = preset.id; history = [{ state: [0, 0], action: null }]; search = jugBFS(preset); reference = jugBFS(preset).run(); message = ''; }
     ctx.button('Undo action', '한 번 되돌리기', () => { if (history.length > 1) history.pop(); message = ''; paint(); });
@@ -366,7 +366,7 @@
       const svg = ctx.svg('svg', { viewBox: '0 0 120 172', role: 'img', 'aria-label': `${name}: ${volume} L / ${capacity} L`, class: 'su-jug-svg' });
       svg.append(ctx.svg('rect', { x: 15, y: waterTop, width: 90, height: height * volume / capacity, rx: 0, class: 'su-water' }), ctx.svg('path', { d: `M15,${top}V154H105V${top}`, class: 'su-jug-outline' }));
       for (let v = 1; v < capacity; v++) svg.append(ctx.svg('line', { x1: 15, x2: 24, y1: 154 - height * v / capacity, y2: 154 - height * v / capacity, class: 'su-jug-tick' }));
-      return ctx.el('div', { class: 'su-vessel' }, [ctx.el('strong', {}, `${name} · ${capacity} L`), svg, ctx.el('output', {}, `${volume} L`)]);
+      return ctx.el('div', { class: 'su-vessel' }, [ctx.el('strong', {}, `${name} (${capacity} L)`), svg, ctx.el('output', {}, `${volume} L`)]);
     }
     function actionName(id) { return ctx.text(...jugActionNames[id]); }
     function paint() {

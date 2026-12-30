@@ -109,15 +109,15 @@ x, y = peaks(records[-1])
 fig, ax = plt.subplots(figsize=(10, 4.8))
 ax.vlines(x, 0, y, color=TEAL, lw=2.7)
 ax.set(xlim=(45, 207), ylim=(0, 1.24), xlabel="Mass-to-charge ratio (m/z)", ylabel="Relative intensity")
-ax.set_title("Caffeine · measured HCD spectrum · EA030312", loc="left", fontsize=18, pad=18)
-for mz, xytext, label in [(138.0662,(149,1.09),"138.0662 · base peak"),
-                          (110.0713,(86,.60),"110.0713 · 0.2148"),
-                          (195.0878,(175,.43),"195.0878 · 0.1056")]:
+ax.set_title("Caffeine - measured HCD spectrum - EA030312", loc="left", fontsize=18, pad=18)
+for mz, xytext, label in [(138.0662,(149,1.09),"138.0662 (base peak)"),
+                          (110.0713,(86,.60),"110.0713 (0.2148)"),
+                          (195.0878,(175,.43),"195.0878 (0.1056)")]:
     i=np.argmin(abs(x-mz))
     ax.annotate(label, xy=(x[i],y[i]), xytext=xytext, ha="center", fontsize=11,
                 arrowprops={"arrowstyle":"->","color":GREY})
 ax.grid(axis="y", alpha=.2)
-fig.text(.125,-.03,"[M+H]+ · LTQ Orbitrap XL · 75% nominal CE (not eV) · Eawag / MassBank, CC BY",fontsize=10,color=GREY)
+fig.text(.125,-.03,"[M+H]+ - LTQ Orbitrap XL, 75% nominal CE (not eV) - Eawag / MassBank, CC BY",fontsize=10,color=GREY)
 save(fig,"spectrum-anatomy")
 
 fig, ax = plt.subplots(figsize=(10, 4.8))
@@ -172,7 +172,7 @@ for ax,record,color in zip(axes,records,[TEAL,"#4675a0",CORAL]):
     x,y=peaks(record)
     ax.vlines(x,0,y,color=color,lw=2.5)
     ax.set(ylim=(0,1.2),yticks=[0,.5,1],xlim=(45,207))
-    ax.set_title(f'{record["accession"].split("-")[-1]} · {record["source_collision_energy"]} CE',loc="left",fontsize=13)
+    ax.set_title(f'{record["accession"].split("-")[-1]} - {record["source_collision_energy"]} CE',loc="left",fontsize=13)
     for mz in [110.0713,138.0662,195.0877]:
         ax.axvline(mz,color=GREY,lw=.7,ls=":",alpha=.4)
 axes[0].annotate("Precursor ≈195.0877",xy=(195.0877,1),xytext=(149,1.08),arrowprops={"arrowstyle":"->","color":GREY},fontsize=10)
@@ -182,7 +182,7 @@ axes[-1].set_xlabel("Mass-to-charge ratio (m/z)")
 fig.supylabel("Relative intensity (base peak = 1 in each record)",fontsize=12)
 fig.suptitle("One measured molecule, three collision conditions",fontsize=18,y=1.02)
 fig.subplots_adjust(hspace=.53)
-fig.text(.12,.015,"Caffeine · HCD · LTQ Orbitrap XL · Eawag / MassBank, CC BY. Percent CE is not converted to eV.",fontsize=10,color=GREY)
+fig.text(.12,.015,"Caffeine, HCD, LTQ Orbitrap XL - Eawag / MassBank, CC BY. Percent CE is not converted to eV.",fontsize=10,color=GREY)
 save(fig,"collision-energy-series")
 
 
@@ -293,7 +293,7 @@ ax.set(yticks=[1,0],yticklabels=["T4 run","CPU run"],xlabel="Elapsed wall-clock 
 ax.set_title("Measured notebook intervals: most work is not isolated GPU inference",loc="left",fontsize=16,pad=22)
 ax.legend(loc="upper left",bbox_to_anchor=(0,-.22),frameon=False,ncol=2,fontsize=10)
 fig.subplots_adjust(bottom=.32)
-fig.text(.125,-.015,"Existing v1/v2 logs · visible input only · intervals mix several operations; totals rounded to 0.1 min.",fontsize=10,color=GREY)
+fig.text(.125,-.015,"Existing v1/v2 logs - visible input only - intervals mix several operations; totals rounded to 0.1 min.",fontsize=10,color=GREY)
 save(fig,"runtime-breakdown")
 
 

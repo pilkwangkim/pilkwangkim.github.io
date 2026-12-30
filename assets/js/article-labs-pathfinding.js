@@ -66,7 +66,7 @@
     throw new Error('Unknown heuristic');
   }
   function parsePriority(source) {
-    if (typeof source !== 'string' || source.length > 80 || !source.trim()) throw new Error('Use 1–80 characters.');
+    if (typeof source !== 'string' || source.length > 80 || !source.trim()) throw new Error('Use 1-80 characters.');
     const tokens = []; let i = 0;
     while (i < source.length) {
       if (/\s/.test(source[i])) { i++; continue; }
@@ -226,7 +226,7 @@
       if (!['pop', 'discovery'].includes(options.goalCheck)) throw new Error('Choose where to test the goal.');
       const { edges, h, start, goal } = materializeCodeCase(test), best = Array(edges.length).fill(Infinity), expandedBefore = new Set();
       const limit = options.popLimit === undefined ? 5000 : options.popLimit;
-      if (!Number.isInteger(limit) || limit < 1 || limit > 5000) throw new Error('Pop limit must be within 1–5000.');
+      if (!Number.isInteger(limit) || limit < 1 || limit > 5000) throw new Error('Pop limit must be within 1-5000.');
       let sequence = 0;
       const heap = new Heap((a, b) => a.f - b.f || a.h - b.h || a.sequence - b.sequence);
       const insert = (u, g) => heap.push({ u, g, h: h[u], f: priority(g, h[u]), sequence: sequence++ });
@@ -275,8 +275,8 @@
   function mapLab(ctx, traversal) {
     ctx.root.classList.add('pf-lab', 'al-workshop');
     const preset = ctx.control('Map preset', 'Map 예제', { type: 'select', value: traversal ? 'branch' : 'weighted', options: traversal ? presetOptions.filter(x => ['branch', 'open', 'blocked'].includes(x.value)) : presetOptions });
-    const algorithm = ctx.control('Algorithm', 'Algorithm', { type: 'select', value: traversal ? 'dfs' : 'astar', options: (traversal ? ['dfs', 'bfs'] : ['bfs', 'dijkstra', 'greedy', 'astar']).map(value => ({ value, en: { dfs: 'DFS — stack', bfs: 'BFS — queue', dijkstra: 'Dijkstra — g', greedy: 'Greedy — h', astar: 'A* — g + w h' }[value] })) });
-    const movement = traversal ? null : ctx.control('Allowed moves', '이동 방향', { type: 'select', value: '4', options: [{ value: '4', en: '4 directions', ko: '4방향' }, { value: '8', en: '8 directions; no corner cutting', ko: '8방향 · corner cutting 금지' }] });
+    const algorithm = ctx.control('Algorithm', 'Algorithm', { type: 'select', value: traversal ? 'dfs' : 'astar', options: (traversal ? ['dfs', 'bfs'] : ['bfs', 'dijkstra', 'greedy', 'astar']).map(value => ({ value, en: { dfs: 'DFS - stack', bfs: 'BFS - queue', dijkstra: 'Dijkstra - g', greedy: 'Greedy - h', astar: 'A* - g + w h' }[value] })) });
+    const movement = traversal ? null : ctx.control('Allowed moves', '이동 방향', { type: 'select', value: '4', options: [{ value: '4', en: '4 directions', ko: '4방향' }, { value: '8', en: '8 directions; no corner cutting', ko: '8방향 (corner cutting 금지)' }] });
     const hChoice = traversal ? null : ctx.control('Heuristic h', 'Heuristic h', { type: 'select', value: 'manhattan', options: ['manhattan', 'euclidean', 'octile', 'zero'].map(value => ({ value, en: value === 'zero' ? 'Zero (h = 0)' : value[0].toUpperCase() + value.slice(1) })) });
     const weight = traversal ? null : ctx.control('Heuristic multiplier w', 'Heuristic 계수 w', { type: 'range', min: 0, max: 3, step: .25, value: 1 });
     const edit = ctx.control('Click / Enter action', '클릭 / Enter 동작', { type: 'select', value: 'inspect', options: [
@@ -286,8 +286,8 @@
     const expanded = ctx.metric('Expanded / reopened', 'Expanded / reopened'), frontierMetric = ctx.metric('Frontier / peak', 'Frontier / 최댓값'), cost = ctx.metric('Route cost / optimal', '경로 비용 / 최적 비용');
     const detail = ctx.el('p', { class: 'pf-detail' });
     const board = ctx.el('div', { class: 'pf-board', role: 'grid', 'aria-label': ctx.text('Editable pathfinding grid', '수정 가능한 pathfinding grid') });
-    const boardScroll = ctx.el('div', { class: 'pf-grid-scroll', role: 'region', tabindex: '0', 'aria-label': ctx.text('Pathfinding map; scroll sideways on narrow screens', 'Pathfinding map · 좁은 화면에서는 좌우로 스크롤') }, board);
-    const legend = ctx.el('div', { class: 'pf-legend' }, [['frontier', 'F · frontier'], ['expanded', '· · expanded'], ['current', '@ · current'], ['path', 'P · path'], ['wall', '# · wall'], ['terrain', '5 · terrain']].map(([type, label]) => ctx.el('span', { class: `pf-key pf-${type}` }, label)));
+    const boardScroll = ctx.el('div', { class: 'pf-grid-scroll', role: 'region', tabindex: '0', 'aria-label': ctx.text('Pathfinding map; scroll sideways on narrow screens', 'Pathfinding map (좁은 화면에서는 좌우로 스크롤)') }, board);
+    const legend = ctx.el('div', { class: 'pf-legend' }, [['frontier', 'F (frontier)'], ['expanded', '· (expanded)'], ['current', '@ (current)'], ['path', 'P (path)'], ['wall', '# (wall)'], ['terrain', '5 (terrain)']].map(([type, label]) => ctx.el('span', { class: `pf-key pf-${type}` }, label)));
     const frontierView = ctx.el('div', { class: 'pf-frontier-view' });
     const instruction = ctx.el('p', { class: 'pf-instruction' }, ctx.text('Arrow keys move keyboard focus; Enter or Space applies the selected action. On narrow screens, scroll the map sideways. Any map or search-setting change restarts the search. S/G may share a cell.', '방향키로 cell을 선택하고 Enter나 Space로 위 동작을 적용하세요. 좁은 화면에서는 map을 좌우로 스크롤할 수 있습니다. Map이나 탐색 조건을 바꾸면 처음부터 다시 탐색합니다. S와 G를 같은 cell에 둘 수도 있습니다.'));
     ctx.view.append(boardScroll, legend, detail, frontierView, instruction);
@@ -349,7 +349,7 @@
       });
       const reference = runSearch(map, { algorithm: 'dijkstra', movement: moves, heuristic: moves === 8 ? 'octile' : 'manhattan' });
       expanded.textContent = `${search.expanded} / ${search.reopened}`; frontierMetric.textContent = `${search.frontier.size} / ${search.maxFrontier}`;
-      cost.textContent = `${search.found ? fmt(search.cost) : '—'} / ${fmt(reference.cost)}`;
+      cost.textContent = `${search.found ? fmt(search.cost) : '-'} / ${fmt(reference.cost)}`;
       const g = search.g[selected], h = search.h(selected), priority = Number.isFinite(g) ? search.priority(g, h) : Infinity;
       const ordered = ['dfs', 'bfs'].includes(algorithm.value), orderLabel = algorithm.value === 'dfs' ? 'LIFO' : 'FIFO';
       detail.textContent = ctx.text(`Selected ${coordinate(selected)}: g=${fmt(g)}, h=${fmt(h)}, ${ordered ? `order=${orderLabel} (g/h unused)` : `priority=${fmt(priority)}`}. Terrain=${map.cells[selected] || 'wall'}.`, `선택 ${coordinate(selected)}: g=${fmt(g)}, h=${fmt(h)}, ${ordered ? `순서=${orderLabel} (g/h 미사용)` : `priority=${fmt(priority)}`}. Terrain=${map.cells[selected] || '벽'}.`);
@@ -398,7 +398,7 @@
         ctx.status.textContent = ctx.text('Only the arithmetic expression runs. A green result on three maps is a test outcome, not a proof that this formula is optimal on every graph.', '입력한 산술식만 실행합니다. 예제 세 개에서 비용이 일치해도 모든 graph에서 최적이라는 증명은 아닙니다.');
         formula.setAttribute('aria-invalid', 'false');
       } catch (error) {
-        result.textContent = '—'; output.replaceChildren(); formula.setAttribute('aria-invalid', 'true');
+        result.textContent = '-'; output.replaceChildren(); formula.setAttribute('aria-invalid', 'true');
         ctx.status.textContent = ctx.text(`Expression rejected: ${error.message}`, `수식을 실행할 수 없습니다: ${error.message}`);
       }
     }
@@ -468,7 +468,7 @@
         const correct = answers[index] === q.answer;
         feedback.append(ctx.el('div', { class: 'pf-answer' }, [ctx.el('strong', {}, correct ? ctx.text('Correct', '정답입니다') : ctx.text('Recheck the given conditions', '조건을 다시 확인해 보세요')), ctx.el('p', {}, translated(ctx, q.explanation)), ctx.el('p', { class: 'pf-exercise-followup' }, translated(ctx, q.followup))]));
       }
-      ctx.status.textContent = ctx.text('Each diagram, question and explanation stay together. Choose an answer for immediate feedback; Previous/Next keeps your answers. Reset clears all five.', '그림과 질문, 해설을 한곳에서 확인할 수 있습니다. 답을 고르면 바로 해설이 나옵니다. 이전·다음 문제로 이동해도 고른 답은 유지되고, 초기값으로 돌아가면 모두 지워집니다.');
+      ctx.status.textContent = ctx.text('Each diagram, question and explanation stay together. Choose an answer for immediate feedback; Previous/Next keeps your answers. Reset clears all five.', '그림과 질문, 해설을 한곳에서 확인할 수 있습니다. 답을 고르면 바로 해설이 나옵니다. 앞뒤 문제로 이동해도 고른 답은 유지되고, 초기값으로 돌아가면 모두 지워집니다.');
     }
     const previous = ctx.button('Previous exercise', '이전 문제', () => { choose.value = String(Math.max(0, Number(choose.value) - 1)); render(); });
     const next = ctx.button('Next exercise', '다음 문제', () => { choose.value = String(Math.min(questions.length - 1, Number(choose.value) + 1)); render(); });
@@ -512,7 +512,7 @@
     const goal = ctx.control('3. Goal-check location', '3. Goal을 확인할 위치', { type: 'select', value: '', options: [{ value: '', en: 'Choose a location', ko: '위치 선택' }, { value: 'pop', en: 'After a valid minimum-priority pop', ko: '유효한 최소 priority pop 직후' }, { value: 'discovery', en: 'As soon as a relaxation discovers the goal', ko: '갱신 중 goal을 발견한 즉시' }] });
     const passed = ctx.metric('Tests passed', '통과한 테스트'), costCount = ctx.metric('Correct costs', '비용이 맞는 테스트');
     const code = ctx.el('code'), hint = ctx.el('p', { class: 'pf-exercise-hint' }), output = ctx.el('div', { class: 'pf-code-results', 'aria-live': 'polite' });
-    const skeleton = ctx.el('details', { class: 'pf-code-scaffold' }, [ctx.el('summary', {}, ctx.text('Python scaffold — view the three edits in context', 'Python 코드에서 세 빈칸의 위치 확인하기')), ctx.el('pre', {}, code)]);
+    const skeleton = ctx.el('details', { class: 'pf-code-scaffold' }, [ctx.el('summary', {}, ctx.text('View all three edits in the Python scaffold', 'Python 코드에서 세 빈칸의 위치 확인하기')), ctx.el('pre', {}, code)]);
     ctx.view.append(diagram.figure, ctx.el('p', { class: 'pf-exercise-prompt' }, ctx.text('Complete three blanks in astar_cost(graph, start, goal, h). Return the least cost, or None if no route exists. The fixed scaffold already rejects stale entries and reinserts improved states.', 'astar_cost(graph, start, goal, h)의 빈칸 세 개를 채워 보세요. 최소 비용을 반환하고, 경로가 없으면 None을 반환해야 합니다. 오래된 entry를 건너뛰고 개선된 state를 다시 넣는 부분은 이미 작성되어 있습니다.')), skeleton, hint, output);
     let rows = null, showHint = false, lastDraft = '';
     const draft = () => JSON.stringify([priority.value, relaxation.value, goal.value]);
@@ -521,13 +521,13 @@
       code.textContent = coding.starter.join('\n').split('TODO_PRIORITY').join(priority.value || 'TODO_PRIORITY').split('TODO_RELAXATION').join(relaxation.value || 'TODO_RELAXATION').split('TODO_GOAL_CHECK').join(goal.value || 'TODO_GOAL_CHECK');
       hint.textContent = showHint ? ctx.text('The priority needs both the cost already paid and an admissible estimate of what remains. Propagate only a genuinely smaller g. Accept the goal only after rejecting stale entries and removing a valid minimum-priority candidate.', 'Priority에는 이미 든 비용과 남은 비용의 admissible 추정값을 함께 써야 합니다. g가 실제로 작아졌을 때만 갱신하고, 오래된 entry를 걸러 낸 뒤 유효한 최소 priority 후보로 goal을 꺼냈을 때 종료해 보세요.') : '';
       output.replaceChildren();
-      passed.textContent = rows ? `${rows.filter(row => row.passed).length} / ${rows.length}` : '—';
-      costCount.textContent = rows ? `${rows.filter(row => row.costPassed).length} / ${rows.length}` : '—';
-      if (!rows) { ctx.status.textContent = ctx.text('Fill the three blanks, then run. The browser executes only these restricted Python-syntax fragments, not arbitrary Python. Edit and run the full function in the downloadable notebook.', '세 빈칸을 채운 뒤 테스트를 실행해 보세요. 브라우저에서는 제한된 Python 문법의 수식·비교식과 선택한 종료 조건만 실행합니다. 전체 함수를 직접 수정하고 실행하려면 내려받은 notebook을 사용하세요.'); return; }
+      passed.textContent = rows ? `${rows.filter(row => row.passed).length} / ${rows.length}` : '-';
+      costCount.textContent = rows ? `${rows.filter(row => row.costPassed).length} / ${rows.length}` : '-';
+      if (!rows) { ctx.status.textContent = ctx.text('Fill the three blanks, then run. The browser executes only these restricted Python-syntax fragments, not arbitrary Python. Edit and run the full function in the downloadable notebook.', '세 빈칸을 채운 뒤 테스트를 실행해 보세요. 브라우저에서는 제한된 Python 문법의 수식, 비교식, 선택한 종료 조건만 실행합니다. 전체 함수를 직접 수정하고 실행하려면 내려받은 notebook을 사용하세요.'); return; }
       const cost = value => value === null ? 'None' : String(value);
-      output.append(ctx.table([ctx.text('Test', '테스트'), ctx.text('Expected', '정답 비용'), ctx.text('Returned', '반환값'), ctx.text('Expanded / budget', 'Expanded / 상한'), ctx.text('Result', '결과')], rows.map(row => [translated(ctx, row.test.name), cost(row.test.expected), row.limited ? ctx.text('Limit reached', '실행 상한 도달') : row.error ? ctx.text('Invalid fragment', '입력 오류') : cost(row.cost), `${row.expanded} / ${row.test.maxExpanded === undefined ? '—' : row.test.maxExpanded}`, row.passed ? '✓ PASS' : !row.costPassed ? ctx.text('✗ Cost / termination', '✗ 비용·종료 조건') : ctx.text('✗ Cost correct; budget exceeded', '✗ 비용은 정답, 탐색 상한 초과')])));
+      output.append(ctx.table([ctx.text('Test', '테스트'), ctx.text('Expected', '정답 비용'), ctx.text('Returned', '반환값'), ctx.text('Expanded / budget', 'Expanded / 상한'), ctx.text('Result', '결과')], rows.map(row => [translated(ctx, row.test.name), cost(row.test.expected), row.limited ? ctx.text('Limit reached', '실행 상한 도달') : row.error ? ctx.text('Invalid fragment', '입력 오류') : cost(row.cost), `${row.expanded} / ${row.test.maxExpanded === undefined ? '-' : row.test.maxExpanded}`, row.passed ? '✓ PASS' : !row.costPassed ? ctx.text('✗ Cost / termination', '✗ 비용과 종료 조건') : ctx.text('✗ Cost correct; budget exceeded', '✗ 비용은 정답, 탐색 상한 초과')])));
       for (const row of rows.filter(row => !row.passed)) output.append(ctx.el('p', { class: 'pf-code-failure' }, [ctx.el('strong', {}, `${translated(ctx, row.test.name)}: `), translated(ctx, row.test.purpose), row.error ? ` (${row.error})` : row.limited ? ctx.text(' The 5000-pop limit stopped this run; this is not a no-route result.', ' Pop 5000회 상한으로 중단했습니다. 경로가 없다는 결과와는 다릅니다.') : '']));
-      output.append(ctx.el('p', { class: 'pf-code-counter-note' }, ctx.text('Expanded counts states whose successors were generated or examined; expanding the same state again counts again, but an accepted goal is excluded. Ties prefer lower h, then insertion order. The 40-expansion budget belongs only to this open 15×15 grid; it is not a universal A* speed guarantee. All runs stop after 5000 raw heap pops.', 'Expanded는 successor를 생성·검사한 state 수입니다. 같은 state를 재확장하면 다시 세고, 정답으로 받아들인 goal은 제외합니다. 동점이면 h가 작은 쪽, 그다음 먼저 넣은 쪽을 고릅니다. 40회 상한은 이 15×15 빈 grid에만 적용한 테스트 조건이며 A*의 일반적인 성능 보장은 아닙니다. 모든 실행에는 raw heap pop 5000회 상한이 있습니다.')));
+      output.append(ctx.el('p', { class: 'pf-code-counter-note' }, ctx.text('Expanded counts states whose successors were generated or examined; expanding the same state again counts again, but an accepted goal is excluded. Ties prefer lower h, then insertion order. The 40-expansion budget belongs only to this open 15×15 grid; it is not a universal A* speed guarantee. All runs stop after 5000 raw heap pops.', 'Expanded는 successor를 생성하거나 검사한 state 수입니다. 같은 state를 재확장하면 다시 세고, 정답으로 받아들인 goal은 제외합니다. 동점이면 h가 작은 쪽, 그다음 먼저 넣은 쪽을 고릅니다. 40회 상한은 이 15×15 빈 grid에만 적용한 테스트 조건이며 A*의 일반적인 성능 보장은 아닙니다. 모든 실행에는 raw heap pop 5000회 상한이 있습니다.')));
       ctx.status.textContent = rows.every(row => row.passed) ? ctx.text('All eight tests passed. The cost checks and the one map-specific heuristic budget are satisfied; finite tests do not prove correctness on every graph.', '테스트 여덟 개를 모두 통과했습니다. 비용 검사와 해당 grid의 탐색 상한을 만족했습니다. 이 결과만으로 모든 graph에서의 정확성이 증명되는 것은 아닙니다.') : ctx.text('Read the cost and effort columns separately. Dijkstra can return every optimal cost and still miss the heuristic-use budget on the open grid.', '비용과 탐색 횟수를 나누어 확인해 보세요. Dijkstra는 모든 비용을 정확하게 구해도, 빈 grid에서 heuristic 활용을 확인하는 탐색 상한은 넘길 수 있습니다.');
     }
     function run() {

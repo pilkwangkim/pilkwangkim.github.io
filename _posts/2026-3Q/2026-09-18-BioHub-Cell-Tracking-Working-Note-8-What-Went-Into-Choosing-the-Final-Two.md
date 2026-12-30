@@ -155,7 +155,7 @@ html[lang="ko"] .content table.biohub-table { word-break: keep-all; }
 > **About this series.** BioHub asks competitors to reconstruct cell lineage graphs from 3D microscopy movies. The labeled training set contains 199 movies from two embryos; Public scores cover 29% of the hidden test set, and Private scores cover the remaining 71%. The hidden test comes from embryos not seen in training. Each note follows the record through its stated period; later findings and retrospective comments are marked separately.
 {: .prompt-info }
 
-Note 7 showed that embryo-out (EO) and kernel-regime (KR) validation could disagree. During September 13–18 I had to choose two submissions; the better score on the remaining $$71\%$$ Private test share would count. v92 added stage-jitter registration, and v93 replaced its association head. Keeping v93 required accepting a failed KR gate and a loss on the four labeled notebook examples.
+Note 7 showed that embryo-out (EO) and kernel-regime (KR) validation could disagree. During September 13-18 I had to choose two submissions; the better score on the remaining $$71\%$$ Private test share would count. v92 added stage-jitter registration, and v93 replaced its association head. Keeping v93 required accepting a failed KR gate and a loss on the four labeled notebook examples.
 
 I selected v93 and v92. Both retained registration, so this pair protected against a harmful head refit while sharing the risk that registration would not help the hidden embryos. Eleven later lines of work produced no additional admitted candidate.
 
@@ -176,7 +176,7 @@ Three evaluation setups served different roles. I compare candidate and parent w
 | the four example movies | the notebook's actual output, scored locally | deployment parity only |
 {: #biohub-table-1 .biohub-table .biohub-records style="--c1: 20%; --c2: 56%; --c3: 24%; --table-min: 0; --label1: 'instrument'; --label2: 'what it runs'; --label3: 'role'" }
 
-EO uses the deployed-stack replay of Notes 6–7 with embryo-out weights. It is not a fully independent whole-pipeline evaluation: backbone checkpoints were selected on evaluation embryos, and some downstream assets used all-train fits. These limitations apply to v90, v92 and v93.
+EO uses the deployed-stack replay of Notes 6-7 with embryo-out weights. It is not a fully independent whole-pipeline evaluation: backbone checkpoints were selected on evaluation embryos, and some downstream assets used all-train fits. These limitations apply to v90, v92 and v93.
 
 **LB90** is the lower bound of a 90% bootstrap interval over movies. It describes stability under that resampling scheme, not uncertainty across unseen embryo domains.
 
@@ -423,7 +423,7 @@ The panel's stop clause did not allow a 199-movie confirmation, so GO2 ran one o
 
 Two clauses failed (LB90 $$-0.000556$$), and I accepted the stop.
 
-The $$20$$ movies whose GO1 output had already been inspected gained $$+0.008900$$; the other $$179$$ gained $$+0.001328$$, a factor of $$6.7$$ smaller. That gap warns about selection on promising examples, but all 199 movies had already supported project decisions—thirteen evaluations by GO2—so neither group estimates performance on new embryos independently.
+The $$20$$ movies whose GO1 output had already been inspected gained $$+0.008900$$; the other $$179$$ gained $$+0.001328$$, a factor of $$6.7$$ smaller. That gap warns about selection on promising examples, but all 199 movies had already supported project decisions (thirteen evaluations by GO2), so neither group estimates performance on new embryos independently.
 
 A second recorded exception allowed a kernel-regime smoke test of the all-train corrector. Its purpose was to check execution with the submitted weights and features, despite the failed efficacy gate.
 On the first movie of a two-movie smoke test it moved all $$26{,}356$$ nodes to the $$7\,\mu\mathrm{m}$$ bound of its output: its input normalizer had been fitted on embryo-out features, unlike the kernel's.
@@ -491,7 +491,7 @@ The tables below retain the period's decisions. The clauses summarize the scope 
 
 ## 10. Decision Log
 
-From 09-13, EO supplied the efficacy gates, KR checked deployment harm, and the four Public readings from v91 to v94 flagged no anomaly. Four decisions overrode written stops—v93, v94, GO2 and GO2's deployment test—with the original verdict and the reason for each exception retained.
+From 09-13, EO supplied the efficacy gates, KR checked deployment harm, and the four Public readings from v91 to v94 flagged no anomaly. Four decisions overrode written stops (v93, v94, GO2 and GO2's deployment test), with the original verdict and the reason for each exception retained.
 
 | decision | reason at the time | what came back | what it changed |
 | --- | --- | --- | --- |
@@ -572,4 +572,4 @@ Series:
 - [Part 7: When the Same Code Was Not the Same Experiment]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-7-Deciding-by-Logic-and-What-Validation-Must-Reproduce/)
 - **Part 8: What Went Into Choosing the Final Two**
 
-> **Postcompetition follow-up · 2026-10-02:** [Working Note 9: A Big Plan and a Weak Start]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-9-Final-Results-and-the-Decision-to-Stop-Searching/) revisits the early execution and learning foundations, and why changing course later became difficult, using the Private results and postcompetition solution write-ups.
+> **Postcompetition follow-up (2026-10-02):** [Working Note 9: A Big Plan and a Weak Start]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-9-Final-Results-and-the-Decision-to-Stop-Searching/) revisits the early execution and learning foundations, and why changing course later became difficult, using the Private results and postcompetition solution write-ups.

@@ -46,7 +46,7 @@
 <rect x="60" y="490" width="280" height="30" rx="10" fill="#183044" stroke="#183044" stroke-width="1.5"/>
 <rect x="60" y="507" width="280" height="13" rx="0" fill="#183044" stroke="#183044" stroke-width="1.5"/>
 <text x="328" y="511" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#ffffff" text-anchor="end" xml:space="preserve">Harness / agent loop</text>
-<text x="76" y="548" font-family="Menlo, Consolas, monospace" font-size="17" font-weight="400" fill="#183044" text-anchor="start" xml:space="preserve">read · edit · test</text>
+<text x="76" y="548" font-family="Menlo, Consolas, monospace" font-size="17" font-weight="400" fill="#183044" text-anchor="start" xml:space="preserve">read, edit, test</text>
 <path d="M180,606 L180,661" fill="none" stroke="#183044" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
 <path d="M217,661 L217,606" fill="none" stroke="#167d82" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
 <text x="47" y="643" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" fill="#183044" text-anchor="start" xml:space="preserve">tools</text>

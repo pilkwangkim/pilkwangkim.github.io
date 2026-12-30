@@ -68,7 +68,7 @@ def leaderboard():
     scores=sorted(counts,reverse=True)
     fig=plt.figure(figsize=(W,12.8))
     heading(fig,'Public leaderboard\nTeam-best scores',[
-        '22 Oct 2026 · 06:15 UTC', f'{len(rows):,} scored teams'])
+        '22 Oct 2026, 06:15 UTC', f'{len(rows):,} scored teams'])
     ax=fig.add_axes([.29,.185,.63,.57]); plain(ax)
     yy=range(len(scores))
     ax.barh(yy,[counts[v] for v in scores],height=.70,
@@ -79,7 +79,7 @@ def leaderboard():
     for y,v in zip(yy,scores):
         ax.text(counts[v]+12,y,str(counts[v]),va='center',fontsize=15,color=base.MUTED)
     fig.text(.065,.785,'Score / inferred solves*',fontsize=15,fontweight='bold')
-    fig.text(.065,.09,'Teal: E0052 reference\n0.18 · rank 398',fontsize=15,color=base.AQUA,linespacing=1.5)
+    fig.text(.065,.09,'Teal: E0052 reference\n0.18 (rank 398)',fontsize=15,color=base.AQUA,linespacing=1.5)
     fig.text(.065,.043,'*Assuming 58 Public tasks.\nTop score: 0.24 (4 teams).',fontsize=15,color=base.MUTED,linespacing=1.5)
     save(fig,'part2-fig1-leaderboard')
     return {'teams':len(rows),'score_counts':dict(sorted(counts.items()))}
@@ -105,9 +105,9 @@ def hosted():
         fig.add_artist(Line2D([.085],[y],transform=fig.transFigure,marker=marker,color=color,
                               linestyle='none',markersize=8))
         fig.text(.13,y,label,fontsize=15,va='center',color=color)
-    panels=[(datetime(2026,9,24),datetime(2026,10,5),.590,'Sep 24 – Oct 04',
+    panels=[(datetime(2026,9,24),datetime(2026,10,5),.590,'Sep 24 - Oct 04',
              [datetime(2026,9,25),datetime(2026,9,28),datetime(2026,10,1),datetime(2026,10,4)]),
-            (datetime(2026,10,5),datetime(2026,10,23,9),.335,'Oct 05 – Oct 23',
+            (datetime(2026,10,5),datetime(2026,10,23,9),.335,'Oct 05 - Oct 23',
              [datetime(2026,10,5),datetime(2026,10,11),datetime(2026,10,17),datetime(2026,10,23)])]
     for start,end,bottom,title,ticks in panels:
         ax=fig.add_axes([.205,bottom,.735,.192]); plain(ax,'y')
@@ -138,13 +138,13 @@ def hosted():
     for r in rows:
         if r['public_lb']:continue
         dt=datetime.strptime(r['date'][:16],'%Y-%m-%dT%H:%M')
-        state='pending · E4B' if r['status']=='PENDING' else ('12 h timeout' if r['experiment_id']=='E0057' else 'error')
-        unavailable.append(f"{r['experiment_id']} · {dt:%b %d}: {state}")
+        state='pending (E4B)' if r['status']=='PENDING' else ('12 h timeout' if r['experiment_id']=='E0057' else 'error')
+        unavailable.append(f"{r['experiment_id']} - {dt:%b %d}: {state}")
     for i,line in enumerate(unavailable):t(12.04+i*.30,line)
     t(13.13,'Dashed: public artifact updates',fontweight='bold')
     for idx,(when,label) in enumerate(events):
         dt=datetime.strptime(when,'%Y-%m-%d %H:%M')
-        t(13.46+idx*.30,f'{chr(65+idx)} · {dt:%b %d}: {label}',color=base.MUTED)
+        t(13.46+idx*.30,f'{chr(65+idx)} - {dt:%b %d}: {label}',color=base.MUTED)
     t(15.12,'Dotted: observed best 0.24\nsince Oct 2. E0053 used the same ZIP\non Oct 16 (0.10) and Oct 20 (0.15).',color=base.MUTED,linespacing=1.5)
     save(fig,'part2-fig2-hosted-scores')
     return {'records':len(rows),'scored':sum(bool(r['public_lb']) for r in rows),'unavailable':unavailable,'events':events}
@@ -174,7 +174,7 @@ def repeat_hazard():
     for xx,txt in zip(x,['Streak k','n (off)','n (512)']):fig.text(xx,.278,txt,fontsize=15,fontweight='bold')
     for i,bucket in enumerate(base.BUCKETS):
         y=.241-i*.032
-        vals=[bucket[2]]+[str(hh[i][1]) if i in hh and hh[i][1]>=5 else '—' for hh in [h_off,h_on]]
+        vals=[bucket[2]]+[str(hh[i][1]) if i in hh and hh[i][1]>=5 else '-' for hh in [h_off,h_on]]
         for xx,val in zip(x,vals):fig.text(xx,y,val,fontsize=15,color=base.MUTED)
     save(fig,'part2-fig3-repeat-hazard')
     return {'q':q,'off':h_off,'reasoning_512':h_on}
@@ -194,7 +194,7 @@ def reasoning():
         ax.set_yticks([1,0],['Off','512']);ax.set_xticks([]);ax.set_ylim(-.6,1.6)
         for yy,v in [(1,off),(0,on)]:ax.text(v+top*.035,yy,str(v),va='center',fontsize=16)
         ax.set_title(title,loc='left',fontsize=16,fontweight='bold',pad=12,linespacing=1.25)
-    fig.text(.065,.035,'Blue: thinking off · Orange: reasoning 512',fontsize=15,color=base.MUTED)
+    fig.text(.065,.035,'Blue: thinking off - Orange: reasoning 512',fontsize=15,color=base.MUTED)
     save(fig,'part2-fig4-reasoning')
     return {'panels':panels}
 
@@ -202,7 +202,7 @@ def reasoning():
 def time_cliff():
     fig=plt.figure(figsize=(W,8.8))
     heading(fig,'Hypothetical runtime\nand completion',[
-        '120 independent tasks · 20 min startup',
+        '120 independent tasks, 20 min startup',
         'Per-task time: setup + agent session',
         'Baseline SD 2.5 min; mean & SD scale'])
     ax=fig.add_axes([.23,.32,.70,.365]);plain(ax,'y')

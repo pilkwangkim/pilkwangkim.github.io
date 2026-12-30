@@ -71,7 +71,7 @@ equations/code and uses natural prose with English technical terms.
   paths embedded in SVG; rebuilding covers requires `latex` with amsmath/xcolor
   and `dvisvgm`. The finished SVG/PNG has no runtime font or MathJax dependency.
   Use `--cover-only --png` to rebuild it without rewriting body figures.
-  `--body-only --png` rebuilds figures 01–05 without touching the cover or
+  `--body-only --png` rebuilds figures 01-05 without touching the cover or
   streaming/reduction assets.
 - `tools/build_msbte_notebooks.py`: executes actual post snippets in order,
   embeds body figures, removes Liquid/Kramdown syntax, resolves browser links.
@@ -131,7 +131,7 @@ push, or deployment follows automatically from authoring or validation.
   unchanged eight-mode reference. Integration over all energies matches the
   analytic current; the displayed window is not its integration cutoff.
   Chemical potentials extend to 300 meV. Fixed axes span ±1.3 nm⁻¹ for k,
-  ±0.65 μA/meV over 20–480 meV for spectral current, and ±70 μA for cumulative current.
+  ±0.65 μA/meV over 20-480 meV for spectral current, and ±70 μA for cumulative current.
   Higher-mode, equal-reservoir and reversed-contact presets provide distinct
   physical experiments without adding hidden state or invalidating old links.
 - The higher-mode preset makes 4→8 omission change actual spectral y data and
@@ -160,15 +160,15 @@ push, or deployment follows automatically from authoring or validation.
   permittivity versus explicit mobile charge, and the limits of trace/purity
   checks. The Korean pass connects state counting, confinement, basis changes,
   population closure, truncation, and finite-volume faces with natural prose.
-- Confinement axes are fixed: k ±0.5 nm^-1, energy 0–320 meV, y 0–20 nm,
-  z 0–8 nm, and both marginal densities 0–0.36 nm^-1. Showing both marginals
+- Confinement axes are fixed: k ±0.5 nm^-1, energy 0-320 meV, y 0-20 nm,
+  z 0-8 nm, and both marginal densities 0-0.36 nm^-1. Showing both marginals
   and marking the selected edge distinguishes modes with the same y pattern
   or degenerate energy. The energy-sorted mode index can change its pair.
 - Injection retains its fixed occupation/Fermi axes and adds cumulative signed
   electron-flow current through eight modes on a fixed ±22 microampere axis.
   Shading, a cutoff line and selected point expose the chosen retained count.
 - Scattering face flux is fixed at ±2.1; an energy-shell panel fixes k at
-  ±0.8 nm^-1 and energy at 0–280 meV. Energy changes move actual k roots,
+  ±0.8 nm^-1 and energy at 0-280 meV. Energy changes move actual k roots,
   without inventing an occupation-profile energy dependence absent from the
   constant inverse-length model. Cell-centre samples show the spatial grid.
   Gamma and mode-selective injection are inactive with one propagating mode;
@@ -252,7 +252,7 @@ push, or deployment follows automatically from authoring or validation.
 - New streaming/relaxation figure and lab use two independent initial-value
   problems, not a combined spatial scattering simulation. New matrix figure
   displays exact rotation, diagonal approximation, and unnormalized projection.
-  Existing cover and figures 01–05 are unchanged.
+  Existing cover and figures 01-05 are unchanged.
 - The storage comparison is a direct tensor-grid count versus a chosen
   ten-mode population count, not an equal-accuracy speedup benchmark. Mode-pair
   counts, eigenproblems, scattering and Poisson overhead, Monte Carlo, angular

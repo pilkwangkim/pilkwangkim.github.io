@@ -249,7 +249,7 @@
         updateProbe();
         status.textContent = height === 0
           ? (ko ? 'Barrier가 없으면 이 에너지 구간 전체에서 transmission은 1입니다.' : 'With no barriers, transmission is 1 throughout this energy range.')
-          : (ko ? `0.001–0.600 eV 구간에서 찾은 resonance: ${spectrum.peaks.length}개` : `${spectrum.peaks.length} resonances · 0.001–0.600 eV`);
+          : (ko ? `0.001-0.600 eV 구간에서 찾은 resonance: ${spectrum.peaks.length}개` : `${spectrum.peaks.length} resonances, 0.001-0.600 eV`);
         root.dataset.ready = 'true';
       } catch (error) {
         status.textContent = ko ? '계산을 완료하지 못했습니다. 초기값으로 되돌린 뒤 다시 시도해 주세요.' : 'Calculation failed. Reset to try again.';

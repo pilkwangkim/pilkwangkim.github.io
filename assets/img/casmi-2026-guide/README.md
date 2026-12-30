@@ -13,7 +13,7 @@ Authors: **Stravs M, Schymanski E, Singer H, Department of Environmental Chemist
 - [EA030312, 75% nominal](https://github.com/MassBank/MassBank-data/blob/befc8a1e2f2aef899747797c081a5d80fab12fe7/Eawag/MSBNK-Eawag-EA030312.txt)
 - [MassBank LICENSE field documentation](https://github.com/MassBank/MassBank-web/blob/dev/Documentation/MassBankRecordFormat.md#215-license)
 
-The `data/` directory contains the original three text records and `caffeine-massbank.json`, with all 22 listed peaks, tentative formula annotations, exact source URLs, original intensities, source-file SHA256 values, and metadata. Derived intensity = original intensity / maximum original intensity within that record. Original rounded 0–999 relative intensities are retained separately. The JSON's `collision_energy_ev` is null; the source percent setting has its own field.
+The `data/` directory contains the original three text records and `caffeine-massbank.json`, with all 22 listed peaks, tentative formula annotations, exact source URLs, original intensities, source-file SHA256 values, and metadata. Derived intensity = original intensity / maximum original intensity within that record. Original rounded 0-999 relative intensities are retained separately. The JSON's `collision_energy_ev` is null; the source percent setting has its own field.
 
 EA030312's selected precursor metadata are 195.0877, while its observed residual precursor peak is 195.0878. The measured peak differences shown in Figure 7 use 195.0878. Formula annotations are tentative, and matching neutral masses do not prove sequential reaction pathways.
 

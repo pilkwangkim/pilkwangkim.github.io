@@ -12,7 +12,7 @@
     return .1 + .8 * Math.exp(-((x - 20 * t + 30) ** 2) / (2 * 12 ** 2));
   }
   function relaxingPair(t, r) {
-    if (!inRange(t, 0, 4) || !inRange(r, 0, 1)) throw new Error('Use 0–4 ps and a reciprocal rate of 0–1 ps^-1.');
+    if (!inRange(t, 0, 4) || !inRange(r, 0, 1)) throw new Error('Use 0-4 ps and a reciprocal rate of 0-1 ps^-1.');
     // Equal-speed branches at a common energy, uniform in space.
     const decay = Math.exp(-2 * r * t);
     return { plus: .5 + .3 * decay, minus: .5 - .3 * decay, mean: .5, difference: .6 * decay };
@@ -206,7 +206,7 @@
         ctx.plot({ x: [0, 8], y: [0, .36], xTicks: [0, 2, 4, 6, 8], yTicks: [0, .1, .2, .3], title: ctx.text('The z density distinguishes modes with the same nᵧ', 'nᵧ가 같아도 z 방향 분포는 다를 수 있습니다'), xLabel: 'z (nm)', yLabel: '∫ |φ(y,z)|² dy (nm⁻¹)', series: [{ points: sampled(0, 8, 321, z => 2 / 8 * Math.sin(selected.nz * Math.PI * z / 8) ** 2), color: colors[Number(level.value)], label: 'n_z=' + selected.nz }] }),
         paragraph(ctx, 'Height H=8 nm and m*=0.19m₀ stay fixed. All axis limits remain unchanged while W varies. Narrowing the wire raises its energies, compresses the y density and raises its peak; the z shape changes only when the selected n_z changes. Each marginal integrates to one. Outside 0<y<W the density is zero. Modes are ranked by energy, so the selected rank can change its (nᵧ,n_z) pair as W changes.', '높이 H=8 nm와 m*=0.19m₀는 고정합니다. W를 바꿔도 모든 축 범위는 그대로입니다. Wire의 폭을 줄이면 subband energy가 높아집니다. y 방향 probability density가 분포하는 범위도 좁아지면서 peak가 높아집니다. z 방향 모양은 선택한 n_z가 바뀔 때만 달라집니다. 두 marginal density는 각각 적분하면 1이며, 0<y<W 바깥의 density는 0입니다. Mode 번호는 에너지가 낮은 순서이므로 W에 따라 같은 번호의 (nᵧ,n_z)가 바뀔 수 있습니다.')
       );
-      ctx.status.textContent = ctx.text('Selected (' + selected.ny + ',' + selected.nz + '), edge=' + selected.edge.toFixed(2) + ' meV. A selected edge is marked above; both transverse densities are shown even at an energy degeneracy.', '선택한 mode는 (' + selected.ny + ',' + selected.nz + ')이고 edge=' + selected.edge.toFixed(2) + ' meV입니다. 위 그래프의 점은 선택한 mode의 subband edge를 가리킵니다. 두 mode의 energy가 같더라도 y·z 방향 분포를 비교하면 구별할 수 있습니다.');
+      ctx.status.textContent = ctx.text('Selected (' + selected.ny + ',' + selected.nz + '), edge=' + selected.edge.toFixed(2) + ' meV. A selected edge is marked above; both transverse densities are shown even at an energy degeneracy.', '선택한 mode는 (' + selected.ny + ',' + selected.nz + ')이고 edge=' + selected.edge.toFixed(2) + ' meV입니다. 위 그래프의 점은 선택한 mode의 subband edge를 가리킵니다. 두 mode의 energy가 같더라도 y축과 z축 방향 분포를 비교하면 구별할 수 있습니다.');
     }
     ctx.onChange(render);
     modelLink(ctx, 'msbte-confinement', () => ({ width: Number(width.value), level: Number(level.value) }), s => inRange(s.width, 6, 20) && Number.isInteger(2 * s.width) && integer(s.level, 0, 2), s => { width.value = String(s.width); level.value = String(s.level); }, render);
@@ -257,10 +257,10 @@
     function render() {
       const e = Number(energy.value), bands = subbands(10, 8, .19, 2), active = bands.filter(m => e > m.edge), n = active.length, b = Number(beta.value), g = Number(gamma.value), l = Number(fL.value), r = Number(fR.value), count = Number(cells.value), left = Array.from({ length: n }, (_, i) => filter.checked && i === 1 ? Number(fL2.value) : l), result = solveShell({ modes: n, length: 100, beta: b, gamma: g, fL: left, fR: r, cells: count });
       fL2.disabled = !filter.checked || n < 2; gamma.disabled = n < 2; filter.disabled = n < 2;
-      flux.textContent = Number(result.flux[0].toFixed(6)).toFixed(6); residual.textContent = stableExp(Math.max(...result.flux) - Math.min(...result.flux)); open.textContent = bands.map((m, i) => (i + 1) + ': ' + (e > m.edge ? (e - m.edge).toFixed(1) : '—')).join('\n');
+      flux.textContent = Number(result.flux[0].toFixed(6)).toFixed(6); residual.textContent = stableExp(Math.max(...result.flux) - Math.min(...result.flux)); open.textContent = bands.map((m, i) => (i + 1) + ': ' + (e > m.edge ? (e - m.edge).toFixed(1) : '-')).join('\n');
       const symmetricInflow = n === 1 || left.every(value => Math.abs(value - left[0]) < 1e-12);
       const benchmark = symmetricInflow ? symmetricTransmission(n, 100, b, g, count) : null;
-      gridError.textContent = benchmark ? benchmark.relativeErrorPercent.toFixed(2) : '—';
+      gridError.textContent = benchmark ? benchmark.relativeErrorPercent.toFixed(2) : '-';
       const series = [];
       active.forEach((_, i) => {
         series.push({ points: [[0, left[i]], ...result.x.map((x, j) => [x, result.occupation[j][2 * i]])], color: colors[i], label: `n=${i + 1}, f⁺` });

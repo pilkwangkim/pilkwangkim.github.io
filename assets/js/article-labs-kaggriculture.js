@@ -62,13 +62,13 @@
   });
   register('kaggriculture-bc', ctx => {
     const rate = ctx.control('Learning rate', '학습률', { value: 0.5, min: 0, max: 2, step: 0.05 });
-    const target = ctx.control('Teacher action', '교사 행동', { type: 'select', value: 0, options: [{ value: 0, en: 'SELL', ko: 'SELL · 판매' }, { value: 1, en: 'BUY', ko: 'BUY · 구매' }, { value: 2, en: 'HOLD', ko: 'HOLD · 유지' }] });
+    const target = ctx.control('Teacher action', '교사 행동', { type: 'select', value: 0, options: [{ value: 0, en: 'SELL', ko: 'SELL (판매)' }, { value: 1, en: 'BUY', ko: 'BUY (구매)' }, { value: 2, en: 'HOLD', ko: 'HOLD (유지)' }] });
     const steps = ctx.control('Gradient steps', '경사 갱신 횟수', { value: 1, min: 0, max: 20, step: 1 });
     const loss = ctx.metric('Cross-entropy', '교차 엔트로피'), probability = ctx.metric('Teacher probability', '교사 행동 확률');
     ctx.onChange(() => {
       const result = bcStep(Number(rate.value), Number(target.value), Number(steps.value));
       loss.textContent = ctx.format(result.loss); probability.textContent = ctx.format(result.probabilities[Number(target.value)]);
-      ctx.view.replaceChildren(ctx.plot({ x: [-0.5, 2.5], y: [0, 1], xTicks: [0, 1, 2], xLabel: '0 SELL · 1 BUY · 2 HOLD', yLabel: ctx.text('Action probability', '행동 확률'), bars: result.probabilities.map((p, i) => ({ x: i, y: p, width: 0.6, color: i === Number(target.value) ? 'gold' : 'blue' })) }),
+      ctx.view.replaceChildren(ctx.plot({ x: [-0.5, 2.5], y: [0, 1], xTicks: [0, 1, 2], xLabel: '0 SELL, 1 BUY, 2 HOLD', yLabel: ctx.text('Action probability', '행동 확률'), bars: result.probabilities.map((p, i) => ({ x: i, y: p, width: 0.6, color: i === Number(target.value) ? 'gold' : 'blue' })) }),
         ctx.table([ctx.text('Action', '행동'), ctx.text('Before', '갱신 전'), ctx.text('After', '갱신 후')], ['SELL', 'BUY', 'HOLD'].map((a, i) => [a, [0.1, 0.2, 0.7][i], ctx.format(result.probabilities[i])])));
     });
   });
@@ -136,9 +136,9 @@
     ctx.onChange(() => {
       const results = plans(Number(cash.value), Number(risk.value), Number(price.value));
       const best = results.filter(r => r.feasible).sort((a, b) => b.score - a.score)[0];
-      winner.textContent = best ? best.name + ' · ' + ctx.format(best.score, 2) : ctx.text('No feasible plan', '실행 가능한 계획 없음');
+      winner.textContent = best ? best.name + ', ' + ctx.format(best.score, 2) : ctx.text('No feasible plan', '실행 가능한 계획 없음');
       ctx.view.replaceChildren(ctx.table([ctx.text('Plan', '계획'), ctx.text('Cost today', '당일 비용'), ctx.text('Future mean', '미래 가치 평균'), ctx.text('Score J', '평가값 J')], results.map(r => [r.name + (best?.name === r.name ? ' ●' : ''), r.cost, ctx.format(r.mean, 2), r.feasible ? ctx.format(r.score, 2) : ctx.text('Cash constraint', '현금 부족')])));
-      ctx.status.textContent = ctx.text('A: retain · B: 3 tomato + 3 strawberry · C: 6 tomato · D: 6 strawberry. Each new-land plan hires two more workers.', 'A: 유지 · B: 토마토 3 + 딸기 3 · C: 토마토 6 · D: 딸기 6. 확장 계획은 모두 일꾼 두 명을 추가합니다.');
+      ctx.status.textContent = ctx.text('A: retain, B: 3 tomato + 3 strawberry, C: 6 tomato, D: 6 strawberry. Each new-land plan hires two more workers.', 'A: 유지, B: 토마토 3 + 딸기 3, C: 토마토 6, D: 딸기 6. 확장 계획은 모두 일꾼 두 명을 추가합니다.');
     });
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -14,7 +14,7 @@
 <text x="142.00" y="282.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="31" font-weight="400" fill="#2b6090" text-anchor="middle">fL(E)</text>
 <text x="1057.00" y="216.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="500" fill="#a46e26" text-anchor="middle">Right reservoir</text>
 <text x="1057.00" y="282.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="31" font-weight="400" fill="#a46e26" text-anchor="middle">fR(E)</text>
-<text x="600.00" y="163.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="400" fill="#203649" text-anchor="middle">Uniform wire · subband n</text>
+<text x="600.00" y="163.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="400" fill="#203649" text-anchor="middle">Uniform wire, subband n</text>
 <rect x="330.00" y="200.00" width="540.00" height="155.00" rx="4" fill="#ffffff" stroke="#d9e2e6" stroke-width="1.5"/>
 <line x1="225.00" y1="238.00" x2="350.00" y2="238.00" stroke="#2b6090" stroke-width="3.7" marker-end="url(#arrow)"/>
 <line x1="850.00" y1="238.00" x2="975.00" y2="238.00" stroke="#2b6090" stroke-width="3.2" marker-end="url(#arrow)" stroke-dasharray="9 7"/>

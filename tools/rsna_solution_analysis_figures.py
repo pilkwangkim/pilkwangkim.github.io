@@ -48,7 +48,7 @@ def figbase(title,sub,width=1800,height=1050,mobile=False):
    'Removing a report shortcut can lower report OOF':'Removing a report shortcut\ncan lower report OOF',
    'Where to evaluate, and where the lesion is':'Where to evaluate,\nand where the lesion is',
    'In-sample teacher targets, held-out student evaluation':'In-sample teacher targets,\nheld-out student evaluation'}[title]
-  sub=sub.replace('A held-out row can still reward the wrong reporting convention.','A held-out row can still reward\nthe wrong reporting convention.').replace('21st place · A is outer training; B is outer validation.','21st place · A is outer training;\nB is outer validation.')
+  sub=sub.replace('A held-out row can still reward the wrong reporting convention.','A held-out row can still reward\nthe wrong reporting convention.').replace('21st place - A is outer training; B is outer validation.','21st place - A is outer training;\nB is outer validation.')
  dpi=100 if mobile else 150
  fig=plt.figure(figsize=(width/dpi,height/dpi),dpi=dpi,facecolor='white')
  fig.text(.055,.955,'RSNA KNEE  /  SOLUTION ANALYSIS',fontsize=12 if not mobile else 12,weight='bold',color=C['teal'],va='top')
@@ -129,7 +129,7 @@ def target_site(mobile=False):
 
 def label_transfer(mobile=False):
  fig=figbase('A label change, with the learner held fixed',
-  '21st place · matched five-fold models at epoch 16',width=760 if mobile else 1800,height=1280 if mobile else 1050,mobile=mobile)
+  '21st place - matched five-fold models at epoch 16',width=760 if mobile else 1800,height=1280 if mobile else 1050,mobile=mobile)
  panels=[(.94109,.95248,.93862,.95957),(.90922,.93528,.91472,.94282)]
  for j,vals in enumerate(panels):
   if mobile:ax=fig.add_axes([.24,.485-j*.37,.68,.245])
@@ -144,9 +144,9 @@ def label_transfer(mobile=False):
   ax.set_ylim(-.65,1.65);ax.set_axisbelow(True);ax.grid(axis='x',color=C['grid'],lw=.8)
   ax.spines['left'].set_visible(False)
   if j==0:
-   ax.set_xlim(.934,.965);ax.set_xticks([.935,.945,.955,.965]);title='OOF · 832-study fixed subset';subtitle='VLM-derived reference'
+   ax.set_xlim(.934,.965);ax.set_xticks([.935,.945,.955,.965]);title='OOF - 832-study fixed subset';subtitle='VLM-derived reference'
   else:
-   ax.set_xlim(.902,.95);ax.set_xticks([.91,.92,.93,.94]);title='Gold · 58 expert-labeled studies';subtitle='Reused development set'
+   ax.set_xlim(.902,.95);ax.set_xticks([.91,.92,.93,.94]);title='Gold - 58 expert-labeled studies';subtitle='Reused development set'
   ax.set_xlabel('Macro AUC',fontsize=16 if not mobile else 18,labelpad=12)
   ax.set_title(title,fontsize=17 if not mobile else 18,pad=38,fontweight='bold')
   ax.text(.5,1.07,subtitle,transform=ax.transAxes,ha='center',fontsize=14 if not mobile else 16,color=C['muted'])
@@ -156,7 +156,7 @@ def label_transfer(mobile=False):
 
 def site_ablation(mobile=False):
  fig=figbase('Removing a report shortcut can lower report OOF',
-  '72nd place · training-only site bias',width=760 if mobile else 1800,height=1280 if mobile else 990,mobile=mobile)
+  '72nd place - training-only site bias',width=760 if mobile else 1800,height=1280 if mobile else 990,mobile=mobile)
  groups=[('Local diagnostic',SOURCES['site-ablation']['local']),('288 px competition ablation',SOURCES['site-ablation']['competition_288'])]
  for j,(title,rows) in enumerate(groups):
   ax=fig.add_axes([.34,.51-j*.365,.55,.205]) if mobile else fig.add_axes([.22+j*.485,.27,.23,.39])
@@ -224,29 +224,29 @@ def spatial(mobile=False):
 
 def distillation(mobile=False):
  fig=figbase('In-sample teacher targets, held-out student evaluation',
-  '21st place · A is outer training; B is outer validation.',width=760 if mobile else 1800,height=1600 if mobile else 1050,mobile=mobile)
+  '21st place - A is outer training; B is outer validation.',width=760 if mobile else 1800,height=1600 if mobile else 1050,mobile=mobile)
  ax=axdiag(fig,top=.75)
  if mobile:
   outer=FancyBboxPatch((3,43),94,54,boxstyle='round,pad=.2,rounding_size=1.5',fc=C['blue_light'],ec=C['blue'],lw=1.5);ax.add_patch(outer)
-  text(ax,50,93,'Outer training A · four folds',20,weight='bold',color='blue')
+  text(ax,50,93,'Outer training A, four folds',20,weight='bold',color='blue')
   box(ax,16,77,68,11,'Teacher trained on A',fs=20)
   box(ax,16,61,68,11,'Target on A: 0.75q + 0.25t(A)',fs=19)
   box(ax,16,45,68,11,'Student trained on A',fs=20)
   arr(ax,(50,76),(50,73),'blue');arr(ax,(50,60),(50,57),'blue')
   held=FancyBboxPatch((3,1),94,34,boxstyle='round,pad=.2,rounding_size=1.5',fc=C['teal_light'],ec=C['teal'],lw=1.5);ax.add_patch(held)
-  text(ax,50,31,'Held-out B · one fold',20,weight='bold',color='teal')
+  text(ax,50,31,'Held-out B, one fold',20,weight='bold',color='teal')
   box(ax,16,17,68,10,'Apply student to MRI in B',fs=20)
   box(ax,16,3,68,10,'Score against original\nVLM q(B)',fs=19)
   arr(ax,(50,16),(50,14),'teal');arr(ax,(50,44),(50,36),'blue');text(ax,52,39.5,'Fitted student',17,ha='left',color='blue')
  else:
   outer=FancyBboxPatch((2,54),96,42,boxstyle='round,pad=.2,rounding_size=1.5',fc=C['blue_light'],ec=C['blue'],lw=1.5);ax.add_patch(outer)
-  text(ax,50,89,'Outer training A · four folds',19,weight='bold',color='blue')
+  text(ax,50,89,'Outer training A, four folds',19,weight='bold',color='blue')
   box(ax,5,62,25,17,'Teacher','Train on A',fs=17)
   box(ax,37.5,62,25,17,'Targets on A','0.75q + 0.25t(A)',fs=16)
   box(ax,70,62,25,17,'Student','Train on A',fs=17)
   arr(ax,(31,70.5),(36.5,70.5),'blue');arr(ax,(63.5,70.5),(69,70.5),'blue')
   held=FancyBboxPatch((2,3),96,32,boxstyle='round,pad=.2,rounding_size=1.5',fc=C['teal_light'],ec=C['teal'],lw=1.5);ax.add_patch(held)
-  text(ax,50,29,'Held-out B · excluded from teacher and student training',18,weight='bold',color='teal')
+  text(ax,50,29,'Held-out B, excluded from teacher and student training',18,weight='bold',color='teal')
   box(ax,5,7,25,14,'MRI in B',fs=18)
   box(ax,37.5,7,25,14,'Apply student',fs=18)
   box(ax,70,7,25,14,'Score vs q(B)',fs=18)

@@ -4,7 +4,7 @@
 <defs><marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L11 6 L1 11 Z" fill="context-stroke"/></marker></defs>
 <rect width="1200" height="805" fill="#fbfcfb"/>
 <text x="35.00" y="53.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="36" font-weight="600" fill="#203649" text-anchor="start">More scattering per second, not per meter</text>
-<text x="35.00" y="106.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="400" fill="#607482" text-anchor="start">3D parabolic band · fixed mass and impurity model</text>
+<text x="35.00" y="106.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="400" fill="#607482" text-anchor="start">3D parabolic band, fixed mass and impurity model</text>
 <text x="100.00" y="183.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="500" fill="#203649" text-anchor="start">(a) Final states set the rate</text>
 <ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" xmlns:ns1="http://www.w3.org/1999/xlink" version="1.1" width="415.575" height="36.730" viewBox="77.041096 53.36164 138.524952 12.243326" x="114.713" y="211.000" preserveAspectRatio="xMidYMin meet" data-latex="\Gamma/\Gamma_{\rm ref}=D_1/D_{1,\rm ref}=\sqrt{K/K_{\rm ref}}" data-font-size="30.000">
 <ns0:defs>

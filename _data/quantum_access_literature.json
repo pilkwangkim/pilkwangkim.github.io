@@ -1,16 +1,16 @@
 {
   "snapshot_date": "2026-11-13",
   "timezone": "Asia/Seoul",
-  "title": "접근부 형상·도핑·양자수송: 인용 관계",
+  "title": "접근부 형상, 도핑, 양자수송: 인용 관계",
   "nodes": [
     {
       "id": "hung2025",
       "seed": true,
       "seed_index": 1,
-      "label": "Hung · 2025",
+      "label": "Hung (2025)",
       "topic": "S/D underlap",
       "summary": "S/D underlap의 낮은 도핑이 만드는 이차 장벽과 선형영역 전류 포화를 Subband BTE로 분석합니다.",
-      "limitation": "초록·공개 원문 확인. 기하학적 mode mismatch만의 효과를 분리한 연구와 구분합니다.",
+      "limitation": "초록과 공개 원문 확인. 기하학적 mode mismatch만의 효과를 분리한 연구와 구분합니다.",
       "title": "On-Current Degradation in Ultra-Scaled Nanosheet FETs With S/D Underlap Doping",
       "year": 2025,
       "doi": "10.1109/LED.2025.3614369",
@@ -64,13 +64,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Hung · 2025",
+          "label": "Hung (2025)",
           "topic": "S/D underlap",
           "summary": "Analyzes secondary barriers from low S/D underlap doping and linear-regime current saturation with Subband BTE.",
           "limitation": "Abstract and open full text checked. Distinguish the potential-barrier contribution from isolated geometric mode mismatch."
         },
         "ko": {
-          "label": "Hung · 2025",
+          "label": "Hung (2025)",
           "topic": "S/D underlap",
           "summary": "S/D underlap의 낮은 doping 농도 때문에 생기는 secondary barrier와 linear regime의 전류 포화를 Subband BTE로 분석한다.",
           "limitation": "초록과 공개 원문을 확인했다. Doping에 따른 barrier의 영향을 다루므로, 형상에 따른 mode mismatch만을 따로 계산한 결과와는 구분해야 한다."
@@ -88,7 +88,7 @@
             "As the gate lowers the channel potential, underdoped extensions can retain secondary barriers outside strong gate control. The available injected carriers then limit conduction even though additional inversion charge appears in the channel. Quasi-ballistic transport makes this distinction important for I_D,lin; a local-equilibrium resistance model does not recover the observed behavior simply by changing its fitted parameters."
           ],
           "constriction": [
-            "The design variable is the local injection landscape, not only the nominal channel length or cross-sectional area. Reducing overlap must be balanced against extension depletion and the gate–S/D capacitance tradeoff. A useful geometry comparison therefore tracks extension barriers and carrier spectra alongside current, rather than assigning every current difference to mode mismatch."
+            "The design variable is the local injection landscape, not only the nominal channel length or cross-sectional area. Reducing overlap must be balanced against extension depletion and the gate-S/D capacitance tradeoff. A useful geometry comparison therefore tracks extension barriers and carrier spectra alongside current, rather than assigning every current difference to mode mismatch."
           ],
           "limits": [
             "Ideal Ohmic contacts isolate intrinsic transport, so contact-limited current is outside this comparison. The doping-induced mechanism does not by itself quantify coherent reflection caused only by narrowing the cross section."
@@ -106,7 +106,7 @@
             "Gate bias로 channel의 electron potential energy가 낮아져도 doping 농도가 낮은 extension에는 gate의 제어가 잘 미치지 않아 secondary barrier가 남을 수 있다. 그러면 channel의 inversion charge가 늘어도 barrier를 넘어 channel에 들어오는 전자의 수가 전류를 제한한다. Quasi-ballistic transport에서는 이 차이가 I_D,lin에 드러나며, local equilibrium을 가정한 resistance 모델은 fitting parameter를 바꾸는 것만으로 관측된 거동을 재현하지 못한다."
           ],
           "constriction": [
-            "소자 설계에서는 명목상의 channel 길이와 단면적뿐 아니라 injection 경로의 국소적인 potential 분포도 중요하다. Overlap을 줄일 때는 extension depletion과 gate–S/D capacitance 사이의 tradeoff를 함께 살펴야 한다. Access geometry에 따른 전류 차이를 비교할 때도 extension의 barrier와 carrier spectrum을 함께 확인해야 각 변화가 전류에 미친 영향을 판단할 수 있다."
+            "소자 설계에서는 명목상의 channel 길이와 단면적뿐 아니라 injection 경로의 국소적인 potential 분포도 중요하다. Overlap을 줄일 때는 extension depletion과 gate-S/D capacitance 사이의 tradeoff를 함께 살펴야 한다. Access geometry에 따른 전류 차이를 비교할 때도 extension의 barrier와 carrier spectrum을 함께 확인해야 각 변화가 전류에 미친 영향을 판단할 수 있다."
           ],
           "limits": [
             "계산에는 ideal Ohmic contact를 사용해 intrinsic transport를 살폈으므로, contact가 전류를 제한하는 경우는 비교 범위에 들어가지 않는다. 또한 doping 때문에 생기는 barrier를 분석한 결과만으로는 단면 축소 자체가 일으키는 coherent reflection의 크기를 정할 수 없다."
@@ -129,10 +129,10 @@
       "id": "venugopal2004",
       "seed": true,
       "seed_index": 2,
-      "label": "Venugopal · 2004",
-      "topic": "접근부 형상·산란",
-      "summary": "접근부 형상에 따른 양자수송과 산란의 역할을 coupled-mode NEGF–Poisson으로 분석합니다.",
-      "limitation": "학술지 권호는 2004년이며 온라인·저장소·OpenAlex에는 2003년으로 기록되기도 합니다.",
+      "label": "Venugopal (2004)",
+      "topic": "접근부 형상과 산란",
+      "summary": "접근부 형상에 따른 양자수송과 산란의 역할을 coupled-mode NEGF-Poisson으로 분석합니다.",
+      "limitation": "학술지 권호는 2004년이며 온라인, 저장소, OpenAlex에는 2003년으로 기록되기도 합니다.",
       "title": "Quantum mechanical analysis of channel access geometry and series resistance in nanoscale transistors",
       "year": 2004,
       "doi": "10.1063/1.1631754",
@@ -181,15 +181,15 @@
       ],
       "i18n": {
         "en": {
-          "label": "Venugopal · 2004",
+          "label": "Venugopal (2004)",
           "topic": "Access geometry and scattering",
-          "summary": "Analyzes access geometry and the role of scattering with coupled-mode NEGF–Poisson calculations.",
+          "summary": "Analyzes access geometry and the role of scattering with coupled-mode NEGF-Poisson calculations.",
           "limitation": "The journal issue year is 2004; online, repository, and OpenAlex records can give 2003."
         },
         "ko": {
-          "label": "Venugopal · 2004",
+          "label": "Venugopal (2004)",
           "topic": "Access geometry와 scattering",
-          "summary": "Coupled-mode NEGF–Poisson 계산으로 access geometry에 따른 전류 변화와 scattering의 영향을 분석한다.",
+          "summary": "Coupled-mode NEGF-Poisson 계산으로 access geometry에 따른 전류 변화와 scattering의 영향을 분석한다.",
           "limitation": "학술지 권호의 발행연도는 2004년이다. 온라인 공개 기록, 저장소, OpenAlex에는 2003년으로 표시되기도 한다."
         }
       },
@@ -199,7 +199,7 @@
             "How do widened source/drain reservoirs change current when quantum reflection and scattering are considered together?"
           ],
           "method": [
-            "Coupled-mode NEGF is solved self-consistently with Poisson's equation. A probe-based approximation introduces scattering, and wide–narrow and uniformly narrow devices are compared."
+            "Coupled-mode NEGF is solved self-consistently with Poisson's equation. A probe-based approximation introduces scattering, and wide-narrow and uniformly narrow devices are compared."
           ],
           "findings": [
             "Ballistic reflection can create a strong geometry dependence. Including scattering reduces the current difference for the highly doped devices studied."
@@ -219,7 +219,7 @@
             "Quantum reflection과 scattering을 함께 고려하면, source/drain reservoir를 넓힐 때 전류는 어떻게 달라지는가?"
           ],
           "method": [
-            "Coupled-mode NEGF와 Poisson 방정식을 self-consistent하게 푼다. Probe를 이용한 근사로 scattering을 반영하고, wide–narrow 소자와 전체가 균일하게 좁은 소자를 비교한다."
+            "Coupled-mode NEGF와 Poisson 방정식을 self-consistent하게 푼다. Probe를 이용한 근사로 scattering을 반영하고, wide-narrow 소자와 전체가 균일하게 좁은 소자를 비교한다."
           ],
           "findings": [
             "Ballistic transport에서는 quantum reflection 때문에 access geometry에 따라 전류가 크게 달라질 수 있다. 그러나 이 연구에서 계산한 높은 doping 농도의 소자는 scattering을 포함하면 전류 차이가 줄어든다."
@@ -231,7 +231,7 @@
             "이 결론은 계산에 사용한 doping과 scattering 조건에 해당한다. 따라서 후속 소자 연구에서 doping 농도가 낮은 constriction에 강한 reflection이 나타날 가능성까지 배제하지는 않는다."
           ],
           "reading_scope": [
-            "저장소의 초록과 manuscript의 결과·논의·참고문헌을 확인했다. 표시 연도는 학술지 권호가 발행된 2004년을 따른다."
+            "저장소의 초록과 manuscript의 결과, 논의, 참고문헌을 확인했다. 표시 연도는 학술지 권호가 발행된 2004년을 따른다."
           ]
         }
       },
@@ -255,9 +255,9 @@
       "id": "laux2004",
       "seed": true,
       "seed_index": 3,
-      "label": "Laux · 2004",
+      "label": "Laux (2004)",
       "topic": "Ballistic 접근부",
-      "summary": "QDAME 기반의 자기일관 ballistic 양자수송으로 straight·taper·dog-bone 접근부를 비교합니다.",
+      "summary": "QDAME 기반의 자기일관 ballistic 양자수송으로 straight, taper, dog-bone 접근부를 비교합니다.",
       "limitation": "Ballistic 조건의 결과입니다. 원문 전체 reference의 부재 여부를 판정하지 않았습니다.",
       "title": "Analysis of quantum ballistic electron transport in ultrasmall silicon devices including space-charge and geometric effects",
       "year": 2004,
@@ -351,13 +351,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Laux · 2004",
+          "label": "Laux (2004)",
           "topic": "Ballistic access transport",
           "summary": "Compares straight, tapered, and dog-bone access regions using self-consistent QDAME ballistic quantum transport.",
           "limitation": "Results use ballistic conditions. The full reference list was not checked to establish missing citations."
         },
         "ko": {
-          "label": "Laux · 2004",
+          "label": "Laux (2004)",
           "topic": "Ballistic access transport",
           "summary": "QDAME의 self-consistent ballistic quantum transport 계산으로 straight, tapered, dog-bone access region을 비교한다.",
           "limitation": "결과는 ballistic transport 조건에 해당한다. 전체 참고문헌 목록은 확인하지 않았으므로 특정 논문의 인용 누락 여부는 판단하지 않았다."
@@ -369,7 +369,7 @@
             "Can access geometry alter current while the intrinsic transistor structure is held fixed?"
           ],
           "method": [
-            "QDAME solves self-consistent open-boundary Schrödinger–Poisson transport in two dimensions. Straight, tapered, and dog-bone access regions are compared in the ballistic limit."
+            "QDAME solves self-consistent open-boundary Schrödinger-Poisson transport in two dimensions. Straight, tapered, and dog-bone access regions are compared in the ballistic limit."
           ],
           "findings": [
             "The geometries carry different currents because of quantum reflection in the access regions. The calculation also resolves internal potential and flow distributions."
@@ -389,7 +389,7 @@
             "Intrinsic transistor의 구조를 고정해도 access geometry에 따라 전류가 달라질 수 있는가?"
           ],
           "method": [
-            "QDAME로 open boundary를 둔 2차원 Schrödinger–Poisson 방정식을 self-consistent하게 푼다. Ballistic transport 조건에서 straight, tapered, dog-bone access region을 비교한다."
+            "QDAME로 open boundary를 둔 2차원 Schrödinger-Poisson 방정식을 self-consistent하게 푼다. Ballistic transport 조건에서 straight, tapered, dog-bone access region을 비교한다."
           ],
           "findings": [
             "Access region에서 발생하는 quantum reflection 때문에 형상마다 전류가 달라진다. 계산에서는 소자 내부의 electrostatic potential과 전류 흐름의 분포도 구한다."
@@ -424,10 +424,10 @@
       "id": "ahn2023",
       "seed": true,
       "seed_index": 4,
-      "label": "Ahn & Hong · 2023",
+      "label": "Ahn & Hong (2023)",
       "topic": "Geometric scattering",
       "summary": "비균일 단면의 mode coupling을 geometric scattering으로 표현하여 NEGF와 MSBTE solver에 반영합니다.",
-      "limitation": "IEDM 공식 초록·프로그램과 출판사 reference deposit을 확인했습니다.",
+      "limitation": "IEDM 공식 초록, 프로그램과 출판사 reference deposit을 확인했습니다.",
       "title": "Geometric Scattering Describing Mode-Coupling Effects in Non-Uniform Cross-Sections for Non-Equilibrium Green’s Function and Multi Subband Boltzmann Transport Equation Solvers",
       "year": 2023,
       "doi": "10.1109/IEDM45741.2023.10413710",
@@ -473,16 +473,16 @@
       ],
       "i18n": {
         "en": {
-          "label": "Ahn & Hong · 2023",
+          "label": "Ahn & Hong (2023)",
           "topic": "Geometric scattering",
           "summary": "Represents mode coupling in non-uniform cross-sections as geometric scattering for NEGF and MSBTE solvers.",
           "limitation": "Checked the official IEDM abstract and programme and publisher-deposited references."
         },
         "ko": {
-          "label": "Ahn & Hong · 2023",
+          "label": "Ahn & Hong (2023)",
           "topic": "Geometric scattering",
           "summary": "비균일 단면에서 발생하는 mode coupling을 geometric scattering으로 표현해 NEGF와 MS-BTE solver에 반영한다.",
-          "limitation": "공식 IEDM 초록·프로그램과 출판사가 등록한 참고문헌을 확인했다."
+          "limitation": "공식 IEDM 초록, 프로그램과 출판사가 등록한 참고문헌을 확인했다."
         }
       },
       "rich": {
@@ -546,9 +546,9 @@
       "id": "luisier2006",
       "seed": true,
       "seed_index": 5,
-      "label": "Luisier · 2006",
+      "label": "Luisier (2006)",
       "topic": "Coupled-mode NEGF",
-      "summary": "급격한 단면 변화에서 모드 간 correlation을 포함한 전하·전류 계산을 정식화하고 실공간 결과와 비교합니다.",
+      "summary": "급격한 단면 변화에서 모드 간 correlation을 포함한 전하와 전류 계산을 정식화하고 실공간 결과와 비교합니다.",
       "limitation": "저자 공개 원문 확인. Ballistic의 coherent mode coupling을 다루며 비탄성 산란과 구분합니다.",
       "title": "Quantum transport in two- and three-dimensional nanoscale transistors: Coupled mode effects in the nonequilibrium Green’s function formalism",
       "year": 2006,
@@ -602,13 +602,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Luisier · 2006",
+          "label": "Luisier (2006)",
           "topic": "Coupled-mode NEGF",
           "summary": "Formulates charge and current with inter-mode correlations at abrupt cross-section changes and compares with real-space results.",
           "limitation": "Author manuscript checked. Treats coherent mode coupling in the ballistic regime, distinct from inelastic scattering."
         },
         "ko": {
-          "label": "Luisier · 2006",
+          "label": "Luisier (2006)",
           "topic": "Coupled-mode NEGF",
           "summary": "급격한 단면 변화에서 mode 사이의 correlation을 포함해 전하와 전류를 구하는 식을 정식화하고, real-space 계산과 비교한다.",
           "limitation": "저자 공개 manuscript를 확인했다. Ballistic transport에서의 coherent mode coupling을 다루며, inelastic scattering과는 구분해야 한다."
@@ -671,7 +671,7 @@
       "id": "pourghaderi2026",
       "seed": true,
       "seed_index": 6,
-      "label": "Pourghaderi · 2026",
+      "label": "Pourghaderi (2026)",
       "topic": "Constriction 효과 분리",
       "summary": "동일한 전위 분포에서 transmission을 비교하여 mode mismatch와 electrostatics의 기여를 분리합니다.",
       "limitation": "기술적 해석은 공개 초록 기준이며 원문 PDF는 확보하지 못했습니다. 초록의 nominal overlap junction 조건을 함께 읽어야 합니다.",
@@ -729,13 +729,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Pourghaderi · 2026",
+          "label": "Pourghaderi (2026)",
           "topic": "Separating constriction effects",
           "summary": "Compares transmission at identical electrostatic potentials to isolate the contribution of mode mismatch.",
           "limitation": "Technical interpretation is based on the public abstract; the full paper was unavailable. Retain its nominal overlap junction condition."
         },
         "ko": {
-          "label": "Pourghaderi · 2026",
+          "label": "Pourghaderi (2026)",
           "topic": "Constriction과 mode mismatch",
           "summary": "Electrostatic potential을 동일하게 고정한 채 transmission을 비교해, mode mismatch가 미치는 영향을 따로 살핀다.",
           "limitation": "기술적 해석은 공개 초록에 근거하며 원문 전체는 확보하지 못했다. 결과를 적용할 때는 초록에 명시된 nominal overlap junction 조건을 유지해야 한다."
@@ -802,7 +802,7 @@
       "id": "sancho1985",
       "seed": false,
       "seed_index": null,
-      "label": "López Sancho · 1985",
+      "label": "López Sancho (1985)",
       "topic": "foundations",
       "summary": "반복 횟수에 비해 빠르게 많은 전극 layer를 포함하며, 에너지의 작은 허수부를 사용할 때도 계산량 증가를 억제하는 수치 방법을 제시한다.",
       "limitation": "전극 경계의 수치 계산 방법이며 특정 nanosheet의 quantum access resistance를 측정한 연구는 아니다. 전극 경계와 소자 mode basis의 수렴은 각각 확인할 항목이다.",
@@ -865,13 +865,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "López Sancho · 1985",
+          "label": "López Sancho (1985)",
           "topic": "foundations",
           "summary": "The formulation rapidly increases the represented electrode depth and supports small imaginary energy offsets without a corresponding large computational penalty.",
           "limitation": "This is a numerical boundary-method paper, not a measurement or device-specific prediction of quantum access resistance. Convergence of the electrode treatment and of the device mode basis are separate requirements."
         },
         "ko": {
-          "label": "López Sancho · 1985",
+          "label": "López Sancho (1985)",
           "topic": "Foundations",
           "summary": "적은 반복으로 더 깊은 electrode layer까지 반영하는 계산법을 제시한다. 에너지에 작은 허수부를 넣어도 계산량이 크게 늘지 않는다.",
           "limitation": "Electrode boundary의 수치 계산법을 다룬 논문이며, 특정 소자의 quantum access resistance를 측정하거나 예측한 연구는 아니다. Electrode 계산과 소자의 mode basis는 각각 수렴을 확인해야 한다."
@@ -889,7 +889,7 @@
             "The formulation rapidly increases the represented electrode depth and supports small imaginary energy offsets without a corresponding large computational penalty."
           ],
           "constriction": [
-            "Interpretation: a constriction is an open scattering problem. Reliable electrode self-energies are needed before a reflection seen near the wide–narrow junction can be attributed to the junction rather than an artificial termination."
+            "Interpretation: a constriction is an open scattering problem. Reliable electrode self-energies are needed before a reflection seen near the wide-narrow junction can be attributed to the junction rather than an artificial termination."
           ],
           "limits": [
             "This is a numerical boundary-method paper, not a measurement or device-specific prediction of quantum access resistance. Convergence of the electrode treatment and of the device mode basis are separate requirements."
@@ -909,7 +909,7 @@
             "반복이 진행될수록 계산에 반영되는 electrode의 깊이가 빠르게 늘어난다. 또한 에너지의 허수부를 작게 설정해도 그에 따라 계산량이 크게 증가하지 않는다."
           ],
           "constriction": [
-            "Channel constriction의 반사를 구하는 계산은 open scattering problem이다. Wide–narrow junction 부근에서 나타난 reflection을 junction 자체의 효과로 판단하려면, electrode self-energy부터 신뢰할 수 있어야 한다. 그렇지 않으면 계산 영역을 인위적으로 끝낸 경계에서 생긴 반사가 섞일 수 있다."
+            "Channel constriction의 반사를 구하는 계산은 open scattering problem이다. Wide-narrow junction 부근에서 나타난 reflection을 junction 자체의 효과로 판단하려면, electrode self-energy부터 신뢰할 수 있어야 한다. 그렇지 않으면 계산 영역을 인위적으로 끝낸 경계에서 생긴 반사가 섞일 수 있다."
           ],
           "limits": [
             "이 논문은 electrode boundary를 처리하는 수치 방법을 제시한다. Quantum access resistance의 측정값이나 특정 소자에 대한 예측값을 제공하지는 않는다. Electrode 처리의 수렴과 소자 내부 mode basis의 수렴은 별도로 확인해야 한다."
@@ -934,7 +934,7 @@
       "id": "vanwees1988",
       "seed": false,
       "seed_index": null,
-      "label": "van Wees · 1988",
+      "label": "van Wees (1988)",
       "topic": "foundations",
       "summary": "Contact를 넓히면 전도도가 연속적으로 증가하지 않고 계단을 만든다. 전류를 운반하는 횡방향 양자상태의 수로 이를 설명한다.",
       "limitation": "Ballistic point contact의 결과만으로 상온 도핑된 silicon transistor의 전류 손실을 정할 수는 없다. 정전기적 전위와 산란은 따로 고려해야 한다.",
@@ -994,13 +994,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "van Wees · 1988",
+          "label": "van Wees (1988)",
           "topic": "foundations",
           "summary": "Conductance increases in discrete steps as the contact widens. The proposed explanation counts the quantized transverse states that carry current.",
           "limitation": "A ballistic point-contact experiment does not determine the current penalty of a room-temperature, doped silicon transistor. Electrostatics and scattering require separate treatment."
         },
         "ko": {
-          "label": "van Wees · 1988",
+          "label": "van Wees (1988)",
           "topic": "Foundations",
           "summary": "Contact의 폭을 넓히면 conductance가 계단식으로 증가한다. 전류를 운반할 수 있는 quantized transverse state의 수로 이 현상을 설명한다.",
           "limitation": "Ballistic point contact 실험만으로 상온의 doped silicon transistor에서 전류가 얼마나 줄어드는지 정할 수는 없다. Electrostatic potential과 scattering을 별도로 고려해야 한다."
@@ -1012,7 +1012,7 @@
             "How does a short point contact conduct when its width admits only a few transverse electron states?"
           ],
           "method": [
-            "Experiments tune a gate-defined constriction in a GaAs–AlGaAs two-dimensional electron gas at zero magnetic field."
+            "Experiments tune a gate-defined constriction in a GaAs-AlGaAs two-dimensional electron gas at zero magnetic field."
           ],
           "findings": [
             "Conductance increases in discrete steps as the contact widens. The proposed explanation counts the quantized transverse states that carry current."
@@ -1032,7 +1032,7 @@
             "짧은 point contact에서 허용되는 transverse electronic state가 몇 개뿐이라면 전류는 어떻게 흐르는가?"
           ],
           "method": [
-            "GaAs–AlGaAs의 two-dimensional electron gas에 gate로 constriction을 만들고, 자기장이 없는 조건에서 폭을 조절하며 측정한다."
+            "GaAs-AlGaAs의 two-dimensional electron gas에 gate로 constriction을 만들고, 자기장이 없는 조건에서 폭을 조절하며 측정한다."
           ],
           "findings": [
             "Contact의 폭을 넓히면 conductance가 연속적으로 늘지 않고 계단식으로 증가한다. 논문은 전류를 운반하는 quantized transverse state의 수를 세어 이 현상을 설명한다."
@@ -1062,10 +1062,10 @@
       "id": "wharam1988",
       "seed": false,
       "seed_index": null,
-      "label": "Wharam · 1988",
+      "label": "Wharam (1988)",
       "topic": "foundations",
       "summary": "폭을 바꿔 subband가 Fermi level을 지날 때 저항 plateau가 바뀐다. 자기장은 subband 구조와 spin degeneracy를 변화시킨다.",
-      "limitation": "극저온 ballistic 조건의 양자화 결과다. Nanosheet FET의 도핑·contact·collision 조건 전체를 포함한 결과는 아니다.",
+      "limitation": "극저온 ballistic 조건의 양자화 결과다. Nanosheet FET의 도핑, contact, collision 조건 전체를 포함한 결과는 아니다.",
       "title": "One-dimensional transport and the quantisation of the ballistic resistance",
       "year": 1988,
       "doi": "10.1088/0022-3719/21/8/002",
@@ -1120,13 +1120,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Wharam · 1988",
+          "label": "Wharam (1988)",
           "topic": "foundations",
           "summary": "Resistance plateaus track subbands crossing the Fermi level as the width changes. Magnetic fields modify the subband pattern and spin degeneracy.",
           "limitation": "The reported quantization is a cryogenic ballistic result. It does not include the full doping, contact, and collision conditions of a nanosheet FET."
         },
         "ko": {
-          "label": "Wharam · 1988",
+          "label": "Wharam (1988)",
           "topic": "Foundations",
           "summary": "Channel 폭을 바꾸면 subband가 Fermi level을 통과할 때마다 resistance plateau가 달라진다. 자기장은 subband 구조와 spin degeneracy도 바꾼다.",
           "limitation": "극저온의 ballistic transport에서 관측한 quantization이다. Nanosheet FET의 doping, contact, collision 조건을 모두 반영한 결과는 아니다."
@@ -1138,7 +1138,7 @@
             "Can ballistic resistance reveal the discrete subbands of a short, narrow channel?"
           ],
           "method": [
-            "A gate-defined GaAs–AlGaAs channel is measured near 0.1 K. Supporting theory relates its resistance to the number of occupied one-dimensional subbands."
+            "A gate-defined GaAs-AlGaAs channel is measured near 0.1 K. Supporting theory relates its resistance to the number of occupied one-dimensional subbands."
           ],
           "findings": [
             "Resistance plateaus track subbands crossing the Fermi level as the width changes. Magnetic fields modify the subband pattern and spin degeneracy."
@@ -1158,7 +1158,7 @@
             "짧고 좁은 channel의 ballistic resistance를 측정해 개별 subband를 구분할 수 있는가?"
           ],
           "method": [
-            "Gate로 형성한 GaAs–AlGaAs channel을 약 0.1 K에서 측정한다. 점유된 one-dimensional subband의 수와 저항의 관계를 설명하는 이론도 제시한다."
+            "Gate로 형성한 GaAs-AlGaAs channel을 약 0.1 K에서 측정한다. 점유된 one-dimensional subband의 수와 저항의 관계를 설명하는 이론도 제시한다."
           ],
           "findings": [
             "Channel의 폭을 바꾸면 subband가 Fermi level을 통과할 때마다 resistance plateau가 달라진다. 자기장은 subband 구조와 spin degeneracy를 바꾼다."
@@ -1188,9 +1188,9 @@
       "id": "szafer1989",
       "seed": false,
       "seed_index": null,
-      "label": "Szafer · 1989",
+      "label": "Szafer (1989)",
       "topic": "foundations",
-      "summary": "전도도 계단이 나타나지만 급격한 constriction에서는 정확한 양자화에서 벗어날 수 있다. 형상·온도·disorder에 따라 공명 구조가 생기거나 계단이 사라진다.",
+      "summary": "전도도 계단이 나타나지만 급격한 constriction에서는 정확한 양자화에서 벗어날 수 있다. 형상, 온도, disorder에 따라 공명 구조가 생기거나 계단이 사라진다.",
       "limitation": "이상화된 ballistic 이론이며 도핑된 silicon FET의 자기일관 모델은 아니다. 소자의 전위와 산란을 함께 고려해야 한다.",
       "title": "Theory of Quantum Conduction through a Constriction",
       "year": 1989,
@@ -1240,13 +1240,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Szafer · 1989",
+          "label": "Szafer (1989)",
           "topic": "foundations",
           "summary": "The model produces step-like conductance, with departures from exact quantization for abrupt constrictions. Shape, temperature, and disorder can introduce resonances or destroy steps.",
           "limitation": "The idealized ballistic theory is not a self-consistent model of a doped silicon FET. Its geometry effects must be combined with the device potential and scattering."
         },
         "ko": {
-          "label": "Szafer · 1989",
+          "label": "Szafer (1989)",
           "topic": "Foundations",
           "summary": "계산에서 conductance 계단이 나타나지만, 급격한 constriction에서는 정확한 quantization에서 벗어난다. 형상, 온도, disorder에 따라 resonance가 생기거나 계단이 사라질 수 있다.",
           "limitation": "이상화된 ballistic transport 이론이며, doped silicon FET의 self-consistent 모델은 아니다. 실제 소자에서는 electrostatic potential과 scattering도 함께 고려해야 한다."
@@ -1309,7 +1309,7 @@
       "id": "datta1990",
       "seed": false,
       "seed_index": null,
-      "label": "Datta · 1990",
+      "label": "Datta (1990)",
       "topic": "foundations",
       "summary": "적절한 극한에서 probe 기반 전도도 표현과 dissipative transmission, 천천히 변하는 전기화학적 전위의 diffusion 식을 연결한다.",
       "limitation": "Reservoir와 local coupling의 가정이 정해진 모델이다. 실제 nanosheet junction의 도핑 분포나 보편적인 산란율을 제공하는 논문은 아니다.",
@@ -1377,13 +1377,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Datta · 1990",
+          "label": "Datta (1990)",
           "topic": "foundations",
           "summary": "In suitable limits the formulation connects probe-based conductance descriptions, dissipative transmission, and a slowly varying diffusion equation.",
           "limitation": "The particular reservoir and local-coupling assumptions define the model. It does not supply a universal scattering rate or a realistic nanosheet junction profile."
         },
         "ko": {
-          "label": "Datta · 1990",
+          "label": "Datta (1990)",
           "topic": "Foundations",
           "summary": "적절한 극한에서 probe 기반 conductance 표현, dissipative transmission, 천천히 변하는 electrochemical potential의 diffusion equation을 서로 연결한다.",
           "limitation": "Reservoir와 local coupling에 관한 특정 가정을 사용한 모델이다. 보편적인 scattering rate나 실제 nanosheet junction의 분포를 제공하지는 않는다."
@@ -1446,7 +1446,7 @@
       "id": "lent1990",
       "seed": false,
       "seed_index": null,
-      "label": "Lent · 1990",
+      "label": "Lent (1990)",
       "topic": "foundations",
       "summary": "수치 알고리즘을 구성하고 semiconductor quantum device 문제에 적용한다.",
       "limitation": "경계조건과 해법에 관한 논문이다. 초록이 모든 constriction의 전류 손실을 정하는 것은 아니다.",
@@ -1487,13 +1487,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Lent · 1990",
+          "label": "Lent (1990)",
           "topic": "foundations",
           "summary": "The paper develops a numerical algorithm and demonstrates it on semiconductor quantum-device problems.",
           "limitation": "This is a boundary-condition and solution method. Its abstract does not establish a universal current penalty from constrictions."
         },
         "ko": {
-          "label": "Lent · 1990",
+          "label": "Lent (1990)",
           "topic": "Foundations",
           "summary": "Open boundary에서 전류를 계산하는 수치 algorithm을 구성하고 semiconductor quantum device 문제에 적용한다.",
           "limitation": "Boundary condition과 수치 해법을 다룬 논문이다. 초록만으로 constriction에 따른 보편적인 전류 손실을 정할 수는 없다."
@@ -1555,7 +1555,7 @@
       "id": "nonoyama1992",
       "seed": false,
       "seed_index": null,
-      "label": "Nonoyama · 1992",
+      "label": "Nonoyama (1992)",
       "topic": "foundations",
       "summary": "넓은 영역의 폭에 따라 전도도가 진동하며, 그 영역이 넓어질수록 진폭은 작아진다. 새 subband와 접합부 전위가 비교에 영향을 준다.",
       "limitation": "초록은 이상화된 ballistic junction을 다룬다. 현실적인 산란이 있는 nanosheet transistor의 효과 크기를 직접 정하지는 않는다.",
@@ -1602,13 +1602,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Nonoyama · 1992",
+          "label": "Nonoyama (1992)",
           "topic": "foundations",
           "summary": "Conductance oscillates with the wide-region width, and the oscillation amplitude decreases as that region becomes wider. New subbands and junction potential enter the comparison.",
           "limitation": "The abstract describes an idealized ballistic junction. It does not quantify the effect in a realistic, dissipative nanosheet transistor."
         },
         "ko": {
-          "label": "Nonoyama · 1992",
+          "label": "Nonoyama (1992)",
           "topic": "Foundations",
           "summary": "넓은 영역의 폭을 바꾸면 conductance가 진동하고, 폭이 커질수록 진폭은 줄어든다. 새로 생기는 subband와 junction potential도 결과에 영향을 준다.",
           "limitation": "초록은 이상화된 ballistic junction을 다룬다. Dissipation이 있는 실제 nanosheet transistor에서 효과가 얼마나 큰지는 이 결과만으로 정할 수 없다."
@@ -1620,7 +1620,7 @@
             "Does widening a reservoir always improve conduction into a narrow region?"
           ],
           "method": [
-            "Numerical scattering matrices describe ballistic transport through a wide–narrow junction. The width ratio and junction contact potential are varied."
+            "Numerical scattering matrices describe ballistic transport through a wide-narrow junction. The width ratio and junction contact potential are varied."
           ],
           "findings": [
             "Conductance oscillates with the wide-region width, and the oscillation amplitude decreases as that region becomes wider. New subbands and junction potential enter the comparison."
@@ -1640,7 +1640,7 @@
             "Reservoir의 폭을 넓히면 좁은 영역의 conductance가 항상 커지는가?"
           ],
           "method": [
-            "Scattering matrix를 수치적으로 계산해 wide–narrow junction의 ballistic transport를 구한다. 두 영역의 폭 비율과 junction의 contact potential을 바꾸며 비교한다."
+            "Scattering matrix를 수치적으로 계산해 wide-narrow junction의 ballistic transport를 구한다. 두 영역의 폭 비율과 junction의 contact potential을 바꾸며 비교한다."
           ],
           "findings": [
             "넓은 영역의 폭에 따라 conductance가 진동하며, 그 영역이 넓어질수록 진폭은 줄어든다. 새로 생기는 subband와 junction potential도 비교 결과에 영향을 준다."
@@ -1671,10 +1671,10 @@
       "id": "lake1997",
       "seed": false,
       "seed_index": null,
-      "label": "Lake · 1997",
+      "label": "Lake (1997)",
       "topic": "foundations",
       "summary": "Emitter continuum과 quasi-bound state에서의 주입을 함께 다루면서 band structure와 산란을 열린 수송 문제에 연결한다.",
-      "limitation": "일반적인 layered-device 형식이다. 실제 bulk S/D–nanosheet 접합에서 효과의 크기를 구하려면 별도로 형상, Hamiltonian, 산란 모델을 정해야 한다.",
+      "limitation": "일반적인 layered-device 형식이다. 실제 bulk S/D-nanosheet 접합에서 효과의 크기를 구하려면 별도로 형상, Hamiltonian, 산란 모델을 정해야 한다.",
       "title": "Single and multiband modeling of quantum electron transport through layered semiconductor devices",
       "year": 1997,
       "doi": "10.1063/1.365394",
@@ -1739,16 +1739,16 @@
       ],
       "i18n": {
         "en": {
-          "label": "Lake · 1997",
+          "label": "Lake (1997)",
           "topic": "foundations",
           "summary": "The framework treats injection from continuum and quasi-bound emitter states and couples band structure and scattering to the open transport problem.",
           "limitation": "The paper develops a general layered-device formalism. It does not determine the magnitude of a modern bulk-S/D-to-nanosheet constriction effect without a geometry, Hamiltonian, and scattering model."
         },
         "ko": {
-          "label": "Lake · 1997",
+          "label": "Lake (1997)",
           "topic": "Foundations",
           "summary": "Emitter의 continuum state와 quasi-bound state에서 일어나는 injection을 함께 다룬다. Open system의 수송 계산에 band structure와 scattering을 반영한다.",
-          "limitation": "Layered device를 위한 일반적인 formulation이다. 실제 bulk S/D–nanosheet constriction의 효과를 구하려면 geometry, Hamiltonian, scattering 모델을 별도로 정해야 한다."
+          "limitation": "Layered device를 위한 일반적인 formulation이다. 실제 bulk S/D-nanosheet constriction의 효과를 구하려면 geometry, Hamiltonian, scattering 모델을 별도로 정해야 한다."
         }
       },
       "rich": {
@@ -1783,10 +1783,10 @@
             "Emitter의 continuum state와 quasi-bound state에서 일어나는 injection을 함께 다룬다. 이를 통해 band structure와 scattering을 open system의 수송 계산에 반영한다."
           ],
           "constriction": [
-            "Constriction에서 반사되는 파동과 phonon이나 roughness에 의해 재분배되는 전자는 일관된 injection·전하 모델 안에서 다뤄야 한다. 계산을 단순화한 solver에서도 관련 coupling은 유지해야 한다. 전류 감소를 모두 추가적인 classical resistor의 효과로 바꾸면 이러한 coupling을 제대로 설명하기 어렵다."
+            "Constriction에서 반사되는 파동과 phonon이나 roughness에 의해 재분배되는 전자는 일관된 injection과 전하 모델 안에서 다뤄야 한다. 계산을 단순화한 solver에서도 관련 coupling은 유지해야 한다. 전류 감소를 모두 추가적인 classical resistor의 효과로 바꾸면 이러한 coupling을 제대로 설명하기 어렵다."
           ],
           "limits": [
-            "이 논문은 layered device를 위한 일반적인 formulation을 제시한다. 현대적인 bulk S/D–nanosheet constriction에서 효과의 크기를 구하려면 geometry, Hamiltonian, scattering 모델을 추가로 정해야 한다."
+            "이 논문은 layered device를 위한 일반적인 formulation을 제시한다. 현대적인 bulk S/D-nanosheet constriction에서 효과의 크기를 구하려면 geometry, Hamiltonian, scattering 모델을 추가로 정해야 한다."
           ],
           "reading_scope": [
             "출판사가 등록한 초록을 확인했다. Nanosheet 설계에 관한 구체적인 설명은 문헌을 종합한 해석이며, 해당 형상에서 직접 보고된 계산 결과는 아니다."
@@ -1809,9 +1809,9 @@
       "id": "datta2000",
       "seed": false,
       "seed_index": null,
-      "label": "Datta · 2000",
+      "label": "Datta (2000)",
       "topic": "foundations",
-      "summary": "전류–전압 특성은 양자수송과 자기일관 전위 모두에 의존한다. 적절한 Hamiltonian을 정하면 다른 nanoscale conductor에도 계산의 틀을 적용할 수 있다.",
+      "summary": "전류-전압 특성은 양자수송과 자기일관 전위 모두에 의존한다. 적절한 Hamiltonian을 정하면 다른 nanoscale conductor에도 계산의 틀을 적용할 수 있다.",
       "limitation": "예제 resistor는 현실적인 nanosheet constriction benchmark가 아니다. 일반적인 formalism이라도 대상에 맞는 Hamiltonian과 소자 가정이 필요하다.",
       "title": "Nanoscale device modeling: the Green’s function method",
       "year": 2000,
@@ -1854,15 +1854,15 @@
       ],
       "i18n": {
         "en": {
-          "label": "Datta · 2000",
+          "label": "Datta (2000)",
           "topic": "foundations",
-          "summary": "The examples show that current–voltage behaviour depends on both quantum transport and the self-consistent potential. A suitable Hamiltonian allows the framework to describe other nanoscale conductors.",
+          "summary": "The examples show that current-voltage behaviour depends on both quantum transport and the self-consistent potential. A suitable Hamiltonian allows the framework to describe other nanoscale conductors.",
           "limitation": "The illustrative resistor is not a realistic nanosheet constriction benchmark. Generality of the formalism does not remove the need for an appropriate Hamiltonian and device assumptions."
         },
         "ko": {
-          "label": "Datta · 2000",
+          "label": "Datta (2000)",
           "topic": "Foundations",
-          "summary": "전류–전압 특성이 quantum transport와 self-consistent potential에 함께 의존함을 예제로 보인다. 적절한 Hamiltonian을 사용하면 다른 nanoscale conductor에도 같은 계산 체계를 적용할 수 있다.",
+          "summary": "전류-전압 특성이 quantum transport와 self-consistent potential에 함께 의존함을 예제로 보인다. 적절한 Hamiltonian을 사용하면 다른 nanoscale conductor에도 같은 계산 체계를 적용할 수 있다.",
           "limitation": "예제에 사용한 resistor는 실제 nanosheet constriction의 benchmark가 아니다. 일반적인 formulation이라도 소자에 맞는 Hamiltonian과 가정이 필요하다."
         }
       },
@@ -1875,7 +1875,7 @@
             "A tutorial develops the transport framework through simple short-resistor examples. Quantum transport is solved together with Poisson electrostatics."
           ],
           "findings": [
-            "The examples show that current–voltage behaviour depends on both quantum transport and the self-consistent potential. A suitable Hamiltonian allows the framework to describe other nanoscale conductors."
+            "The examples show that current-voltage behaviour depends on both quantum transport and the self-consistent potential. A suitable Hamiltonian allows the framework to describe other nanoscale conductors."
           ],
           "constriction": [
             "Interpretation: holding electrostatics fixed and solving electrostatics self-consistently answer different questions. This distinction helps interpret geometry comparisons in the constriction literature."
@@ -1895,7 +1895,7 @@
             "짧은 resistor의 단순한 예제로 수송 계산 방법을 설명하는 tutorial이다. Quantum transport와 Poisson electrostatics를 함께 푼다."
           ],
           "findings": [
-            "예제는 전류–전압 특성이 quantum transport와 self-consistent potential에 모두 의존함을 보여 준다. 적절한 Hamiltonian을 정하면 이 계산 체계를 다른 nanoscale conductor에도 적용할 수 있다."
+            "예제는 전류-전압 특성이 quantum transport와 self-consistent potential에 모두 의존함을 보여 준다. 적절한 Hamiltonian을 정하면 이 계산 체계를 다른 nanoscale conductor에도 적용할 수 있다."
           ],
           "constriction": [
             "Electrostatic potential을 고정한 계산과 전하에 맞춰 potential을 self-consistent하게 구하는 계산은 서로 다른 조건을 비교한다. Constriction 문헌에서 형상에 따른 전류 차이를 읽을 때도 이 구분이 필요하다."
@@ -1922,7 +1922,7 @@
       "id": "qdame2002",
       "seed": false,
       "seed_index": null,
-      "label": "Laux · 2002",
+      "label": "Laux (2002)",
       "topic": "QDAME",
       "summary": "Modal evaluation에 기반한 ballistic FET 계산 방법으로, 두 2004년 논문의 공통 선행연구입니다.",
       "limitation": "선택한 공통 선행 노드이며 전체 초기 연구를 망라하지 않습니다.",
@@ -1970,13 +1970,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Laux · 2002",
+          "label": "Laux (2002)",
           "topic": "QDAME",
           "summary": "Presents ballistic FET calculations by modal evaluation; a shared precursor cited by both 2004 papers.",
           "limitation": "A selected shared predecessor; the map does not include all early studies."
         },
         "ko": {
-          "label": "Laux · 2002",
+          "label": "Laux (2002)",
           "topic": "QDAME",
           "summary": "Modal evaluation으로 ballistic FET를 계산하는 방법을 제시한다. Access geometry를 다룬 두 2004년 논문이 모두 인용한 선행연구다.",
           "limitation": "두 논문의 공통 선행연구 가운데 하나를 선택해 표시했다. 이 문헌 지도가 초기 연구 전체를 포함하지는 않는다."
@@ -2039,7 +2039,7 @@
       "id": "qdameiedm2002",
       "seed": false,
       "seed_index": null,
-      "label": "Laux / IEDM · 2002",
+      "label": "Laux / IEDM (2002)",
       "topic": "foundations",
       "summary": "Channel 접근부 형상을 양자수송 계산에 직접 포함한 초기 학회 연구로, 2004년의 더 상세한 분석으로 이어진다.",
       "limitation": "Ballistic이며 특정 소자의 비교다. IEDM 2002 논문이지만 일부 색인은 2003년으로 기록하므로, 표시 연도는 후속 출판 문헌이 밝힌 학회 연도를 따른다.",
@@ -2076,13 +2076,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Laux / IEDM · 2002",
+          "label": "Laux / IEDM (2002)",
           "topic": "foundations",
           "summary": "This early conference study directly places channel access geometry inside the quantum-transport calculation, preceding the more extensive 2004 analysis.",
           "limitation": "The result is ballistic and device-specific. The event is IEDM 2002; some index records assign 2003, so the visible year follows the conference identity cited by the subsequent papers."
         },
         "ko": {
-          "label": "Laux / IEDM · 2002",
+          "label": "Laux / IEDM (2002)",
           "topic": "Foundations",
           "summary": "Channel access geometry를 quantum transport 계산에 직접 포함한 초기 학회 논문이다. 2004년에 발표된 더 상세한 분석에 앞선다.",
           "limitation": "특정 소자를 ballistic transport 조건에서 비교한 결과다. IEDM 2002 논문이지만 일부 색인은 2003년으로 기록하므로, 표시 연도는 후속 논문의 참고문헌에 명시된 학회 연도를 따른다."
@@ -2152,7 +2152,7 @@
       "id": "svizhenko2002",
       "seed": false,
       "seed_index": null,
-      "label": "Svizhenko · 2002",
+      "label": "Svizhenko (2002)",
       "topic": "foundations",
       "summary": "2차원 전위를 이용해 단자 전류와 gate tunnelling을 구한다. 단순화된 수송 모델과 비교할 real-space 계산의 기초가 된다.",
       "limitation": "2006년 erratum에서 재귀식의 부호를 수정했다. 구현할 때는 수정된 식을 써야 하며, 이 수정만으로 원논문의 물리적 결론 전체가 뒤집히는 것은 아니다.",
@@ -2214,13 +2214,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Svizhenko · 2002",
+          "label": "Svizhenko (2002)",
           "topic": "foundations",
           "summary": "The framework calculates terminal currents and gate tunnelling with two-dimensional potentials. It provides a real-space reference for reduced transport descriptions.",
           "limitation": "The 2006 erratum corrects signs in recursive equations. Numerical implementations should use the corrected expressions; this correction alone does not overturn the paper's physical conclusions."
         },
         "ko": {
-          "label": "Svizhenko · 2002",
+          "label": "Svizhenko (2002)",
           "topic": "Foundations",
           "summary": "2차원 potential 분포를 이용해 terminal current와 gate tunnelling을 계산한다. 단순화한 수송 모델을 검증할 real-space 기준을 제공한다.",
           "limitation": "2006년 erratum은 재귀식의 부호를 수정했다. 수치 구현에는 수정된 식을 사용해야 하며, 이 수정만으로 원논문의 물리적 결론이 뒤집히지는 않는다."
@@ -2286,7 +2286,7 @@
       "id": "venugopal2002",
       "seed": false,
       "seed_index": null,
-      "label": "Venugopal · 2002",
+      "label": "Venugopal (2002)",
       "topic": "mode-coupling",
       "summary": "대상 thin-body 소자를 효율적으로 계산하고, 근사의 의미와 유효 범위를 검토한다.",
       "limitation": "Ballistic transport와 decoupled 근사를 다룬다. 대상 소자에서의 일치를 임의의 비균일 단면에 일반화할 수는 없다.",
@@ -2331,13 +2331,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Venugopal · 2002",
+          "label": "Venugopal (2002)",
           "topic": "mode-coupling",
           "summary": "The study establishes an efficient treatment for the thin-body devices considered and examines its approximations and validity range.",
           "limitation": "The paper treats ballistic transport and a decoupled approximation. Its agreement for the tested devices is not a guarantee for arbitrary non-uniform cross-sections."
         },
         "ko": {
-          "label": "Venugopal · 2002",
+          "label": "Venugopal (2002)",
           "topic": "Mode coupling",
           "summary": "Thin-body 소자의 transport 계산에 드는 비용을 줄이고, 그때 사용하는 근사가 어떤 조건에서 유효한지 검토한다.",
           "limitation": "Ballistic transport를 decoupled 근사로 계산한 연구다. 시험한 소자에서 real-space 계산과 일치했다고 해서 단면이 불균일한 모든 구조에 적용할 수 있는 것은 아니다."
@@ -2349,7 +2349,7 @@
             "When can a reduced mode-space calculation reproduce a full two-dimensional ballistic transistor solution?"
           ],
           "method": [
-            "Self-consistent NEGF–Poisson calculations in decoupled mode space are benchmarked against real-space discretization."
+            "Self-consistent NEGF-Poisson calculations in decoupled mode space are benchmarked against real-space discretization."
           ],
           "findings": [
             "The study establishes an efficient treatment for the thin-body devices considered and examines its approximations and validity range."
@@ -2369,7 +2369,7 @@
             "계산 규모를 줄인 mode-space 방법은 어떤 조건에서 전체 2차원 ballistic transistor 계산을 재현할 수 있는가?"
           ],
           "method": [
-            "Decoupled mode space에서 self-consistent NEGF–Poisson을 풀고, real-space discretization 결과와 비교한다."
+            "Decoupled mode space에서 self-consistent NEGF-Poisson을 풀고, real-space discretization 결과와 비교한다."
           ],
           "findings": [
             "Thin-body 소자의 transport 계산에 드는 비용을 줄이고, 그때 사용하는 근사가 어떤 조건에서 유효한지 검토한다."
@@ -2400,10 +2400,10 @@
       "id": "venugopal2003",
       "seed": false,
       "seed_index": null,
-      "label": "Venugopal · 2003",
+      "label": "Venugopal (2003)",
       "topic": "scattering",
       "summary": "산란 모델의 양을 low-field mobility와 연결하고 비평형 수송을 검토한다. Thin-body SOI 소자의 dissipative transport를 위한 실용적 근사를 제시한다.",
-      "limitation": "Phenomenological probe는 근사적인 산란 모델이다. 모든 phonon·impurity 과정을 원자 수준에서 계산한 것으로 해석하면 안 된다.",
+      "limitation": "Phenomenological probe는 근사적인 산란 모델이다. 모든 phonon과 impurity 과정을 원자 수준에서 계산한 것으로 해석하면 안 된다.",
       "title": "A simple quantum mechanical treatment of scattering in nanoscale transistors",
       "year": 2003,
       "doi": "10.1063/1.1563298",
@@ -2451,16 +2451,16 @@
       ],
       "i18n": {
         "en": {
-          "label": "Venugopal · 2003",
+          "label": "Venugopal (2003)",
           "topic": "scattering",
           "summary": "The model connects its scattering quantities to low-field mobilities and examines transport far from equilibrium. It supplies a practical approximation for dissipative thin-body SOI devices.",
           "limitation": "Phenomenological probes are an approximate scattering description. They should not be presented as an atomistic calculation of every phonon or impurity process."
         },
         "ko": {
-          "label": "Venugopal · 2003",
+          "label": "Venugopal (2003)",
           "topic": "Scattering",
           "summary": "Scattering 모델의 parameter와 low-field mobility의 관계를 제시하고, 평형에서 크게 벗어난 transport를 계산한다. Thin-body SOI 소자의 dissipative transport를 적은 계산 비용으로 다루는 근사 방법이다.",
-          "limitation": "Phenomenological probe로 scattering을 근사한다. 모든 phonon·impurity scattering을 원자 수준에서 계산한 결과는 아니다."
+          "limitation": "Phenomenological probe로 scattering을 근사한다. 모든 phonon과 impurity scattering을 원자 수준에서 계산한 결과는 아니다."
         }
       },
       "rich": {
@@ -2469,7 +2469,7 @@
             "How can dissipation be included affordably in a quantum transistor model?"
           ],
           "method": [
-            "A Büttiker-probe-inspired scattering approximation is added to self-consistent NEGF–Poisson in decoupled mode space."
+            "A Büttiker-probe-inspired scattering approximation is added to self-consistent NEGF-Poisson in decoupled mode space."
           ],
           "findings": [
             "The model connects its scattering quantities to low-field mobilities and examines transport far from equilibrium. It supplies a practical approximation for dissipative thin-body SOI devices."
@@ -2489,7 +2489,7 @@
             "Quantum transistor 모델에서 계산 비용을 크게 늘리지 않고 dissipation을 반영하려면 어떻게 해야 하는가?"
           ],
           "method": [
-            "Decoupled mode space의 self-consistent NEGF–Poisson 계산에 Büttiker probe에서 착안한 scattering 근사를 추가한다."
+            "Decoupled mode space의 self-consistent NEGF-Poisson 계산에 Büttiker probe에서 착안한 scattering 근사를 추가한다."
           ],
           "findings": [
             "Scattering 모델의 parameter와 low-field mobility의 관계를 제시하고, 평형에서 크게 벗어난 transport를 계산한다. Thin-body SOI 소자의 dissipative transport를 적은 계산 비용으로 다루는 근사 방법이다."
@@ -2498,7 +2498,7 @@
             "Scattering에 따른 carrier 분포 변화를 반영하면, geometric reflection만 고려하는 ballistic 모델과 전류가 달라질 수 있다. 후속 access geometry 연구는 이 scattering 모델을 사용한다."
           ],
           "limits": [
-            "Phenomenological probe로 scattering을 근사한다. 모든 phonon·impurity scattering을 원자 수준에서 계산한 결과는 아니다."
+            "Phenomenological probe로 scattering을 근사한다. 모든 phonon과 impurity scattering을 원자 수준에서 계산한 결과는 아니다."
           ],
           "reading_scope": [
             "저자 저장소의 초록과 출판사가 등록한 참고문헌을 확인했다."
@@ -2520,9 +2520,9 @@
       "id": "polizzi2005",
       "seed": false,
       "seed_index": null,
-      "label": "Polizzi · 2005",
+      "label": "Polizzi (2005)",
       "topic": "mode-coupling",
-      "summary": "2차원·3차원 소자의 계산 비용을 줄인다. 비균일 MOSFET의 비교는 coupling 항이 전류에 영향을 줄 수 있음을 보인다.",
+      "summary": "2차원 및 3차원 소자의 계산 비용을 줄인다. 비균일 MOSFET의 비교는 coupling 항이 전류에 영향을 줄 수 있음을 보인다.",
       "limitation": "Ballistic transport 연구다. Wavefunction 방식과 이산 NEGF 방식은 급격한 전이에서 각각의 수치 처리가 필요하다.",
       "title": "Subband decomposition approach for the simulation of quantum electron transport in nanostructures",
       "year": 2005,
@@ -2596,15 +2596,15 @@
       ],
       "i18n": {
         "en": {
-          "label": "Polizzi · 2005",
+          "label": "Polizzi (2005)",
           "topic": "mode-coupling",
           "summary": "The approach reduces computational cost for two- and three-dimensional devices. The reported non-uniform MOSFET comparisons show why coupling terms can matter for current.",
           "limitation": "The work concerns ballistic transport. Its wavefunction formulation and the discrete NEGF formulation require their own numerical treatment at abrupt transitions."
         },
         "ko": {
-          "label": "Polizzi · 2005",
+          "label": "Polizzi (2005)",
           "topic": "Mode coupling",
-          "summary": "2차원·3차원 소자의 계산 비용을 줄인다. 형상이 불균일한 MOSFET을 비교한 결과는 coupling 항이 전류 계산에 중요할 수 있음을 보여준다.",
+          "summary": "2차원 및 3차원 소자의 계산 비용을 줄인다. 형상이 불균일한 MOSFET을 비교한 결과는 coupling 항이 전류 계산에 중요할 수 있음을 보여준다.",
           "limitation": "Ballistic transport를 다룬다. 형상이 급격히 바뀌는 부분은 wavefunction 방식과 discrete NEGF 방식에서 각각 적절히 수치 처리해야 한다."
         }
       },
@@ -2614,7 +2614,7 @@
             "Can dimensional reduction preserve subband coupling in non-uniform quantum devices?"
           ],
           "method": [
-            "Wavefunctions are expanded in confinement eigenfunctions within self-consistent Schrödinger–Poisson calculations. Finite elements yield a reduced transport problem with off-diagonal coupling terms."
+            "Wavefunctions are expanded in confinement eigenfunctions within self-consistent Schrödinger-Poisson calculations. Finite elements yield a reduced transport problem with off-diagonal coupling terms."
           ],
           "findings": [
             "The approach reduces computational cost for two- and three-dimensional devices. The reported non-uniform MOSFET comparisons show why coupling terms can matter for current."
@@ -2634,10 +2634,10 @@
             "형상이 불균일한 quantum device에서 계산 차원을 줄이면서도 subband coupling을 유지할 수 있는가?"
           ],
           "method": [
-            "Self-consistent Schrödinger–Poisson 계산에서 wavefunction을 confinement eigenfunction으로 전개한다. Finite element 방법으로 계산 차원을 줄이되 off-diagonal coupling 항을 유지한다."
+            "Self-consistent Schrödinger-Poisson 계산에서 wavefunction을 confinement eigenfunction으로 전개한다. Finite element 방법으로 계산 차원을 줄이되 off-diagonal coupling 항을 유지한다."
           ],
           "findings": [
-            "2차원·3차원 소자의 계산 비용을 줄인다. 형상이 불균일한 MOSFET을 비교한 결과는 coupling 항이 전류 계산에 중요할 수 있음을 보여준다."
+            "2차원 및 3차원 소자의 계산 비용을 줄인다. 형상이 불균일한 MOSFET을 비교한 결과는 coupling 항이 전류 계산에 중요할 수 있음을 보여준다."
           ],
           "constriction": [
             "진행 방향을 따라 transverse basis가 달라지면 subband 사이에 coupling이 생길 수 있다. 계산 차원을 줄였다는 이유만으로 constriction의 coupling까지 생략할 수는 없다."
@@ -2646,7 +2646,7 @@
             "Ballistic transport를 다룬다. 형상이 급격히 바뀌는 부분은 wavefunction 방식과 discrete NEGF 방식에서 각각 적절히 수치 처리해야 한다."
           ],
           "reading_scope": [
-            "출판사가 공개한 초록·도입·결론 발췌를 확인했다. 형상이 급격히 바뀌는 경우의 처리는 Luisier2006에서도 논의한다."
+            "출판사가 공개한 초록, 도입, 결론 발췌를 확인했다. 형상이 급격히 바뀌는 경우의 처리는 Luisier2006에서도 논의한다."
           ]
         }
       },
@@ -2665,9 +2665,9 @@
       "id": "underlap2005",
       "seed": false,
       "seed_index": null,
-      "label": "Trivedi · 2005",
+      "label": "Trivedi (2005)",
       "topic": "FinFET underlap",
-      "summary": "Gate–source/drain underlap을 이용한 nanoscale FinFET 설계를 다룹니다.",
+      "summary": "Gate-source/drain underlap을 이용한 nanoscale FinFET 설계를 다룹니다.",
       "limitation": "정식 권호는 2005년입니다. 일부 후속 참고문헌과 온라인 메타데이터의 2004년 표기와 구분했습니다.",
       "title": "Nanoscale FinFETs with gate-source/drain underlap",
       "year": 2005,
@@ -2714,15 +2714,15 @@
       ],
       "i18n": {
         "en": {
-          "label": "Trivedi · 2005",
+          "label": "Trivedi (2005)",
           "topic": "FinFET underlap",
-          "summary": "Studies nanoscale FinFET design using gate–source/drain underlap.",
+          "summary": "Studies nanoscale FinFET design using gate-source/drain underlap.",
           "limitation": "The journal issue year is 2005, distinct from the 2004 date in some online and later reference records."
         },
         "ko": {
-          "label": "Trivedi · 2005",
+          "label": "Trivedi (2005)",
           "topic": "FinFET underlap",
-          "summary": "Gate–source/drain underlap을 이용한 nanoscale FinFET 설계를 분석한다.",
+          "summary": "Gate-source/drain underlap을 이용한 nanoscale FinFET 설계를 분석한다.",
           "limitation": "정식 권호의 발행 연도는 2005년이다. 일부 온라인 기록과 후속 참고문헌의 2004년 표기와 구분해야 한다."
         }
       },
@@ -2764,7 +2764,7 @@
             "FinFET 설계 연구이며 coherent mode mismatch만 따로 측정한 결과는 아니다. 정식 권호는 2005년이지만 DOI와 일부 후속 참고문헌에는 2004년이 들어 있다."
           ],
           "reading_scope": [
-            "출판사·색인의 초록을 확인하고 Kim2025의 출판 참고문헌과 대조했다. 원래 Crossref 레코드의 저자 필드는 비어 있다."
+            "출판사와 색인의 초록을 확인하고 Kim2025의 출판 참고문헌과 대조했다. 원래 Crossref 레코드의 저자 필드는 비어 있다."
           ]
         }
       },
@@ -2782,7 +2782,7 @@
       "id": "svizhenko2006erratum",
       "seed": false,
       "seed_index": null,
-      "label": "Anantram · 2006",
+      "label": "Anantram (2006)",
       "topic": "foundations",
       "summary": "Green's function을 구하는 재귀식의 수정이다. 원 알고리즘을 재현할 때 확인해야 한다.",
       "limitation": "Erratum이 있다는 이유로 원논문의 물리적 결론이 반전됐다고 해석하면 안 된다. 독립적인 constriction 성능 연구는 아니다.",
@@ -2827,13 +2827,13 @@
       "reference_dois": [],
       "i18n": {
         "en": {
-          "label": "Anantram · 2006",
+          "label": "Anantram (2006)",
           "topic": "foundations",
           "summary": "The correction concerns the recursion used to obtain Green's functions. It is relevant when reproducing the numerical algorithm.",
           "limitation": "Do not infer a reversal of the original physical conclusions from the existence of the erratum. It is not an independent constriction-performance study."
         },
         "ko": {
-          "label": "Anantram · 2006",
+          "label": "Anantram (2006)",
           "topic": "NEGF 수치 계산",
           "summary": "Green’s function을 구하는 재귀식을 정정한 문헌이다. 2002년 논문의 수치 algorithm을 구현할 때 반영해야 한다.",
           "limitation": "이 erratum만으로 원논문의 물리적 결론이 뒤집혔다고 볼 수는 없다. Constriction 성능을 별도로 분석한 연구도 아니다."
@@ -2902,7 +2902,7 @@
       "id": "lenzi2008",
       "seed": false,
       "seed_index": null,
-      "label": "Lenzi · 2008",
+      "label": "Lenzi (2008)",
       "topic": "scattering",
       "summary": "Mobility와 drain current뿐 아니라 전자 분포와 평균 속도에서도 두 방법이 잘 일치한다. 직경과 gate bias에 따른 mobility 변화를 subband, wavefunction, 높은 점유에서의 degeneracy와 연결한다.",
       "limitation": "같은 BTE 모델을 두 방법으로 풀어 일치함을 확인한 결과다. 급격한 비균일 접합의 coherent 반사까지 검증한 결과로 확장할 수는 없다.",
@@ -2976,13 +2976,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Lenzi · 2008",
+          "label": "Lenzi (2008)",
           "topic": "scattering",
           "summary": "The two approaches agree on mobility, drain current, distribution functions, and average velocities. The authors relate diameter- and gate-bias-dependent mobility to subband structure, wavefunctions, and degeneracy.",
           "limitation": "Agreement between two solutions of the same BTE model validates that kinetic problem; it is not, by itself, a validation of coherent reflection at an abrupt non-uniform junction."
         },
         "ko": {
-          "label": "Lenzi · 2008",
+          "label": "Lenzi (2008)",
           "topic": "Multi-subband BTE",
           "summary": "Deterministic solver와 Monte Carlo 계산은 mobility, drain current, 전자 분포, 평균 속도에서 일치한다. 직경과 gate bias에 따른 mobility 변화를 subband 구조, wavefunction, degeneracy와 연결해 설명한다.",
           "limitation": "같은 BTE 모델을 서로 다른 두 방법으로 풀어 일치함을 확인한 결과다. 단면이 급격히 바뀌는 junction의 coherent reflection까지 검증한 것은 아니다."
@@ -2994,7 +2994,7 @@
             "Do deterministic and Monte Carlo solutions of the multi-subband Boltzmann equation give consistent transport in confined silicon nanowires?"
           ],
           "method": [
-            "Schrödinger–Poisson calculations first provide subband profiles. Deterministic and Monte Carlo procedures then solve the coupled multi-subband Boltzmann equations."
+            "Schrödinger-Poisson calculations first provide subband profiles. Deterministic and Monte Carlo procedures then solve the coupled multi-subband Boltzmann equations."
           ],
           "findings": [
             "The two approaches agree on mobility, drain current, distribution functions, and average velocities. The authors relate diameter- and gate-bias-dependent mobility to subband structure, wavefunctions, and degeneracy."
@@ -3014,7 +3014,7 @@
             "Confinement가 있는 Si nanowire에서 multi-subband Boltzmann equation을 deterministic 방법과 Monte Carlo로 풀면 같은 transport 결과를 얻는가?"
           ],
           "method": [
-            "Schrödinger–Poisson 계산으로 subband profile을 구한 뒤, 서로 coupling된 multi-subband Boltzmann equation을 deterministic 방법과 Monte Carlo로 각각 푼다."
+            "Schrödinger-Poisson 계산으로 subband profile을 구한 뒤, 서로 coupling된 multi-subband Boltzmann equation을 deterministic 방법과 Monte Carlo로 각각 푼다."
           ],
           "findings": [
             "두 계산 방법은 mobility, drain current, 전자 분포, 평균 속도에서 일치한다. 직경과 gate bias에 따른 mobility 변화를 subband 구조, wavefunction, degeneracy와 연결해 설명한다."
@@ -3049,9 +3049,9 @@
       "id": "martinez2010",
       "seed": false,
       "seed_index": null,
-      "label": "Martinez · 2010",
+      "label": "Martinez (2010)",
       "topic": "scattering",
-      "summary": "Roughness는 구속과 산란·공명 상태를 바꿉니다.",
+      "summary": "Roughness는 구속, 산란, 공명 상태를 바꿉니다.",
       "limitation": "대상은 현대 stacked nanosheet가 아닌 nanowire입니다.",
       "title": "Variability in Si Nanowire MOSFETs Due to the Combined Effect of Interface Roughness and Random Dopants: A Fully Three-Dimensional NEGF Simulation Study",
       "year": 2010,
@@ -3127,13 +3127,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Martinez · 2010",
+          "label": "Martinez (2010)",
           "topic": "scattering",
           "summary": "Roughness changes confinement and produces scattering or resonances.",
           "limitation": "The studied nanowires are not today's stacked nanosheets."
         },
         "ko": {
-          "label": "Martinez · 2010",
+          "label": "Martinez (2010)",
           "topic": "Roughness와 discrete doping",
           "summary": "Roughness가 confinement를 바꾸고 scattering이나 resonance를 만든다.",
           "limitation": "연구 대상은 nanowire이며, 오늘날의 stacked nanosheet와는 구조가 다르다."
@@ -3202,10 +3202,10 @@
       "id": "berrada2015",
       "seed": false,
       "seed_index": null,
-      "label": "Berrada · 2015",
+      "label": "Berrada (2015)",
       "topic": "Injection engineering",
       "summary": "나노와이어 접근부의 형상과 이산 도펀트 위치가 만드는 주입 특성을 함께 분석합니다.",
-      "limitation": "출판사 초록·reference deposit 확인. Nanosheet 구조와 동일한 소자는 아닙니다.",
+      "limitation": "출판사 초록과 reference deposit 확인. Nanosheet 구조와 동일한 소자는 아닙니다.",
       "title": "Carrier injection engineering in nanowire transistors via dopant and shape monitoring of the access regions",
       "year": 2015,
       "doi": "10.1063/1.4933392",
@@ -3271,13 +3271,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Berrada · 2015",
+          "label": "Berrada (2015)",
           "topic": "Injection engineering",
           "summary": "Studies injection in nanowire access regions by considering geometry and discrete dopant positions together.",
           "limitation": "Publisher abstract and deposited references checked. The studied device is a nanowire, rather than a nanosheet transistor."
         },
         "ko": {
-          "label": "Berrada · 2015",
+          "label": "Berrada (2015)",
           "topic": "Nanowire injection",
           "summary": "Nanowire의 access geometry와 개별 dopant 위치가 injection에 미치는 영향을 함께 분석한다.",
           "limitation": "출판사 초록과 등록 참고문헌을 확인했다. 연구 대상은 nanosheet transistor가 아니라 nanowire다."
@@ -3289,7 +3289,7 @@
             "At very small access volumes, an average doping concentration can represent only a few actual impurities. The paper asks how their individual positions interact with access-region shape, and whether that interaction can be used to improve injection into an otherwise unchanged gated channel."
           ],
           "method": [
-            "A self-consistent real-space NEGF–Poisson treatment compares uniform and widened access geometries with continuous or discrete doping. Effective-mass electronic states include electron–phonon interactions through the self-consistent Born approximation. Individual ionized dopants enter the electrostatic calculation, allowing the spatial potential and carrier spectrum to respond to each configuration."
+            "A self-consistent real-space NEGF-Poisson treatment compares uniform and widened access geometries with continuous or discrete doping. Effective-mass electronic states include electron-phonon interactions through the self-consistent Born approximation. Individual ionized dopants enter the electrostatic calculation, allowing the spatial potential and carrier spectrum to respond to each configuration."
           ],
           "findings": [
             "With continuous doping, changing access geometry gives a comparatively modest change after threshold alignment; discrete dopants change the picture. Their attractive potentials produce quasi-localized states whose energies and coupling depend on the dielectric environment and shape. Selected dopant positions can consequently improve injection rather than acting only as a uniform resistive penalty."
@@ -3307,7 +3307,7 @@
             "Access region의 부피가 매우 작으면 평균 doping 농도가 실제로는 몇 개 안 되는 impurity에 해당할 수 있다. 개별 dopant의 위치와 access geometry가 서로 어떤 영향을 주며, gated channel을 바꾸지 않고도 injection을 개선하는 데 이를 활용할 수 있는가?"
           ],
           "method": [
-            "Self-consistent real-space NEGF–Poisson 계산으로 균일한 access geometry와 폭을 넓힌 access geometry를 continuous·discrete doping 조건에서 비교한다. Effective-mass 모델의 전자 상태에 self-consistent Born approximation으로 electron–phonon interaction을 반영한다. 개별 ionized dopant를 electrostatic 계산에 넣어 배치마다 달라지는 potential과 carrier spectrum을 구한다."
+            "Self-consistent real-space NEGF-Poisson 계산으로 균일한 access geometry와 폭을 넓힌 access geometry를 continuous/discrete doping 조건에서 비교한다. Effective-mass 모델의 전자 상태에 self-consistent Born approximation으로 electron-phonon interaction을 반영한다. 개별 ionized dopant를 electrostatic 계산에 넣어 배치마다 달라지는 potential과 carrier spectrum을 구한다."
           ],
           "findings": [
             "Continuous doping에서는 threshold를 맞추고 나면 access geometry에 따른 차이가 비교적 작지만, discrete dopant를 넣으면 결과가 달라진다. Dopant의 attractive potential이 quasi-localized state를 만들며, 그 에너지와 coupling은 dielectric 환경과 형상에 따라 달라진다. 따라서 특정 위치의 dopant는 저항을 늘리기만 하는 대신 injection을 개선할 수 있다."
@@ -3318,7 +3318,7 @@
           "limits": [
             "Impurity 모델은 long-range Coulomb 효과를 반영하지만 impurity 주변의 화학적 특성과 short-range potential의 세부 형태는 생략한다. simulation에서 최적화한 배치만으로 공정에서 같은 성능이 재현되거나 dopant를 추가하면 언제나 유리하다고 결론낼 수는 없다."
           ],
-          "reading_scope": "저자가 공개한 원문에서 real-space 계산 방법과 continuous·discrete doping 비교를 확인했다. 공정에서의 재현성에 관한 설명은 배치에 따라 달라지는 결과를 바탕으로 한 해석이다."
+          "reading_scope": "저자가 공개한 원문에서 real-space 계산 방법과 continuous/discrete doping 비교를 확인했다. 공정에서의 재현성에 관한 설명은 배치에 따라 달라지는 결과를 바탕으로 한 해석이다."
         }
       },
       "sources": [
@@ -3340,7 +3340,7 @@
       "id": "loubet2017",
       "seed": false,
       "seed_index": null,
-      "label": "Loubet · 2017",
+      "label": "Loubet (2017)",
       "topic": "device-design",
       "summary": "큰 유효 폭과 우수한 정전기 제어를 보고합니다.",
       "limitation": "결과는 소자 플랫폼의 구현 근거입니다.",
@@ -3439,13 +3439,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Loubet · 2017",
+          "label": "Loubet (2017)",
           "topic": "device-design",
           "summary": "The architecture supports increased effective width and strong electrostatic control.",
           "limitation": "These results demonstrate a device platform."
         },
         "ko": {
-          "label": "Loubet · 2017",
+          "label": "Loubet (2017)",
           "topic": "Stacked nanosheet",
           "summary": "Stacked nanosheet GAAFET으로 effective channel width를 늘리면서 우수한 electrostatic control을 확보한다.",
           "limitation": "소자 플랫폼을 구현한 결과이며, quantum access resistance를 따로 측정한 근거는 아니다."
@@ -3489,7 +3489,7 @@
             "여러 threshold와 contact 옵션을 구현해 공정의 활용 범위를 보여준다."
           ],
           "constriction": [
-            "제작한 nanosheet–source/drain 연결 구조는 실제 access geometry를 모델링할 때 참고할 수 있다.",
+            "제작한 nanosheet-source/drain 연결 구조는 실제 access geometry를 모델링할 때 참고할 수 있다.",
             "Contact와 extension 구조는 이후 injection 연구에서 다룰 구체적인 설계 조건을 제공한다."
           ],
           "limits": [
@@ -3517,7 +3517,7 @@
       "id": "shared2021",
       "seed": false,
       "seed_index": null,
-      "label": "Stanojević · 2021",
+      "label": "Stanojević (2021)",
       "topic": "NDS / Subband BTE",
       "summary": "Nano Device Simulator의 실용적인 Subband BTE solver와 DTCO 적용을 설명합니다.",
       "limitation": "Hung2025와 Ahn2023이 공유하는 방법론 참고문헌입니다. 동일한 물리적 결론을 뜻하지 않습니다.",
@@ -3578,13 +3578,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Stanojević · 2021",
+          "label": "Stanojević (2021)",
           "topic": "NDS / Subband BTE",
           "summary": "Describes the practical Subband BTE solver in Nano Device Simulator and its use in DTCO.",
           "limitation": "A method reference shared by Hung2025 and Ahn2023. Shared references do not imply identical physical conclusions."
         },
         "ko": {
-          "label": "Stanojević · 2021",
+          "label": "Stanojević (2021)",
           "topic": "NDS / Subband BTE",
           "summary": "Nano Device Simulator의 subband-BTE solver와 DTCO 적용을 설명한다.",
           "limitation": "Hung2025와 Ahn2023이 공통으로 인용한 계산 방법이다. 같은 방법론을 인용했다고 해서 물리적 결론까지 같다는 뜻은 아니다."
@@ -3611,16 +3611,16 @@
         },
         "ko": {
           "question": [
-            "Quantum confinement는 허용되는 subband를 바꾸고, 짧은 channel의 transport는 local equilibrium에서 크게 벗어날 수 있다. 두 효과를 함께 다루는 모델을 범용 simulator와 소자·회로 최적화에 어떻게 적용할 수 있는가?"
+            "Quantum confinement는 허용되는 subband를 바꾸고, 짧은 channel의 transport는 local equilibrium에서 크게 벗어날 수 있다. 두 효과를 함께 다루는 모델을 범용 simulator와 소자와 회로 최적화에 어떻게 적용할 수 있는가?"
           ],
           "method": [
             "논문은 상용 subband-BTE solver의 발전과 적용 사례를 설명한다. 공식 제품 문서는 transverse Schrödinger 계산으로 confined state와 scattering 정보를 구하고, 핵심 transport region은 SBTE로 계산하며, 주변 영역은 Poisson/drift-diffusion으로 계산하는 self-consistent loop를 설명한다. WKB 기반 tunneling 확장은 별도의 근사로 소개한다."
           ],
           "findings": [
-            "평면·비평면 MOSFET에 적용한 사례와 path-finding·DTCO에서의 활용을 제시한다. 미시적인 band·scattering 입력을 소자 특성 예측에 연결하는 계산 방법이다. 후속 underlap 연구는 이 방법으로 local-equilibrium 모델을 보정하는 것만으로는 놓칠 수 있는 injection 특성을 분석한다."
+            "평면 및 비평면 MOSFET에 적용한 사례와 path-finding과 DTCO에서의 활용을 제시한다. 미시적인 band와 scattering 입력을 소자 특성 예측에 연결하는 계산 방법이다. 후속 underlap 연구는 이 방법으로 local-equilibrium 모델을 보정하는 것만으로는 놓칠 수 있는 injection 특성을 분석한다."
           ],
           "constriction": [
-            "모델에서 SBTE를 적용한 영역이 어디까지인지, reservoir·extension·contact를 어떻게 표현했는지 확인해야 한다. Quantum-confined subband를 쓴다는 사실만으로 급격한 junction의 coherent wave 효과를 모두 정확히 계산한 것은 아니다. 설계 비교에서는 계산 영역을 같게 두고 potential profile, 형상, scattering 가정을 명시적으로 바꿔야 한다."
+            "모델에서 SBTE를 적용한 영역이 어디까지인지, reservoir, extension, contact를 어떻게 표현했는지 확인해야 한다. Quantum-confined subband를 쓴다는 사실만으로 급격한 junction의 coherent wave 효과를 모두 정확히 계산한 것은 아니다. 설계 비교에서는 계산 영역을 같게 두고 potential profile, 형상, scattering 가정을 명시적으로 바꿔야 한다."
           ],
           "limits": [
             "2021년 논문 초록은 방법론과 적용 범위를 뒷받침하고, 현재 제품 문서는 구현 방법을 설명한다. Coherent intermode reflection과 tunneling 근사는 대상 형상에서 따로 검증해야 한다."
@@ -3647,7 +3647,7 @@
       "id": "critical2022",
       "seed": false,
       "seed_index": null,
-      "label": "Pourghaderi · 2022",
+      "label": "Pourghaderi (2022)",
       "topic": "scattering",
       "summary": "평형에서 넓게 분포하던 가중치가 전기장이 커지면 주입 경계 주변에 집중되는 전이를 설명하고, backscattering mean free path의 바이어스 의존성을 다룬다.",
       "limitation": "Backscattering과 compact model에 관한 연구이며 보편적인 기하학적 access resistance 값을 제시하는 것은 아니다. DOI에 2021이 들어 있지만 정식 권호는 2022년이다.",
@@ -3723,16 +3723,16 @@
       ],
       "i18n": {
         "en": {
-          "label": "Pourghaderi · 2022",
+          "label": "Pourghaderi (2022)",
           "topic": "scattering",
           "summary": "The model describes a transition from a broad equilibrium weighting toward a more injection-localized high-field contribution and reports a bias-dependent backscattering mean free path.",
           "limitation": "This is a backscattering/compact-model analysis, not a direct universal value of geometric access resistance. The journal issue is 2022 although the DOI and early records contain 2021."
         },
         "ko": {
-          "label": "Pourghaderi · 2022",
+          "label": "Pourghaderi (2022)",
           "topic": "Backscattering",
           "summary": "모델에서 backscattering의 위치별 가중치는 equilibrium 조건에서는 transport region 전반에 분포하고, high-field 조건에서는 injection 부근에 집중된다. Backscattering mean free path의 bias 의존성도 보고한다.",
-          "limitation": "Backscattering·compact model 연구이며, 형상에 따른 access resistance의 보편적인 값을 제시한 것은 아니다. DOI와 초기 기록에는 2021년이 들어 있지만 정식 권호는 2022년이다."
+          "limitation": "Backscattering과 compact model 연구이며, 형상에 따른 access resistance의 보편적인 값을 제시한 것은 아니다. DOI와 초기 기록에는 2021년이 들어 있지만 정식 권호는 2022년이다."
         }
       },
       "rich": {
@@ -3770,7 +3770,7 @@
             "injection 부근의 constriction이 낮은 drain bias와 높은 drain bias에서 전류에 미치는 영향은 다를 수 있다. Constriction이 injection 병목이나 전류에 큰 영향을 주는 scattering 위치와 얼마나 가까운지, potential profile이 어떤 모양인지가 중요하다."
           ],
           "limits": [
-            "Backscattering·compact model 연구이며, 형상에 따른 access resistance의 보편적인 값을 제시한 것은 아니다. DOI와 초기 기록에는 2021년이 들어 있지만 정식 권호는 2022년이다."
+            "Backscattering과 compact model 연구이며, 형상에 따른 access resistance의 보편적인 값을 제시한 것은 아니다. DOI와 초기 기록에는 2021년이 들어 있지만 정식 권호는 2022년이다."
           ],
           "reading_scope": [
             "출판사가 등록한 초록을 확인했다. Constriction 형상에 관한 설명은 위치와 bias에 따라 달라지는 가중치에서 도출한 해석이다."
@@ -3792,7 +3792,7 @@
       "id": "cfet2023",
       "seed": false,
       "seed_index": null,
-      "label": "Liao · 2023",
+      "label": "Liao (2023)",
       "topic": "device-design",
       "summary": "제작한 소자에서 on-current와 낮은 누설을 함께 보고합니다.",
       "limitation": "플랫폼 측정은 quantum access resistance만 분리하지 않습니다.",
@@ -3867,13 +3867,13 @@
       "reference_dois": [],
       "i18n": {
         "en": {
-          "label": "Liao · 2023",
+          "label": "Liao (2023)",
           "topic": "device-design",
           "summary": "The fabricated transistors combine substantial on-current with low leakage.",
           "limitation": "These platform measurements do not isolate quantum access resistance."
         },
         "ko": {
-          "label": "Liao · 2023",
+          "label": "Liao (2023)",
           "topic": "CFET 공정",
           "summary": "제작한 CFET에서 높은 on-current와 낮은 leakage를 함께 보고한다.",
           "limitation": "소자 플랫폼의 측정 결과이며, quantum access resistance를 따로 측정한 결과는 아니다."
@@ -3945,7 +3945,7 @@
       "id": "contact2023",
       "seed": false,
       "seed_index": null,
-      "label": "Vuttivorakulchai · 2023",
+      "label": "Vuttivorakulchai (2023)",
       "topic": "device-design",
       "summary": "계면 산란으로 이상적 한계보다 저항이 증가합니다.",
       "limitation": "대상은 Si(100)/C49-TiSi₂ 모델 계면입니다.",
@@ -3990,13 +3990,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Vuttivorakulchai · 2023",
+          "label": "Vuttivorakulchai (2023)",
           "topic": "device-design",
           "summary": "Interface scattering raises resistance substantially above the ideal limit.",
           "limitation": "The modeled material and interface are Si(100)/C49-TiSi₂."
         },
         "ko": {
-          "label": "Vuttivorakulchai · 2023",
+          "label": "Vuttivorakulchai (2023)",
           "topic": "Si/TiSi₂ contact",
           "summary": "Si/TiSi₂ contact의 interface scattering 때문에 저항이 이상적인 mode-overlap 한계보다 크게 증가한다.",
           "limitation": "모델링한 재료와 interface는 Si(100)/C49-TiSi₂다."
@@ -4069,7 +4069,7 @@
       "id": "dtco2024",
       "seed": false,
       "seed_index": null,
-      "label": "Hung · 2024",
+      "label": "Hung (2024)",
       "topic": "device-design",
       "summary": "Ring oscillator 예측 정확도 개선을 보고합니다.",
       "limitation": "초록에서 확인한 결과는 해당 보정 흐름입니다.",
@@ -4126,15 +4126,15 @@
       ],
       "i18n": {
         "en": {
-          "label": "Hung · 2024",
+          "label": "Hung (2024)",
           "topic": "device-design",
           "summary": "The authors report improved ring-oscillator prediction accuracy.",
           "limitation": "The abstract supports the demonstrated calibration workflow."
         },
         "ko": {
-          "label": "Hung · 2024",
+          "label": "Hung (2024)",
           "topic": "Transport 기반 DTCO",
-          "summary": "정밀한 transport 모델을 소자·회로 계산에 연결해 ring oscillator의 동작 예측 정확도를 높였다고 보고한다.",
+          "summary": "정밀한 transport 모델을 소자와 회로 계산에 연결해 ring oscillator의 동작 예측 정확도를 높였다고 보고한다.",
           "limitation": "확인한 초록은 논문에서 시연한 calibration 절차를 뒷받침한다."
         }
       },
@@ -4205,7 +4205,7 @@
       "id": "ribbon2024",
       "seed": false,
       "seed_index": null,
-      "label": "Agrawal · 2024",
+      "label": "Agrawal (2024)",
       "topic": "device-design",
       "summary": "두께 축소는 정전기 제어를 개선하지만 roughness 손실도 발생합니다.",
       "limitation": "독립적인 QAR 실험이 아닌 소자 플랫폼 평가입니다.",
@@ -4272,13 +4272,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Agrawal · 2024",
+          "label": "Agrawal (2024)",
           "topic": "device-design",
           "summary": "Thinner ribbons improve electrostatics until roughness penalizes transport.",
           "limitation": "This is device-platform characterization rather than an isolated QAR experiment."
         },
         "ko": {
-          "label": "Agrawal · 2024",
+          "label": "Agrawal (2024)",
           "topic": "RibbonFET scaling",
           "summary": "Ribbon을 얇게 만들면 electrostatic control이 좋아지지만, 두께를 더 줄이면 roughness가 transport를 제한한다.",
           "limitation": "소자 플랫폼의 특성을 측정한 연구이며, quantum access resistance만 따로 측정한 실험은 아니다."
@@ -4347,9 +4347,9 @@
       "id": "kim2025",
       "seed": false,
       "seed_index": null,
-      "label": "Kim · 2025",
+      "label": "Kim (2025)",
       "topic": "Nanosheet constriction",
-      "summary": "현실적인 nanosheet GAAFET 형상을 모델링해 도핑·접촉·변동성이 constriction의 quantum access resistance에 미치는 영향을 분석합니다.",
+      "summary": "현실적인 nanosheet GAAFET 형상을 모델링해 도핑, 접촉, 변동성이 constriction의 quantum access resistance에 미치는 영향을 분석합니다.",
       "limitation": "공개 원문 확인. 낮은 constriction 도핑 조건이 핵심이며 모든 접합으로 일반화하지 않습니다.",
       "title": "Quantum transport through a constriction in nanosheet gate-all-around transistors",
       "year": 2025,
@@ -4460,13 +4460,13 @@
       ],
       "i18n": {
         "en": {
-          "label": "Kim · 2025",
+          "label": "Kim (2025)",
           "topic": "Nanosheet constrictions",
           "summary": "Models realistic nanosheet GAAFET constrictions to examine how doping, contacts, and variability affect quantum access resistance.",
           "limitation": "Open full text checked. Low constriction doping is central; the result is not generalized to every junction."
         },
         "ko": {
-          "label": "Kim · 2025",
+          "label": "Kim (2025)",
           "topic": "Nanosheet constriction",
           "summary": "실제에 가까운 nanosheet GAAFET의 constriction을 모델링해 doping, contact, 미시적 변동성이 quantum access resistance에 미치는 영향을 분석한다.",
           "limitation": "공개 원문을 확인했다. Constriction의 doping이 낮은 조건이 핵심이며, 모든 junction에 적용되는 결과는 아니다."
@@ -4530,10 +4530,10 @@
       "id": "squeezed2025",
       "seed": false,
       "seed_index": null,
-      "label": "Pech · 2025",
+      "label": "Pech (2025)",
       "topic": "mode-coupling",
       "summary": "Mode coupling을 고려하면 기준 계산과 결과가 잘 맞지만, 이를 생략하면 접합부의 전하와 전류를 잘못 추정할 수 있다. Undoped channel 구간의 폭만 줄인 GAAFET은 폭이 일정한 소자에 비해 drain 전류가 절반 미만이었다. 각 소자의 threshold voltage보다 0.25 V 높은 지점에서 비교한 gain도 절반에 못 미쳤다. Linearity는 비슷했고 second harmonic은 조금 더 강했다.",
-      "limitation": "Ballistic 조건에서 유한한 수의 mode를 사용했고 amplifier 해석에서는 displacement current를 생략했다. 이 조건에서 linearity가 비슷해도 전류와 gain은 절반 미만으로 줄었다. 다른 RF·logic 소자에서도 같은 결과가 나온다고 볼 수는 없다.",
+      "limitation": "Ballistic 조건에서 유한한 수의 mode를 사용했고 amplifier 해석에서는 displacement current를 생략했다. 이 조건에서 linearity가 비슷해도 전류와 gain은 절반 미만으로 줄었다. 다른 RF 및 logic 소자에서도 같은 결과가 나온다고 볼 수는 없다.",
       "title": "Coupled mode effects in the stationary and transient behavior of squeezed channel field-effect transistors",
       "year": 2025,
       "doi": "10.1063/5.0287928",
@@ -4605,16 +4605,16 @@
       ],
       "i18n": {
         "en": {
-          "label": "Pech · 2025",
+          "label": "Pech (2025)",
           "topic": "mode-coupling",
           "summary": "Retaining mode coupling reproduces the reference calculations. Omitting it can distort junction charge and current. The GAAFET with a constriction in the undoped section carried less than half the drain current of the uniform device in the transfer curves. With each device biased 0.25 V above threshold, its gain was also less than half. Linearity was similar, with a slightly stronger second harmonic.",
           "limitation": "The ballistic model retains a finite set of modes and omits displacement current in the amplifier analysis. Similar linearity coexists with reductions of more than half in current and gain. The comparison is specific to these devices and biases."
         },
         "ko": {
-          "label": "Pech · 2025",
+          "label": "Pech (2025)",
           "topic": "Time-dependent mode coupling",
           "summary": "Mode coupling을 고려하면 기준 계산과 결과가 잘 맞지만, 이를 생략하면 접합부의 전하와 전류를 잘못 추정할 수 있다. Undoped channel 구간의 폭만 줄인 GAAFET은 폭이 일정한 소자에 비해 drain 전류가 절반 미만이었다. 각 소자의 threshold voltage보다 0.25 V 높은 지점에서 비교한 gain도 절반에 못 미쳤다. Linearity는 비슷했고 second harmonic은 조금 더 강했다.",
-          "limitation": "Ballistic 조건에서 유한한 수의 mode를 사용했고 amplifier 해석에서는 displacement current를 생략했다. 이 조건에서 linearity가 비슷해도 전류와 gain은 절반 미만으로 줄었다. 다른 RF·logic 소자에서도 같은 결과가 나온다고 볼 수는 없다."
+          "limitation": "Ballistic 조건에서 유한한 수의 mode를 사용했고 amplifier 해석에서는 displacement current를 생략했다. 이 조건에서 linearity가 비슷해도 전류와 gain은 절반 미만으로 줄었다. 다른 RF 및 logic 소자에서도 같은 결과가 나온다고 볼 수는 없다."
         }
       },
       "rich": {
@@ -4652,7 +4652,7 @@
             "constriction 때문에 전류가 달라졌다고 해서 모든 회로 성능 지표가 나빠지는 것은 아니다. 형상에 따른 변화를 RF 성능과 연결하려면 mode basis, electrostatic solution, 비교할 operating point를 어떻게 맞췄는지 함께 명시해야 한다."
           ],
           "limits": [
-            "Ballistic 조건에서 유한한 수의 mode를 사용했고 amplifier 해석에서는 displacement current를 생략했다. 이 조건에서 linearity가 비슷해도 전류와 gain은 절반 미만으로 줄었다. 다른 RF·logic 소자에서도 같은 결과가 나온다고 볼 수는 없다."
+            "Ballistic 조건에서 유한한 수의 mode를 사용했고 amplifier 해석에서는 displacement current를 생략했다. 이 조건에서 linearity가 비슷해도 전류와 gain은 절반 미만으로 줄었다. 다른 RF 및 logic 소자에서도 같은 결과가 나온다고 볼 수는 없다."
           ],
           "reading_scope": [
             "저자가 공개한 원문에서 stationary 검증과 GAAFET amplifier 동작을 다룬 절을 확인하고, 출판사 초록도 대조했다."
@@ -4678,9 +4678,9 @@
       "id": "ptype2026",
       "seed": false,
       "seed_index": null,
-      "label": "Hung · 2026",
+      "label": "Hung (2026)",
       "topic": "device-design",
-      "summary": "해당 L1의 적정 범위는 5×10¹⁹–2×10²⁰ cm⁻³입니다.",
+      "summary": "해당 L1의 적정 범위는 5×10¹⁹-2×10²⁰ cm⁻³입니다.",
       "limitation": "도핑 범위는 해당 구조의 결과입니다.",
       "title": "Performance Degradation Mechanisms in p-Type Nanosheet FETs: Role of Source/Drain Doping, Stress, and Inner Spacer Interface Traps",
       "year": 2026,
@@ -4746,15 +4746,15 @@
       ],
       "i18n": {
         "en": {
-          "label": "Hung · 2026",
+          "label": "Hung (2026)",
           "topic": "device-design",
-          "summary": "The studied L1 window is 5×10¹⁹–2×10²⁰ cm⁻³.",
+          "summary": "The studied L1 window is 5×10¹⁹-2×10²⁰ cm⁻³.",
           "limitation": "The doping window belongs to the modeled structure."
         },
         "ko": {
-          "label": "Hung · 2026",
+          "label": "Hung (2026)",
           "topic": "p-type nanosheet",
-          "summary": "모델링한 구조에서는 첫 번째 epitaxial layer(L1)의 doping이 5×10¹⁹–2×10²⁰ cm⁻³일 때 gate-controlled 동작을 유지한다.",
+          "summary": "모델링한 구조에서는 첫 번째 epitaxial layer(L1)의 doping이 5×10¹⁹-2×10²⁰ cm⁻³일 때 gate-controlled 동작을 유지한다.",
           "limitation": "이 doping 범위는 모델링한 구조의 결과이며, 보편적인 공정 기준은 아니다."
         }
       },
@@ -4767,7 +4767,7 @@
             "Three-dimensional Poisson-DD-SBTE calculations use stress-dependent six-band k·p subbands for hole transport. The study varies the lightly doped first epitaxial layer, compares constrained and relaxed stress conditions, and introduces interface traps. Ideal Ohmic contacts isolate intrinsic transport, while a calibrated drift-diffusion comparison tests where local-equilibrium modeling becomes inadequate."
           ],
           "findings": [
-            "For the modeled structure, an L1 doping window of 5×10¹⁹–2×10²⁰ cm⁻³ maintains gate-controlled operation. Lower doping creates injection barriers that move current control away from channel inversion charge. In that regime, stress relaxation and trap-related barriers cause stronger degradation, and calibrated drift-diffusion can overestimate the current."
+            "For the modeled structure, an L1 doping window of 5×10¹⁹-2×10²⁰ cm⁻³ maintains gate-controlled operation. Lower doping creates injection barriers that move current control away from channel inversion charge. In that regime, stress relaxation and trap-related barriers cause stronger degradation, and calibrated drift-diffusion can overestimate the current."
           ],
           "constriction": [
             "Good channel mobility and favorable strain do not ensure that carriers can reach the channel. Extension doping and spacer-interface electrostatics should be checked before attributing poor current to geometric narrowing or insufficient strain alone. A useful design comparison preserves the contact model and separately varies local injection barriers, strain, and interface-trap assumptions."
@@ -4779,21 +4779,21 @@
         },
         "ko": {
           "question": [
-            "p-type nanosheet의 embedded SiGe source/drain은 유리한 doping·contact 조건과 channel의 compressive stress를 함께 얻기 위한 구조다. Extension doping이 부족하거나 epitaxial stress가 완화되거나 Si/SiN inner-spacer interface에 trap이 생기면 이런 이점은 왜 줄어드는가?"
+            "p-type nanosheet의 embedded SiGe source/drain은 유리한 doping과 contact 조건과 channel의 compressive stress를 함께 얻기 위한 구조다. Extension doping이 부족하거나 epitaxial stress가 완화되거나 Si/SiN inner-spacer interface에 trap이 생기면 이런 이점은 왜 줄어드는가?"
           ],
           "method": [
             "Stress에 따른 6-band k·p subband를 사용해 3차원 Poisson-DD-SBTE로 hole transport를 계산한다. 첫 번째 epitaxial layer(L1)의 doping 농도를 바꾸고, stress를 유지한 조건과 완화한 조건을 비교하며, interface trap도 추가한다. Ideal Ohmic contact를 사용해 contact 손실을 배제한 intrinsic transport를 분석한다. Calibration한 drift-diffusion 결과와 비교해 local-equilibrium 모델의 정확도가 떨어지는 조건도 확인한다."
           ],
           "findings": [
-            "모델링한 구조에서 L1 doping 5×10¹⁹–2×10²⁰ cm⁻³ 범위는 gate-controlled 동작을 유지한다. Doping이 더 낮아지면 injection barrier가 생겨 channel의 inversion charge보다 injection 조건이 전류를 좌우하게 된다. 이 조건에서는 stress relaxation과 trap에 따른 barrier가 성능을 더 크게 떨어뜨리며, calibration한 drift-diffusion도 전류를 과대평가할 수 있다."
+            "모델링한 구조에서 L1 doping 5×10¹⁹-2×10²⁰ cm⁻³ 범위는 gate-controlled 동작을 유지한다. Doping이 더 낮아지면 injection barrier가 생겨 channel의 inversion charge보다 injection 조건이 전류를 좌우하게 된다. 이 조건에서는 stress relaxation과 trap에 따른 barrier가 성능을 더 크게 떨어뜨리며, calibration한 drift-diffusion도 전류를 과대평가할 수 있다."
           ],
           "constriction": [
             "Channel mobility가 높고 strain이 유리해도 carrier가 channel에 충분히 도달하지 못할 수 있다. 낮은 전류를 단면 축소나 strain 부족만으로 설명하기 전에 extension doping과 spacer interface의 electrostatics를 확인해야 한다. 설계 비교에서는 contact 모델을 같게 두고 국소 injection barrier, strain, interface trap에 관한 가정을 각각 바꿔야 한다."
           ],
           "limits": [
-            "Doping 범위는 모델링한 형상·재료·profile에서 얻은 값이며 보편적인 공정 규격은 아니다. 적용한 stress boundary condition과 ideal contact도 결과의 적용 범위를 정한다."
+            "Doping 범위는 모델링한 형상, 재료, profile에서 얻은 값이며 보편적인 공정 규격은 아니다. 적용한 stress boundary condition과 ideal contact도 결과의 적용 범위를 정한다."
           ],
-          "reading_scope": "공식 초록과 출판 원문의 도입·방법 발췌를 확인했다. Doping 범위는 해당 구조에서 얻은 결과이며, 전체 수치 연구를 독립적으로 재현한 것은 아니다."
+          "reading_scope": "공식 초록과 출판 원문의 도입과 방법 발췌를 확인했다. Doping 범위는 해당 구조에서 얻은 결과이며, 전체 수치 연구를 독립적으로 재현한 것은 아니다."
         }
       },
       "sources": [
@@ -5841,9 +5841,9 @@
   ],
   "stages": [
     {
-      "period": "1988–1992",
+      "period": "1988-1992",
       "label": "통로의 수와 접합의 투과율",
-      "text": "Point-contact 실험에서 전도 mode를 확인하고, constriction 이론과 wide–narrow 접합 계산으로 형상과 mode matching이 각 통로의 투과율을 어떻게 바꾸는지 묻는다.",
+      "text": "Point-contact 실험에서 전도 mode를 확인하고, constriction 이론과 wide-narrow 접합 계산으로 형상과 mode matching이 각 통로의 투과율을 어떻게 바꾸는지 묻는다.",
       "ids": [
         "vanwees1988",
         "wharam1988",
@@ -5853,16 +5853,16 @@
       "i18n": {
         "en": {
           "label": "Count the channels, then examine their transmission",
-          "text": "Point-contact experiments establish conductance modes; constriction theory and wide–narrow junction calculations ask how shape and matching change transmission through those modes."
+          "text": "Point-contact experiments establish conductance modes; constriction theory and wide-narrow junction calculations ask how shape and matching change transmission through those modes."
         },
         "ko": {
           "label": "Mode 수와 junction transmission",
-          "text": "Point-contact 실험은 mode 수에 따라 conductance가 계단식으로 달라지는 것을 보였다. 이후 constriction 이론과 wide–narrow junction 계산은 geometry와 mode matching이 transmission에 미치는 영향을 다뤘다."
+          "text": "Point-contact 실험은 mode 수에 따라 conductance가 계단식으로 달라지는 것을 보였다. 이후 constriction 이론과 wide-narrow junction 계산은 geometry와 mode matching이 transmission에 미치는 영향을 다뤘다."
         }
       }
     },
     {
-      "period": "1985–2006",
+      "period": "1985-2006",
       "label": "진짜 반사와 계산의 오류를 구분",
       "text": "열린 경계, 자기일관 전하, 실공간 비교, coupled-mode correlation을 갖춰 급격한 접근부 형상을 계산한다. 불완전한 표현이 만든 charge spike를 물리적 constriction 장벽과 구분한다.",
       "ids": [
@@ -5893,8 +5893,8 @@
       }
     },
     {
-      "period": "2003–2015",
-      "label": "산란·도핑·형상을 함께 고려한 주입",
+      "period": "2003-2015",
+      "label": "산란, 도핑, 형상을 함께 고려한 주입",
       "text": "산란과 multi-subband kinetics, roughness, 이산 도펀트가 좁은 channel로 들어오는 전자 분포를 바꾼다. Underlap은 전위 profile도 바꾸므로 기하학과 electrostatics를 함께 구분해야 한다.",
       "ids": [
         "venugopal2003",
@@ -5909,13 +5909,13 @@
           "text": "Dissipation, multi-subband kinetics, roughness, and discrete dopants alter the carrier distribution reaching a narrow channel. Underlap also changes the potential profile, introducing an electrostatic contribution."
         },
         "ko": {
-          "label": "Scattering·doping·형상에 따른 injection",
+          "label": "Scattering, doping, 형상에 따른 injection",
           "text": "Dissipation, multi-subband kinetics, roughness, discrete dopant는 좁은 channel에 도달하는 carrier 분포를 바꾼다. Underlap은 potential profile도 바꾸므로 형상과 electrostatics의 영향을 함께 따져야 한다."
         }
       }
     },
     {
-      "period": "2017–2024",
+      "period": "2017-2024",
       "label": "3차원 소자 설계로 이어지는 모델",
       "text": "Stacked nanosheet, CFET, 짧은 gate의 제작 구조에서 현실적인 접근부 형상이 중요해진다. Subband BTE, geometric scattering, contact, 바이어스 의존 backscattering 모델로 설계와 수송을 연결한다.",
       "ids": [
@@ -5935,14 +5935,14 @@
         },
         "ko": {
           "label": "3차원 소자 설계의 transport 모델",
-          "text": "Stacked nanosheet, CFET, short-gate 소자를 분석하려면 실제 access geometry를 반영해야 한다. 이 시기의 논문은 subband BTE, geometric scattering, contact, bias-dependent backscattering을 각각의 소자·설계 문제에 적용한다."
+          "text": "Stacked nanosheet, CFET, short-gate 소자를 분석하려면 실제 access geometry를 반영해야 한다. 이 시기의 논문은 subband BTE, geometric scattering, contact, bias-dependent backscattering을 각각의 소자와 설계 문제에 적용한다."
         }
       }
     },
     {
-      "period": "2025–2026",
+      "period": "2025-2026",
       "label": "무엇을 같게 두고 constriction 효과를 비교하는가",
-      "text": "저도핑 nanosheet의 constriction, underlap 장벽, 시간 의존 mode coupling, 동일 전위의 transmission, p-type 공정 영향은 서로 다른 기여를 검사한다. 전위·산란·동작점 조건을 맞춰야 형상의 의미를 해석할 수 있다.",
+      "text": "저도핑 nanosheet의 constriction, underlap 장벽, 시간 의존 mode coupling, 동일 전위의 transmission, p-type 공정 영향은 서로 다른 기여를 검사한다. 전위, 산란, 동작점 조건을 맞춰야 형상의 의미를 해석할 수 있다.",
       "ids": [
         "kim2025",
         "hung2025",

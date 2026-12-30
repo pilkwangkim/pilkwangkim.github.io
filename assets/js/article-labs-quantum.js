@@ -99,7 +99,7 @@
         replace(ctx, [ctx.plot({ x: [-0.6, 1.6], y: [0, 1.05], xLabel: ctx.text('Outcome', '측정 결과'), yLabel: ctx.text('Probability', '확률'), title: ctx.text('Before and after the final H', '마지막 H 전후의 측정 확률'), xTicks: [0, 1],
           bars: [0, 1].flatMap((v, i) => [{ x: i - 0.16, y: 0.5, width: 0.25, color: 'muted', label: ctx.text('Before H', 'H 이전') },
             { x: i + 0.16, y: i ? r.p1 : r.p0, width: 0.25, color: 'blue', label: ctx.text('After H', 'H 이후') }]) }),
-          line(ctx, `φ = ${a}° · |ψ⟩ = (|0⟩ + exp(iφ)|1⟩)/√2. Grey: before H; blue: after H.`, `φ = ${a}° · |ψ⟩ = (|0⟩ + exp(iφ)|1⟩)/√2. 회색은 H 이전, 파랑은 H 이후입니다.`)]);
+          line(ctx, `φ = ${a}°, |ψ⟩ = (|0⟩ + exp(iφ)|1⟩)/√2. Grey: before H; blue: after H.`, `φ = ${a}°, |ψ⟩ = (|0⟩ + exp(iφ)|1⟩)/√2. 회색은 H 이전, 파랑은 H 이후입니다.`)]);
         ctx.status.textContent = ctx.text('Measuring before the final H would give 50:50. Applying H instead reveals relative phase in the outcome probabilities.', '마지막 H 전에 측정한다면 50:50입니다. 그때 측정하는 대신 H를 적용하면 상대 phase가 결과 확률에 나타납니다.');
       }
       ctx.onChange(render);
@@ -164,7 +164,7 @@
       function render() {
         const r = givens(n(a) * Math.PI / 180, n(b) * Math.PI / 180, order.value === 'reverse', n(bits));
         words.textContent = r.words.join(', '); norm.textContent = ctx.format(r.norm, 6); err.textContent = r.error.toExponential(3);
-        replace(ctx, [ctx.plot({ x: [-0.6, 2.6], y: [-1.1, 1.1], xTicks: [0, 1, 2], xLabel: ctx.text('Vector component', '벡터 성분'), yLabel: ctx.text('Signed value', '부호 있는 값'), title: ctx.text('Blue: ideal · gold: quantized · grey: opposite order', '파랑: 이상적 각도 · 금색: 양자화 · 회색: 반대 순서'), bars: r.ideal.flatMap((v, i) => [{ x: i - 0.23, y: v, width: 0.2, color: 'blue' }, { x: i, y: r.actual[i], width: 0.2, color: 'gold' }, { x: i + 0.23, y: r.other[i], width: 0.2, color: 'muted' }]) }),
+        replace(ctx, [ctx.plot({ x: [-0.6, 2.6], y: [-1.1, 1.1], xTicks: [0, 1, 2], xLabel: ctx.text('Vector component', '벡터 성분'), yLabel: ctx.text('Signed value', '부호 있는 값'), title: ctx.text('Blue: ideal, gold: quantized, grey: opposite order', '파랑: 이상적 각도, 금색: 양자화, 회색: 반대 순서'), bars: r.ideal.flatMap((v, i) => [{ x: i - 0.23, y: v, width: 0.2, color: 'blue' }, { x: i, y: r.actual[i], width: 0.2, color: 'gold' }, { x: i + 0.23, y: r.other[i], width: 0.2, color: 'muted' }]) }),
           line(ctx, `Blue: ideal angles; gold: quantized; grey: opposite order. Loaded angles: ${r.angles.map(t => ctx.format(t * 180 / Math.PI, 3) + '°').join(', ')}.`, `파랑은 이상적 각도, 금색은 양자화한 각도, 회색은 반대 순서입니다. 로딩한 각도: ${r.angles.map(t => ctx.format(t * 180 / Math.PI, 3) + '°').join(', ')}.`)]);
         ctx.status.textContent = ctx.text('Both operations preserve length. Changing their order changes which component receives the second rotation.', '두 연산 모두 길이를 보존하지만, 순서를 바꾸면 두 번째 rotation이 섞는 성분이 달라집니다.');
       }
@@ -179,9 +179,9 @@
         const index = n(stage), fraction = n(saving) / 100;
         const reduction = Math.floor(counts.forward[index] * fraction) + Math.floor(counts.reverse[index] * fraction);
         removed.textContent = ctx.format(reduction, 0); remaining.textContent = ctx.format(counts.total - reduction, 0);
-        replace(ctx, [ctx.plot({ x: [-0.7, 7.7], y: [0, 2300], xTicks: [0, 1, 2, 3, 4, 5, 6, 7], xLabel: ctx.text('Stage index (0–7)', '단계 번호 (0–7)'), yLabel: ctx.text('Static Toffolis', '정적 Toffoli 수'), title: ctx.text('Grey: reference · blue: assumed edited stage', '회색: 기준 회로 · 파랑: 절감을 가정한 단계'), bars: counts.stages.flatMap((_, i) => [{ x: i - 0.15, y: counts.forward[i] + counts.reverse[i], width: 0.26, color: 'muted' }, { x: i + 0.15, y: counts.forward[i] + counts.reverse[i] - (i === index ? reduction : 0), width: 0.26, color: 'blue' }]) }),
+        replace(ctx, [ctx.plot({ x: [-0.7, 7.7], y: [0, 2300], xTicks: [0, 1, 2, 3, 4, 5, 6, 7], xLabel: ctx.text('Stage index (0-7)', '단계 번호 (0-7)'), yLabel: ctx.text('Static Toffolis', '정적 Toffoli 수'), title: ctx.text('Grey: reference, blue: assumed edited stage', '회색: 기준 회로, 파랑: 절감을 가정한 단계'), bars: counts.stages.flatMap((_, i) => [{ x: i - 0.15, y: counts.forward[i] + counts.reverse[i], width: 0.26, color: 'muted' }, { x: i + 0.15, y: counts.forward[i] + counts.reverse[i] - (i === index ? reduction : 0), width: 0.26, color: 'blue' }]) }),
           line(ctx, 'Grey: reference counts; blue: the assumed reduction at the selected stage. Other stages stay fixed.', '회색은 기준 수치이고, 파랑은 선택한 단계의 절감을 가정한 수치입니다. 다른 단계의 수치는 고정합니다.'),
-          ctx.table([ctx.text('Stage', '단계'), ctx.text('Compute', 'compute'), ctx.text('Uncompute', 'uncompute')], counts.stages.map((v, i) => [`${i} · ${v}`, counts.forward[i], counts.reverse[i]]))]);
+          ctx.table([ctx.text('Stage', '단계'), ctx.text('Compute', 'compute'), ctx.text('Uncompute', 'uncompute')], counts.stages.map((v, i) => [`${i}. ${v}`, counts.forward[i], counts.reverse[i]]))]);
         ctx.status.textContent = ctx.text(`Reference total: ${counts.total}. The reduction is a hypothetical arithmetic edit; synthesis and qubit costs are separate.`, `기준 총합은 ${counts.total}개입니다. 절감률은 가정한 연산 변경이며 synthesis와 qubit 비용은 별도로 계산합니다.`);
       }
       ctx.onChange(render);
@@ -199,7 +199,7 @@
         penalty.disabled = task.value === 'invsqrt'; cost.textContent = ctx.format(r.ratio, 4); score.textContent = ctx.format(r.overall, 4);
         const points = Array.from({ length: 101 }, (_, i) => { const v = 50 + i; return [v, resource(task.value, v / 100, n(gate) / 100, n(penalty) / 100).ratio]; });
         const ymax = Math.max(1.2, ...points.map(p => p[1])) * 1.05;
-        replace(ctx, [ctx.plot({ x: [50, 150], y: [0, ymax], xLabel: ctx.text('Q (% of reference)', 'Q (기준 대비 %)'), yLabel: ctx.text('Task cost ratio', 'task 비용 비율'), title: ctx.text('Cost tradeoff at the selected gate and penalty ratios', '선택한 gate·penalty 비율에서 Q와 비용의 관계'), series: [{ points, color: 'blue' }, { points: [[50, 1], [150, 1]], color: 'muted', dash: true }], markers: [{ x: n(q), y: r.ratio, color: 'gold', label: ctx.format(r.ratio, 3) }] }),
+        replace(ctx, [ctx.plot({ x: [50, 150], y: [0, ymax], xLabel: ctx.text('Q (% of reference)', 'Q (기준 대비 %)'), yLabel: ctx.text('Task cost ratio', 'task 비용 비율'), title: ctx.text('Cost tradeoff at the selected gate and penalty ratios', '선택한 gate와 penalty 비율에서 Q와 비용의 관계'), series: [{ points, color: 'blue' }, { points: [[50, 1], [150, 1]], color: 'muted', dash: true }], markers: [{ x: n(q), y: r.ratio, color: 'gold', label: ctx.format(r.ratio, 3) }] }),
           line(ctx, task.value === 'invsqrt' ? 'C includes rotation synthesis; the penalty slider is unused.' : 'R or λ is an assumed multiplier. This calculator does not derive it from failures or molecular coefficients.', task.value === 'invsqrt' ? 'C에는 rotation synthesis가 포함됩니다. penalty 슬라이더는 사용하지 않습니다.' : 'R 또는 λ는 가정한 배율입니다. 실패 횟수나 분자 계수에서 배율을 추정하지 않습니다.')]);
         ctx.status.textContent = ctx.text(r.ratio < 1 ? 'This resource combination reduces cost, conditional on passing the task checks.' : 'This resource combination does not reduce task cost.', r.ratio < 1 ? 'task 검사를 통과한다는 조건에서 비용이 줄어드는 조합입니다.' : '이 자원 조합에서는 task 비용이 줄어들지 않습니다.');
       }

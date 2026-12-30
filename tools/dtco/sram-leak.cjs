@@ -18,7 +18,7 @@ module.exports = (g,a) => {
       +line(u-16,y+46,u+16,y+46,wl,3)+line(u-20,y+54,u+20,y+54,ink,4)
       +line(u-15,y+54,u-15,y+65)+line(u+15,y+54,u+15,y+65);
     const dash=selected?'':'5 4';
-    return label(280,y+16,selected?'Selected  ·  WL high':'Unselected  ·  WL low',wl,19)
+    return label(280,y+16,selected?'Selected (WL high)':'Unselected (WL low)',wl,19)
       +line(98,y+26,462,y+26,wl,2.6)+access(98)+access(462)
       +wire(33,65,83,65)+wire(113,65,174,65,blue)
       +wire(386,65,447,65,orange)+wire(477,65,527,65)

@@ -8,7 +8,7 @@
 <text x="145" y="32" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#233e54">q(A)</text>
 <rect x="240" y="17" width="17" height="17" rx="1" fill="#4c697f"/>
 <text x="265" y="32" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#4c697f">q(B)</text>
-<text x="18" y="74" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">—</text>
+<text x="18" y="74" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="500" fill="#222c34">-</text>
 <rect x="99" y="49" width="128.0" height="37" rx="1" fill="#233e54"/>
 <text x="163.0" y="73.96000000000001" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="500" fill="#fbfbfa">1/2</text>
 <rect x="228.0" y="49" width="129.0" height="37" rx="1" fill="#4c697f"/>

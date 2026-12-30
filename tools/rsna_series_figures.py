@@ -1,4 +1,4 @@
-"""Rebuild the original English data figures shared by unpublished RSNA parts 0–5.
+"""Rebuild the original English data figures shared by unpublished RSNA parts 0-5.
 
 Uses only the frozen local research records; no experiments or network requests.
 Editorial covers are separately authored assets: verify them, never redraw them.
@@ -282,31 +282,31 @@ def part2():
     public={p['version']:p['public'] for p in L if p.get('version') is not None and p.get('public') is not None}
     fig=frame(2,'More planned inference did not win these Public comparisons',h=7)
     ax=fig.add_axes([.13,.29,.80,.49])
-    rows=[(84,207.7,'10 members · rank mean','blue'),
-          (101,207.7,'same 10 · probability mean','teal'),
+    rows=[(84,207.7,'10 members, rank mean','blue'),
+          (101,207.7,'same 10, probability mean','teal'),
           (94,539.8,'60-member package','blue'),
           (100,567.8,'65-member package','blue')]
     offsets={84:(19,-.00012),101:(19,-.00006),94:(-182,-.00018),100:(-180,.00005)}
     for version,minutes,label,col in rows:
         y=public[version];ax.plot(minutes,y,'o',color=C[col],ms=10)
         dx,dy=offsets[version]
-        ax.annotate(f'v{version} · {y:.3f}\n{label}',xy=(minutes,y),
+        ax.annotate(f'v{version} ({y:.3f})\n{label}',xy=(minutes,y),
                     xytext=(minutes+dx,y+dy),textcoords='data',fontsize=12,va='center',
                     arrowprops=dict(arrowstyle='-',color=C['muted'],lw=.8,
                                     shrinkA=5,shrinkB=7))
     ax.set(xlim=(160,635),ylim=(.9338,.942),xlabel='Historical component-based planning cost (minutes)',ylabel='Displayed Public macro AUC')
     ax.grid(color=C['grid'],lw=.7);ax.spines[['top','right']].set_visible(False)
-    fig.text(.13,.13,'No numeric score: v96 · 65 members · 599.8 planning min · TIMEOUT',fontsize=14,color=C['orange'])
+    fig.text(.13,.13,'No numeric score: v96, 65 members, 599.8 planning min, TIMEOUT',fontsize=14,color=C['orange'])
     note(fig,'Contents, operators and read routes differ. These comparisons do not isolate ensemble size or define a runtime boundary.')
     save(fig,'part2-runtime')
 
 def part3():
     L=load('analysis/calibration.json')['points']
     pub={p['version']:p['public'] for p in L if p.get('version') is not None and p.get('public') is not None}
-    rows=[('Raptor · 64-slice fusion',60,81,-.0054),('Raptor · 80-slice gate',79,89,-.0157),
-          ('Raptor · 2D windows',54,112,-.0204),('Raptor · ConvNeXt-B gate',83,97,-.0222),
-          ('Raptor · 80-slice fusion',58,115,-.0181),('Definition · 2D windows',54,111,.0031),
-          ('Definition · 64-slice fusion',60,116,.0109),('Definition · 80-slice gate',79,127,-.0012)]
+    rows=[('Raptor - 64-slice fusion',60,81,-.0054),('Raptor - 80-slice gate',79,89,-.0157),
+          ('Raptor - 2D windows',54,112,-.0204),('Raptor - ConvNeXt-B gate',83,97,-.0222),
+          ('Raptor - 80-slice fusion',58,115,-.0181),('Definition - 2D windows',54,111,.0031),
+          ('Definition - 64-slice fusion',60,116,.0109),('Definition - 80-slice gate',79,127,-.0012)]
     fig=frame(3,'A label swap could move OOF and Public in opposite directions',h=7.5)
     ax=fig.add_axes([.34,.19,.60,.60])
     for i,(label,c,t,dx) in enumerate(rows):
@@ -355,8 +355,8 @@ def part3():
 def part4():
     L=load('analysis/calibration.json')['points']
     p={x['version']:x['public'] for x in L if x.get('version') is not None and x.get('public') is not None}
-    rows=[(219,'H · public-only reference'),(227,'C2 · own share 0.50'),(229,'C2 · own share 0.25'),
-          (231,'K-W'),(234,'N2'),(235,'S6FX · final-only'),(236,'K-W2')]
+    rows=[(219,'H (public-only reference)'),(227,'C2, own share 0.50'),(229,'C2, own share 0.25'),
+          (231,'K-W'),(234,'N2'),(235,'S6FX (final-only)'),(236,'K-W2')]
     fig=frame(4,'The selected pair was not the two highest Public scores',h=7)
     ax=fig.add_axes([.34,.17,.59,.63])
     for i,(v,label) in enumerate(rows):
@@ -394,9 +394,9 @@ def part4():
         y=81-i*10.3
         if v==236:ax.add_patch(Rectangle((0,y-4.7),100,9.4,fc='#E4F0EF',ec='none'))
         ax.plot([0,100],[y-5,y-5],c=C['grid'],lw=.8)
-        txt(ax,2,y,f'v{v} · {name}',ha='left',size=14,weight='bold' if v==236 else 'normal')
+        txt(ax,2,y,f'v{v} - {name}',ha='left',size=14,weight='bold' if v==236 else 'normal')
         for x,count in zip([36,49,62,75],counts):
-            txt(ax,x,y,str(count) if count else '—',size=16,color=C['orange'] if x==75 and count else C['ink'])
+            txt(ax,x,y,str(count) if count else '-',size=16,color=C['orange'] if x==75 and count else C['ink'])
         txt(ax,89,y,result,size=13,weight='bold' if v==236 else 'normal',color=C['orange'] if result=='TIMEOUT' else C['teal'])
     note(fig,'Counts describe hidden-read contents, not equal probability weights. X makes a row final-only; C2-N3 and R7+O use other routes.')
     save(fig,'part4-budget')
@@ -538,7 +538,7 @@ def depth_figures():
     ax.tick_params(axis='y',length=0,labelsize=12);ax.grid(axis='x',color=C['grid']);ax.spines[['top','right','left']].set_visible(False)
     ax.legend(loc='upper center',bbox_to_anchor=(.45,1.15),frameon=False,fontsize=12,ncol=1)
     fig.text(.09,.12,'These are different experimental contrasts. The second changes the complete image recipe.\nPublic points have no estimated error bars; the two rows do not define a transfer regression.',fontsize=13,linespacing=1.5)
-    note(fig,'October 6–10 recorded outcomes. Local intervals are conditional OOF comparisons, not calibrated Public uncertainty.')
+    note(fig,'October 6-10 recorded outcomes. Local intervals are conditional OOF comparisons, not calibrated Public uncertainty.')
     save(fig,'part3-transfer-contrasts')
 
     d=editorial_graph_data('part3-teacher-controls')
@@ -561,7 +561,7 @@ def depth_figures():
         ax.grid(axis='x',color=C['grid']);ax.spines[['top','right','left']].set_visible(False);ax.tick_params(axis='y',length=0,labelsize=12);ax.tick_params(axis='x',labelsize=11)
     a.set_title('Same small student recipe',fontsize=15,pad=16);b.set_title('Completed fixed comparisons',fontsize=15,pad=16)
     fig.text(.08,.14,'Teacher and prior mixtures both use a 0.5 coefficient, but do not match target entropy.\nThe four-target mask was informed by exposed gold58; it is not an untouched confirmation set.',fontsize=13,linespacing=1.5)
-    note(fig,'Stored October 6–8 comparisons. Teacher versus prior is a specific control contrast, not a pure causal information decomposition.')
+    note(fig,'Stored October 6-8 comparisons. Teacher versus prior is a specific control contrast, not a pure causal information decomposition.')
     save(fig,'part3-teacher-controls')
 
     d=editorial_graph_data('part4-e32-decision')
@@ -600,7 +600,7 @@ def depth_figures():
     b.set_title('Separate fitted proposals',fontsize=15,pad=16);b.tick_params(axis='y',length=0,labelsize=12);b.spines[['top','right','left']].set_visible(False)
     b.text(558,1.42,'540',fontsize=11,color=C['orange'])
     fig.text(.08,.16,'Filled: selection cross-fit. Open: fixed prediction, including post-selection C1U.\nP540 used one S6F seed; PUNC used a two-seed input. Cost bars do not inherit the left-hand AUCs.',fontsize=13,linespacing=1.5)
-    note(fig,'October 19 saved comparisons. This is not an AUC–runtime frontier or a matched intervention on the time cap.')
+    note(fig,'October 19 saved comparisons. This is not an AUC-runtime frontier or a matched intervention on the time cap.')
     save(fig,'part4-search-frontier')
 
 def contact_sheet():

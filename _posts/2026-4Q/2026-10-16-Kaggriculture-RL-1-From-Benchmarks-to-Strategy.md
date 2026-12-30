@@ -1,6 +1,6 @@
 ---
 title: "Kaggriculture RL, Part 1: From Benchmarks to Better Strategies"
-description: "What our Kaggriculture experiments reveal about weak choices, broken execution, and stale benchmarks—and how behavior cloning, PPO, and planning can turn experience into better strategies."
+description: "What our Kaggriculture experiments reveal about weak choices, broken execution, and stale benchmarks - and how behavior cloning, PPO, and planning can turn experience into better strategies."
 date: 2026-10-16 09:00:00 +0900
 categories: [AI, Kaggle]
 tags: [kaggriculture, reinforcement-learning, behavior-cloning, benchmark, competition-retrospective, game-ai, planning]
@@ -44,7 +44,7 @@ Kaggriculture compares the final bank balances of two farms after 30 days. Each 
 
 Consider hiring an extra worker early in the game. The hiring cost is paid immediately, and the worker stays for that day only. If the worker is needed tomorrow, the agent must hire again. Without useful work to assign, the extra hire is simply an expense. Buying land is similar: seed purchases, watering, harvesting, and transport must follow before the investment produces revenue.
 
-To recover the money spent on hiring and land, the agent must complete the later tasks on time. Lower market prices—or neglecting existing livestock to work the new plots—can make the whole plan unprofitable.
+To recover the money spent on hiring and land, the agent must complete the later tasks on time. Lower market prices (or neglecting existing livestock to work the new plots) can make the whole plan unprofitable.
 
 “Plant more tomatoes” therefore requires decisions about which worker goes where and does what. A neural network does not remove that requirement. Either the training data must contain such an operation, or the search procedure must be able to construct the tasks that make it work.
 
@@ -64,7 +64,7 @@ The average margin can increase without changing the match score if the agent me
 
 ## 2. Policies, learners, and benchmarks
 
-A **policy** is a program that chooses the next **action** from the information available to the agent. “Buy a cow if there is enough money” is a policy. So is a table that selects a recorded sequence of actions—a **tape**—from the shop configuration. A neural network is another kind of policy. The word does not imply a particular neural architecture.
+A **policy** is a program that chooses the next **action** from the information available to the agent. “Buy a cow if there is enough money” is a policy. So is a table that selects a recorded sequence of actions (a **tape**) from the shop configuration. A neural network is another kind of policy. The word does not imply a particular neural architecture.
 
 A **learner** changes the policy's parameters using data or new experience. A **benchmark** runs the policy under specified conditions and measures its performance. A person can improve a policy by reading benchmark results and editing rules, but then the person must invent the next change each time.
 
@@ -80,7 +80,7 @@ Breaking the program into components makes it easier to identify what needs to c
 | Evaluation and learning | Future-profit estimates, BC loss, PPO updates | The system improves something other than the actual objective. |
 | Independent evaluation | New conditions and opponents that react to our actions | Improvement in development games is mistaken for competitive strength. |
 
-A GPU can accelerate the expensive parts. It cannot supply a missing candidate generator, make an unexecutable plan work, or correct the objective being optimized. An evaluation **panel** is a collection of opponents and conditions. A **reactive opponent** reads the changed situation and responds—for example, when our actions alter the market. It must be treated differently from an opponent that only replays recorded commands.
+A GPU can accelerate the expensive parts. It cannot supply a missing candidate generator, make an unexecutable plan work, or correct the objective being optimized. An evaluation **panel** is a collection of opponents and conditions. A **reactive opponent** reads the changed situation and responds, for example, when our actions alter the market. It must be treated differently from an opponent that only replays recorded commands.
 
 ### Observations are not the engine's full state
 
@@ -169,7 +169,7 @@ Records can have the same shape but serve different learning purposes depending 
 
 | Source | Information used for learning | Question |
 |---|---|---|
-| A strong player's teacher trajectory | Observation–action pairs such as `(cash 30, empty plot) → prepare` | Can the model predict the teacher's action from this information? |
+| A strong player's teacher trajectory | Observation-action pairs such as `(cash 30, empty plot) → prepare` | Can the model predict the teacher's action from this information? |
 | A rollout from our current policy | Our action, its probability and value prediction at collection time, and subsequent rewards | Was the result better than expected, and how should the action probability change? |
 
 This distinguishes BC samples made from a teacher's records from PPO experience generated by our own policy. To extend the code into a PPO collector, we would also store `logprob`, the logarithm of the selected action's probability, and `value`, the predicted outcome from that state. Later updates need the probabilities and expectations that applied when the experience was collected.
@@ -254,7 +254,7 @@ Write out `input → adjustable parameters → output → execution`. If the net
 
 One of my learners was an **option-value model**: it selected a work plan for the current situation. We ran the original policy and an alternative to the end from the same decision point, then used their match-score difference and margin change as targets. Ridge regression predicted the gain from **features**, numerical inputs extracted from the observation such as cash and staffing. This learned which alternative to choose; it did not update per-turn action probabilities with PPO.
 
-The basic regression calculation is **features multiplied by coefficients to predict a gain**. Set aside the margin auxiliary target for a moment and predict only the match-score difference from the existing policy. Suppose the features are scaled to 0–1, with spare cash $x_1=0.8$ and labor burden $x_2=0.2$, and the fitted coefficients are:
+The basic regression calculation is **features multiplied by coefficients to predict a gain**. Set aside the margin auxiliary target for a moment and predict only the match-score difference from the existing policy. Suppose the features are scaled to 0-1, with spare cash $x_1=0.8$ and labor burden $x_2=0.2$, and the fitted coefficients are:
 
 $$
 \begin{aligned}
@@ -383,7 +383,7 @@ A large benchmark is not required after every update. Rollouts and updates repea
 
 ### ES and CEM search small sets of strategy parameters
 
-If only a few numbers control the strategy—early investment, target livestock counts, or how many days ahead to consider when selling—we can sample and evaluate combinations. **Evolution Strategies (ES)** aggregate the results of random perturbations to move in a promising direction. The **Cross-Entropy Method (CEM)** shifts the sampling distribution toward regions containing successful candidates. Neither requires an exhaustive sweep of every value one coordinate at a time. [Original ES paper][es-paper]
+If only a few numbers control the strategy (early investment, target livestock counts, or how many days ahead to consider when selling), we can sample and evaluate combinations. **Evolution Strategies (ES)** aggregate the results of random perturbations to move in a promising direction. The **Cross-Entropy Method (CEM)** shifts the sampling distribution toward regions containing successful candidates. Neither requires an exhaustive sweep of every value one coordinate at a time. [Original ES paper][es-paper]
 
 Candidate games still cost time. If increasing the livestock target does not cause the executor to adjust feed and labor, search can keep proposing infeasible combinations. We must first check that changing the parameters produces a coherent change in the actual operation.
 
@@ -426,7 +426,7 @@ Before starting another training run, identify where the process is blocked.
 | Every alternative is weaker than the existing policy. | Total production changes and displaced work | Generate a better plan. |
 | A useful alternative exists, but the selector misses it. | Observations, distinct decision situations, and fallback | Learn when to choose it. |
 | Predicted profit is high, but execution collapses. | Cash, inventory locations, routes, and deadlines | Make the intended operation executable. |
-| BC accuracy is high, but autonomous play is weak. | Rare decisions, action–label conversion, and states after our errors | Improve features, decoder, or teacher data. |
+| BC accuracy is high, but autonomous play is weak. | Rare decisions, action-label conversion, and states after our errors | Improve features, decoder, or teacher data. |
 | PPO loss changes, but actions and performance do not. | Actual probability changes, critic, reward, and exploration | Diagnose the learning signal. |
 | The policy is strong only on the old panel. | Current opponent versions and their reactivity | Change what is evaluated. |
 
@@ -434,7 +434,7 @@ Without this diagnosis, we repeat the same treatment for different problems: enl
 
 ### Two diagnostic exercises
 
-**Exercise 1.** Compare an existing policy and two alternatives in the same 32 world–opponent conditions. In every condition, both alternatives receive a lower match score than the existing policy. Should the first step be adding more training rows and enlarging the selection network?
+**Exercise 1.** Compare an existing policy and two alternatives in the same 32 world-opponent conditions. In every condition, both alternatives receive a lower match score than the existing policy. Should the first step be adding more training rows and enlarging the selection network?
 
 <details>
 <summary>Answer</summary>
@@ -458,8 +458,8 @@ In the next competition, I want to ask **“What candidate that I do not have no
 
 ## Further reading and sources
 
-- [Part 2 — How BC, PPO, and search produce better strategies]({{ site.baseurl }}/posts/Kaggriculture-RL-2-Learning-and-Search/): actual code, learning signals, and future-value calculations for coordinated worker, land, and crop changes.
-- [Part 3 — From logs to learning and credible evaluation]({{ site.baseurl }}/posts/Kaggriculture-RL-3-Next-Competition-Workflow/): joining data, separating evaluations, measuring GPU work, and an execution sequence for the next competition.
+- [Part 2 - How BC, PPO, and search produce better strategies]({{ site.baseurl }}/posts/Kaggriculture-RL-2-Learning-and-Search/): actual code, learning signals, and future-value calculations for coordinated worker, land, and crop changes.
+- [Part 3 - From logs to learning and credible evaluation]({{ site.baseurl }}/posts/Kaggriculture-RL-3-Next-Competition-Workflow/): joining data, separating evaluations, measuring GPU work, and an execution sequence for the next competition.
 - [The first Kaggriculture working note][working-note]: farm economics, early policies, and replay analysis.
 - [Single-5090 implementation][tenth], [winning implementation][winner], [24th-place writeup][twentyfourth], and [116th-place writeup][onehundredsixteenth].
 - [Basic RL concepts][rl-intro], [original PPO paper][ppo-paper], and [original ES paper][es-paper].

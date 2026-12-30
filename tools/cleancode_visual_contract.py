@@ -53,7 +53,7 @@ def fig02(mobile):
     if mobile:
         c.text(24, 35, "A count is not enough", 30, weight="bold")
         c.text(24, 86, 'cancel(state, "A")', 29, mono=True)
-        c.text(24, 145, "Before · capacity 2", 28, MUTED)
+        c.text(24, 145, "Before (capacity 2)", 28, MUTED)
         c.text(109, 205, "Confirmed", 28, MUTED, ha="center")
         _cell(c, 75, 270, "A")
         _cell(c, 143, 270, "B")
@@ -72,16 +72,16 @@ def fig02(mobile):
         c.line((132, 905), (348, 905), RED, 2)
         c.text(240, 948, "assert actual == expected", 28, RED,
                ha="center", mono=True)
-        c.text(240, 1005, "FAIL · identities differ", 29, RED,
+        c.text(240, 1005, "FAIL - identities differ", 29, RED,
                ha="center", weight="bold")
     else:
         c.text(36, 37, "Same count. Different people.", 30,
                weight="bold")
         c.text(36, 98, 'cancel(state, "A")', 29, mono=True)
-        c.text(36, 151, "Confirmed · capacity 2", 28, MUTED)
+        c.text(36, 151, "Confirmed (capacity 2)", 28, MUTED)
         _cell(c, 105, 215, "A")
         _cell(c, 173, 215, "B")
-        c.text(489, 151, "Waiting · FIFO", 28, MUTED)
+        c.text(489, 151, "Waiting (FIFO)", 28, MUTED)
         _cell(c, 566, 215, "C", TEAL, TP)
         _cell(c, 634, 215, "D", GOLD)
         c.text(566, 263, "head", 28, TEAL, ha="center")
@@ -93,7 +93,7 @@ def fig02(mobile):
         _output(c, 43, 403, 412, "Expected", "C", "D")
         _output(c, 505, 403, 412, "Faulty actual", "D", "C", True)
         c.line((480, 385), (480, 724), GRID)
-        c.text(480, 774, "C ≠ D  ·  assert actual == expected  →  FAIL", 29,
+        c.text(480, 774, "C ≠ D  →  assert actual == expected  →  FAIL", 29,
                RED, ha="center", mono=True)
     initial = state(2, ["A", "B"], ["C", "D"])
     expected = state(2, ["B", "C"], ["D"])
@@ -182,7 +182,7 @@ def fig05(mobile):
         c.arrow((379, 994), (240, 1015), TEAL)
         _compute(c, 240, 1068, 300, "register")
         c.arrow((240, 1125), (240, 1153), GOLD)
-        c.text(240, 1188, "save spy · records state", 28, GOLD,
+        c.text(240, 1188, "save spy records state", 28, GOLD,
                ha="center", mono=True)
     else:
         _column_heading(c, 36, 39, 1, "Pure logic", TEAL)

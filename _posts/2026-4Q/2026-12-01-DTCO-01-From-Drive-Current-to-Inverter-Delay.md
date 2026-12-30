@@ -1,5 +1,5 @@
 ---
-title: "DTCO 01 · When does a stronger transistor make a faster circuit?"
+title: "DTCO 01 - When does a stronger transistor make a faster circuit?"
 description: "Two devices trade places as the load changes. Follow the charge through a CMOS inverter to find out why even the timing of the next gate can change the answer."
 date: 2026-12-01 09:00:00 +0900
 categories: [Engineering, VLSI]
@@ -31,7 +31,7 @@ The device team has two versions of an NMOS. At the same gate and drain voltages
 
 One detail complicates the choice. The change that raised the current also increased the capacitance at the output from $1.0$ to $1.3\,\mathrm{fF}$. A larger current moves more charge per second. A larger capacitance means more charge has to move. The answer depends on how much of that work comes from the transistor itself and how much comes from the circuit beside it.
 
-That dependence runs both ways. A different transistor can make it worthwhile to change the wiring. A different way of connecting the wires can reverse the choice of transistor. Studying the process and the design together is **design–technology co-optimization (DTCO)**. We can see why it matters on a single wire before asking how to compare two chips.
+That dependence runs both ways. A different transistor can make it worthwhile to change the wiring. A different way of connecting the wires can reverse the choice of transistor. Studying the process and the design together is **design-technology co-optimization (DTCO)**. We can see why it matters on a single wire before asking how to compare two chips.
 
 {% include dtco/notebook.html %}
 
@@ -166,7 +166,7 @@ For the same useful computation, **PPA** asks three different questions. *Power*
 
 A useful comparison starts with two runs. First, keep the connections and placement fixed where both options allow it. This isolates what the technology change does to that implementation. Then let each design change under the same requirements and comparable optimization effort. This asks what an engineer could deliver. A design that becomes illegal under the new rules belongs in the report as an infeasible case.
 
-At a larger scale, one might move a memory array onto a separate die and change the interface to the logic. Choosing the system partition and the technologies together is a question of **system–technology co-optimization (STCO)**. The distinction is the set of decisions being made, not a new equation for delay. [imec: a 3D technology toolbox][imec]
+At a larger scale, one might move a memory array onto a separate die and change the interface to the logic. Choosing the system partition and the technologies together is a question of **system-technology co-optimization (STCO)**. The distinction is the set of decisions being made, not a new equation for delay. [imec: a 3D technology toolbox][imec]
 
 </details>
 
@@ -255,7 +255,7 @@ u^2/2 & v\geq u>0 .
 \end{gathered}
 $$
 
-Here $\beta$ combines mobility, oxide capacitance per area and width divided by length. A small $\lambda$ gives the saturation curves a finite slope. Setting it to 0 can leave a whole interval of balanced outputs at the symmetric input. We omit subthreshold leakage and use $\beta=1\,\mathrm{mA/V^2}$ and $\lambda=0.05\,\mathrm{V^{-1}}$ for both devices. [MIT 6.012: digital circuits][mit] · [ngspice: MOS level 1][spice]
+Here $\beta$ combines mobility, oxide capacitance per area and width divided by length. A small $\lambda$ gives the saturation curves a finite slope. Setting it to 0 can leave a whole interval of balanced outputs at the symmetric input. We omit subthreshold leakage and use $\beta=1\,\mathrm{mA/V^2}$ and $\lambda=0.05\,\mathrm{V^{-1}}$ for both devices. [MIT 6.012: digital circuits][mit], [ngspice: MOS level 1][spice]
 
 For example, the middle column gives $u=0.15\,\mathrm V$ for both transistors. At the symmetric output both have $v=0.40\,\mathrm V$, so each is in saturation. In microamperes the answer is $1000(0.15^2/2)(1+0.05\times0.40)=11.475$. At low output the NMOS moves into the middle branch instead.
 
@@ -366,7 +366,7 @@ At first the PMOS is on but there is no voltage across its channel. The NMOS beg
 
 {% include dtco/diagram.html unit="03" %}
 
-Pick the time $t_i$ when the input crosses half supply, and $t_o$ when the output crosses half supply. The output goes from high to low, hence the name $t_{PHL}=t_o-t_i$. The opposite transition gives $t_{PLH}$. A spec may use their mean or the slower edge. The time it takes **one** signal to go between two thresholds is a different quantity, the transition time or **slew**. On a linear 20 ps full ramp, 10–90% takes 16 ps and 20–80% takes 12 ps.
+Pick the time $t_i$ when the input crosses half supply, and $t_o$ when the output crosses half supply. The output goes from high to low, hence the name $t_{PHL}=t_o-t_i$. The opposite transition gives $t_{PLH}$. A spec may use their mean or the slower edge. The time it takes **one** signal to go between two thresholds is a different quantity, the transition time or **slew**. On a linear 20 ps full ramp, 10-90% takes 16 ps and 20-80% takes 12 ps.
 
 On this trace the input reaches its midpoint at $10\,\mathrm{ps}$ and the output at about $28.40\,\mathrm{ps}$. We report the difference, $18.40\,\mathrm{ps}$. If we waited another $50\,\mathrm{ps}$ before starting the input, both readings would move by that much but the delay would stay the same.
 
@@ -664,7 +664,7 @@ The extra $C_{ds}$ is invisible to a gate measurement at fixed drain voltage. Du
 <details markdown="1">
 <summary>Check whether the sum of all three charge changes is 0</summary>
 
-Keep the source as a third terminal before setting its voltage. Each capacitor between two terminals adds its value to both diagonal entries and subtracts it at the two cross entries. For example, the gate–drain capacitor contributes $+0.5$ to the gate's own derivative and $-0.5$ to its derivative with respect to drain voltage. In gate, drain, source order the signed matrix in fF is
+Keep the source as a third terminal before setting its voltage. Each capacitor between two terminals adds its value to both diagonal entries and subtracts it at the two cross entries. For example, the gate-drain capacitor contributes $+0.5$ to the gate's own derivative and $-0.5$ to its derivative with respect to drain voltage. In gate, drain, source order the signed matrix in fF is
 
 $$
 J=\begin{pmatrix}
@@ -691,7 +691,7 @@ The source voltage did not change, but the source charge did. Omitting the wire 
 The channel contribution is often called **intrinsic**. Gate overlap and fringing fields can add **extrinsic** charge. The [BSIM-CMG manual][intrinsic] separates these from [additional parasitic contributions][extrinsic]. A layout extractor may separately assign capacitance to the wiring. Check where the device model stops and the extracted network starts.
 
 <details markdown="1">
-<summary>A model already includes 0.5 fF of gate–drain overlap. Should we add a matching capacitor from a second report?</summary>
+<summary>A model already includes 0.5 fF of gate-drain overlap. Should we add a matching capacitor from a second report?</summary>
 
 Not if both describe the same field contribution. In the opposite-swing exercise this would add another $0.8\,\mathrm{fC}$ by mistake. If the second report describes separate metal wiring, include that contribution with its actual endpoints. The word “parasitic” alone does not distinguish the two.
 

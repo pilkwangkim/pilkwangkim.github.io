@@ -184,7 +184,8 @@ Start with one or a few strong, coherent versions to make problems easier to dia
 
 The [70th-place replay BC and teacher-selection writeup](https://www.kaggle.com/competitions/kaggriculture/writeups/70th-place-solution-replay-bc-and-teacher-select) describes starting broadly and then narrowing to strong, compatible teacher families. Teacher reputation and dataset size matter less than **whether the representation and execution code can learn the complete operating strategy**.
 
-### Check observation–action alignment one move at a time
+### Check observation-action alignment one move at a time
+{: id="check-observationaction-alignment-one-move-at-a-time"}
 
 Find out whether the action in replay `steps[t]` was selected from `observation[t]`, or was recorded as the result of an earlier observation. An offset of one row can make the model see an action's consequences instead of the information that caused it.
 
@@ -266,7 +267,7 @@ Keeping a strong player's recorded commands fixed while changing my own behavior
 
 A recorded opponent may run out of cash and stop operating, allowing my candidate to make large profits. A training system can lend the opponent money or sort orders to keep the recording running, but its results are not win rates against the original opponent program.
 
-Our complete kenjo tape passed an old E3 panel but went 11–37 against the actual adaptive yhay81 router. The lesson is not to ban copying complete plans. **A plan's production quality and its robustness to an opponent's responses need separate tests.** [The earlier discussion of the ledger and verdict](/posts/Kaggriculture-RL-1-From-Benchmarks-to-Strategy/)
+Our complete kenjo tape passed an old E3 panel but went 11-37 against the actual adaptive yhay81 router. The lesson is not to ban copying complete plans. **A plan's production quality and its robustness to an opponent's responses need separate tests.** [The earlier discussion of the ledger and verdict](/posts/Kaggriculture-RL-1-From-Benchmarks-to-Strategy/)
 
 If a top team's code is unavailable, we have not directly tested against that program. Replaying its games does not test its gold-band decision-making ability. Report recorded replay and executable-code results separately.
 
@@ -331,9 +332,9 @@ Suppose the baseline draws every game. Against E, the candidate converts one sea
 
 | World | Baseline scores in both seats | Candidate against E | E difference | Candidate against H | H difference |
 |---|---|---|---:|---|---:|
-| 1–2 | (0.5, 0.5) | (1, 0.5) | +0.25 | (1, 0.5) | +0.25 |
-| 3–4 | (0.5, 0.5) | (1, 0.5) | +0.25 | (0, 0.5) | −0.25 |
-| 5–10 | (0.5, 0.5) | (0.5, 0.5) | 0 | (0.5, 0.5) | 0 |
+| 1-2 | (0.5, 0.5) | (1, 0.5) | +0.25 | (1, 0.5) | +0.25 |
+| 3-4 | (0.5, 0.5) | (1, 0.5) | +0.25 | (0, 0.5) | −0.25 |
+| 5-10 | (0.5, 0.5) | (0.5, 0.5) | 0 | (0.5, 0.5) | 0 |
 
 E's mean change is `4 × 0.25 / 10 = +0.10`; H's is `(+0.5 − 0.5) / 10 = 0`. The weighted change is therefore `0.7 × 0.10 + 0.3 × 0 = +0.07`. Equal weighting would give +0.05, so a results table must include the weights.
 
@@ -351,7 +352,7 @@ The same weighting explains the world-level points in the figure. In the first t
 
 Even a +0.07 average could depend on having sampled favorable worlds. The statistical **bootstrap resamples existing worlds with replacement**. This is different from the value bootstrapping in Part 2, where a next-state value prediction contributes to a current training target. Draw ten worlds at a time; some can appear twice while others are omitted. Recalculate the mean repeatedly to see how sensitive it is to the sampled worlds. No new games are generated.
 
-Worlds 1–10 in the table are indexed 0–9 in the code. For example, Figure 8's world 1 against E is `pair_delta("E", 0)`. The following code resamples ten worlds and calculates their mean 1,000 times. Both seats, both policies, and both opponents from the same world stay together. Opponents and weights are fixed while the world sample changes, so this does not quantify uncertainty about a new opponent entering the field.
+Worlds 1-10 in the table are indexed 0-9 in the code. For example, Figure 8's world 1 against E is `pair_delta("E", 0)`. The following code resamples ten worlds and calculates their mean 1,000 times. Both seats, both policies, and both opponents from the same world stay together. Opponents and weights are fixed while the world sample changes, so this does not quantify uncertainty about a new opponent entering the field.
 
 ```python
 from random import Random
@@ -439,13 +440,13 @@ My bank can increase by 5,000 while the opponent earns an extra 7,000, leaving m
 
 Record both players' banks, revenue by product, investment timing, production, and unsold stock alongside match score. Bank differences help diagnose **which economic process changed**. If the objective is match outcomes, that diagnostic alone is not a promotion criterion.
 
-The author of the [low-compute BC gold-medal retrospective](https://www.kaggle.com/competitions/kaggriculture/writeups/gold-medalist-with-70-of-compute) reports that a larger model beat a particular baseline 92–36 in a fresh evaluation yet was weaker live. Beating one opponent convincingly and being strong across styles are different conclusions.
+The author of the [low-compute BC gold-medal retrospective](https://www.kaggle.com/competitions/kaggriculture/writeups/gold-medalist-with-70-of-compute) reports that a larger model beat a particular baseline 92-36 in a fresh evaluation yet was weaker live. Beating one opponent convincingly and being strong across styles are different conclusions.
 
 ## 6. Use BT ratings and leagues without losing the matchup table
 
-Bradley–Terry models win probability from the difference in two policies' strengths. In the basic form without a separate draw model, equal estimated strengths imply 50% win probability, and the stronger policy's probability rises as the gap grows. The S-shaped function converting that difference to a probability between 0 and 1 is a sigmoid. BT can summarize many direct matches in an ordering and help allocate evaluation to uncertain matchups.
+Bradley-Terry models win probability from the difference in two policies' strengths. In the basic form without a separate draw model, equal estimated strengths imply 50% win probability, and the stronger policy's probability rises as the gap grows. The S-shaped function converting that difference to a probability between 0 and 1 is a sigmoid. BT can summarize many direct matches in an ordering and help allocate evaluation to uncertain matchups.
 
-One number cannot fully describe cyclic relationships such as rock–paper–scissors. Rankings are also unstable when two policy groups have no connecting matches or there are too few opponents. Draw handling, priors, and uncertainty assumptions affect the result. Keep BT as a supplementary summary and preserve the underlying policy-by-opponent scores.
+One number cannot fully describe cyclic relationships such as rock-paper-scissors. Rankings are also unstable when two policy groups have no connecting matches or there are too few opponents. Draw handling, priors, and uncertainty assumptions affect the result. Keep BT as a supplementary summary and preserve the underlying policy-by-opponent scores.
 
 A **league** collects policies, matches them repeatedly, and tracks opponent-specific results. The Pokémon TCG [population RL writeup](https://www.kaggle.com/competitions/pokemon-tcg-ai-battle/writeups/24th-solution-a-population-based-rl-ecosystem) describes a league of policies and decks that allocated more evaluation to less certain matchups. Its opponent frequencies should not be transferred to Kaggriculture; the useful lesson is how evaluation was organized.
 
@@ -512,27 +513,31 @@ Before booking a long run, ask **what decision this expenditure will make possib
 
 ## 8. Complete the first experiment, one stage at a time
 
-There is no need to automate stages A–G in the first run. Establish A with an existing program, follow one teacher record into a training example in B, then move to C. Save each stage's output and attach the next computation only after its checks pass. When something fails later, resume from the last working stage.
+There is no need to automate stages A-G in the first run. Establish A with an existing program, follow one teacher record into a training example in B, then move to C. Save each stage's output and attach the next computation only after its checks pass. When something fails later, resume from the last working stage.
 
-### A — Fix the objective and strongest simple baseline
+### A - Fix the objective and strongest simple baseline
+{: id="a--fix-the-objective-and-strongest-simple-baseline"}
 
 **Inputs:** competition rules, scoring, runtime limits, and available strong programs. Record whether match score or revenue is the objective, how opponents are sampled, and which of multiple submissions is evaluated. Decide whether the model chooses `one complete plan` or `worker and market commands every turn`.
 
 **Computation:** small reproducible matches and runtime measurements. **Output:** a baseline with fixed code, engine, and decoder versions. Do not compare only against a weak earlier policy because it is convenient; include the strongest simple policy already available. Run the same package again under the same conditions and confirm correct operation before moving on.
 
-### B — Build a small teacher dataset and action pipeline
+### B - Build a small teacher dataset and action pipeline
+{: id="b--build-a-small-teacher-dataset-and-action-pipeline"}
 
 **Inputs:** complete game records and metadata from teacher programs with verified versions. **Computation:** select teacher seats, split by game, and inspect observation, action, execution, and label conversions. **Output:** a small manifest, defined input/output formats, and training samples that can be explained by hand.
 
 Check that labels preserve actions such as hiring, placement, and selling that affect later operation. For one recorded decision, convert a valid action to a label and decode it back into a command. Fix the conversion if quantity, order position, or resource use changes. Invalid command strings need not be reconstructed verbatim, but deleting their slots must not shift later orders. The full archive does not need to be converted to training arrays at the start.
 
-### C — Play a small BC policy directly
+### C - Play a small BC policy directly
+{: id="c--play-a-small-bc-policy-directly"}
 
 **Inputs:** checked teacher data and a small model. **Computation:** run BC, first checking that it can fit a small training set, then examining loss and important actions on games outside training. **Output:** a policy that plays to completion from current observations rather than reading a tape. If even training examples cannot be matched, inspect data conversion and loss first. If training is fitted but development examples fail, investigate which conditions and teachers are missing.
 
 Play the model directly and follow hiring, production, transport, and sales. If it predicts recorded teacher actions accurately but actual play collapses, do not immediately increase model size. Check whether the decoder changes commands incorrectly, incompatible teacher strategies were mixed, or the model's own mistakes led to unfamiliar states. A sufficiently strong BC policy can be evaluated as a candidate without PPO.
 
-### D — Choose a generation method for the actual failure
+### D - Choose a generation method for the actual failure
+{: id="d--choose-a-generation-method-for-the-actual-failure"}
 
 **Inputs:** losses of BC or the existing policy, and alternative strategies used by strong players. **Computation:** separate the causes of defeat and identify which method can change the relevant behavior. **Output:** one hypothesis for the next experiment.
 
@@ -549,7 +554,8 @@ To label a new state visited by my policy, a teacher program or search procedure
 
 After discovering weaknesses in tomato-heavy and skewed-shop worlds, the winning team improved its teacher planner, generated complete demonstrations in those worlds, and returned to BC. It did not try to solve every weakness by assigning more PPO compute. [Targeted teacher-data generation](https://github.com/msdsm/kaggriculture-1st-solution/blob/84057a0fda4238ccdebc46f9bf5496c6c4b2e00d/docs/data.md#L43-L77)
 
-### E — If PPO is appropriate, trace one update
+### E - If PPO is appropriate, trace one update
+{: id="e--if-ppo-is-appropriate-trace-one-update"}
 
 If BC or plan search alone produced the candidate, skip this stage and proceed to independent evaluation in F. PPO is not a mandatory sequel to BC.
 
@@ -608,7 +614,8 @@ A policy that chooses workers and market orders sequentially changes masks accor
 
 If post-processing changes WAIT to SELL, WAIT's probability cannot be stored as SELL's old log probability. Define how altered actions enter training, or apply the same constraints during collection and training so actions are selected consistently in the first place.
 
-### F — Confirm one candidate under fresh conditions
+### F - Confirm one candidate under fresh conditions
+{: id="f--confirm-one-candidate-under-fresh-conditions"}
 
 **Inputs:** one candidate chosen from development results, with predefined opponent weights. **Computation:** paired matches against the baseline in both seats, using worlds excluded from training and selection, with checks for opponent-specific regressions. **Output:** effect size, uncertainty, and a reason to accept, defer, or reject.
 
@@ -625,7 +632,8 @@ Sampling increases the investment frequency by two percentage points. Under argm
 
 There is no universal sufficient game count. Choose it according to the improvement to be distinguished, variation across worlds, opponent count, and runtime cost. If the expected effect is too small to separate within the budget, return to a hypothesis capable of a larger change or defer judgment.
 
-### G — Package deployment and recovery together
+### G - Package deployment and recovery together
+{: id="g--package-deployment-and-recovery-together"}
 
 **Inputs:** the accepted candidate and final CPU package. **Computation:** complete games in the official environment, first-call and normal-call timings, memory, initialization, and failure fallback checks. **Output:** the final package and hash, reproduction commands, and the evidence behind its selection.
 
@@ -757,4 +765,4 @@ Specific answers make it easier to choose among BC, PPO, strategy tables, and pl
 
 ---
 
-[Part 1 — From Benchmarks to Strategy Generation](/posts/Kaggriculture-RL-1-From-Benchmarks-to-Strategy/) · [Part 2 — How BC, PPO, and Plan Search Improve Play](/posts/Kaggriculture-RL-2-Learning-and-Search/)
+[Part 1 - From Benchmarks to Strategy Generation](/posts/Kaggriculture-RL-1-From-Benchmarks-to-Strategy/) / [Part 2 - How BC, PPO, and Plan Search Improve Play](/posts/Kaggriculture-RL-2-Learning-and-Search/)

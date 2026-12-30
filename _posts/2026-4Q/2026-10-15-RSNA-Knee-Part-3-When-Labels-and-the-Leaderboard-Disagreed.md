@@ -123,9 +123,9 @@ $$
 
 An “unstated” branch in $V$ was handled separately. The formula mattered because a newly named table was largely a rearrangement of existing label sources, not a new independent annotator. Source selection and some blending had used exposed expert cases. Retraining image models on held-out folds could protect image-level evaluation, but could not make those reused cases an independent test of the label design.
 
-I am pursuing the complete recipes rather than inferring their performance from component substitutions. R949F has completed its first fold and a small source-input replay; the remaining folds and its Public comparison are still unfinished. S6F uses an ImageNet-pretrained ConvNeXt-S and SKM-TEA V-Net-derived locations, and I have started its port and data preparation. The public S6 route reports 0.950 for an all-data model and 0.948 for a folds-1–4 model, but includes an r949 fallback for unreadable studies. Those scores do not establish how my standalone five-fold reproduction will behave.
+I am pursuing the complete recipes rather than inferring their performance from component substitutions. R949F has completed its first fold and a small source-input replay; the remaining folds and its Public comparison are still unfinished. S6F uses an ImageNet-pretrained ConvNeXt-S and SKM-TEA V-Net-derived locations, and I have started its port and data preparation. The public S6 route reports 0.950 for an all-data model and 0.948 for a folds-1-4 model, but includes an r949 fallback for unreadable studies. Those scores do not establish how my standalone five-fold reproduction will behave.
 
-This is a substantial allocation of work. The S6F plan estimates **250–310 GB** of cache, **10–14 hours** of porting, and roughly **9 GPU-hours** for five folds, with a pessimistic training estimate of sixteen hours. A stride-one T4×2 read is estimated at **2.9–3.2 hours**. These are preparation estimates, not completed measurements. R949's one-checkpoint 94-window mirrored inference becomes **940 backbone windows per study** when all five folds are used. Its strong public result gives me a reason to invest, but I still have to pay for the cache, complete OOF and inference capacity.
+This is a substantial allocation of work. The S6F plan estimates **250-310 GB** of cache, **10-14 hours** of porting, and roughly **9 GPU-hours** for five folds, with a pessimistic training estimate of sixteen hours. A stride-one T4×2 read is estimated at **2.9-3.2 hours**. These are preparation estimates, not completed measurements. R949's one-checkpoint 94-window mirrored inference becomes **940 backbone windows per study** when all five folds are used. Its strong public result gives me a reason to invest, but I still have to pay for the cache, complete OOF and inference capacity.
 
 ## Image-assisted supervision and student comparisons
 
@@ -142,7 +142,7 @@ The stronger response for effusion made an effusion-only update plausible. The o
 
 | Same small 2D student | Primary difference from definition labels | Recorded paired interval | Public |
 |---|---:|---:|---:|
-| Definition control | — | — | 0.911 |
+| Definition control | - | - | 0.911 |
 | mmE, effusion only | +0.0003 | [−0.0029, +0.0036] | 0.912 |
 | mm12, all twelve targets | +0.0063 | [+0.0031, +0.0093] | 0.914 |
 
@@ -154,7 +154,7 @@ The **N** comparison is an important next result. Its definition-guided version 
 
 ## Teacher content and prior-shrinkage controls
 
-A visual teacher offers another way to connect studies whose reports use different wording. But replacing a report target with a report–teacher mixture changes both its content and its numerical distribution. Improvement after distillation does not identify which part helped.
+A visual teacher offers another way to connect studies whose reports use different wording. But replacing a report target with a report-teacher mixture changes both its content and its numerical distribution. Improvement after distillation does not identify which part helped.
 
 The first teacher experiment kept the small 2D student fixed. Let $q$ be its definition-guided target, $t(X)$ a teacher prediction, and $\pi$ the target prevalence computed on the training partition. I compared
 

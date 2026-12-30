@@ -9,7 +9,7 @@
 <text x="109.00" y="141.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#2b6090" text-anchor="start">f⁺  (v &gt; 0)</text>
 <line x1="320.00" y1="133.00" x2="352.00" y2="133.00" stroke="#a46e26" stroke-width="3.8" stroke-dasharray="9 7"/>
 <text x="364.00" y="141.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#a46e26" text-anchor="start">f⁻  (v &lt; 0)</text>
-<text x="30.00" y="205.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="500" fill="#203649" text-anchor="start">(a) Ballistic · βL = 0</text>
+<text x="30.00" y="205.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="500" fill="#203649" text-anchor="start">(a) Ballistic (βL = 0)</text>
 <line x1="85.00" y1="527.00" x2="550.00" y2="527.00" stroke="#e3e9ec" stroke-width="1.2"/>
 <text x="73.00" y="535.96" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="400" fill="#657887" text-anchor="end">0</text>
 <line x1="85.00" y1="397.00" x2="550.00" y2="397.00" stroke="#e3e9ec" stroke-width="1.2"/>
@@ -35,7 +35,7 @@
 <line x1="333.75" y1="293.00" x2="347.75" y2="293.00" stroke="#087e81" stroke-width="2.4"/>
 <text x="317.50" y="657.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="400" fill="#087e81" text-anchor="middle">f⁺ − f⁻ = 0.700</text>
 <line x1="30.00" y1="709.00" x2="570.00" y2="709.00" stroke="#d9e2e6" stroke-width="1.4"/>
-<text x="30.00" y="756.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="500" fill="#203649" text-anchor="start">(b) Elastic reversal · βL = 2</text>
+<text x="30.00" y="756.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="500" fill="#203649" text-anchor="start">(b) Elastic reversal (βL = 2)</text>
 <line x1="85.00" y1="1078.00" x2="550.00" y2="1078.00" stroke="#e3e9ec" stroke-width="1.2"/>
 <text x="73.00" y="1086.96" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="400" fill="#657887" text-anchor="end">0</text>
 <line x1="85.00" y1="948.00" x2="550.00" y2="948.00" stroke="#e3e9ec" stroke-width="1.2"/>

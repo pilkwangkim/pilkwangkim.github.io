@@ -189,7 +189,7 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
    return svg(432,b+left(23,410,'Effective load on A',orange,19)
      +arrow(361,403,462,403,muted)+left(474,410,'Time',muted));
  }
- // ngspice 47. Rows: 20–80 input slew in ps. Columns: load in fF.
+ // ngspice 47. Rows: 20-80 input slew in ps. Columns: load in fF.
  const slews=[3,6,9,12,18,24,36], loads=[1,2,3,5,7,10,14];
  const dtab=[[3.95149,6.54225,9.13435,14.3195,19.5049,27.2833,37.6547],[5.3143,7.90302,10.4932,15.6766,20.8613,28.6391,39.01],[6.59093,9.26707,11.8545,17.0354,22.2189,29.9957,40.366],[7.66271,10.6286,13.2181,18.3958,23.5777,31.3532,41.7226],[9.41774,13.1819,15.9429,21.1207,26.2986,34.0708,44.4378],[10.8491,15.3255,18.5733,23.8501,29.0236,36.7916,47.1554],[13.1632,18.8355,22.9882,29.2584,34.4811,42.2415,52.5972]];
  const stab=[[3.74922,7.48946,11.2341,18.7235,26.2129,37.447,52.4258],[4.08452,7.49852,11.2341,18.7235,26.2129,37.447,52.4258],[4.68454,7.72967,11.2475,18.7235,26.2129,37.447,52.4258],[5.39268,8.16859,11.4353,18.7235,26.2129,37.447,52.4258],[6.75832,9.36887,12.2528,18.8949,26.2129,37.447,52.4258],[7.91714,10.7852,13.4038,19.5108,26.3753,37.447,52.4258],[9.85839,13.5163,16.1776,21.5259,27.6448,37.7897,52.4258]];
@@ -201,7 +201,7 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
  };
  const lut=(a,s,c)=>corners(s,c).reduce((sum,[i,j,w])=>sum+w*a[i][j],0);
  function weights(s,c){
-  let body=title(280,28,'Input: '+s+' ps   ·   Load: '+c+' fF');
+  let body=title(280,28,'Input: '+s+' ps, Load: '+c+' fF');
   for(const [x,label] of [[46,'ps'],[111,'fF'],[213,'Delay (ps)'],[398,'Weight']]) body+=text(x,62,label,18,muted);
   corners(s,c).forEach(([i,j,w],n)=>{
     const y=74+n*39,bar=n<2?blue:orange;
@@ -224,7 +224,7 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
    +poly(output.map(([t,v])=>[x(t),y(v)]),orange,3.8)
    +line(x(60),y(.4),x(crossing),y(.4),red,2.5)
    +dot(x(60),y(.4),red)+dot(x(crossing),y(.4),red)+text(x(60+delay/2),y(.4)+30,delay.toFixed(3)+' ps',17,red,'middle',650)
-   +key(206,32,blue,'A · input')+key(365,32,orange,'Y · output')+text(290,320,'Time (ps)');
+   +key(206,32,blue,'A (input)')+key(365,32,orange,'Y (output)')+text(290,320,'Time (ps)');
   return svg(336,b);
  }
  function heat(){
@@ -443,7 +443,7 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
   controls:[['x','Center x','중심 x',.1,1.28,.005,.375,'µm'],['a','Square side','한 변의 길이',.04,.18,.01,.08,'µm']],
   render:({x,a},ko)=>{
     const {chart,list}=landing(x,a);
-    return {charts:[chart],readout:list.length?list.join(' · '):ko?'조건에 맞는 pin이 없습니다.':'No fit',
+    return {charts:[chart],readout:list.length?list.join(', '):ko?'조건에 맞는 pin이 없습니다.':'No fit',
       note:ko?'빨간 테두리는 사각형이 어느 input pin에도 다 들어가지 않는다는 뜻입니다. 같은 좌표라도 cell이 바뀌면 다른 input에 연결될 수 있습니다.':'A red outline means no input pin fully contains the square. The same coordinates can reach a different input on the other cell.'};
   }
  },
@@ -461,8 +461,8 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
     const area=t*24*n*cpp,p=100*(area/27648-1);
     // Keep a shared origin and reference frame as the candidate changes.
     const x=142,scale=1.06,w=192*scale,h=144*scale,base=426,top=base-h,cy=base-t*24*scale;
-    const body=left(x,27,'Reference · 192 × 144 nm')
-     +floorGrid(x,43,6,4,48,scale)+right(x-16,125,'6 tracks',muted,19)+left(x,231,'Candidate · '+n*cpp+' × '+24*t+' nm')
+    const body=left(x,27,'Reference (192 × 144 nm)')
+     +floorGrid(x,43,6,4,48,scale)+right(x-16,125,'6 tracks',muted,19)+left(x,231,'Candidate ('+n*cpp+' × '+24*t+' nm)')
      +floorGrid(x,cy,t,n,cpp,scale,n>4)+right(x-16,cy+6+t*12*scale,t+' tracks',muted,19)
      +line(x+w,top,x+w,base,muted,2,'6 4')+line(x,top,x+w,top,muted,2,'6 4');
     return {charts:[svg(440,body)],readout:area+' nm²   ('+(p>0?'+':'')+p.toFixed(2)+'%)',
@@ -486,7 +486,7 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
     const a=driver(L),b=wire(L),gap=.2*(b-a);
     // Positive root of 0.1r L² + (5r − 0.2d) L − 5d = 0, in µm.
     const k=.2*d-5*r,cross=(k+Math.sqrt(k*k+2*r*d))/(.2*r);
-    // The same two terms on fixed 0–240 ps and 0–100% scales. On short
+    // The same two terms on fixed 0-240 ps and 0-100% scales. On short
     // wires a nonzero term can be less than one pixel on the first scale.
     const segment=(y,scale)=>rect(20,y,520,23,'#edf2f6','none')
       +rect(20,y,a*scale,23,blue,'none')+rect(20+a*scale,y,b*scale,23,orange,'none');
@@ -506,7 +506,7 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
       gap>0?(ko?'배선 저항을 줄이는 편이 더 유리합니다.':'Cutting wire resistance saves more time.'):
       (ko?'Driver 저항을 줄이는 편이 더 유리합니다.':'Cutting driver resistance saves more time.');
     return {charts:[svg(212,body),chart,compare],
-     readout:(ko?'Elmore moment 감소량':'Reduction in Elmore moment')+'\nDriver: '+units(.2*a,4)+' ps · Wire: '+units(.2*b,4)+' ps',
+     readout:(ko?'Elmore moment 감소량':'Reduction in Elmore moment')+'\nDriver: '+units(.2*a,4)+' ps, Wire: '+units(.2*b,4)+' ps',
      note:verdict+(ko?' 두 효과가 같아지는 길이는 약 '+cross.toFixed(2)+' µm입니다.':' The two cuts break even at about '+cross.toFixed(2)+' µm.')+
       (cross>600?(ko?' 그래프에 표시한 600 µm보다 깁니다.':' This is beyond the 600 µm range shown.'):'')};
   }
@@ -528,7 +528,7 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
       {points:loads.map(v=>[v,lut(stab,s,v)]),color:orange,dash:'7 4',name:'Output slew',dots:true},
       {points:[[c,0],[c,56]],color:muted,width:1.6,dash:'5 4'}],
       dots:[{x:c,y:d,r:6,color:blue},{x:c,y:t,r:10,ring:true,color:orange}]});
-    return {charts:[chart,weights(s,c)],readout:'Delay '+(d+1e-10).toFixed(4)+' ps · Slew '+(t+1e-10).toFixed(4)+' ps',
+    return {charts:[chart,weights(s,c)],readout:'Delay '+(d+1e-10).toFixed(4)+' ps, Slew '+(t+1e-10).toFixed(4)+' ps',
      note:ko?'입력 slew를 바꾸면 곡선이 달라집니다. Load가 크면 입력 slew를 바꿔도 출력 slew가 거의 그대로입니다.':'Vary input slew to change the curves. At large loads the output slew barely depends on the input slew here.'};
   }
  },
@@ -544,7 +544,7 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
   controls:[['T','Period','주기',250,400,1,300,'ps'],['s','Skew','Skew',0,40,1,20,'ps']],
   render:({T,s},ko)=>{
     const setup=T+s-340,hold=15-s;
-    return {charts:[feasibility(T,s),timeline(T,s)],readout:'Setup '+setup+' ps · Hold '+hold+' ps',
+    return {charts:[feasibility(T,s),timeline(T,s)],readout:'Setup '+setup+' ps, Hold '+hold+' ps',
      note:ko?'주기를 늘리면 setup slack만 늘어납니다. Skew를 1 ps 늘리면 setup slack은 1 ps 늘지만 hold slack은 1 ps 줄어듭니다. 파란 선 위쪽과 보라색 선 왼쪽이 겹치는 영역에서는 두 조건을 모두 만족합니다. 경계도 포함됩니다.':'A longer period improves only setup slack. Adding 1 ps of skew buys 1 ps of setup slack but costs 1 ps of hold slack. Both checks pass on or above the blue line and on or left of the violet line.'};
   }
  },
@@ -560,7 +560,7 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
   controls:[['a','Cell area saved','Cell 면적 감소율',0,30,1,0,'%'],['u','Utilization','Utilization',40,85,1,60,'%'],['n','Required nets','필요한 net 수',10,22,1,17]],
   render:({a,u,n},ko)=>{
     const {chart,capacity,side}=cut(a,u,n),ok=capacity>=n;
-    return {charts:[chart],readout:(ko?'Core 면적 ':'Core area ')+units(side**2,1)+' µm² · '+(ko?'사용 가능 ':'Available ')+capacity,
+    return {charts:[chart],readout:(ko?'Core 면적 ':'Core area ')+units(side**2,1)+' µm², '+(ko?'사용 가능 ':'Available ')+capacity,
       note:ok?(ko?'이 단면에서는 track 수가 충분합니다. 모든 pin까지 연결할 수 있는지는 별도로 확인해야 합니다.':'This cut has enough tracks. It does not guarantee pin access.'):
       (ko?'이 단면에서 track이 '+(n-capacity)+'개 부족합니다.':'Missing tracks at this cut: '+(n-capacity)+'.')};
   }
@@ -597,7 +597,7 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
     const gap=b-a(x),late=gap>0?'B':'A';
     const compare=difference({label:'Late arrival: B − A',value:gap,unit:'ps',span:70,digits:2,
       negative:'A arrives later',positive:'B arrives later'});
-    return {charts:[graph,svg(157,bars),compare],readout:'Setup '+units(setup,2)+' ps · Hold '+hold+' ps\nA: '+units(a(x),2)+' ps · B: '+b+' ps',
+    return {charts:[graph,svg(157,bars),compare],readout:'Setup '+units(setup,2)+' ps, Hold '+hold+' ps\nA: '+units(a(x),2)+' ps, B: '+b+' ps',
      note:ko?'경로 '+late+'에서 신호가 더 늦게 도착하므로 이 경로가 setup slack을 결정합니다. Stress를 켜면 두 경로 모두 12 ps씩 늦어져 두 도착 시각의 차이는 그대로입니다. 추가 면적은 '+(x-1+m)+' 단위입니다.':
       'Path '+late+' arrives later and sets the setup slack. Stress delays both late arrivals by 12 ps, leaving their difference unchanged. Added area: '+(x-1+m)+' units.'};
   }

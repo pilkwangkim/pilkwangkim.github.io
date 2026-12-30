@@ -232,7 +232,7 @@ z
    <text style="font-weight: 700; font-size: 21px; font-family: 'Arial'; text-anchor: start; fill: #183044" x="50.4" y="31.22175" transform="rotate(-0 50.4 31.22175)">Agent work and setup share the 12-hour budget</text>
   </g>
   <g id="text_23">
-   <text style="font-size: 14px; font-family: 'Arial'; text-anchor: start; fill: #5c6d78" x="50.4" y="68.655562" transform="rotate(-0 50.4 68.655562)">120 sequential tasks · Each session uses its full cap</text>
+   <text style="font-size: 14px; font-family: 'Arial'; text-anchor: start; fill: #5c6d78" x="50.4" y="68.655562" transform="rotate(-0 50.4 68.655562)">120 sequential tasks. Each session uses its full cap</text>
   </g>
   <g id="text_24">
    <text style="font-size: 13px; font-family: 'Arial'; text-anchor: start; fill: #5c6d78" x="50.4" y="350.784" transform="rotate(-0 50.4 350.784)">Blue: agent sessions     Gray: time left for setup + other overhead</text>

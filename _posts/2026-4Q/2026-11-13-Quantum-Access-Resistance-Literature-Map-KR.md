@@ -36,7 +36,7 @@ published: false
 
 Reservoir에서 좁은 channel로 이어지는 junction에서는 propagating mode 수가 줄 수 있습니다. 단면이 급격히 바뀌는 곳에서는 반사가 생기거나 transverse mode가 서로 섞이기도 합니다. Confinement energy도 달라지며, doping과 electrostatic potential 분포에 따라 electrostatic barrier가 생길 수 있습니다. Collision은 junction으로 들어오는 carrier의 분포를 다시 바꿉니다. 이를 모두 “constriction barrier”라고 부르면, 각 논문이 어떤 효과를 비교해 분리했는지 구분하기 어렵습니다.
 
-온도가 충분히 낮고 두 terminal 사이에서 coherent·elastic transport가 일어난다고 가정합니다. Linear response 영역의 conductance는 Landauer 식으로
+온도가 충분히 낮고 두 terminal 사이에서 coherent, elastic transport가 일어난다고 가정합니다. Linear response 영역의 conductance는 Landauer 식으로
 
 $$
 G=\frac{2q^2}{h}\sum_n T_n(E_F)
@@ -58,30 +58,30 @@ Electrostatic potential $\phi$를 같게 맞춰도 단면이 달라지면 confin
 
 ## 출발점이 된 논문 6편
 
-P1–P6은 인용 관계를 추적할 때 출발점으로 삼은 논문 6편입니다. 온라인 공개일과 권호 발행일이 다를 때는 학술지 권호의 연도를 사용했습니다.
+P1-P6은 인용 관계를 추적할 때 출발점으로 삼은 논문 6편입니다. 온라인 공개일과 권호 발행일이 다를 때는 학술지 권호의 연도를 사용했습니다.
 
 | 논문 | 연도 | 전체 제목과 DOI |
 |:--|:--|:--|
-| P1 · Hung et al. | 2025 | **On-Current Degradation in Ultra-Scaled Nanosheet FETs With S/D Underlap Doping** · [10.1109/LED.2025.3614369](https://doi.org/10.1109/LED.2025.3614369) |
-| P2 · Venugopal et al. | 2004 | **Quantum mechanical analysis of channel access geometry and series resistance in nanoscale transistors** · [10.1063/1.1631754](https://doi.org/10.1063/1.1631754) |
-| P3 · Laux et al. | 2004 | **Analysis of quantum ballistic electron transport in ultrasmall silicon devices including space-charge and geometric effects** · [10.1063/1.1695597](https://doi.org/10.1063/1.1695597) |
-| P4 · Ahn and Hong | 2023 | **Geometric Scattering Describing Mode-Coupling Effects in Non-Uniform Cross-Sections for Non-Equilibrium Green’s Function and Multi Subband Boltzmann Transport Equation Solvers** · [10.1109/IEDM45741.2023.10413710](https://doi.org/10.1109/IEDM45741.2023.10413710) |
-| P5 · Luisier et al. | 2006 | **Quantum transport in two- and three-dimensional nanoscale transistors: Coupled mode effects in the nonequilibrium Green’s function formalism** · [10.1063/1.2244522](https://doi.org/10.1063/1.2244522) |
-| P6 · Pourghaderi et al. | 2026 | **On Effectiveness of Constriction Barrier in Nanotransistors** · [10.1109/LED.2026.3681884](https://doi.org/10.1109/LED.2026.3681884) |
+| P1 - Hung et al. | 2025 | **On-Current Degradation in Ultra-Scaled Nanosheet FETs With S/D Underlap Doping** / [10.1109/LED.2025.3614369](https://doi.org/10.1109/LED.2025.3614369) |
+| P2 - Venugopal et al. | 2004 | **Quantum mechanical analysis of channel access geometry and series resistance in nanoscale transistors** / [10.1063/1.1631754](https://doi.org/10.1063/1.1631754) |
+| P3 - Laux et al. | 2004 | **Analysis of quantum ballistic electron transport in ultrasmall silicon devices including space-charge and geometric effects** / [10.1063/1.1695597](https://doi.org/10.1063/1.1695597) |
+| P4 - Ahn and Hong | 2023 | **Geometric Scattering Describing Mode-Coupling Effects in Non-Uniform Cross-Sections for Non-Equilibrium Green’s Function and Multi Subband Boltzmann Transport Equation Solvers** / [10.1109/IEDM45741.2023.10413710](https://doi.org/10.1109/IEDM45741.2023.10413710) |
+| P5 - Luisier et al. | 2006 | **Quantum transport in two- and three-dimensional nanoscale transistors: Coupled mode effects in the nonequilibrium Green’s function formalism** / [10.1063/1.2244522](https://doi.org/10.1063/1.2244522) |
+| P6 - Pourghaderi et al. | 2026 | **On Effectiveness of Constriction Barrier in Nanotransistors** / [10.1109/LED.2026.3681884](https://doi.org/10.1109/LED.2026.3681884) |
 
 ## Point contact에서 transistor의 access region까지
 
-1988년 van Wees et al.과 Wharam et al.은 point-contact 실험에서 transverse subband에 따라 conductance와 저항이 계단식으로 변하는 것을 보였습니다. 짧은 ballistic channel을 극저온에서 측정한 결과입니다. Szafer와 Stone의 1989년 이론, Nonoyama et al.의 1992년 wide–narrow 계산은 junction 모양과 quantum state의 연결 방식이 transmission에 미치는 영향을 다뤘습니다. 이 연구들이 남긴 핵심 질문은 서로 다른 영역의 quantum state를 어떻게 연결하느냐는 것입니다. 이 결과에서 상온 FET에 공통으로 적용할 전류 손실값을 얻을 수는 없습니다. [Szafer and Stone](https://doi.org/10.1103/PhysRevLett.62.300), [Nonoyama et al.](https://doi.org/10.1063/1.106974)
+1988년 van Wees et al.과 Wharam et al.은 point-contact 실험에서 transverse subband에 따라 conductance와 저항이 계단식으로 변하는 것을 보였습니다. 짧은 ballistic channel을 극저온에서 측정한 결과입니다. Szafer와 Stone의 1989년 이론, Nonoyama et al.의 1992년 wide-narrow 계산은 junction 모양과 quantum state의 연결 방식이 transmission에 미치는 영향을 다뤘습니다. 이 연구들이 남긴 핵심 질문은 서로 다른 영역의 quantum state를 어떻게 연결하느냐는 것입니다. 이 결과에서 상온 FET에 공통으로 적용할 전류 손실값을 얻을 수는 없습니다. [Szafer and Stone](https://doi.org/10.1103/PhysRevLett.62.300), [Nonoyama et al.](https://doi.org/10.1063/1.106974)
 
-Electron이 드나드는 open device를 계산하려면 파동을 주입하고 흡수하는 reservoir도 모델에 포함해야 합니다. Lent와 Kirkner의 quantum transmitting boundary method, QDAME 연구, real-space NEGF–Poisson 계산은 이를 서로 다른 수치 방법으로 구현합니다. Datta2000은 quantum transport와 electrostatics를 함께 풀어야 한다고 강조합니다. Venugopal2002는 계산 차원을 줄인 decoupled mode-space 모델을 real-space 결과와 비교했습니다. 이런 차원 축소가 유효한 범위는 따로 확인해야 하며, 모든 형상에 같은 근사를 적용할 수 있는 것은 아닙니다. [Lent and Kirkner](https://doi.org/10.1063/1.345156), [Venugopal et al.](https://doi.org/10.1063/1.1503165)
+Electron이 드나드는 open device를 계산하려면 파동을 주입하고 흡수하는 reservoir도 모델에 포함해야 합니다. Lent와 Kirkner의 quantum transmitting boundary method, QDAME 연구, real-space NEGF-Poisson 계산은 이를 서로 다른 수치 방법으로 구현합니다. Datta2000은 quantum transport와 electrostatics를 함께 풀어야 한다고 강조합니다. Venugopal2002는 계산 차원을 줄인 decoupled mode-space 모델을 real-space 결과와 비교했습니다. 이런 차원 축소가 유효한 범위는 따로 확인해야 하며, 모든 형상에 같은 근사를 적용할 수 있는 것은 아닙니다. [Lent and Kirkner](https://doi.org/10.1063/1.345156), [Venugopal et al.](https://doi.org/10.1063/1.1503165)
 
-2004년의 두 논문은 channel access geometry를 서로 다른 조건에서 분석합니다. Laux와 동료들은 phonon·impurity collision이 없는 **ballistic transport**를 self-consistent하게 계산해 straight, taper, dog-bone 형상을 비교합니다. Venugopal과 동료들은 Poisson equation과 결합한 **nonequilibrium Green’s function (NEGF)** 계산에 근사적인 scattering 모델을 넣습니다. Scattering은 넓은 reservoir의 electron이 channel의 몇 안 되는 mode로 들어가는 방식을 바꾸며, 형상에 따른 전류 차이를 줄일 수 있습니다. 두 논문은 모두 2002년 QDAME 방법론 논문을 인용합니다. [Laux et al.](https://research.ibm.com/publications/analysis-of-quantum-ballistic-electron-transport-in-ultrasmall-silicon-devices-including-space-charge-and-geometric-effects), [Venugopal et al.](https://docs.lib.purdue.edu/nanodocs/188/)
+2004년의 두 논문은 channel access geometry를 서로 다른 조건에서 분석합니다. Laux와 동료들은 phonon과 impurity collision이 없는 **ballistic transport**를 self-consistent하게 계산해 straight, taper, dog-bone 형상을 비교합니다. Venugopal과 동료들은 Poisson equation과 결합한 **nonequilibrium Green’s function (NEGF)** 계산에 근사적인 scattering 모델을 넣습니다. Scattering은 넓은 reservoir의 electron이 channel의 몇 안 되는 mode로 들어가는 방식을 바꾸며, 형상에 따른 전류 차이를 줄일 수 있습니다. 두 논문은 모두 2002년 QDAME 방법론 논문을 인용합니다. [Laux et al.](https://research.ibm.com/publications/analysis-of-quantum-ballistic-electron-transport-in-ultrasmall-silicon-devices-including-space-charge-and-geometric-effects), [Venugopal et al.](https://docs.lib.purdue.edu/nanodocs/188/)
 
 여기서 형상 간 전류 차이가 줄었다고 해서 소자의 총전류가 늘었다고 볼 수는 없습니다. Scattering으로 electron이 여러 mode 사이에 재분배되면 injection에 유리할 수 있지만, 추가된 scattering 자체가 transport 손실을 일으킬 수도 있기 때문입니다.
 
 Luisier et al.은 이런 비교에 앞서 coupled-mode 계산이 갖춰야 할 수치적 조건을 다룹니다. 단면이 급격히 바뀌는 곳에서 전하와 전류를 복원하려면 mode 사이의 correlation을 빠뜨리지 않아야 합니다. 필요한 항을 누락하면 charge spike가 생기거나 전류 보존이 깨질 수 있습니다. 해당 항을 포함한 ballistic 계산은 real-space 결과와 일치합니다. 따라서 계산에 포함하는 mode 수를 늘려 수렴을 확인하고 복원식을 점검하는 것은 수치적 정확성을 검증하는 일입니다. 여기에 새로운 물리적 scattering mechanism을 추가하는 것은 아닙니다. [저자 공개 원문](https://iis-people.ee.ethz.ch/~schenk/JApplPhys_100_043713.pdf)
 
-개별 dopant의 위치와 roughness까지 영향을 주면 형상만으로 소자를 설명하기가 더 어려워집니다. Berrada et al.(2015)은 access region의 형상과 개별 dopant의 위치가 quasi-localized state를 통한 injection에 영향을 준다는 점을 보입니다. 평균 doping concentration이 같아도 개별 소자의 상태까지 같아지는 것은 아닙니다. Ahn과 Hong(2023)은 단면이 일정하지 않을 때의 mode-coupling 효과를 geometric scattering으로 표현해 NEGF와 multi-subband Boltzmann transport equation (MS-BTE) solver에 반영합니다. 여기서 geometric scattering은 형상 변화에 따른 mode mixing을 나타냅니다. Phonon·impurity collision으로 생기는 scattering과는 원인을 구분해서 해석해야 합니다. [Berrada et al.](https://doi.org/10.1063/1.4933392), [Ahn and Hong](https://doi.org/10.1109/IEDM45741.2023.10413710)
+개별 dopant의 위치와 roughness까지 영향을 주면 형상만으로 소자를 설명하기가 더 어려워집니다. Berrada et al.(2015)은 access region의 형상과 개별 dopant의 위치가 quasi-localized state를 통한 injection에 영향을 준다는 점을 보입니다. 평균 doping concentration이 같아도 개별 소자의 상태까지 같아지는 것은 아닙니다. Ahn과 Hong(2023)은 단면이 일정하지 않을 때의 mode-coupling 효과를 geometric scattering으로 표현해 NEGF와 multi-subband Boltzmann transport equation (MS-BTE) solver에 반영합니다. 여기서 geometric scattering은 형상 변화에 따른 mode mixing을 나타냅니다. Phonon, impurity collision으로 생기는 scattering과는 원인을 구분해서 해석해야 합니다. [Berrada et al.](https://doi.org/10.1063/1.4933392), [Ahn and Hong](https://doi.org/10.1109/IEDM45741.2023.10413710)
 
 ## 비교 조건이 중요한 이유
 
@@ -104,19 +104,19 @@ Hung et al.의 2026년 p-type nanosheet 연구는 부족한 extension doping, st
 | 비교 | 맞추거나 명시할 조건 | 비교로 확인할 수 있는 것 |
 |:--|:--|:--|
 | Coupled mode space와 real space | 같은 Hamiltonian, grid, boundary condition과 충분한 mode 수 | 계산에 쓰는 basis의 차원을 줄이면서 얼마나 오차가 생기는가 |
-| 같은 potential에서 constricted·uniform 형상 비교 | Electrostatic potential과 injection 조건 | Confinement 변화를 포함한 geometry·mode mismatch가 transmission에 얼마나 기여하는가 |
-| Self-consistent 계산에서 constricted·uniform 형상 비교 | Bias와 물질·doping 가정은 동일, potential은 형상에 따라 변화 | Geometry와 electrostatics가 함께 전류를 어떻게 바꾸는가 |
+| 같은 potential에서 constricted/uniform 형상 비교 | Electrostatic potential과 injection 조건 | Confinement 변화를 포함한 geometry와 mode mismatch가 transmission에 얼마나 기여하는가 |
+| Self-consistent 계산에서 constricted/uniform 형상 비교 | Bias와 물질, doping 가정은 동일, potential은 형상에 따라 변화 | Geometry와 electrostatics가 함께 전류를 어떻게 바꾸는가 |
 | Ballistic 계산과 scattering을 포함한 계산 | Geometry, band model, bias, dopant | Relaxation이 injection과 geometry 의존성을 어떻게 바꾸는가 |
-| Doping이나 contact를 바꾸는 계산 | 어떤 profile·contact 가정을 바꾸는지 명시 | Depletion이나 injection 조건 때문에 병목이 생기는가 |
+| Doping이나 contact를 바꾸는 계산 | 어떤 profile, contact 가정을 바꾸는지 명시 | Depletion이나 injection 조건 때문에 병목이 생기는가 |
 | Operating point를 맞춘 RF 비교 | Bias를 맞추는 기준, 입력 신호, 회로 성능 지표 | DC 전류의 차이가 선택한 amplifier 지표에서도 나타나는가 |
 
-소자를 설계할 때는 transverse mode가 어떻게 연결되는지와 injection 영역의 potential이 어떻게 형성되는지를 함께 봐야 합니다. Source/drain 부피를 늘리거나, extension을 줄이거나, doping gradient를 바꾸면 고전적인 저항의 단면적·길이 관계만으로 설명할 수 없는 변화가 생깁니다. 목표 bias에서 mode coupling, scattering, contact를 적절히 모델링한 뒤 설계 변경의 효과를 판단해야 합니다. 논문에서 보고한 constriction 손실값도 해당 조건에서만 해석해야 합니다. 모든 transistor에 공통으로 적용할 수 있는 값은 아닙니다.
+소자를 설계할 때는 transverse mode가 어떻게 연결되는지와 injection 영역의 potential이 어떻게 형성되는지를 함께 봐야 합니다. Source/drain 부피를 늘리거나, extension을 줄이거나, doping gradient를 바꾸면 고전적인 저항의 단면적과 길이 관계만으로 설명할 수 없는 변화가 생깁니다. 목표 bias에서 mode coupling, scattering, contact를 적절히 모델링한 뒤 설계 변경의 효과를 판단해야 합니다. 논문에서 보고한 constriction 손실값도 해당 조건에서만 해석해야 합니다. 모든 transistor에 공통으로 적용할 수 있는 값은 아닙니다.
 
 ## 데이터와 근거
 
 데이터 수집일은 **2026년 11월 13일**입니다. 제목, 식별자, 날짜, 피인용 수는 [OpenAlex](https://api.openalex.org/works)와 [Crossref](https://api.crossref.org/works)에서 가져왔습니다. 각 인용선에는 출판사가 등록한 reference key와 함께 DOI 또는 서지정보가 일치한다는 근거를 남겼습니다. OpenAlex에서도 같은 인용 관계가 확인되는지 기록했습니다. 논문별 상세 정보에서는 초록만 확인했는지, 저자 manuscript나 출판 원문까지 읽었는지를 구분했습니다.
 
-등록·색인된 참고문헌에는 누락이 있을 수 있습니다. 따라서 지도에 화살표가 없어도 실제 인용이 없다고 단정할 수는 없습니다. 피인용 수는 수집일에 조회한 값입니다. 논문의 연도는 온라인 선공개일과 권호 발행일이 뒤섞이지 않도록 권호 기준으로 정리했습니다. [지도 데이터]({{ site.baseurl }}/assets/data/quantum-access-literature.json)에서 각 인용선의 reference key와 근거 URL을 확인할 수 있습니다.
+등록, 색인된 참고문헌에는 누락이 있을 수 있습니다. 따라서 지도에 화살표가 없어도 실제 인용이 없다고 단정할 수는 없습니다. 피인용 수는 수집일에 조회한 값입니다. 논문의 연도는 온라인 선공개일과 권호 발행일이 뒤섞이지 않도록 권호 기준으로 정리했습니다. [지도 데이터]({{ site.baseurl }}/assets/data/quantum-access-literature.json)에서 각 인용선의 reference key와 근거 URL을 확인할 수 있습니다.
 
 ## 전체 문헌
 
@@ -125,7 +125,7 @@ Hung et al.의 2026년 p-type nanosheet 연구는 부족한 extension doping, st
 
 <ul data-qal-bibliography>
 {% for paper in site.data.quantum_access_literature_by_year %}
-<li><strong>{{ paper.label | escape }}</strong> — {{ paper.title | escape }}. <a data-qal-bibliography-paper="{{ paper.id | escape }}" href="{{ paper.url | escape }}">DOI: {{ paper.doi | escape }}</a>.</li>
+<li><strong>{{ paper.label | escape }}</strong> - {{ paper.title | escape }}. <a data-qal-bibliography-paper="{{ paper.id | escape }}" href="{{ paper.url | escape }}">DOI: {{ paper.doi | escape }}</a>.</li>
 {% endfor %}
 </ul>
 

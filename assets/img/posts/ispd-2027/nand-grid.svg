@@ -15,7 +15,7 @@
 <circle cx="327" cy="147" r="8" fill="#fff" stroke="#142e45" stroke-width="2.2"/>
 <path d="M335 147 H384 C401 147 395 124 412 124 H455" stroke="#007964" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <text x="470" y="131" text-anchor="start" fill="#007964" font-size="21" font-weight="600">Y</text>
-<text x="270" y="235" text-anchor="middle" fill="#142e45" font-size="20" font-weight="600">Input slew 15 ps   ·   Output load 4.32 fF</text>
+<text x="270" y="235" text-anchor="middle" fill="#142e45" font-size="20" font-weight="600">Input slew 15 ps, output load 4.32 fF</text>
 <rect x="52" y="254" width="228" height="232" rx="6" fill="#fff" stroke="#cddae2" stroke-width="1"/>
 <rect x="54" y="256" width="224" height="36" rx="4" fill="#eaf1fd" stroke="none" stroke-width="1.5"/>
 <text x="166" y="281" text-anchor="middle" fill="#275bb2" font-size="19" font-weight="600">RVT delay (ps)</text>
@@ -60,6 +60,6 @@
 <text x="404" y="411" text-anchor="middle" fill="#fff" font-size="20" font-weight="650">22.5378</text>
 <text x="31" y="355" text-anchor="middle" fill="#52677b" font-size="17" font-weight="600">10</text>
 <text x="31" y="470" text-anchor="middle" fill="#52677b" font-size="17" font-weight="600">20</text>
-<text x="270" y="513" text-anchor="middle" fill="#52677b" font-size="18" font-weight="500">Rows · slew (ps)    /    Columns · load (fF)</text>
+<text x="270" y="513" text-anchor="middle" fill="#52677b" font-size="18" font-weight="500">Rows (slew, ps)    /    Columns (load, fF)</text>
 <text x="270" y="554" text-anchor="middle" fill="#007964" font-size="22" font-weight="650">27.8813 − 22.5378 = 5.3435 ps</text>
 </svg>

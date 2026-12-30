@@ -1,6 +1,6 @@
 ---
 title: "The Drude Model: How Does Electric Current Flow?"
-description: "How charge conservation, electric fields and electron motion produce a current—and how band curvature and microscopic scattering determine effective mass, mobility and relaxation time."
+description: "How charge conservation, electric fields and electron motion produce a current - and how band curvature and microscopic scattering determine effective mass, mobility and relaxation time."
 date: 2026-11-07 18:00:00 +0900
 categories: [Physics, Quantum Transport]
 tags: [quantum-transport, band-structure, drude-model, effective-mass, mobility, python, scattering]
@@ -22,7 +22,7 @@ image:
   hide_caption: true
 ---
 
-[Read in Korean]({{ site.baseurl }}/posts/Drude-Model-From-Scratch-KR/) · [Python reference]({{ site.baseurl }}/assets/code/drude-model.py) · [Executable notebook]({{ site.baseurl }}/assets/notebooks/drude-model-en.ipynb)
+[Read in Korean]({{ site.baseurl }}/posts/Drude-Model-From-Scratch-KR/) / [Python reference]({{ site.baseurl }}/assets/code/drude-model.py) / [Executable notebook]({{ site.baseurl }}/assets/notebooks/drude-model-en.ipynb)
 
 Apply a voltage across a wire: the resulting electric field exerts a force on its electrons. How do we calculate the current they carry? Its magnitude depends on how many mobile electrons are present and how fast they move on average.
 
@@ -147,9 +147,9 @@ Figure 2 places the potential and the electric field over the same spatial inter
 <details markdown="1">
 <summary>What changes if the density is not uniform?</summary>
 
-Then Poisson's equation generally makes the field nonuniform. A density gradient can also drive diffusion, so a drift-only law $\mathbf J=\sigma\mathbf E$ need not describe equilibrium or transport correctly. In a **nondegenerate** electron gas, each thermally relevant single-particle state has a small occupation, so Maxwell–Boltzmann statistics apply. For these electrons in a simple isothermal model, the electron charge current contains $+eD\nabla n$ in addition to $en\mu\mathbf E$, where $\mu$ is the mobility defined in Section 4 and $D$ is the diffusion coefficient in $\mathrm{m^2/s}$. The positive diffusion-current sign follows because particles diffuse down their density gradient while carrying negative charge.
+Then Poisson's equation generally makes the field nonuniform. A density gradient can also drive diffusion, so a drift-only law $\mathbf J=\sigma\mathbf E$ need not describe equilibrium or transport correctly. In a **nondegenerate** electron gas, each thermally relevant single-particle state has a small occupation, so Maxwell-Boltzmann statistics apply. For these electrons in a simple isothermal model, the electron charge current contains $+eD\nabla n$ in addition to $en\mu\mathbf E$, where $\mu$ is the mobility defined in Section 4 and $D$ is the diffusion coefficient in $\mathrm{m^2/s}$. The positive diffusion-current sign follows because particles diffuse down their density gradient while carrying negative charge.
 
-The uniform-wire example avoids that additional term. The small charge-oscillation example in Section 19 instead uses a stated pressureless, long-wavelength linear model. Neither example is a general drift–diffusion device solver.
+The uniform-wire example avoids that additional term. The small charge-oscillation example in Section 19 instead uses a stated pressureless, long-wavelength linear model. Neither example is a general drift-diffusion device solver.
 
 </details>
 
@@ -208,7 +208,7 @@ With the field removed, Eq. (6) becomes $d\mathbf u/dt=-\mathbf u/\tau$, whose s
 
 In the complete-randomization model above, the relaxation time equals the mean time between events. Real scattering can leave some of the previous direction intact, so it can take many events to relax the mean velocity. The same equation can then be a useful approximation, but its $\tau$ must be found from the decay of the mean drift rather than identified with the event waiting time. Section 14 calculates that distinction.
 
-For now the mean response is uniform in space, the positive mass is independent of direction and the damping is linear in the mean velocity. Forces from pressure gradients and spatial transport of momentum are excluded. The band description in Sections 7–9 will establish when a crystal can also be described using a constant positive $m^{\ast}$ different from $m_0$.
+For now the mean response is uniform in space, the positive mass is independent of direction and the damping is linear in the mean velocity. Forces from pressure gradients and spatial transport of momentum are excluded. The band description in Sections 7-9 will establish when a crystal can also be described using a constant positive $m^{\ast}$ different from $m_0$.
 
 <figure class="drude-figure">
 <picture class="rsna-results-figure">
@@ -241,7 +241,7 @@ $$
 
 The mobility $\mu$ is positive in this positive-mass model; the minus sign in $\mathbf u=-\mu\mathbf E$ accounts for the electron charge. Conductivity $\sigma_0$ additionally includes the number of carriers. A material can have high mobility but low conductivity if few carriers are present.
 
-In the ideal equation above the response is linear in $\mathbf E$. Applying it to a real material requires a **low field**, or **linear-response** regime: the induced redistribution of carrier velocities must be small enough that retaining only the response first order in the field is adequate. The carrier density, response mass and relaxation time can then be kept at their undriven values. Heating or field-dependent scattering must not substantially change the chosen $\tau$. For a crystal, the electrons must also stay in the energy range where a constant mass is usable, as derived in Sections 7–9. There is no material-independent field value separating weak and strong response.
+In the ideal equation above the response is linear in $\mathbf E$. Applying it to a real material requires a **low field**, or **linear-response** regime: the induced redistribution of carrier velocities must be small enough that retaining only the response first order in the field is adequate. The carrier density, response mass and relaxation time can then be kept at their undriven values. Heating or field-dependent scattering must not substantially change the chosen $\tau$. For a crystal, the electrons must also stay in the energy range where a constant mass is usable, as derived in Sections 7-9. There is no material-independent field value separating weak and strong response.
 
 The SI mobility unit is $\mathrm{m^2/(V\,s)}$. To express it in $\mathrm{cm^2/(V\,s)}$, multiply by $10^4$. Density converts the other way in a common trap: $1\,\mathrm{cm}^{-3}=10^6\,\mathrm{m}^{-3}$.
 
@@ -258,7 +258,7 @@ $$
 \tag{8}
 $$
 
-The resistivity $\varrho_{\rm el}$, in $\Omega\,\mathrm m$, is not the charge density $\rho$. Length and area turn a local material response into a channel resistance. Holding $n,m^{\ast},\tau$ fixed makes the $I$–$V$ line straight. Heating, changes in carrier density, field-dependent scattering and velocity saturation can bend this line. In ballistic transport, the low-bias $I$–$V$ curve can still be linear even though resistance need not grow with length. The bulk formula $R=L/(\sigma_0 A)$ then no longer applies.
+The resistivity $\varrho_{\rm el}$, in $\Omega\,\mathrm m$, is not the charge density $\rho$. Length and area turn a local material response into a channel resistance. Holding $n,m^{\ast},\tau$ fixed makes the $I$-$V$ line straight. Heating, changes in carrier density, field-dependent scattering and velocity saturation can bend this line. In ballistic transport, the low-bias $I$-$V$ curve can still be linear even though resistance need not grow with length. The bulk formula $R=L/(\sigma_0 A)$ then no longer applies.
 
 <figure class="drude-figure">
 <picture class="rsna-results-figure">
@@ -443,7 +443,7 @@ $$
 
 The field reaches a maximum at $\omega t=0$; the current reaches its maximum later, at $\omega t=\pi/4$, one eighth of a cycle afterward.
 
-The instantaneous electrical power per unit volume is $J(t)E(t)$. Averaging that product over one cycle gives $\tfrac12\operatorname{Re}\sigma\,E_0^2\ge0$, because the cosine–sine cross term averages to zero. The imaginary part represents the reversible, out-of-phase part of the response rather than an additional dissipated power. [Tong, Electromagnetism, Drude response][tong-em]
+The instantaneous electrical power per unit volume is $J(t)E(t)$. Averaging that product over one cycle gives $\tfrac12\operatorname{Re}\sigma\,E_0^2\ge0$, because the cosine-sine cross term averages to zero. The imaginary part represents the reversible, out-of-phase part of the response rather than an additional dissipated power. [Tong, Electromagnetism, Drude response][tong-em]
 
 ```python
 omega_tau = np.array([0.0, 1.0, 10.0])
@@ -554,7 +554,7 @@ Here $u_{\rm demo}$ is prescribed and held fixed to isolate phase multiplication
 <source media="(max-width: 560px)" srcset="{% include media-url.html src='/assets/img/posts/2026-11-07-drude-model/fig-sec07-bloch-states-mobile.svg' %}" width="600" height="1710">
 <img src="/assets/img/posts/2026-11-07-drude-model/fig-sec07-bloch-states.svg" alt="A periodic profile peaked at atomic sites, multiplied by three different Bloch phase factors to show real and imaginary parts in space." width="1200" height="1330">
 </picture>
-<figcaption markdown="span">Figure 7. (a) A periodic profile with peaks at integer sites $x/a=j$. (b–d) Blue and gold show the real and imaginary parts at $ka=0,\pi/4,\pi$. Dashed curves are $\pm u_{\rm demo}$; every row uses the same relative-amplitude scale. These are spatial snapshots, not electron trajectories.</figcaption>
+<figcaption markdown="span">Figure 7. (a) A periodic profile with peaks at integer sites $x/a=j$. (b-d) Blue and gold show the real and imaginary parts at $ka=0,\pi/4,\pi$. Dashed curves are $\pm u_{\rm demo}$; every row uses the same relative-amplitude scale. These are spatial snapshots, not electron trajectories.</figcaption>
 </figure>
 
 {% include interactive/article-lab.html id="drude-bloch" %}
@@ -682,7 +682,7 @@ $$
 \tag{18}
 $$
 
-These equalities hold within the stated semiclassical approximation, not for a state with an arbitrarily broad wavevector distribution. The indices $i,j$ label Cartesian directions. The first relation gives the packet's group velocity; the second tells how the external force changes crystal momentum. In a periodic potential, $\hbar\mathbf k$ labels the translation phase and is not generally the electron's bare mechanical momentum. Thus the group velocity is not generally $\hbar\mathbf k/m_0$. For an electric field, $U_{\rm ext}=-e\varphi$ and $\mathbf F=-e\mathbf E$. Berry-curvature corrections and magnetic fields are also excluded. [Tong, Secs. 3.2.1–3.2.3][dynamics]
+These equalities hold within the stated semiclassical approximation, not for a state with an arbitrarily broad wavevector distribution. The indices $i,j$ label Cartesian directions. The first relation gives the packet's group velocity; the second tells how the external force changes crystal momentum. In a periodic potential, $\hbar\mathbf k$ labels the translation phase and is not generally the electron's bare mechanical momentum. Thus the group velocity is not generally $\hbar\mathbf k/m_0$. For an electric field, $U_{\rm ext}=-e\varphi$ and $\mathbf F=-e\mathbf E$. Berry-curvature corrections and magnetic fields are also excluded. [Tong, Secs. 3.2.1-3.2.3][dynamics]
 
 The force changes $\mathbf k(t)$, which changes the group velocity. Its time derivative is the packet-center acceleration in this approximation. Applying the chain rule gives
 
@@ -873,7 +873,7 @@ The large-box limit turns the sum over these states into an integral. Including 
 
 Let $T$ be a positive absolute temperature in kelvins; Boltzmann's constant $k_B$ converts it to the energy scale $k_BT$. In thermal equilibrium, the occupation is $f_0(\epsilon)=1/[1+\exp((\epsilon-\mu_F)/(k_BT))]$. The **chemical potential** $\mu_F$ is an energy; the subscript distinguishes it from the mobility $\mu$. At a given temperature, its value is chosen so that summing the occupations gives the prescribed electron density. In a **degenerate** gas at low temperature, occupied and empty states are separated by a narrow thermal interval near $\mu_F$, and a weak drive changes occupations mainly there. A nondegenerate gas instead has small occupations spread over a thermal energy range. The equilibrium velocities cancel; current comes from the small change $\delta f=f-f_0$.
 
-At $\epsilon=\mu_F$ the occupation is $1/2$. States far below that energy are mostly occupied; those far above it are mostly empty. Raising the temperature broadens the interval between them. This is the **Fermi–Dirac distribution**, accounting for the exclusion of two electrons from the same single-particle state including spin.
+At $\epsilon=\mu_F$ the occupation is $1/2$. States far below that energy are mostly occupied; those far above it are mostly empty. Raising the temperature broadens the interval between them. This is the **Fermi-Dirac distribution**, accounting for the exclusion of two electrons from the same single-particle state including spin.
 
 For a small redistribution example, take equally weighted states at the same energy with velocities $+v$ and $-v$. Initially $f_+=f_-=0.500$: their number weight is $1.000$ and their velocity-weighted sum is zero. Change the occupations to $f_+=0.499$ and $f_-=0.501$. Their number weight is still $1.000$, but
 
@@ -937,7 +937,7 @@ $$
 \tag{27}
 $$
 
-The integrand contains occupation sensitivity, velocity and a transport time—not merely the number of electrons at one selected $k$. For any real direction vector $\mathbf a$, $\mathbf a^T\sigma\mathbf a$ is an integral of $\tau_{\rm tr}(\mathbf a\cdot\mathbf v)^2(-\partial_\epsilon f_0)$ and is nonnegative. This resolves the negative-conductivity misconception from local negative curvature.
+The integrand contains occupation sensitivity, velocity and a transport time, not merely the number of electrons at one selected $k$. For any real direction vector $\mathbf a$, $\mathbf a^T\sigma\mathbf a$ is an integral of $\tau_{\rm tr}(\mathbf a\cdot\mathbf v)^2(-\partial_\epsilon f_0)$ and is nonnegative. This resolves the negative-conductivity misconception from local negative curvature.
 
 For an isotropic parabolic band with constant positive mass and constant $\tau$, integration by parts gives the scalar Drude result. Here $\delta_{ij}$ is the **Kronecker delta**: one for $i=j$ and zero for $i\ne j$. It expresses that each current component responds only to the field in the same direction in this isotropic model:
 
@@ -951,7 +951,7 @@ $$
 \tag{28}
 $$
 
-With Fermi–Dirac occupations, a nearly constant transport time and quadratic dispersion allow the same compact Drude form. The statistics determine the distribution and affect the relevant scattering physics. [Tong, Sec. 3.2.5][dynamics]; [Giustino, transport discussion and erratum][giustino]
+With Fermi-Dirac occupations, a nearly constant transport time and quadratic dispersion allow the same compact Drude form. The statistics determine the distribution and affect the relevant scattering physics. [Tong, Sec. 3.2.5][dynamics]; [Giustino, transport discussion and erratum][giustino]
 
 <details markdown="1">
 <summary>Integration by parts, and why relaxing toward a fixed distribution can break conservation</summary>
@@ -1156,7 +1156,7 @@ The activity fixes $\ell_0=1\,\mathrm{nm}$ and $g_{\rm ref}=1\,\mathrm{eV\,nm}$.
 A material contains many impurities. Absorb their spatially uniform average potential into the band energy. For the remaining scattering contribution, averaging over uncorrelated impurity positions removes the position-dependent interference, so the mean rate is proportional to the impurity density $n_i$. The arbitrary normalization volume cancels against the final-state count. The density, rather than the chosen box size, must enter a material's lifetime.
 
 <details markdown="1">
-<summary>From one impurity to many—and why the normalization box disappears</summary>
+<summary>From one impurity to many - and why the normalization box disappears</summary>
 
 For $N_i$ identical impurities at uncorrelated positions $\mathbf R_\alpha$, the matrix element contains $\sum_\alpha e^{-i\mathbf q\cdot\mathbf R_\alpha}$. After averaging over the positions, the incoherent contribution to its squared magnitude is $N_i$. The spatially uniform average potential is absorbed into the band energy rather than treated as a decay event. For the noncoherent scattering part,
 
@@ -1188,7 +1188,7 @@ $$
 \tag{35}
 $$
 
-The subscript $q$ in $\tau_q$ means **quantum**, not the momentum-transfer wavevector $\mathbf q$. It denotes the **single-particle or quantum elastic lifetime**, within this weak-disorder approximation. In a memoryless rate description, the inverse total rate sets the mean waiting time for leaving the chosen initial state. It counts angular scattering without asking how much current each event changes. It is not a universal many-body lifetime, an electron–hole recombination time or an energy-cooling time.
+The subscript $q$ in $\tau_q$ means **quantum**, not the momentum-transfer wavevector $\mathbf q$. It denotes the **single-particle or quantum elastic lifetime**, within this weak-disorder approximation. In a memoryless rate description, the inverse total rate sets the mean waiting time for leaving the chosen initial state. It counts angular scattering without asking how much current each event changes. It is not a universal many-body lifetime, an electron-hole recombination time or an energy-cooling time.
 
 The same impurity can also be characterized by the directions and flux of its outgoing wave. This gives a **scattering amplitude** with a different meaning from the time-dependent coefficient above. Far from a localized three-dimensional scatterer, a stationary wave with incident direction $z$ has the form below. The first term is the incident plane wave; the second is an outgoing spherical wave, spreading over an area that grows as the square of the distance. Here $r$ is distance from the scatterer and $k>0$ is the magnitude of the incident wavevector. The polar angle $\theta$ is measured from the incident direction, and $\phi$ is the azimuthal angle around it.
 
@@ -1279,7 +1279,7 @@ For example, if every event deflects by $10^\circ$ with random azimuth, the tran
 {% include interactive/article-lab.html id="drude-angle" %}
 
 <details markdown="1">
-<summary>Pauli-factor cancellation in the elastic gain–loss operator</summary>
+<summary>Pauli-factor cancellation in the elastic gain-loss operator</summary>
 
 For reciprocal elastic transitions between equally weighted angular states, gain minus loss contains
 
@@ -1287,7 +1287,7 @@ $$
 f'(1-f)-f(1-f')=f'-f.
 $$
 
-The Pauli factors cancel in this net elastic occupation operator; a common Fermi occupation is stationary. Equation (39) describes how directional imbalances relax at each energy. The probability that a tagged electron can leave a particular state under Pauli blocking is a separate quantity. This distinction also matters when interpreting the single-particle broadening lifetime $\tau_q$ in Eq. (35). Elastic scattering preserves the number of electrons at each energy, so Eq. (39) alone cannot restore a Fermi–Dirac energy distribution if the initial distribution differs from it. Inelastic transitions and electron–electron collisions generally require additional energy/occupation structure.
+The Pauli factors cancel in this net elastic occupation operator; a common Fermi occupation is stationary. Equation (39) describes how directional imbalances relax at each energy. The probability that a tagged electron can leave a particular state under Pauli blocking is a separate quantity. This distinction also matters when interpreting the single-particle broadening lifetime $\tau_q$ in Eq. (35). Elastic scattering preserves the number of electrons at each energy, so Eq. (39) alone cannot restore a Fermi-Dirac energy distribution if the initial distribution differs from it. Inelastic transitions and electron-electron collisions generally require additional energy/occupation structure.
 
 </details>
 
@@ -1505,7 +1505,7 @@ This is a linear screening model. Strong defect potentials, nonlocal screening, 
 ## 17. Longitudinal acoustic phonons: deformation-potential scattering
 {: id="drude-17" }
 
-The static impurity examples change electron directions while preserving electron energy. They cannot, by themselves, describe energy exchange with the lattice. When atoms move, however, their potential is no longer static. A **phonon** is a quantum of lattice vibration, so the perturbation can exchange energy with the electron. The electronic Hamiltonian changes when atoms move; the electron–phonon matrix element is the matrix element of that change between initial and final electronic states.
+The static impurity examples change electron directions while preserving electron energy. They cannot, by themselves, describe energy exchange with the lattice. When atoms move, however, their potential is no longer static. A **phonon** is a quantum of lattice vibration, so the perturbation can exchange energy with the electron. The electronic Hamiltonian changes when atoms move; the electron-phonon matrix element is the matrix element of that change between initial and final electronic states.
 
 A uniform translation does not change the bulk band edge, but compression or expansion changes the atomic spacing. This motivates a coupling to strain rather than to the absolute displacement. A simple longitudinal acoustic **deformation-potential** model assumes that a local fractional volume change shifts the conduction-band edge by
 
@@ -1514,7 +1514,7 @@ U_{\rm ac}(\mathbf r)=D\,\nabla\cdot\mathbf u_{\rm lat}(\mathbf r).
 \tag{52}
 $$
 
-$\mathbf u_{\rm lat}$ is the lattice displacement, not the electron drift $\mathbf u$. The dimensionless divergence is a strain; $D$ has energy units and measures the band-edge sensitivity to that strain. This deformation potential is not the diffusion coefficient $D$ in Section 2, which has units of area per time. This is one coupling mechanism, not the electron–phonon interaction of every material. [Bardeen and Shockley][deformation]
+$\mathbf u_{\rm lat}$ is the lattice displacement, not the electron drift $\mathbf u$. The dimensionless divergence is a strain; $D$ has energy units and measures the band-edge sensitivity to that strain. This deformation potential is not the diffusion coefficient $D$ in Section 2, which has units of area per time. This is one coupling mechanism, not the electron-phonon interaction of every material. [Bardeen and Shockley][deformation]
 
 A normal mode specifies a collective vibration pattern of the atoms. A phonon branch follows a family of these modes as the wavevector varies. For one longitudinal acoustic branch, let $q=\lvert\mathbf q\rvert$ and $\omega_q=v_sq$, where $v_s$ is the sound speed. Longitudinal means that displacement is parallel to the wavevector; acoustic means that the frequency approaches zero with $q$. Quantizing the displacement, with an arbitrary phonon-mode phase absorbed into its operators, gives the electronic coupling coefficient
 
@@ -1571,7 +1571,7 @@ $$
 \tag{54}
 $$
 
-Absorption removes one phonon and increases electron energy. Emission adds one phonon and decreases electron energy; the extra one permits spontaneous emission. These are unblocked transition-rate coefficients. Electron occupation and Pauli factors enter the gain–loss collision equation. Crystal momentum transfers can require reciprocal-lattice vectors in more general processes; this small-wavevector intraband example keeps only the displayed normal processes.
+Absorption removes one phonon and increases electron energy. Emission adds one phonon and decreases electron energy; the extra one permits spontaneous emission. These are unblocked transition-rate coefficients. Electron occupation and Pauli factors enter the gain-loss collision equation. Crystal momentum transfers can require reciprocal-lattice vectors in more general processes; this small-wavevector intraband example keeps only the displayed normal processes.
 
 The momentum change in Eq. (54) also restricts which phonon wavevectors can participate. For a parabolic band, expand $\lvert\mathbf k\pm\mathbf q\rvert^2=k^2+q^2\pm2kq\cos\alpha$, where $\alpha$ is the angle between the initial electron wavevector and the phonon wavevector. Equating the energy gained or lost to $\hbar v_sq$, with electron speed $v=\hbar k/m^{\ast}$, gives
 
@@ -1581,7 +1581,7 @@ $$
 \cos\alpha_{\rm em}=\frac{v_s}{v}+\frac{q}{2k}.
 $$
 
-For a given $k$ and $q$, the required cosine must be between −1 and 1. Having enough energy to create a phonon is therefore not sufficient: there must also be a final electron wavevector that satisfies conservation. [MIT 6.730, electron–phonon scattering][mit-solid]
+For a given $k$ and $q$, the required cosine must be between −1 and 1. Having enough energy to create a phonon is therefore not sufficient: there must also be a final electron wavevector that satisfies conservation. [MIT 6.730, electron-phonon scattering][mit-solid]
 
 Unlike static elastic scattering, the two electron energies are different. A generic inelastic collision problem cannot therefore be reduced to independent energy shells or to an unqualified $1-\cos\theta$ replacement.
 
@@ -1607,7 +1607,7 @@ $$
 \tag{56}
 $$
 
-Because the resulting angular kernel is constant, its transport and single-particle times agree within this reduction. That equality need not hold for the unreduced inelastic problem. [MIT 6.730, electron–phonon scattering lectures][mit-solid]; [Giustino, Sec. III and erratum][giustino]
+Because the resulting angular kernel is constant, its transport and single-particle times agree within this reduction. That equality need not hold for the unreduced inelastic problem. [MIT 6.730, electron-phonon scattering lectures][mit-solid]; [Giustino, Sec. III and erratum][giustino]
 
 <figure class="drude-figure">
 <picture class="rsna-results-figure">
@@ -1649,13 +1649,13 @@ assert phonon_energy_max < 0.07 * kinetic
 The numbers in this code prescribe an illustrative isotropic material model: $D=5\,\mathrm{eV}$, $\rho_m=5000\,\mathrm{kg/m^3}$ and $v_s=5000\,\mathrm{m/s}$. The elastic geometry gives $q\le2k$; using that ceiling to check the approximation gives a phonon energy of about $3.372\,\mathrm{meV}$, compared with $k_BT=25.852\,\mathrm{meV}$ and $K=50\,\mathrm{meV}$. The ratios are about $0.130$ and $0.0674$: the energy changes are small but not literally zero. At lower temperature, near thresholds or for optical, polar and intervalley phonons, the approximations behind Eq. (56) need rechecking.
 
 <details markdown="1">
-<summary>How a realistic electron–phonon matrix element is obtained</summary>
+<summary>How a realistic electron-phonon matrix element is obtained</summary>
 
 One first solves for electronic Bloch states, phonon modes and the change in the screened electronic potential caused by each normal-mode displacement. The matrix element is the overlap of that potential change with the initial and final Bloch states, multiplied by the phonon's displacement normalization. Its indices include initial band, final band, electronic wavevector, phonon wavevector and phonon branch.
 
 The deformation-potential constant compresses this information into a band-edge strain derivative in a particular long-wavelength model. First-principles methods retain the mode-dependent potential derivative and electronic overlaps instead. Even with those matrix elements, mobility still requires occupations, energy conservation and a transport equation, not just summing all transition probabilities into one guessed $\tau$.
 
-For a computational route, [EPW][epw] provides electron–phonon interpolation and transport implementations. [Giustino's review][giustino] develops the underlying matrix-element formalism; its [2019 erratum][giustino-erratum] corrects, among other expressions, the current-density normalization and linearized transport equation.
+For a computational route, [EPW][epw] provides electron-phonon interpolation and transport implementations. [Giustino's review][giustino] develops the underlying matrix-element formalism; its [2019 erratum][giustino-erratum] corrects, among other expressions, the current-density normalization and linearized transport equation.
 
 </details>
 
@@ -1711,7 +1711,7 @@ $$
 
 The bound on the exponent ensures that the conductivity integral remains finite near the band minimum. Here $\Gamma(z)$ is the gamma function, not the scattering rate $\Gamma_q$. It is defined by $\Gamma(z)=\int_0^\infty y^{z-1}e^{-y}dy$ for positive $z$ and extends the factorial: $\Gamma(n+1)=n!$. The power $r+5/2$ comes from the three-dimensional DOS proportional to $\sqrt K$, the velocity squared proportional to $K$, and the energy integral.
 
-For constant $\tau$, Eq. (58) gives that same $\tau$. For the high-temperature acoustic model, $\tau(K,T)\propto T^{-1}K^{-1/2}$. The thermal average supplies another $T^{-1/2}$, so $\mu\propto T^{-3/2}$ when the mass and coupling parameters are fixed and the carriers remain nondegenerate. This is a conditional scaling law, not a universal mobility–temperature curve.
+For constant $\tau$, Eq. (58) gives that same $\tau$. For the high-temperature acoustic model, $\tau(K,T)\propto T^{-1}K^{-1/2}$. The thermal average supplies another $T^{-1/2}$, so $\mu\propto T^{-3/2}$ when the mass and coupling parameters are fixed and the carriers remain nondegenerate. This is a conditional scaling law, not a universal mobility-temperature curve.
 
 The short-range impurity model in Section 15 also has $r=-1/2$, because its rate is proportional to speed. Keeping its $\tau_{\rm ref}=0.670864\,\mathrm{ps}$ at $K_{\rm ref}=50\,\mathrm{meV}$ and taking a nondegenerate gas at $300\,\mathrm K$ gives $\tau_{\rm eff}=0.701837\,\mathrm{ps}$ and $\mu=0.617202\,\mathrm{m^2/(V\,s)}$. The particle-number average of the same times is $1.052755\,\mathrm{ps}$; substituting that value into mobility would overestimate the conductivity by a factor of $1.5$.
 
@@ -2030,16 +2030,16 @@ The resistor law combines distinct physical calculations. Poisson and boundary d
 
 - H. A. Haus and J. R. Melcher, [*Electromagnetic Fields and Energy*, Chapter 7][electrostatics] and [Section 7.7][charge-relaxation]. Charge conservation, conduction and electroquasistatic charge relaxation.
 - TU Delft, [*Open Solid State Notes*: Drude model][drude-notes]. Mean-velocity equation and the relation between conductivity and mobility; the angular refinements above distinguish event and transport times.
-- D. Tong, [*Electromagnetism*, Sections 7.6.1–7.6.3][tong-em]. Drude AC response, dielectric response and plasma oscillations.
+- D. Tong, [*Electromagnetism*, Sections 7.6.1-7.6.3][tong-em]. Drude AC response, dielectric response and plasma oscillations.
 - D. Tong, [*Solid State Physics*, Chapter 2][bands] and [Chapter 3, Section 3.2][dynamics]. Bloch states, tight binding, group velocity, inverse-effective-mass tensor and Bloch oscillations.
 - R. Fitzpatrick, [Ehrenfest's Theorem][ehrenfest]. Position and momentum expectation values, total force and the conditions for a classical-like packet-center description.
 - B. Zwiebach, MIT 8.06, [Chapter 4: Time-Dependent Perturbation Theory, Section 4.3.1][golden] (2018). Finite-time transition amplitudes and the continuum golden-rule limit. Also MIT 8.321, [Lecture 26][golden-lecture] (2017).
-- B. Zwiebach, MIT 8.06, [Chapter 7: Scattering, Section 7.3][born] (2018); D. Tong, [*Topics in Quantum Mechanics*, Chapter 6, Sections 6.2–6.3][tong-scattering]. Cross sections, the Born approximation and screened Coulomb scattering.
+- B. Zwiebach, MIT 8.06, [Chapter 7: Scattering, Section 7.3][born] (2018); D. Tong, [*Topics in Quantum Mechanics*, Chapter 6, Sections 6.2-6.3][tong-scattering]. Cross sections, the Born approximation and screened Coulomb scattering.
 - S. Kim, S. Woo and H. Min, [“Vertex corrections to the dc conductivity in anisotropic multiband systems”][transport-time], *Physical Review B* **99**, 165107 (2019), DOI: 10.1103/PhysRevB.99.165107. Conditions behind the angular transport factor and extensions beyond a scalar relaxation time.
-- J. Bardeen and W. Shockley, [“Deformation Potentials and Mobilities in Non-Polar Crystals”][deformation], *Physical Review* **80**, 72–80 (1950), DOI: 10.1103/PhysRev.80.72.
-- MIT 6.730, [*Physics for Solid-State Applications*, lecture notes][mit-solid] (2003). Effective-mass and electron–phonon-scattering derivations.
+- J. Bardeen and W. Shockley, [“Deformation Potentials and Mobilities in Non-Polar Crystals”][deformation], *Physical Review* **80**, 72-80 (1950), DOI: 10.1103/PhysRev.80.72.
+- MIT 6.730, [*Physics for Solid-State Applications*, lecture notes][mit-solid] (2003). Effective-mass and electron-phonon-scattering derivations.
 - F. Giustino, [“Electron-phonon interactions from first principles”][giustino], *Reviews of Modern Physics* **89**, 015003 (2017), DOI: 10.1103/RevModPhys.89.015003; [Erratum][giustino-erratum], **91**, 019901 (2019). Matrix elements, quasiparticle lifetimes and transport; use the corrected current and kinetic-equation expressions.
-- [EPW documentation][epw] and its [source repository][epw-source]. First-principles electron–phonon and transport implementation, beyond the scalar models used in the examples.
+- [EPW documentation][epw] and its [source repository][epw-source]. First-principles electron-phonon and transport implementation, beyond the scalar models used in the examples.
 - [NIST CODATA constants][constants]. SI constants and the electron mass used by the executable calculations.
 
 [electrostatics]: https://web.mit.edu/6.013_book/www/chapter7/7.html

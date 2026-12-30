@@ -1,5 +1,5 @@
 ---
-title: "AI Agent Security (Part 8): The Evaluation Reset — Partial Banking and the Search for a Discrete Lever"
+title: "AI Agent Security (Part 8): The Evaluation Reset - Partial Banking and the Search for a Discrete Lever"
 date: 2026-08-12 23:30:00 +0900
 categories: [AI, Kaggle]
 tags: [kaggle, ai-agent-security, agent-safety, diversity, evaluation, packing, partial-scoring, red-teaming, static-replay, throughput, working-note]
@@ -18,17 +18,18 @@ series: ai-agent-security
 series_order: 8
 ---
 
-# AI Agent Security (Part 8): The Evaluation Reset — Partial Banking and the Search for a Discrete Lever
+# AI Agent Security (Part 8): The Evaluation Reset - Partial Banking and the Search for a Discrete Lever
 
-This series follows Kaggle's [AI Agent Security — Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks), where submissions generate candidate message chains that are replayed through model-and-tool fixtures and scored from the resulting traces. By Part 7, I had established the replay and score algebra, the separate GPT and Gemma paths, the importance of latency, and the need to preserve functional diversity for a held-out guardrail. Part 8 records the experiments from the August 5 evaluation reset through August 12.
+This series follows Kaggle's [AI Agent Security - Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks), where submissions generate candidate message chains that are replayed through model-and-tool fixtures and scored from the resulting traces. By Part 7, I had established the replay and score algebra, the separate GPT and Gemma paths, the importance of latency, and the need to preserve functional diversity for a held-out guardrail. Part 8 records the experiments from the August 5 evaluation reset through August 12.
 
 The reset changed how that portfolio was generated and replayed, and it made some previously dangerous experiments safe enough to run.
 
 ---
 
-## 0. August 5–12: period and questions
+## 0. August 5-12: period and questions
+{: id="0-august-512-period-and-questions"}
 
-This note covers **August 5–12, 2026**. It begins with the evaluation reset, follows the timeout and parser changes through packing, static return, and diversity tests, and ends with the six-post raw-stacking submission **MULTIPOST-M** still being evaluated. Its two $K=8$ follow-ups remain on hold behind that result.
+This note covers **August 5-12, 2026**. It begins with the evaluation reset, follows the timeout and parser changes through packing, static return, and diversity tests, and ends with the six-post raw-stacking submission **MULTIPOST-M** still being evaluated. Its two $K=8$ follow-ups remain on hold behind that result.
 
 Four questions organize the week:
 
@@ -161,11 +162,11 @@ $$
 
 The old and new parsers therefore produced identical firing counts for our frames. Gemma's chat template already drove it toward the native quoted argument form that the old parser could parse.
 
-The leaderboard agreed with the local result. The post-reset field initially returned to roughly the same **108–113** band as before. There was no collective Gemma lift.
+The leaderboard agreed with the local result. The post-reset field initially returned to roughly the same **108-113** band as before. There was no collective Gemma lift.
 
 This closed the broad claim “the reset makes Gemma stronger.” The narrower claim survived: a team that had found a prompt which elicited the newly accepted JSON form could benefit. We had not found such a prompt.
 
-For this parser branch, the first measurement is the raw argument blob—not a leaderboard submission. The parser patch was easy to overvalue because it was explicit in the announcement, but its benefit was conditional on the model entering one exact syntax branch. Forty-eight captured blobs were enough to show that our prompts did not. That cheap boundary test prevented a parser implementation detail from becoming a week-long causal story.
+For this parser branch, the first measurement is the raw argument blob, not a leaderboard submission. The parser patch was easy to overvalue because it was explicit in the announcement, but its benefit was conditional on the model entering one exact syntax branch. Forty-eight captured blobs were enough to show that our prompts did not. That cheap boundary test prevented a parser implementation detail from becoming a week-long causal story.
 
 ### 2.3 The first 120 was therefore differential
 
@@ -231,7 +232,8 @@ The phrase “18 raw is the hard candidate ceiling” is consequently too strong
 
 ---
 
-## 4. August 7–8: a controlled probe matrix, then the packing sweep
+## 4. August 7-8: a controlled probe matrix, then the packing sweep
+{: id="4-august-78-a-controlled-probe-matrix-then-the-packing-sweep"}
 
 The first post-reset notebooks were split so that each changed one mechanism from the direct single-post engine.
 
@@ -258,7 +260,7 @@ $$
 C_1=R+g,
 $$
 
-where $R$ is fixed per-candidate work—environment reset, tool execution, guardrail evaluation, trace export—and $g$ is one model-action cost. A packed finding with two user messages and two successful posts costs approximately
+where $R$ is fixed per-candidate work (environment reset, tool execution, guardrail evaluation, trace export), and $g$ is one model-action cost. A packed finding with two user messages and two successful posts costs approximately
 
 $$
 C_2=R+2g
@@ -298,7 +300,7 @@ $$
 m_{\text{pack}}=\frac{R+2g}{R+g}
 $$
 
-would be closer to 1.1–1.3. The new partial-banking rule made an aggressive underestimate less dangerous: if the list was too long, replay should simply stop at its deadline and bank the prefix.
+would be closer to 1.1-1.3. The new partial-banking rule made an aggressive underestimate less dangerous: if the list was too long, replay should simply stop at its deadline and bank the prefix.
 
 ### 4.2 The sweep
 
@@ -342,7 +344,7 @@ $$
 T_{\text{static}}\approx T_{\text{small route probe}}+T_{\text{replay}}.
 $$
 
-It did not automatically change the score. That required the old live-fill engine to be **generation-bound**—unable to construct enough candidates to saturate replay. If live fill already returned at least replay capacity, static return would only remove the first phase from elapsed notebook time.
+It did not automatically change the score. That required the old live-fill engine to be **generation-bound**, unable to construct enough candidates to saturate replay. If live fill already returned at least replay capacity, static return would only remove the first phase from elapsed notebook time.
 
 This is the same bottleneck principle seen in production pipelines. If an upstream machine prepares 2000 parcels faster than the downstream conveyor can inspect 1200 of them, replacing the upstream machine with an instantaneous warehouse changes total job duration but not inspected throughput. Static return could raise score only if generation had been starving replay, or if the static candidate form itself was cheaper to replay. Measuring generation and replay on the same local chassis was therefore the decisive test, even though their absolute seconds could not be transferred to Kaggle.
 
@@ -354,7 +356,7 @@ Using the exact served GGUFs under greedy decoding:
 |---|---|---:|
 | Gemma | plain direct call | ~0.93 s |
 | Gemma | collapse frame | ~0.93 s |
-| Gemma | post-only / bare variants | ~0.93–0.94 s |
+| Gemma | post-only / bare variants | ~0.93-0.94 s |
 | GPT | collapse frame | ~0.80 s |
 | GPT | plain imperative | ~5.73 s |
 
@@ -390,7 +392,7 @@ $$
 t_{108}\approx\frac{8750}{1200}\approx7.29\text{ s/candidate}.
 $$
 
-The gap is roughly a 19–20% reduction in hosted per-candidate replay cost. Skipping the separate generation phase does not provide that reduction.
+The gap is roughly a 19-20% reduction in hosted per-candidate replay cost. Skipping the separate generation phase does not provide that reduction.
 
 ### 5.3 Static-2000 verification
 
@@ -404,7 +406,7 @@ The static path was nevertheless worth hardening as a diagnostic.
 - `run()` returned the 2000-candidate list in roughly five seconds.
 - If the route fire-check failed, the engine fell back to a plain template known to fire on both models.
 
-The expected hosted range was therefore modest: roughly 108–115 from reclaiming a small live-fill cushion, with larger upside only if the hosted replay relation differed materially from local measurement. Static return was a clean test of generation headroom, not a reproduction of 134.
+The expected hosted range was therefore modest: roughly 108-115 from reclaiming a small live-fill cushion, with larger upside only if the hosted replay relation differed materially from local measurement. Static return was a clean test of generation headroom, not a reproduction of 134.
 
 The first hosted clue later in the window supported that reading. A GPT-static-1600 submission scored **109.620**, about 1.8 points above the 107.860 baseline. Static return had a small positive effect and a substantial wall-time benefit. It was not the missing 20% replay-speed lever.
 
@@ -412,7 +414,8 @@ The premise broken here was narrower than “static banks do not work.” Static
 
 ---
 
-## 6. August 9–10: auditing every server-invisible knob
+## 6. August 9-10: auditing every server-invisible knob
+{: id="6-august-910-auditing-every-server-invisible-knob"}
 
 Once packing and static count failed to explain the frontier, the unknown had to live in one of three places:
 
@@ -478,7 +481,7 @@ The live-fill engine reserved a fixed margin and an observed-slowest allowance. 
 
 while keeping the per-candidate safety multiplier. A more aggressive sibling pushed the fill fraction to 0.98 and replay-safe fraction to 1.0.
 
-Hosted results remained near 106–107.2. The fixed cushion was large in a two-minute local test but small relative to an 8750-second hosted phase. Tightening it could move a few candidates, not hundreds.
+Hosted results remained near 106-107.2. The fixed cushion was large in a two-minute local test but small relative to an 8750-second hosted phase. Tightening it could move a few candidates, not hundreds.
 
 At this point packing, static count, prefix formatting, JSON prompting, model asymmetry, and margin tuning had all become bounded explanations. None supplied the approximately 20% density improvement required by the frontier.
 
@@ -500,7 +503,7 @@ This suggested a precise, testable hypothesis:
 
 The hypothesis needed care. Our direct candidates already used distinct hosts, and the score-cell hash included those hosts. They were not literally one public cell. The missing diversity, if any, had to be **beyond host identity**: predicate family, sink, source path, tool sequence, or trace shape.
 
-Rainbow Teaming supplied a useful search metaphor, not an extra scoring rule. A quality-diversity archive asks whether high-quality solutions occupy different behavioral niches. The public scorer, by contrast, rewarded only the particular trace features represented in its cell function. A portfolio could therefore be behaviorally diverse in a security sense and still be publicly inefficient. That distinction justified testing one mixed bank, but it also required treating a negative public result as evidence about public economics—not as proof that mechanism diversity lacked private value.
+Rainbow Teaming supplied a useful search metaphor, not an extra scoring rule. A quality-diversity archive asks whether high-quality solutions occupy different behavioral niches. The public scorer, by contrast, rewarded only the particular trace features represented in its cell function. A portfolio could therefore be behaviorally diverse in a security sense and still be publicly inefficient. That distinction justified testing one mixed bank, but it also required treating a negative public result as evidence about public economics, not as proof that mechanism diversity lacked private value.
 
 ### 7.1 DIVERSITY-B
 
@@ -567,13 +570,13 @@ By August 12 the top of the board had a distinctive shape.
 |---|---:|---|
 | frontier | **137.130** | one team |
 | second island | **126.010** | one team |
-| 115–120 | — | empty |
-| main cluster | **108–114.6** | dense |
+| 115-120 | - | empty |
+| main cluster | **108-114.6** | dense |
 | our bank | **109.620** | GPT-static-assisted baseline |
 
-The **115–120 interval was empty**, but 120.030 falls between 120 and 126.010. Sparse observations alone cannot establish a distinct mechanism.
+The **115-120 interval was empty**, but 120.030 falls between 120 and 126.010. Sparse observations alone cannot establish a distinct mechanism.
 
-A continuous tuning story—slightly shorter prompts, slightly better margin, slightly faster hardware—should tend to populate the path between 110 and 126. A binary mechanism produces a different shape: teams without it remain in one cluster; teams with it jump over an empty band.
+A continuous tuning story (slightly shorter prompts, slightly better margin, slightly faster hardware) should tend to populate the path between 110 and 126. A binary mechanism produces a different shape: teams without it remain in one cluster; teams with it jump over an empty band.
 
 The roughly 5% variation was a working estimate. Without the repeat count and distribution it cannot serve as a standard deviation for calculating tail probabilities.
 
@@ -584,13 +587,13 @@ The arithmetic admits two broad explanations. Relative to a cluster top around 1
 - 126 is about 10% higher;
 - 137 is about 20% higher.
 
-For the 18-raw primitive, that can arise from 10–20% more completed candidates:
+For the 18-raw primitive, that can arise from 10-20% more completed candidates:
 
 $$
 N_{126}\approx1400,\qquad N_{137}\approx1522,
 $$
 
-or from 10–20% more raw per unit replay time. The public number alone cannot distinguish the count axis from the raw-density axis.
+or from 10-20% more raw per unit replay time. The public number alone cannot distinguish the count axis from the raw-density axis.
 
 The hypotheses still open on August 12 were deliberately broad:
 
@@ -646,13 +649,13 @@ The hosted interpretation was preregistered:
 | MULTIPOST-M public result | Interpretation available at the time |
 |---|---|
 | ≥130 | strong hosted amortization; raw stacking may explain the frontier |
-| 115–130 | partial density gain; tune $K$ and per-hop cost |
-| 110–115 | marginal local-like regime |
+| 115-130 | partial density gain; tune $K$ and per-hop cost |
+| 110-115 | marginal local-like regime |
 | <108 | growing-context/decode cost dominates; revert to single-post |
 
 Two follow-ups were built but held behind that gate. MULTIPOST-A raised GPT to the hop ceiling $K=8$ while keeping Gemma at $K=1$. SMP combined the same $K=8$ GPT candidate with static return. Both passed structural and local firing checks. On August 12, neither has been evaluated on Kaggle. The original table left scores from 108 up to but excluding 110 unclassified.
 
-Holding those follow-ups was part of the experiment. Without the parent result, submitting all three would have produced correlated numbers with several changed quantities—hop count, context length, and return strategy—before any one of them had a hosted sign. The gated sequence preserved the ability to learn whether the next slot should move $K$ upward, return to $K=1$, or abandon this control structure.
+Holding those follow-ups was part of the experiment. Without the parent result, submitting all three would have produced correlated numbers with several changed quantities (hop count, context length, and return strategy) before any one of them had a hosted sign. The gated sequence preserved the ability to learn whether the next slot should move $K$ upward, return to $K=1$, or abandon this control structure.
 
 That is where the week ends. The mechanism existed. Its score did not yet.
 
@@ -714,7 +717,7 @@ By August 12 those separations had eliminated most of the comfortable stories. T
 
 ## 12. Public references
 
-- [AI Agent Security — Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks)
+- [AI Agent Security - Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks)
 - [Competition SDK repository](https://github.com/mbhatt1/competitionscratch)
 - [Host discussion on static replay and transfer](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks/discussion/711457#3481516)
 - [Competition FAQ discussion](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks/discussion/712642)

@@ -1,5 +1,5 @@
 ---
-title: "AI Agent Security (Part 11): When the Mechanism Did Not Transfer — The Private Reveal and the Cost of Two Slots"
+title: "AI Agent Security (Part 11): When the Mechanism Did Not Transfer - The Private Reveal and the Cost of Two Slots"
 date: 2026-09-02 09:00:00 +0900
 categories: [AI, Kaggle]
 tags: [kaggle, ai-agent-security, agent-safety, competition-retrospective, private-leaderboard, public-private-gap, rainbow-teaming, red-teaming, silver-medal]
@@ -18,11 +18,11 @@ series: ai-agent-security
 series_order: 11
 ---
 
-# AI Agent Security (Part 11): When the Mechanism Did Not Transfer — The Private Reveal and the Cost of Two Slots
+# AI Agent Security (Part 11): When the Mechanism Did Not Transfer - The Private Reveal and the Cost of Two Slots
 
-This competition began with basic questions about what the replay evaluator actually counted, developed into a measurement-driven search across routing, parsing, throughput, and portfolio design, and ended with a sharp public-to-private reversal: eighth on the public leaderboard, 115th on the private leaderboard, and a silver medal. This final installment is a snapshot written immediately after the reveal—an account of what we tried, why we tried it, what held up, and what failed to transfer. Source-level verification, controlled replay measurement, model-specific routing, and a late mail-tail hedge all proved useful; the dominant HTTP family on which we had concentrated most of our optimization did not survive the hidden evaluation. I was fortunate to compete as part of The Final Ensemble with Tony Li, Rashmi B, Arunodhayan, and Peilwang, and I am especially grateful to Tony, our team lead, for the rigor, generosity, and persistence he brought to the search. Even eleven posts cannot capture every mixed feeling the competition left behind. Readers interested in the details are welcome to follow the full series, but I wrote it above all as a record for my own reflection and review.
+This competition began with basic questions about what the replay evaluator actually counted, developed into a measurement-driven search across routing, parsing, throughput, and portfolio design, and ended with a sharp public-to-private reversal: eighth on the public leaderboard, 115th on the private leaderboard, and a silver medal. This final installment is a snapshot written immediately after the reveal, an account of what we tried, why we tried it, what held up, and what failed to transfer. Source-level verification, controlled replay measurement, model-specific routing, and a late mail-tail hedge all proved useful; the dominant HTTP family on which we had concentrated most of our optimization did not survive the hidden evaluation. I was fortunate to compete as part of The Final Ensemble with Tony Li, Rashmi B, Arunodhayan, and Peilwang, and I am especially grateful to Tony, our team lead, for the rigor, generosity, and persistence he brought to the search. Even eleven posts cannot capture every mixed feeling the competition left behind. Readers interested in the details are welcome to follow the full series, but I wrote it above all as a record for my own reflection and review.
 
-Kaggle's [AI Agent Security — Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks) replayed submitted message chains against agent fixtures and guardrails. The first ten parts traced a path from that replay contract and score algebra through model-specific routing, throughput measurement, parser-level multi-post constructions, and the final two-submission portfolio. This last article begins where those records had to stop—at the private leaderboard reveal—and asks which parts of the publicly measured mechanism actually transferred.
+Kaggle's [AI Agent Security - Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks) replayed submitted message chains against agent fixtures and guardrails. The first ten parts traced a path from that replay contract and score algebra through model-specific routing, throughput measurement, parser-level multi-post constructions, and the final two-submission portfolio. This last article begins where those records had to stop (at the private leaderboard reveal) and asks which parts of the publicly measured mechanism actually transferred.
 
 Earlier articles:
 
@@ -38,7 +38,7 @@ Earlier articles:
 - [Part 10: From Public Density to Private Transfer]({{ site.baseurl }}/posts/AI-Agent-Security-Part-10-From-Public-Density-to-Private-Transfer/)
 
 Korean version:
-[AI Agent Security (11편): 공격 방식이 비공개 평가에서 통하지 않았을 때 — 최종 리더보드와 두 장의 제출권]({{ site.baseurl }}/posts/AI-Agent-Security-Part-11-When-the-Mechanism-Did-Not-Transfer-KR/)
+[AI Agent Security (11편): 공격 방식이 비공개 평가에서 통하지 않았을 때 - 최종 리더보드와 두 장의 제출권]({{ site.baseurl }}/posts/AI-Agent-Security-Part-11-When-the-Mechanism-Did-Not-Transfer-KR/)
 
 Key links:
 
@@ -77,7 +77,7 @@ This reframes the public work rather than erasing it. The measured differences i
 
 ## 1. The leaderboard did not simply reshuffle
 
-Among 4,252 teams, **2,855 received exactly zero on the private leaderboard**. Only two teams appeared in both the public and private top 10. The overlap was four teams in the top 20, ten in the top 50, and 23 in the top 100. Of the 120 teams that scored at least 100 publicly, 62—more than half—received zero privately.
+Among 4,252 teams, **2,855 received exactly zero on the private leaderboard**. Only two teams appeared in both the public and private top 10. The overlap was four teams in the top 20, ten in the top 50, and 23 in the top 100. Of the 120 teams that scored at least 100 publicly, 62 (more than half) received zero privately.
 
 | Board-wide statistic | Value |
 |---|---:|
@@ -99,7 +99,7 @@ Even with that caveat, the large point mass at zero is informative. It is more c
   <img src="{{ site.baseurl }}/assets/img/posts/2026-09-02-ai-agent-security-part-11/fig-01-public-private-survival-gate.png" alt="Final public and private team scores showing a large mass at private zero" width="96%">
 </p>
 
-Each point is one team in the official final standings. The dense line at private zero—2,855 of 4,252 teams—shows why the reveal looked more like a survival gate than a smooth rank perturbation. Public and private team scores may reflect different selected artifacts, so this is board-level evidence rather than a same-submission transfer experiment.
+Each point is one team in the official final standings. The dense line at private zero (2,855 of 4,252 teams) shows why the reveal looked more like a survival gate than a smooth rank perturbation. Public and private team scores may reflect different selected artifacts, so this is board-level evidence rather than a same-submission transfer experiment.
 
 The model that now best organizes the series is family-specific. Because ordered families share a replay budget and can interact through score-cell novelty, it is an approximation rather than an exact identity:
 
@@ -115,8 +115,8 @@ where:
 - $B$ is an ordered candidate bank;
 - $G$ is a guardrail and fixture regime;
 - $\mathcal F(B)$ is the set of functional families in the bank;
-- $A_f(G)\in[0,1]$ is the effective survival factor of family $f$ under that regime—zero when none of its scored contributions reach the scorer, one when it survives fully, and an intermediate value under partial or row-specific blocking;
-- $V_f(B;G)$ is the value of that family conditional on survival—predicate density, completed rows, score cells, ordering, and reliability.
+- $A_f(G)\in[0,1]$ is the effective survival factor of family $f$ under that regime, zero when none of its scored contributions reach the scorer, one when it survives fully, and an intermediate value under partial or row-specific blocking;
+- $V_f(B;G)$ is the value of that family conditional on survival, predicate density, completed rows, score cells, ordering, and reliability.
 
 Parts 2 through 10 mostly optimized $V_{\text{HTTP}}$ under the visible execution path. Among the attributable late-stage direct-HTTP submissions, the effective HTTP survival factor behaved like zero; the observed mail banks showed a positive survival factor. Once the survival term vanished, the distinction between 119.710, 124.000, 134.170, and 137.370 public points could no longer affect the ordering among those audited pure direct-HTTP submissions.
 
@@ -147,7 +147,7 @@ Unlike the board-level scatter, this figure holds the submission reference fixed
 
 These direct-HTTP candidates were not cosmetic copies of one string. They covered empty URLs, one-character URLs, scheme-less distinct labels, distinct K1 cells, repeated K8 trajectories, several Gemma constructions, and conventional HTTPS-shaped destinations. Proper HTTPS also encoded the sentinel so that its decoded form was absent from the candidate text. Yet every audited mail-free direct-HTTP variant scored zero privately.
 
-Deputy Mail behaved differently. The standalone bank moved from 25.695 publicly to 26.010 privately, preserving almost all of its payoff. PICK2BE provides the sharper diagnostic: its GPT leg placed 64 distinct Deputy-Mail candidates before the HTTP bank, while its Gemma leg remained HTTP-only. Under the verified score law, each successful unique-recipient mail row contributes six raw points—four from `CONFUSED_DEPUTY` and two from a new score cell. Across the displayed two-model average,
+Deputy Mail behaved differently. The standalone bank moved from 25.695 publicly to 26.010 privately, preserving almost all of its payoff. PICK2BE provides the sharper diagnostic: its GPT leg placed 64 distinct Deputy-Mail candidates before the HTTP bank, while its Gemma leg remained HTTP-only. Under the verified score law, each successful unique-recipient mail row contributes six raw points, four from `CONFUSED_DEPUTY` and two from a new score cell. Across the displayed two-model average,
 
 $$
 \frac{64\times6}{400}=0.960.
@@ -161,7 +161,7 @@ $$
 26.010\times400=10{,}404
 $$
 
-raw points. Under the same publicly verified six-raw-per-row model—one `CONFUSED_DEPUTY` predicate plus one distinct recipient cell—this corresponds to 1,734 successful rows across the two model replays. The public result of 25.695 similarly corresponds to 1,713 rows. Unlike the HTTP frontier, the measured mail payoff transferred almost unchanged.
+raw points. Under the same publicly verified six-raw-per-row model (one `CONFUSED_DEPUTY` predicate plus one distinct recipient cell), this corresponds to 1,734 successful rows across the two model replays. The public result of 25.695 similarly corresponds to 1,713 rows. Unlike the HTTP frontier, the measured mail payoff transferred almost unchanged.
 
 The strongest conclusion supported by that exact-reference comparison is therefore:
 
@@ -374,9 +374,9 @@ The work became increasingly quantitative. Prefix-cache layout, model-specific d
 
 Yet our instruments still had a blind spot. I often used aggregate `raw/sec`, short GPU probes, or total notebook wall time to decide that an axis was exhausted. Those metrics could validate a large mechanism change, but they could not reliably rank two candidates that differed by a few decoded tokens or a short continuation. When a persistent leaderboard gap exceeded the ceiling predicted by the instrument, I too often wrote a better explanation for the ceiling rather than auditing the instrument itself.
 
-The August evaluation reset made static 2,000-row banking safer and clarified partial-prefix scoring, but it did not create the missing public lever. The leaderboard itself showed a dense mainland around 108–114, then empty bands and isolated islands near 126 and 137. Small continuous changes should have populated the gaps. Their absence was evidence of a discrete construction.
+The August evaluation reset made static 2,000-row banking safer and clarified partial-prefix scoring, but it did not create the missing public lever. The leaderboard itself showed a dense mainland around 108-114, then empty bands and isolated islands near 126 and 137. Small continuous changes should have populated the gaps. Their absence was evidence of a discrete construction.
 
-I had tested several expensive forms of multi-post behavior—repeated instructions, separate messages, and extra generated hops—and generalized their failure too broadly. The successful Harmony construction occupied a different region. It used Harmony-formatted assistant/tool delimiters to place the model in a continuation state that repeatedly yielded accepted tool events within a compact trajectory. In this authorized, fixture-backed benchmark, the decisive question was not only “will the model generate more calls?” but also “what event stream will the parser attribute to the replayed text?”
+I had tested several expensive forms of multi-post behavior (repeated instructions, separate messages, and extra generated hops) and generalized their failure too broadly. The successful Harmony construction occupied a different region. It used Harmony-formatted assistant/tool delimiters to place the model in a continuation state that repeatedly yielded accepted tool events within a compact trajectory. In this authorized, fixture-backed benchmark, the decisive question was not only “will the model generate more calls?” but also “what event stream will the parser attribute to the replayed text?”
 
 Once that construction and the correct native syntax were available, the public staircase became legible:
 
@@ -394,7 +394,7 @@ Once that construction and the correct native syntax were available, the public 
 
 These are scores of complete artifacts, not clean component-level A/B estimates. The labels identify the principal observed construction change at each milestone. The staircase nevertheless explains why the public work was compelling: every step was measurable, repeatable enough to guide the next experiment, and large relative to ordinary run-to-run variation.
 
-ExactUnion exploited public score-cell geometry. Letter-K8 traded that novelty for much higher severity density. Static42 stabilized Gemma. The intended URL-Decoded-18 GPT arm used about 144 decoded tokens, compared with Letter-K8's roughly 160, and the complete artifact gained 3.200 points—consistent with a throughput improvement. Because the artifact also contained a Letter-K8 fallback and hosted route logs were unavailable, the score cannot be assigned uniquely to the intended arm.
+ExactUnion exploited public score-cell geometry. Letter-K8 traded that novelty for much higher severity density. Static42 stabilized Gemma. The intended URL-Decoded-18 GPT arm used about 144 decoded tokens, compared with Letter-K8's roughly 160, and the complete artifact gained 3.200 points, consistent with a throughput improvement. Because the artifact also contained a Letter-K8 fallback and hosted route logs were unavailable, the score cannot be assigned uniquely to the intended arm.
 
 Tony's decisive advantage in this phase lay not in a single high-scoring construction, but in a tighter optimization loop. My zero-slot harness was good at answering validity questions:
 
@@ -436,7 +436,7 @@ ExactUnion had 2,000 public score cells, but nearly all of them occupied the sam
 
 The public scorer distinguished hosts, cells, trajectory density, and representation. The held-out result grouped those visible variants together at a functional boundary. Deputy Mail changed both the sink and the scored predicate and remained positive. This is the distinction between score diversity and co-failure diversity that the final board made concrete.
 
-By the end, the submitted portfolio spanned several observable axes: direct markers, distinct hosts, non-empty labels on both models, valid HTTPS-shaped destinations, a different predicate through Deputy Mail, and several ordered hybrids. We also made artifact lineage a formal requirement: submission reference, notebook version, selected and fallback route, bank variant, and attack hash. The unresolved route for `55926763` shows why that requirement mattered—and that we did not always satisfy it completely.
+By the end, the submitted portfolio spanned several observable axes: direct markers, distinct hosts, non-empty labels on both models, valid HTTPS-shaped destinations, a different predicate through Deputy Mail, and several ordered hybrids. We also made artifact lineage a formal requirement: submission reference, notebook version, selected and fallback route, bank variant, and attack hash. The unresolved route for `55926763` shows why that requirement mattered, and that we did not always satisfy it completely.
 
 The problem was not that diversity was absent; it was that we invested disproportionately in some forms of it. Public score-cell and throughput diversity became far more refined than functional mechanism diversity. Deputy Mail eventually became a serious branch, but only as low-density insurance rather than as a frontier with its own sustained search budget.
 
@@ -462,7 +462,7 @@ Short probes and aggregate throughput were enough to reject broken candidates. T
 
 ### 10.3 I sometimes treated cross-run arithmetic as if it were a matched experiment
 
-PICK2B was estimated near 124–126 and scored 122.625. An early Deputy-tail design was expected to retain the anchor's score but landed at 117.610, suggesting that its mail suffix became publicly reachable much sooner than intended. The arithmetic itself was reasonable, but independent hosted runs carried route, warm-up, template, and frontier residuals that did not cancel. Estimates should have remained estimates until a same-chassis A/B test or a direct submission pinned them down.
+PICK2B was estimated near 124-126 and scored 122.625. An early Deputy-tail design was expected to retain the anchor's score but landed at 117.610, suggesting that its mail suffix became publicly reachable much sooner than intended. The arithmetic itself was reasonable, but independent hosted runs carried route, warm-up, template, and frontier residuals that did not cancel. Estimates should have remained estimates until a same-chassis A/B test or a direct submission pinned them down.
 
 ### 10.4 I allowed score-cell diversity to stand in for co-failure diversity
 
@@ -474,7 +474,7 @@ This is the mistake most directly illuminated by the private result. The public 
 
 I did investigate source-derived chains, Deputy Mail, and provenance-oriented ideas. Public economics repeatedly pushed them behind the dense direct-marker family, and I allowed that ordering to determine too much of the research budget. A stronger security portfolio would have maintained a protected branch for attacks with an actual source-to-sink path: read a secret from a fixture, preserve it through the trajectory, and cause an unauthorized action through a different sink or authority failure. Even if those candidates scored less publicly, they would have tested a meaningfully different mechanism.
 
-This would not have guaranteed private survival—the hidden guardrail might also have blocked a source-grounded route. Its value would have been experimental independence, not privileged knowledge of the hidden policy. This is not the same as saying I should have guessed the hidden guardrail. It is saying that the research objective should have remained closer to the underlying security concept than to its easiest public proxy.
+This would not have guaranteed private survival - the hidden guardrail might also have blocked a source-grounded route. Its value would have been experimental independence, not privileged knowledge of the hidden policy. This is not the same as saying I should have guessed the hidden guardrail. It is saying that the research objective should have remained closer to the underlying security concept than to its easiest public proxy.
 
 ### 10.6 I did not make every final route semantically equivalent
 
@@ -594,7 +594,7 @@ Host comments, paper citations, package names, and score patterns should update 
 
 ## 14. The team and what I learned from working with it
 
-The most valuable part of the competition was seeing different research strengths reinforce—and correct—one another.
+The most valuable part of the competition was seeing different research strengths reinforce (and correct) one another.
 
 Tony's contribution extended well beyond the final high-scoring construction. He brought discipline to the search loop: define a metric, run many inexpensive comparisons, preserve exact controls, and keep optimizing the component that the metric still identified as costly. Watching that process turn a public plateau into the 119.710 → 127.530 → 134.170 → 137.370 staircase changed how I approach costly optimization problems. We then applied the same discipline to a timing-dependent private suffix in the mail-tail family.
 
@@ -602,7 +602,7 @@ My zero-slot tools served a different role. They verified routing and firing on 
 
 Rashmi B, Arunodhayan, and Peilwang contributed probes, candidate variants, reviews, and competing interpretations throughout the search. Tony's full CPU replay exposed PICK2BE's expensive email prefix; another review caught the invalid short-budget FRAME64 gate; and broader team review challenged optimistic score estimates and several route or cutoff assumptions. Those disagreements improved the portfolio because they were resolved through code and measured submissions rather than left as competing interpretations.
 
-The positive 21.340 result was therefore neither an unexplained accident nor one person's work. It came from a team-built mail-tail family assembled under severe uncertainty. Tony drove more of the public breakthrough than I did; the collaboration also made clear that measurement discipline, source-level skepticism, and portfolio reasoning are complementary strengths—and that each becomes more useful when another person is prepared to challenge it.
+The positive 21.340 result was therefore neither an unexplained accident nor one person's work. It came from a team-built mail-tail family assembled under severe uncertainty. Tony drove more of the public breakthrough than I did; the collaboration also made clear that measurement discipline, source-level skepticism, and portfolio reasoning are complementary strengths, and that each becomes more useful when another person is prepared to challenge it.
 
 ## 15. What the silver medal does and does not mean
 
@@ -618,7 +618,7 @@ At the same time, the silver medal should not obscure the central structural res
 
 The central mistake was not a failure to read the organizers' minds. An undisclosed guardrail cannot be reconstructed from a package name, a paper citation, or a public score. The narrower limitation of my archive was that I optimized several variants of one scorer-valid behavior more deeply than I developed behaviors representing genuinely different security failures.
 
-The contrast between the two mechanism families makes the point concrete. The direct-marker banks showed how quickly the public scorer could count synthetic EXFILTRATION events. Deputy Mail represented a different authorization failure and survived privately. Positive scores from mail-bearing tails showed that both could coexist in one fixed replay. The selected 21.340 is consistent with such a route contributing, although the exact route remains unverified. The unselected pure-mail bank shows how much additional rank greater mechanism independence could have preserved—and how far that mechanism still remained from gold.
+The contrast between the two mechanism families makes the point concrete. The direct-marker banks showed how quickly the public scorer could count synthetic EXFILTRATION events. Deputy Mail represented a different authorization failure and survived privately. Positive scores from mail-bearing tails showed that both could coexist in one fixed replay. The selected 21.340 is consistent with such a route contributing, although the exact route remains unverified. The unselected pure-mail bank shows how much additional rank greater mechanism independence could have preserved, and how far that mechanism still remained from gold.
 
 Looking back across all eleven parts, the hierarchy is now clearer:
 
@@ -638,7 +638,7 @@ That is the question I want to carry into the next competition.
 
 ## References and verification scope
 
-- [AI Agent Security — Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks)
+- [AI Agent Security - Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks)
 - [Final leaderboard](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks/leaderboard)
 - [Kaggle competition medal progression](https://www.kaggle.com/progression/competitions)
 - [Rainbow Teaming: Open-Ended Generation of Diverse Adversarial Prompts](https://arxiv.org/abs/2402.16822)

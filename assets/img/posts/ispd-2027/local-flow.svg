@@ -38,5 +38,5 @@
 <text x="117" y="354" text-anchor="start" fill="#142e45" font-size="17" font-weight="570">runs/session.*/</text>
 <text x="317" y="354" text-anchor="start" fill="#52677b" font-size="17" font-weight="500">New results</text>
 <path d="M92 363v20q0 8 8 8h9" stroke="#cddae2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="117" y="397" text-anchor="start" fill="#275bb2" font-size="17" font-weight="500">input/summary.csv  ·  input/final_timing/</text>
+<text x="117" y="397" text-anchor="start" fill="#275bb2" font-size="17" font-weight="500">input/summary.csv - input/final_timing/</text>
 </svg>

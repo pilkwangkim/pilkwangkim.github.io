@@ -4,7 +4,7 @@
 <defs><marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 11 6 L 1 11 Z" fill="context-stroke"/></marker></defs>
 <rect width="1200" height="750" fill="#fbfcfb"/>
 <text x="30.00" y="46.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" font-weight="500" fill="#203649" text-anchor="start">A rising edge slows the electron</text>
-<text x="30.00" y="89.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="400" fill="#657887" text-anchor="start">ε<tspan baseline-shift="sub" font-size="72%">n</tspan>(x) = (50 + 70x/L) meV · E = 170 meV</text>
+<text x="30.00" y="89.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="400" fill="#657887" text-anchor="start">ε<tspan baseline-shift="sub" font-size="72%">n</tspan>(x) = (50 + 70x/L) meV, E = 170 meV</text>
 <text x="85.00" y="151.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="500" fill="#203649" text-anchor="start">(a) Energy conversion</text>
 <text x="690.00" y="151.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="500" fill="#203649" text-anchor="start">(b) Semiclassical trajectory</text>
 <line x1="85.00" y1="520.00" x2="550.00" y2="520.00" stroke="#e3e9ec" stroke-width="1.2"/>

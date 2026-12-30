@@ -99,7 +99,7 @@ for (const n of [3, 4, 5, 6, 7]) for (const seed of [0, 17, 9999]) {
 }
 const permutations = new Set();
 for (let j = 0; j < 3; j++) for (let k = 0; k < 2; k++) { const draws = [(j + .25) / 3, (k + .25) / 2]; permutations.add(m.shuffled([0, 1, 2], () => draws.shift()).join('')); }
-eq(permutations.size, 6, 'all Fisher–Yates branches cover exactly 3! permutations');
+eq(permutations.size, 6, 'all Fisher-Yates branches cover exactly 3! permutations');
 for (const text of ['', '1', '1,,2', '1, -2', '1,1.2', '1,100', '1e1,2', 'NaN,2', '1,2,', '1,'.repeat(200), '0,'.repeat(24) + '0']) throws(() => m.parseInput(text));
 eq(m.parseInput(' 0, 2, 99 '), [0, 2, 99]);
 throws(() => m.sortingTrace([100])); throws(() => m.sortingTrace([1], 'unknown')); throws(() => m.colorsTrace([3])); throws(() => m.colorsTrace([1], {})); throws(() => m.bogoExperiment(8)); throws(() => m.bogoExperiment(3, -1)); throws(() => m.bogoExperiment(3, 1, 2001)); throws(() => m.distributionTrace([1, 2], 'bad')); throws(() => m.distributionTrace([1, 2], 'radix', 3));
@@ -216,6 +216,6 @@ for (const ko of [false, true]) {
   ok(code.ctx.view.textContent.includes(ko ? '마지막 unknown record' : 'final unknown record'), 'a sorted-looking singleton still reports unfinished classification');
   ok(code.ctx.view.textContent.includes(ko ? '정답' : 'Expected'), 'expected arrays are displayed beside actual arrays');
   ok(code.ctx.view.textContent.includes('return a'), 'displayed API returns the same list');
-  code.click('Fill reference solution'); eq(code.metric('Passed / cases'), '8 / 8'); code.render(); eq(code.metric('Passed / cases'), '8 / 8', 'render keeps judged results'); code.control('Loop while').value = '<'; code.render(); eq(code.metric('Passed / cases'), '— / 8', 'changed rules invalidate old judged results'); code.reset(); eq(code.metric('Passed / cases'), '— / 8');
+  code.click('Fill reference solution'); eq(code.metric('Passed / cases'), '8 / 8'); code.render(); eq(code.metric('Passed / cases'), '8 / 8', 'render keeps judged results'); code.control('Loop while').value = '<'; code.render(); eq(code.metric('Passed / cases'), '- / 8', 'changed rules invalidate old judged results'); code.reset(); eq(code.metric('Passed / cases'), '- / 8');
 }
 console.log(JSON.stringify({ status: 'passed', checks, sort_arrays: arraysChecked, exhaustive_color_inputs: colorInputs, rejected_guided_mutants: rejectedMutations, factories: factories.size, bilingual_factory_mounts: factoryCases, unstable_witnesses: Object.fromEntries(unstableWitness), scope: 'Pure engines, exact fixtures, counters, stability, bounded invalid input, bilingual handlers, timer and checkpoint contracts. Browser layout is checked separately.' }, null, 2));

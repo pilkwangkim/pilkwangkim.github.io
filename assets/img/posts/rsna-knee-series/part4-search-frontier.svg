@@ -327,7 +327,7 @@ L 812.16 408.24
    <text style="font-size: 13px; font-family: 'DejaVu Sans'; fill: #183344" transform="translate(69.12 489.888)">P540 used one S6F seed; PUNC used a two-seed input. Cost bars do not inherit the left-hand AUCs.</text>
   </g>
   <g id="text_31">
-   <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526572" x="38.88" y="565.857305" transform="rotate(-0 38.88 565.857305)">October 19 saved comparisons. This is not an AUC–runtime frontier or a matched intervention on the time cap.</text>
+   <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #526572" x="38.88" y="565.857305" transform="rotate(-0 38.88 565.857305)">October 19 saved comparisons. This is not an AUC-runtime frontier or a matched intervention on the time cap.</text>
   </g>
  </g>
  <defs>

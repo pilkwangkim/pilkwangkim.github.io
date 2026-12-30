@@ -105,7 +105,7 @@ script_includes:
           <!-- read time -->
           {% if page.dtco_units %}
             {% assign experiments = content | split: 'data-dtco=' | size | minus: 1 %}
-            <span>{{ page.dtco_units.size }} sections · {{ experiments }} labs</span>
+            <span>{{ page.dtco_units.size }} sections, {{ experiments }} labs</span>
           {% else %}
             {% include read-time.html content=content prompt=true lang=lang %}
           {% endif %}

@@ -1,5 +1,5 @@
 ---
-title: "DTCO 04 · Will a smaller cell still deliver the signal on time?"
+title: "DTCO 04 - Will a smaller cell still deliver the signal on time?"
 description: "Trace a write request from a NAND pin to a distant receiver. A shorter cell can take more space or require a longer wire."
 date: 2026-12-04 09:00:00 +0900
 categories: [Engineering, VLSI]

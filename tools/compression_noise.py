@@ -107,7 +107,7 @@ def shared_address():
     x = lambda j: 97 + pitch*(j-start)
     for j in (206, same+1, 214, 227):
         c.text(x(j), 203, j, 17, COPPER if j == same+1 else SLATE, 600)
-    for y, bits, tag in [(215, a, "8 · 8 · 8"), (262, b, "8 · 8 · 9")]:
+    for y, bits, tag in [(215, a, "8, 8, 8"), (262, b, "8, 8, 9")]:
         c.text(16, y+24, tag, 18, INK, 500, "start")
         for j in range(start, len(bits)+1):
             col = NAVY if j <= same else COPPER

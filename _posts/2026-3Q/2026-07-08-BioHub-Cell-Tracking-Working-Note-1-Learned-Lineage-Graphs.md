@@ -148,7 +148,7 @@ html[lang="ko"] .content table.biohub-table { word-break: keep-all; }
 > **About this series.** BioHub asks competitors to reconstruct cell lineage graphs from 3D microscopy movies. The labeled training set contains 199 movies from two embryos; Public scores cover 29% of the hidden test set, and Private scores cover the remaining 71%. The hidden test comes from embryos not seen in training. Each note follows the record through its stated period; later findings and retrospective comments are marked separately.
 {: .prompt-info }
 
-> **Later context — September 23, 2026.** The July 18 metric patch tightened division matching after this note was written. Public differences within ±0.002 are read here as ties, under the project rule adopted on September 5–6; that was not the rule used to choose July submissions.
+> **Later context - September 23, 2026.** The July 18 metric patch tightened division matching after this note was written. Public differences within ±0.002 are read here as ties, under the project rule adopted on September 5-6; that was not the rule used to choose July submissions.
 {: .prompt-info }
 
 The first phase moved from classical centroid detection and nearest-neighbor links to a learned lineage graph with conservative repairs. By July 11, the useful unit of improvement was the submitted graph: a better detector or edge score mattered only if the graph builder and repair stages turned it into correct tracks.
@@ -959,11 +959,11 @@ The table compares complete submitted configurations through July 11. Some chang
 
 | Stage | Public LB reading | What changed |
 | --- | ---: | --- |
-| Classical and early lineage baselines | 0.68--0.75 | Validated the schema, physical distances, and graph output. |
-| Strong rule-based geometry | 0.82--0.86 | Conservative topology went surprisingly far without a model artifact. |
+| Classical and early lineage baselines | 0.68-0.75 | Validated the schema, physical distances, and graph output. |
+| Strong rule-based geometry | 0.82-0.86 | Conservative topology went surprisingly far without a model artifact. |
 | First learned artifact reproduction | about 0.81 | Reproducing a learned model was not enough by itself. |
-| Learned graph plus graph repair | 0.844--0.860 | The combined repair configurations scored higher in these Public comparisons. |
-| Checkpoint-specific graph calibration | 0.885--0.897 | Treated the checkpoint and post-processing as one system. |
+| Learned graph plus graph repair | 0.844-0.860 | The combined repair configurations scored higher in these Public comparisons. |
+| Checkpoint-specific graph calibration | 0.885-0.897 | Treated the checkpoint and post-processing as one system. |
 | UNET400, spatial TTA, min-track 6 anchor | 0.900 | The tested broad recall expansions did not beat this configuration. |
 | Conditional UNET400 + Center400 gap confirmation | **0.901** | Within 0.001 of the anchor; a tie under the later reading rule. |
 {: #biohub-table-3 .biohub-table .biohub-records style="--c1: 34%; --c2: 18%; --c3: 48%; --table-min: 0; --label1: 'Stage'; --label2: 'Public LB reading'; --label3: 'What changed'" }
@@ -1049,7 +1049,7 @@ Requiring Center confidence for all synthetic gap nodes scored $$0.898$$, compar
 A genuinely missing cell is often dim or occluded, so the auxiliary detector can make the same false negative in the same difficult frame.
 
 There was also an artifact trap.
-The `best.pt` files in the 100--500 epoch snapshots all referred to the same early best checkpoint.
+The `best.pt` files in the 100-500 epoch snapshots all referred to the same early best checkpoint.
 Testing a specific Center epoch required `checkpoint_last.pt` plus an explicit assertion on the stored epoch.
 
 ---
@@ -1134,7 +1134,7 @@ e_{\text{cons}}
 \|\hat p_f-\hat p_b\|_2.
 $$
 
-Accept spans below 8 µm and reject spans above 12 µm. Within the inclusive 8–12 µm band, temporal agreement $$e_{\text{cons}}\le2.5\,\mu\mathrm{m}$$ lets a candidate bypass the Center check.
+Accept spans below 8 µm and reject spans above 12 µm. Within the inclusive 8-12 µm band, temporal agreement $$e_{\text{cons}}\le2.5\,\mu\mathrm{m}$$ lets a candidate bypass the Center check.
 
 <details markdown="1">
 <summary>Show snippet: adaptive Center gate and bidirectional consensus</summary>

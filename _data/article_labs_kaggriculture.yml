@@ -5,7 +5,7 @@ kaggriculture-return:
 kaggriculture-bc:
   bundle: kaggriculture
   title: {en: "One teacher action, changing probabilities", ko: "교사 행동에 따라 달라지는 확률"}
-  note: {en: "Direct gradient descent on three logits, initially log([0.1, 0.2, 0.7]), with cross-entropy and gradient p−one_hot(target). Neural-network inputs, shared weights and generalization are omitted.", ko: "초깃값 log([0.1, 0.2, 0.7])인 로짓 세 개를 직접 경사 하강합니다. 교차 엔트로피의 경사는 p−one_hot(target)입니다. 신경망 입력·공유 가중치·일반화는 생략했습니다."}
+  note: {en: "Direct gradient descent on three logits, initially log([0.1, 0.2, 0.7]), with cross-entropy and gradient p−one_hot(target). Neural-network inputs, shared weights and generalization are omitted.", ko: "초깃값 log([0.1, 0.2, 0.7])인 로짓 세 개를 직접 경사 하강합니다. 교차 엔트로피의 경사는 p−one_hot(target)입니다. 신경망 입력, 공유 가중치, 일반화는 생략했습니다."}
 kaggriculture-ppo:
   bundle: kaggriculture
   title: {en: "Where PPO stops rewarding a larger step", ko: "PPO에서 더 큰 변화의 이득이 멈추는 지점"}
@@ -17,7 +17,7 @@ kaggriculture-replay:
 kaggriculture-paired:
   bundle: kaggriculture
   title: {en: "Ten worlds, eighty results", ko: "열 개 월드와 여든 개 결과"}
-  note: {en: "Uses the article’s fictional E/H seat-paired table. World differences are 0.25 in worlds 1–2, 0.25(2w−1) in worlds 3–4, and zero otherwise. All 66 multinomial count combinations give the exact distribution of ten-world empirical bootstrap means. Opponents and weights remain fixed.", ko: "본문의 가상 E/H 좌석 비교표를 사용합니다. 월드별 차이는 1–2번에서 0.25, 3–4번에서 0.25(2w−1), 나머지에서 0입니다. 다항분포의 66개 개수 조합으로 10개 월드를 재표집한 평균의 분포를 정확히 계산합니다. 상대와 가중치는 고정합니다."}
+  note: {en: "Uses the article’s fictional E/H seat-paired table. World differences are 0.25 in worlds 1-2, 0.25(2w−1) in worlds 3-4, and zero otherwise. All 66 multinomial count combinations give the exact distribution of ten-world empirical bootstrap means. Opponents and weights remain fixed.", ko: "본문의 가상 E/H 좌석 비교표를 사용합니다. 월드별 차이는 1-2번에서 0.25, 3-4번에서 0.25(2w−1), 나머지에서 0입니다. 다항분포의 66개 개수 조합으로 10개 월드를 재표집한 평균의 분포를 정확히 계산합니다. 상대와 가중치는 고정합니다."}
 kaggriculture-harvest:
   bundle: kaggriculture
   title: {en: "Can the crop pay back before the season ends?", ko: "시즌이 끝나기 전에 작물값을 회수할 수 있을까?"}
@@ -29,4 +29,4 @@ kaggriculture-wages:
 kaggriculture-plans:
   bundle: kaggriculture
   title: {en: "Which complete farm plan clears the costs?", ko: "어떤 완성된 농장 계획이 비용을 넘길까?"}
-  note: {en: "Recalculates the article’s four-plan, two-period toy evaluator: discounts [0.9, 0.81], three fixed price scenarios, 75 operating reserve for new investments only, new-land cost 1000. J = mean(future flow) − penalty × population standard deviation − today’s cost. The strawberry multiplier changes all scenario strawberry prices. Routing, market feedback and the actual planner are omitted.", ko: "본문의 네 계획·두 기간 toy evaluator를 다시 계산합니다. 할인율 [0.9, 0.81], 고정된 가격 시나리오 세 개, 새 투자가 있는 계획에만 운영 예비금 75, 새 토지 비용 1000을 사용합니다. J = 미래 흐름 평균 − 페널티 × 모집단 표준편차 − 당일 비용입니다. 딸기 배수는 모든 시나리오의 딸기 가격에 적용합니다. 경로·시장 피드백·실제 planner는 생략합니다."}
+  note: {en: "Recalculates the article’s four-plan, two-period toy evaluator: discounts [0.9, 0.81], three fixed price scenarios, 75 operating reserve for new investments only, new-land cost 1000. J = mean(future flow) − penalty × population standard deviation − today’s cost. The strawberry multiplier changes all scenario strawberry prices. Routing, market feedback and the actual planner are omitted.", ko: "본문처럼 네 계획을 두 기간에 걸쳐 평가하는 toy evaluator를 다시 계산합니다. 할인율 [0.9, 0.81], 고정된 가격 시나리오 세 개, 새 투자가 있는 계획에만 운영 예비금 75, 새 토지 비용 1000을 사용합니다. J = 미래 흐름 평균 − 페널티 × 모집단 표준편차 − 당일 비용입니다. 딸기 배수는 모든 시나리오의 딸기 가격에 적용합니다. 경로, 시장 피드백, 실제 planner는 생략합니다."}

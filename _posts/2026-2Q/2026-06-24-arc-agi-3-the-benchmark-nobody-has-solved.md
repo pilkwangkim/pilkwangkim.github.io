@@ -26,7 +26,7 @@ image:
 
 > **Status note (updated 2026-07-23).** This article was originally written on June 24 and substantially revised after Milestone #1. I checked the update against the Kaggle CLI, the official ARC Prize result, the released submissions, and the latest papers. ARC-AGI-3 is still active, so every leaderboard number below is a dated snapshot rather than a permanent record.
 >
-> **Status note (updated 2026-08-04).** After submitting repeatedly and reading the scoring engine source that ships with the competition data, I corrected two scoring details. First, the 1.15 cap applies to the **squared** value, not to the raw ratio. Second, the "zero past $5h$ actions" cutoff described in earlier revisions **does not exist in the current scorer**: a completed level decays continuously as $(h/a)^2$, however slow it was. Separately, the leaderboard has moved — the top three are 1.86 / 1.69 / 1.64 as of August 4, and the rank-100 bar rose from 1.24 to 1.29. What I actually went through in between — the dead ends and the strategy rebuild — is written up in Part 2 of this series.
+> **Status note (updated 2026-08-04).** After submitting repeatedly and reading the scoring engine source that ships with the competition data, I corrected two scoring details. First, the 1.15 cap applies to the **squared** value, not to the raw ratio. Second, the "zero past $5h$ actions" cutoff described in earlier revisions **does not exist in the current scorer**: a completed level decays continuously as $(h/a)^2$, however slow it was. Separately, the leaderboard has moved - the top three are 1.86 / 1.69 / 1.64 as of August 4, and the rank-100 bar rose from 1.24 to 1.29. What I actually went through in between (the dead ends and the strategy rebuild) is written up in Part 2 of this series.
 
 Competition link:  
 [ARC Prize 2026 - ARC-AGI-3](https://www.kaggle.com/competitions/arc-prize-2026-arc-agi-3)
@@ -46,7 +46,7 @@ Technical report:
 
 ## Why I'm writing this
 
-I'm working through ARC-AGI-3 seriously, and writing is how I think. This post is my attempt to lay out — as precisely as I can — what the competition actually is, how the scoring works, what the current state of the art looks like once you strip away the leaderboard theater, and how I'd approach it. The framing is opinionated on purpose. Where I'm stating fact I'll try to be careful; where I'm stating a bet, I'll say so.
+I'm working through ARC-AGI-3 seriously, and writing is how I think. This post is my attempt to lay out (as precisely as I can) what the competition actually is, how the scoring works, what the current state of the art looks like once you strip away the leaderboard theater, and how I'd approach it. The framing is opinionated on purpose. Where I'm stating fact I'll try to be careful; where I'm stating a bet, I'll say so.
 
 If you take one thing away: **never quote an ARC-AGI-3 score without its evaluation context.** A Kaggle hidden score, an ARC Prize public/semi-private evaluation, and a best-of public-game research run are not the same measurement. Older submissions also include stale scoring rules and a patched public-source exploit. The number is meaningful only when the game set, compute envelope, retry policy, and date travel with it.
 
@@ -84,7 +84,7 @@ Here is the minimum background I would want before touching an agent:
 
 And here is what you **do not** need on day one:
 
-- You do not need a giant language model on day one. Hosted APIs are unavailable during evaluation, but a local open-weight model packaged as a Kaggle input is legal — and Milestone #1 showed that this route is competitive.
+- You do not need a giant language model on day one. Hosted APIs are unavailable during evaluation, but a local open-weight model packaged as a Kaggle input is legal - and Milestone #1 showed that this route is competitive.
 - You do not need a polished neural architecture. A bad logger plus a fancy model is worse than a simple graph search you can inspect.
 - You do not need to solve all 25 public games manually. Playing a few by hand is useful; memorizing them is a trap.
 - You do not need to understand every Kaggle forum argument before writing code. Start with the official docs, the starter kit, and one local game.
@@ -105,11 +105,11 @@ If you can build that loop, even with hand-written heuristics, you have already 
 
 ## 1. The lineage: from passive puzzles to active games
 
-ARC-AGI (the *Abstraction and Reasoning Corpus*) is François Chollet's attempt to operationalize a specific definition of intelligence: not *skill*, but **skill-acquisition efficiency** — how quickly a system can pick up a new skill from very little data, leaning only on a small set of innate "core knowledge priors" (objectness, basic geometry, counting, agentness).
+ARC-AGI (the *Abstraction and Reasoning Corpus*) is François Chollet's attempt to operationalize a specific definition of intelligence: not *skill*, but **skill-acquisition efficiency** - how quickly a system can pick up a new skill from very little data, leaning only on a small set of innate "core knowledge priors" (objectness, basic geometry, counting, agentness).
 
-- **ARC-AGI-1 (2019)** — static. You see a handful of input→output grid pairs, infer the transformation, and produce one output grid. It surfaced the emergence of large reasoning models; o3 was the first system to crack it convincingly.
-- **ARC-AGI-2 (2025)** — still static, but harder and more compositional (multiple interacting rules, contextual rule application). It tracked how far test-time compute scaling could push reasoning. The static format had a vulnerability: you could brute-force it by sampling thousands of candidate solutions in parallel.
-- **ARC-AGI-3 (2026)** — interactive. The static format is gone. Now the agent must *explore* an environment, *build a model* of how it works, *infer the goal* with no instructions, and *plan* a path to that goal — correcting as it goes. This closes the parallel-sampling loophole: you can't pre-generate a million guesses for a game whose rules you don't yet know.
+- **ARC-AGI-1 (2019)** - static. You see a handful of input→output grid pairs, infer the transformation, and produce one output grid. It surfaced the emergence of large reasoning models; o3 was the first system to crack it convincingly.
+- **ARC-AGI-2 (2025)** - still static, but harder and more compositional (multiple interacting rules, contextual rule application). It tracked how far test-time compute scaling could push reasoning. The static format had a vulnerability: you could brute-force it by sampling thousands of candidate solutions in parallel.
+- **ARC-AGI-3 (2026)** - interactive. The static format is gone. Now the agent must *explore* an environment, *build a model* of how it works, *infer the goal* with no instructions, and *plan* a path to that goal - correcting as it goes. This closes the parallel-sampling loophole: you can't pre-generate a million guesses for a game whose rules you don't yet know.
 
 Here is the same lineage as a compact comparison. The numbers are deliberately approximate because they refer to slightly different evaluation contexts, but the direction is what matters.
 
@@ -153,12 +153,12 @@ Now the agent has to learn from interaction. It must discover that movement exis
 
 ARC-AGI-3 decomposes agentic intelligence into four capabilities, and a good agent needs all four:
 
-1. **Exploration** — information is not handed to you; you have to act to obtain it.
-2. **Modeling** — turning raw observations into a generalizable world model that predicts future states. (This is the through-line from earlier ARC generations.)
-3. **Goal-setting** — identifying a desirable target state *without being told what it is*. The agent must decide "what to aim for" from intrinsic drive and environmental cues.
-4. **Planning & execution** — mapping an action path from the current state to the inferred goal, and course-correcting under feedback.
+1. **Exploration** - information is not handed to you; you have to act to obtain it.
+2. **Modeling** - turning raw observations into a generalizable world model that predicts future states. (This is the through-line from earlier ARC generations.)
+3. **Goal-setting** - identifying a desirable target state *without being told what it is*. The agent must decide "what to aim for" from intrinsic drive and environmental cues.
+4. **Planning & execution** - mapping an action path from the current state to the inferred goal, and course-correcting under feedback.
 
-The metric is **skill-acquisition efficiency**: how few actions you need to win a level, relative to a human baseline. Crucially, scoring is about **generalization** — agents are ranked on *unseen* games, not the public ones they could practice on. An agent that memorizes or overfits to the 25 public games gets you nothing on the leaderboard.
+The metric is **skill-acquisition efficiency**: how few actions you need to win a level, relative to a human baseline. Crucially, scoring is about **generalization** - agents are ranked on *unseen* games, not the public ones they could practice on. An agent that memorizes or overfits to the 25 public games gets you nothing on the leaderboard.
 
 The four capabilities are not abstract slogans. They correspond to concrete failure modes:
 
@@ -175,13 +175,13 @@ Most current AI benchmarks mostly test the last line: can the model output the c
 
 The environment is deliberately minimal so that the difficulty is all in the *reasoning*, not the interface:
 
-- **Observation**: a grid up to 64×64, each cell an integer color in 0–15, delivered as a JSON frame with metadata. Origin (0,0) at top-left.
-- **Actions**: `RESET` plus the standardized `ACTION1`–`ACTION7` interface —
-  - `RESET` — restart the level,
-  - `ACTION1`–`ACTION4` — simple directional moves (up/down/left/right),
-  - `ACTION5` — a general interaction (select / rotate / attach / execute / …, context-dependent),
-  - `ACTION6` — a click at an (x, y) coordinate in 0–63,
-  - `ACTION7` — undo (was unavailable during the preview competition).
+- **Observation**: a grid up to 64×64, each cell an integer color in 0-15, delivered as a JSON frame with metadata. Origin (0,0) at top-left.
+- **Actions**: `RESET` plus the standardized `ACTION1`-`ACTION7` interface:
+  - `RESET` - restart the level,
+  - `ACTION1`-`ACTION4` - simple directional moves (up/down/left/right),
+  - `ACTION5` - a general interaction (select / rotate / attach / execute / …, context-dependent),
+  - `ACTION6` - a click at an (x, y) coordinate in 0-63,
+  - `ACTION7` - undo (was unavailable during the preview competition).
 - **Scale**: the benchmark composition described in the technical report is 25 public-demo environments plus 110 hidden environments, with levels inside each environment escalating from introductory to more compositional.
 
 For a non-programmer, the grid can be imagined as a tiny board game:
@@ -287,7 +287,7 @@ The agent has to extract its own usable state from that bundle:
 | `action_input` | The action that produced the returned frame. | Whether that action was strategically good. |
 | local action counter | How many actions you have spent. | This is not a magic "remaining turns" hint; you usually maintain it yourself or read it from your local framework wrapper. |
 
-That last line is the kind of thing that makes the first implementation feel unexpectedly awkward. The environment may tell you the state and progress, but it does not hand you a friendly `remaining_turns_to_good_score` value. If your agent cares about action budget — and it must — it needs to track how many calls it has made, when a level changed, when it reset, and how many actions were spent per completed level.
+That last line is the kind of thing that makes the first implementation feel unexpectedly awkward. The environment may tell you the state and progress, but it does not hand you a friendly `remaining_turns_to_good_score` value. If your agent cares about action budget (and it must), it needs to track how many calls it has made, when a level changed, when it reset, and how many actions were spent per completed level.
 
 Now imagine the first real debugging session. The agent calls `ACTION6` at `(12, 34)`. The next bundle comes back with the same `frame`, the same `levels_completed`, the same `state`, and the same `available_actions`. What did you learn?
 
@@ -421,8 +421,8 @@ That is the little loop ARC-AGI-3 forces you to build. It feels mundane, but wit
 
 **The public/private split** is the part you have to internalize:
 
-- **25 public games** — you get the source; you can train and debug on them.
-- **110 private games** — never seen by you or your agent. Of these, **55 form the Public Leaderboard** and the other **55 the Private Leaderboard** (the one that decides final standings, in classic Kaggle public/private style).
+- **25 public games** - you get the source; you can train and debug on them.
+- **110 private games** - never seen by you or your agent. Of these, **55 form the Public Leaderboard** and the other **55 the Private Leaderboard** (the one that decides final standings, in classic Kaggle public/private style).
 
 So even the "public" leaderboard you watch is computed on **unseen** games. This is why solving a pile of public levels can still yield a competition score of **0.00**.
 
@@ -514,10 +514,10 @@ $$
 where $h_\ell$ is the (upper-median) action count of first-time human players and $a_\ell$ is your agent's action count. Three design choices, each with strategic teeth:
 
 - **The ratio is squared.** Using twice as many actions as a human gives a ratio of 0.5 and a score of 0.25. Wall-clock time per action does not enter this formula.
-- **It's capped at 1.15** — and the cap applies to the **squared** value, not the raw ratio. Beating human efficiency earns a small bonus, but a freak two-action win can't blow up the average.
+- **It's capped at 1.15** - and the cap applies to the **squared** value, not the raw ratio. Beating human efficiency earns a small bonus, but a freak two-action win can't blow up the average.
 - **The Kaggle scorer has no cutoff.** Earlier revisions of this article claimed the level scores 0 past $5h$ actions; reading the scoring engine that ships with the competition (v0.9.8) shows no such rule. Only an *uncompleted* level scores 0. A completed level decays continuously: $5h$ actions is worth 4%, $10h$ is worth 1%. In its own frontier-model evaluation, ARC Prize stopped each level after $5h$ actions to control API costs (technical report, Section 4.3).
 
-A game's score is a **level-index-weighted** average — later levels count more — with a per-environment cap. If a game has $n$ levels and the agent completes the first $k$ sequential levels, then:
+A game's score is a **level-index-weighted** average (later levels count more) with a per-environment cap. If a game has $n$ levels and the agent completes the first $k$ sequential levels, then:
 
 $$
 S_g
@@ -577,7 +577,7 @@ Suppose a human baseline solves a level in 10 actions.
 | 10 | 1.00 | 1.00 | Human efficiency. |
 | 20 | 0.50 | 0.25 | Twice as many actions becomes only 25% credit. |
 | 50 | 0.20 | 0.04 | Five times as many actions becomes 4% credit. |
-| 100 | 0.10 | 0.01 | No cutoff — but by here the credit is nearly zero anyway. |
+| 100 | 0.10 | 0.01 | No cutoff - but by here the credit is nearly zero anyway. |
 
 This is the first counterintuitive point: **solving is not enough**. If a brute-force agent eventually wins after many random moves, it may still score almost nothing because the benchmark is measuring how quickly it acquired the skill.
 
@@ -684,7 +684,7 @@ ARC-AGI-3 is the headline track of **ARC Prize 2026** (total pool of about USD 2
 - **Open-source to win.** Prize-eligible solutions must be open-sourced; the exact claim mechanics matter around milestone dates.
 - **Notebook-only submission.** The Kaggle overview currently lists CPU and GPU notebooks at up to 9 hours of runtime, with internet disabled. The ARC Prize docs also provide a local starter path so you can test before burning submissions.
 - **Timeline**: opened March 25, 2026; milestone checkpoints June 30 and September 30; final submissions due November 2; papers due November 8; results announced December 4.
-- **Prize structure** (ARC-AGI-3 track): USD 850,000 total, consisting of a USD 700,000 Grand Prize for a 100% agent, a guaranteed USD 75,000 Top Score Award, and USD 75,000 in milestone prizes. The grand prize is, realistically, unclaimable this year — see the scores above.
+- **Prize structure** (ARC-AGI-3 track): USD 850,000 total, consisting of a USD 700,000 Grand Prize for a 100% agent, a guaranteed USD 75,000 Top Score Award, and USD 75,000 in milestone prizes. The grand prize is, realistically, unclaimable this year - see the scores above.
 
 The guaranteed ARC-AGI-3 pools break down as:
 
@@ -769,9 +769,9 @@ That is 1% credit on that level, before level weighting and game caps. A brute-f
 
 If the Kaggle leaderboard is still below 2%, why do some public notebooks and research reports look much stronger? Three reasons matter most:
 
-1. **Stale scores under an older rule** — Kaggle does not retroactively re-score historical submissions when the metric changes. The per-level score was changed to be *squared* (and the cap raised) partway through; old high entries kept their old-rule numbers, and the public-notebook ranking has been effectively frozen for months because new entries can't displace them under the harsher rule. The leaderboard is therefore an apples-and-oranges mix.
-2. **A patched exploit** — for a while, some agents located the actual game *source code* on disk and ran exhaustive search against the real simulator (a white-box trick). That works on public games (whose source ships) but is dead on the private leaderboard games (API-only), and the dynamic-game-code-loading path has since been fixed. High historical scores that leaned on it don't reproduce.
-3. **Different protocols** — hosted frontier-model reports can use much more compute, and some public studies rerun failures or select the best result per game. Kaggle runs one self-contained notebook against hidden games under a nine-hour limit.
+1. **Stale scores under an older rule** - Kaggle does not retroactively re-score historical submissions when the metric changes. The per-level score was changed to be *squared* (and the cap raised) partway through; old high entries kept their old-rule numbers, and the public-notebook ranking has been effectively frozen for months because new entries can't displace them under the harsher rule. The leaderboard is therefore an apples-and-oranges mix.
+2. **A patched exploit** - for a while, some agents located the actual game *source code* on disk and ran exhaustive search against the real simulator (a white-box trick). That works on public games (whose source ships) but is dead on the private leaderboard games (API-only), and the dynamic-game-code-loading path has since been fixed. High historical scores that leaned on it don't reproduce.
+3. **Different protocols** - hosted frontier-model reports can use much more compute, and some public studies rerun failures or select the best result per game. Kaggle runs one self-contained notebook against hidden games under a nine-hour limit.
 
 So: anchoring on a published notebook's score is a mistake. The useful questions are whether the principle survives on unseen games, how many real actions it spends, and whether it fits the Kaggle runtime envelope.
 
@@ -797,7 +797,7 @@ The important distinction is between **reactive** systems and **model-based** sy
 
 **(b) State-graph + value model (Blind Squirrel / "just-explore").** Build a directed graph of observed states; prune actions that loop or change nothing; when the score improves, back-label the path with distances and train a small value model (e.g., a ResNet18) to rank (state, action) pairs toward the next milestone; repeat.
 *Pros:* a training-free variant exists; exact on visited states; interpretable.
-*Cons:* it only knows the frontier it has already explored — no *extrapolation* to goals it hasn't yet stumbled near.
+*Cons:* it only knows the frontier it has already explored - no *extrapolation* to goals it hasn't yet stumbled near.
 
 **(c) Learned neural world model + intrinsic exploration.** Learn a transition model from observed $(s, a, s')$, plan over that model, and prefer actions with high disagreement or information gain.
 *Pros:* it can predict beyond the exact states already visited and gives a compact action prior.
@@ -922,8 +922,8 @@ This table is more useful than a giant architecture diagram. It tells you what t
 
 This is the part you only learn by reading the forums, and it matters as much as the modeling:
 
-- **Submission gotchas that silently zero you out.** Call `env.make()` exactly once, on the main thread — calling it per-process (e.g., when parallelizing) opens a scorecard per process and scores **0**. Don't set `MAX_ACTIONS = ∞`: recordings balloon and you hit Kaggle's storage quota and fail (a *storage* failure, not a logic one). Budget your rollout length to the notebook runtime limit rather than assuming long interactive search is free.
-- **Is the human baseline visible to the agent?** There's an unresolved question (as of June 2026) about whether `environment_info.baseline_actions` — the per-level upper-median human action count $h_\ell$ from Section 4 — is readable during submission for the test games. If it is, an agent could target human efficiency *exactly*. The host hasn't confirmed whether this is intentional or usable. Treat it as unsettled.
+- **Submission gotchas that silently zero you out.** Call `env.make()` exactly once, on the main thread - calling it per-process (e.g., when parallelizing) opens a scorecard per process and scores **0**. Don't set `MAX_ACTIONS = ∞`: recordings balloon and you hit Kaggle's storage quota and fail (a *storage* failure, not a logic one). Budget your rollout length to the notebook runtime limit rather than assuming long interactive search is free.
+- **Is the human baseline visible to the agent?** There's an unresolved question (as of June 2026) about whether `environment_info.baseline_actions` (the per-level upper-median human action count $h_\ell$ from Section 4) is readable during submission for the test games. If it is, an agent could target human efficiency *exactly*. The host hasn't confirmed whether this is intentional or usable. Treat it as unsettled.
 - **The open-source "copy" dilemma is now observable, not hypothetical.** Duck was released, and public forks and light modifications quickly spread across the leaderboard. The host explicitly recommends copying a template or released submission as the fastest way to enter Milestone #2. That is good for baseline quality and awkward for attribution: a score alone no longer tells you whether a team discovered a method or changed a prompt in a public harness.
 - **High variance.** Even the same agent code scores differently run-to-run. The leaderboard is noisy near the top.
 
@@ -1107,11 +1107,11 @@ This is not a final solution. It is the shape of the solution I would trust: rec
 
 ## 10. What you actually get out of it
 
-- **Prizes** — milestone pools, a top-5 pool, and the (currently unreachable) grand prize.
-- **A separate Paper Prize track** rewards *methods*, not just scores — which fits a benchmark where the interesting contribution is an idea, not a leaderboard rank.
+- **Prizes** - milestone pools, a top-5 pool, and the (currently unreachable) grand prize.
+- **A separate Paper Prize track** rewards *methods*, not just scores - which fits a benchmark where the interesting contribution is an idea, not a leaderboard rank.
 - **Kaggle medals/ranking**, if that's part of your portfolio.
 - **Contribution to a genuinely open problem.** Public games are increasingly solvable, but hidden-game generalization under the Kaggle envelope remains near the floor. New general methods are still both wanted and visible.
-- **Positioning** at the intersection of RL, world-models, and program-induction — and the plain intellectual value of working on something nobody has solved.
+- **Positioning** at the intersection of RL, world-models, and program-induction - and the plain intellectual value of working on something nobody has solved.
 
 ## 11. My take
 

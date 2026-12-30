@@ -1,7 +1,7 @@
 quantum-phase:
   bundle: quantum
   title: {en: "Turn phase into a measurement", ko: "phase를 측정 확률로 바꾸기"}
-  note: {en: "Exact one-qubit H–phase–H calculation. The phase is relative; H is used for the concept and is not an independent kickmix submission instruction.", ko: "한 qubit의 H–phase–H를 정확하게 계산합니다. 상대 phase를 바꾸며, 여기서 H는 개념 설명용입니다. 독립 H는 kickmix 제출 instruction이 아닙니다."}
+  note: {en: "Exact one-qubit H-phase-H calculation. The phase is relative; H is used for the concept and is not an independent kickmix submission instruction.", ko: "한 qubit의 H-phase-H를 정확하게 계산합니다. 상대 phase를 바꾸며, 여기서 H는 개념 설명용입니다. 독립 H는 kickmix 제출 instruction이 아닙니다."}
 quantum-cleanup:
   bundle: quantum
   title: {en: "Keep the phase, clear the scratch", ko: "phase는 남기고 scratch는 비우기"}

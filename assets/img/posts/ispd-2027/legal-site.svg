@@ -92,7 +92,7 @@
 <path d="M308.0 264L322.0 278" stroke="#bd432d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <path d="M308.0 278L322.0 264" stroke="#bd432d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <text x="38" y="425" text-anchor="start" fill="#bd432d" font-size="19" font-weight="650">Row 2</text>
-<text x="120" y="425" text-anchor="start" fill="#142e45" font-size="19" font-weight="500">Sites 5–7 overlap U4.</text>
+<text x="120" y="425" text-anchor="start" fill="#142e45" font-size="19" font-weight="500">Sites 5-7 overlap U4.</text>
 <text x="38" y="463" text-anchor="start" fill="#007964" font-size="19" font-weight="650">Row 3</text>
-<text x="120" y="463" text-anchor="start" fill="#142e45" font-size="19" font-weight="500">Sites 4–6 fit the buffer.</text>
+<text x="120" y="463" text-anchor="start" fill="#142e45" font-size="19" font-weight="500">Sites 4-6 fit the buffer.</text>
 </svg>

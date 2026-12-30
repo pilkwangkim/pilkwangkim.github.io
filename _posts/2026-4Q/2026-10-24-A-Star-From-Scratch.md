@@ -19,13 +19,13 @@ image:
   hide_caption: true
 ---
 
-[Read in Korean]({{ site.baseurl }}/posts/A-Star-From-Scratch-KR/) · [Executable Python notebook]({{ site.baseurl }}/assets/notebooks/astar-from-scratch-en.ipynb)
+[Read in Korean]({{ site.baseurl }}/posts/A-Star-From-Scratch-KR/) / [Executable Python notebook]({{ site.baseurl }}/assets/notebooks/astar-from-scratch-en.ipynb)
 
 Walking straight toward a destination can be more expensive than taking a detour. Suppose a character spends one unit of effort to enter grass and five to enter mud. Crossing a strip of mud may take fewer steps than walking around it, yet cost more overall. The objective is the **sum of movement costs**, not the number of steps or how close the next tile looks.
 
 A\* combines the cost of reaching each candidate with an estimate of the cost still needed to reach the goal. It neither follows apparent closeness alone nor relies only on the cost accumulated so far.
 
-A\*—pronounced “A star”—organizes that decision around two numbers:
+A\* (pronounced “A star”) organizes that decision around two numbers:
 
 $$
 f(n)=g(n)+h(n).
@@ -53,7 +53,7 @@ $$
 
 $V$ is the set of states, also called vertices or nodes. $E$ is the set of allowed directed moves. $s$ is the start and $t$ the goal. An edge $(u,v)$ has cost $c(u,v)$. A two-way corridor can be represented by two directed edges; their costs need not be equal.
 
-These ingredients answer four separate questions: where can a search begin, what counts as success, what action can follow each state, and how much does that action cost? The code below tests equality with one goal. A puzzle may instead accept several states—for example, any jug configuration containing four liters. The goal test then checks a condition rather than equality with one complete configuration; the state and edge representation can stay the same. For heuristic search, the remaining-cost estimate must refer to the cheapest acceptable goal too.
+These ingredients answer four separate questions: where can a search begin, what counts as success, what action can follow each state, and how much does that action cost? The code below tests equality with one goal. A puzzle may instead accept several states, for example, any jug configuration containing four liters. The goal test then checks a condition rather than equality with one complete configuration; the state and edge representation can stay the same. For heuristic search, the remaining-cost estimate must refer to the cheapest acceptable goal too.
 
 A path $P=(v_0,v_1,\ldots,v_k)$ starts at $v_0=s$, ends at $v_k=t$, and follows an edge at every step. Its cost is
 
@@ -95,7 +95,7 @@ assert path_cost(graph, ["S", "A", "G"]) == 11
 assert path_cost(graph, ["S", "B", "C", "G"]) == 5
 ```
 
-`zip(path, path[1:])` pairs each state with the next one: S–B, B–C, C–G. Looking up each edge's cost and adding them computes the route cost; the last state has no following edge.
+`zip(path, path[1:])` pairs each state with the next one: S-B, B-C, C-G. Looking up each edge's cost and adding them computes the route cost; the last state has no following edge.
 
 An adjacency list stores outgoing edges rather than a full matrix of all possible vertex pairs. A grid can generate these neighbors on demand; it does not need an explicit dictionary containing the whole map.
 
@@ -114,7 +114,7 @@ Most search algorithms repeat the same broad operation:
 
 **Discovered** means encountered and recorded. **Expanded** means selected for processing and its outgoing edges examined. A state can be discovered long before expansion, and in some algorithms it can be expanded more than once. “Visited” is too ambiguous to use as a correctness argument without saying which of these events it means.
 
-The frontier is not the route taken by a moving character. It may simultaneously contain candidates from different branches. Expanding B after A does not assert that an edge A–B exists; it means that the computer has switched which unfinished candidate it is processing. The returned path must still follow the graph's edges.
+The frontier is not the route taken by a moving character. It may simultaneously contain candidates from different branches. Expanding B after A does not assert that an edge A-B exists; it means that the computer has switched which unfinished candidate it is processing. The returned path must still follow the graph's edges.
 
 Path reconstruction uses a `parent` dictionary. If `parent["C"] == "B"`, the currently recorded route reaches C from B. Starting at the goal and following parents gives the route backward:
 
@@ -160,7 +160,7 @@ assert dfs(graph, "S", "G") == ["S", "A", "G"]
 
 Read the stack with its top on the **right**. Initially it is `[S]`. Popping S and appending B, then A, produces `[B, A]`. Popping A discovers G and produces `[B, G]`. G is then popped and accepted; B never needs to be expanded. The processing order is S, A, G, while the returned route is S → A → G. They happen to match here, but exploration order and a returned route are not generally the same list.
 
-The test `v not in parent` marks discovery when pushing, so a cycle cannot keep adding the same state to this stack. This stack contains *pending candidates*, including sibling B, rather than exactly the current root-to-leaf route. A recursive DFS's call stack retains its active ancestors. Both can find reachability, but their stack contents—and on graphs with cross-links, their recorded parent trees—need not be identical.
+The test `v not in parent` marks discovery when pushing, so a cycle cannot keep adding the same state to this stack. This stack contains *pending candidates*, including sibling B, rather than exactly the current root-to-leaf route. A recursive DFS's call stack retains its active ancestors. Both can find reachability, but their stack contents (and on graphs with cross-links, their recorded parent trees) need not be identical.
 
 DFS finds *a* route on a finite graph if one exists, but the first route can be arbitrarily expensive. The code never compares edge costs. Changing the order of S's neighbors can change its answer from cost 11 to cost 5 without changing the graph itself.
 
@@ -528,7 +528,7 @@ Such a state is called **settled**: its recorded cost is now final. Before remov
 
 Suppose the removed state $u$ had a cheaper route that we had not completed. Along that route there would be a first not-yet-settled state $x$ whose predecessor was settled. Expanding that predecessor would already have generated an entry for $x$ with cost no larger than the cheap route to $u$, because all remaining edge costs are nonnegative. That entry would have to be removed before $u$, contradicting the choice of $u$.
 
-Thus the goal is safe to accept when its valid minimum-cost entry is removed—not when any edge first reaches it. In the running example, expanding A discovers the goal at cost 11. B and C still lead to a better entry at cost 5.
+Thus the goal is safe to accept when its valid minimum-cost entry is removed, not when any edge first reaches it. In the running example, expanding A discovers the goal at cost 11. B and C still lead to a better entry at cost 5.
 
 ### 6.2 Why are old heap entries left in place?
 
@@ -538,11 +538,11 @@ The array backing a heap is **not** a fully sorted list. Only the minimum is gua
 
 ### 6.3 Plan a delivery: fewer roads, more minutes
 
-Eight stops are joined by roads whose labels give travel times in minutes. The direct A–H road takes 18 minutes. The upper A–B–C–H route takes 12. The lower A–D–E–F–G–H route takes 10, despite using more roads. Coordinates only arrange the drawing; they do not determine travel time.
+Eight stops are joined by roads whose labels give travel times in minutes. The direct A-H road takes 18 minutes. The upper A-B-C-H route takes 12. The lower A-D-E-F-G-H route takes 10, despite using more roads. Coordinates only arrange the drawing; they do not determine travel time.
 
 {% include interactive/article-lab.html id="search-dijkstra-delivery" %}
 
-Click connected stops to plan your delivery before comparing with Dijkstra. Then introduce traffic or close a bridge. Does the route you chose remain optimal? A route can remain legal after traffic changes while becoming more expensive than an alternative. With the lower roads tripled in cost, the upper route wins at 12 minutes. Closing E–F also makes a 12-minute route optimal; isolating H makes delivery impossible.
+Click connected stops to plan your delivery before comparing with Dijkstra. Then introduce traffic or close a bridge. Does the route you chose remain optimal? A route can remain legal after traffic changes while becoming more expensive than an alternative. With the lower roads tripled in cost, the upper route wins at 12 minutes. Closing E-F also makes a 12-minute route optimal; isolating H makes delivery impossible.
 
 During the solver trace, distinguish “H has a number next to it” from “H has been removed as the cheapest valid candidate.” The first is only a discovered route; the second is the certificate needed to stop.
 
@@ -724,7 +724,7 @@ The proof does not say that *every* expanded state had its optimal prefix cost. 
 <details markdown="1">
 <summary>Why finite graphs and strict updates matter</summary>
 
-With a finite graph and nonnegative costs, strict improvements prevent endless equal-cost updates around zero-cost cycles. The algorithms can exhaust all reachable candidates and report no route. In an infinite state space, completeness needs additional assumptions—commonly finite branching and a positive lower bound $\epsilon$ on step cost, so only finitely many relevant paths fit under a finite cost threshold. A finite-grid demo is not a proof of termination in every infinite planning problem.
+With a finite graph and nonnegative costs, strict improvements prevent endless equal-cost updates around zero-cost cycles. The algorithms can exhaust all reachable candidates and report no route. In an infinite state space, completeness needs additional assumptions, commonly finite branching and a positive lower bound $\epsilon$ on step cost, so only finitely many relevant paths fit under a finite cost threshold. A finite-grid demo is not a proof of termination in every infinite planning problem.
 
 </details>
 
@@ -806,7 +806,7 @@ The first two runs agree for different reasons. The first stops before inspectin
 
 {% include interactive/article-lab.html id="search-astar-detective" %}
 
-Choose the admissible-but-inconsistent preset and predict the next popped state before each step. Leave reopening enabled first, then disable it and replay the same graph. A is expanded at cost 3 before B improves it to 2. With reopening, the answer is 5; with permanent closing, it is 6. The graph and objective have not changed—only whether a better prefix is allowed to propagate.
+Choose the admissible-but-inconsistent preset and predict the next popped state before each step. Leave reopening enabled first, then disable it and replay the same graph. A is expanded at cost 3 before B improves it to 2. With reopening, the answer is 5; with permanent closing, it is 6. The graph and objective have not changed - only whether a better prefix is allowed to propagate.
 
 Next choose the overestimated preset. It assigns B a remaining-cost estimate of 8 even though the true value is 4. A\* can now accept the cost-6 goal before exploring B, even with reopening enabled. Reopening repairs the closed-set mistake; it does not repair a heuristic that overestimates.
 
@@ -1068,7 +1068,7 @@ Switch to eight directions and inspect the heuristic selection. The lab restrict
 
 ### 11.4 Sliding tiles: A\* on a graph you cannot draw all at once
 
-Move a numbered tile into the adjacent blank until the board reads 1 through 8, with the blank last. A state is all nine entries in row-major order; an edge swaps the blank with one neighboring tile. Every swap costs one. The board's nine visible squares are **not** the nine graph states—the whole arrangement is one state.
+Move a numbered tile into the adjacent blank until the board reads 1 through 8, with the blank last. A state is all nine entries in row-major order; an edge swaps the blank with one neighboring tile. Every swap costs one. The board's nine visible squares are **not** the nine graph states - the whole arrangement is one state.
 
 “Row-major” means reading the top row left to right, then the middle row, then the bottom row. For example, `(1, 2, 3, 4, 5, 6, 7, 0, 8)` uses 0 for the blank. Moving tile 8 left produces the goal arrangement. Both the old and new arrangements are single vertices; the swap is the edge between them. Since every edge costs one, BFS would also find a shortest solution. A\* uses the tile estimate to prioritize promising arrangements instead of processing the entire distance layer indiscriminately.
 
@@ -1113,7 +1113,8 @@ In the one-move-away board, counting both tile 8 and the blank would give 2 alth
 
 </details>
 
-## 12. What A\* saves—and what it cannot promise
+## 12. What A\* saves - and what it cannot promise
+{: id="12-what-a-savesand-what-it-cannot-promise"}
 
 ### 12.1 The optimal-cost boundary
 
@@ -1405,7 +1406,7 @@ Ordinary A\* keeps many alternatives so that it can compare them later. When tha
 
 ### Reasons not to choose A\*
 
-Use BFS when all edge costs are equal and the graph is modest. Use Dijkstra when no useful heuristic exists or many destinations need distances from one start. On a directed acyclic graph, a topological-order shortest-path algorithm can be simpler and supports negative edges. For general negative edges use a suitable algorithm such as Bellman–Ford, with negative-cycle handling. If multiple agents must avoid one another, independent single-agent A\* routes do not solve their joint coordination problem.
+Use BFS when all edge costs are equal and the graph is modest. Use Dijkstra when no useful heuristic exists or many destinations need distances from one start. On a directed acyclic graph, a topological-order shortest-path algorithm can be simpler and supports negative edges. For general negative edges use a suitable algorithm such as Bellman-Ford, with negative-cycle handling. If multiple agents must avoid one another, independent single-agent A\* routes do not solve their joint coordination problem.
 
 ## 17. Questions worth answering before calling an implementation correct
 

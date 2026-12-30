@@ -19,7 +19,7 @@ image:
   hide_caption: true
 ---
 
-[Read in Korean]({{ site.baseurl }}/posts/Galois-Theory-From-Scratch-KR/) · [Executable Python notebook]({{ site.baseurl }}/assets/notebooks/galois-from-scratch-en.ipynb) · [Permutation-group Python code]({{ site.baseurl }}/assets/code/galois-reference.py)
+[Read in Korean]({{ site.baseurl }}/posts/Galois-Theory-From-Scratch-KR/) / [Executable Python notebook]({{ site.baseurl }}/assets/notebooks/galois-from-scratch-en.ipynb) / [Permutation-group Python code]({{ site.baseurl }}/assets/code/galois-reference.py)
 
 For $ax^2+bx+c=0$ with $a\ne0$, the quadratic formula is familiar:
 
@@ -61,7 +61,7 @@ $$
 
 are radical expressions over $\mathbb Q$. A decimal such as $1.4405003973$ is rational, but it is only an approximation to a particular irrational root. An infinite convergent sequence of rational approximations is not one finite radical expression.
 
-A polynomial is **solvable by radicals over $F$** when all its roots can be obtained this way. The **Abel–Ruffini theorem** rules out a radical formula that works for every **quintic**, meaning a degree-$5$ polynomial. It does not rule out formulas for particular quintics, numerical algorithms, convergent series, or expressions that allow other kinds of functions as additional operations. For instance, $x^5-2=0$ is solvable by radicals.
+A polynomial is **solvable by radicals over $F$** when all its roots can be obtained this way. The **Abel-Ruffini theorem** rules out a radical formula that works for every **quintic**, meaning a degree-$5$ polynomial. It does not rule out formulas for particular quintics, numerical algorithms, convergent series, or expressions that allow other kinds of functions as additional operations. For instance, $x^5-2=0$ is solvable by radicals.
 
 The important step is admitting a number that was not available before. Starting with rational numbers, $\sqrt3$ is new; once it is admitted, ordinary arithmetic also gives $2+\sqrt3$ and $1/(2+\sqrt3)=2-\sqrt3$. Admitting $\sqrt{2+\sqrt3}$ may enlarge the available numbers again. A field extension records exactly what becomes available after each such step, including all the consequences of ordinary arithmetic.
 
@@ -202,7 +202,7 @@ For $\alpha=\sqrt2$, the successive powers begin $1,\alpha,2,2\alpha,4,\ldots$. 
 
 An element $\alpha$ is **algebraic over $F$** if it satisfies a nonzero polynomial with coefficients in $F$; $\sqrt2$ is algebraic over $\mathbb Q$ because it satisfies $x^2-2=0$. Write $F[x]$ for the set of all polynomials with coefficients in $F$. A polynomial equation is a linear dependence among $1,\alpha,\alpha^2,\ldots$.
 
-A polynomial is **monic** when its leading coefficient—the coefficient of its highest power—is $1$. Dividing $2x^2-4$ by its leading coefficient gives the monic polynomial $x^2-2$. Among the polynomials that become zero at $\alpha$, there is a unique monic one of smallest degree, its **minimal polynomial** $m_\alpha(x)$. For $\alpha=\sqrt2$, this is $x^2-2$, not $x^4-4$: the latter also vanishes at $\alpha$, but has higher degree.
+A polynomial is **monic** when its leading coefficient (the coefficient of its highest power) is $1$. Dividing $2x^2-4$ by its leading coefficient gives the monic polynomial $x^2-2$. Among the polynomials that become zero at $\alpha$, there is a unique monic one of smallest degree, its **minimal polynomial** $m_\alpha(x)$. For $\alpha=\sqrt2$, this is $x^2-2$, not $x^4-4$: the latter also vanishes at $\alpha$, but has higher degree.
 
 A positive-degree polynomial is **irreducible over $F$** if it cannot be written as a product of two positive-degree polynomials in $F[x]$; if it can, it is **reducible**. The field matters: $x^2-2$ is irreducible over $\mathbb Q$, but factors as $(x-\sqrt2)(x+\sqrt2)$ over $\mathbb Q(\sqrt2)$. A minimal polynomial is irreducible: otherwise a smaller factor would already vanish at $\alpha$.
 
@@ -343,7 +343,7 @@ A splitting field of a polynomial over $\mathbb Q$ is a finite Galois extension.
 
 A **bijection** is a function that reaches every output exactly once: it neither merges two inputs nor misses any output, so it can be reversed. Conjugation in $\mathbb Q(\sqrt2)$ is an example, since applying the same sign change again undoes it.
 
-An **$F$-automorphism** of $L$ is a bijection $\sigma:L\to L$ that fixes every element of $F$—that is, $\sigma(c)=c$ for every $c\in F$—and preserves arithmetic:
+An **$F$-automorphism** of $L$ is a bijection $\sigma:L\to L$ that fixes every element of $F$ (that is, $\sigma(c)=c$ for every $c\in F$) and preserves arithmetic:
 
 $$
 \begin{aligned}
@@ -728,7 +728,7 @@ A coset multiplication must not depend on which **representative**, or member of
 
 The operation $h\mapsto ghg^{-1}$ is **group conjugation**. For a permutation, it relabels the action of $h$: for instance, $(123)(12)(132)=(23)$. More generally, $g(ab)g^{-1}=(g(a)\,g(b))$. This is different from complex conjugation $z\mapsto\bar z$: one acts on group elements, while the other is a particular map on numbers.
 
-Our $V_4$ example is abelian, so $ghg^{-1}=h$; for instance, $\tau\sigma\tau^{-1}=\sigma$. Thus $H$ is normal. The same argument does not work in an arbitrary nonabelian group. The notation $H\triangleleft G$ means “$H$ is normal in $G$.” For a finite Galois extension, the exact field–group statement is
+Our $V_4$ example is abelian, so $ghg^{-1}=h$; for instance, $\tau\sigma\tau^{-1}=\sigma$. Thus $H$ is normal. The same argument does not work in an arbitrary nonabelian group. The notation $H\triangleleft G$ means “$H$ is normal in $G$.” For a finite Galois extension, the exact field-group statement is
 
 $$
 \begin{gathered}
@@ -959,11 +959,11 @@ Also $\sum_jP_j=I$: summing the coefficients of $\sigma^k$ gives $1$ for $k=0$ a
 
 ## 12. Why degrees two, three, and four behave differently
 
-A **transposition** exchanges two labels and leaves the others fixed: $(12)$ swaps $1$ and $2$. Every permutation can be built from such swaps. For instance, $(123)=(12)(23)$ uses two: applying the right-hand swap first sends $1\to2$, $2\to3$, and $3\to1$. A permutation is **even** if it uses an even number of swaps, and **odd** otherwise. This number is not unique—two identical swaps can always be inserted—but its parity is.
+A **transposition** exchanges two labels and leaves the others fixed: $(12)$ swaps $1$ and $2$. Every permutation can be built from such swaps. For instance, $(123)=(12)(23)$ uses two: applying the right-hand swap first sends $1\to2$, $2\to3$, and $3\to1$. A permutation is **even** if it uses an even number of swaps, and **odd** otherwise. This number is not unique (two identical swaps can always be inserted), but its parity is.
 
 The determinant explains why. Give the labels formal basis vectors $e_1,\ldots,e_n$. The **permutation matrix** $P_\pi$ sends $e_i$ to $e_{\pi(i)}$: its columns are the same basis vectors in a different order. For $(12)$, the columns $e_1,e_2$ are exchanged, so its determinant is $-1$. For $(123)$, the first three columns are $e_2,e_3,e_1$, obtained by two exchanges, so the determinant is $+1$. These vectors represent labels, not the positions or numerical values of the roots.
 
-Matrix multiplication matches composition, and determinants multiply. Thus any decomposition of the same permutation into $k$ swaps gives the same value $\det P_\pi=(-1)^k$. This **sign** distinguishes even from odd permutations without depending on the chosen swaps. The even permutations form the **alternating group** $A_n$: identity, products, and inverses all have determinant $+1$. In the language of section 9, $A_n$ is the kernel of the sign map—the permutations sent to $+1$.
+Matrix multiplication matches composition, and determinants multiply. Thus any decomposition of the same permutation into $k$ swaps gives the same value $\det P_\pi=(-1)^k$. This **sign** distinguishes even from odd permutations without depending on the chosen swaps. The even permutations form the **alternating group** $A_n$: identity, products, and inverses all have determinant $+1$. In the language of section 9, $A_n$ is the kernel of the sign map, the permutations sent to $+1$.
 
 For $n\ge2$, composing with one fixed transposition pairs every even permutation with an odd one. Exactly half of the $n!$ permutations are therefore even: $A_3$ has $3$ elements, $A_4$ has $12$, and $A_5$ has $60$. These are the subgroup orders in the derived series.
 
@@ -984,7 +984,7 @@ Here the $V_4$ inside $S_4$ is the double-transposition subgroup $\lbrace e,(12)
 
 The independent sign changes also form a Klein four-group, but they give a different subgroup of $S_4$. Label the roots $\sqrt2,-\sqrt2,\sqrt3,-\sqrt3$ as $1,2,3,4$ in that order. The sign changes give $\lbrace e,(12),(34),(12)(34)\rbrace$. This subgroup contains the transposition $(12)$ but omits $(13)$, its conjugate under the exchange of labels $2$ and $3$. Hence it is not normal in $S_4$.
 
-The successive quotient orders in the $S_4$ chain are $24/12=2$, $12/4=3$, and $4/1=4$. The last group $V_4$ is abelian, not cyclic: repeating any one nonidentity element gives only that element and $e$. Inserting the subgroup $\lbrace e,(12)(34)\rbrace$ splits this last part into two order-$2$ quotients. Thus only cyclic stages of orders $2$ and $3$ are needed. By the radical–solvability correspondence, these are square-root and cube-root stages, which explains why quartic formulas need no genuinely new type of radical.
+The successive quotient orders in the $S_4$ chain are $24/12=2$, $12/4=3$, and $4/1=4$. The last group $V_4$ is abelian, not cyclic: repeating any one nonidentity element gives only that element and $e$. Inserting the subgroup $\lbrace e,(12)(34)\rbrace$ splits this last part into two order-$2$ quotients. Thus only cyclic stages of orders $2$ and $3$ are needed. By the radical-solvability correspondence, these are square-root and cube-root stages, which explains why quartic formulas need no genuinely new type of radical.
 
 ### Three pairings explain the cubic step in a quartic
 
@@ -1228,7 +1228,7 @@ Arithmetic **modulo $5$** keeps only the remainder after division by $5$, chosen
 
 Reducing an integer polynomial means replacing each coefficient by its remainder. Addition and multiplication still respect polynomial identities: if $A B=F$ before reduction, the reduced polynomials still satisfy that identity. For (54), all terms except $x^5$ disappear. The bar over a polynomial below denotes its coefficient-by-coefficient reduction, not complex conjugation.
 
-Suppose that this monic polynomial—one with leading coefficient $1$—had a rational factorization. **Gauss's lemma**, justified in the separate box below, would give monic integer factors $A(x),B(x)$ of positive degree. Their leading coefficients remain $1$ after reduction, so their degrees do not drop. Reducing the factorization gives
+Suppose that this monic polynomial (one with leading coefficient $1$) had a rational factorization. **Gauss's lemma**, justified in the separate box below, would give monic integer factors $A(x),B(x)$ of positive degree. Their leading coefficients remain $1$ after reduction, so their degrees do not drop. Reducing the factorization gives
 
 $$
 \overline A(x)\,\overline B(x)=x^5.
@@ -1312,7 +1312,7 @@ A **path** follows consecutive edges. A **connected component** contains all ver
 
 An element of $G$ consistently renames all vertices and edges, so it takes an entire connected component onto another component. Transitivity lets us send a vertex in any component to a vertex in any other; all components must therefore have the same size. Five vertices can form either one component of size $5$ or five components of size $1$, because $5$ is prime. The known edge rules out the latter. For a composite number such as $6$, equal components of size $2$ or $3$ would also be possible; the prime-degree assumption is doing real work.
 
-In a connected graph, edge swaps can exchange even nonadjacent vertices. For a path $1$–$2$–$3$, the product $(12)(23)(12)=(13)$ exchanges the endpoints and leaves the middle vertex fixed; as before, products act rightmost first. Repeating this along paths gives every transposition, and transpositions generate every permutation.
+In a connected graph, edge swaps can exchange even nonadjacent vertices. For a path $1$-$2$-$3$, the product $(12)(23)(12)=(13)$ exchanges the endpoints and leaves the middle vertex fixed; as before, products act rightmost first. Repeating this along paths gives every transposition, and transpositions generate every permutation.
 
 <details markdown="1">
 <summary>The conjugate-edge graph argument in full</summary>
@@ -1421,7 +1421,7 @@ W_k=\frac{W}{2^k},\\
 \tag{62}
 $$
 
-For these intervals the root is unique because the function moves strictly in one direction. The code uses exact rational endpoints rather than finite-precision floating-point approximations. Its sign decisions and interval-width bound therefore do not depend on roundoff—the error introduced by storing numbers with only a fixed number of digits.
+For these intervals the root is unique because the function moves strictly in one direction. The code uses exact rational endpoints rather than finite-precision floating-point approximations. Its sign decisions and interval-width bound therefore do not depend on roundoff, the error introduced by storing numbers with only a fixed number of digits.
 
 The printed error bound applies to the displayed 12-decimal value, not just the exact midpoint. It adds the display's rounding error to the interval half-width, then rounds the bound upward in units of $10^{-15}$.
 
@@ -1499,7 +1499,7 @@ The library's permutation multiplication convention need not match the explicit 
 
 ## 17. Exercises: distinguish the exact obstruction
 
-The questions use only the distinctions already established: a finite formula versus successive approximations; preserving linear combinations versus preserving products; and shrinking a derived series versus merely being nonabelian. For the field–subgroup question, recall that fixing more numbers permits fewer automorphisms. No additional theorem or symbolic-algebra package is needed.
+The questions use only the distinctions already established: a finite formula versus successive approximations; preserving linear combinations versus preserving products; and shrinking a derived series versus merely being nonabelian. For the field-subgroup question, recall that fixing more numbers permits fewer automorphisms. No additional theorem or symbolic-algebra package is needed.
 
 <details markdown="1">
 <summary>Printable quiz inputs</summary>
@@ -1516,7 +1516,7 @@ The questions use only the distinctions already established: a finite formula ve
 
 {% include interactive/article-lab.html id="galois-quiz" %}
 
-The five questions test finite radicals versus approximation, linearity versus multiplicativity, allowed root permutations, reversed field–subgroup inclusion, and nonabelian versus nonsolvable groups. Each option has its own explanation. Previous/Next preserves choices; Reset starts over.
+The five questions test finite radicals versus approximation, linearity versus multiplicativity, allowed root permutations, reversed field-subgroup inclusion, and nonabelian versus nonsolvable groups. Each option has its own explanation. Previous/Next preserves choices; Reset starts over.
 
 ### Coding exercise: generators are not the generated group
 
@@ -1592,7 +1592,7 @@ The tests check seven specific groups. The proof that the procedure decides solv
 
 A field extension adds numbers while preserving arithmetic. Its vector-space dimension counts the independent coordinates needed to describe them. A Galois group records root exchanges compatible with all relations over the base field; an arbitrary permutation need not respect those relations.
 
-Radicals can resolve abelian symmetry in successive stages. For degrees at most four, the symmetric groups—and all their subgroups—admit such a resolution. In $S_5$, commutators leave $A_5$, and commutators inside $A_5$ produce $A_5$ again.
+Radicals can resolve abelian symmetry in successive stages. For degrees at most four, the symmetric groups (and all their subgroups) admit such a resolution. In $S_5$, commutators leave $A_5$, and commutators inside $A_5$ produce $A_5$ again.
 
 The quintic $x^5-5x+1$ realizes that obstruction. Its roots are well-defined algebraic numbers and can be approximated to any chosen accuracy. What cannot exist is a finite expression for them using only rational starting values, arithmetic, and radicals.
 

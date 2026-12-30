@@ -91,7 +91,7 @@
     let seed = 731, history = [], cursor = 0, reference = null, selected = 0, message = '';
     const names = { wheat: ctx.text('Wheat', '밀'), carrot: ctx.text('Carrot', '당근'), tomato: ctx.text('Tomato', '토마토') };
     const seedControl = ctx.control('World seed', '월드 시드', { type: 'number', value: seed, min: 1, max: 99999, step: 1 });
-    const cropControl = ctx.control('Seed to plant · cost / growth days', '심을 작물 · 비용 / 성장일', { type: 'select', value: 'wheat', options: Object.entries(CROPS).map(([name, crop]) => ({ value: name, en: names[name] + ' · ' + crop.cost + ' / ' + crop.growth, ko: names[name] + ' · ' + crop.cost + ' / ' + crop.growth })) });
+    const cropControl = ctx.control('Seed (cost / days to grow)', '심을 작물 (비용 / 성장일)', { type: 'select', value: 'wheat', options: Object.entries(CROPS).map(([name, crop]) => ({ value: name, en: names[name] + ', ' + crop.cost + ' / ' + crop.growth, ko: names[name] + ', ' + crop.cost + ' / ' + crop.growth })) });
     const rewind = ctx.control('Return to a morning', '이전 날 아침으로 돌아가기', { value: 0, min: 0, max: 0, step: 1 });
     const controls = ctx.el('div', { class: 'fg-actions' }); ctx.ui.append(controls);
     function button(en, ko, handler) { const node = ctx.button(en, ko, handler); controls.append(node); return node; }
@@ -114,12 +114,12 @@
     }
     const plant = button('Plant', '파종', () => act({ type: 'plant', plot: selected, crop: cropControl.value }));
     const water = button('Water', '물 주기', () => act({ type: 'water', plot: selected }));
-    const harvest = button('Harvest & sell', '수확·판매', () => act({ type: 'harvest', plot: selected }));
+    const harvest = button('Harvest & sell', '수확 후 판매', () => act({ type: 'harvest', plot: selected }));
     const hire = button('Hire today', '오늘 일꾼 고용', () => act({ type: 'hire' }));
     const end = button('End day →', '하루 마치기 →', () => act({ type: 'end' })); end.classList.add('fg-end');
     const undo = button('Undo action', '한 행동 되돌리기', () => { if (cursor > 0) cursor -= 1; message = ''; render(); });
-    const keep = button('Keep path & restart', '경로 보관·다시 시작', () => { reference = { seed, actions: history.slice(0, cursor).map(cleanAction) }; history = []; cursor = 0; message = ''; render(); }); keep.classList.add('fg-keep');
-    const dayMetric = ctx.metric('Day / season', '날짜 / 시즌'), cashMetric = ctx.metric('Cash · change from 60', '현금 · 초기 60 대비'), laborMetric = ctx.metric('Actions remaining', '남은 작업'), compareMetric = ctx.metric('Same morning vs kept path', '같은 아침의 보관 경로 대비');
+    const keep = button('Keep path & restart', '경로 저장 후 다시 시작', () => { reference = { seed, actions: history.slice(0, cursor).map(cleanAction) }; history = []; cursor = 0; message = ''; render(); }); keep.classList.add('fg-keep');
+    const dayMetric = ctx.metric('Day / season', '날짜 / 시즌'), cashMetric = ctx.metric('Cash (change from 60)', '현금 (초기 60 대비)'), laborMetric = ctx.metric('Actions remaining', '남은 작업'), compareMetric = ctx.metric('Same morning vs kept path', '같은 아침의 보관 경로 대비');
     const overview = ctx.el('p', { class: 'fg-overview' }), prices = ctx.el('p', { class: 'fg-prices' });
     const grid = ctx.el('div', { class: 'fg-grid', role: 'group', 'aria-label': ctx.text('Choose one of four plots', '네 밭 중 하나 선택') });
     const tiles = Array.from({ length: 4 }, (_, i) => {
@@ -144,9 +144,9 @@
         if (match !== null) previousMorning = replay(seed, reference.actions, match).cash;
       }
       const thisMorning = state.day ? state.ledger.filter(e => e.type === 'end').at(-1).cash : INITIAL_CASH;
-      compareMetric.textContent = previousMorning === null ? '—' : (thisMorning - previousMorning >= 0 ? '+' : '') + (thisMorning - previousMorning);
-      overview.textContent = finished ? ctx.text('Season closed: only cash counts; unharvested crops have no salvage value.', '시즌 종료: 현금만 남고, 수확하지 못한 작물은 잔존가치가 없습니다.') : ctx.text('Today: ', '오늘: ') + (weather.rain ? ctx.text('rain · all plots watered', '비 · 모든 밭에 물 공급') : ctx.text('dry · water to advance growth', '건조 · 물을 줘야 성장'));
-      prices.textContent = ctx.text('Today’s unit sale prices: ', '오늘의 단위 판매가: ') + Object.keys(CROPS).map(c => names[c] + ' ' + weather.prices[c]).join(' · ');
+      compareMetric.textContent = previousMorning === null ? '-' : (thisMorning - previousMorning >= 0 ? '+' : '') + (thisMorning - previousMorning);
+      overview.textContent = finished ? ctx.text('Season closed: only cash counts; unharvested crops have no salvage value.', '시즌 종료: 현금만 남고, 수확하지 못한 작물은 잔존가치가 없습니다.') : ctx.text('Today: ', '오늘: ') + (weather.rain ? ctx.text('rain, all plots watered', '비 (모든 밭에 물 공급)') : ctx.text('dry, water to advance growth', '건조 (물을 줘야 성장)'));
+      prices.textContent = ctx.text('Today’s unit sale prices: ', '오늘의 단위 판매가: ') + Object.keys(CROPS).map(c => names[c] + ' ' + weather.prices[c]).join(', ');
       tiles.forEach((node, i) => {
         const tile = state.plots[i], ready = tile && tile.progress >= tile.nextYield;
         node.setAttribute('aria-pressed', String(i === selected)); node.dataset.ripe = String(Boolean(ready));
@@ -156,7 +156,7 @@
       });
       const currentLine = cashLine(state), pastLine = past ? cashLine(past) : [];
       const allValues = currentLine.concat(pastLine).map(p => p[1]);
-      chart.replaceChildren(ctx.plot({ x: [0, DAYS], y: [0, Math.max(80, ...allValues) * 1.08], xTicks: [0, 2, 4, 6, 8, 10], xLabel: ctx.text('Morning, starting at 0', '0부터 센 아침'), yLabel: ctx.text('Cash (coins)', '현금 (코인)'), series: [{ points: currentLine, color: 'blue', label: ctx.text('Current path', '현재 경로') }, ...(past ? [{ points: pastLine, color: 'gold', dash: true, label: ctx.text('Kept path · same seed', '보관 경로 · 같은 시드') }] : [])] }));
+      chart.replaceChildren(ctx.plot({ x: [0, DAYS], y: [0, Math.max(80, ...allValues) * 1.08], xTicks: [0, 2, 4, 6, 8, 10], xLabel: ctx.text('Morning, starting at 0', '0부터 센 아침'), yLabel: ctx.text('Cash (coins)', '현금 (코인)'), series: [{ points: currentLine, color: 'blue', label: ctx.text('Current path', '현재 경로') }, ...(past ? [{ points: pastLine, color: 'gold', dash: true, label: ctx.text('Kept path (same seed)', '보관 경로 (같은 시드)') }] : [])] }));
       const daily = Array.from({ length: state.day + Number(!finished) }, (_, day) => {
         const rows = state.ledger.filter(e => e.day === day), spend = rows.filter(e => e.change < 0).reduce((s, e) => s - e.change, 0), sales = rows.filter(e => e.change > 0).reduce((s, e) => s + e.change, 0);
         const balance = rows.length ? rows.at(-1).cash : day === 0 ? INITIAL_CASH : state.ledger.filter(e => e.type === 'end' && e.day === day - 1).at(-1).cash;
@@ -166,7 +166,7 @@
       ledgerBody.replaceChildren(ctx.table([ctx.text('Day', '날짜'), ctx.text('Weather', '날씨'), ctx.text('Spent', '지출'), ctx.text('Sales', '매출'), ctx.text('Cash', '현금')], daily));
       [plant, water, harvest, hire, end].forEach(node => { node.disabled = finished; });
       undo.disabled = cursor === 0; keep.disabled = cursor === 0;
-      hire.textContent = ctx.text('Hire today', '오늘 일꾼 고용') + ' · ' + (state.hires < MAX_HIRES ? [1, 1, 2][state.hires] : ctx.text('limit', '한도'));
+      hire.textContent = ctx.text('Hire today', '오늘 일꾼 고용') + ', ' + (state.hires < MAX_HIRES ? [1, 1, 2][state.hires] : ctx.text('limit', '한도'));
       ctx.status.textContent = message || ctx.text('Select a plot, then act. Planting includes today’s water; each plot action uses one work unit. Rewind before changing a decision to keep the old path for comparison.', '밭을 선택한 뒤 행동하세요. 파종에는 당일 물 주기가 포함되며, 밭 작업마다 작업 1회를 씁니다. 이전으로 돌아가 결정을 바꾸면 기존 경로가 비교용으로 보관됩니다.');
     }
     rewind.addEventListener('input', () => {

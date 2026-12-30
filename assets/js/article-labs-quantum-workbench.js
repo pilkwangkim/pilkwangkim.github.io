@@ -160,7 +160,7 @@
       ctx.button('Clear circuit', '회로 비우기', () => { circuit = []; selected.value = '0'; step.value = '0'; message = ''; render(); });
       const actions = ctx.el('div', { class: 'qw-actions', role: 'group', 'aria-label': ctx.text('Edit selected gate', '선택 gate 편집') });
       ctx.ui.querySelectorAll(':scope > .al-button').forEach(button => actions.append(button));
-      const probeControls = ctx.el('details', { class: 'qw-probe' }, ctx.el('summary', {}, ctx.text('Options, state & solution', '추가 설정 · 상태 · 풀이')));
+      const probeControls = ctx.el('details', { class: 'qw-probe' }, ctx.el('summary', {}, ctx.text('Options, state & solution', '추가 설정, 상태, 풀이')));
       [selected, input, step, reveal].forEach(control => probeControls.append(control.closest('.al-control')));
       ctx.ui.append(actions, probeControls);
       function amplitude(a) { const clean = v => Math.abs(v) < 1e-10 ? 0 : v; return `${ctx.format(clean(a[0]), 3)} ${clean(a[1]) < 0 ? '−' : '+'} ${ctx.format(Math.abs(clean(a[1])), 3)}i`; }
@@ -172,7 +172,7 @@
         const slot = Number(selected.value); left.disabled = slot <= 0 || slot >= circuit.length; right.disabled = slot >= circuit.length - 1;
         const r = compare(circuit, puzzle.target, puzzle.n, puzzle.data), solved = r.equivalent && circuit.length <= puzzle.budget;
         count.textContent = `${circuit.length} / ≤${puzzle.budget}`;
-        verdict.textContent = ctx.text(r.equivalent ? (solved ? 'Solved' : 'Equivalent; shorten it') : 'Counterexample found', r.equivalent ? (solved ? '성공' : '동일한 동작 · 더 줄이기') : '반례 있음'); scratch.textContent = ctx.format(r.leakage, 4);
+        verdict.textContent = ctx.text(r.equivalent ? (solved ? 'Solved' : 'Equivalent; shorten it') : 'Counterexample found', r.equivalent ? (solved ? '성공' : '동작이 같습니다. 더 줄여 보세요.') : '반례 있음'); scratch.textContent = ctx.format(r.leakage, 4);
         ctx.root.dataset.puzzle = puzzle.id; ctx.root.dataset.equivalent = String(r.equivalent); ctx.root.dataset.solved = String(solved); ctx.root.dataset.gateCount = String(circuit.length);
         const heading = ctx.el('p', { class: 'qw-goal' }, ctx.text(...puzzle.instruction));
         const slots = ctx.el('div', { class: 'qw-circuit', role: 'group', 'aria-label': ctx.text('Editable circuit, left to right', '왼쪽에서 오른쪽으로 적용하는 편집 회로') });

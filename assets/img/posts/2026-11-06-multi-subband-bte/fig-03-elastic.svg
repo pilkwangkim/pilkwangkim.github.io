@@ -4,7 +4,7 @@
 <defs><marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 11 6 L 1 11 Z" fill="context-stroke"/></marker></defs>
 <rect width="1200" height="760" fill="#fbfcfb"/>
 <text x="30.00" y="46.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="32" font-weight="500" fill="#203649" text-anchor="start">Elastic inter-subband scattering</text>
-<text x="30.00" y="88.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#657887" text-anchor="start">E = 130 meV · W = 10 nm · H = 8 nm</text>
+<text x="30.00" y="88.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#657887" text-anchor="start">E = 130 meV, W = 10 nm, H = 8 nm</text>
 <text x="80.00" y="145.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="500" fill="#203649" text-anchor="start">(a) Equal-total-energy states</text>
 <text x="835.00" y="145.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="500" fill="#203649" text-anchor="start">(b) Energy accounting</text>
 <line x1="95.00" y1="550.00" x2="760.00" y2="550.00" stroke="#e3e9ec" stroke-width="1.2"/>

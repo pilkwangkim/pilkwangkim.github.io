@@ -146,14 +146,14 @@ main h1, .content h2, .content h3, .content h4 { word-break: keep-all; overflow-
 
 </style>
 
-[이전 글: 작업 기록 8]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-8-What-Went-Into-Choosing-the-Final-Two-KR/) · [English]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-9-Final-Results-and-the-Decision-to-Stop-Searching/)
+[이전 글: 작업 기록 8]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-8-What-Went-Into-Choosing-the-Final-Two-KR/) / [English]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-9-Final-Results-and-the-Decision-to-Stop-Searching/)
 
-> **시리즈 안내.** BioHub는 3D microscopy 영상에서 cell lineage graph를 복원하는 대회입니다. 학습에는 두 embryo에서 촬영한 영상 199개를 썼습니다. 학습에 쓰지 않은 embryo로 구성한 hidden test 가운데 29%는 Public, 나머지 71%는 Private 평가에 반영했습니다. 1–8편은 대회 중에 내린 판단을 기록한 글입니다. 2026년 10월 2일에 최종 결과를 확인한 뒤, 대회가 끝나고 공개된 해법과 제 접근법을 비교했습니다.
+> **시리즈 안내.** BioHub는 3D microscopy 영상에서 cell lineage graph를 복원하는 대회입니다. 학습에는 두 embryo에서 촬영한 영상 199개를 썼습니다. 학습에 쓰지 않은 embryo로 구성한 hidden test 가운데 29%는 Public, 나머지 71%는 Private 평가에 반영했습니다. 1-8편은 대회 중에 내린 판단을 기록한 글입니다. 2026년 10월 2일에 최종 결과를 확인한 뒤, 대회가 끝나고 공개된 해법과 제 접근법을 비교했습니다.
 {: .prompt-info }
 
 BioHub를 시작할 때는 포부가 컸습니다. 3D microscopy 데이터를 공부하고 detection과 association 모델을 직접 학습해 cell tracking 성능을 크게 높이고 싶었습니다. GPU를 한 달 넘게 빌렸고, 아이디어를 조사하고 구현할 때는 AI agent의 도움을 받았습니다. 하지만 결과는 기대에 한참 못 미쳤습니다.
 
-가장 아쉬운 점은 확보한 시간과 GPU를 제대로 쓰지 못했다는 것입니다. 마감까지 2–3주나 남았는데도 어떤 실험을 해야 할지 막막할 때가 많았습니다. GPU를 놀리거나, 모델을 고르고 예측을 개선하는 데 별 도움이 되지 않는 계산에 시간을 썼습니다. 하루 종일 일하고 나서도 그날 한 일이 성능 개선으로 이어질지 확신이 서지 않았습니다.
+가장 아쉬운 점은 확보한 시간과 GPU를 제대로 쓰지 못했다는 것입니다. 마감까지 2-3주나 남았는데도 어떤 실험을 해야 할지 막막할 때가 많았습니다. GPU를 놀리거나, 모델을 고르고 예측을 개선하는 데 별 도움이 되지 않는 계산에 시간을 썼습니다. 하루 종일 일하고 나서도 그날 한 일이 성능 개선으로 이어질지 확신이 서지 않았습니다.
 
 문제는 더 일찍 시작됐습니다. 데이터를 읽고 예측값을 내서 채점하기까지 전 과정이 안정적으로 돌아가는지 확인하기도 전에 코드를 고치는 데 너무 오래 매달렸습니다. 하나의 pipeline을 다듬는 동안 다른 방법도 꾸준히 개발해 비교할 여건을 마련하지 못했습니다. 모델과 calibration, graph 규칙이 서로 맞물리면서 처음에 세운 가정을 하나 바꾸려 해도 여러 단계를 함께 고쳐야 했습니다. 그 사실을 알아차렸을 때는 이미 방향을 바꾸는 데 큰 비용이 들었습니다.
 
@@ -205,7 +205,7 @@ Baseline이 작동한 뒤에는 이를 개선하는 데 많은 노력을 썼습�
 
 BioHub에서는 구체적으로 물을 수 있었습니다. Detector는 밀집한 volume에서 희미한 세포핵의 위치를 잘 찾나요? Representation은 가까운 세포의 identity를 구분하는가, 주로 세포와 배경을 구분하나요? Sparse annotation 때문에 표기하지 않은 실제 세포가 학습의 negative가 되나요? Division crop에는 mother와 두 daughter가 모두 들어 있나요? 뒤의 graph 처리가 앞에서 만든 유용한 정보를 지워 버릴 수 있나요?
 
-이 질문들이 domain 지식과 모델 설계를 연결합니다. Architecture 이름을 많이 아는 것만으로 충분하지 않은 이유도 여기에 있습니다. 서로 다른 backbone이 같은 쉬운 과제를 배우고, 정작 중요한 오류는 함께 낼 수 있습니다. Temporal target이 적절한 작은 모델은 성능이 좋은 세포·배경 detector가 한 번도 배우지 않은 정보를 줄 수도 있습니다.
+이 질문들이 domain 지식과 모델 설계를 연결합니다. Architecture 이름을 많이 아는 것만으로 충분하지 않은 이유도 여기에 있습니다. 서로 다른 backbone이 같은 쉬운 과제를 배우고, 정작 중요한 오류는 함께 낼 수 있습니다. Temporal target이 적절한 작은 모델은 성능이 좋은 세포, 배경 detector가 한 번도 배우지 않은 정보를 줄 수도 있습니다.
 
 ### 생물학과 microscopy의 학습 범위
 {: id="생물학과-microscopy는-어디까지-공부했어야-할까" }
@@ -221,7 +221,7 @@ Domain 지식을 얼마나 더 익혀야 할지도 같은 기준으로 정할 �
 ### 서로 다른 가설을 시험하기 위한 초기 연구 계획
 {: id="초기-portfolio에서는-서로-다른-질문을-계속-개발할-기회를-확보해야-했다" }
 
-믿을 만한 baseline 하나와 구체적으로 부족한 정보를 다루는 대안 하나로 시작할 수 있었습니다. 중요한 오류를 골라 조사한 결과로 다음 투자 방향을 정하는 것입니다. Agent의 도움을 받으며 혼자 참가하는 상황에서도 감당할 수 있는 방식입니다. 처음부터 모든 모델 계열·fold·seed를 학습할 필요는 없습니다.
+믿을 만한 baseline 하나와 구체적으로 부족한 정보를 다루는 대안 하나로 시작할 수 있었습니다. 중요한 오류를 골라 조사한 결과로 다음 투자 방향을 정하는 것입니다. Agent의 도움을 받으며 혼자 참가하는 상황에서도 감당할 수 있는 방식입니다. 처음부터 모든 모델 계열, fold, seed를 학습할 필요는 없습니다.
 
 당시에도 portfolio와 모델 간 상호작용을 생각했습니다. 7월 15일 구조 개선 roadmap은 anchor에 최적화된 후처리로 blend를 시험하면, blend에 맞는 최선의 구성을 공정하게 평가한 것이 아니라고 지적했습니다. 8월 3일에는 association과 division을 다르게 결합한 여러 구성을 실제로 제출했습니다. 원칙은 있었습니다. 그러나 다른 representation에 충분한 학습 시간과 그 출력에 맞는 예측 경로를 마련하는 일정으로 꾸준히 이어 가지 못했습니다.
 
@@ -234,9 +234,9 @@ Baseline을 계속 개선하면서도 대안은 실제로 배우고 있는지, �
 
 | 역할 | 요구했어야 할 근거 | 그것만으로는 부족한 근거 |
 |---|---|---|
-| Detector | 밀도·밝기·움직임이 다른 영상에서 표기된 세포를 찾고 위치를 맞추는 성능, 그 proposal이 최종 graph에 미친 영향 | Peak 수 증가, training loss 감소, 유명한 architecture |
+| Detector | 밀도, 밝기, 움직임이 다른 영상에서 표기된 세포를 찾고 위치를 맞추는 성능, 그 proposal이 최종 graph에 미친 영향 | Peak 수 증가, training loss 감소, 유명한 architecture |
 | Appearance 또는 association 모델 | 실제로 경쟁하는 parent나 successor의 구분, 특히 가까운 어려운 후보의 구분과 최종 link 개선 | 쉬운 pair에서 높은 AUC, 세포와 배경을 구분하도록만 학습한 feature |
-| Division 모델 | 실제 운영 proposal에서 threshold 근처의 유용한 순위 판단, graph 구성 후에도 남는 근거 있는 mother–daughter 선택 | GT 중심 crop을 잘 분류한 결과만 있는 경우 |
+| Division 모델 | 실제 운영 proposal에서 threshold 근처의 유용한 순위 판단, graph 구성 후에도 남는 근거 있는 mother-daughter 선택 | GT 중심 crop을 잘 분류한 결과만 있는 경우 |
 | Ensemble 구성원 | 감당할 수 있는 전체 실행 시간 안에서 고정한 조합에 실제로 기여한 결과 | Seed가 다르다는 사실, 낮은 오류 상관관계, incumbent에 가까운 단독 점수 |
 {: #biohub-table-2 .biohub-table .biohub-records style="--c1: 22%; --c2: 41%; --c3: 37%; --label2: '요구했어야 할 근거'; --label3: '그것만으로는 부족한 근거';" }
 학습이 얼마나 진행됐는지도 이 판단의 일부입니다. 점수가 낮았다고 모델을 공정하게 시험한 것으로 보기 전에, sampler가 어떤 예제를 보여 줬는지 알아야 했습니다. 관련 positive와 구분하기 어려운 경쟁 후보가 있었나요? Learning curve는 계속 좋아지고 있었나요? 조건을 통제한 작은 학습 문제는 맞출 수 있었나요? Inner-development 예측에서도 실제 배포에 필요한 위치 추정이나 순위 판단을 평가해야 했습니다.
@@ -249,7 +249,7 @@ Spotiflow의 Exposure256 실행은 약 **599.9초**였습니다. Detector와 can
 
 Teacher 노출 문제를 정리한 pseudo A2 비교는 달랐습니다. Control과 student는 각각 자체 detection과 association을 사용했고, graph 설정은 이전에 선택한 것을 썼습니다. Student가 더 많은 node를 찾았는데도 embryo를 바꿔가며 평가한 네 영상의 graph 점수는 control 대비 **−0.0205909080**이었습니다. 그 composition을 제외할 실제 근거가 있었습니다. 같은 설정을 자동으로 199편 전체 평가로 확대해도 새로운 질문에 답하는 것은 아니었습니다.
 
-유망한 모델에는 얼마나 시간을 줬어야 할까요? 미리 정한 학습 목표에 도달해 판단할 만한 결과를 얻도록 투자한 뒤, 그 결과로 다시 결정했어야 합니다. 첫 실행에서는 실제 예제 노출과 처리 속도, target을 배울 수 있는지 확인합니다. 유용한 정보를 배웠다면 그 출력에 맞게 inference를 구현하고, 작은 규모로 전체 pipeline을 비교합니다. 배우지 못한 모델에는 원인을 진단해 학습 데이터·조건이나 목표에서 변경 하나를 정하거나, 구체적인 이유와 함께 보류합니다. 충분히 개발한 composition이 졌다면 실제 시험한 범위에서 제외합니다.
+유망한 모델에는 얼마나 시간을 줬어야 할까요? 미리 정한 학습 목표에 도달해 판단할 만한 결과를 얻도록 투자한 뒤, 그 결과로 다시 결정했어야 합니다. 첫 실행에서는 실제 예제 노출과 처리 속도, target을 배울 수 있는지 확인합니다. 유용한 정보를 배웠다면 그 출력에 맞게 inference를 구현하고, 작은 규모로 전체 pipeline을 비교합니다. 배우지 못한 모델에는 원인을 진단해 학습 데이터, 조건이나 목표에서 변경 하나를 정하거나, 구체적인 이유와 함께 보류합니다. 충분히 개발한 composition이 졌다면 실제 시험한 범위에서 제외합니다.
 
 이 순서가 중요한 이유는 성적이 더 좋은 여러 해법이 제 공개 가중치를 출발점으로 썼기 때문입니다. Detector가 쓸모없었던 것은 아닙니다. 어떤 identity나 event 정보가 부족한지 이해하고, 그 정보를 배우는 모델과 출력을 활용할 단계를 개발해야 했습니다. 여기서 프로젝트 내내 판단을 어렵게 했던 비교 문제로 이어집니다.
 
@@ -374,7 +374,7 @@ Local minimum 비유에서 유용한 부분은 앞선 선택이 이후의 선택
 #### 직접 검토한 후보 1,000개의 활용 범위
 {: id="내가-검토한-후보-1000개는-실제로-어떻게-반영됐나" }
 
-9월 4–6일, 제안된 division을 500개씩 두 batch로 나눠 검토했습니다. 일반 후보는 agent가 기존 verifier 점수로 골랐고, batch 1의 점수 하한은 0.5, batch 2는 0.4였습니다. 각 batch에는 GT label을 아는 control 50개를 섞되 화면에서는 control 여부를 표시하지 않았습니다. 판정의 일관성을 확인하는 용도였으며 새 학습 예제는 아니었습니다. 저는 각 후보를 `y`, `n`, `s`로 표시했습니다. 각각 positive, negative, uncertain을 뜻합니다. Control과 uncertain 판정은 추가 fitting row에서 제외했고, 기존 HistGradientBoostingClassifier division verifier를 다시 학습했습니다. 현재 proposal을 판단하는 tabular 모델에 supervision을 더한 작업이었습니다. 새로운 temporal image 모델을 학습한 것은 아니었습니다.
+9월 4-6일, 제안된 division을 500개씩 두 batch로 나눠 검토했습니다. 일반 후보는 agent가 기존 verifier 점수로 골랐고, batch 1의 점수 하한은 0.5, batch 2는 0.4였습니다. 각 batch에는 GT label을 아는 control 50개를 섞되 화면에서는 control 여부를 표시하지 않았습니다. 판정의 일관성을 확인하는 용도였으며 새 학습 예제는 아니었습니다. 저는 각 후보를 `y`, `n`, `s`로 표시했습니다. 각각 positive, negative, uncertain을 뜻합니다. Control과 uncertain 판정은 추가 fitting row에서 제외했고, 기존 HistGradientBoostingClassifier division verifier를 다시 학습했습니다. 현재 proposal을 판단하는 tabular 모델에 supervision을 더한 작업이었습니다. 새로운 temporal image 모델을 학습한 것은 아니었습니다.
 
 제출마다 사용한 판정의 범위는 달랐습니다. v85에는 batch 1에서 먼저 검토한 250개의 판정을 사용해 row 136개를 추가했습니다. Positive 58개, negative 78개였습니다. v86에는 batch 2만 사용해 positive 79개와 negative 186개, 총 265개 row를 추가했습니다. v87도 같은 batch-2 table을 유지했습니다. 이후 재검토에서는 판정 1,000개 중 486개가 uncertain으로 남았습니다. 여기에는 GT control에 대한 판정도 포함됐습니다. 이 label들은 재검토를 거친 뒤의 상태여서, v86과 v87이 이미 사용한 table과는 달랐습니다. 검토한 이미지 수가 배포한 모델에 추가된 학습 예제 수를 뜻하지는 않았습니다.
 
@@ -438,11 +438,11 @@ Detection, identity, daughter 선택을 나누고 나니 label 자체도 더 자
 
 [14위 저자](https://www.kaggle.com/competitions/biohub-cell-tracking-during-development/discussion/744486)는 division-site reader의 label을 graph-TP에서 image-site로 옮겼습니다. 이미지에 보이는 생물학적 event와 특정 fork를 graph에 넣었을 때의 성공은 다른 질문이었습니다. [17위 저자](https://www.kaggle.com/competitions/biohub-cell-tracking-during-development/discussion/744930)는 semantic duplicate classifier의 AUROC는 좋았지만 graph 수정이 해로웠다고 보고했고, supervision을 수정의 metric 효과로 바꿨습니다. Image reader에는 이미지로 답할 수 있는 target이 필요했고, graph editor에는 실제 행동에 맞는 target이 필요했습니다.
 
-이 구분은 제 division 점수의 한계도 설명해 줍니다. GT-centered crop에서 inner AUROC가 **0.813, 0.912**였던 endpoint들은 다른 embryo의 verifier candidate pool에서 각각 **0.5752, 0.6922**를 기록했습니다. Candidate 분포와 평가 domain·split이 함께 바뀌었으므로, crop 중심 오차만의 영향을 분리한 결과는 아닙니다. 한 fold에는 **training positive가 26개**뿐이었습니다. 실제 적용에서는 애매한 daughter 후보와 경쟁하는 일반 edge까지 판단해야 했습니다. 다른 appearance 모델이 무엇을 배울 수 있는지 판단하기 전에 이런 차이들을 구분할 필요가 있었습니다.
+이 구분은 제 division 점수의 한계도 설명해 줍니다. GT-centered crop에서 inner AUROC가 **0.813, 0.912**였던 endpoint들은 다른 embryo의 verifier candidate pool에서 각각 **0.5752, 0.6922**를 기록했습니다. Candidate 분포와 평가 domain, split이 함께 바뀌었으므로, crop 중심 오차만의 영향을 분리한 결과는 아닙니다. 한 fold에는 **training positive가 26개**뿐이었습니다. 실제 적용에서는 애매한 daughter 후보와 경쟁하는 일반 edge까지 판단해야 했습니다. 다른 appearance 모델이 무엇을 배울 수 있는지 판단하기 전에 이런 차이들을 구분할 필요가 있었습니다.
 
 9월 14일의 S4 검토에서는 일반 identity에서도 비슷한 문제가 나타났습니다. 표시한 source cell을 다음 frame에서 이어받은 것이 GT successor인지, 아니면 제 pipeline이 고른 다른 세포인지를 묻는 작업이었습니다. 저는 temporal 화면과 깊이 방향 projection을 보며 control 여부를 모르는 A/B 항목 **100개**를 검토했습니다. 의심되는 swap **80개**, 알려진 link를 사용하는 control **20개**였습니다. Control 중 **15개**에서는 GT successor를 골랐고 **다섯 개**는 uncertain으로 남겼습니다. 틀린 쪽을 확신해서 고른 것은 없었습니다. Uncertain을 불일치로 세면 일치율은 **75%**로, 미리 정한 **85%** 기준보다 낮아 진단은 inconclusive가 됐습니다. 저는 노란 source marker가 두 세포 사이에 놓이는 경우가 많다고 알렸고, 그런 사례를 uncertain으로 표시했습니다. 이 판정을 후속 모델 개발의 근거로 삼으려면 화면과 annotation 질문부터 살펴봐야 했습니다.
 
-S4는 이 진단에서 멈췄습니다. 그 판정을 모델, fitting table, threshold에 넣지 않았으므로 판정을 실제 모델에 적용해 candidate를 만든 것도 아니고, 그에 따른 점수 변화를 평가한 것도 아닙니다. Refit과 실제 제출까지 이어진 9월 4–6일 division 검토와는 달랐습니다. 화면과 labeling 기준을 더 분명하게 만든 뒤 작게 다시 검토했다면, 의도한 identity 질문에 제가 일관되게 답할 수 있는지 확인할 수 있었을 것입니다. 확신해서 잘못 고른 control은 없고 다섯 개가 불확실했다는 결과만으로 annotation을 할 수 없다거나, GT 또는 tracking 방식이 잘못됐다고 결론 낼 수는 없었습니다.
+S4는 이 진단에서 멈췄습니다. 그 판정을 모델, fitting table, threshold에 넣지 않았으므로 판정을 실제 모델에 적용해 candidate를 만든 것도 아니고, 그에 따른 점수 변화를 평가한 것도 아닙니다. Refit과 실제 제출까지 이어진 9월 4-6일 division 검토와는 달랐습니다. 화면과 labeling 기준을 더 분명하게 만든 뒤 작게 다시 검토했다면, 의도한 identity 질문에 제가 일관되게 답할 수 있는지 확인할 수 있었을 것입니다. 확신해서 잘못 고른 control은 없고 다섯 개가 불확실했다는 결과만으로 annotation을 할 수 없다거나, GT 또는 tracking 방식이 잘못됐다고 결론 낼 수는 없었습니다.
 
 [12위 해법](https://www.kaggle.com/competitions/biohub-cell-tracking-during-development/discussion/744501)은 이런 단계를 나눈 뒤 실제 판단을 어떻게 평가하는지 보여 줍니다. 놓친 division **109개 중 11개**를 복원하는 지점에서, 저자가 보고한 precision은 reader만 쓰면 **5.2%**, chooser를 함께 쓰면 **32.4%**, 전체 시스템을 쓰면 **84.6%**였습니다. Upstream in-sample graph를 사용한 조건에서의 측정이었습니다. 그래도 global AUC보다 제안된 graph 수정에 대해 훨씬 구체적으로 알려 줬습니다. Event를 알아보고, daughter를 고르고, fork를 채택하는 단계마다 오류율이 달랐습니다.
 
@@ -466,7 +466,7 @@ S4는 이 진단에서 멈췄습니다. 그 판정을 모델, fitting table, thr
 
 모델이 맡을 역할을 바꾸면 무엇으로 그 역할을 학습시킬지도 다시 묻게 됩니다. 외부 데이터와 pseudo-label로 학습 예제를 늘릴 수는 있지만, teacher의 출력은 student가 이미지에서 배울 수 있는 것과 맞아야 했습니다.
 
-6위의 teacher–student 작업은 topology를 최적화한 association을 쓰면서도 이미지 학습에는 raw detector 위치를 남겼습니다. GT의 비중을 크게 유지하고 pseudo 예제에는 가중치를 줬으며, 일부 target은 GT로만 제한했습니다. 저자는 첫 round에서 개선됐지만 단순한 두 번째 round에서는 더 좋아지지 않았고, 이후 low-contrast augmentation을 추가했다고 보고합니다. Pseudo-label round를 추가할 때마다 도움이 될 것이라고 가정한 것이 아니라, 학습 과제의 특성에 맞춰 다음 변경을 골랐습니다.
+6위의 teacher-student 작업은 topology를 최적화한 association을 쓰면서도 이미지 학습에는 raw detector 위치를 남겼습니다. GT의 비중을 크게 유지하고 pseudo 예제에는 가중치를 줬으며, 일부 target은 GT로만 제한했습니다. 저자는 첫 round에서 개선됐지만 단순한 두 번째 round에서는 더 좋아지지 않았고, 이후 low-contrast augmentation을 추가했다고 보고합니다. Pseudo-label round를 추가할 때마다 도움이 될 것이라고 가정한 것이 아니라, 학습 과제의 특성에 맞춰 다음 변경을 골랐습니다.
 
 저도 외부 데이터 fine-tuning, synthetic division transfer, teacher-clean student 비교를 실제로 마쳤습니다. 개선이 작거나 점수가 나빠진 결과는 시험한 recipe를 제외할 근거가 됐습니다. 그다음 무엇을 시험할지 정하려면 실제 target을 확인해야 했습니다. 어떤 위치, link, event label을 줬는지, 거기에 어떤 오류가 있는지, student가 그 답을 pixel에서 어떻게 알아낼 수 있는지를 살펴보는 것입니다.
 
@@ -498,7 +498,7 @@ Pretraining 비교를 더 일찍 했다면, 같은 과제 모델에서 scratch �
 
 Engineering도 같은 기준으로 볼 필요가 있었습니다. 6위는 encoder feature cache와 더 적절한 numerical precision으로 inference 시간을 줄였다고 보고합니다. Notebook 시간 제한 안에서 모델과 view를 비교할 여유가 생겼습니다. 실제 예측을 제한하는 조건을 줄인 작업이었습니다. 제 프로젝트에서는 또 다른 mock을 고치거나 범용 verifier를 확장하는 데 시간을 쓰고도 다음 연구 비교를 실행하지 못할 수 있었습니다. Code 작업의 완료 기준에는 그것이 가능하게 만드는 비교가 명시돼 있어야 했습니다.
 
-[7위 해법](https://www.kaggle.com/competitions/biohub-cell-tracking-during-development/discussion/744937)은 연구 방향의 수와 ensemble 크기를 구분하게 해 줬습니다. 강한 detection·motion architecture 하나와 별도의 event 판단을 개발했습니다. 제 portfolio에 필요했던 것은 아직 풀리지 않은 서로 다른 질문에 답할 수 있는 방법과, 그에 맞는 실제 예측 경로였습니다. 모델의 기여로 inference 예산을 정하고, cache와 adapter가 가능하게 만든 실험으로 engineering의 가치를 판단할 수 있어야 했습니다.
+[7위 해법](https://www.kaggle.com/competitions/biohub-cell-tracking-during-development/discussion/744937)은 연구 방향의 수와 ensemble 크기를 구분하게 해 줬습니다. 강한 detection, motion architecture 하나와 별도의 event 판단을 개발했습니다. 제 portfolio에 필요했던 것은 아직 풀리지 않은 서로 다른 질문에 답할 수 있는 방법과, 그에 맞는 실제 예측 경로였습니다. 모델의 기여로 inference 예산을 정하고, cache와 adapter가 가능하게 만든 실험으로 engineering의 가치를 판단할 수 있어야 했습니다.
 
 이 기록들이 더 좋은 결과를 약속하는 것은 아닙니다. 17위는 design half에서 얻은 개선 **19개 중 일곱 개**를 별도의 confirmation half에서 제외했다고 보고합니다. 두 묶음 모두 같은 **두 embryo**에서 나왔습니다. [Public 12위 / Private 95위 기록](https://www.kaggle.com/competitions/biohub-cell-tracking-during-development/discussion/744912)은 모델을 추가로 학습하고 여러 단계를 바꿨지만 순위가 크게 내려갔습니다. 4위는 cross-embryo detector 성능이 일찍 최고점에 도달한 경우를 보고했고, 7위의 더 긴 synthetic pretraining은 Public에는 도움이 됐지만 Private 점수는 나빠졌습니다. 이런 사례를 보면 learning curve와 설정을 고정한 confirmation도 개발 과정의 일부여야 합니다. 작업을 더 하면 반드시 좋아진다고 볼 이유는 없습니다.
 
@@ -511,9 +511,9 @@ Engineering도 같은 기준으로 볼 필요가 있었습니다. 6위는 encode
 
 | 연구 방향 | 새로 얻거나 확인할 정보 | 처음 판단할 질문 |
 |---|---|---|
-| 기존 temporal detector–linker | 믿을 만한 기준 예측과 주된 오류의 원인 | 기존 병목 중 어디를 개선할 가치가 있나요? |
-| Identity representation 또는 함께 작동하는 다른 구성 | 가까운 경쟁 세포를 구분할 근거, 또는 localization과 candidate support가 다른 detector–linker 조합 | 필요한 과제를 학습하고 있으며, 활용할 수 있는 전체 예측을 만드나요? |
-| Temporal event 모델 | 최종 graph까지 반영될 수 있는 mother–daughter 근거와 candidate support | 일반 edge에 허용하기 어려운 손상을 주지 않으면서 실제 event 후보의 순위를 매길 수 있나요? |
+| 기존 temporal detector-linker | 믿을 만한 기준 예측과 주된 오류의 원인 | 기존 병목 중 어디를 개선할 가치가 있나요? |
+| Identity representation 또는 함께 작동하는 다른 구성 | 가까운 경쟁 세포를 구분할 근거, 또는 localization과 candidate support가 다른 detector-linker 조합 | 필요한 과제를 학습하고 있으며, 활용할 수 있는 전체 예측을 만드나요? |
+| Temporal event 모델 | 최종 graph까지 반영될 수 있는 mother-daughter 근거와 candidate support | 일반 edge에 허용하기 어려운 손상을 주지 않으면서 실제 event 후보의 순위를 매길 수 있나요? |
 {: #biohub-table-4 .biohub-table .biohub-records style="--c1: 22%; --c2: 41%; --c3: 37%; --label2: '새로 얻거나 확인할 정보'; --label3: '처음 판단할 질문';" }
 다음에는 baseline 하나와 대안 하나로 시작하고, 대안을 개발할 시간과 예산을 따로 확보하겠습니다. 다른 방향은 질문과 예산이 분명해졌을 때 추가할 생각입니다. 대안은 서로 다른 오류를 다루거나 다른 정보를 학습해야 합니다. Seed나 architecture 이름만 다르다면, 실제 기여를 확인하거나 학습 문제를 진단하는 데 도움이 될 때 의미가 있습니다.
 
@@ -533,7 +533,7 @@ Portfolio를 개발한 뒤 평가하자는 초기 생각에는 한 가지 조건
 
 미성숙한 아이디어마다 199편 전체를 돌려야 한다는 뜻은 아닙니다. 실제 영상 몇 편으로 실행 경로를 확인하고, 학습용 데이터에서 예제 노출과 학습 여부를 점검할 수 있습니다. 한계를 명시한다면 기존의 불완전한 근거도 구성을 고정한 소규모 paired screening에 쓸 수 있습니다. 거기서 유용한 신호를 보인 recipe에 reciprocal 평가와 전체 notebook 검증 비용을 쓰면 됩니다.
 
-전체 outer-pure 비교에서는 held-out embryo를 detector·linker 학습, teacher 생성, checkpoint 선택, stacked feature, calibration, 학습한 모델 조합에서 모두 제외해야 합니다. All-train asset을 함께 사용했다면 그 결과에는 해당 조건이 붙습니다. 같은 embryo 두 개를 보면서 여러 번 선택한 과정도 평가 이력에 남습니다. 나중에 구성을 고정해 한 번 더 실행해도 독립적인 domain이 새로 생기지는 않습니다.
+전체 outer-pure 비교에서는 held-out embryo를 detector, linker 학습, teacher 생성, checkpoint 선택, stacked feature, calibration, 학습한 모델 조합에서 모두 제외해야 합니다. All-train asset을 함께 사용했다면 그 결과에는 해당 조건이 붙습니다. 같은 embryo 두 개를 보면서 여러 번 선택한 과정도 평가 이력에 남습니다. 나중에 구성을 고정해 한 번 더 실행해도 독립적인 domain이 새로 생기지는 않습니다.
 
 Deployment parity도 모델을 고르는 데 영향을 줄 수 있을 만큼 일찍 확인하고 싶습니다. 같은 전처리, 모델 역할, graph 처리 순서에서 실제 notebook 단계들이 local에서 본 효과를 유지하는지 살펴봐야 합니다. 신뢰할 만한 외부 시스템도 source와 asset, 실행 시간이 허용한다면 전체 구성을 비교할 수 있도록 보관하겠습니다. 상수 하나만 가져오는 것은 다른 실험입니다. Public과 local 결과가 다르면 학습 예제 노출, proposal 분포, graph 단계, domain별 반응을 확인한 뒤 해석을 정해야 합니다.
 
@@ -552,7 +552,7 @@ Agent에게 trainer 구현, 사례 수집, graph 변화 추적을 맡길 수 있
 
 구현 작업은 기준 시스템을 유지하는 일과 대안을 개발하는 일로 나눌 생각입니다. 실제 판단에 영향을 주는 결과가 나오면 그 부분을 집중 검토하되, 질문과 예산, 해석에 대한 책임은 제가 맡아야 합니다. 현재 제 역량으로도 가능한 역할 분담입니다. 모든 trainer를 직접 쓰거나 모든 코드를 줄마다 검토할 필요는 없지만, 모델에 무엇을 가르치고 있는지, 어떤 결과가 나오면 계획을 바꿀지는 이해해야 합니다.
 
-제가 직접 배울 것도 여기서 분명해집니다. Engineering에서는 데이터·모델·interface 사이의 경계를 알아보고 전체 예측 경로를 확인할 수 있어야 합니다. Domain에서는 label이 모호한 경우와, 주어진 입력만으로 모델이 바로잡을 수 없는 오류를 구분해야 합니다. Machine learning에서는 필요한 예제가 없는지, 학습 목표가 잘못됐는지, optimization에 실패했는지, 충분히 개발하고도 더 나쁜 시스템인지를 나눠 봐야 합니다. 이 역량들은 서로 연결돼 있습니다. 세 분야를 따로 공부하는 것보다 실제 오류를 해결하면서 함께 익히는 편이 제게 더 도움이 될 것입니다.
+제가 직접 배울 것도 여기서 분명해집니다. Engineering에서는 데이터, 모델, interface 사이의 경계를 알아보고 전체 예측 경로를 확인할 수 있어야 합니다. Domain에서는 label이 모호한 경우와, 주어진 입력만으로 모델이 바로잡을 수 없는 오류를 구분해야 합니다. Machine learning에서는 필요한 예제가 없는지, 학습 목표가 잘못됐는지, optimization에 실패했는지, 충분히 개발하고도 더 나쁜 시스템인지를 나눠 봐야 합니다. 이 역량들은 서로 연결돼 있습니다. 세 분야를 따로 공부하는 것보다 실제 오류를 해결하면서 함께 익히는 편이 제게 더 도움이 될 것입니다.
 
 ### 실험이 도는 동안 다음 판단을 준비하기
 
@@ -613,12 +613,12 @@ _그림 3. 10월 2일 공식 계정 조회에서 확인한 aggregate Private 점
 
 ## 출처와 근거
 
-제출 관련 수치는 10월 2일 공식 계정 조회에서 가져왔습니다. 연구 과정은 7월 첫 RunPod 로그, 7월 15일 structural roadmap, 7월 28·30일 coupled-pipeline 분석, 8월 3일 portfolio 기록, 8월 20일 실행 상태, 날짜가 남은 학습·실험 기록, 9월 17일 재검토 문서와 대조했습니다. 초기에 시간과 token을 많이 썼다는 설명은 제 기억이며, 구체적으로 언급한 중단 사례는 기록에서 확인했습니다. 전체 GPU 사용률이나 비용을 모두 복원한 것은 아닙니다.
+제출 관련 수치는 10월 2일 공식 계정 조회에서 가져왔습니다. 연구 과정은 7월 첫 RunPod 로그, 7월 15일 structural roadmap, 7월 28일과 30일 coupled-pipeline 분석, 8월 3일 portfolio 기록, 8월 20일 실행 상태, 날짜가 남은 학습, 실험 기록, 9월 17일 재검토 문서와 대조했습니다. 초기에 시간과 token을 많이 썼다는 설명은 제 기억이며, 구체적으로 언급한 중단 사례는 기록에서 확인했습니다. 전체 GPU 사용률이나 비용을 모두 복원한 것은 아닙니다.
 
 앞선 과정과 필요한 정의는 [1편]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-1-Learned-Lineage-Graphs-KR/), [2편]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/), [5편]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-5-A-Local-Optimum-Built-One-Step-at-a-Time-KR/), [6편]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-6-When-Local-Validation-Ran-a-Different-Pipeline-KR/), [7편]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-7-Deciding-by-Logic-and-What-Validation-Must-Reproduce-KR/), [8편]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-8-What-Went-Into-Choosing-the-Final-Two-KR/)에 기록했습니다.
 
 대회 종료 후 공개된 write-up은 각 해법을 만든 참가자들이 직접 쓴 기록입니다. 구현 내용과 local 측정값은 작성자가 보고한 내용으로 인용했고, 함께 밝힌 검증상의 한계도 반영했습니다. 이들의 학습을 다시 실행하거나 비교 결과를 독립적으로 재현하지는 않았습니다. 당시 제 근거로도 시도할 이유가 있었던 개발 질문을 찾는 데 도움이 되지만, 실행하지 않은 방향의 결과를 보장해 주는 자료는 아닙니다.
 
-직접 영상을 검토한 과정은 9월 4–6일의 batch 선정 기록, 저장한 판정, ingest 보고서, verifier 비교 결과, 실제 notebook 출력과 9월 14일의 S4 실험 카드 및 완료 기록을 대조했습니다. 측정값과 출처는 링크한 labeling 기록에 있습니다. 학습을 다시 실행하지는 않았습니다. Aggregate Private 점수만으로는 hidden graph에서 어떤 이유로 오류가 생겼는지 알 수 없습니다.
+직접 영상을 검토한 과정은 9월 4-6일의 batch 선정 기록, 저장한 판정, ingest 보고서, verifier 비교 결과, 실제 notebook 출력과 9월 14일의 S4 실험 카드 및 완료 기록을 대조했습니다. 측정값과 출처는 링크한 labeling 기록에 있습니다. 학습을 다시 실행하지는 않았습니다. Aggregate Private 점수만으로는 hidden graph에서 어떤 이유로 오류가 생겼는지 알 수 없습니다.
 
-[조회 결과·실험 근거 요약]({{ site.baseurl }}/assets/img/posts/2026-10-02-biohub-working-note-9/evidence-summary.json)과 [이 글에 사용한 원기록·write-up]({{ site.baseurl }}/assets/img/posts/2026-10-02-biohub-working-note-9/research-depth-evidence.json)에 근거 자료를 정리해 두었습니다. 표지와 본문 그림은 제가 직접 제작했으며, 외부 자료를 사용한 부분에는 출처를 달았습니다. 표지는 시리즈의 원본 일러스트를 다시 사용했습니다. 본문 그림 1·2로는 실험 설계와 판단 범위를 설명했고, 부록 그림 3에는 공식 제출 결과를 그렸습니다. [그림 출처·제작·검수 기록]({{ site.baseurl }}/assets/img/posts/2026-10-02-biohub-working-note-9/figure-sources.json).
+[조회 결과와 실험 근거 요약]({{ site.baseurl }}/assets/img/posts/2026-10-02-biohub-working-note-9/evidence-summary.json)과 [이 글에 사용한 원기록, write-up]({{ site.baseurl }}/assets/img/posts/2026-10-02-biohub-working-note-9/research-depth-evidence.json)에 근거 자료를 정리해 두었습니다. 표지와 본문 그림은 제가 직접 제작했으며, 외부 자료를 사용한 부분에는 출처를 달았습니다. 표지는 시리즈의 원본 일러스트를 다시 사용했습니다. 본문 그림 1과 2로는 실험 설계와 판단 범위를 설명했고, 부록 그림 3에는 공식 제출 결과를 그렸습니다. [그림 출처, 제작, 검수 기록]({{ site.baseurl }}/assets/img/posts/2026-10-02-biohub-working-note-9/figure-sources.json).

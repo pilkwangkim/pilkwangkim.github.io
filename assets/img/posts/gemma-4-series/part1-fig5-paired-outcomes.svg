@@ -134,7 +134,7 @@ z
    <text style="font-weight: 700; font-size: 21px; font-family: 'Arial'; text-anchor: start; fill: #183044" x="50.4" y="32.567344" transform="rotate(-0 50.4 32.567344)">One net gain, five changed outcomes</text>
   </g>
   <g id="text_14">
-   <text style="font-size: 14px; font-family: 'Arial'; text-anchor: start; fill: #5c6d78" x="50.4" y="72.660937" transform="rotate(-0 50.4 72.660937)">Same 12 tasks · Pair each candidate result with its baseline result</text>
+   <text style="font-size: 14px; font-family: 'Arial'; text-anchor: start; fill: #5c6d78" x="50.4" y="72.660937" transform="rotate(-0 50.4 72.660937)">Same 12 tasks. Pair each candidate result with its baseline result</text>
   </g>
   <g id="text_15">
    <text style="font-size: 14px; font-family: 'Arial'; fill: #183044" transform="translate(50.4 369.9175)">Baseline: 4/12 → Candidate: 5/12</text>

@@ -66,7 +66,7 @@ module.exports=(g,a)=>{
         b+=path('M138 '+(bottom-16)+' h32 v32 h-32 Z',muted,1.8,'none','4 3')
           +arrow(left+15,bottom,right-18,bottom,muted,2.5);
       }
-      b+=t(140,413,moved?'5p  ·  straight':'6p  ·  two bends',blue,20)+'</g>';
+      b+=t(140,413,moved?'5p (straight)':'6p (two bends)',blue,20)+'</g>';
     }
     b+=line(18,432,542,432,grid,1.5)+rect(24,448,35,20,'url(#pin-space)',orange,0,1.3)
       +text(69,465,'Required clearance',18,ink,'start')+line(293,458,328,458,red,3,'6 4')
@@ -103,7 +103,7 @@ module.exports=(g,a)=>{
     'A shaded bar represents a conducting channel with finite resistance. A gap marks an off device. Once the output settles, only the middle circuit carries DC current in this model.','색을 채운 직사각형은 저항이 있는 channel이고, 선이 끊어진 곳은 꺼진 소자입니다. 이 모델에서는 출력 전압이 더 이상 변하지 않을 때 가운데 회로에만 전류가 흐릅니다.');
   const current=v=>{const d=Math.min(.15,v);return 1000*(.15*d-d*d/2)*(1+.05*v)};
   const net=v=>current(.8-v)-current(v);
-  add('02',()=>plot({x:[.08,.72],y:[-3,3],xticks:[.1,.2,.3,.4,.5,.6,.7],yticks:[-3,-2,-1,0,1,2,3],xlabel:'Trial output (V)',ylabel:'Net charging current (µA)   ·   input 0.4 V',
+  add('02',()=>plot({x:[.08,.72],y:[-3,3],xticks:[.1,.2,.3,.4,.5,.6,.7],yticks:[-3,-2,-1,0,1,2,3],xlabel:'Trial output (V)',ylabel:'Net charging current (µA) at 0.4 V input',
     series:[{name:'Output rises',points:curve(.08,.4,net),color:orange,width:4},{name:'Output falls',points:curve(.4,.72,net),color:blue,width:4}],dots:[.1,.4,.7].map(x=>({x,y:net(x),color:x===.4?red:x<.4?orange:blue}))}),
     'Net current changes sign at 0.4 V.','출력 전압이 0.4 V를 지날 때 두 전류의 차이가 부호를 바꿉니다.',
     'The middle part of the output range, with the input held fixed. Both sides push the output toward the red dot.','입력을 고정하고 출력 전압 범위 중 가운데 부분을 확대했습니다. 어느 쪽에서 시작해도 출력 전압이 빨간 점에 가까워집니다.');

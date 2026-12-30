@@ -1,6 +1,6 @@
 ---
 title: "갈루아 이론: 5차방정식의 근의 공식에 대하여"
-description: "사칙연산과 제곱근·세제곱근 같은 연산만으로 모든 5차방정식을 풀 수 있을까요? 근 사이의 관계를 보존하는 변환이 이루는 Galois group에 답이 있습니다."
+description: "사칙연산과 제곱근과 세제곱근 같은 연산만으로 모든 5차방정식을 풀 수 있을까요? 근 사이의 관계를 보존하는 변환이 이루는 Galois group에 답이 있습니다."
 date: 2026-09-25 09:00:00 +0900
 categories: [Algebra]
 tags: [algebra, mathematics, abstract-algebra, field-theory, galois-theory, group-theory, python]
@@ -19,7 +19,7 @@ image:
   hide_caption: true
 ---
 
-[Read in English]({{ site.baseurl }}/posts/Galois-Theory-From-Scratch/) · [직접 실행하는 Python notebook]({{ site.baseurl }}/assets/notebooks/galois-from-scratch-ko.ipynb) · [Permutation group Python 코드]({{ site.baseurl }}/assets/code/galois-reference.py)
+[Read in English]({{ site.baseurl }}/posts/Galois-Theory-From-Scratch/) / [직접 실행하는 Python notebook]({{ site.baseurl }}/assets/notebooks/galois-from-scratch-ko.ipynb) / [Permutation group Python 코드]({{ site.baseurl }}/assets/code/galois-reference.py)
 
 $a\ne0$인 2차방정식 $ax^2+bx+c=0$의 근은 다음 공식으로 구할 수 있습니다.
 
@@ -62,7 +62,7 @@ $$
 
 는 모두 $\mathbb Q$ 위의 radical expression입니다. $1.4405003973$ 같은 유한소수도 유리수입니다. 하지만 어떤 무리수인 근의 근삿값으로 썼다면, 그 근과 정확히 같은 수는 아닙니다. 유리수 근삿값을 계속 구해 어떤 값에 수렴시킬 수 있다고 해서, 그 값을 유한한 radical expression으로 나타낸 것은 아닙니다.
 
-모든 근을 이 방식으로 나타낼 수 있는 polynomial은 **$F$ 위에서 solvable by radicals**라고 합니다. **Quintic**은 5차 polynomial입니다. **Abel–Ruffini theorem**은 모든 5차방정식에 통하는 radical 형태의 근의 공식이 없다는 정리입니다. 특정 5차방정식의 공식이나 수치 알고리즘, 수렴하는 무한급수, 다른 종류의 함수를 연산에 추가해 만든 표현까지 불가능하다는 뜻은 아닙니다. 실제로 $x^5-2=0$은 radical로 풀립니다.
+모든 근을 이 방식으로 나타낼 수 있는 polynomial은 **$F$ 위에서 solvable by radicals**라고 합니다. **Quintic**은 5차 polynomial입니다. **Abel-Ruffini theorem**은 모든 5차방정식에 통하는 radical 형태의 근의 공식이 없다는 정리입니다. 특정 5차방정식의 공식이나 수치 알고리즘, 수렴하는 무한급수, 다른 종류의 함수를 연산에 추가해 만든 표현까지 불가능하다는 뜻은 아닙니다. 실제로 $x^5-2=0$은 radical로 풀립니다.
 
 Radical을 구하면 기존에 없던 수가 추가될 수 있습니다. 유리수만으로 시작할 때 $\sqrt3$는 새로운 수입니다. 일단 $\sqrt3$를 추가하면 사칙연산만으로 $2+\sqrt3$이나 $1/(2+\sqrt3)=2-\sqrt3$도 만들 수 있습니다. 여기에 $\sqrt{2+\sqrt3}$를 추가하면 표현할 수 있는 수가 더 늘어날 수 있습니다. 이렇게 새 수 하나뿐 아니라, 그 수를 이용한 사칙연산으로 얻는 수까지 함께 다루는 것이 field extension입니다.
 
@@ -94,7 +94,7 @@ $$
 왜 좌표가 두 개면 충분할까요? $\alpha^2=2$이므로 $\alpha^3=2\alpha$, $\alpha^4=4$처럼 높은 거듭제곱도 같은 꼴로 정리할 수 있습니다. 곱셈을 해도 좌표가 더 필요하지 않은 이유입니다. $0$이 아닌 수의 **multiplicative inverse**는 그 수에 곱하면 $1$이 되는 수, 즉 역수입니다. $(3+2\alpha)(3-2\alpha)=9-8=1$이므로, $3+2\alpha$의 inverse인 $3-2\alpha$도 이 집합에 들어 있습니다. 따라서 이 수로 나누기 위해 새로운 형태의 수를 추가할 필요는 없습니다.
 
 <details markdown="1">
-<summary>덧셈·곱셈·나눗셈을 해도 같은 field 안에 남는지 확인하기</summary>
+<summary>덧셈, 곱셈, 나눗셈을 해도 같은 field 안에 남는지 확인하기</summary>
 
 어떤 연산을 해도 결과가 같은 집합에 남으면 그 연산에 대해 **closed**하다고 합니다. $u=a+b\alpha$, $v=c+d\alpha$라고 쓰면 덧셈과 곱셈은 다음과 같습니다.
 
@@ -325,7 +325,7 @@ $$
 같은 근이 인수로 여러 번 등장하면 **repeated root**, 즉 중근이라고 합니다. 예를 들어 $(x-1)^2$에서 $1$은 두 번 나타나는 근입니다. 각 원소의 minimal polynomial에 repeated root가 없는 extension을 **separable**하다고 합니다. Normal이면서 separable한 finite extension이 **Galois extension**입니다. $\mathbb Q$ 위에서는 separability가 자동으로 성립합니다. 예를 들어 minimal polynomial인 $x^2-2$와 $x^3-2$는 각각 서로 다른 근만 갖습니다. 이는 $\mathbb Q$가 **characteristic zero**인 field이기 때문입니다. $1$을 몇 번 더해도 $0$이 되지 않는다는 뜻입니다. 이 성질 때문에 irreducible polynomial에 repeated root가 생기지 않는 이유는 아래 derivative 계산으로 확인할 수 있습니다. 따라서 앞의 splitting field들은 Galois extension입니다. 모든 근을 모아야 하는 이유가 normality 조건에 있습니다.
 
 <details markdown="1">
-<summary>Normal·separable의 정확한 정의와 Q 위에서 separability가 성립하는 이유</summary>
+<summary>Normal, separable의 정확한 정의와 Q 위에서 separability가 성립하는 이유</summary>
 
 모든 원소가 base field 위에서 algebraic인 extension을 **algebraic extension**이라고 합니다. Finite extension은 모두 이 조건을 만족합니다. Dimension이 유한한 vector space에서는 $1,\alpha,\alpha^2,\ldots$가 끝까지 independent할 수 없으므로, 반드시 polynomial relation이 생기기 때문입니다. 두 조건의 정확한 정의는 다음과 같습니다.
 
@@ -358,7 +358,7 @@ $$
 \tag{12}
 $$
 
-위 식은 덧셈·곱셈과 $1$을 보존한다는 뜻입니다. 뺄셈과 나눗셈도 따라옵니다. 더해서 $0$이 되는 관계와 곱해서 $1$이 되는 관계가 유지되기 때문입니다. 따라서 automorphism으로 근의 값을 바꾸더라도, 그 수들이 만족하는 사칙연산 관계는 달라지지 않습니다.
+위 식은 덧셈, 곱셈과 $1$을 보존한다는 뜻입니다. 뺄셈과 나눗셈도 따라옵니다. 더해서 $0$이 되는 관계와 곱해서 $1$이 되는 관계가 유지되기 때문입니다. 따라서 automorphism으로 근의 값을 바꾸더라도, 그 수들이 만족하는 사칙연산 관계는 달라지지 않습니다.
 
 $c\in F$에 대해 $\sigma(cu)=c\sigma(u)$이므로 자동으로 $F$-linear합니다. 하지만 linearity만으로는 충분하지 않습니다. $\mathbb Q(\sqrt2)$에서 $a+b\sqrt2\mapsto a+2b\sqrt2$는 invertible linear map이고 $1$도 고정합니다. 그러나 $\sqrt2$를 $2\sqrt2$로 보내면 그 제곱은 $2$가 아니라 $8$입니다. 곱셈을 보존하지 못하므로 field automorphism은 아닙니다.
 
@@ -971,14 +971,14 @@ $j=0,\ldots,p-1$에 대해 linear operator $P_j=\frac1p\sum_{k=0}^{p-1}\zeta_p^{
 
 </details>
 
-## 12. 2차·3차·4차방정식에 근의 공식이 있는 이유
+## 12. 2차, 3차, 4차 방정식에 근의 공식이 있는 이유
 {: id="12-2차3차4차방정식에는-왜-공식이-있을까" }
 
 두 label만 서로 바꾸고 나머지는 그대로 두는 permutation을 **transposition**이라고 합니다. $(12)$라면 $1$과 $2$만 바꿉니다. 모든 permutation은 이런 swap들을 합성해서 만들 수 있습니다. 예를 들어 $(123)=(12)(23)$에서 오른쪽 swap부터 적용하면 $1\to2$, $2\to3$, $3\to1$이 됩니다. Swap을 짝수 번 쓰면 **even**, 홀수 번 쓰면 **odd**라고 합니다. 같은 swap을 두 번 끼워 넣을 수 있으므로 사용 횟수 자체는 하나로 정해지지 않습니다. 하지만 짝수인지 홀수인지는 바뀌지 않습니다.
 
 이유는 determinant로 확인할 수 있습니다. 각 label에 basis vector $e_1,\ldots,e_n$을 하나씩 대응시킵니다. **Permutation matrix** $P_\pi$는 $e_i$를 $e_{\pi(i)}$로 보내는 matrix입니다. 각 column에는 같은 basis vector들이 순서만 바뀌어 들어갑니다. $(12)$에서는 $e_1,e_2$에 해당하는 두 column을 바꾸므로 determinant가 $-1$입니다. $(123)$의 처음 세 column은 $e_2,e_3,e_1$이며, 두 번 바꿔 얻을 수 있으므로 determinant는 $+1$입니다. 이 vector들이 가리키는 것은 근에 붙인 번호입니다. 근의 값이나 complex plane에서의 위치와 혼동하기 쉽습니다.
 
-Matrix의 곱은 permutation의 합성에 대응하고, 곱의 determinant는 각각의 determinant를 곱한 값입니다. 따라서 같은 permutation을 swap $k$개의 곱으로 어떻게 쓰더라도 $\det P_\pi=(-1)^k$는 같습니다. 이 **sign**으로 even과 odd를 구분합니다. Even permutation들을 모으면 **alternating group** $A_n$이 됩니다. Identity와 even permutation들의 곱·inverse는 모두 determinant가 $+1$이기 때문입니다. 9절의 용어로는 sign map의 kernel, 즉 이 map이 $+1$로 보내는 permutation들의 집합입니다.
+Matrix의 곱은 permutation의 합성에 대응하고, 곱의 determinant는 각각의 determinant를 곱한 값입니다. 따라서 같은 permutation을 swap $k$개의 곱으로 어떻게 쓰더라도 $\det P_\pi=(-1)^k$는 같습니다. 이 **sign**으로 even과 odd를 구분합니다. Even permutation들을 모으면 **alternating group** $A_n$이 됩니다. Identity와 even permutation들의 곱, inverse는 모두 determinant가 $+1$이기 때문입니다. 9절의 용어로는 sign map의 kernel, 즉 이 map이 $+1$로 보내는 permutation들의 집합입니다.
 
 $n\ge2$일 때 transposition 하나를 정해서 곱하면, even permutation 하나마다 odd permutation 하나가 짝지어집니다. 따라서 $n!$개의 permutation 중 정확히 절반이 even입니다. $A_3$의 원소는 $3$개, $A_4$는 $12$개, $A_5$는 $60$개입니다. Derived series에 등장하는 원소 수가 여기서 나옵니다.
 
@@ -999,7 +999,7 @@ $$
 
 앞에서 본 독립적인 부호 변화도 곱셈 규칙이 같은 Klein four-group을 이루지만, $S_4$ 안에서는 다른 subgroup입니다. 네 근 $\sqrt2,-\sqrt2,\sqrt3,-\sqrt3$에 차례로 $1,2,3,4$를 붙이면 부호 변화로 얻는 permutation은 $\lbrace e,(12),(34),(12)(34)\rbrace$입니다. 이 subgroup은 transposition $(12)$를 포함하지만, label $2$와 $3$을 맞바꿔 얻는 $(13)$은 포함하지 않습니다. 따라서 $S_4$에서 normal이 아닙니다.
 
-$S_4$ chain의 quotient order는 차례로 $24/12=2$, $12/4=3$, $4/1=4$입니다. 마지막 $V_4$는 abelian이지만 cyclic은 아닙니다. Identity가 아닌 원소 하나를 반복해도 그 원소와 $e$만 얻기 때문입니다. 그 사이에 subgroup $\lbrace e,(12)(34)\rbrace$를 넣으면 마지막 부분을 order가 $2$인 quotient 두 개로 나눌 수 있습니다. 결국 order가 $2$와 $3$인 cyclic 단계들만 있으면 됩니다. Radical–solvability 대응에 따르면 각각 square root와 cube root에 해당하므로 quartic 공식에 새로운 종류의 radical은 필요하지 않습니다.
+$S_4$ chain의 quotient order는 차례로 $24/12=2$, $12/4=3$, $4/1=4$입니다. 마지막 $V_4$는 abelian이지만 cyclic은 아닙니다. Identity가 아닌 원소 하나를 반복해도 그 원소와 $e$만 얻기 때문입니다. 그 사이에 subgroup $\lbrace e,(12)(34)\rbrace$를 넣으면 마지막 부분을 order가 $2$인 quotient 두 개로 나눌 수 있습니다. 결국 order가 $2$와 $3$인 cyclic 단계들만 있으면 됩니다. Radical-solvability 대응에 따르면 각각 square root와 cube root에 해당하므로 quartic 공식에 새로운 종류의 radical은 필요하지 않습니다.
 
 ### Quartic의 pairing을 추적하는 cubic resolvent
 {: id="세-가지-pairing이-quartic의-cubic-단계를-설명한다" }
@@ -1130,7 +1130,7 @@ $$
 
 ### Group 계산을 코드로 구현하기
 
-**Generator**는 합성에 사용할 기본 변환이고, **generated subgroup**은 identity와 generator·inverse를 반복해서 합성해 얻는 모든 변환의 집합입니다. 예를 들어 3-cycle $r=(123)$ 하나만 generator로 주어도 생성되는 subgroup은 $\lbrace e,r,r^2\rbrace$입니다. 세 번 적용하면 $e$로 돌아옵니다. 여기에 swap $(12)$까지 generator로 추가하면 $S_3$의 여섯 permutation을 모두 만들 수 있습니다.
+**Generator**는 합성에 사용할 기본 변환이고, **generated subgroup**은 identity와 generator, inverse를 반복해서 합성해 얻는 모든 변환의 집합입니다. 예를 들어 3-cycle $r=(123)$ 하나만 generator로 주어도 생성되는 subgroup은 $\lbrace e,r,r^2\rbrace$입니다. 세 번 적용하면 $e$로 돌아옵니다. 여기에 swap $(12)$까지 generator로 추가하면 $S_3$의 여섯 permutation을 모두 만들 수 있습니다.
 
 Derived subgroup을 계산할 때는 commutator들이 다음 subgroup의 generator가 됩니다. 개별 commutator의 목록에서 멈추지 말고, 이들을 합성해 얻는 변환까지 모두 포함해야 합니다. 더는 새로운 permutation이 나오지 않을 때까지 합성 결과를 추가하는 계산이 **closure**입니다.
 
@@ -1331,7 +1331,7 @@ Edge를 연달아 따라가는 경로를 **path**라고 합니다. 이런 경로
 
 $G$의 원소는 모든 vertex와 edge의 label을 일관되게 바꾸므로, connected component 하나를 다른 component 하나에 대응시킵니다. Transitive하다는 것은 어느 component의 vertex든 다른 component의 vertex로 보낼 수 있다는 뜻이므로 모든 component의 크기는 같습니다. $5$는 소수이므로 크기 $5$인 component 하나이거나 크기 $1$인 component 다섯 개여야 합니다. 실제 edge가 있으므로 두 번째 경우는 불가능합니다. Vertex가 $6$개라면 크기 $2$나 $3$인 component들로 나뉠 수도 있습니다. 바로 이 점에서 소수 차수라는 조건이 쓰입니다.
 
-Graph가 connected하면 edge에 해당하는 swap들을 합성해서 임의의 두 vertex를 바꿀 수 있습니다. 예를 들어 path $1$–$2$–$3$에서는 $(12)(23)(12)=(13)$입니다. 오른쪽부터 적용하면 양 끝점만 바뀌고 가운데 vertex는 그대로 남습니다. 긴 path에서도 같은 방법을 반복하면 됩니다. 이렇게 모든 transposition을 만들 수 있으므로 모든 permutation을 만들 수 있습니다.
+Graph가 connected하면 edge에 해당하는 swap들을 합성해서 임의의 두 vertex를 바꿀 수 있습니다. 예를 들어 path $1$-$2$-$3$에서는 $(12)(23)(12)=(13)$입니다. 오른쪽부터 적용하면 양 끝점만 바뀌고 가운데 vertex는 그대로 남습니다. 긴 path에서도 같은 방법을 반복하면 됩니다. 이렇게 모든 transposition을 만들 수 있으므로 모든 permutation을 만들 수 있습니다.
 
 <details markdown="1">
 <summary>Conjugate로 만든 graph가 $S_5$를 생성하는 이유</summary>
@@ -1537,7 +1537,7 @@ Library에서 permutation의 곱을 정의하는 순서는 앞의 `compose`와 �
 
 {% include interactive/article-lab.html id="galois-quiz" %}
 
-다섯 문제로 radical expression과 근사 계산의 차이, linearity와 multiplicativity의 차이, 근의 permutation이 automorphism이 되는 조건, field와 subgroup 사이의 반대 포함관계, nonabelian과 nonsolvable의 차이를 확인할 수 있습니다. 보기를 고르면 맞거나 틀린 이유가 나옵니다. 이전·다음 문제로 이동해도 선택한 답은 유지되며, Reset을 누르면 모두 초기화됩니다.
+다섯 문제로 radical expression과 근사 계산의 차이, linearity와 multiplicativity의 차이, 근의 permutation이 automorphism이 되는 조건, field와 subgroup 사이의 반대 포함관계, nonabelian과 nonsolvable의 차이를 확인할 수 있습니다. 보기를 고르면 맞거나 틀린 이유가 나옵니다. 이전/다음 문제로 이동해도 선택한 답은 유지되며, Reset을 누르면 모두 초기화됩니다.
 
 ### Coding exercise: generator로 만든 group의 solvability 판정하기
 {: id="coding-exercise-generator-목록과-generated-group은-다르다" }

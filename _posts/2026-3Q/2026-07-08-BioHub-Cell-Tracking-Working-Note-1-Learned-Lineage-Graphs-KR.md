@@ -133,7 +133,7 @@ interactive_labs: [biohub]
 - 공식 평가 지표: [RoyerLab kaggle-cell-tracking-competition metrics.md](https://github.com/royerlab/kaggle-cell-tracking-competition/blob/main/metrics.md)
 - 배경 기사: [Biohub Calls on AI Community to Transform 3D Cell Tracking](https://network.febs.org/posts/biohub-calls-on-ai-community-to-transform-3d-cell-tracking)
 - 영문판: [BioHub Cell Tracking Working Note 1: Learned Lineage Graphs and Metric-Aware Repair]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-1-Learned-Lineage-Graphs/)
-- 후속 글: [BioHub Cell Tracking 작업 기록 2: Public 점수가 멈췄을 때 — OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
+- 후속 글: [BioHub Cell Tracking 작업 기록 2: Public 점수가 멈췄을 때 - OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
 
 </details>
 
@@ -149,7 +149,7 @@ interactive_labs: [biohub]
 > **시리즈 소개.** BioHub는 3D microscopy 영상에서 세포의 lineage graph를 복원하는 대회입니다. 학습용 label은 두 embryo에서 촬영한 영상 199편에 붙어 있습니다. Hidden test는 학습에 쓰지 않은 embryo로 구성하며, 그중 29%는 Public 점수에, 나머지 71%는 Private 점수에 반영합니다. 각 편은 당시 기록을 따르며 나중에 확인한 사실과 회고는 따로 표시했습니다.
 {: .prompt-info }
 
-> **나중에 확인한 내용 — 2026-09-23.** 7월 18일부터 division metric의 matching 조건이 더 엄격해졌습니다. Public 점수 차이가 ±0.002 이내면 동점으로 보는 기준은 9월 5–6일에 정했습니다. 7월에는 이 기준으로 제출을 고르지 않았습니다.
+> **나중에 확인한 내용 - 2026-09-23.** 7월 18일부터 division metric의 matching 조건이 더 엄격해졌습니다. Public 점수 차이가 ±0.002 이내면 동점으로 보는 기준은 9월 5-6일에 정했습니다. 7월에는 이 기준으로 제출을 고르지 않았습니다.
 {: .prompt-info }
 
 처음에는 영상에서 세포의 중심을 찾고 다음 시점의 가장 가까운 세포와 연결했습니다. 이후에는 모델이 예측한 lineage graph에서 근거가 충분한 연결만 복원했습니다. 7월 11일 무렵에는 모델을 평가할 기준이 분명해졌습니다. Detector나 edge의 점수가 올라도 후처리까지 마친 graph에서 제대로 추적한 세포가 늘어야 의미가 있었습니다.
@@ -465,7 +465,7 @@ node 수가 급증하면 점수가 떨어졌고, 연결 허용 범위를 넓히�
 ## 5. 학습 기반 graph: Temporal UNet, Transformer, ILP
 {: id="5-학습-기반-그래프-temporal-unet-transformer-ilp" }
 
-ILP(integer linear program)는 학습한 node·edge 점수로부터 일관된 graph를 고릅니다. 아래에서 **anchor**는 변경 전후를 비교할 기준 구성을 뜻합니다.
+ILP(integer linear program)는 학습한 node와 edge 점수로부터 일관된 graph를 고릅니다. 아래에서 **anchor**는 변경 전후를 비교할 기준 구성을 뜻합니다.
 
 다음 모델에서는 Temporal UNet과 node Transformer로 graph를 추정했습니다.
 전체 흐름은 다음과 같습니다.
@@ -758,14 +758,14 @@ $$
 또한 둘째 자식 후보에는 기존 부모가 없어야 합니다.
 
 잘못 예측한 division edge는 division 점수뿐 아니라 기본 edge 점수도 깎을 수 있습니다.
-division을 추가하려면 참 구조를 복원하는 이득이 새 거짓 edge와 잘못 예측한 division의 비용을 넘어야 합니다. 필요한 precision은 현재 graph와 TP·FP·FN에 따라 달라집니다.
+division을 추가하려면 참 구조를 복원하는 이득이 새 거짓 edge와 잘못 예측한 division의 비용을 넘어야 합니다. 필요한 precision은 현재 graph와 TP, FP, FN에 따라 달라집니다.
 
 ---
 
 ## 8. 희소한 label에 맞춘 학습 objective
 {: id="8-희소-라벨에-맞춘-학습-목적함수" }
 
-희소한 annotation에서는 표시되지 않은 밝은 세포를 배경이라고 단정할 수 없습니다. 검출·연결 손실은 음성 label로 학습하는 범위를 제한하고, ILP는 graph의 구조적 일관성을 맡습니다. 아래 수식은 그 학습 objective를 설명합니다.
+희소한 annotation에서는 표시되지 않은 밝은 세포를 배경이라고 단정할 수 없습니다. 검출과 연결 손실은 음성 label로 학습하는 범위를 제한하고, ILP는 graph의 구조적 일관성을 맡습니다. 아래 수식은 그 학습 objective를 설명합니다.
 
 <details markdown="1">
 <summary>학습 objective와 구현 세부</summary>
@@ -883,7 +883,7 @@ def sparse_edge_loss(logits, target):
 ### 8.3 ILP가 맡는 역할
 
 신경망이 내놓은 $$q_{ij}$$는 국소적인 연결 가능성일 뿐, 그 자체로 유효한 lineage graph는 아닙니다.
-추론에서는 이진 변수 $$x_{ij}$$로 edge 선택 여부를 나타내고, 출현·소멸·division 비용을 더한 정수계획 문제를 풉니다.
+추론에서는 이진 변수 $$x_{ij}$$로 edge 선택 여부를 나타내고, 출현, 소멸, division 비용을 더한 정수계획 문제를 풉니다.
 단순화한 objective는 다음과 같습니다.
 
 $$
@@ -907,7 +907,8 @@ $$
 $$y_i$$는 node의 선택 여부이고, $$a_j$$와 $$d_i$$는 각각 track의 시작과 끝을 표시합니다. 선택한 node에는 부모가 하나만 있거나 부모 없이 새로 나타나므로 merge가 생기지 않습니다. 보통은 자식 하나를 두거나 track이 끝납니다. 분열하면 자식이 둘이고 그 자리에서 track이 끝날 수 없습니다.
 이 구조 덕분에 네트워크의 국소 점수와 lineage graph의 전역 제약을 분리해 다룰 수 있습니다.
 
-### 8.4 보조 Center 모델의 positive–unlabeled 손실
+### 8.4 보조 Center 모델의 positive-unlabeled 손실
+{: id="center--positiveunlabeled-"}
 
 별도로 학습한 DeepCenterUNet3D는 한 frame에서 중심점 heatmap만 예측합니다.
 이 모델도 희소 label 문제를 피해야 합니다.
@@ -937,7 +938,7 @@ $$
 $$
 
 <details markdown="1">
-<summary>코드: positive–unlabeled 가중치</summary>
+<summary>코드: positive-unlabeled 가중치</summary>
 
 ```python
 import numpy as np
@@ -970,11 +971,11 @@ loss = (loss * weights).sum() / weights.sum().clamp(min=1.0)
 
 | 단계 | Public 점수 | 달라진 점 |
 | --- | ---: | --- |
-| 고전적 검출과 초기 lineage baseline | 0.68--0.75 | 제출 형식, 물리 거리, graph 출력을 검증했습니다. |
-| 규칙 기반 기하 모델 | 0.82--0.86 | 학습 모델 없이도 보수적인 graph 구조가 강했습니다. |
+| 고전적 검출과 초기 lineage baseline | 0.68-0.75 | 제출 형식, 물리 거리, graph 출력을 검증했습니다. |
+| 규칙 기반 기하 모델 | 0.82-0.86 | 학습 모델 없이도 보수적인 graph 구조가 강했습니다. |
 | 학습 모델의 첫 재현 | 약 0.81 | 학습 모델을 재현하는 것만으로는 부족했습니다. |
-| 학습 graph와 graph 복원 | 0.844--0.860 | 복원 규칙을 함께 적용한 구성의 Public 점수가 높아졌습니다. |
-| checkpoint별 graph 보정 | 0.885--0.897 | checkpoint와 후처리를 하나의 시스템으로 맞췄습니다. |
+| 학습 graph와 graph 복원 | 0.844-0.860 | 복원 규칙을 함께 적용한 구성의 Public 점수가 높아졌습니다. |
+| checkpoint별 graph 보정 | 0.885-0.897 | checkpoint와 후처리를 하나의 시스템으로 맞췄습니다. |
 | UNET400, 공간 TTA, 최소 track 길이 6 | 0.900 | 시험한 recall 확대 구성은 이 anchor를 넘지 못했습니다. |
 | UNET400 + Center400 조건부 공백 확인 | **0.901** | anchor와 0.001 차이. 나중의 해석 규칙으로는 동점입니다. |
 {: #biohub-table-3 .biohub-table .biohub-records style="--c1: 34%; --c2: 18%; --c3: 48%; --table-min: 0; --label1: '단계'; --label2: 'Public 점수'; --label3: '달라진 점'" }
@@ -1066,7 +1067,7 @@ DeepCenterUNet3D의 검출 결과를 무조건 합치거나, 모든 합성 node�
 Temporal UNet이 놓친 frame에서 Center도 같은 세포를 놓칠 수 있습니다.
 
 학습 횟수별 `best.pt`가 서로 다른 모델이라고 생각한 것도 함정이었습니다.
-100--500ep 스냅숏의 `best.pt`는 모두 초기에 기록된 동일한 최적 checkpoint를 가리켰습니다.
+100-500ep 스냅숏의 `best.pt`는 모두 초기에 기록된 동일한 최적 checkpoint를 가리켰습니다.
 특정 학습 시점의 Center를 비교하려면 각 시점의 마지막 checkpoint를 따로 평가해야 했습니다.
 
 ---
@@ -1121,7 +1122,7 @@ def accept_gap(span_um, center_prob):
 
 </details>
 
-후속 제안은 세 가지였습니다. 거리에 따른 threshold, 정방향·역방향 운동 예측의 일치 여부, 합성 node와 이미 관측된 고립 node의 구분입니다. 셋 다 아직 시험하지 않았습니다. 첫 번째는 다음 식으로 썼습니다.
+후속 제안은 세 가지였습니다. 거리에 따른 threshold, 정방향과 역방향 운동 예측의 일치 여부, 합성 node와 이미 관측된 고립 node의 구분입니다. 셋 다 아직 시험하지 않았습니다. 첫 번째는 다음 식으로 썼습니다.
 
 $$
 \tau_c(d)
@@ -1354,14 +1355,14 @@ Center는 애매한 복원 후보를 확인하는 데만 사용한다
 
 ## 마무리
 
-평가 지표가 채점하는 단위는 최종 lineage graph입니다. 물리 좌표와 matching 규칙을 고정하고, 검출·edge 선택·복원을 함께 평가해야 합니다.
+평가 지표가 채점하는 단위는 최종 lineage graph입니다. 물리 좌표와 matching 규칙을 고정하고, 검출, edge 선택과 복원을 함께 평가해야 합니다.
 
 다음 질문은 어떤 구조적 오류를, 어떤 근거로, 얼마의 비용으로 처음 보는 embryo에서도 고칠 수 있느냐는 것이었습니다. [작업 기록 2]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)에서 그 검증 계획을 세웁니다.
 
 시리즈:
 
 - **1편: Lineage Graph 학습과 평가 지표에 맞춘 후처리**
-- [2편: Public 점수가 멈췄을 때 — OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
+- [2편: Public 점수가 멈췄을 때 - OOF 기반 오류 분석]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-2-OOF-Structural-Diagnostics-KR/)
 {% assign biohub_series_item = site.posts | where: "slug", "BioHub-Cell-Tracking-Working-Note-3-What-the-OOF-Machine-Refused-KR" | first %}
 {% if biohub_series_item %}
 - [3편: OOF 검증으로 걸러낸 후보들]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-3-What-the-OOF-Machine-Refused-KR/)

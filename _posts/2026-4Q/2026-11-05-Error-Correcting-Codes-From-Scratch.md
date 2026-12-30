@@ -1,6 +1,6 @@
 ---
 title: "Error-Correcting Codes: Recovering Data with Linear Algebra"
-description: "How can a receiver repair a bit without knowing the original message? Redundancy, distance, and parity checks lead to a complete Hamming decoder—and explain exactly when it fails."
+description: "How can a receiver repair a bit without knowing the original message? Redundancy, distance, and parity checks lead to a complete Hamming decoder - and explain exactly when it fails."
 date: 2026-10-05 09:00:00 +0900
 categories: [Information Theory]
 tags: [search-algorithms, error-correcting-codes, coding-theory, hamming-code, information-theory, linear-algebra, python]
@@ -22,7 +22,7 @@ image:
   hide_caption: true
 ---
 
-[Read in Korean]({{ site.baseurl }}/posts/Error-Correcting-Codes-From-Scratch-KR/) · [Python reference implementation]({{ site.baseurl }}/assets/code/error-correcting-codes.py) · [Executable notebook]({{ site.baseurl }}/assets/notebooks/error-correcting-codes-en.ipynb)
+[Read in Korean]({{ site.baseurl }}/posts/Error-Correcting-Codes-From-Scratch-KR/) / [Python reference implementation]({{ site.baseurl }}/assets/code/error-correcting-codes.py) / [Executable notebook]({{ site.baseurl }}/assets/notebooks/error-correcting-codes-en.ipynb)
 
 Suppose a sender chooses any four-bit **message** and sends those four bits unchanged, with no additional information. The receiver gets `1001`. Was `1001` sent without error? Or was `1011` sent, with its third bit changing from 1 to 0? These are two possible explanations, not the complete list.
 
@@ -407,7 +407,7 @@ $$
 
 Here $\mathbb F_2^7$ is the set of all seven-bit column vectors, and kernel simply means all inputs that the matrix sends to the zero vector. Because matrix multiplication is linear, the sum of two codewords is another codeword: $H(u+v)=Hu+Hv=0$. A codebook with this vector-space structure is a **linear code**. [MIT MAS 160/510 notes][matrix-notes]
 
-Columns 1, 2, and 4 form the $3\times3$ identity matrix, so the three rows are independent and $\operatorname{rank}H=3$. The rank–nullity relation, just as in introductory linear algebra, gives
+Columns 1, 2, and 4 form the $3\times3$ identity matrix, so the three rows are independent and $\operatorname{rank}H=3$. The rank-nullity relation, just as in introductory linear algebra, gives
 
 $$
 \begin{gathered}
@@ -417,7 +417,7 @@ $$
 \tag{20}
 $$
 
-The vertical bars mean number of elements. The four freely chosen coordinates are the message bits in positions 3, 5, 6, and 7; the checks fix the remaining three. Two choices for each free bit give sixteen vectors—not infinitely many as in a four-dimensional real vector space. This matches the earlier direct count of possible messages.
+The vertical bars mean number of elements. The four freely chosen coordinates are the message bits in positions 3, 5, 6, and 7; the checks fix the remaining three. Two choices for each free bit give sixteen vectors, not infinitely many as in a four-dimensional real vector space. This matches the earlier direct count of possible messages.
 
 The encoder is also a linear map, because every output bit is an XOR of selected message bits. Write the four information bits as the message column $m=(d_1,d_2,d_3,d_4)^T$. A **generator matrix** records those selections, one output bit per row. For example, row $(1,1,0,1)$ calculates $p_1=d_1+d_2+d_4$, while row $(1,0,0,0)$ copies $d_1$. In this **column-vector convention**, four input bits and seven output bits require a $7\times4$ matrix:
 
@@ -638,17 +638,17 @@ For example, `0110011` has weight 4, so appending $q=0$ gives `01100110`. For th
 
 Its minimum distance is 4. Compare two original codewords at distance $d\ge3$. Their XOR has exactly $d$ ones, so the XOR of their appended parity bits is $d\bmod2$: the bits agree when $d$ is even and differ when it is odd. If $d$ is even, appending equal bits leaves distance $d\ge4$. If $d$ is odd, appending different bits raises it to $d+1\ge4$. Original codewords at distance 3 exist, so extended ones at distance 4 exist. This gives the **extended Hamming $[8,4,4]$ code**. Hamming's original paper also develops single-error correction combined with double-error detection. [Hamming, 1950][hamming]
 
-At the receiver, compute $s$ from the first seven positions and compute $z$, the XOR of **all eight received bits**. Every transmitted word starts with total XOR zero, and each flip toggles it. Thus $z$ tells whether the error count is odd or even, while $s$ describes the failed checks in positions 1–7. Together they give the following rule for **every zero-, one-, and two-error case**. The error counts in its interpretations are guaranteed within that range; the checks do not independently establish that three or more flips were impossible.
+At the receiver, compute $s$ from the first seven positions and compute $z$, the XOR of **all eight received bits**. Every transmitted word starts with total XOR zero, and each flip toggles it. Thus $z$ tells whether the error count is odd or even, while $s$ describes the failed checks in positions 1-7. Together they give the following rule for **every zero-, one-, and two-error case**. The error counts in its interpretations are guaranteed within that range; the checks do not independently establish that three or more flips were impossible.
 
 | $s$ | $z$ | Meaning and action |
 | :---: | :---: | :--- |
 | $s=0$ | 0 | No flips. Leave the word unchanged. |
-| $s\ne0$ | 1 | One flip in positions 1–7. Correct the position named by $s$. |
+| $s\ne0$ | 1 | One flip in positions 1-7. Correct the position named by $s$. |
 | $s=0$ | 1 | Only position 8 flipped. Correct the overall parity bit. |
 | $s\ne0$ | 0 | Two flips. Report an uncorrectable block; do not guess a message. |
 {: .ecc-decision-table }
 
-Why is the last row reliable? Two distinct flips among positions 1–7 produce two distinct columns whose sum is nonzero. If one flip is at position 8, the other produces a nonzero syndrome by itself. Either way, two flips keep the overall parity even while making $s$ nonzero.
+Why is the last row reliable? Two distinct flips among positions 1-7 produce two distinct columns whose sum is nonzero. If one flip is at position 8, the other produces a nonzero syndrome by itself. Either way, two flips keep the overall parity even while making $s$ nonzero.
 
 <details markdown="1">
 <summary>Four originals, one received word</summary>
@@ -861,7 +861,7 @@ The small code exposes three general design choices: which error patterns matter
 
 **Bursts and interleaving.** A **burst** concentrates errors within a short consecutive stretch of transmitted positions. An **interleaver** mixes bits from different codewords before transmission; the receiver restores their original grouping. For three seven-bit codewords $A,B,C$, send bits in the order $A_1,B_1,C_1$, $A_2,B_2,C_2$, $\ldots$, $A_7,B_7,C_7$. If the only errors lie in three consecutive transmitted positions, each codeword has at most one changed bit. A single-error-correcting code can repair each block after regrouping. Interleaving adds no correction by itself; its benefit depends on the burst pattern and the underlying code. [MIT 6.02][mit]
 
-**Reed–Solomon codes.** These operate on **symbols** from a larger finite field—a field with finitely many elements—rather than treating each bit as one symbol. A symbol may represent a byte, a group of eight bits. If several bits within one byte change, that is one symbol error; corrupting two bytes gives two symbol errors. QR codes use Reed–Solomon redundancy, according to their developer DENSO WAVE. Their advertised restoration levels concern codewords, not a guarantee that any equally sized geometric region of the printed image can be destroyed. [DENSO WAVE][qr]
+**Reed-Solomon codes.** These operate on **symbols** from a larger finite field (a field with finitely many elements) rather than treating each bit as one symbol. A symbol may represent a byte, a group of eight bits. If several bits within one byte change, that is one symbol error; corrupting two bytes gives two symbol errors. QR codes use Reed-Solomon redundancy, according to their developer DENSO WAVE. Their advertised restoration levels concern codewords, not a guarantee that any equally sized geometric region of the printed image can be destroyed. [DENSO WAVE][qr]
 
 <details markdown="1">
 <summary>Why a polynomial can protect symbols</summary>
@@ -892,14 +892,14 @@ The Hamming decoder can repair a bit because **no error and each possible one-bi
 
 ## References and executable material
 
-1. **R. W. Hamming (1950), “Error Detecting and Error Correcting Codes.”** *Bell System Technical Journal* 29(2), 147–160. [DOI][hamming] · [Paper scan][hamming-pdf]. Original distance, redundancy, and single-error-correcting constructions.
+1. **R. W. Hamming (1950), “Error Detecting and Error Correcting Codes.”** *Bell System Technical Journal* 29(2), 147-160. [DOI][hamming] / [Paper scan][hamming-pdf]. Original distance, redundancy, and single-error-correcting constructions.
 2. **MIT 6.02, Chapter 6, “Coping with Bit Errors using Error Correction Codes.”** [Lecture notes][mit]. Repetition, distance, parity checks, Hamming construction, and burst-error considerations.
 3. **MIT MAS 160/510, “Additional Notes: Error-Correcting Codes.”** [Matrix derivation][matrix-notes]. Linear encoding, parity-check matrices, and syndrome decoding. Matrix orientation may differ from the column convention used here.
 4. **IBM Quantum Learning, “Repetition codes,” classical sections.** [Lesson][ibm]. Classical majority decoding and its error probability under independent bit flips. The quantum sections concern additional error types and are not needed here.
 5. **University of Michigan EECS 373, “Error detecting and correcting codes.”** [Course notes][michigan]. Parity and the distinction between detection and correction.
-6. **DENSO WAVE, “Error Correction Feature.”** [QR code documentation][qr]. Reed–Solomon use and the meaning of restoration levels.
-7. **I. S. Reed and G. Solomon (1960), “Polynomial Codes Over Certain Finite Fields.”** *Journal of the Society for Industrial and Applied Mathematics* 8(2), 300–304. [DOI](https://doi.org/10.1137/0108018) · [Paper scan][rs]. The polynomial-evaluation construction underlying the optional example.
-8. **Companion implementation.** [Standard-library Python]({{ site.baseurl }}/assets/code/error-correcting-codes.py) · [Executed notebook]({{ site.baseurl }}/assets/notebooks/error-correcting-codes-en.ipynb) · [Source repository](https://github.com/pilkwangkim/pilkwangkim.github.io). The repository file `tools/test_error_correcting_codes.py` checks matrices, distances, decoder guarantees, and counterexamples.
+6. **DENSO WAVE, “Error Correction Feature.”** [QR code documentation][qr]. Reed-Solomon use and the meaning of restoration levels.
+7. **I. S. Reed and G. Solomon (1960), “Polynomial Codes Over Certain Finite Fields.”** *Journal of the Society for Industrial and Applied Mathematics* 8(2), 300-304. [DOI](https://doi.org/10.1137/0108018) / [Paper scan][rs]. The polynomial-evaluation construction underlying the optional example.
+8. **Companion implementation.** [Standard-library Python]({{ site.baseurl }}/assets/code/error-correcting-codes.py) / [Executed notebook]({{ site.baseurl }}/assets/notebooks/error-correcting-codes-en.ipynb) / [Source repository](https://github.com/pilkwangkim/pilkwangkim.github.io). The repository file `tools/test_error_correcting_codes.py` checks matrices, distances, decoder guarantees, and counterexamples.
 
 [hamming]: https://doi.org/10.1002/j.1538-7305.1950.tb00463.x
 [hamming-pdf]: https://zoo.cs.yale.edu/classes/cs323/doc/Hamming.pdf

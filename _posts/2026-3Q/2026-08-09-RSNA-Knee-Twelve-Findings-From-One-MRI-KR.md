@@ -38,7 +38,7 @@ $$
 
 $v$는 series를, $k$는 그 안의 slice를 가리킵니다. Series의 종류와 slice 수가 검사마다 달라도 모델은 항상 열두 소견 각각에 대해 확률을 하나씩 출력해야 합니다.
 
-예측 대상은 전방십자인대(ACL)와 내측측부인대(MCL)의 이상, 내측·외측 반월상연골의 이상, 내측·외측·슬개대퇴 구획의 골관절염, 관절삼출, 활막염, 베이커낭종, 타박상, 골절입니다. 한 검사에서 여러 소견이 함께 나타날 수 있지요. 따라서 소견마다 확률을 따로 예측하는 multi-label classification 문제입니다. 확률의 합이 반드시 하나가 될 필요는 없습니다.
+예측 대상은 전방십자인대(ACL)와 내측측부인대(MCL)의 이상, 내측과 외측 반월상연골의 이상, 내측, 외측, 슬개대퇴 구획의 골관절염, 관절삼출, 활막염, 베이커낭종, 타박상, 골절입니다. 한 검사에서 여러 소견이 함께 나타날 수 있지요. 따라서 소견마다 확률을 따로 예측하는 multi-label classification 문제입니다. 확률의 합이 반드시 하나가 될 필요는 없습니다.
 
 Label은 검사 단위로 주어집니다. 예를 들어 판독문에 반월상연골 파열이 적혀 있어도 어느 slice에 보이는지는 알 수 없습니다. 검사에 붙은 label을 모든 slice에 그대로 적용하면 파열이 보이지 않는 영상도 positive로 학습하게 됩니다. 따라서 여러 영상의 정보를 모은 뒤 검사 단위로 예측해야 합니다.
 
@@ -103,7 +103,7 @@ _그림 2. 영상에 소견이 있어도 판독문에서 빠질 수 있고, 소�
 
 전처리에서 잘라낸 해부학적 구조는 모델이 직접 볼 수 없습니다. 그 부위의 소견을 추론하려면 남은 영상의 단서에 의존해야 합니다. Series 선택, 물리적 크기, slice sampling도 encoder만큼 중요한 이유입니다.
 
-입력은 여섯 sequence slot으로 구성합니다. 지방 억제를 적용한 sagittal·coronal·axial fluid-sensitive 영상, 지방 억제가 없는 sagittal fluid-sensitive 영상, coronal·sagittal T1 영상입니다. Sequence description과 header 값으로 각 slot에 넣을 series를 고르고, 빠진 slot도 명시적으로 표현합니다. 같은 종류의 영상을 같은 slot에 넣으면 검사마다 입력의 역할을 맞출 수 있습니다. 모델이 뒤섞인 영상에서 각 series의 역할까지 알아내야 하는 부담을 줄이는 방식입니다.
+입력은 여섯 sequence slot으로 구성합니다. 지방 억제를 적용한 sagittal, coronal, axial fluid-sensitive 영상, 지방 억제가 없는 sagittal fluid-sensitive 영상, coronal, sagittal T1 영상입니다. Sequence description과 header 값으로 각 slot에 넣을 series를 고르고, 빠진 slot도 명시적으로 표현합니다. 같은 종류의 영상을 같은 slot에 넣으면 검사마다 입력의 역할을 맞출 수 있습니다. 모델이 뒤섞인 영상에서 각 series의 역할까지 알아내야 하는 부담을 줄이는 방식입니다.
 
 한 series 안에서는 물리적 위치를 기준으로 slice를 정렬합니다. 파일 이름은 식별자일 뿐이므로, 이름순으로 정렬하면 해부학적으로 의미 없는 순서가 될 수 있습니다. 같은 stack에 속하고 방향이 일관된 영상이라면 DICOM의 orientation과 position으로 공간 좌표를 구할 수 있습니다.
 

@@ -50,7 +50,7 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
     });
     return plot({x:[1,3],y:[0,30],xticks:f,yticks:[0,5,10,15,20,25,30],xlabel:'Clock frequency (GHz)',ylabel:'Power (mW)',series:s,dots:d,height:390,
       annotate:fixed?(X,Y)=>rect(91,93,181,33,paper,'none')+
-        label(181,117,'1.75 GHz · 9.5 mW',red)+line(190,127,X(1.75)-5,Y(9.5)-10,red,1.8):null});
+        label(181,117,'1.75 GHz, 9.5 mW',red)+line(190,127,X(1.75)-5,Y(9.5)-10,red,1.8):null});
   }
   function layoutComparison(){
     // Change the via model, not the metal or the placement coordinates.
@@ -88,8 +88,8 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
     render:(v,ko)=>{
       const [a,b]=pw.map(p=>interp(v.p,p,f)),[c,d]=pw.map(p=>interp(v.f,f,p));
       return {charts:[pfChart(v.p),pfChart(null,v.f)],
-        readout:'A / B : '+a.toFixed(3)+' / '+b.toFixed(3)+' GHz  ·  '+c.toFixed(2)+' / '+d.toFixed(2)+' mW',
-        note:(ko?'A 대비 B의 속도 증가율 ':'Frequency gain of B over A: ')+(100*(b/a-1)).toFixed(1)+(ko?'% · 전력 절감률 ':'% · power saving: ')+(100*(1-d/c)).toFixed(1)+'%.'};
+        readout:'A / B : '+a.toFixed(3)+' / '+b.toFixed(3)+' GHz, '+c.toFixed(2)+' / '+d.toFixed(2)+' mW',
+        note:(ko?'A 대비 B의 속도 증가율 ':'Frequency gain of B over A: ')+(100*(b/a-1)).toFixed(1)+(ko?'%, 전력 절감률 ':'%, power saving: ')+(100*(1-d/c)).toFixed(1)+'%.'};
     }
   };
 
@@ -129,8 +129,8 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
        caption:['At each integer size, compare D₁ with D₂ for the chosen circuit. The longer path sets the block delay. At size 2, even with a buffer, D₂ still takes 1 ps longer than D₁.','각 정수 크기에서 buffer 유무에 따라 D₂를 고른 뒤 D₁과 비교합니다. 둘 중 더 큰 값이 block delay입니다. 크기가 2일 때는 buffer를 넣어도 D₂가 D₁보다 1 ps 더 깁니다.'],
        draw:()=>{const chart=plot({x:[1,4],y:[50,105],xticks:[1,2,3,4],xlabel:'Size u',ylabel:'Path delay (ps)',series:[
           {name:'D₁',color:blue,points:curve(1,4,d1)},
-          {name:'D₂  ·  no buffer',color:red,points:curve(1,4,u=>d2(u,0))},
-          {name:'D₂  ·  buffered',color:orange,dash:'7 4',points:curve(1,4,u=>d2(u,1))},
+          {name:'D₂ (no buffer)',color:red,points:curve(1,4,u=>d2(u,0))},
+          {name:'D₂ (buffered)',color:orange,dash:'7 4',points:curve(1,4,u=>d2(u,1))},
           guide(1,80,4,80,violet,'80 ps target')],
           dots:[1,2,3,4].flatMap(x=>[d1(x),d2(x,0),d2(x,1)].map((y,i)=>({x,y,color:[blue,red,orange][i],r:i===2?9:5,ring:i===2})))});
           return svg(400,chart+line(16,346,544,346,grid)+label(70,379,'u = 2')+
@@ -149,7 +149,7 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
       dots.push({x:best.p,y:best.d,r:8,color:red});
       return {charts:[plot({x:[5,12.5],y:[65,105],xlabel:'Power (mW)',ylabel:'Block delay (ps)',series:[
         {name:'Best at budget',points:steps,color:orange},guide(v.p,65,v.p,105,red,'Power limit'),guide(5,80,12.5,80,violet,'80 ps target')],dots})],
-        readout:'u = '+best.u+'  ·  b = '+best.b+'  ·  '+best.p+' mW  ·  '+best.d+' ps',
+        readout:'u = '+best.u+', b = '+best.b+', '+best.p+' mW, '+best.d+' ps',
         note:best.d<=80?(ko?'빨간 점은 80 ps 목표도 만족합니다.':'The red point meets the 80 ps target.'):(ko?'빨간 점이 가장 빠르지만 80 ps 목표를 만족하지 못합니다.':'Even the fastest affordable point in red misses 80 ps.')};
     }
   };
@@ -229,7 +229,7 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
       return {charts:[plot({x:[1,4],y:range,xticks:[1,2,3,4],xlabel:'Receiver size s',ylabel:'Path delay (ps)',series:[
         {name:'Original',points:points(1),dots:true,color:blue},{name:'Selected wire',points:points(v.r),dots:true,color:orange,dash:'7 4'}],
         dots:ties.map(([x,y])=>({x,y,color:red,r:7}))}),sizeCross(v.r,v.c),compare],
-        readout:ties.map(([x])=>'X'+x).join(' = ')+' : '+best[1].toFixed(3)+' ps  ·  X3 − X2 : '+(Math.abs(delta)<1e-9?0:delta).toFixed(3)+' ps',
+        readout:ties.map(([x])=>'X'+x).join(' = ')+' : '+best[1].toFixed(3)+' ps, X3 − X2 : '+(Math.abs(delta)<1e-9?0:delta).toFixed(3)+' ps',
         note:change+(ko?' Load가 '+cross+' fF이면 X2와 X3의 delay가 같고, 이보다 크면 X3가 X2보다 빠릅니다.':
           ' X2 and X3 tie at '+cross+' fF. Above that load X3 is faster than X2.')};
     }
@@ -291,7 +291,7 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
     render:(v,ko)=>({charts:[bell(v.r,v.t),plot({x:[0,1],y:[0,100],xlabel:'Correlation ρ',ylabel:'Timing yield (%)',series:[
       {name:'Selected deadline',points:curve(0,1,r=>100*cdf(v.t,r)),color:orange},guide(v.r,0,v.r,100,red,'Selected ρ')],
       dots:[{x:v.r,y:100*cdf(v.t,v.r),color:red}]})],
-      readout:'σ = '+sd(v.r).toFixed(2)+' ps  ·  Yield = '+(100*cdf(v.t,v.r)).toFixed(2)+'%',
+      readout:'σ = '+sd(v.r).toFixed(2)+' ps, Yield = '+(100*cdf(v.t,v.r)).toFixed(2)+'%',
       note:v.t===100?(ko?'deadline이 평균과 같아 절반이 통과합니다.':'The deadline equals the mean; half pass.'):(ko?'같은 deadline에서 gate끼리 독립일 때의 yield: ':'At the same deadline, independent gates give ')+(100*cdf(v.t,0)).toFixed(2)+'%.'})
   };
 
@@ -368,7 +368,7 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
     controls:[['g','Pull-down / access','Pull-down / access',3,15,.5,9],['v','Supply','공급 전압',.5,1,.05,.8,'V']],
     render:(v,ko)=>{
       const r=1/(1+v.g),mv=q=>(1000*q*v.v).toFixed(1);
-      return {charts:[butterfly(v.v,r)],readout:'Read SNM : '+mv(snm(r))+' mV  ·  Hold : '+mv(.35)+' mV',
+      return {charts:[butterfly(v.v,r)],readout:'Read SNM : '+mv(snm(r))+' mV, Hold : '+mv(.35)+' mV',
         note:(ko?'Read SNM을 구할 때 Q의 낮은 쪽 전압은 ':'Static low level at Q: ')+mv(r)+(ko?' mV입니다. 이 예제에서는 전원 전압이 바뀌어도 정규화한 곡선 모양은 같습니다.':' mV. The normalized curve is independent of supply in this model.')};
     }
   };
@@ -428,7 +428,7 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
        draw:()=>gp([series(cheap,'Cheap model',blue,'7 4'),series(exact,'Full evaluator',orange)])},
       {alt:['One observation raises the nearby GP mean and reduces local uncertainty.','관측점 주위에서는 GP 평균이 올라가고 불확실성은 작아집니다.'],
        caption:['After observing setting 0, the two dashed curves touch near that point. Far away the model still expects 70 ± 5 ps at one standard deviation.','설정 0을 평가하면 그 근처에서 두 점선이 만납니다. 멀리 떨어진 곳은 여전히 평균 70 ps, 표준편차 5 ps입니다.'],draw:()=>prediction([0],1,true)},
-      {alt:['A new power–delay point adds a rectangle between two existing points of the frontier.','새로운 power–delay 조합을 추가하면 기존 두 점 사이에 직사각형만큼 면적이 늘어납니다.'],
+      {alt:['A new power-delay point adds a rectangle between two existing points of the frontier.','새로운 power-delay 조합을 추가하면 기존 두 점 사이에 직사각형만큼 면적이 늘어납니다.'],
        caption:['Smaller is better on both axes. The candidate adds 2 mW × 15 ps of dominated area against the same reference.','두 축 모두 값이 작을수록 좋습니다. 같은 기준점에서 새 후보가 추가하는 면적은 2 mW × 15 ps입니다.'],draw:hypervolume}
     ],
     title:['Where would you spend the next call?','다음에는 어느 설정을 평가할까요?'],
@@ -440,10 +440,10 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
       const {next}=posterior(ids,v.w),best=Math.min(...ids.map(exact));
       if(ids.length===8)return {
         charts:[prediction(ids,v.w),gp([series(exact,'Full evaluator',muted)],ids.map(x=>({x,y:exact(x),color:exact(x)===best?red:ink})))],
-        readout:(ko?'최종 최단 delay: ':'Best after 8 calls: ')+best.toFixed(3)+' ps  ·  x = '+ids.find(x=>exact(x)===best),
+        readout:(ko?'최종 최단 delay: ':'Best after 8 calls: ')+best.toFixed(3)+' ps, x = '+ids.find(x=>exact(x)===best),
         note:(ko?'평가 순서: ':'Query order: ')+ids.join(' → ')};
       return {charts:[prediction(ids,v.w),gp([series(exact,'Full evaluator',muted),guide(next,55,next,85,red,'Next query')],ids.map(x=>({x,y:exact(x),color:ink})))],
-        readout:(ko?'현재 최단 delay: ':'Best so far: ')+best.toFixed(3)+(ko?' ps  ·  다음 설정: ':' ps  ·  Next setting: ')+next,
+        readout:(ko?'현재 최단 delay: ':'Best so far: ')+best.toFixed(3)+(ko?' ps, 다음 설정: ':' ps, Next setting: ')+next,
         note:(ko?'다음 평가까지의 순서: ':'Query order including next: ')+[...ids,next].join(' → ')};
     }
   };

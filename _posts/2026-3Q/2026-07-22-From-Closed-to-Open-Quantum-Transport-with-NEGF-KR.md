@@ -32,7 +32,7 @@ image:
 
 - Effective mass가 일정한 electron을 균일한 grid에서 다루는 1차원 model
 - nearest-neighbor hopping과 spin degeneracy 2
-- coherent·elastic single-particle transport
+- coherent, elastic single-particle transport
 - 균일한 semi-infinite lead
 - Poisson equation을 self-consistent하게 푼 결과 대신 외부에서 정한 bias profile
 
@@ -492,7 +492,7 @@ G^R(E)=
 \tag{10}
 $$
 
-같은 $G^R$로 lead의 injection에 대한 응답도 구할 수 있습니다. Lead에 source $s_L$를 두면 둘째 줄의 해는 $\psi_L=g_L^R(\tau^\dagger\psi_D+s_L)$가 되고, device에 작용하는 source는 $s_D+\tau g_L^Rs_L$가 됩니다. 식 (10)의 응답 operator는 그대로입니다. Lead의 incident wave를 정하면 그에 맞는 injection source가 device 경계에 추가됩니다. 이때도 $G^R$를 incoming Green's function으로 바꾸지는 않습니다. 이 source–response 관계를 single-particle Schrödinger equation에서 유도하는 과정은 [Camsari, Chowdhury와 Datta의 2–3절](https://arxiv.org/html/2008.01275v2)에도 정리되어 있습니다.
+같은 $G^R$로 lead의 injection에 대한 응답도 구할 수 있습니다. Lead에 source $s_L$를 두면 둘째 줄의 해는 $\psi_L=g_L^R(\tau^\dagger\psi_D+s_L)$가 되고, device에 작용하는 source는 $s_D+\tau g_L^Rs_L$가 됩니다. 식 (10)의 응답 operator는 그대로입니다. Lead의 incident wave를 정하면 그에 맞는 injection source가 device 경계에 추가됩니다. 이때도 $G^R$를 incoming Green's function으로 바꾸지는 않습니다. 이 source-response 관계를 single-particle Schrödinger equation에서 유도하는 과정은 [Camsari, Chowdhury와 Datta의 2-3절](https://arxiv.org/html/2008.01275v2)에도 정리되어 있습니다.
 
 Notebook에서는 유한 lead까지 포함한 전체 행렬의 역행렬을 직접 구한 뒤, 그 device block을 Schur complement 결과와 비교합니다. 두 값의 최대 차이는 $3.48\times10^{-15}\ \mathrm{eV}^{-1}$입니다.
 
@@ -791,7 +791,7 @@ $$
 
 를 얻습니다. 따라서 $T$는 contact coupling을 반영한 propagation amplitude의 절댓값 제곱을 channel에 대해 더한 값입니다. 이 계산은 $T\ge0$를 보이지만, probability의 상한까지 보이는 것은 아닙니다. 상한을 정하려면 flux conservation과 incident mode의 flux normalization이 추가로 필요합니다. Incoming channel이 여러 개이면 전체 $T$는 각 channel의 transmission probability를 더한 값이므로 1보다 클 수 있습니다. 여기서 다루는 single-channel $T$는 1을 넘을 수 없습니다.
 
-식 (18)에서 $G^R$는 device 안에서 amplitude가 전달되는 응답을 나타내고, $G^A$는 그 Hermitian conjugate입니다. 양쪽 contact의 broadening을 함께 곱하면 lead의 incident·outgoing flux에 맞춘 transmission을 얻습니다. Trace는 가능한 입사 channel의 기여를 모두 더합니다.
+식 (18)에서 $G^R$는 device 안에서 amplitude가 전달되는 응답을 나타내고, $G^A$는 그 Hermitian conjugate입니다. 양쪽 contact의 broadening을 함께 곱하면 lead의 incident/outgoing flux에 맞춘 transmission을 얻습니다. Trace는 가능한 입사 channel의 기여를 모두 더합니다.
 
 현재의 single-channel chain에서는
 
@@ -813,7 +813,7 @@ $$
 <details markdown="1">
 <summary>Single channel에서 transmission이 1을 넘지 않는 이유</summary>
 
-Hopping이 실수이고 device가 Hermitian이며 양쪽 lead에 propagating state가 있는 $\eta\to0^+$ 극한을 생각해 보겠습니다. 경계에서 wavefunction을 맞추면 flux-normalized reflection·transmission amplitude를 다음과 같이 쓸 수 있습니다. Channel phase를 어떻게 정하느냐에 따라 amplitude의 phase는 달라질 수 있습니다.
+Hopping이 실수이고 device가 Hermitian이며 양쪽 lead에 propagating state가 있는 $\eta\to0^+$ 극한을 생각해 보겠습니다. 경계에서 wavefunction을 맞추면 flux-normalized reflection/transmission amplitude를 다음과 같이 쓸 수 있습니다. Channel phase를 어떻게 정하느냐에 따라 amplitude의 phase는 달라질 수 있습니다.
 
 $$
 \begin{gathered}
@@ -823,7 +823,7 @@ t_{RL}=-i\sqrt{\gamma_R\gamma_L}\,G^R_{N1}
 \end{gathered}
 $$
 
-이는 [Fisher–Lee의 Green's function–scattering matrix 관계](https://doi.org/10.1103/PhysRevB.23.6851)를 single channel에 적용한 식입니다. 실수 hopping에서는 reciprocity에 의해 $G^R_{N1}=G^R_{1N}$입니다. 식 (17)의 $11$ 원소는
+이는 [Fisher-Lee의 Green's function-scattering matrix 관계](https://doi.org/10.1103/PhysRevB.23.6851)를 single channel에 적용한 식입니다. 실수 hopping에서는 reciprocity에 의해 $G^R_{N1}=G^R_{1N}$입니다. 식 (17)의 $11$ 원소는
 
 $$
 A_{11}=\gamma_L\lvert G^R_{11}\rvert^2+\gamma_R\lvert G^R_{1N}\rvert^2
@@ -1344,7 +1344,7 @@ $$
 
 이 값은 격자 간격을 $a=1\ \mathrm{nm}$로 고정해 구했습니다. Barrier와 well의 실제 폭은 그대로 두고 $a$를 $0.25\ \mathrm{nm}$로 바꾸면 첫 resonance의 FWHM은 약 $61.3$에서 $49.5\ \mu\mathrm{eV}$로 줄고, 여섯 번째 resonance는 $0.515$에서 $0.548\ \mathrm{eV}$로 이동합니다. 8.2절에서 energy grid와 $\eta$를 바꾸는 검사는 이 공간 이산화 오차를 측정하지 않습니다.
 
-이 목록은 위 계산기의 refinement로 확인한 $0.001$–$0.600\ \mathrm{eV}$ 구간의 resonance입니다. 원래 notebook의 peak 검출 목록에서는 $0.01613\ \mathrm{eV}$ 부근의 좁은 첫 resonance를 놓쳤습니다. 여기서는 $0.14131\ \mathrm{eV}$ 부근의 resonance를 택해
+이 목록은 위 계산기의 refinement로 확인한 $0.001$-$0.600\ \mathrm{eV}$ 구간의 resonance입니다. 원래 notebook의 peak 검출 목록에서는 $0.01613\ \mathrm{eV}$ 부근의 좁은 첫 resonance를 놓쳤습니다. 여기서는 $0.14131\ \mathrm{eV}$ 부근의 resonance를 택해
 
 $$
 \begin{gathered}
@@ -1449,7 +1449,7 @@ f_R_E = 1.0 / (1.0 + np.exp((E - mu_R) / kT))
 I = current_prefactor_A_per_eV * np.sum(w * T_E * (f_L_E - f_R_E))
 ```
 
-`current_prefactor_A_per_eV`에는 spin factor와 eV–joule 변환 계수가 이미 포함되어 있으므로 2를 다시 곱하면 안 됩니다. density, bond current, terminal current에는 모두 같은 energy grid와 quadrature weight를 사용합니다. 그래야 서로 다른 적분 규칙 때문에 생긴 차이를 물리적 불일치로 오해하지 않습니다.
+`current_prefactor_A_per_eV`에는 spin factor와 eV-joule 변환 계수가 이미 포함되어 있으므로 2를 다시 곱하면 안 됩니다. density, bond current, terminal current에는 모두 같은 energy grid와 quadrature weight를 사용합니다. 그래야 서로 다른 적분 규칙 때문에 생긴 차이를 물리적 불일치로 오해하지 않습니다.
 
 </details>
 
@@ -1649,7 +1649,7 @@ $$
 
 *그림 12.* (a) $0.085\ \mathrm{V}$의 첫 전류 peak와 $0.149\ \mathrm{V}$의 valley로 첫 구간의 peak-to-valley current ratio(PVCR)를 구합니다. (b) Occupation 항은 음수가 아니지만 전체 기울기는 음수가 됩니다. (c) 첫 transmission ridge가 고정된 emitter band edge에 가까워집니다. (d) 두 곡선을 같은 축에 그렸으며, 색을 채운 면적이 peak와 valley의 전류입니다. (e) 약 $0.4\ \mathrm{V}$ 부근의 NDR은 다른 resonance에서 생깁니다.
 
-아래에 명시한 energy·voltage grid에서 첫 번째 peak와 그 뒤 valley의 값은
+아래에 명시한 energy, voltage grid에서 첫 번째 peak와 그 뒤 valley의 값은
 
 $$
 I_{\mathrm{peak}}=57.3122\ \mathrm{nA},
@@ -1758,7 +1758,7 @@ Lead elimination과 균일 lead의 surface Green's function은 지금 정한 sin
 - lead는 균일하고 single-channel이며 semi-infinite입니다.
 - effective mass는 일정하고 lattice는 1차원입니다.
 - spin은 degeneracy factor 2로만 반영하며 spin-orbit coupling이나 magnetic structure는 다루지 않습니다.
-- 예제 B는 NEGF–Poisson을 self-consistent하게 풀지 않고 선형 potential-energy drop을 가정합니다.
+- 예제 B는 NEGF-Poisson을 self-consistent하게 풀지 않고 선형 potential-energy drop을 가정합니다.
 - 두 lead continuum과 분리된 bound state의 occupation을 정하려면 초기 상태를 따로 지정하거나 relaxation mechanism을 추가해야 합니다.
 
 이 제한들은 NEGF formalism 자체의 한계가 아닙니다. Multi-orbital contact에서는 surface self-energy가 scalar가 아니라 matrix가 됩니다. Scattering을 포함하려면 retarded self-energy와 in-scattering self-energy를 추가합니다. Electric field까지 self-consistent하게 구할 때에는 $G^n$에서 density를 계산하고, 그 density로 $H_D$를 갱신합니다. 세부 model이 달라져도 retarded propagation과 occupation을 분리하는 계산 구조는 그대로 유지됩니다.
@@ -1774,10 +1774,10 @@ Lead elimination과 균일 lead의 surface Green's function은 지금 정한 sin
 - [Kaggle에서 노트북 실행하기](https://www.kaggle.com/code/pilkwang/from-closed-to-open-quantum-transport-with-negf)
 - [GitHub에서 소스 노트북 읽기](https://github.com/pilkwangkim/Physics/blob/master/negf_from_scratch.ipynb)
 
-본문에 나온 순서대로 notebook cell을 실행하면 각 식과 수치 결과를 함께 확인할 수 있습니다. 그다음에는 grid 간격, barrier 모양, contact hopping, reservoir chemical potential, bias profile 가운데 한 번에 하나만 바꾸고 같은 검증을 반복해 보세요. 이렇게 하면 parameter를 바꾸어 생긴 물리적 변화와 부호·단위·index 오류를 구분할 수 있습니다.
+본문에 나온 순서대로 notebook cell을 실행하면 각 식과 수치 결과를 함께 확인할 수 있습니다. 그다음에는 grid 간격, barrier 모양, contact hopping, reservoir chemical potential, bias profile 가운데 한 번에 하나만 바꾸고 같은 검증을 반복해 보세요. 이렇게 하면 parameter를 바꾸어 생긴 물리적 변화와 부호, 단위, index 오류를 구분할 수 있습니다.
 
 ### 참고문헌
 
-- K. Y. Camsari, S. Chowdhury와 S. Datta, [*The Non-Equilibrium Green Function (NEGF) Method*](https://arxiv.org/html/2008.01275v2), 2–4절: single-particle equation에서 contact self-energy, source correlation, current를 유도합니다.
+- K. Y. Camsari, S. Chowdhury와 S. Datta, [*The Non-Equilibrium Green Function (NEGF) Method*](https://arxiv.org/html/2008.01275v2), 2-4절: single-particle equation에서 contact self-energy, source correlation, current를 유도합니다.
 - D. S. Fisher와 P. A. Lee, [*Relation between conductivity and transmission matrix*](https://doi.org/10.1103/PhysRevB.23.6851), *Physical Review B* **23**, 6851 (1981): Green's function과 flux-normalized scattering amplitude의 관계를 다룹니다.
-- X. Waintal 등, [*Computational quantum transport: a scattering approach perspective*](https://arxiv.org/html/2407.16257v2), 5·7·8절: lead elimination, occupied scattering state, NEGF와 scattering formulation의 관계를 설명합니다.
+- X. Waintal 등, [*Computational quantum transport: a scattering approach perspective*](https://arxiv.org/html/2407.16257v2), 5절, 7절, 8절: lead elimination, occupied scattering state, NEGF와 scattering formulation의 관계를 설명합니다.

@@ -55,7 +55,7 @@ def chapter(post, key, lang, title, body):
         cell.id = f"dtco-{key}-{lang}-{len(doc.cells):03d}"
         doc.cells.append(cell)
     add(nb.v4.new_markdown_cell("# " + title +
-        "\n\n[Web · Interactive](" + page + "#unit-" + key + ") · Python 3.10+ · NumPy"))
+        "\n\n[Interactive article](" + page + "#unit-" + key + ")\n\nPython 3.10+, NumPy"))
     body = body.replace("{% include dtco/notebook.html %}", "").replace(
         "{% include dtco/ispd.html %}", "[ISPD 2027](" + URL + "ISPD-2027-Post-CTS-Buffering-and-Sizing" + suffix + "/)")
     body = re.sub(r"</?details[^>]*>", "", body)
@@ -96,7 +96,7 @@ def chapter(post, key, lang, title, body):
                 src = item["src"]
                 image = Path(src).stem + ".png"
                 alt = item["alt"][lang] if "alt" in item else exp["title"][lang]
-                before += f"\n\n![{alt} · {j}](attachment:{image})"
+                before += f"\n\n![{alt} ({j})](attachment:{image})"
                 refs_img[image] = attachment(src)
             add(nb.v4.new_markdown_cell((before+"\n\n"+label).strip(), attachments=refs_img))
         elif s:

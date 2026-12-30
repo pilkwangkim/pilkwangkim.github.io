@@ -19,7 +19,7 @@
 <text x="177" y="203" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="500" fill="#895638">211</text>
 <text x="225" y="203" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="500" fill="#4d5b67">214</text>
 <text x="433" y="203" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="17" font-weight="500" fill="#4d5b67">227</text>
-<text x="16" y="239" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#222c34">8 · 8 · 8</text>
+<text x="16" y="239" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#222c34">8, 8, 8</text>
 <rect x="89.5" y="215" width="15" height="34" rx="0" fill="#d0dce4"/>
 <text x="97" y="238" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#233e54">0</text>
 <rect x="105.5" y="215" width="15" height="34" rx="0" fill="#d0dce4"/>
@@ -38,7 +38,7 @@
 <text x="209" y="238" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">1</text>
 <rect x="217.5" y="215" width="15" height="34" rx="0" fill="#efe4d8"/>
 <text x="225" y="238" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#895638">0</text>
-<text x="16" y="286" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#222c34">8 · 8 · 9</text>
+<text x="16" y="286" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#222c34">8, 8, 9</text>
 <rect x="89.5" y="262" width="15" height="34" rx="0" fill="#d0dce4"/>
 <text x="97" y="285" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="500" fill="#233e54">0</text>
 <rect x="105.5" y="262" width="15" height="34" rx="0" fill="#d0dce4"/>

@@ -9,8 +9,8 @@
 <text x="694.00" y="90.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#2b6090" text-anchor="start">f⁺  (v &gt; 0)</text>
 <line x1="925.00" y1="82.00" x2="957.00" y2="82.00" stroke="#a46e26" stroke-width="3.8" stroke-dasharray="9 7"/>
 <text x="969.00" y="90.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#a46e26" text-anchor="start">f⁻  (v &lt; 0)</text>
-<text x="85.00" y="157.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="500" fill="#203649" text-anchor="start">(a) Ballistic · βL = 0</text>
-<text x="690.00" y="157.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="500" fill="#203649" text-anchor="start">(b) Elastic reversal · βL = 2</text>
+<text x="85.00" y="157.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="500" fill="#203649" text-anchor="start">(a) Ballistic (βL = 0)</text>
+<text x="690.00" y="157.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="29" font-weight="500" fill="#203649" text-anchor="start">(b) Elastic reversal (βL = 2)</text>
 <line x1="85.00" y1="525.00" x2="550.00" y2="525.00" stroke="#e3e9ec" stroke-width="1.2"/>
 <text x="73.00" y="533.64" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="400" fill="#657887" text-anchor="end">0</text>
 <line x1="85.00" y1="375.00" x2="550.00" y2="375.00" stroke="#e3e9ec" stroke-width="1.2"/>

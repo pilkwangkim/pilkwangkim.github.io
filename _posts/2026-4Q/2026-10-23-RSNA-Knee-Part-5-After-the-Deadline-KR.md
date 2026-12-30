@@ -23,13 +23,13 @@ interactive_labs: [rsna]
 <nav aria-label="RSNA Knee 시리즈" markdown="1">
 **시리즈 전체 보기**
 
-- [0편 · 무릎 MRI 검사 한 건과 열두 소견]({% post_url /2026-3Q/2026-08-09-RSNA-Knee-Twelve-Findings-From-One-MRI-KR %})
-- [1편 · 학습 label과 검증 기준]({% post_url /2026-3Q/2026-09-20-RSNA-Knee-Part-1-When-the-Score-Stalled-KR %})
-- [2편 · 9시간 한도의 Ensemble]({% post_url /2026-4Q/2026-10-04-RSNA-Knee-Part-2-A-Nine-Hour-Ensemble-KR %})
-- [3편 · 학습 신호와 Public 성능]({% post_url /2026-4Q/2026-10-15-RSNA-Knee-Part-3-When-Labels-and-the-Leaderboard-Disagreed-KR %})
-- [4편 · 엇갈린 근거와 최종 두 후보]({% post_url /2026-4Q/2026-10-22-RSNA-Knee-Part-4-The-Final-Two-Before-the-Deadline-KR %})
-- [5편 · 모델을 쌓는 동안 달라진 대회]({% post_url /2026-4Q/2026-10-23-RSNA-Knee-Part-5-After-the-Deadline-KR %}) — 현재 글
-- [6편 · 상위권 해법 종합 분석]({% post_url /2026-4Q/2026-10-25-RSNA-Knee-Top-Solutions-Analysis-KR %})
+- [0편 - 무릎 MRI 검사 한 건과 열두 소견]({% post_url /2026-3Q/2026-08-09-RSNA-Knee-Twelve-Findings-From-One-MRI-KR %})
+- [1편 - 학습 label과 검증 기준]({% post_url /2026-3Q/2026-09-20-RSNA-Knee-Part-1-When-the-Score-Stalled-KR %})
+- [2편 - 9시간 한도의 Ensemble]({% post_url /2026-4Q/2026-10-04-RSNA-Knee-Part-2-A-Nine-Hour-Ensemble-KR %})
+- [3편 - 학습 신호와 Public 성능]({% post_url /2026-4Q/2026-10-15-RSNA-Knee-Part-3-When-Labels-and-the-Leaderboard-Disagreed-KR %})
+- [4편 - 엇갈린 근거와 최종 두 후보]({% post_url /2026-4Q/2026-10-22-RSNA-Knee-Part-4-The-Final-Two-Before-the-Deadline-KR %})
+- [5편 - 모델을 쌓는 동안 달라진 대회]({% post_url /2026-4Q/2026-10-23-RSNA-Knee-Part-5-After-the-Deadline-KR %}) - 현재 글
+- [6편 - 상위권 해법 종합 분석]({% post_url /2026-4Q/2026-10-25-RSNA-Knee-Top-Solutions-Analysis-KR %})
 </nav>
 
 **대회 회고**
@@ -44,9 +44,9 @@ interactive_labs: [rsna]
 
 | 후보 | Public | Private |
 |---|---:|---:|
-| H 단독, v219 · Public 최고 | 0.958 | 0.942 |
-| H + 자체 rank block 25%, v229 · 최종 선택 | 0.957 | **0.943** |
-| K-W2, v236 · 최종 선택 | 0.953 | 0.941 |
+| H 단독, v219 - Public 최고 | 0.958 | 0.942 |
+| H + 자체 rank block 25%, v229 - 최종 선택 | 0.957 | **0.943** |
+| K-W2, v236 - 최종 선택 | 0.953 | 0.941 |
 {: .rsna-results-scores }
 
 제 순위는 **Public 1,785위에서 Private 560위**로 **1,225계단** 올랐습니다. 다만 이 순위 변동과 v229의 점수 변화인 0.957 → 0.943은 서로 다른 비교입니다. 제 Public 최고 점수는 H의 0.958이었고, 최종 Private 점수는 v229에서 나왔습니다. 팀 leaderboard의 Public과 Private가 반드시 같은 제출을 평가한 결과는 아닌 것입니다. 아래의 개별 제출 분석에서는 이 차이를 피하기 위해 정확히 같은 제출의 두 점수를 짝지었습니다.
@@ -55,7 +55,8 @@ interactive_labs: [rsna]
 
 10월 23일 [공식 leaderboard](https://www.kaggle.com/competitions/rsna-knee-abnormality-detection/leaderboard)와 제 제출 이력을 조회했습니다. 제출 시도는 **177건**, 양쪽 점수가 모두 나온 제출은 **154건**이었습니다. 그중 한 건은 benchmark 파일을 잘못 제출해 두 점수가 모두 0.500이 된 실행 오류였습니다. 모델 성능을 해석할 때는 이 건을 나머지 153건과 구분했습니다. 다른 23건에는 비교할 수 있는 점수 쌍이 없었습니다. 점수는 Kaggle이 표시한 소수 셋째 자리까지의 값을 그대로 씁니다. 표시 점수가 같다고 예측값이나 실제 AUC까지 정확히 같다는 뜻은 아닙니다.
 
-## Public–Private 순위 변동
+## Public-Private 순위 변동
+{: id="publicprivate-순위-변동"}
 
 상당수 팀에서 Private 점수가 Public보다 낮았습니다. 팀별로 두 점수를 짝지어 6,425팀 전체에서 계산한 **Private − Public의 중앙값은 −0.016**, 중간 절반의 범위는 **−0.018에서 −0.015**였습니다. 제 점수 차이 −0.015도 이 분포의 중앙 부근이었습니다. 점수가 이만큼 떨어진 것 자체는 드문 일이 아니었습니다.
 
@@ -70,11 +71,11 @@ interactive_labs: [rsna]
 
 <picture class="rsna-results-figure">
   <source media="(max-width: 620px)" srcset="{{ site.baseurl }}/assets/img/posts/rsna-knee-series/part5-results-shakeup-mobile.png" width="760" height="1300">
-  <img src="{{ site.baseurl }}/assets/img/posts/rsna-knee-series/part5-results-shakeup.png" alt="6,425팀의 Public·Private 순위와 Public 상위 500팀의 점수 변화" width="1920" height="1280">
+  <img src="{{ site.baseurl }}/assets/img/posts/rsna-knee-series/part5-results-shakeup.png" alt="6,425팀의 Public/Private 순위와 Public 상위 500팀의 점수 변화" width="1920" height="1280">
 </picture>
 _그림 1. Team ID를 기준으로 공식 Public 순위와 전체 Private leaderboard의 순서를 짝지었습니다. 대각선은 순위나 점수가 변하지 않는 경우를 나타냅니다. 점수 패널은 Public 상위 500팀만 다루므로, 이 범위 밖에 있는 제 결과는 순위 패널에만 표시했습니다. 팀의 Public 최고와 최종 Private 점수는 서로 다른 제출에서 나올 수 있습니다._
 
-제 결과를 이해하는 데는 **Public 0.958 구간**도 중요했습니다. 마지막 snapshot에서 이 점수를 받은 팀은 **1,638팀**으로, 순위는 **257–1,894위**에 걸쳐 있었습니다. 그중 **1,239팀**의 최종 Private 표시 점수는 **0.942**였습니다. 그러나 이 구간 전체의 Private 점수는 **0.899에서 0.946**, 순위는 **150위에서 4,197위**까지 퍼졌습니다. Public 표시 점수가 같다는 사실만으로 최종 예측까지 같다고 볼 수는 없었습니다.
+제 결과를 이해하는 데는 **Public 0.958 구간**도 중요했습니다. 마지막 snapshot에서 이 점수를 받은 팀은 **1,638팀**으로, 순위는 **257-1,894위**에 걸쳐 있었습니다. 그중 **1,239팀**의 최종 Private 표시 점수는 **0.942**였습니다. 그러나 이 구간 전체의 Private 점수는 **0.899에서 0.946**, 순위는 **150위에서 4,197위**까지 퍼졌습니다. Public 표시 점수가 같다는 사실만으로 최종 예측까지 같다고 볼 수는 없었습니다.
 
 팀들이 이렇게 몰려 있으면 작은 점수 차이에도 순위가 크게 달라집니다. 제 v229의 Private 표시 점수는 0.943으로, 이 구간에서 가장 흔한 0.942보다 조금 높았습니다. 이 사실만으로 오른 순위를 모두 설명하거나, 같은 구간의 모든 팀이 notebook을 복사했다고 단정할 수는 없습니다. 다만 천 계단 넘게 올라왔어도 점수 차이 자체는 작을 수 있다는 점은 분명합니다. Public은 성능 차이가 큰 시스템을 구별하는 데는 유용했지만, 점수가 밀집한 후보들 사이의 미세한 우열까지 확실히 알려 주지는 않았습니다.
 
@@ -84,7 +85,7 @@ _그림 1. Team ID를 기준으로 공식 Public 순위와 전체 Private leader
 
 <picture class="rsna-results-figure">
   <source media="(max-width: 620px)" srcset="{{ site.baseurl }}/assets/img/posts/rsna-knee-series/part5-results-journey-mobile.png" width="760" height="1380">
-  <img src="{{ site.baseurl }}/assets/img/posts/rsna-knee-series/part5-results-journey.png" alt="전체 제출의 Public·Private 시간 추이와 마지막 2주 확대" width="1920" height="1408">
+  <img src="{{ site.baseurl }}/assets/img/posts/rsna-knee-series/part5-results-journey.png" alt="전체 제출의 Public/Private 시간 추이와 마지막 2주 확대" width="1920" height="1408">
 </picture>
 _그림 2. Public과 Private 점수를 실제 제출 시각에 맞춰 표시했습니다. Private 점수는 마감 후에야 공개됐습니다. Public 최고 기록을 이은 선도 당시 확인할 수 있었던 Public 점수로만 그렸습니다. 점수가 없는 시도는 AUC 0으로 처리하지 않았고, 0.500을 기록한 실행 오류는 별도로 표시했습니다._
 
@@ -159,7 +160,7 @@ $$
 
 S6F에서는 label 교체와 다른 경로로 성능이 올랐습니다. R949F 대비 Private가 **0.007** 높아졌는데, r949blendjev label 표는 유지하고 backbone과 해부학적 입력 구성, attention, 학습 및 집계 방식을 함께 바꾼 결과였습니다. 재현한 시스템 전체가 더 강했다는 것은 확인할 수 있지만, 각 변경이 얼마씩 기여했는지는 알 수 없습니다. 기존 pipeline에 layer 하나만 가져와 시험하는 것으로는 이들 사이의 상호작용을 충분히 평가하기 어려웠습니다.
 
-무엇을 양성 소견으로 볼지, 입력에 어떤 해부학적 구조를 남길지, 판독문에서 얻은 음성을 얼마나 신뢰할지에도 domain knowledge가 필요했습니다. 외부 label과 해부학적 prior는 기존 bank의 조합을 다시 찾는 것만으로는 얻기 어려운 정보를 줄 수 있습니다. [공개 CoAtNet recipe](https://www.kaggle.com/competitions/rsna-knee-abnormality-detection/discussion/746792)도 backbone 하나보다 이런 선택들이 맞물린 시스템으로 이해할 필요가 있었습니다. 다만 위의 R949F → S6F 비교는 label 표를 유지한 실험입니다. 이를 외부 label의 효과로 설명해서는 안 됩니다. 제 label 교체 실험에서 확인한 것은 supervision에 따라 실제 제출 결과가 달라졌다는 사실입니다. **외부 데이터·label과 domain knowledge가 대회 전체의 최고 성능을 얼마나 좌우했는지는 아직 가설**입니다. 그 영향은 공개된 전체 recipe와 앞으로 나올 write-up을 살펴보며 판단해야 합니다. 제 개별 실험의 결과만으로 대회 전체를 설명할 수는 없습니다.
+무엇을 양성 소견으로 볼지, 입력에 어떤 해부학적 구조를 남길지, 판독문에서 얻은 음성을 얼마나 신뢰할지에도 domain knowledge가 필요했습니다. 외부 label과 해부학적 prior는 기존 bank의 조합을 다시 찾는 것만으로는 얻기 어려운 정보를 줄 수 있습니다. [공개 CoAtNet recipe](https://www.kaggle.com/competitions/rsna-knee-abnormality-detection/discussion/746792)도 backbone 하나보다 이런 선택들이 맞물린 시스템으로 이해할 필요가 있었습니다. 다만 위의 R949F → S6F 비교는 label 표를 유지한 실험입니다. 이를 외부 label의 효과로 설명해서는 안 됩니다. 제 label 교체 실험에서 확인한 것은 supervision에 따라 실제 제출 결과가 달라졌다는 사실입니다. **외부 데이터, label과 domain knowledge가 대회 전체의 최고 성능을 얼마나 좌우했는지는 아직 가설**입니다. 그 영향은 공개된 전체 recipe와 앞으로 나올 write-up을 살펴보며 판단해야 합니다. 제 개별 실험의 결과만으로 대회 전체를 설명할 수는 없습니다.
 
 ## Ensemble 구성과 비중
 
@@ -177,7 +178,7 @@ H 단독은 **0.958 / 0.942**였습니다. 자체 예측 비중이 **0.25**인 v
 
 <picture class="rsna-results-figure">
   <source media="(max-width: 620px)" srcset="{{ site.baseurl }}/assets/img/posts/rsna-knee-series/part5-results-candidates-mobile.png" width="760" height="1780">
-  <img src="{{ site.baseurl }}/assets/img/posts/rsna-knee-series/part5-results-candidates.png" alt="마지막 후보들의 동일 제출 Public·Private 점수와 최종 선택 v229·v236" width="1920" height="1504">
+  <img src="{{ site.baseurl }}/assets/img/posts/rsna-knee-series/part5-results-candidates.png" alt="마지막 후보들의 동일 제출 Public/Private 점수와 최종 선택 v229와 v236" width="1920" height="1504">
 </picture>
 _그림 3. 각 행에는 정확히 같은 제출의 Public과 Private를 짝지어 표시했습니다. 강조한 두 행이 최종 선택입니다. 선은 두 관측 AUC를 잇는 것으로, confidence interval이 아닙니다. 표시 점수가 같다고 예측이 같거나 성능이 통계적으로 동등하다는 뜻도 아닙니다._
 
@@ -191,9 +192,10 @@ _그림 3. 각 행에는 정확히 같은 제출의 Public과 Private를 짝지�
 
 양쪽 점수가 나온 154건 중 Private 표시 점수 **0.943**을 넘는 제출은 없었습니다. 따라서 마지막 선택 하나를 되짚는 것보다, 점수를 받은 시스템들이 이 수준을 넘지 못한 개발 과정을 살펴보는 편이 중요합니다. 어떤 후보를 실행 실패로 포기했는지는 알지만, 그 후보가 끝까지 실행됐다면 AUC가 얼마였을지는 알 수 없습니다.
 
-## Public–Private gap
+## Public-Private gap
+{: id="publicprivate-gap"}
 
-AUC는 소견별 양성–음성 쌍의 순위로 결정됩니다. 평가에 포함된 study가 바뀌면 비교하는 쌍도 달라지고, 드문 소견에서는 어떤 어려운 사례가 들어왔는지에 민감할 수 있습니다. Public 점수를 참고해 반복해서 후보를 고르면 그 split에 더 잘 맞는 후보를 선택할 수도 있습니다. 팀 leaderboard에는 Public 최고 제출과 최종 선택이 다를 수 있다는 점도 더해집니다. 이 원인들을 점수 차이 하나로 구분할 수는 없습니다.
+AUC는 소견별 양성-음성 쌍의 순위로 결정됩니다. 평가에 포함된 study가 바뀌면 비교하는 쌍도 달라지고, 드문 소견에서는 어떤 어려운 사례가 들어왔는지에 민감할 수 있습니다. Public 점수를 참고해 반복해서 후보를 고르면 그 split에 더 잘 맞는 후보를 선택할 수도 있습니다. 팀 leaderboard에는 Public 최고 제출과 최종 선택이 다를 수 있다는 점도 더해집니다. 이 원인들을 점수 차이 하나로 구분할 수는 없습니다.
 
 전체적으로는 Public과 Private의 점수 순서가 상당히 비슷했습니다. 6,425팀의 표시 점수 쌍에서 Spearman correlation은 **0.986**이었습니다. 마지막 후보들 사이에서 작은 역전이 있었다는 사실과는 모순되지 않습니다. 성능 차이가 큰 시스템까지 모두 포함한 상관이 높더라도, 점수가 비슷한 후보들 사이의 Public 0.001 우위가 믿을 만한 선택 기준이 되는 것은 아닙니다.
 

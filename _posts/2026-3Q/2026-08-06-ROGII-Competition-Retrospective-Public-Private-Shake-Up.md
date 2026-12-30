@@ -730,11 +730,11 @@ The leaderboard should therefore be treated as a noisy measurement, not the obje
 
 I would use five checks before accepting a change.
 
-1. **Observation** — What is available at prediction time?
-2. **Estimation** — Where did the estimator reduce the error?
-3. **Validation** — Does that gain survive a distribution shift?
-4. **Deployment** — Is the correction bounded to limit the cost of a mistake?
-5. **Confirmation** — Did the leaderboard move in the expected direction?
+1. **Observation** - What is available at prediction time?
+2. **Estimation** - Where did the estimator reduce the error?
+3. **Validation** - Does that gain survive a distribution shift?
+4. **Deployment** - Is the correction bounded to limit the cost of a mistake?
+5. **Confirmation** - Did the leaderboard move in the expected direction?
 
 This competition exposed the remaining gap between the last two steps.
 

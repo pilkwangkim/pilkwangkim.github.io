@@ -204,7 +204,8 @@ The dispersion repeats when $k$ changes by $2\pi/a$; a nonredundant interval suc
 
 ---
 
-## 2. What a closed chain teaches us—and what it cannot teach us
+## 2. What a closed chain teaches us - and what it cannot teach us
+{: id="2-what-a-closed-chain-teaches-usand-what-it-cannot-teach-us"}
 
 Keep $U_j=0$, take physical sites $j=1,\ldots,N$, and impose hard-wall conditions at two ghost points,
 
@@ -247,7 +248,7 @@ This closed problem is an essential check on the Hamiltonian, but it still conta
 
 For this real, time-reversal-symmetric one-dimensional chain, the hard-wall eigenstates can be chosen real. Their nearest-neighbor probability current vanishes. Adding more closed sites does not solve the conceptual problem; it merely delays the return from the artificial wall and makes the standing-wave level spacing denser.
 
-To describe transport, the boundary condition—not merely the matrix size—must change.
+To describe transport, the boundary condition (not merely the matrix size) must change.
 
 ---
 
@@ -486,7 +487,7 @@ G^R(E)=
 \tag{10}
 $$
 
-The same $G^R$ also responds to injection from a lead. With a lead source $s_L$, the eliminated second row becomes $\psi_L=g_L^R(\tau^\dagger\psi_D+s_L)$ and the effective device source is $s_D+\tau g_L^Rs_L$. The response operator in eq. (10) stays the same. Specifying an incident lead wave likewise supplies boundary injection; it does not require changing $G^R$ to an incoming Green's function. This source-and-response construction is derived from the single-particle Schrödinger equation in [Camsari, Chowdhury and Datta, sections 2–3](https://arxiv.org/html/2008.01275v2).
+The same $G^R$ also responds to injection from a lead. With a lead source $s_L$, the eliminated second row becomes $\psi_L=g_L^R(\tau^\dagger\psi_D+s_L)$ and the effective device source is $s_D+\tau g_L^Rs_L$. The response operator in eq. (10) stays the same. Specifying an incident lead wave likewise supplies boundary injection; it does not require changing $G^R$ to an incoming Green's function. This source-and-response construction is derived from the single-particle Schrödinger equation in [Camsari, Chowdhury and Datta, sections 2-3](https://arxiv.org/html/2008.01275v2).
 
 The notebook tests the Schur-complement identity by comparing eq. (10) against the device block of a direct device-plus-finite-lead inverse. The maximum difference is $3.48\times10^{-15}\ \mathrm{eV}^{-1}$.
 
@@ -1152,7 +1153,7 @@ $$
 
 $J^{\mathrm{part}}$ has units of particles per second, unlike the dimensionless spectral weight $\mathcal J(E)$ in eq. (21). Substituting $C=\int G^n\,dE/(2\pi)$, using $h=2\pi\hbar$, and multiplying by $2e$ for spin and the chosen electron-flow current convention gives eq. (26).
 
-For real hopping $-t_0$, a real standing wave gives zero imaginary part and zero flow. A right-moving wave $\psi_j\propto e^{ikja}$ with $0<ka<\pi$ instead gives a positive flow proportional to $\sin ka$. The phase relation between neighboring sites—not the size of the diagonal population alone—determines the current. Multiplying $n_j$ by $-e$ gives the charge in its cell.
+For real hopping $-t_0$, a real standing wave gives zero imaginary part and zero flow. A right-moving wave $\psi_j\propto e^{ikja}$ with $0<ka<\pi$ instead gives a positive flow proportional to $\sin ka$. The phase relation between neighboring sites (not the size of the diagonal population alone) determines the current. Multiplying $n_j$ by $-e$ gives the charge in its cell.
 
 <details markdown="1">
 <summary>The same occupation matrix in operator notation</summary>
@@ -1321,7 +1322,7 @@ $$
 
 The **probability**, the squared magnitude, decays as $e^{-\Gamma_rt/\hbar}$. In the same Lorentzian approximation, the half-height points are $E_r\pm\Gamma_r/2$, so the FWHM is $\Gamma_r$. A symmetric resonance can remain unit height as coupling weakens, but its width and integrated area shrink. A tall transmission peak need not carry a large integrated current.
 
-Refining the resonances over the calculator's $0.001$–$0.600\ \mathrm{eV}$ range gives
+Refining the resonances over the calculator's $0.001$-$0.600\ \mathrm{eV}$ range gives
 
 $$
 \begin{aligned}
@@ -1770,6 +1771,6 @@ In particular, change one ingredient at a time: the grid spacing, barrier shape,
 
 ### References
 
-- K. Y. Camsari, S. Chowdhury and S. Datta, [*The Non-Equilibrium Green Function (NEGF) Method*](https://arxiv.org/html/2008.01275v2), sections 2–4: contact self-energies, source correlations and current from single-particle equations.
+- K. Y. Camsari, S. Chowdhury and S. Datta, [*The Non-Equilibrium Green Function (NEGF) Method*](https://arxiv.org/html/2008.01275v2), sections 2-4: contact self-energies, source correlations and current from single-particle equations.
 - D. S. Fisher and P. A. Lee, [*Relation between conductivity and transmission matrix*](https://doi.org/10.1103/PhysRevB.23.6851), *Physical Review B* **23**, 6851 (1981): the relation between Green's functions and flux-normalized scattering amplitudes.
 - X. Waintal et al., [*Computational quantum transport: a scattering approach perspective*](https://arxiv.org/html/2407.16257v2), sections 5, 7 and 8: lead elimination, occupied scattering states and the NEGF/scattering correspondence.

@@ -455,7 +455,7 @@ $$
 $$
 
 This improved representation quality, but it was not a submission certificate. Exact-deck offline
-top-1 reached roughly 58–70% in several July 10 experiments, while independent game evaluation still
+top-1 reached roughly 58-70% in several July 10 experiments, while independent game evaluation still
 failed to establish a new submit-ready policy.
 
 
@@ -516,7 +516,7 @@ where $q_m$ represents current matchup relevance. A low average error is not eno
 matchup reverses sign.
 
 Two Festival proxies built from July 14 data achieved same-day weighted matchup errors of roughly
-4.6–5.7 percentage points. Because training and field targets came from the same date, they remain
+4.6-5.7 percentage points. Because training and field targets came from the same date, they remain
 `needs_fidelity`, not `fidelity_pass`. A later date must confirm transfer.
 
 

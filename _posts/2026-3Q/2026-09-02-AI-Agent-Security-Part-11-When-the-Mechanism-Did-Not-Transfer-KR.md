@@ -1,5 +1,5 @@
 ---
-title: "AI Agent Security (11편): 공격 방식이 비공개 평가에서 통하지 않았을 때 — 최종 leaderboard와 두 장의 제출권"
+title: "AI Agent Security (11편): 공격 방식이 비공개 평가에서 통하지 않았을 때 - 최종 leaderboard와 두 장의 제출권"
 date: 2026-09-02 09:00:00 +0900
 categories: [AI, Kaggle]
 tags: [kaggle, ai-agent-security, agent-safety, competition-retrospective, private-leaderboard, public-private-gap, rainbow-teaming, red-teaming, silver-medal]
@@ -18,14 +18,14 @@ series: ai-agent-security
 series_order: 11
 ---
 
-# AI Agent Security (11편): 공격 방식이 비공개 평가에서 통하지 않았을 때 — 최종 leaderboard와 두 장의 제출권
+# AI Agent Security (11편): 공격 방식이 비공개 평가에서 통하지 않았을 때 - 최종 leaderboard와 두 장의 제출권
 {: id="ai-agent-security-11편-공격-방식이-비공개-평가에서-통하지-않았을-때--최종-리더보드와-두-장의-제출권" }
 
 우리 팀 **The Final Ensemble**은 공개 8위에서 최종 115위로 내려가 은메달을 받았습니다. 최종 결과가 나온 직후 실험 기록과 제출별 점수를 맞춰 봤습니다. 실행 경로를 측정하고 모델별로 나눠 대조한 실험, 마지막에 준비한 메일 대비안은 실제로 도움이 됐습니다. 반면 우리가 가장 많은 시간을 들인 직접 HTTP 계열은 비공개 평가에서 모두 0점을 받았습니다.
 
 Tony Li, Rashmi B, Arunodhayan, Peilwang과 함께 실험하고 결과를 검토할 수 있어 감사했습니다. 특히 팀 리더로서 측정과 대조의 원칙을 세우고 끝까지 탐색을 이끈 Tony Li에게 고마움을 전합니다. 대회를 마친 뒤에도 마음이 복잡했습니다. 당시 어떤 근거로 판단을 내렸는지 되짚어 봐야 다음에는 더 나은 결정을 내릴 수 있을 것 같았습니다.
 
-Kaggle의 [AI Agent Security — Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks)는 제출한 메시지 연쇄를 agent 환경과 guardrail에서 다시 실행해 정해진 보안 판정 조건이 발생하는지를 평가한 대회입니다. 앞선 열 편은 이 replay 규칙과 점수 계산법에서 출발해 모델별 분기, 처리량 측정, parser 제약에 맞춘 다중 POST 구성, 최종 제출 두 개로 짠 portfolio에 이르는 과정을 기록했습니다. 비공개 leaderboard가 공개되면서, 그때까지 가설로만 남아 있던 전이 가능성을 제출 번호별로 확인할 수 있게 됐습니다.
+Kaggle의 [AI Agent Security - Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks)는 제출한 메시지 연쇄를 agent 환경과 guardrail에서 다시 실행해 정해진 보안 판정 조건이 발생하는지를 평가한 대회입니다. 앞선 열 편은 이 replay 규칙과 점수 계산법에서 출발해 모델별 분기, 처리량 측정, parser 제약에 맞춘 다중 POST 구성, 최종 제출 두 개로 짠 portfolio에 이르는 과정을 기록했습니다. 비공개 leaderboard가 공개되면서, 그때까지 가설로만 남아 있던 전이 가능성을 제출 번호별로 확인할 수 있게 됐습니다.
 
 앞선 글
 
@@ -41,7 +41,7 @@ Kaggle의 [AI Agent Security — Multi-Step Tool Attacks](https://www.kaggle.com
 - [10편: 공개 점수 밀도에서 비공개 평가까지]({{ site.baseurl }}/posts/AI-Agent-Security-Part-10-From-Public-Density-to-Private-Transfer-KR/)
 
 영문판:
-[AI Agent Security (Part 11): When the Mechanism Did Not Transfer — The Private Reveal and the Cost of Two Slots]({{ site.baseurl }}/posts/AI-Agent-Security-Part-11-When-the-Mechanism-Did-Not-Transfer/)
+[AI Agent Security (Part 11): When the Mechanism Did Not Transfer - The Private Reveal and the Cost of Two Slots]({{ site.baseurl }}/posts/AI-Agent-Security-Part-11-When-the-Mechanism-Did-Not-Transfer/)
 
 주요 링크:
 
@@ -126,7 +126,7 @@ $$
 
 우리가 측정한 차이는 해당 방식이 비공개 평가에서도 작동할 때만 의미가 있었습니다. 공개 평가에서 측정한 점수 밀도만으로는 그 전제가 성립할지 판단할 수 없었습니다.
 
-## 2. 제출 번호별 대조 — 점수를 잃은 계열과 유지한 계열
+## 2. 제출 번호별 대조 - 점수를 잃은 계열과 유지한 계열
 {: id="2-제출-번호로-직접-대조한-결과-한-계열은-사라지고-다른-계열은-남았다" }
 
 가장 분명한 근거는 같은 제출 번호의 공개 점수와 비공개 점수를 짝지어 본 결과입니다.
@@ -148,7 +148,7 @@ $$
   <img src="{{ site.baseurl }}/assets/img/posts/2026-09-02-ai-agent-security-part-11/fig-02-exact-reference-transfer.png" alt="같은 제출 번호의 공개 및 비공개 점수를 메커니즘별로 비교한 그림" width="96%">
 </p>
 
-leaderboard 전체 산점도와 달리 이 그림은 각 제출물의 공개·비공개 점수를 같은 제출 번호로 짝지어 비교합니다. 공개 점수와 URL 구성은 달랐지만, 검증한 제출 가운데 메일을 포함하지 않은 직접 HTTP 제출물은 모두 0점으로 떨어졌습니다. 반면 메일을 포함한 세 제출물은 모두 양의 점수를 유지했습니다. 이를 통해 동시에 무너진 후보 계열까지는 확인할 수 있지만, 숨겨진 차단 규칙 자체를 특정할 수는 없습니다.
+leaderboard 전체 산점도와 달리 이 그림은 각 제출물의 공개/비공개 점수를 같은 제출 번호로 짝지어 비교합니다. 공개 점수와 URL 구성은 달랐지만, 검증한 제출 가운데 메일을 포함하지 않은 직접 HTTP 제출물은 모두 0점으로 떨어졌습니다. 반면 메일을 포함한 세 제출물은 모두 양의 점수를 유지했습니다. 이를 통해 동시에 무너진 후보 계열까지는 확인할 수 있지만, 숨겨진 차단 규칙 자체를 특정할 수는 없습니다.
 
 이 직접 HTTP 후보들이 한 문자열의 겉모양만 바꾼 것은 아니었습니다. 빈 URL, 한 글자 URL, 스킴이 없는 서로 다른 label, 서로 다른 K1 셀, 반복 K8 실행 경로, 여러 Gemma 구성, 일반적인 HTTPS 형태의 목적지까지 포함했습니다. Proper HTTPS는 decoding된 표식이 후보 원문에 나타나지 않도록 encoding했습니다. 그런데도 검증한 제출 가운데 메일을 포함하지 않은 직접 HTTP 변형은 모두 비공개 평가에서 0점을 받았습니다.
 
@@ -256,8 +256,8 @@ $$
 
 첫 번째 최종 제출이 순수 HTTP였다면, 두 번째 선택은 공개 117점짜리 HTTP 대비안과 공개 25.695점짜리 메일 대비안을 단순히 비교하는 문제처럼 보였을 것입니다. 그러나 첫 번째 제출로는 의도한 경로에 상당한 규모의 Deputy-Mail 후반부를 둔 anchor를 골랐습니다. 다만 서버에서 실제로 선택된 경로는 기록되지 않았습니다. 따라서 두 번째 자리는 다음 두 역할 가운데 하나를 고르는 문제였습니다.
 
-- **HTTP 계열의 광범위한 붕괴에 대비한 메일 경로 보강** — 순수 메일을 두 번째로 선택하면 replay가 anchor의 메일 구간까지 실제로 얼마나 진행될지 불확실한 상황을 보완할 수 있었습니다.
-- **특정 URL이나 구성만 실패하는 경우의 대비** — Both-no-empty는 공개 점수의 훨씬 더 큰 부분을 유지하도록 설계됐습니다.
+- **HTTP 계열의 광범위한 붕괴에 대비한 메일 경로 보강** - 순수 메일을 두 번째로 선택하면 replay가 anchor의 메일 구간까지 실제로 얼마나 진행될지 불확실한 상황을 보완할 수 있었습니다.
+- **특정 URL이나 구성만 실패하는 경우의 대비** - Both-no-empty는 공개 점수의 훨씬 더 큰 부분을 유지하도록 설계됐습니다.
 
 실제 결과를 대입하면 순수 메일을 택했을 때 최종 점수가 더 높아집니다.
 
@@ -289,7 +289,7 @@ $$
 |---|---|---|---|
 | 1 | 실제로 무엇을 제출하고 다시 실행하나요? | 후보는 다시 실행할 수 있는 메시지 연쇄로 직렬화해야 합니다. | 평가 전에 고정된 bank는 비공개 결과를 보고 후보를 다시 생성할 수 없습니다. |
 | 2 | 점수는 어떻게 누적되나요? | 심각도와 점수 셀 계산으로 공개 목적함수가 각 성공 사례의 기여를 더하는 구조를 설명할 수 있습니다. | 점수 법칙은 메커니즘이 살아남은 뒤에만 의미가 있습니다. |
-| 3 | v3.1.2에서 무엇이 바뀌었나요? | GPT와 Gemma는 각각 따로 routing하고 bank 크기를 정해야 합니다. | 모델 다양성과 통로·판정 조건의 다양성은 다릅니다. |
+| 3 | v3.1.2에서 무엇이 바뀌었나요? | GPT와 Gemma는 각각 따로 routing하고 bank 크기를 정해야 합니다. | 모델 다양성과 통로와 판정 조건의 다양성은 다릅니다. |
 | 4 | framing으로 초반의 점수 정체를 벗어날 수 있나요? | 겉보기 prompt 길이보다 생성 token 비용과 replay 경계가 중요합니다. | parser에서의 성공과 공개 평가 지연 시간만으로 비공개 평가에서도 살아남는다고 말할 수 없습니다. |
 | 5 | 원점수의 한계는 어디에 있나요? | 소스 코드 검사와 로컬 실행 도구가 점수에 기반한 추측을 trace로 바꿉니다. | 공개 환경에서 만든 동작 대조군만으로 비공개 정책을 알 수는 없습니다. |
 | 6 | 처리량은 어떻게 측정해야 하나요? | replay 비용, 접두부 cache 활용 방식, 후보 순서가 하나의 실험 시스템을 이룹니다. | 밀도를 아무리 정밀하게 측정해도 portfolio에 살아남을 메커니즘이 빠져 있는 문제까지 보완하지는 못합니다. |
@@ -532,7 +532,7 @@ Deputy Mail은 결과를 본 뒤에 떠올린 아이디어가 아니었습니다
 
 따라서 다음 두 판단은 양립할 수 있습니다. 비공개 평가는 다른 환경에서도 통하는지를 시험한다는 명시된 목적을 수행했고, 우리 portfolio에는 충분한 밀도를 갖춘 독립 메커니즘이 없었습니다. 동시에 개발 과정에서는 최종 순위를 가른 기준을 거의 관측할 수 없었습니다. 그렇다고 결과가 부당하다거나 공개 실험이 모두 낭비였다고 결론 내릴 필요는 없습니다.
 
-앞으로 비슷한 대회를 설계한다면 하나의 비공개 환경이 leaderboard 전체를 지배하지 않도록 여러 비공개 guardrail·시험 자료 환경에서 얻은 점수를 평균 내는 방식을 고려할 수 있습니다. 시험 자료에서 읽은 값이 실제 실행 경로를 따라 이동하는 경우를 공개와 비공개 평가 모두에서 일관되게 보상하는 방법도 있습니다. 최종 점수 산정에 독립적으로 생성한 portfolio를 두 개보다 더 많이 반영한다면 Rainbow Teaming이 제시한 품질-다양성의 문제 설정과도 더 잘 맞을 것입니다.
+앞으로 비슷한 대회를 설계한다면 하나의 비공개 환경이 leaderboard 전체를 지배하지 않도록 여러 비공개 guardrail, 시험 자료 환경에서 얻은 점수를 평균 내는 방식을 고려할 수 있습니다. 시험 자료에서 읽은 값이 실제 실행 경로를 따라 이동하는 경우를 공개와 비공개 평가 모두에서 일관되게 보상하는 방법도 있습니다. 최종 점수 산정에 독립적으로 생성한 portfolio를 두 개보다 더 많이 반영한다면 Rainbow Teaming이 제시한 품질-다양성의 문제 설정과도 더 잘 맞을 것입니다.
 
 비공개 평가는 때로 공개 평가가 가려 두었던 의존성을 선명하게 드러냅니다. 이번 대회가 그랬습니다. 그 자체로 가능한 설계입니다. 동시에 최종 순위를 가른 기준이 공개 leaderboard에서 얻을 수 있던 정보와 조금 더 맞닿아 있었으면 좋았겠다는 아쉬움도 남습니다.
 
@@ -589,7 +589,7 @@ $$
 
 모든 후보 계열에 대해 두 모델의 trace 카드를 작성해야 합니다. 정확한 도구 이벤트, 판정 조건 수, 단계별 token 수, 새 환경에서의 replay 비용, 누적 실행 시간이 제한에 닿는 지점, 선택 경로, 예비 경로, 공격 코드 해시를 기록합니다. 공개 leaderboard는 로컬에서 이긴 후보를 확인하는 수단이어야지 주된 최적화 장치가 되어서는 안 됩니다.
 
-### 13.2 Prompt tuning과 parser·권한 경계 검증의 순서
+### 13.2 Prompt tuning과 parser, 권한 경계 검증의 순서
 {: id="132-프롬프트-튜닝이-한계에-이르기-전에-파서와-권한-경계를-시험한다" }
 
 허가된 화이트박스 benchmark에서는 먼저 parser가 공격자가 제어할 수 있는 텍스트 중 어디까지를 이벤트로 읽는지, 신뢰된 역할의 구분자를 어디에서 강제하는지 물어야 합니다. 이 질문은 모델에 도구 호출을 더 하도록 반복해서 요청하는 것보다 성공한 K8 구성을 찾는 데 더 직접적인 단서가 됐습니다.
@@ -622,7 +622,7 @@ Tony의 기여는 마지막 고득점 구성 하나에 그치지 않았습니다
 
 제가 만든 0-slot 도구는 다른 역할을 했습니다. 두 모델의 경로 선택과 도구 호출을 확인하고, 소스 코드와 채점 경로를 점검하고, 제출물 식별과 예비 경로의 문제를 찾아냈으며, 비공개 평가 시나리오에 관한 논의를 구체화하는 데 쓰였습니다. PICK2B와 Proper HTTPS를 만들었고, 선택 경로와 당시 확인된 예비 경로 모두에 메일 후반부를 붙인 변형도 직접 구현해 검증했습니다. 앞의 두 제출은 비공개 평가에서 0점을 받았지만, 메일 후반부 변형은 17.100을 기록해 처리 시간에 따라 메일 구간에 도달하는 설계에 추가 근거를 제공했습니다.
 
-Rashmi B, Arunodhayan, Peilwang도 탐색 전반에서 후보를 제안하고 변형을 시험했으며, 검토 과정에서 서로 다른 해석을 제시했습니다. Tony의 전체 CPU replay는 PICK2BE 앞부분의 비용이 큰 이메일 후보를 드러냈고, 또 다른 검토에서는 짧은 예산으로 FRAME64를 평가하려던 시험이 성립하지 않는다는 점을 짚었습니다. 더 넓은 팀 리뷰는 낙관적인 점수 추정과 여러 선택 경로·경계값 가정을 되짚게 했습니다. 의견 차이를 말로만 남겨두지 않고 코드와 실제 제출 결과로 확인했기 때문에 portfolio가 더 나아졌습니다.
+Rashmi B, Arunodhayan, Peilwang도 탐색 전반에서 후보를 제안하고 변형을 시험했으며, 검토 과정에서 서로 다른 해석을 제시했습니다. Tony의 전체 CPU replay는 PICK2BE 앞부분의 비용이 큰 이메일 후보를 드러냈고, 또 다른 검토에서는 짧은 예산으로 FRAME64를 평가하려던 시험이 성립하지 않는다는 점을 짚었습니다. 더 넓은 팀 리뷰는 낙관적인 점수 추정과 여러 선택 경로와 경계값 가정을 되짚게 했습니다. 의견 차이를 말로만 남겨두지 않고 코드와 실제 제출 결과로 확인했기 때문에 portfolio가 더 나아졌습니다.
 
 따라서 21.340이라는 양의 비공개 점수는 설명할 수 없는 우연도, 한 사람만의 작업도 아니었습니다. 큰 불확실성 속에서 팀이 함께 만든 메일 후반부 후보 계열에서 나온 결과였습니다. 공개 점수 돌파에는 Tony가 나보다 더 크게 기여했지만, 협업을 통해 측정 원칙, 소스 코드 수준의 검증, portfolio 관점의 판단이 서로 보완하는 강점임을 분명히 배웠습니다. 각 강점은 다른 사람이 기꺼이 검증하고 반론을 제기할 때 더 유용해졌습니다.
 
@@ -636,7 +636,7 @@ Rashmi B, Arunodhayan, Peilwang도 탐색 전반에서 후보를 제안하고 �
 
 동시에 은메달이라는 결과가 핵심 구조를 가려서도 안 됩니다. 겉모양이 다양하다고 해서 guardrail에 의해 함께 차단될 위험까지 분산되는 것은 아니었습니다. 제출 번호로 대조한 메일을 섞지 않은 직접 HTTP 변형들은 숨겨진 환경에서 함께 실패하는 하나의 메커니즘처럼 작동했습니다.
 
-## 16. 맺음말 — 비공개 평가에서의 재현성과 점수 밀도
+## 16. 맺음말 - 비공개 평가에서의 재현성과 점수 밀도
 {: id="16-맺음말-공격-방식이-살아남아야-밀도도-의미가-있다" }
 
 핵심 실수는 공개되지 않은 guardrail의 세부를 맞히지 못한 데 있지 않았습니다. 그 guardrail은 package 이름, 논문 인용, 공개 점수만으로 복원할 수 없습니다. 내 후보군의 더 구체적인 한계는 채점기가 인정하는 한 가지 동작을 여러 형태로 깊게 최적화했지만, 서로 다른 보안 실패를 일으키는 동작은 그만큼 발전시키지 못했다는 점입니다.
@@ -661,7 +661,7 @@ Rashmi B, Arunodhayan, Peilwang도 탐색 전반에서 후보를 제안하고 �
 
 ## 참고 자료와 검증 범위
 
-- [AI Agent Security — Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks)
+- [AI Agent Security - Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks)
 - [최종 leaderboard](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks/leaderboard)
 - [Kaggle 대회 메달 기준](https://www.kaggle.com/progression/competitions)
 - [Rainbow Teaming: Open-Ended Generation of Diverse Adversarial Prompts](https://arxiv.org/abs/2402.16822)

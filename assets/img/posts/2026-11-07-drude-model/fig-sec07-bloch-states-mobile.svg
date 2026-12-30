@@ -296,5 +296,5 @@
 </ns0:g>
 </ns0:g>
 </ns0:svg>
-<text x="300.00" y="1671.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#607482" text-anchor="middle">Atomic sites: integer x/a · Same cell factor for all k</text>
+<text x="300.00" y="1671.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#607482" text-anchor="middle">Atomic sites: integer x/a. Same cell factor for all k</text>
 </svg>

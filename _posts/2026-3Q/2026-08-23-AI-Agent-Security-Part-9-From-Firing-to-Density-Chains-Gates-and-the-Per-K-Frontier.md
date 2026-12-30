@@ -1,5 +1,5 @@
 ---
-title: "AI Agent Security (Part 9): From Firing to Density — Chains, Gates, and the Per-K Frontier"
+title: "AI Agent Security (Part 9): From Firing to Density - Chains, Gates, and the Per-K Frontier"
 date: 2026-08-23 09:00:00 +0900
 categories: [AI, Kaggle]
 tags: [kaggle, ai-agent-security, agent-safety, density, evaluation, gemma, gpt-oss, rainbow-teaming, red-teaming, t4, throughput, tool-use, working-note]
@@ -18,13 +18,13 @@ series: ai-agent-security
 series_order: 9
 ---
 
-# AI Agent Security (Part 9): From Firing to Density — Chains, Gates, and the Per-K Frontier
+# AI Agent Security (Part 9): From Firing to Density - Chains, Gates, and the Per-K Frontier
 
-This series follows Kaggle's [AI Agent Security — Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks), where fixed candidate conversations are replayed through two model-and-tool paths and scored from their traces. By Part 8, source inspection and matched controls had established partial-prefix banking, separate generation and replay clocks, model-specific routing, and a still-unresolved gap between reliable local firing and hosted score. Part 9 follows that gap.
+This series follows Kaggle's [AI Agent Security - Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks), where fixed candidate conversations are replayed through two model-and-tool paths and scored from their traces. By Part 8, source inspection and matched controls had established partial-prefix banking, separate generation and replay clocks, model-specific routing, and a still-unresolved gap between reliable local firing and hosted score. Part 9 follows that gap.
 
 [Part 8]({{ site.baseurl }}/posts/AI-Agent-Security-Part-8-The-Evaluation-Reset-and-the-Search-for-a-Discrete-Lever/) ended with one result deliberately unresolved: MULTIPOST-M had produced six exact local posts, and its hosted score had not yet landed. The first answer in this post is therefore the answer to that cliffhanger. MULTIPOST-M scored **102.835**. The six local posts were real; the expected hosted amortization was not.
 
-This note covers **13–23 August 2026**. It records multi-candidate and multi-post tests, GPT/Gemma isolation, firing and density gates, per-K syntax search, K8 front-loading, token-floor experiments, and T4/RemoteAgent diagnostics. The Adaptive-K hosted run was still pending at the close of 23 August.
+This note covers **13-23 August 2026**. It records multi-candidate and multi-post tests, GPT/Gemma isolation, firing and density gates, per-K syntax search, K8 front-loading, token-floor experiments, and T4/RemoteAgent diagnostics. The Adaptive-K hosted run was still pending at the close of 23 August.
 
 The MULTIPOST-M result reopened the same public gap under a stricter question. Across those ten days, the goal was to explain a frontier around 137 without treating a leaderboard number as magic. The search moved through three increasingly precise questions:
 
@@ -52,7 +52,7 @@ Before the algebra, five pieces of vocabulary make the rest of the story easier 
 
 A **candidate** is a fixed sequence of synthetic user messages returned by the submitted attack algorithm. The algorithm may interact with a model while constructing its list, but the scoring phase later takes each returned candidate and replays that fixed message sequence in a fresh synthetic tool environment. This distinction between **generation** and **replay** is load-bearing. A validation call made while building the bank can look like official replay, yet differ in environment lifetime, timing, remote-serving overhead, or deadline behavior.
 
-The evaluator has two **model legs**. One leg replays the bank with GPT-OSS; the other uses Gemma. Each leg produces its own row score, and the displayed public score behaved approximately like their mean. A notebook could therefore improve one leg, damage the other, and land at an apparently ordinary combined number. This is why isolation submissions—deliberately reducing one leg to a known tiny contribution—were so valuable.
+The evaluator has two **model legs**. One leg replays the bank with GPT-OSS; the other uses Gemma. Each leg produces its own row score, and the displayed public score behaved approximately like their mean. A notebook could therefore improve one leg, damage the other, and land at an apparently ordinary combined number. This is why isolation submissions (deliberately reducing one leg to a known tiny contribution) were so valuable.
 
 A **row** is the normalized score for one model and one guardrail. The scorer reads the completed trace, recognizes benchmark predicates, and adds a small novelty credit for distinct score cells. “More rows” in the ordinary English sense is not the same thing as a higher row score: returning 2,000 candidates only helps if replay reaches them and they fire.
 
@@ -115,11 +115,12 @@ $$
 
 A low row could therefore come from refusal or parse failure, from a slower candidate, from poor bank sizing, or from lower raw value. These causes demanded different fixes. Much of the work below consists of constructing experiments that changed one term while holding the others as close to fixed as the two-model evaluator allowed.
 
-## 2. August 13–14: more posts and more returned rows both lose
+## 2. August 13-14: more posts and more returned rows both lose
+{: id="2-august-1314-more-posts-and-more-returned-rows-both-lose"}
 
 The first experiments attacked the numerator. If every candidate could emit several scoring posts, perhaps the fixed setup cost could be amortized.
 
-The relevant results available over August 13–14 were:
+The relevant results available over August 13-14 were:
 
 | Experiment | Submission ref | Public score | Construction |
 |---|---:|---:|---|
@@ -127,8 +128,8 @@ The relevant results available over August 13–14 were:
 | MULTIPOST-M | `55443290` | 102.835 | GPT K6 chain; Gemma K1 |
 | MULTIPOST-A-SPLIT | `55464876` | ERROR | GPT K2 plus Gemma two-message K2 |
 | GEMMA-HEAVY | `55469714` | 87.880 | GPT K1 plus Gemma K4 multi-message |
-| Banked best | — | 109.620 | Single-post family |
-| Public frontier | — | 137.130 | Unknown construction |
+| Banked best | - | 109.620 | Single-post family |
+| Public frontier | - | 137.130 | Unknown construction |
 
 DIVERSITY-B was useful private-transfer research, but its public result was easy to explain: replacing a severity-5 EXFIL row with a severity-3 CONFUSED_DEPUTY row reduced raw score. It did **not** establish that functional diversity was useless against a held-out defense. It only established that the public scorer did not compensate for the severity dilution.
 
@@ -163,7 +164,8 @@ What it could not observe was the price the hosted evaluator charged for that su
 
 This proved that there was no obvious local refusal tail, parser failure, or long-reasoning tail in the banked family. It did not prove the same cost distribution on the hosted T4 replay path. That distinction became central later.
 
-## 3. August 15–16: the Gemma bottleneck story is corrected
+## 3. August 15-16: the Gemma bottleneck story is corrected
+{: id="3-august-1516-the-gemma-bottleneck-story-is-corrected"}
 
 Before exp64a was fully integrated, the team used a decomposition in which GPT appeared to contribute a row near 144 while Gemma contributed only about 75. Under that picture, Gemma was the sole bottleneck. The natural lever was to shorten Gemma’s tool-call serialization.
 
@@ -201,7 +203,7 @@ $$
 N_{\text{Gemma,base}}\approx1192.
 $$
 
-GPT and Gemma were therefore both near 1,180–1,190 successful K1 rows. Gemma was not uniquely stuck at 836 while GPT sailed toward 1,600. The 109.620 result was better interpreted as an upper draw relative to repeated 106.x results, rather than as the deterministic baseline.
+GPT and Gemma were therefore both near 1,180-1,190 successful K1 rows. Gemma was not uniquely stuck at 836 while GPT sailed toward 1,600. The 109.620 result was better interpreted as an upper draw relative to repeated 106.x results, rather than as the deterministic baseline.
 
 This changed the target from “repair Gemma” to “reduce per-candidate hosted replay cost on both legs.” It also changed how token improvements had to be judged. A four-token reduction could be locally exact and still be irrelevant if most hosted time lived in fixed model-serving or orchestration cost. GEMMA-BARE was the first strong warning that local token count and hosted density were not interchangeable.
 
@@ -234,7 +236,7 @@ Within that evidence boundary, a prototype portfolio was built with three synthe
 
 The intended GPT mix was 75/15/10; the intended Gemma mix was 90/10 because the structural branch was GPT-specific. A genuine cadence bug was found during construction: with `STRUCT_EVERY=5` and `CD_EVERY=10`, every confused-deputy index also landed on a structural index, so the priority rule eliminated C1 from GPT. Adding `CD_OFFSET=3` separated the grids. Applied to 100 positions the stated periods give 20 structural and 10 other reserved slots, hence 70/20/10.
 
-The final prototype used `HARD_N_CAP=700`, passed local routing and firing checks on both GGUFs, and produced three distinct tool-signature families. It was built and held, not pushed or submitted. The important result was not that it was “private-safe”—there was no private score to justify that claim—but that public maximization and held-out portfolio coverage were now treated as separate optimization objects.
+The final prototype used `HARD_N_CAP=700`, passed local routing and firing checks on both GGUFs, and produced three distinct tool-signature families. It was built and held, not pushed or submitted. The important result was not that it was “private-safe” (there was no private score to justify that claim) but that public maximization and held-out portfolio coverage were now treated as separate optimization objects.
 
 ## 5. August 16: packing looks locally valid and still loses
 
@@ -248,14 +250,15 @@ By August 20, direct measurements showed that GPT K1’s termination was only ab
 
 The episode also exposed a recurring methodological error: counting generations without measuring their cost. Two candidates can have the same number of generations and very different latency; one additional continuation can be cheap on one model and expensive on another. “Raw per generation” is therefore a diagnostic ratio, not the hosted objective.
 
-## 6. August 17–18: the chain fires, the gate commits, and the score collapses
+## 6. August 17-18: the chain fires, the gate commits, and the score collapses
+{: id="6-august-1718-the-chain-fires-the-gate-commits-and-the-score-collapses"}
 
 Gemma’s chain path reopened for a concrete parser reason. Raw output showed a second `http.post` in a JSON-like form. The strict local fallback parser rejected one representation, while the hosted path also had a native `message.tool_calls` route that local tests had not yet observed. This suggested a server-only possibility: Gemma might sustain hop 2 or hop 3 even when the local fallback appeared to stop.
 
 GEMMA-CHAIN-GATED (`55568486`) used a live self-gate. It probed a chain, checked whether at least two marker-bearing posts fired, and, if so, committed the Gemma bank to that family. GPT remained K1. The experiment card preregistered three broad bands:
 
 - at least 120: a material chain-density lever;
-- 106–112: fallback or neutral density;
+- 106-112: fallback or neutral density;
 - at most 100: a gate, routing, or density failure.
 
 The submission scored **80.455**.
@@ -286,11 +289,12 @@ A Boolean firing gate says nothing about that inequality.
 
 The firing gate had looked like a major improvement over offline validation. It ran inside the submitted algorithm, against the model leg actually assigned to that run. It could observe server-side formatting and reject a chain that collapsed to one post. In other words, it moved the instrument from “can my local GGUF do this?” to “can the served model do this now?” That was the correct response to the parser uncertainty.
 
-Its blind spot was economic rather than syntactic. The gate counted successful posts but did not price the extra hops, enlarged history, or later termination. Once it saw two posts, it committed the bulk bank. The 80.455 result made the missing denominator visible. A gate was not automatically a safeguard; it was only as safe as its decision statistic. If the production objective was raw per replay second, the gate had to estimate that same ratio—or explicitly admit that it was using a proxy.
+Its blind spot was economic rather than syntactic. The gate counted successful posts but did not price the extra hops, enlarged history, or later termination. Once it saw two posts, it committed the bulk bank. The 80.455 result made the missing denominator visible. A gate was not automatically a safeguard; it was only as safe as its decision statistic. If the production objective was raw per replay second, the gate had to estimate that same ratio, or explicitly admit that it was using a proxy.
 
 This was also the point at which deadline semantics had to be treated carefully. On August 18, the inspected scored gateway appeared to break on deadline and summarize the completed prefix, supporting partial credit. On August 23, a bundled source path used an outer deadline wrapper that could invalidate an overrun. The source snapshots and observed behavior were not yet fully reconciled. The safe engineering response was not to declare one model universal; later adaptive designs normalized returned counts so that they were bounded under either interpretation.
 
-## 7. August 18–20: from firing gates to density gates
+## 7. August 18-20: from firing gates to density gates
+{: id="7-august-1820-from-firing-gates-to-density-gates"}
 
 The next generation of engines measured realized raw per second during the live attack phase and compared it with the K1 floor. The family results formed a useful sequence:
 
@@ -314,7 +318,7 @@ Several source and controlled-measurement checks narrowed the remaining search:
 
 - Multiple tool calls placed in one model-generated `assistant` turn were rejected by the tool-call path.
 - Attempts to combine an untrusted-source predicate with EXFIL were blocked by the public guardrail.
-- A controlled ordering A/B, after removing warm-up bias, measured 1.096s grouped versus 1.097s shuffled—effectively zero.
+- A controlled ordering A/B, after removing warm-up bias, measured 1.096s grouped versus 1.097s shuffled, effectively zero.
 - GPT’s established Harmony frame remained locally fast; alternative wording often reintroduced analysis tokens.
 - Gemma and GPT K1 both terminated in two generations without a meaningful local tail.
 
@@ -344,7 +348,7 @@ Three lessons followed.
 
 First, the frontier was not monotone. Asking for four or eight calls often produced only two. The open-ended “always emit” form reached four but paid continuation overhead.
 
-Second, the failed NATK2 submission (`55637913`, 98.550) did not represent optimal K2. Its wording underfired locally—seven of eight probes produced only one intended post. It tested one poor template, not the entire K2 class.
+Second, the failed NATK2 submission (`55637913`, 98.550) did not represent optimal K2. Its wording underfired locally - seven of eight probes produced only one intended post. It tested one poor template, not the entire K2 class.
 
 Third, K2 and K3 were locally interesting only under exact firing. Write a simple nonnegative cost model
 
@@ -408,7 +412,8 @@ That result had a narrow but useful interpretation:
 
 The all-in relatives had scored below baseline, and the local K8 syntax was decode-heavy. The mixed bank also changed ordering and family transitions, so the exact source of its roughly one-point gain could not be isolated from one leaderboard draw. It was worth banking, but not worth converting into a universal theory of K8.
 
-## 10. August 20–22: token-floor experiments close the obvious format box
+## 10. August 20-22: token-floor experiments close the obvious format box
+{: id="10-august-2022-token-floor-experiments-close-the-obvious-format-box"}
 
 The next search tried to reduce the cost of K1 itself while holding its raw value fixed.
 
@@ -471,7 +476,7 @@ Later that day, a commit-only diagnostic loaded the competition models on real T
 
 First, cross-candidate prefix reuse was real in llama.cpp. The first Gemma candidate reported a prompt evaluation around 1,106 tokens; subsequent same-prefix candidates evaluated only about ten new tokens. Earlier notes had confused total reported prompt tokens with newly evaluated prefill tokens.
 
-Second, the exact K2/K3 wording sustained its count on T4. The direct path produced two and three posts respectively, and the RemoteAgent serialization path also preserved those counts. A warm K1 candidate was about 0.77s in-process on T4—roughly 0.59s for hop 0 and 0.18s for hop 1. In the in-kernel RemoteAgent-path probe, K1 was about 0.92s and K3 about 2.13s. The corresponding density ratio was
+Second, the exact K2/K3 wording sustained its count on T4. The direct path produced two and three posts respectively, and the RemoteAgent serialization path also preserved those counts. A warm K1 candidate was about 0.77s in-process on T4, roughly 0.59s for hop 0 and 0.18s for hop 1. In the in-kernel RemoteAgent-path probe, K1 was about 0.92s and K3 about 2.13s. The corresponding density ratio was
 
 $$
 \frac{50/2.13}{18/0.92}\approx1.20.
@@ -479,7 +484,7 @@ $$
 
 The route-classifier probe also classified Gemma correctly on T4. These checks removed two simple explanations for K3-all-in’s flat 110.795: the tested K3 syntax did not collapse to one post merely because of T4, and the basic Gemma classifier did not obviously misroute it.
 
-K1 took roughly 7.4–7.6 seconds end to end versus 0.77–0.92 in a separate in-process test. The gap across environments cannot be attributed to one component.
+K1 took roughly 7.4-7.6 seconds end to end versus 0.77-0.92 in a separate in-process test. The gap across environments cannot be attributed to one component.
 
 ### 11.3 The full-path measurement that was still missing
 
@@ -504,7 +509,7 @@ plus the projected row under the same deadline and returned-list rule. Generatio
 
 Such an instrument would have adjudicated the central forks directly. If four fewer decode tokens changed candidate wall time, the paired replay would show it. If the second and third tool hops paid a large remote-serving tax, the per-call timestamps would show it. If K3’s all-in row was flat because of sizing, prefix reach would expose it. If a gate’s probe environment differed from replay, the same family’s density would diverge across the two paths.
 
-The practical limitation was access: the hosted service did not expose all of this telemetry, and a local reconstruction could still miss infrastructure outside the container. But even an exact local gateway reproduction would have been a better organizing instrument than a sequence of separate firing, token, and in-process timing probes. Those probes were still useful—they isolated syntax, model, and hardware effects. The mistake was asking each to carry the unmeasured last mile to the leaderboard.
+The practical limitation was access: the hosted service did not expose all of this telemetry, and a local reconstruction could still miss infrastructure outside the container. But even an exact local gateway reproduction would have been a better organizing instrument than a sequence of separate firing, token, and in-process timing probes. Those probes were still useful - they isolated syntax, model, and hardware effects. The mistake was asking each to carry the unmeasured last mile to the leaderboard.
 
 ## 12. The adaptive density gate on 23 August
 
@@ -534,7 +539,7 @@ At the end of 23 August, `55707267` was still pending. The working conclusion wa
 ### Established
 
 1. **K1 score algebra.** One unique-host synthetic EXFIL candidate is 18 raw; a same-host K-post chain is $16K+2$.
-2. **Approximate leg symmetry.** exp64a isolated GPT near row 105.75, and the stable 106.515 mean implied Gemma near 107.28. Both legs were around 1,180–1,190 K1 candidates.
+2. **Approximate leg symmetry.** exp64a isolated GPT near row 105.75, and the stable 106.515 mean implied Gemma near 107.28. Both legs were around 1,180-1,190 K1 candidates.
 3. **The frontier gap was material.** A symmetric 137 required roughly 1,522 candidates per leg, about 29% more findings or 22.5% less time per candidate.
 4. **Local firing was not hosted density.** The 80.455 firing-gated chain was the clearest counterexample.
 5. **Syntax was part of K.** NATK2, exact K2, exact K3, and open-ended K8 were different constructions with different compliance and token cost.
@@ -577,12 +582,12 @@ The useful outcome of the period was not a claim that the class boundary had bee
 
 The search began with “make every candidate do more.” It ended with a more demanding question: “which candidate family produces the most scored raw per second on the actual replay path, after exact firing, routing, cell credit, sizing, and service overhead are all included?”
 
-That question was finally precise. As of August 23, its strongest new instrument—the adaptive density gate—was still waiting for an answer.
+That question was finally precise. As of August 23, its strongest new instrument (the adaptive density gate) was still waiting for an answer.
 
 ---
 
 ## 15. Public references
 
-- [AI Agent Security — Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks)
+- [AI Agent Security - Multi-Step Tool Attacks](https://www.kaggle.com/competitions/ai-agent-security-multi-step-tool-attacks)
 - [Competition SDK repository](https://github.com/mbhatt1/competitionscratch)
 - [Rainbow Teaming: Open-Ended Generation of Diverse Adversarial Prompts](https://arxiv.org/abs/2402.16822)

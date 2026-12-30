@@ -42,7 +42,7 @@ As a human being, a leader finds it painful to work with those they do not get a
 
 **The Cost of the Dilemma:** However, if a leader avoids collaboration to resolve personal discomfort, the cost is transferred directly to the organization as '**Transaction Costs.**' Practitioners end up wasting energy navigating the leader's emotional landscape.
 
-**Sublimation:** True leadership is not about suppressing emotions, but surpassing personal feelings with the professional will that "organizational goals are more important than my emotions." Smiling, shaking hands, and strategically collaborating with someone you dislike—that is the highest form of professionalism a leader can demonstrate.
+**Sublimation:** True leadership is not about suppressing emotions, but surpassing personal feelings with the professional will that "organizational goals are more important than my emotions." Smiling, shaking hands, and strategically collaborating with someone you dislike - that is the highest form of professionalism a leader can demonstrate.
 
 ### 3.2. The Paradox of Presence: The Trap of the 'Super Leader'
 
@@ -62,7 +62,7 @@ It is natural to want to entrust important tasks to employees who have worked wi
 
 ## 4. Structural Shift: From Control to Support, Introducing Servant Leadership
 
-It is difficult to overcome these human dilemmas—emotional exhaustion, hero complex, temptation of favoritism—solely through individual willpower every time. Solving this requires a new framework that fundamentally redefines how leadership operates: '**Servant Leadership,**' championed by Robert K. Greenleaf.
+It is difficult to overcome these human dilemmas (emotional exhaustion, hero complex, temptation of favoritism) solely through individual willpower every time. Solving this requires a new framework that fundamentally redefines how leadership operates: '**Servant Leadership,**' championed by Robert K. Greenleaf.
 
 Servant Leadership is literally a leadership style where the leader prioritizes '**Serving**' the members. Its premise is that a leader should not reign as a master, but act as a 'Facilitator' who removes obstacles and helps team members develop their potential. It shifts the role from 'Controller' to 'Supporter.'
 

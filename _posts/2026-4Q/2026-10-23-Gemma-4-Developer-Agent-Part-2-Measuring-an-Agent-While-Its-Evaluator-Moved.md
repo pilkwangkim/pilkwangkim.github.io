@@ -146,7 +146,7 @@ The host distributes the Python packages for running and grading the agent in a 
 | Only the 31B model. | 31B, 12B, E4B and E2B QAT variants, one base model per submission. A USD 10,000 bonus was added on October 20 for entries using E2B or E4B. |
 | Distillation from other models: answer pending. | Allowed within the source models' licences, including trajectories from other open models. |
 | Overrunning the 12-hour limit errors the submission. | Unchanged. The host considered scoring unfinished tasks as zero, then said the current rule stands. |
-| About 120 hidden tasks. | Staff describe about 60 Public and 60 Private tasks, from private repositories. The published runner processes the splits in one evaluation. Staff retained tasks a strong commercial model solved or missed by one assertion—a solvability filter, not a claim that all tasks are hard for that model. |
+| About 120 hidden tasks. | Staff describe about 60 Public and 60 Private tasks, from private repositories. The published runner processes the splits in one evaluation. Staff retained tasks a strong commercial model solved or missed by one assertion, a solvability filter, not a claim that all tasks are hard for that model. |
 
 A team can also have only one submission pending at a time, and the queue before scoring has ranged from
 about 14 to 33 hours.
@@ -249,7 +249,7 @@ Suppose a trace ends with **A → A → A → B → B → C**, where each letter
 
 The final C has no successor and contributes nothing to the denominator. A → A occurs in two rows because the current streak has length one at the first A and length two at the second.
 
-Thus $h(1)$ is the chance of sending a call a second time, while $h(3)$ is the chance of sending it a fourth time after three identical calls. A memoryless model assigns the same repeat probability $q$ at every position, so $h(k)=q$ for all $k$. The traces—time-ordered records of model requests, tool results, and edits—from 22 tasks without reasoning contain 1,404 calls and show a different pattern:
+Thus $h(1)$ is the chance of sending a call a second time, while $h(3)$ is the chance of sending it a fourth time after three identical calls. A memoryless model assigns the same repeat probability $q$ at every position, so $h(k)=q$ for all $k$. The traces (time-ordered records of model requests, tool results, and edits) from 22 tasks without reasoning contain 1,404 calls and show a different pattern:
 
 <figure class="gemma-functional-figure">
 <div class="gemma-figure-wide">
@@ -274,7 +274,7 @@ Pooling all adjacent call pairs gives an average repeat rate of $\hat q=0.512$. 
 - an **entry probability** $\alpha = h(1)$;
 - a **persistence probability** $\beta \approx h(k)$ for $k \ge 3$.
 
-If a streak continues at the same probability $\beta$ at each further call, its expected number of further repeats is $\beta/(1-\beta)$—about 32 for $\beta=0.97$. This expresses how many calls persistence can consume. It does not identify a causal two-state mechanism. Tasks can have different repeat propensities, long-streak positions select runs that have already persisted, and time or call limits hide what would have happened next. In-context copying is one possible mechanism: the inspected loops retained earlier identical calls and unchanged results in history, with no reasoning text between them.
+If a streak continues at the same probability $\beta$ at each further call, its expected number of further repeats is $\beta/(1-\beta)$, about 32 for $\beta=0.97$. This expresses how many calls persistence can consume. It does not identify a causal two-state mechanism. Tasks can have different repeat propensities, long-streak positions select runs that have already persisted, and time or call limits hide what would have happened next. In-context copying is one possible mechanism: the inspected loops retained earlier identical calls and unchanged results in history, with no reasoning text between them.
 
 **Context admission.** Each completed call and tool response is included in a later model prompt, even when it repeats an earlier error. This growing input is the model's context. The server admits another request only when the prompt and requested maximum output fit within its limit:
 
@@ -356,7 +356,7 @@ A local quality comparison first needs the intended files to reach the agent and
 | What looked like an agent result | What it actually was |
 |---|---|
 | Graph tools never helped in the early local batches. | Graph files were deployed under task names, while the official resolver reads files named by repository and commit. The tools had no data in those runs. |
-| Some runs hung for 190–600 seconds. | A vLLM admission rule on the smaller rented GPU never admitted long prompts without a cached prefix. A server flag fixed it; the host made the same flag its default shortly afterwards. |
+| Some runs hung for 190-600 seconds. | A vLLM admission rule on the smaller rented GPU never admitted long prompts without a cached prefix. A server flag fixed it; the host made the same flag its default shortly afterwards. |
 | An empty patch "resolved" every task in one repository. | The tests imported the installed package instead of the edited workspace copy. Running the official sandbox setup fixed it. |
 | An empty task list reported a successful run. | A 0-of-0 run counted as complete. |
 | A resolved flag was treated as proof that each exact required test had run. | Reproduction against the current verifier found prefix/name matching can accept a required node without that exact test. The flag establishes this verifier's result, not an independent oracle. |
@@ -381,7 +381,8 @@ The local sandbox runs the agent and evaluator as the same user. Reference files
 
 Repeated development on the same tasks creates a separate issue: prompts can become tuned to those tasks without updating model weights. We keep 25 public tasks outside recorded model runs and track how the others were used for design, analysis, or training. This holdout supports evaluation on tasks not used in those development decisions; it does not certify absence from model pretraining or exclude every indirect file read.
 
-## 7. What a hosted score tells us—and what it does not
+## 7. What a hosted score tells us - and what it does not
+{: id="7-what-a-hosted-score-tells-usand-what-it-does-not"}
 
 The host returns an aggregate score rather than the private per-task results. A score difference can therefore concern three different questions.
 
@@ -438,13 +439,13 @@ That calculation concerns differences between task samples, not repeated submiss
 
 ## 8. What a local paired comparison can establish
 
-A local paired comparison gives the reference and candidate the same task, records the seed, and alternates execution order. Pairs where both solve or both fail add zero to the win–loss difference. The sign test counts only **discordant pairs**, where one bundle solves and the other fails. Under equal chances of either winning, each discordant outcome acts like a fair coin flip. If these pairs are **independent**, $d$ discordant outcomes with $g$ candidate wins give the two-sided probability of an equally or more imbalanced result:
+A local paired comparison gives the reference and candidate the same task, records the seed, and alternates execution order. Pairs where both solve or both fail add zero to the win-loss difference. The sign test counts only **discordant pairs**, where one bundle solves and the other fails. Under equal chances of either winning, each discordant outcome acts like a fair coin flip. If these pairs are **independent**, $d$ discordant outcomes with $g$ candidate wins give the two-sided probability of an equally or more imbalanced result:
 
 $$
 p=\min\!\left(1,\;2\sum_{j=\max(g,\,d-g)}^{d}\binom{d}{j}2^{-d}\right).
 $$
 
-Two wins and no losses give $p=0.5$; for six wins and one loss, count the seven ways to win six and the single way to win all seven, then include the opposite tail. This gives $p=2(7+1)/2^7=0.125$. This is the probability of such a win–loss imbalance under equal chances, not the probability that the candidate improved. Repeating the same issue under another seed does not create an independent task, so these attempt counts cannot automatically supply a task-level test. We report resolved attempts below and examine task-level differences separately.
+Two wins and no losses give $p=0.5$; for six wins and one loss, count the seven ways to win six and the single way to win all seven, then include the opposite tail. This gives $p=2(7+1)/2^7=0.125$. This is the probability of such a win-loss imbalance under equal chances, not the probability that the candidate improved. Repeating the same issue under another seed does not create an independent task, so these attempt counts cannot automatically supply a task-level test. We report resolved attempts below and examine task-level differences separately.
 
 The working reference allows 28 tool calls, eight minutes per session, and a 4,096-token thinking budget, with a short budget section in its prompt. Its identical files received 0.15, 0.15, 0.15, 0.17, and 0.18 across several observed epochs, including ambiguous windows. **Only one of those is a clean HE-11 reference draw.** They are not five same-environment repeats.
 
@@ -531,7 +532,7 @@ Let $C$ be the behavior checked by the agent and $R$ the behavior required by th
 
 A Rich example shows what a direct trace inspection can add. For an issue involving zero-width characters, one agent check established termination while the evaluator checked exact span values for a lone variation selector. The two checks concerned different properties of the output. Existing repository tests provided related format information, but the searched trace did not show those lines being read. That identifies a potential source of evidence the agent missed; whether reading it would have led to a correct repair remains open.
 
-The available specification may also limit what the agent can check. Across four runs on 22 public tasks, statements of at most 120 characters had 7 resolves in 32 attempts; longer statements had 24 in 56. Comparing solve-to-failure odds—$7/25$ and $24/32$, rather than the solve rates—gives the descriptive odds ratio
+The available specification may also limit what the agent can check. Across four runs on 22 public tasks, statements of at most 120 characters had 7 resolves in 32 attempts; longer statements had 24 in 56. Comparing solve-to-failure odds ($7/25$ and $24/32$, rather than the solve rates) gives the descriptive odds ratio
 
 $$
 \mathrm{OR}=\frac{7/25}{24/32}\approx0.37.
@@ -539,7 +540,7 @@ $$
 
 Character count is only a proxy for the information available to the agent. There are eight distinct tasks with short statements and fourteen with longer ones; the remaining observations repeat those tasks. They are not 88 independent tasks, and independence among the 22 tasks has not been established. Repository and change type also differ. The ratio describes the association; no causal effect or $p$-value is claimed.
 
-We tried prompting checks that more closely matched the issue. A pinned pre-edit check—write a failing check, edit, and rerun the same check—was fully carried out in only 1 of 8 target opportunities. An issue-context helper was skipped in 7 of 16 attempts. In selected earlier traces, short command examples were copied more reliably than long procedures. Following a command example, however, is a different outcome from selecting a useful check and improving repair quality.
+We tried prompting checks that more closely matched the issue. A pinned pre-edit check (write a failing check, edit, and rerun the same check) was fully carried out in only 1 of 8 target opportunities. An issue-context helper was skipped in 7 of 16 attempts. In selected earlier traces, short command examples were copied more reliably than long procedures. Following a command example, however, is a different outcome from selecting a useful check and improving repair quality.
 
 A new instruction needs an observed failure it could change. For example, a model that received a failing assertion and proceeded as if it passed could be instructed to recheck that signal. We searched eight selected cases for a strong contradiction of that kind using information visible to the model, but found none supporting one minimal correction. In six cases, details required by the evaluator were absent from the statement, though some might still be inferred from repository context. Two weaker ideas remained. We therefore parked the proposed issue-scenario check: the 52-case file-overlap tally identified where to investigate, not 52 failures that one prompt could repair.
 

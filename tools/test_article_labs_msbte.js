@@ -268,7 +268,7 @@ for (const id of factories.keys()) for (const ko of [false, true]) {
     lab.state.write({ ...symmetric, cells: 36 }); assert.equal(lab.metrics[3].textContent, '13.95'); lifecycle++;
     lab.state.write({ ...symmetric, fL: .2, fR: .2 }); assert.equal(lab.metrics[3].textContent, '40.00'); assert.equal(lab.metrics[0].textContent, '0.000000'); lifecycle++;
     lab.state.write({ ...symmetric, beta: .005, gamma: .003, cells: 24 }); assert.equal(lab.metrics[3].textContent, '1.05'); lifecycle++;
-    lab.state.write({ ...symmetric, filter: true }); assert.equal(lab.metrics[3].textContent, '—'); lifecycle++;
+    lab.state.write({ ...symmetric, filter: true }); assert.equal(lab.metrics[3].textContent, '-'); lifecycle++;
     lab.state.write({ ...symmetric, filter: true, fL2: .9 }); assert.equal(lab.metrics[3].textContent, '40.00'); lifecycle++;
     for (const [energy, modes] of [[110, 1], [115, 2], [140, 2]]) {
       lab.state.write({ ...symmetric, energy, filter: true });
@@ -276,18 +276,18 @@ for (const id of factories.keys()) for (const ko of [false, true]) {
       assert.equal(lab.fields[6].disabled, modes === 1);
       assert.equal(lab.fields[2].disabled, modes === 1);
       assert.equal(lab.fields[5].disabled, modes === 1);
-      assert.equal(lab.metrics[3].textContent, modes === 1 ? '25.00' : '—'); lifecycle++;
+      assert.equal(lab.metrics[3].textContent, modes === 1 ? '25.00' : '-'); lifecycle++;
     }
     lab.state.write({ ...symmetric, filter: true, fL: .9, fL2: .1, fR: .5 });
     const fluxChart = lab.ctx.view.children[1].attrs.spec;
     assert.ok(fluxChart.series[0].points[0][1] > 0 && fluxChart.series[1].points[0][1] < 0);
-    assert.ok(Math.abs(Number(lab.metrics[0].textContent)) < 1e-12); assert.equal(lab.metrics[3].textContent, '—'); lifecycle++;
+    assert.ok(Math.abs(Number(lab.metrics[0].textContent)) < 1e-12); assert.equal(lab.metrics[3].textContent, '-'); lifecycle++;
     // Hiding the second propagating mode must not erase its independently
     // prescribed inflow. Reopening and sharing must restore the same curves.
     const reopened = { ...symmetric, energy: 115, fL: .05, fL2: .95, fR: .2, filter: true };
     assert.equal(lab.state.write(reopened), true);
     const openSnapshot = lab.snapshot();
-    assert.equal(lab.fields[6].disabled, false); assert.equal(lab.metrics[3].textContent, '—'); lifecycle++;
+    assert.equal(lab.fields[6].disabled, false); assert.equal(lab.metrics[3].textContent, '-'); lifecycle++;
     assert.equal(lab.state.write({ ...reopened, energy: 110 }), true);
     assert.equal(lab.fields[6].disabled, true); assert.equal(lab.state.read().fL2, .95);
     assert.equal(lab.ctx.view.children[0].attrs.spec.series.length, 3); lifecycle++;

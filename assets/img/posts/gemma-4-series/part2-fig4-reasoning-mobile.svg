@@ -239,13 +239,13 @@ z
    <text style="font-size: 15px; font-family: 'Arial'; text-anchor: start; fill: #5c6d78" x="23.4" y="117.21401" transform="rotate(-0 23.4 117.21401)">Same 22 tasks, runtime, sampling</text>
   </g>
   <g id="text_23">
-   <text style="font-size: 15px; font-family: 'Arial'; text-anchor: start; fill: #5c6d78" x="23.4" y="148.81481" transform="rotate(-0 23.4 148.81481)">E0005 · thinking off</text>
+   <text style="font-size: 15px; font-family: 'Arial'; text-anchor: start; fill: #5c6d78" x="23.4" y="148.81481" transform="rotate(-0 23.4 148.81481)">E0005 - thinking off</text>
   </g>
   <g id="text_24">
-   <text style="font-size: 15px; font-family: 'Arial'; text-anchor: start; fill: #5c6d78" x="23.4" y="180.41561" transform="rotate(-0 23.4 180.41561)">E0050 · reasoning 512</text>
+   <text style="font-size: 15px; font-family: 'Arial'; text-anchor: start; fill: #5c6d78" x="23.4" y="180.41561" transform="rotate(-0 23.4 180.41561)">E0050 - reasoning 512</text>
   </g>
   <g id="text_25">
-   <text style="font-size: 15px; font-family: 'Arial'; text-anchor: start; fill: #5c6d78" x="23.4" y="924.084" transform="rotate(-0 23.4 924.084)">Blue: thinking off · Orange: reasoning 512</text>
+   <text style="font-size: 15px; font-family: 'Arial'; text-anchor: start; fill: #5c6d78" x="23.4" y="924.084" transform="rotate(-0 23.4 924.084)">Blue: thinking off - Orange: reasoning 512</text>
   </g>
  </g>
  <defs>

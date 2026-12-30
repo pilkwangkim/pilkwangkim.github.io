@@ -22,7 +22,7 @@ image:
   hide_caption: true
 ---
 
-[Read in English]({{ site.baseurl }}/posts/Error-Correcting-Codes-From-Scratch/) · [Python 구현]({{ site.baseurl }}/assets/code/error-correcting-codes.py) · [실행용 notebook]({{ site.baseurl }}/assets/notebooks/error-correcting-codes-ko.ipynb)
+[Read in English]({{ site.baseurl }}/posts/Error-Correcting-Codes-From-Scratch/) / [Python 구현]({{ site.baseurl }}/assets/code/error-correcting-codes.py) / [실행용 notebook]({{ site.baseurl }}/assets/notebooks/error-correcting-codes-ko.ipynb)
 
 네 bit로 표현할 수 있는 **message**는 열여섯 가지입니다. 송신자가 그중 하나를 골라 아무 정보도 덧붙이지 않고 보냈습니다. 수신자가 받은 값은 `1001`입니다. 처음부터 `1001`을 보낸 걸까요? 아니면 `1011`을 보냈는데 왼쪽에서 세 번째 bit가 1에서 0으로 바뀌었을까요? 두 경우 모두 가능하고, 다른 원본도 있을 수 있습니다.
 
@@ -62,7 +62,7 @@ $$
 
 이 덧셈을 **modulo 2** 덧셈 또는 **XOR**라고 하며, $a\oplus b$로도 씁니다. 곱셈은 0과 1의 보통 곱셈과 같습니다. 두 원소 0, 1에 이 연산을 적용하는 수 체계가 field $\mathbb F_2$입니다. **Field**는 덧셈과 곱셈의 기본 법칙이 성립하고, 0이 아닌 모든 원소로 나눌 수 있는 수 체계를 말합니다. $\mathbb F_2$에서 0이 아닌 원소는 1뿐이고, 그 역수도 1입니다.
 
-덧셈만 이 규칙으로 바꾸면 익숙한 vector·matrix 연산을 $\mathbb F_2$에서도 할 수 있습니다. 예를 들어
+덧셈만 이 규칙으로 바꾸면 익숙한 vector와 matrix 연산을 $\mathbb F_2$에서도 할 수 있습니다. 예를 들어
 
 $$
 \begin{pmatrix}1&1&0\\0&1&1\end{pmatrix}
@@ -100,7 +100,7 @@ $$
 
 **실제로 오류가 없거나 한 bit만 뒤집혔다면**, 적어도 두 bit는 보낸 값과 같습니다. 따라서 더 많이 받은 값을 고르면 반드시 원래 bit를 복구합니다. Decoder는 오류 개수를 알아낼 필요 없이 받은 값에 바로 majority vote를 적용합니다. 두 bit나 세 bit가 뒤집히면 오히려 항상 반대 값을 고르지요. 이 code의 rate는 $1/3$에 불과합니다. 네 bit message를 이 방식으로 보호하려면 열두 bit를 보내야 합니다.
 
-어떤 오류를 반드시 고치는지와, 실제로 얼마나 자주 틀리는지는 서로 다른 질문입니다. 실패 확률까지 구하려면 오류가 생기는 방식을 확률로 정해야 합니다. **Binary symmetric channel**, 줄여서 **BSC**는 각 bit가 같은 확률 $p$로, 서로 독립적으로 뒤집히는 model입니다. 세 bit를 보내면 오류가 0개, 1개, 2개, 3개인 경우가 모두 생길 수 있습니다. Code와 decoder는 바꾸지 않습니다. 같은 majority vote가 오류 0개·1개에서는 맞고, 2개·3개에서는 틀린다는 결과를 이용합니다.
+어떤 오류를 반드시 고치는지와, 실제로 얼마나 자주 틀리는지는 서로 다른 질문입니다. 실패 확률까지 구하려면 오류가 생기는 방식을 확률로 정해야 합니다. **Binary symmetric channel**, 줄여서 **BSC**는 각 bit가 같은 확률 $p$로, 서로 독립적으로 뒤집히는 model입니다. 세 bit를 보내면 오류가 0개, 1개, 2개, 3개인 경우가 모두 생길 수 있습니다. Code와 decoder는 바꾸지 않습니다. 같은 majority vote가 오류 0개나 1개일 때는 맞고, 2개나 3개일 때는 틀린다는 결과를 이용합니다.
 
 확률의 덧셈과 곱셈에는 modulo 2가 아니라 보통의 산술 연산을 씁니다. 특정 두 위치만 뒤집힐 확률은 각 bit의 오류가 독립이므로 $p\cdot p\cdot(1-p)$입니다. 그 두 위치를 고르는 방법은 $\binom32=3$가지입니다. **Binomial coefficient** $\binom nj$는 $n$개 위치 중 $j$개를 고르는 경우의 수를 뜻합니다. 세 bit가 모두 뒤집힐 확률은 $p^3$입니다. 이 경우들은 동시에 일어나지 않으므로, 각각의 확률을 더하면 decoder가 틀릴 확률을 얻습니다.
 
@@ -172,7 +172,7 @@ Message가 `1011`이면 $1\oplus0\oplus1\oplus1=1$을 붙여 `10111`을 보냅�
 
 네 bit message를 다섯 bit로 보내므로 rate는 $4/5$입니다. 각 bit를 따로 반복하지 않고, message 전체를 check bit 하나로 검사하는 셈입니다.
 
-전송하는 다섯 bit를 모두 XOR하면 0입니다. Bit 하나가 뒤집힐 때마다 이 XOR 결과도 바뀝니다. 따라서 뒤집힌 bit 수가 홀수이면 1, 짝수이면 0입니다. Parity bit 하나로 **홀수 개 bit가 뒤집힌 오류는 모두 찾지만, 두 개·네 개처럼 짝수 개가 뒤집힌 오류는 모두 놓칩니다.** [University of Michigan EECS 373][michigan]
+전송하는 다섯 bit를 모두 XOR하면 0입니다. Bit 하나가 뒤집힐 때마다 이 XOR 결과도 바뀝니다. 따라서 뒤집힌 bit 수가 홀수이면 1, 짝수이면 0입니다. Parity bit 하나로 **홀수 개 bit가 뒤집힌 오류는 모두 찾지만, 두 개나 네 개처럼 짝수 개가 뒤집힌 오류는 모두 놓칩니다.** [University of Michigan EECS 373][michigan]
 
 예를 들어 message `1011`을 encoding한 `10111`에서 2번과 4번 bit가 뒤집히면 `11101`이 됩니다. 한편 message `1110`을 encoding한 값도 `11101`입니다. 이 값을 오류 없이 받은 경우와 앞의 두 bit 오류가 생긴 경우를 비교하면, 수신값이 똑같습니다. 둘 다 even parity를 만족하므로, 오류가 최대 두 개까지 날 수 있다면 이 parity check로는 두 경우를 구별할 수 없습니다.
 
@@ -331,7 +331,7 @@ $$
 
 위 첨자 $T$는 transpose를 뜻합니다. 식에서는 가로로 나열했지만 실제로는 column vector입니다. $p_4$의 4는 네 번째 check bit가 아니라 **4번 위치의 check bit**를 뜻합니다.
 
-위치 번호를 binary로 썼을 때 1의 자리가 1인 위치들을 첫 번째 check에 넣습니다. 두 번째 check는 2의 자리, 세 번째 check는 4의 자리가 1인 위치들을 사용합니다. 세 check의 결과를 각각 $s_1,s_2,s_4$라고 씁니다. 아래 첨자는 첫 번째·두 번째·네 번째 check라는 뜻이 아니라, binary의 자릿값 1·2·4를 뜻합니다. 전송할 codeword에서는 세 check의 결과가 모두 0이 되도록 합니다.
+위치 번호를 binary로 썼을 때 1의 자리가 1인 위치들을 첫 번째 check에 넣습니다. 두 번째 check는 2의 자리, 세 번째 check는 4의 자리가 1인 위치들을 사용합니다. 세 check의 결과를 각각 $s_1,s_2,s_4$라고 씁니다. 아래 첨자는 첫 번째, 두 번째, 네 번째 check라는 뜻이 아니라, binary의 자릿값 1, 2, 4를 뜻합니다. 전송할 codeword에서는 세 check의 결과가 모두 0이 되도록 합니다.
 
 | Check | 검사할 위치 | XOR 결과 |
 | :--- | :--- | :---: |
@@ -416,7 +416,7 @@ $$
 
 여기서 $\mathbb F_2^7$은 가능한 모든 일곱 bit column vector의 집합입니다. Kernel은 matrix를 곱했을 때 zero vector가 되는 모든 입력을 말합니다. Matrix 곱셈은 linear map이므로 두 codeword를 더해도 codeword입니다. $H(u+v)=Hu+Hv=0$이기 때문입니다. 이처럼 vector space를 이루는 codebook을 **linear code**라고 합니다. [MIT MAS 160/510 강의 자료][matrix-notes]
 
-$H$의 1, 2, 4번 열을 모으면 $3\times3$ identity matrix입니다. 따라서 세 행은 linearly independent하고 $\operatorname{rank}H=3$입니다. Rank–nullity 관계를 적용하면
+$H$의 1, 2, 4번 열을 모으면 $3\times3$ identity matrix입니다. 따라서 세 행은 linearly independent하고 $\operatorname{rank}H=3$입니다. Rank-nullity 관계를 적용하면
 
 $$
 \begin{gathered}
@@ -448,7 +448,7 @@ $$
 
 $G$의 각 열은 standard basis인 message `1000`, `0100`, `0010`, `0001`을 각각 encoding한 결과입니다. 각 행은 식 (17)의 parity 식을 계산하거나 message bit를 그대로 복사합니다. Matrix 크기를 보면 역할도 분명합니다. $7\times4$인 $G$는 네 좌표를 일곱 좌표로 바꾸고, $3\times7$인 $H$는 그렇게 만든 일곱 좌표를 검사합니다.
 
-Message가 `1011`이면 $m$의 첫 번째·세 번째·네 번째 성분이 1입니다. 따라서 $Gm$은 $G$의 해당 세 열을 XOR한 값입니다. 결과는 앞의 `encode_hamming` 함수와 같은 `0110011`입니다. Matrix 곱셈과 Python 함수가 같은 encoding을 계산한다는 것을 확인할 수 있습니다.
+Message가 `1011`이면 $m$의 첫 번째, 세 번째, 네 번째 성분이 1입니다. 따라서 $Gm$은 $G$의 해당 세 열을 XOR한 값입니다. 결과는 앞의 `encode_hamming` 함수와 같은 `0110011`입니다. Matrix 곱셈과 Python 함수가 같은 encoding을 계산한다는 것을 확인할 수 있습니다.
 
 <details markdown="1">
 <summary>G와 H가 정확히 같은 열여섯 codeword를 나타내는 이유</summary>
@@ -651,17 +651,17 @@ $$
 
 새 minimum distance는 4입니다. 원래 codeword 두 개 사이의 거리를 $d\ge3$이라고 합시다. 둘을 XOR하면 서로 다른 $d$개 위치에만 1이 남으므로, 덧붙이는 두 parity bit의 XOR은 $d\bmod2$입니다. 즉, $d$가 짝수이면 parity bit가 같고 홀수이면 다릅니다. 짝수일 때는 같은 bit를 덧붙여도 거리가 그대로 $d\ge4$입니다. 홀수일 때는 서로 다른 bit를 덧붙이므로 거리가 $d+1\ge4$가 됩니다. 원래 거리가 3인 codeword 쌍도 있으므로, 확장한 뒤 거리가 정확히 4인 쌍도 있습니다. 이렇게 만든 code가 **extended Hamming $[8,4,4]$ code**입니다. Hamming의 원 논문에서도 single-error correction과 double-error detection을 결합하는 방법을 다룹니다. [Hamming, 1950][hamming]
 
-수신자는 앞의 일곱 bit로 syndrome $s$를 계산하고, **받은 여덟 bit 전체**를 XOR해 $z$도 구합니다. 전송할 때 전체 XOR은 0이고, bit 하나가 뒤집힐 때마다 결과가 바뀝니다. 따라서 $z$는 오류 개수가 홀수인지 짝수인지를, $s$는 1–7번에서 어떤 check가 실패했는지를 알려 줍니다. 둘을 함께 쓰면 **오류가 0개·1개·2개인 모든 경우**에 다음과 같이 처리할 수 있습니다. 표에서 해석한 오류 개수는 이 범위 안에서 보장됩니다. Check 결과만으로 세 bit 이상의 오류가 불가능하다고 알아낸 것은 아닙니다.
+수신자는 앞의 일곱 bit로 syndrome $s$를 계산하고, **받은 여덟 bit 전체**를 XOR해 $z$도 구합니다. 전송할 때 전체 XOR은 0이고, bit 하나가 뒤집힐 때마다 결과가 바뀝니다. 따라서 $z$는 오류 개수가 홀수인지 짝수인지를, $s$는 1-7번에서 어떤 check가 실패했는지를 알려 줍니다. 둘을 함께 쓰면 **오류가 0개, 1개, 2개인 모든 경우**에 다음과 같이 처리할 수 있습니다. 표에서 해석한 오류 개수는 이 범위 안에서 보장됩니다. Check 결과만으로 세 bit 이상의 오류가 불가능하다고 알아낸 것은 아닙니다.
 
 | $s$ | $z$ | 의미와 처리 |
 | :---: | :---: | :--- |
 | $s=0$ | 0 | 오류가 없습니다. 그대로 둡니다. |
-| $s\ne0$ | 1 | 1–7번 중 bit 하나가 뒤집혔습니다. $s$가 가리키는 위치를 고칩니다. |
+| $s\ne0$ | 1 | 1-7번 중 bit 하나가 뒤집혔습니다. $s$가 가리키는 위치를 고칩니다. |
 | $s=0$ | 1 | 8번 bit만 뒤집혔습니다. 전체 parity bit를 고칩니다. |
 | $s\ne0$ | 0 | 두 bit가 뒤집혔습니다. 복구 불가를 알리고, message는 반환하지 않습니다. |
 {: .ecc-decision-table }
 
-두 bit 오류에서는 왜 마지막 행의 결과가 나올까요? 1–7번 중 서로 다른 두 bit가 뒤집히면 syndrome은 $H$의 서로 다른 두 열의 합이므로 0이 아닙니다. 두 오류 중 하나가 8번에 있다면, 나머지 bit 하나가 뒤집힌 결과만 syndrome에 반영되므로 역시 0이 아닙니다. 어느 경우든 두 bit가 뒤집혔으므로 전체 parity는 짝수인 채로 유지되고, $s$는 0이 아닙니다.
+두 bit 오류에서는 왜 마지막 행의 결과가 나올까요? 1-7번 중 서로 다른 두 bit가 뒤집히면 syndrome은 $H$의 서로 다른 두 열의 합이므로 0이 아닙니다. 두 오류 중 하나가 8번에 있다면, 나머지 bit 하나가 뒤집힌 결과만 syndrome에 반영되므로 역시 0이 아닙니다. 어느 경우든 두 bit가 뒤집혔으므로 전체 parity는 짝수인 채로 유지되고, $s$는 0이 아닙니다.
 
 <details markdown="1">
 <summary>같은 수신값을 만드는 네 개의 원본</summary>
@@ -881,7 +881,7 @@ Code를 설계할 때는 어떤 오류를 고쳐야 하는지, bit를 얼마나 
 
 **Burst와 interleaving.** **Burst**는 전송 중 짧은 연속 구간에 오류가 몰리는 경우입니다. **Interleaver**는 여러 codeword의 bit를 섞어 보내고, 수신자는 받은 뒤 원래 묶음으로 되돌립니다. 예를 들어 일곱 bit codeword 세 개 $A,B,C$의 bit를 $A_1,B_1,C_1$, $A_2,B_2,C_2$, $\ldots$, $A_7,B_7,C_7$ 순서로 보냅니다. 다른 오류 없이 연속된 세 위치 안에서만 bit가 뒤집히면, 각 codeword에는 최대 한 bit씩만 오류가 남습니다. 원래 묶음으로 되돌리면 각 block의 single-error decoder로 고칠 수 있습니다. Interleaver 자체가 오류를 고치는 것은 아니며, 얼마나 효과가 있는지는 burst의 형태와 함께 사용하는 code에 달려 있습니다. [MIT 6.02][mit]
 
-**Reed–Solomon code.** Bit 하나를 symbol로 사용하는 대신, 더 큰 finite field의 원소를 **symbol**로 씁니다. Finite field는 원소 수가 유한한 field입니다. 예를 들어 symbol 하나가 여덟 bit를 묶은 한 byte를 나타낼 수 있습니다. 같은 byte 안에서 여러 bit가 바뀌어도 symbol 오류는 하나로 세고, 두 byte의 값이 바뀌면 symbol 오류 두 개로 셉니다. QR code 개발사 DENSO WAVE에 따르면 QR code도 Reed–Solomon redundancy를 사용합니다. 다만 문서의 복구 수준은 codeword 기준입니다. 인쇄된 QR code에서 같은 비율의 면적을 아무 곳이나 훼손해도 복구된다는 뜻은 아닙니다. [DENSO WAVE][qr]
+**Reed-Solomon code.** Bit 하나를 symbol로 사용하는 대신, 더 큰 finite field의 원소를 **symbol**로 씁니다. Finite field는 원소 수가 유한한 field입니다. 예를 들어 symbol 하나가 여덟 bit를 묶은 한 byte를 나타낼 수 있습니다. 같은 byte 안에서 여러 bit가 바뀌어도 symbol 오류는 하나로 세고, 두 byte의 값이 바뀌면 symbol 오류 두 개로 셉니다. QR code 개발사 DENSO WAVE에 따르면 QR code도 Reed-Solomon redundancy를 사용합니다. 다만 문서의 복구 수준은 codeword 기준입니다. 인쇄된 QR code에서 같은 비율의 면적을 아무 곳이나 훼손해도 복구된다는 뜻은 아닙니다. [DENSO WAVE][qr]
 
 <details markdown="1">
 <summary>Polynomial로 symbol을 보호하는 원리</summary>
@@ -913,14 +913,14 @@ Hamming decoder가 bit 하나를 고칠 수 있는 것은 원본을 알고 있�
 
 ## 참고자료와 실행 코드
 
-1. **R. W. Hamming (1950), “Error Detecting and Error Correcting Codes.”** *Bell System Technical Journal* 29(2), 147–160. [DOI][hamming] · [논문 스캔][hamming-pdf]. Distance, redundancy, single-error correction 구성을 제시한 원 논문.
+1. **R. W. Hamming (1950), “Error Detecting and Error Correcting Codes.”** *Bell System Technical Journal* 29(2), 147-160. [DOI][hamming] / [논문 스캔][hamming-pdf]. Distance, redundancy, single-error correction 구성을 제시한 원 논문.
 2. **MIT 6.02, Chapter 6, “Coping with Bit Errors using Error Correction Codes.”** [강의 자료][mit]. Repetition, distance, parity check, Hamming construction, burst error를 다룹니다.
 3. **MIT MAS 160/510, “Additional Notes: Error-Correcting Codes.”** [Matrix를 이용한 유도][matrix-notes]. Linear encoding, parity-check matrix, syndrome decoding을 설명합니다. Row vector를 쓰는지 column vector를 쓰는지는 본문과 다를 수 있습니다.
 4. **IBM Quantum Learning, “Repetition codes”의 classical 부분.** [강의][ibm]. 독립적인 bit flip에서 majority vote로 decoding하는 방법과 오류 확률을 설명합니다. Quantum 부분에서는 그 밖의 오류 유형도 다룹니다.
-5. **University of Michigan EECS 373, “Error detecting and correcting codes.”** [강의 자료][michigan]. Parity와 오류 검출·복구의 차이를 설명합니다.
-6. **DENSO WAVE, “Error Correction Feature.”** [QR code 문서][qr]. Reed–Solomon의 사용과 복원 수준의 의미를 설명합니다.
-7. **I. S. Reed and G. Solomon (1960), “Polynomial Codes Over Certain Finite Fields.”** *Journal of the Society for Industrial and Applied Mathematics* 8(2), 300–304. [DOI](https://doi.org/10.1137/0108018) · [논문 스캔][rs]. Polynomial 값을 이용한 encoding을 제시한 원 논문.
-8. **본문과 함께 사용하는 구현.** [Python standard library만 사용한 구현]({{ site.baseurl }}/assets/code/error-correcting-codes.py) · [실행 결과가 포함된 notebook]({{ site.baseurl }}/assets/notebooks/error-correcting-codes-ko.ipynb) · [소스 저장소](https://github.com/pilkwangkim/pilkwangkim.github.io). 저장소의 `tools/test_error_correcting_codes.py`가 matrix, distance, decoder의 복구 조건과 실패 사례를 검사합니다.
+5. **University of Michigan EECS 373, “Error detecting and correcting codes.”** [강의 자료][michigan]. Parity와 오류 검출과 복구의 차이를 설명합니다.
+6. **DENSO WAVE, “Error Correction Feature.”** [QR code 문서][qr]. Reed-Solomon의 사용과 복원 수준의 의미를 설명합니다.
+7. **I. S. Reed and G. Solomon (1960), “Polynomial Codes Over Certain Finite Fields.”** *Journal of the Society for Industrial and Applied Mathematics* 8(2), 300-304. [DOI](https://doi.org/10.1137/0108018) / [논문 스캔][rs]. Polynomial 값을 이용한 encoding을 제시한 원 논문.
+8. **본문과 함께 사용하는 구현.** [Python standard library만 사용한 구현]({{ site.baseurl }}/assets/code/error-correcting-codes.py) / [실행 결과가 포함된 notebook]({{ site.baseurl }}/assets/notebooks/error-correcting-codes-ko.ipynb) / [소스 저장소](https://github.com/pilkwangkim/pilkwangkim.github.io). 저장소의 `tools/test_error_correcting_codes.py`가 matrix, distance, decoder의 복구 조건과 실패 사례를 검사합니다.
 
 [hamming]: https://doi.org/10.1002/j.1538-7305.1950.tb00463.x
 [hamming-pdf]: https://zoo.cs.yale.edu/classes/cs323/doc/Hamming.pdf

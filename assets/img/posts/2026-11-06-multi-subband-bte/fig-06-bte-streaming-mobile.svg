@@ -4,7 +4,7 @@
 <defs><marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 11 6 L 1 11 Z" fill="context-stroke"/></marker></defs>
 <rect width="600" height="1330" fill="#fbfcfb"/>
 <text x="30.00" y="47.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="31" font-weight="600" fill="#203649" text-anchor="start">Two solvable limits of the BTE</text>
-<text x="30.00" y="88.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#657887" text-anchor="start">Exact solutions · independent examples</text>
+<text x="30.00" y="88.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#657887" text-anchor="start">Exact solutions for independent examples</text>
 <text x="30.00" y="133.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="600" fill="#203649" text-anchor="start">(a) Collisionless streaming</text>
 <text x="30.00" y="176.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="400" fill="#203649" text-anchor="start">∂f/∂t + v ∂f/∂x = 0</text>
 <text x="30.00" y="773.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="600" fill="#203649" text-anchor="start">(b) Homogeneous relaxation</text>
@@ -34,7 +34,7 @@
 <text x="282.00" y="648.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#087e81" text-anchor="start">1 ps</text>
 <line x1="411.00" y1="640.00" x2="445.00" y2="640.00" stroke="#a46e26" stroke-width="4"/>
 <text x="457.00" y="648.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#a46e26" text-anchor="start">2 ps</text>
-<text x="30.00" y="696.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="400" fill="#657887" text-anchor="start">v = 20 nm/ps · σ = 12 nm</text>
+<text x="30.00" y="696.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="400" fill="#657887" text-anchor="start">v = 20 nm/ps, σ = 12 nm</text>
 <line x1="30.00" y1="727.00" x2="570.00" y2="727.00" stroke="#d9e2e6" stroke-width="1.5"/>
 <line x1="85.00" y1="1160.00" x2="550.00" y2="1160.00" stroke="#d9e2e6" stroke-width="1"/>
 <text x="73.00" y="1168.00" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="400" fill="#657887" text-anchor="end">0</text>

@@ -162,8 +162,8 @@ L 525.6 1353.6
     <text style="font-weight: 700; font-size: 30.96px; font-family: 'Arial'; fill: #1d252d" transform="translate(21.6 116.202741)">two different questions</text>
    </g>
    <g id="text_3">
-    <text style="font-size: 21.6px; font-family: 'Helvetica Neue'; fill: #586570" transform="translate(21.6 161.58375)">A: detector · B: association</text>
-    <text style="font-size: 21.6px; font-family: 'Helvetica Neue'; fill: #586570" transform="translate(21.6 185.574938)">C: graph policy · D: new evidence</text>
+    <text style="font-size: 21.6px; font-family: 'Helvetica Neue'; fill: #586570" transform="translate(21.6 161.58375)">A: detector, B: association</text>
+    <text style="font-size: 21.6px; font-family: 'Helvetica Neue'; fill: #586570" transform="translate(21.6 185.574938)">C: graph policy, D: new evidence</text>
    </g>
    <g id="text_4">
     <text style="font-weight: 700; font-size: 19.44px; font-family: 'Arial'; text-anchor: start; fill: #b55332" x="41.76" y="255.834787" transform="rotate(-0 41.76 255.834787)">1  PLUG-IN COMPARISON</text>

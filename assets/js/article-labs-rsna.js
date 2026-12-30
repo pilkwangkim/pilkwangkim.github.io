@@ -81,7 +81,7 @@
       ctx.view.append(ctx.plot({ x: [0, 1], y: [0, 1], xLabel: 'FPR', yLabel: 'TPR', title: ctx.text('ROC of eight synthetic studies', '가상 검사 8개의 ROC'),
         series: [{ points: [[0, 0], [1, 1]], color: 'muted', dash: true }, { points: roc(labels, transformed), color: 'blue' }] }));
       ctx.view.append(ctx.table([ctx.text('Positive / negative', '양성 / 음성'), 'N1', 'N2', 'N3', 'N4'], transformed.slice(0, 4).map((p, i) => [`P${i + 1}`, ...transformed.slice(4).map(n => p > n ? '1' : p === n ? '½' : '0')])));
-      ctx.status.textContent = ctx.text('Each cell is one positive–negative pair. Power changes score scale; the threshold changes binary decisions.', '각 칸은 양성·음성 검사 한 쌍입니다. 지수는 점수 척도를, 임계값은 이진 판정을 바꿉니다.');
+      ctx.status.textContent = ctx.text('Each cell is one positive-negative pair. Power changes score scale; the threshold changes binary decisions.', '각 칸은 양성 검사와 음성 검사 한 쌍입니다. 지수는 점수 척도를, 임계값은 이진 판정을 바꿉니다.');
     });
   });
 
@@ -185,7 +185,7 @@
     ];
     if (advanced) options.push(
       { value: 'nested', en: 'Re-rank mean percentiles', ko: '평균 percentile을 다시 순위로 변환' },
-      { value: 'mixed', en: 'A: logits · B: probabilities', ko: 'A는 logit, B는 확률 평균' }
+      { value: 'mixed', en: 'A: logits, B: probabilities', ko: 'A는 logit, B는 확률 평균' }
     );
     const method = ctx.control('Within-family reducer', '계열 내부 집계', { type: 'select', value: advanced ? 'logit' : 'prob', options });
     const weight = ctx.control('Family A outer weight', '계열 A 최종 가중치', { type: 'range', min: 0, max: 1, step: .05, value: .5 });
@@ -240,7 +240,7 @@
       const status = teacherStatus(j, k, excluded);
       const labels = { 'evaluation-path': ctx.text('Evaluation information path remains', '평가 정보 경로가 남음'), 'evaluation-excluded': ctx.text('Evaluation excluded; example seen by teacher', '평가 제외, teacher는 예제 학습'), 'double-exclusion': ctx.text('B2: both folds excluded', 'B2: 두 fold 모두 제외') };
       verdict.textContent = labels[status];
-      ctx.view.append(ctx.table([ctx.text('Fold', 'Fold'), ctx.text('Student training', 'Student 학습'), ctx.text('Teacher training', 'Teacher 학습')], [0, 1, 2, 3, 4].map(f => [f, f === j ? '—' : '✓', excluded.includes(f) ? '—' : '✓'])));
+      ctx.view.append(ctx.table([ctx.text('Fold', 'Fold'), ctx.text('Student training', 'Student 학습'), ctx.text('Teacher training', 'Teacher 학습')], [0, 1, 2, 3, 4].map(f => [f, f === j ? '-' : '✓', excluded.includes(f) ? '-' : '✓'])));
       const svg = ctx.svg('svg', { class: 'al-chart', viewBox: '0 0 640 220', role: 'img', 'aria-label': labels[status] });
       const blocks = [[15, `j = ${j}`], [225, 'Teacher'], [435, `Student (−${j})`]];
       blocks.forEach(([x, text]) => { svg.append(ctx.svg('rect', { x, y: 70, width: 185, height: 65, rx: 8, fill: 'none', stroke: 'var(--al-blue)', 'stroke-width': 2 })); svg.append(ctx.svg('text', { x: x + 92, y: 109, 'text-anchor': 'middle', fill: 'currentColor' }, text)); });
@@ -257,7 +257,7 @@
     const period = ctx.control('Period', '기간', { type: 'select', value: 'recent', options: [{ value: 'all', en: 'All paired submissions', ko: '점수 쌍이 있는 전체 제출' }, { value: 'recent', en: 'Since Oct 8 (Figure 2, lower panel)', ko: '10월 8일부터 (그림 2 아래)' }] });
     const failure = ctx.control('Include known 0.500 deployment failure', '알려진 0.500 배포 실패 포함', { type: 'checkbox', value: false });
     const axis = ctx.control('Horizontal axis', '가로축', { type: 'select', value: 'time', options: [{ value: 'time', en: 'Submission time (UTC)', ko: '제출 시간 (UTC)' }, { value: 'public', en: 'Public score', ko: 'Public 점수' }] });
-    const choices = rows.map((r, i) => ({ value: String(i), en: `${r.version ? 'v' + r.version : r.submission} · ${r.date_utc.slice(0, 10)} · ${r.public}/${r.private}`, ko: `${r.version ? 'v' + r.version : r.submission} · ${r.date_utc.slice(0, 10)} · ${r.public}/${r.private}` }));
+    const choices = rows.map((r, i) => ({ value: String(i), en: `${r.version ? 'v' + r.version : r.submission}, ${r.date_utc.slice(0, 10)}, ${r.public}/${r.private}`, ko: `${r.version ? 'v' + r.version : r.submission}, ${r.date_utc.slice(0, 10)}, ${r.public}/${r.private}` }));
     const ai = Math.max(0, rows.findIndex(r => r.version === '219')), bi = Math.max(0, rows.findIndex(r => r.version === '229'));
     const a = ctx.control('Compare A', '비교 A', { type: 'select', value: String(ai), options: choices });
     const b = ctx.control('Compare B', '비교 B', { type: 'select', value: String(bi), options: choices });
@@ -271,7 +271,7 @@
       ctx.view.append(ctx.plot({ x: [Math.min(...xs) - .001, Math.max(...xs) + .001], y: [lo, hi], xLabel: axis.value === 'time' ? ctx.text('Days since Aug 6, UTC', '8월 6일 이후 일수, UTC') : 'Public AUC', yLabel: axis.value === 'time' ? 'AUC' : 'Private AUC', title: ctx.text('Exact-submission score pairs', '동일 제출의 점수 쌍'),
         series: axis.value === 'time' ? [{ points: visible.map(r => [horizontal(r), Number(r.public)]), color: 'blue', label: 'Public' }, { points: visible.map(r => [horizontal(r), Number(r.private)]), color: 'gold', label: 'Private' }] : [{ points: [[Math.min(...xs), Math.min(...xs)], [Math.max(...xs), Math.max(...xs)]], color: 'muted', dash: true }],
         markers: axis.value === 'public' ? visible.map(r => ({ x: Number(r.public), y: Number(r.private), color: r.selected === 'True' ? 'gold' : 'blue', label: r.selected === 'True' ? `v${r.version}` : '' })) : visible.filter(r => r.selected === 'True').map(r => ({ x: horizontal(r), y: Number(r.private), color: 'gold', label: `v${r.version}` })) }));
-      ctx.view.append(ctx.table([ctx.text('Comparison', '비교'), 'UTC', 'Public', 'Private', ctx.text('Outcome', '결과')], [['A', A], ['B', B]].map(([name, r]) => [name + (r.version ? ` · v${r.version}` : ''), r.date_utc.slice(0, 16).replace('T', ' '), r.public, r.private, r.warning || r.outcome])));
+      ctx.view.append(ctx.table([ctx.text('Comparison', '비교'), 'UTC', 'Public', 'Private', ctx.text('Outcome', '결과')], [['A', A], ['B', B]].map(([name, r]) => [name + (r.version ? ` (v${r.version})` : ''), r.date_utc.slice(0, 16).replace('T', ' '), r.public, r.private, r.warning || r.outcome])));
       ctx.status.textContent = ctx.text('October 23 snapshot: 154 paired numeric outcomes; 153 model-performance observations plus one known deployment failure. Private was revealed after the deadline. Unscored attempts are absent from this CSV.', '10월 23일 기록: 수치 점수 쌍 154개로, 모델 성능 관측 153개와 알려진 배포 실패 1개입니다. Private는 마감 뒤 공개됐습니다. 점수 없는 시도는 이 CSV에 없습니다.');
     });
   });

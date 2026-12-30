@@ -14,5 +14,5 @@ compression-interval:
     en: "Encode a message, then read it back"
     ko: "메시지를 부호화한 뒤 원문을 복원해 보세요"
   note:
-    en: "The encoder and decoder share the symbol count, order A–D and probabilities 0.4, 0.3, 0.2, 0.1. Each interval includes its left endpoint and excludes its right endpoint. Among the shortest binary prefixes whose whole interval fits inside the final interval, the encoder chooses the leftmost. The decoder uses its midpoint. The bit count excludes the symbol count and probability table."
+    en: "The encoder and decoder share the symbol count, order A-D and probabilities 0.4, 0.3, 0.2, 0.1. Each interval includes its left endpoint and excludes its right endpoint. Among the shortest binary prefixes whose whole interval fits inside the final interval, the encoder chooses the leftmost. The decoder uses its midpoint. The bit count excludes the symbol count and probability table."
     ko: "양쪽 모두 메시지의 기호 수와 A부터 D까지의 순서, 각 기호의 확률 0.4, 0.3, 0.2, 0.1을 알고 있습니다. 각 구간은 왼쪽 끝을 포함하고 오른쪽 끝은 제외합니다. 보낼 때는 마지막 구간에 한 칸이 온전히 들어갈 때까지 이진 눈금을 잘게 나눕니다. 여러 칸이 들어가면 맨 왼쪽 칸을 고릅니다. 복원할 때는 그 칸의 중점을 씁니다. 기호 수와 확률표를 알리는 데 필요한 bit 수는 계산에서 뺐습니다."

@@ -1,5 +1,5 @@
 ---
-title: "DTCO 03 · Can we trust the delay predicted by SPICE?"
+title: "DTCO 03 - Can we trust the delay predicted by SPICE?"
 description: "Two simulations agree on the falling edge. Trace the calculation from one time step to a fitted transistor model and test both predictions on the rising edge."
 date: 2026-12-03 09:00:00 +0900
 categories: [Engineering, VLSI]
@@ -251,7 +251,7 @@ In the circuit, the first inverter must supply current through the wire whenever
 
 ### What information must leave a device simulator?
 
-One way to find the missing charge is to calculate its distribution inside the device. A device simulator using **technology computer-aided design** (TCAD) can divide the semiconductor into small regions. In a drift–diffusion calculation it solves for the electrostatic potential and carrier transport throughout that mesh, subject to contact and material conditions. It can report where a voltage drops inside the device.
+One way to find the missing charge is to calculate its distribution inside the device. A device simulator using **technology computer-aided design** (TCAD) can divide the semiconductor into small regions. In a drift-diffusion calculation it solves for the electrostatic potential and carrier transport throughout that mesh, subject to contact and material conditions. It can report where a voltage drops inside the device.
 
 Think of the **mesh** as a set of locations at which the simulator has to find unknown values. Poisson's equation connects the distribution of charge to the electric potential. Carrier transport and charge continuity determine where electrons and holes go in that potential. Changing the contact bias can change both the potential and the charge distribution. The [DEVSIM examples](https://devsim.net/examples_short.html) show the distinction between a capacitor problem with only electrostatics and a diode problem with carrier transport.
 
@@ -295,7 +295,7 @@ When the channel charge cannot follow the bias fast enough, an instantaneous cha
 <details markdown="1">
 <summary>Can a moving drain draw gate current even with the gate voltage fixed?</summary>
 
-Include just one gate–drain coupling capacitor $C_{gd}$, with gate-side charge $Q_g=C_{gd}(V_g-V_d)$. With $C_{gd}=1$ fF and a fixed gate voltage, a drain fall of $0.6$ V adds $0.6$ fC on the gate side. If this takes $20$ ps, the source holding the gate voltage fixed supplies an average of $30$ µA to this branch. No electron needed to traverse the oxide.
+Include just one gate-drain coupling capacitor $C_{gd}$, with gate-side charge $Q_g=C_{gd}(V_g-V_d)$. With $C_{gd}=1$ fF and a fixed gate voltage, a drain fall of $0.6$ V adds $0.6$ fC on the gate side. If this takes $20$ ps, the source holding the gate voltage fixed supplies an average of $30$ µA to this branch. No electron needed to traverse the oxide.
 
 For a quasi-static multi-terminal charge function the chain rule gives
 
@@ -357,7 +357,7 @@ Integrating from source to drain gives $I_D=\beta(UV_{DS}-V_{DS}^2/2)$ for $0\le
 
 Return to the wire between the two inverters. At one end it connects to the input gates of the second stage. At the other it connects to the **drains** of the first. The current balance on this wire needs the charge change at those drains, not just the total charge change in each transistor.
 
-Imagine two channel profiles with equal total charge, one concentrated near the source and the other near the drain. Splitting both equally would ignore where the charge sits. Let $q(x)$ be signed mobile charge **per unit length**, with $x=0$ at the source. A [Ward–Dutton partition](https://docenti.ing.unipi.it/~a008309/mat_stud/PSM/Archive/2020/Optional_Material/articles/Dutton_Ward_JSSC_1978_charge_oriented_cap_model.pdf) assigns complementary weights to the two ends:
+Imagine two channel profiles with equal total charge, one concentrated near the source and the other near the drain. Splitting both equally would ignore where the charge sits. Let $q(x)$ be signed mobile charge **per unit length**, with $x=0$ at the source. A [Ward-Dutton partition](https://docenti.ing.unipi.it/~a008309/mat_stud/PSM/Archive/2020/Optional_Material/articles/Dutton_Ward_JSSC_1978_charge_oriented_cap_model.pdf) assigns complementary weights to the two ends:
 
 $$
 \begin{aligned}

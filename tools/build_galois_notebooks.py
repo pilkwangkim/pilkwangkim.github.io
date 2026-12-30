@@ -116,7 +116,7 @@ def article_cells(lang, article, questions):
     text = f"# {article['title']}\n\n{note}\n\n" + article["body"]
     # Download links point back to the article's own notebook; keep the language
     # link and separate implementations rather than a circular download link.
-    text = "\n".join(" · ".join(part for part in line.split(" · ")
+    text = "\n".join(" / ".join(part for part in line.split(" / ")
                                   if "/assets/notebooks/galois-from-scratch-" not in part)
                      if line.startswith("[Read in ") else line for line in text.splitlines())
     text = text.replace("{{ site.baseurl }}", SITE)

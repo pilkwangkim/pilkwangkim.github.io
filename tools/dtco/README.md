@@ -1,9 +1,9 @@
 # DTCO article sources and verification
 
 Seven English/Korean pairs in `_posts/2026-4Q/2026-12-??-DTCO-*.md` contain
-23 chapters. Match volumes by `translation_key` and `dtco_id` (01–07).
+23 chapters. Match volumes by `translation_key` and `dtco_id` (01-07).
 The ordered `dtco_units` list preserves the former slugs. Its first two digits
-identify each chapter (01–23), **not** its volume. Each H2 is followed by
+identify each chapter (01-23), **not** its volume. Each H2 is followed by
 `{: #unit-01 }` with the matching chapter number. Diagrams specify `unit`;
 experiments specify `lab` (including 04b and 22b). The first chapter supplies
 the volume's cover filenames. The build assigns figure numbers in reading

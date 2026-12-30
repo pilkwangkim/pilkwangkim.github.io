@@ -34,7 +34,7 @@ Shared references are counted by exact DOI matches in the deposited bibliographi
 
 ## What a constriction changes
 
-Five effects can coexist at a reservoir–channel junction: a reduced number of propagating modes; reflection at an abrupt transition; mixing between transverse modes; a change in confinement energy; and an electrostatic barrier produced by the potential and doping profile. Collisions then redistribute the carriers encountering those features. Calling all of them a “constriction barrier” can hide which quantity a comparison actually isolates.
+Five effects can coexist at a reservoir-channel junction: a reduced number of propagating modes; reflection at an abrupt transition; mixing between transverse modes; a change in confinement energy; and an electrostatic barrier produced by the potential and doping profile. Collisions then redistribute the carriers encountering those features. Calling all of them a “constriction barrier” can hide which quantity a comparison actually isolates.
 
 For a coherent, elastic, two-terminal conductor at sufficiently low temperature and in linear response, the Landauer expression is
 
@@ -62,18 +62,18 @@ The numbered papers are the starting set. Dates use journal issue years when onl
 
 | Paper | Year | Full title and DOI |
 |:--|:--|:--|
-| P1 · Hung et al. | 2025 | **On-Current Degradation in Ultra-Scaled Nanosheet FETs With S/D Underlap Doping** · [10.1109/LED.2025.3614369](https://doi.org/10.1109/LED.2025.3614369) |
-| P2 · Venugopal et al. | 2004 | **Quantum mechanical analysis of channel access geometry and series resistance in nanoscale transistors** · [10.1063/1.1631754](https://doi.org/10.1063/1.1631754) |
-| P3 · Laux et al. | 2004 | **Analysis of quantum ballistic electron transport in ultrasmall silicon devices including space-charge and geometric effects** · [10.1063/1.1695597](https://doi.org/10.1063/1.1695597) |
-| P4 · Ahn and Hong | 2023 | **Geometric Scattering Describing Mode-Coupling Effects in Non-Uniform Cross-Sections for Non-Equilibrium Green’s Function and Multi Subband Boltzmann Transport Equation Solvers** · [10.1109/IEDM45741.2023.10413710](https://doi.org/10.1109/IEDM45741.2023.10413710) |
-| P5 · Luisier et al. | 2006 | **Quantum transport in two- and three-dimensional nanoscale transistors: Coupled mode effects in the nonequilibrium Green’s function formalism** · [10.1063/1.2244522](https://doi.org/10.1063/1.2244522) |
-| P6 · Pourghaderi et al. | 2026 | **On Effectiveness of Constriction Barrier in Nanotransistors** · [10.1109/LED.2026.3681884](https://doi.org/10.1109/LED.2026.3681884) |
+| P1 - Hung et al. | 2025 | **On-Current Degradation in Ultra-Scaled Nanosheet FETs With S/D Underlap Doping** / [10.1109/LED.2025.3614369](https://doi.org/10.1109/LED.2025.3614369) |
+| P2 - Venugopal et al. | 2004 | **Quantum mechanical analysis of channel access geometry and series resistance in nanoscale transistors** / [10.1063/1.1631754](https://doi.org/10.1063/1.1631754) |
+| P3 - Laux et al. | 2004 | **Analysis of quantum ballistic electron transport in ultrasmall silicon devices including space-charge and geometric effects** / [10.1063/1.1695597](https://doi.org/10.1063/1.1695597) |
+| P4 - Ahn and Hong | 2023 | **Geometric Scattering Describing Mode-Coupling Effects in Non-Uniform Cross-Sections for Non-Equilibrium Green’s Function and Multi Subband Boltzmann Transport Equation Solvers** / [10.1109/IEDM45741.2023.10413710](https://doi.org/10.1109/IEDM45741.2023.10413710) |
+| P5 - Luisier et al. | 2006 | **Quantum transport in two- and three-dimensional nanoscale transistors: Coupled mode effects in the nonequilibrium Green’s function formalism** / [10.1063/1.2244522](https://doi.org/10.1063/1.2244522) |
+| P6 - Pourghaderi et al. | 2026 | **On Effectiveness of Constriction Barrier in Nanotransistors** / [10.1109/LED.2026.3681884](https://doi.org/10.1109/LED.2026.3681884) |
 
 ## From point contacts to transistor entrances
 
-The 1988 point-contact experiments of van Wees et al. and Wharam et al. established the conductance/resistance steps associated with transverse subbands. They concern short, cryogenic ballistic channels. Szafer and Stone's 1989 theory and Nonoyama et al.'s 1992 wide–narrow calculation then examine how junction shape and matching affect transmission. The important inheritance is a question about connecting quantum states, not a universal room-temperature FET penalty. [Szafer and Stone](https://doi.org/10.1103/PhysRevLett.62.300), [Nonoyama et al.](https://doi.org/10.1063/1.106974)
+The 1988 point-contact experiments of van Wees et al. and Wharam et al. established the conductance/resistance steps associated with transverse subbands. They concern short, cryogenic ballistic channels. Szafer and Stone's 1989 theory and Nonoyama et al.'s 1992 wide-narrow calculation then examine how junction shape and matching affect transmission. The important inheritance is a question about connecting quantum states, not a universal room-temperature FET penalty. [Szafer and Stone](https://doi.org/10.1103/PhysRevLett.62.300), [Nonoyama et al.](https://doi.org/10.1063/1.106974)
 
-An open device also needs reservoirs that inject and absorb waves. Lent and Kirkner's quantum transmitting boundary method, the QDAME studies, and real-space NEGF–Poisson calculations supply different numerical routes to this problem. Datta2000 emphasizes the joint role of quantum transport and electrostatics. Venugopal2002 benchmarks a reduced, decoupled mode-space model against real space; that reduction has a validity range rather than automatic applicability to every shape. [Lent and Kirkner](https://doi.org/10.1063/1.345156), [Venugopal et al.](https://doi.org/10.1063/1.1503165)
+An open device also needs reservoirs that inject and absorb waves. Lent and Kirkner's quantum transmitting boundary method, the QDAME studies, and real-space NEGF-Poisson calculations supply different numerical routes to this problem. Datta2000 emphasizes the joint role of quantum transport and electrostatics. Venugopal2002 benchmarks a reduced, decoupled mode-space model against real space; that reduction has a validity range rather than automatic applicability to every shape. [Lent and Kirkner](https://doi.org/10.1063/1.345156), [Venugopal et al.](https://doi.org/10.1063/1.1503165)
 
 The two 2004 papers examine channel access geometry from complementary directions. Laux and colleagues compare straight, tapered, and dog-bone geometries using self-consistent **ballistic** transport, where phonon and impurity collisions are absent. Venugopal and colleagues include an approximate scattering treatment within the **nonequilibrium Green’s function (NEGF)** formalism coupled to Poisson’s equation. Scattering changes how carriers in a wide reservoir enter the small set of channel modes, and can reduce the current difference between geometries. Both papers cite the 2002 QDAME method paper. [Laux et al.](https://research.ibm.com/publications/analysis-of-quantum-ballistic-electron-transport-in-ultrasmall-silicon-devices-including-space-charge-and-geometric-effects), [Venugopal et al.](https://docs.lib.purdue.edu/nanodocs/188/)
 
@@ -105,7 +105,7 @@ Matching the following conditions clarifies which question a comparison answers.
 |:--|:--|:--|
 | Coupled mode space versus real space | Hamiltonian, grid, boundaries, and sufficient retained modes | Whether a difference is caused by a numerical reduction |
 | Constricted versus uniform, fixed potential | Electrostatic profile and injection conditions | The transmission contribution of geometry/mode mismatch, including confinement-energy changes |
-| Constricted versus uniform, self-consistent | Biases, material and doping assumptions; allow the potential to respond | The combined geometry–electrostatics current change |
+| Constricted versus uniform, self-consistent | Biases, material and doping assumptions; allow the potential to respond | The combined geometry-electrostatics current change |
 | Ballistic versus scattering calculation | Geometry, band model, biases, and dopants | How relaxation changes injection and the geometry dependence |
 | Doping or contact sweep | State which profile or contact assumption changes | Whether a bottleneck is conditional on depletion or injection |
 | Matched RF operating points | Bias criterion, signal conditions, and measured circuit quantity | Whether a DC difference persists in the chosen amplifier metric |
@@ -125,7 +125,7 @@ An absent arrow does not establish the absence of a citation: indexed and deposi
 
 <ul data-qal-bibliography>
 {% for paper in site.data.quantum_access_literature_by_year %}
-<li><strong>{{ paper.label | escape }}</strong> — {{ paper.title | escape }}. <a data-qal-bibliography-paper="{{ paper.id | escape }}" href="{{ paper.url | escape }}">DOI: {{ paper.doi | escape }}</a>.</li>
+<li><strong>{{ paper.label | escape }}</strong> - {{ paper.title | escape }}. <a data-qal-bibliography-paper="{{ paper.id | escape }}" href="{{ paper.url | escape }}">DOI: {{ paper.doi | escape }}</a>.</li>
 {% endfor %}
 </ul>
 

@@ -103,22 +103,22 @@ def pair_card(ax,x,y,w,h,title,scores,mobile=False):
 
 def pairwise(mobile=False):
  fig=base('The same component AUC,\ndifferent ensemble outcomes' if mobile else 'The same component AUC, different ensemble outcomes',
-  'Assumed four-study examples · two positives, two negatives',width=760 if mobile else 1800,height=2100 if mobile else 1200,mobile=mobile)
+  'Assumed four-study examples, two positives, two negatives',width=760 if mobile else 1800,height=2100 if mobile else 1200,mobile=mobile)
  ax=fig.add_axes([.045,.045,.91,.76 if mobile else .67]);ax.set(xlim=(0,1),ylim=(0,1));ax.axis('off')
  titles=[('base','Base'),('candidate','Candidate'),('mean_scores','Score average'),('mean_ranks','Rank average')]
  if mobile:
   for k,row in enumerate(TOY):
    top=.97-k*.49
-   txt(ax,.01,top,f"{row['case']} · {row['label']}",fs=21,ha='left',weight='bold')
+   txt(ax,.01,top,f"{row['case']} - {row['label']}",fs=21,ha='left',weight='bold')
    for j,(key,title) in enumerate(titles):
     x=.01+(j%2)*.50;y=top-.225-(j//2)*.215
     pair_card(ax,x,y,.47,.195,title,row[key],True)
  else:
   for k,row in enumerate(TOY):
    top=.98-k*.51
-   txt(ax,.005,top,f"{row['case']} · {row['label']}",fs=20,ha='left',weight='bold')
+   txt(ax,.005,top,f"{row['case']} - {row['label']}",fs=20,ha='left',weight='bold')
    for j,(key,title) in enumerate(titles):pair_card(ax,.005+j*.25,top-.42,.232,.34,title,row[key])
- fig.text(.055,.018,'Pair credit: 1 = correct order   ·   0.5 = tie   ·   0 = reversed',fontsize=13 if mobile else 14,color=C['muted'])
+ fig.text(.055,.018,'Pair credit: 1 = correct order, 0.5 = tie, 0 = reversed',fontsize=13 if mobile else 14,color=C['muted'])
  save(fig,'pairwise-complementarity'+('-mobile' if mobile else ''))
 
 
@@ -127,7 +127,7 @@ TARGETS=[('Synovitis',.80),('PF OA',.60),("Baker’s cyst",.35),('Lateral OA',.2
 
 def composition(mobile=False):
  fig=base('The insertion point changes\nthe coefficient' if mobile else 'The insertion point changes the coefficient',
-  ('Reduced two-branch example\ninternal β = 0.30; outside δ = 0.20' if mobile else 'Reduced two-branch example · internal β = 0.30; outside δ = 0.20'),width=760 if mobile else 1800,height=1500 if mobile else 1080,mobile=mobile)
+  ('Reduced two-branch example\ninternal β = 0.30; outside δ = 0.20' if mobile else 'Reduced two-branch example - internal β = 0.30; outside δ = 0.20'),width=760 if mobile else 1800,height=1500 if mobile else 1080,mobile=mobile)
  if mobile:
   ax=fig.add_axes([.055,.60,.89,.115]);ax.set(xlim=(0,1),ylim=(0,1));ax.axis('off');p=rect(ax,0,0,1,1,fc='light')
   txt(ax,.5,.73,'H = wA + (1 − w)B',20,weight='bold',box=p)
@@ -156,7 +156,7 @@ def composition(mobile=False):
 
 def anchor(mobile=False):
  fig=base('Retaining the original\ntarget explicitly' if mobile else 'Retaining the original target explicitly',
-  'Direct S term only · teacher ancestry is not shown',width=760 if mobile else 1800,height=1350 if mobile else 1050,mobile=mobile)
+  'Direct S term only. Teacher ancestry is not shown',width=760 if mobile else 1800,height=1350 if mobile else 1050,mobile=mobile)
  if mobile:
   ax=fig.add_axes([.055,.58,.89,.16]);ax.set(xlim=(0,1),ylim=(0,1));ax.axis('off');p=rect(ax,0,0,1,1)
   txt(ax,.5,.74,'Fixed: Lₜ = 0.6S + 0.4Tₜ',19,color='teal',weight='bold',box=p)
@@ -181,13 +181,13 @@ def anchor(mobile=False):
 
 
 SAMPLING=[{'slices':44,'span':'Original span','score':.926},
-          {'slices':44,'span':'2–98% span','score':.917},
-          {'slices':64,'span':'2–98% span','score':.928}]
+          {'slices':44,'span':'2-98% span','score':.917},
+          {'slices':64,'span':'2-98% span','score':.928}]
 
 
 def sampling(mobile=False):
  fig=base('Wider coverage also needs\nenough sampling positions' if mobile else 'Wider coverage also needs enough sampling positions',
-  '977th-place account · reported sampling comparison',width=760 if mobile else 1800,height=1350 if mobile else 1050,mobile=mobile)
+  '977th-place account - reported sampling comparison',width=760 if mobile else 1800,height=1350 if mobile else 1050,mobile=mobile)
  ax=fig.add_axes([.15,.30,.78,.41]) if mobile else fig.add_axes([.14,.36,.73,.36])
  xs=np.arange(3);ys=[r['score'] for r in SAMPLING]
  ax.plot(xs,ys,color=C['grid'],lw=3,zorder=1)

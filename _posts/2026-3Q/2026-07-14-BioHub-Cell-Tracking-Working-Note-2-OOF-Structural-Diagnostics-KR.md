@@ -1,5 +1,5 @@
 ---
-title: "BioHub Cell Tracking 작업 기록 2: Public 점수가 멈췄을 때 — OOF 기반 오류 분석"
+title: "BioHub Cell Tracking 작업 기록 2: Public 점수가 멈췄을 때 - OOF 기반 오류 분석"
 date: 2026-07-14 21:00:00 +0900
 categories: [AI, Kaggle]
 tags: [kaggle, biohub, cell-tracking, error-anatomy, graph-repair, lineage-reconstruction, microscopy, model-calibration, oof, working-note]
@@ -8,7 +8,7 @@ last_modified_at: 2026-09-23
 pin: false
 image:
   path: /assets/img/posts/2026-07-14-biohub-working-note-2/cover.png
-  alt: "BioHub Cell Tracking 작업 기록 2: Public 점수가 멈췄을 때 — OOF 기반 오류 분석"
+  alt: "BioHub Cell Tracking 작업 기록 2: Public 점수가 멈췄을 때 - OOF 기반 오류 분석"
 published: true
 topic: biohub
 lang: ko
@@ -152,7 +152,7 @@ interactive_labs: [biohub]
 > **시리즈 소개.** BioHub는 3D microscopy 영상에서 세포의 lineage graph를 복원하는 대회입니다. 학습용 label은 두 embryo에서 촬영한 영상 199편에 붙어 있습니다. Hidden test는 학습에 쓰지 않은 embryo로 구성하며, 그중 29%는 Public 점수에, 나머지 71%는 Private 점수에 반영합니다. 각 편은 당시 기록을 따르며 나중에 확인한 사실과 회고는 따로 표시했습니다.
 {: .prompt-info }
 
-> **나중에 확인한 내용 — 2026-09-23.** 7월 18일에 division metric이 바뀌었습니다. 이후 공개된 재채점 결과에서 Public 선두 점수는 약 0.970에서 0.942로 내려갔습니다. ±0.002 이내의 차이를 동점으로 보는 기준은 9월 5–6일에 정했습니다.
+> **나중에 확인한 내용 - 2026-09-23.** 7월 18일에 division metric이 바뀌었습니다. 이후 공개된 재채점 결과에서 Public 선두 점수는 약 0.970에서 0.942로 내려갔습니다. ±0.002 이내의 차이를 동점으로 보는 기준은 9월 5-6일에 정했습니다.
 {: .prompt-info }
 
 1편에서 풀지 못한 문제는 처음 보는 embryo에서도 어떤 구조적 오류를 고칠 수 있느냐였습니다. 다시 보정한 UNET400 anchor의 Public 점수는 약 $$0.902$$였습니다. 그 뒤로 checkpoint, threshold, 혼합 비율을 바꿔도 뚜렷한 차이가 없었습니다. 대부분 anchor의 후처리 설정을 그대로 썼기 때문에 모델들이 비슷한 오류를 냈는지, 각 조합에 맞게 보정하지 못했는지 구분하기 어려웠습니다.
@@ -178,18 +178,18 @@ Graph를 고치면 어떤 오류가 사라지고 어떤 오류가 새로 생길�
 
 | 실험 계열 | 대표 점수 | 관측된 사실 |
 | --- | ---: | --- |
-| 보정된 UNET400 운동·division graph | 0.902 | 비교 기준인 anchor. 조건부 Center와 0.001 차이 |
+| 보정된 UNET400 운동, division graph | 0.902 | 비교 기준인 anchor. 조건부 Center와 0.001 차이 |
 | 애매한 공백만 확인하는 Center 조건 | 0.901 | 일부 후보에만 적용. anchor 대비 이득은 미확인 |
 | 복원한 모든 공백에 Center를 적용한 경우 | 0.898 | 조건부 확인보다 0.003 낮았습니다. 유용한 복원을 거부했을 가능성 |
 | 검출 threshold를 올리거나 내린 경우 | 0.899 | 시험한 threshold 범위에서는 anchor를 넘지 못했습니다. |
-| 공유 검출점 기반 association TTA | 0.899--0.900 | 시험한 TTA 설정은 기존 graph 보정을 넘지 못했습니다. |
+| 공유 검출점 기반 association TTA | 0.899-0.900 | 시험한 TTA 설정은 기존 graph 보정을 넘지 못했습니다. |
 | 독립 seed 고정 비율 혼합 | 약 0.901 | 시험한 고정 비율은 anchor를 넘지 못했습니다. |
 | 점수 차이가 작을 때만 쓰는 seed 합의 | 약 0.901 | 시험한 조건부 gate에서도 뚜렷한 상승은 없었습니다. |
 {: #biohub-table-1 .biohub-table .biohub-records style="--c1: 36%; --c2: 18%; --c3: 46%; --table-min: 0; --label1: '실험 계열'; --label2: '대표 점수'; --label3: '관측된 사실'" }
 
 Public 점수는 소수 셋째 자리까지 표시됩니다. 이 결과를 바탕으로 더 시험해 볼 설정을 추렸지만, 작은 점수 차이만으로 새로운 embryo에서의 우열을 정할 수는 없었습니다.
 
-당시 상위권 점수는 $$0.970$$, $$0.968$$, $$0.941$$, $$0.938$$이었습니다. 탐색을 넓힐 이유는 됐지만, 점수만으로 검출·연결·채점 방식 중 무엇이 격차를 만들었는지는 알 수 없었습니다.
+당시 상위권 점수는 $$0.970$$, $$0.968$$, $$0.941$$, $$0.938$$이었습니다. 탐색을 넓힐 이유는 됐지만, 점수만으로 검출, 연결, 채점 방식 중 무엇이 격차를 만들었는지는 알 수 없었습니다.
 
 ---
 
@@ -242,7 +242,7 @@ UNET400 + theta_300
 두 번째 구성에서는 학습 시간 외에 또 하나가 달라집니다.
 400ep 가중치에 적용한 300ep 기준의 보정값이 새 예측 분포와 맞지 않을 수 있습니다.
 
-이는 checkpoint 변경 뒤 점수가 내려가고 250--400ep에서 후처리를 다시 맞춘 뒤 회복된 현상의 한 가지 설명입니다. 다만 기존 비교는 checkpoint의 성능과 보정 효과를 분리하지 못했습니다.
+이는 checkpoint 변경 뒤 점수가 내려가고 250-400ep에서 후처리를 다시 맞춘 뒤 회복된 현상의 한 가지 설명입니다. 다만 기존 비교는 checkpoint의 성능과 보정 효과를 분리하지 못했습니다.
 학습 loss가 줄어도 최종 graph 점수가 오르리라는 보장은 없습니다.
 
 두 효과를 나눠 보려면 같은 400ep 예측을 두고 기존 보정값을 썼을 때와 새로 맞춘 보정값을 썼을 때의 점수를 비교할 수 있습니다. 이때 보정값을 고르는 영상과 점수를 재는 영상은 분리해야 합니다. 그래야 새 영상에서도 보정이 도움이 되는지 판단할 수 있습니다.
@@ -396,7 +396,7 @@ $$r_i<0$$이면 보정 계수가 1보다 커질 수도 있습니다.
 node를 줄여 edge FN이 늘어나면 기본 Jaccard가 먼저 손상됩니다.
 중요한 점은 **node 검출과 edge 최적화를 서로 독립적으로 다룰 수 없다는 것**입니다.
 
-### 2.3 직접적인 부모·자식 연결 외의 division 판정 조건
+### 2.3 직접적인 부모-자식 연결 외의 division 판정 조건
 {: id="23-분열은-직접적인-부모-두-자식-모양만-보지-않는다" }
 
 이 절은 7월 14일 당시의 division 채점 규칙을 설명합니다.
@@ -506,7 +506,7 @@ Public 추가 제출 대신 OOF 오류표를 만들면 각 후보의 TP, FP, FN 
 ## 4. 엄격한 OOF 설계
 
 ![모델 학습, 정책 보정, 최종 graph 평가를 분리하는 검증 설계]({{ site.baseurl }}/assets/img/posts/2026-07-14-biohub-working-note-2/fig-01-validation-roles.svg)
-_그림 1. 7월에 계획한 OOF 검증 절차입니다. Epoch를 미리 고정한 fold별 모델로 예측하고, 정책 학습·보정·평가에 서로 다른 자료를 써서 최종 graph를 비교합니다. 평가할 embryo는 학습과 모델 선택의 모든 단계에서 제외해야 합니다._
+_그림 1. 7월에 계획한 OOF 검증 절차입니다. Epoch를 미리 고정한 fold별 모델로 예측하고, 정책 학습, 보정, 평가에 서로 다른 자료를 써서 최종 graph를 비교합니다. 평가할 embryo는 학습과 모델 선택의 모든 단계에서 제외해야 합니다._
 
 sample $$i$$에 대한 OOF 예측은 그 sample을 학습에 사용하지 않은 모델로 만들어야 합니다.
 
@@ -648,7 +648,7 @@ raw model graph
 -> submission graph
 ```
 
-원시 fold 예측의 점수는 모델의 검출·연결 오류를 해부하는 데 유용합니다.
+원시 fold 예측의 점수는 모델의 검출과 연결 오류를 해부하는 데 유용합니다.
 하지만 이를 곧바로 $$0.902$$ 기준 notebook의 OOF 점수라고 부를 수는 없습니다.
 같은 운동 보정, 가지치기, 공백 복원, division 복원을 fold별 예측에 다시 실행해야 전체 pipeline을 평가할 수 있습니다. 단계를 맞추는 것만으로 충분하지는 않습니다. 편향 없는 추정을 위해서는 checkpoint와 정책을 고르는 과정도 평가 자료와 분리되어야 합니다.
 
@@ -1017,7 +1017,7 @@ graph 수정 정책은 다음 조건을 모두 통과해야 합니다.
 6. 특징 생성과 제출 실행 코드의 좌표계, 물리 단위, 후보 조건이 같습니다.
 7. 학습 시점 선택, 정책 학습, threshold 보정, 최종 평가는 서로 필요한 만큼 분리되어 있습니다.
 
-영상 단위 재표본화는 이 평가 묶음 안의 안정성을 보는 보조 진단입니다. 아래 코드는 영상별 변화량의 단순 평균을 재표본화합니다. 공식 점수의 신뢰구간을 구하려면 매번 edge 분모, node 보정, 전체 division TP·FP·FN을 다시 집계해야 합니다. 어느 방식도 embryo가 둘뿐이라는 한계나 같은 자료로 후보를 거듭 선택한 편향을 없애 주지는 않습니다.
+영상 단위 재표본화는 이 평가 묶음 안의 안정성을 보는 보조 진단입니다. 아래 코드는 영상별 변화량의 단순 평균을 재표본화합니다. 공식 점수의 신뢰구간을 구하려면 매번 edge 분모, node 보정, 전체 division TP, FP, FN을 다시 집계해야 합니다. 어느 방식도 embryo가 둘뿐이라는 한계나 같은 자료로 후보를 거듭 선택한 편향을 없애 주지는 않습니다.
 
 <details markdown="1">
 <summary>코드: 공식 집계와 구분한 영상 평균 진단</summary>
@@ -1065,10 +1065,10 @@ OOF 가중치: checkpoint_last.pth@100
 1. 폴드별 고정 시점 checkpoint 검증
 2. 검증 폴드 대상 범위와 가중치 해시 검증
 3. 원시 OOF 예측 수집
-4. 공식 간선·분열 오류 구조 계산
+4. 공식 간선, 분열 오류 구조 계산
 5. 기준 노트북의 결정론적 그래프 처리 단계 재실행
 6. 간선 교체와 분열 복원 후보 평가
-7. 배아·영상별 안정성 검증
+7. 배아, 영상별 안정성 검증
 8. 통과한 정책만 all-train 400ep anchor에 이식
 ```
 
@@ -1090,12 +1090,12 @@ $$
 
 ## 마무리
 
-동점이 반복될수록 추가로 시험해 볼 만한 설정도 줄었습니다. 다음에는 고정 epoch의 fold 예측을 만들어 graph 전체를 비교해야 했습니다. 오류 유형과 comparator를 분명히 정하고, 학습·보정·평가에 쓰는 자료를 나누면 제안한 복원 중 무엇을 이어 갈 만한지 판단할 수 있을 것입니다.
+동점이 반복될수록 추가로 시험해 볼 만한 설정도 줄었습니다. 다음에는 고정 epoch의 fold 예측을 만들어 graph 전체를 비교해야 했습니다. 오류 유형과 comparator를 분명히 정하고, 학습, 보정, 평가에 쓰는 자료를 나누면 제안한 복원 중 무엇을 이어 갈 만한지 판단할 수 있을 것입니다.
 
 시리즈:
 
 - [1편: Lineage Graph 학습과 평가 지표에 맞춘 후처리]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-1-Learned-Lineage-Graphs-KR/)
-- **2편: Public 점수가 멈췄을 때 — OOF 기반 오류 분석**
+- **2편: Public 점수가 멈췄을 때 - OOF 기반 오류 분석**
 {% assign biohub_series_item = site.posts | where: "slug", "BioHub-Cell-Tracking-Working-Note-3-What-the-OOF-Machine-Refused-KR" | first %}
 {% if biohub_series_item %}
 - [3편: OOF 검증으로 걸러낸 후보들]({{ site.baseurl }}/posts/BioHub-Cell-Tracking-Working-Note-3-What-the-OOF-Machine-Refused-KR/)

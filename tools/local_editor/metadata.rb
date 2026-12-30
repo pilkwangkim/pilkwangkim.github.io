@@ -193,7 +193,7 @@ module LocalEditor
       if result.key?('categories')
         values = result['categories']
         unless values.is_a?(Array) && values.length.between?(1, 8) && values.all? { |value| safe_name?(value) }
-          raise InvalidEdit, 'Categories need 1–8 plain-text names of up to 80 characters.'
+          raise InvalidEdit, 'Categories need 1-8 plain-text names of up to 80 characters.'
         end
         result['categories'] = values.map(&:strip).uniq
       end

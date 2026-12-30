@@ -166,7 +166,7 @@ def heldout():
     def loss(q, p):
         return -p*log2(q) - (1-p)*log2(1-q)
 
-    for text, color, start in [("Train · 10 of 10", STEEL, 24), ("Held out · 9 of 10", COPPER, 242)]:
+    for text, color, start in [("Train - 10 of 10", STEEL, 24), ("Held out - 9 of 10", COPPER, 242)]:
         c.path(f"M{start} 23 h27", color, 4, dash=color == STEEL)
         c.left(start+35, 30, text, 19, color, 600)
     for h in (0, .25, .5, .75, 1):
@@ -260,7 +260,7 @@ def training_details():
             c.rect(x, y, w-2, 36, col, 4)
             c.text(x+w/2, y+25, "1 bit" if v == 1 else f"{v} bits", 19, PAPER, 700)
             x += w
-    c.text(230, 205, "Mean = 2 bits/token    ·    Perplexity = 4", 20, INK, 600)
+    c.text(230, 205, "Mean = 2 bits/token, perplexity = 4", 20, INK, 600)
     c.emit("d18")
 
     c = Fig(235, "Which tokens count toward loss?",
@@ -369,7 +369,7 @@ def repetition(trace, change):
         c.rect(203+14*n, 99, 11, 11, STEEL, 2)
     c.rect(22, 195, 416, 76, MIST, 7)
     c.text(230, 223, "Already shared", 20, NAVY, 700)
-    c.text(230, 253, "Weights  ·  Tokenizer  ·  Arithmetic", 20, INK, 500)
+    c.text(230, 253, "Weights, tokenizer, arithmetic", 20, INK, 500)
     c.emit(84)
 
 
@@ -395,7 +395,7 @@ def packet_details(trace, change):
     c.dot(x, y, 6, COPPER)
     c.text(x, 147, "9", 21, COPPER, 700)
     c.brace(left, x, 164)
-    c.text(230, 202, f"1/{ratio:,.0f} as likely    ·    +{gap:.3f} bits", 21, COPPER, 700)
+    c.text(230, 202, f"1/{ratio:,.0f} as likely (+{gap:.3f} bits)", 21, COPPER, 700)
     c.emit("d20")
 
     packet = change["original"]["codec"]

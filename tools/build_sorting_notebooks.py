@@ -31,7 +31,7 @@ LABS = {
     "sorting-inversions": ("Inversion challenge", "Inversion 없애기"),
     "sorting-merge": ("Stable merge challenge", "Stable merge 직접 해 보기"),
     "sorting-partition": ("Three-way partition", "3-way partition 실습"),
-    "sorting-distribution": ("Counting and radix scatter", "Counting·radix 배치 과정"),
+    "sorting-distribution": ("Counting and radix scatter", "Counting과 radix 배치 과정"),
     "sorting-quiz": ("Five illustrated questions", "그림으로 풀어 보는 다섯 문제"),
     "sorting-code": ("Sort Colors coding exercise", "Sort Colors 코드 연습"),
 }
@@ -93,7 +93,7 @@ def question_markdown(question, lang, number):
             + str(field("skill")) + f"\n\n{field('prompt', 'question')}\n\n" + diagram
             + "\n".join(choices) + "\n\n"
             + ("**힌트:** " if lang == "ko" else "**Hint:** ") + str(field("hint"))
-            + "\n\n" + ("**정답·해설:** " if lang == "ko" else "**Answer and reasoning:** ")
+            + "\n\n" + ("**정답과 해설:** " if lang == "ko" else "**Answer and reasoning:** ")
             + f"{answer + 1}. {field('explanation', 'explain', 'reason')}\n\n"
             + reasoning + "\n")
 
@@ -115,7 +115,7 @@ def article_cells(lang, content):
     )
     text = f"# {title}\n\n{notebook_note}\n\n" + text
     # Keep the reciprocal-language link, but not this notebook's download link.
-    text = "\n".join(line.split(" · ")[0] if line.startswith("[Read in ") else line
+    text = "\n".join(line.split(" / ")[0] if line.startswith("[Read in ") else line
                      for line in text.splitlines())
     text = text.replace("{{ site.baseurl }}", "https://pilkwangkim.github.io")
     text = re.sub(r'<div class="sorting-figure-mobile">.*?</div>\s*', "", text, flags=re.S)
@@ -146,13 +146,13 @@ def article_cells(lang, content):
         if lab_id == "sorting-code":
             instruction = (
                 "아래 starter의 TODO 세 곳에는 일부러 잘못 고른 항목이 있습니다. "
-                "그대로 실행하면 일부 테스트가 실패합니다. TODO 1–3을 모두 확인하고 잘못된 선택을 고친 뒤 테스트 cell을 다시 실행해 보세요. "
+                "그대로 실행하면 일부 테스트가 실패합니다. TODO 1-3을 모두 확인하고 잘못된 선택을 고친 뒤 테스트 cell을 다시 실행해 보세요. "
                 "Counter와 iteration 제한은 이미 설정돼 있습니다. 원래 list를 직접 정렬하고 같은 list를 "
                 "반환해야 합니다. 테스트마다 실행 결과와 정답, 실패 이유를 확인할 수 있습니다. "
                 "정답 코드는 별도의 reference solution cell에 있습니다."
                 if lang == "ko" else
                 "The starter is runnable, but some of its three decisions are wrong. "
-                "Edit TODOs 1–3, then rerun the test cell. Counters and a finite iteration "
+                "Edit TODOs 1-3, then rerun the test cell. Counters and a finite iteration "
                 "guard are already included. Mutate and return the original list. Each case "
                 "prints actual/expected results and a diagnosis. A separate reference cell follows."
             )

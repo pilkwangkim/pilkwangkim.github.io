@@ -91,7 +91,7 @@
 - id: dtco
   group: electrical-engineering
   title: DTCO
-  description: Design–technology co-optimization connects device and standard cell choices to chip timing, power, and area.
+  description: Design-technology co-optimization connects device and standard cell choices to chip timing, power, and area.
   tag: dtco
 - id: essays
   group: essays

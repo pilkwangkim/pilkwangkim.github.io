@@ -171,7 +171,7 @@
       "mobile": "/assets/img/posts/2026-10-24-astar-from-scratch/exercise-06-code-mobile.svg",
       "png": "/assets/img/posts/2026-10-24-astar-from-scratch/exercise-06-code.png",
       "alt": {"en": "Directed graph S→A cost 1, A→G cost 20, S→B cost 4, B→G cost 1; h(S,A,B,G)=(5,0,1,0).", "ko": "S→A 비용 1, A→G 비용 20, S→B 비용 4, B→G 비용 1인 directed graph. h(S,A,B,G)=(5,0,1,0)."},
-      "caption": {"en": "Correct costs test update and stopping rules. The open-grid case also checks that the priority actually uses the supplied heuristic.", "ko": "정답 비용으로 갱신·종료 조건을 확인한다. 빈 grid에서는 주어진 heuristic을 활용해 탐색을 줄이는지도 확인한다."}
+      "caption": {"en": "Correct costs test update and stopping rules. The open-grid case also checks that the priority actually uses the supplied heuristic.", "ko": "정답 비용으로 갱신 조건과 종료 조건을 확인한다. 빈 grid에서는 주어진 heuristic을 활용해 탐색을 줄이는지도 확인한다."}
     },
     "cases": [
       {"id": "illustrated", "name": {"en": "Illustrated input", "ko": "그림의 입력"}, "purpose": {"en": "Combine the prefix cost and the remaining-cost estimate.", "ko": "지금까지 든 비용과 남은 비용의 추정값을 함께 쓰는가?"}, "graph": {"edges": [[[1, 1], [2, 4]], [[3, 20]], [[3, 1]], []], "start": 0, "goal": 3, "h": [5, 0, 1, 0]}, "expected": 5},
