@@ -1,0 +1,33 @@
+article .content:has(.cm-lab) {
+  & p mjx-container:not([display]) {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  & .table-wrapper > table {
+    min-width: 0 !important;
+    width: 100%;
+  }
+  & .table-wrapper :is(th,td) {
+    white-space: normal;
+    word-break: keep-all;
+    text-wrap: pretty;
+  }
+  & img[src*="/posts/cache-memory/"] {
+    width: min(100%, 560px);
+    margin-inline: auto;
+  }
+}
+@media (max-width: 576px) {
+  article .content:has(.cm-lab) .table-wrapper :is(th,td) {
+    padding: .45rem .26rem;
+    font-size: clamp(.8rem,3.6vw,.94rem);
+  }
+  article .content:has(.cm-lab) details { padding-inline: .65rem; }
+  article .content:has(.cm-lab) mjx-container[display="true"] {
+    font-size: clamp(88%,4.4vw,116%) !important;
+  }
+}
+@media (max-width:849px) {
+  body:has(.cm-lab) #back-to-top { display:none !important; }
+  .cm-lab, .cm-lab :is(button, select, input) { scroll-margin-top: 7rem; }
+}

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="577" viewBox="0 0 560 577" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="577" fill="#fff"/>
+<title>A miss can send the request past private caches to a shared cache and then DRAM</title>
+<text x="18" y="31" fill="#142f49" text-anchor="start" font-size="23" font-weight="700">Read requests</text>
+<text x="542" y="31" fill="#4a6175" text-anchor="end" font-size="20" font-weight="700">Example: two cores</text>
+<rect x="23" y="55" width="254" height="252" rx="4" fill="none" stroke="#90a6b6" stroke-width="1.6"/>
+<text x="150" y="86" fill="#142f49" text-anchor="middle" font-size="22" font-weight="700">Core 0</text>
+<rect x="48" y="102" width="204" height="43" rx="0" fill="#f0f5f8" stroke="#142f49" stroke-width="1.7"/>
+<text x="150" y="130.64" fill="#142f49" text-anchor="middle" font-size="21" font-weight="700">Load unit</text>
+<line x1="150" y1="145" x2="150" y2="168.75" stroke="#15588d" stroke-width="3"/>
+<polygon points="150,177 145.05,166 154.95,166" fill="#15588d"/>
+<rect x="48" y="177" width="204" height="43" rx="0" fill="#dfedf9" stroke="#15588d" stroke-width="1.7"/>
+<text x="150" y="205.64" fill="#15588d" text-anchor="middle" font-size="21" font-weight="700">L1 data cache</text>
+<line x1="150" y1="220" x2="150" y2="242.75" stroke="#15588d" stroke-width="3"/>
+<polygon points="150,251 145.05,240 154.95,240" fill="#15588d"/>
+<rect x="48" y="251" width="204" height="43" rx="0" fill="#dfedf9" stroke="#15588d" stroke-width="1.7"/>
+<text x="150" y="279.64" fill="#15588d" text-anchor="middle" font-size="21" font-weight="700">Private L2</text>
+<line x1="150" y1="294" x2="150" y2="333.75" stroke="#15588d" stroke-width="3"/>
+<polygon points="150,342 145.05,331 154.95,331" fill="#15588d"/>
+<rect x="283" y="55" width="254" height="252" rx="4" fill="none" stroke="#90a6b6" stroke-width="1.6"/>
+<text x="410" y="86" fill="#142f49" text-anchor="middle" font-size="22" font-weight="700">Core 1</text>
+<rect x="308" y="102" width="204" height="43" rx="0" fill="#f0f5f8" stroke="#142f49" stroke-width="1.7"/>
+<text x="410" y="130.64" fill="#142f49" text-anchor="middle" font-size="21" font-weight="700">Load unit</text>
+<line x1="410" y1="145" x2="410" y2="168.75" stroke="#15588d" stroke-width="3"/>
+<polygon points="410,177 405.05,166 414.95,166" fill="#15588d"/>
+<rect x="308" y="177" width="204" height="43" rx="0" fill="#dfedf9" stroke="#15588d" stroke-width="1.7"/>
+<text x="410" y="205.64" fill="#15588d" text-anchor="middle" font-size="21" font-weight="700">L1 data cache</text>
+<line x1="410" y1="220" x2="410" y2="242.75" stroke="#15588d" stroke-width="3"/>
+<polygon points="410,251 405.05,240 414.95,240" fill="#15588d"/>
+<rect x="308" y="251" width="204" height="43" rx="0" fill="#dfedf9" stroke="#15588d" stroke-width="1.7"/>
+<text x="410" y="279.64" fill="#15588d" text-anchor="middle" font-size="21" font-weight="700">Private L2</text>
+<line x1="410" y1="294" x2="410" y2="333.75" stroke="#15588d" stroke-width="3"/>
+<polygon points="410,342 405.05,331 414.95,331" fill="#15588d"/>
+<rect x="48" y="342" width="464" height="51" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<text x="280" y="375.32" fill="#006b5b" text-anchor="middle" font-size="23" font-weight="700">Shared L3</text>
+<line x1="280" y1="393" x2="280" y2="422.75" stroke="#006b5b" stroke-width="3"/>
+<polygon points="280,431 275.05,420 284.95,420" fill="#006b5b"/>
+<rect x="123" y="431" width="314" height="46" rx="0" fill="#f0f5f8" stroke="#142f49" stroke-width="1.7"/>
+<text x="280" y="461.14" fill="#142f49" text-anchor="middle" font-size="21" font-weight="700">Memory controller</text>
+<line x1="280" y1="477" x2="280" y2="503.75" stroke="#142f49" stroke-width="3"/>
+<polygon points="280,512 275.05,501 284.95,501" fill="#142f49"/>
+<rect x="123" y="512" width="314" height="46" rx="0" fill="#ffead6" stroke="#a54814" stroke-width="1.7"/>
+<text x="280" y="542.48" fill="#a54814" text-anchor="middle" font-size="22" font-weight="700">DRAM</text>
+</svg>

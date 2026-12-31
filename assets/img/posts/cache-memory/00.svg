@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="495" viewBox="0 0 560 495" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="495" fill="#fff"/>
+<title>Four pairs of pixels give four absolute differences</title>
+<text x="280" y="31" fill="#132c40" text-anchor="middle" font-size="26" font-weight="700">Brightness difference by column</text>
+<text x="86" y="119" fill="#0b608f" text-anchor="middle" font-size="24" font-weight="700">Row A</text>
+<text x="86" y="191" fill="#ae4407" text-anchor="middle" font-size="24" font-weight="700">Row B</text>
+<text x="86" y="317" fill="#132c40" text-anchor="middle" font-size="23" font-weight="700">|A − B|</text>
+<text x="210" y="66" fill="#456174" text-anchor="middle" font-size="20" font-weight="700">x = 0</text>
+<rect x="174" y="74" width="72" height="72" rx="0" fill="rgb(210,210,210)" stroke="#fff" stroke-width="2"/>
+<text x="210" y="119.36" fill="#0c1d29" text-anchor="middle" font-size="25.919999999999998" font-weight="700">210</text>
+<rect x="174" y="146" width="72" height="72" rx="0" fill="rgb(190,190,190)" stroke="#fff" stroke-width="2"/>
+<text x="210" y="191.36" fill="#0c1d29" text-anchor="middle" font-size="25.919999999999998" font-weight="700">190</text>
+<line x1="210" y1="226" x2="210" y2="257.75" stroke="#456174" stroke-width="3"/>
+<polygon points="210,266 205.05,255 214.95,255" fill="#456174"/>
+<rect x="174" y="272" width="72" height="72" rx="0" fill="rgb(20,20,20)" stroke="#fff" stroke-width="2"/>
+<text x="210" y="317.36" fill="#fff" text-anchor="middle" font-size="25.919999999999998" font-weight="700">20</text>
+<text x="301" y="66" fill="#456174" text-anchor="middle" font-size="20" font-weight="700">x = 1</text>
+<rect x="265" y="74" width="72" height="72" rx="0" fill="rgb(210,210,210)" stroke="#fff" stroke-width="2"/>
+<text x="301" y="119.36" fill="#0c1d29" text-anchor="middle" font-size="25.919999999999998" font-weight="700">210</text>
+<rect x="265" y="146" width="72" height="72" rx="0" fill="rgb(30,30,30)" stroke="#fff" stroke-width="2"/>
+<text x="301" y="191.36" fill="#fff" text-anchor="middle" font-size="25.919999999999998" font-weight="700">30</text>
+<line x1="301" y1="226" x2="301" y2="257.75" stroke="#456174" stroke-width="3"/>
+<polygon points="301,266 296.05,255 305.95,255" fill="#456174"/>
+<rect x="265" y="272" width="72" height="72" rx="0" fill="rgb(180,180,180)" stroke="#fff" stroke-width="2"/>
+<text x="301" y="317.36" fill="#0c1d29" text-anchor="middle" font-size="25.919999999999998" font-weight="700">180</text>
+<text x="392" y="66" fill="#456174" text-anchor="middle" font-size="20" font-weight="700">x = 2</text>
+<rect x="356" y="74" width="72" height="72" rx="0" fill="rgb(200,200,200)" stroke="#fff" stroke-width="2"/>
+<text x="392" y="119.36" fill="#0c1d29" text-anchor="middle" font-size="25.919999999999998" font-weight="700">200</text>
+<rect x="356" y="146" width="72" height="72" rx="0" fill="rgb(20,20,20)" stroke="#fff" stroke-width="2"/>
+<text x="392" y="191.36" fill="#fff" text-anchor="middle" font-size="25.919999999999998" font-weight="700">20</text>
+<line x1="392" y1="226" x2="392" y2="257.75" stroke="#456174" stroke-width="3"/>
+<polygon points="392,266 387.05,255 396.95,255" fill="#456174"/>
+<rect x="356" y="272" width="72" height="72" rx="0" fill="rgb(180,180,180)" stroke="#fff" stroke-width="2"/>
+<text x="392" y="317.36" fill="#0c1d29" text-anchor="middle" font-size="25.919999999999998" font-weight="700">180</text>
+<text x="483" y="66" fill="#456174" text-anchor="middle" font-size="20" font-weight="700">x = 3</text>
+<rect x="447" y="74" width="72" height="72" rx="0" fill="rgb(200,200,200)" stroke="#fff" stroke-width="2"/>
+<text x="483" y="119.36" fill="#0c1d29" text-anchor="middle" font-size="25.919999999999998" font-weight="700">200</text>
+<rect x="447" y="146" width="72" height="72" rx="0" fill="rgb(190,190,190)" stroke="#fff" stroke-width="2"/>
+<text x="483" y="191.36" fill="#0c1d29" text-anchor="middle" font-size="25.919999999999998" font-weight="700">190</text>
+<line x1="483" y1="226" x2="483" y2="257.75" stroke="#456174" stroke-width="3"/>
+<polygon points="483,266 478.05,255 487.95,255" fill="#456174"/>
+<rect x="447" y="272" width="72" height="72" rx="0" fill="rgb(10,10,10)" stroke="#fff" stroke-width="2"/>
+<text x="483" y="317.36" fill="#fff" text-anchor="middle" font-size="25.919999999999998" font-weight="700">10</text>
+<line x1="12" y1="363" x2="548" y2="363" stroke="#cad9e2" stroke-width="2"/>
+<text x="280" y="398" fill="#132c40" text-anchor="middle" font-size="23" font-weight="700">Read order for four output pixels</text>
+<text x="44" y="443" fill="#0b608f" text-anchor="middle" font-size="21" font-weight="700">A[0]</text>
+<text x="44" y="475" fill="#132c40" text-anchor="middle" font-size="23" font-weight="700">210</text>
+<line x1="22" y1="453" x2="124" y2="453" stroke="#cad9e2" stroke-width="2"/>
+<text x="102" y="443" fill="#ae4407" text-anchor="middle" font-size="21" font-weight="700">B[0]</text>
+<text x="102" y="475" fill="#132c40" text-anchor="middle" font-size="23" font-weight="700">190</text>
+<line x1="127" y1="437" x2="145.2" y2="437" stroke="#456174" stroke-width="2.4"/>
+<polygon points="153,437 142.6,441.68 142.6,432.32" fill="#456174"/>
+<text x="178" y="443" fill="#0b608f" text-anchor="middle" font-size="21" font-weight="700">A[1]</text>
+<text x="178" y="475" fill="#132c40" text-anchor="middle" font-size="23" font-weight="700">210</text>
+<line x1="156" y1="453" x2="258" y2="453" stroke="#cad9e2" stroke-width="2"/>
+<text x="236" y="443" fill="#ae4407" text-anchor="middle" font-size="21" font-weight="700">B[1]</text>
+<text x="236" y="475" fill="#132c40" text-anchor="middle" font-size="23" font-weight="700">30</text>
+<line x1="261" y1="437" x2="279.2" y2="437" stroke="#456174" stroke-width="2.4"/>
+<polygon points="287,437 276.6,441.68 276.6,432.32" fill="#456174"/>
+<text x="312" y="443" fill="#0b608f" text-anchor="middle" font-size="21" font-weight="700">A[2]</text>
+<text x="312" y="475" fill="#132c40" text-anchor="middle" font-size="23" font-weight="700">200</text>
+<line x1="290" y1="453" x2="392" y2="453" stroke="#cad9e2" stroke-width="2"/>
+<text x="370" y="443" fill="#ae4407" text-anchor="middle" font-size="21" font-weight="700">B[2]</text>
+<text x="370" y="475" fill="#132c40" text-anchor="middle" font-size="23" font-weight="700">20</text>
+<line x1="395" y1="437" x2="413.2" y2="437" stroke="#456174" stroke-width="2.4"/>
+<polygon points="421,437 410.6,441.68 410.6,432.32" fill="#456174"/>
+<text x="446" y="443" fill="#0b608f" text-anchor="middle" font-size="21" font-weight="700">A[3]</text>
+<text x="446" y="475" fill="#132c40" text-anchor="middle" font-size="23" font-weight="700">200</text>
+<line x1="424" y1="453" x2="526" y2="453" stroke="#cad9e2" stroke-width="2"/>
+<text x="504" y="443" fill="#ae4407" text-anchor="middle" font-size="21" font-weight="700">B[3]</text>
+<text x="504" y="475" fill="#132c40" text-anchor="middle" font-size="23" font-weight="700">190</text>
+</svg>

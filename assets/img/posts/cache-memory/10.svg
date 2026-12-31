@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="570" viewBox="0 0 560 570" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="570" fill="#fff"/>
+<title>Cold references to 0, 2 and 1. The second 0 conflicts; the final 2 misses even under full associativity.</title>
+<text x="17" y="32" fill="#142f49" text-anchor="start" font-size="23" font-weight="700">Block</text>
+<text x="17" y="514" fill="#4a6175" text-anchor="start" font-size="20" font-weight="700">Miss type</text>
+<text x="17" y="87" fill="#142f49" text-anchor="start" font-size="22" font-weight="700">Direct-mapped</text>
+<text x="542" y="87" fill="#4a6175" text-anchor="end" font-size="20" font-weight="700">After each read</text>
+<text x="21" y="133" fill="#4a6175" text-anchor="start" font-size="20" font-weight="500">Line 0</text>
+<text x="21" y="176" fill="#4a6175" text-anchor="start" font-size="20" font-weight="500">Line 1</text>
+<text x="17" y="285" fill="#142f49" text-anchor="start" font-size="22" font-weight="700">Fully associative LRU</text>
+<text x="542" y="285" fill="#4a6175" text-anchor="end" font-size="20" font-weight="700">After each read</text>
+<text x="21" y="331" fill="#4a6175" text-anchor="start" font-size="20" font-weight="500">Newest</text>
+<text x="21" y="374" fill="#4a6175" text-anchor="start" font-size="20" font-weight="500">Older</text>
+<text x="158" y="33" fill="#142f49" text-anchor="middle" font-size="23" font-weight="700">0</text>
+<line x1="185" y1="25" x2="208.5" y2="25" stroke="#90a6b6" stroke-width="2"/>
+<polygon points="216,25 206,29.5 206,20.5" fill="#90a6b6"/>
+<rect x="123" y="106" width="70" height="38" rx="0" fill="#ffe2ea" stroke="#ac2647" stroke-width="1.7"/>
+<text x="158" y="132.14" fill="#ac2647" text-anchor="middle" font-size="21" font-weight="700">0</text>
+<rect x="123" y="149" width="70" height="38" rx="0" fill="#fff" stroke="#cedbe5" stroke-width="1.7"/>
+<text x="158" y="217" fill="#ac2647" text-anchor="middle" font-size="20" font-weight="700">Miss</text>
+<rect x="123" y="304" width="70" height="38" rx="0" fill="#ffe2ea" stroke="#ac2647" stroke-width="1.7"/>
+<text x="158" y="330.14" fill="#ac2647" text-anchor="middle" font-size="21" font-weight="700">0</text>
+<rect x="123" y="347" width="70" height="38" rx="0" fill="#fff" stroke="#cedbe5" stroke-width="1.7"/>
+<text x="158" y="415" fill="#ac2647" text-anchor="middle" font-size="20" font-weight="700">Miss</text>
+<text x="158" y="514" fill="#4a6175" text-anchor="middle" font-size="20" font-weight="700">First</text>
+<text x="243" y="33" fill="#142f49" text-anchor="middle" font-size="23" font-weight="700">2</text>
+<line x1="270" y1="25" x2="293.5" y2="25" stroke="#90a6b6" stroke-width="2"/>
+<polygon points="301,25 291,29.5 291,20.5" fill="#90a6b6"/>
+<rect x="208" y="106" width="70" height="38" rx="0" fill="#ffe2ea" stroke="#ac2647" stroke-width="1.7"/>
+<text x="243" y="132.14" fill="#ac2647" text-anchor="middle" font-size="21" font-weight="700">2</text>
+<rect x="208" y="149" width="70" height="38" rx="0" fill="#fff" stroke="#cedbe5" stroke-width="1.7"/>
+<text x="243" y="217" fill="#ac2647" text-anchor="middle" font-size="20" font-weight="700">Miss</text>
+<rect x="208" y="304" width="70" height="38" rx="0" fill="#ffe2ea" stroke="#ac2647" stroke-width="1.7"/>
+<text x="243" y="330.14" fill="#ac2647" text-anchor="middle" font-size="21" font-weight="700">2</text>
+<rect x="208" y="347" width="70" height="38" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="243" y="373.14" fill="#4a6175" text-anchor="middle" font-size="21" font-weight="700">0</text>
+<text x="243" y="415" fill="#ac2647" text-anchor="middle" font-size="20" font-weight="700">Miss</text>
+<text x="243" y="514" fill="#4a6175" text-anchor="middle" font-size="20" font-weight="700">First</text>
+<text x="328" y="33" fill="#142f49" text-anchor="middle" font-size="23" font-weight="700">0</text>
+<line x1="355" y1="25" x2="378.5" y2="25" stroke="#90a6b6" stroke-width="2"/>
+<polygon points="386,25 376,29.5 376,20.5" fill="#90a6b6"/>
+<rect x="293" y="106" width="70" height="38" rx="0" fill="#ffe2ea" stroke="#ac2647" stroke-width="1.7"/>
+<text x="328" y="132.14" fill="#ac2647" text-anchor="middle" font-size="21" font-weight="700">0</text>
+<rect x="293" y="149" width="70" height="38" rx="0" fill="#fff" stroke="#cedbe5" stroke-width="1.7"/>
+<text x="328" y="217" fill="#ac2647" text-anchor="middle" font-size="20" font-weight="700">Miss</text>
+<rect x="293" y="304" width="70" height="38" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<text x="328" y="330.14" fill="#006b5b" text-anchor="middle" font-size="21" font-weight="700">0</text>
+<rect x="293" y="347" width="70" height="38" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="328" y="373.14" fill="#4a6175" text-anchor="middle" font-size="21" font-weight="700">2</text>
+<text x="328" y="415" fill="#006b5b" text-anchor="middle" font-size="20" font-weight="700">Hit</text>
+<circle cx="328" cy="25" r="20" fill="none" stroke="#15588d" stroke-width="2.5"/>
+<text x="328" y="514" fill="#15588d" text-anchor="middle" font-size="21" font-weight="700">Conflict</text>
+<text x="413" y="33" fill="#142f49" text-anchor="middle" font-size="23" font-weight="700">1</text>
+<line x1="440" y1="25" x2="463.5" y2="25" stroke="#90a6b6" stroke-width="2"/>
+<polygon points="471,25 461,29.5 461,20.5" fill="#90a6b6"/>
+<rect x="378" y="106" width="70" height="38" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="413" y="132.14" fill="#4a6175" text-anchor="middle" font-size="21" font-weight="700">0</text>
+<rect x="378" y="149" width="70" height="38" rx="0" fill="#ffe2ea" stroke="#ac2647" stroke-width="1.7"/>
+<text x="413" y="175.14" fill="#ac2647" text-anchor="middle" font-size="21" font-weight="700">1</text>
+<text x="413" y="217" fill="#ac2647" text-anchor="middle" font-size="20" font-weight="700">Miss</text>
+<rect x="378" y="304" width="70" height="38" rx="0" fill="#ffe2ea" stroke="#ac2647" stroke-width="1.7"/>
+<text x="413" y="330.14" fill="#ac2647" text-anchor="middle" font-size="21" font-weight="700">1</text>
+<rect x="378" y="347" width="70" height="38" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="413" y="373.14" fill="#4a6175" text-anchor="middle" font-size="21" font-weight="700">0</text>
+<text x="413" y="415" fill="#ac2647" text-anchor="middle" font-size="20" font-weight="700">Miss</text>
+<text x="413" y="514" fill="#4a6175" text-anchor="middle" font-size="20" font-weight="700">First</text>
+<text x="498" y="33" fill="#142f49" text-anchor="middle" font-size="23" font-weight="700">2</text>
+<rect x="463" y="106" width="70" height="38" rx="0" fill="#ffe2ea" stroke="#ac2647" stroke-width="1.7"/>
+<text x="498" y="132.14" fill="#ac2647" text-anchor="middle" font-size="21" font-weight="700">2</text>
+<rect x="463" y="149" width="70" height="38" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="498" y="175.14" fill="#4a6175" text-anchor="middle" font-size="21" font-weight="700">1</text>
+<text x="498" y="217" fill="#ac2647" text-anchor="middle" font-size="20" font-weight="700">Miss</text>
+<rect x="463" y="304" width="70" height="38" rx="0" fill="#ffe2ea" stroke="#ac2647" stroke-width="1.7"/>
+<text x="498" y="330.14" fill="#ac2647" text-anchor="middle" font-size="21" font-weight="700">2</text>
+<rect x="463" y="347" width="70" height="38" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="498" y="373.14" fill="#4a6175" text-anchor="middle" font-size="21" font-weight="700">1</text>
+<text x="498" y="415" fill="#ac2647" text-anchor="middle" font-size="20" font-weight="700">Miss</text>
+<circle cx="498" cy="25" r="20" fill="none" stroke="#a54814" stroke-width="2.5"/>
+<text x="498" y="514" fill="#a54814" text-anchor="middle" font-size="21" font-weight="700">Capacity</text>
+<line x1="16" y1="245" x2="544" y2="245" stroke="#cedbe5" stroke-width="1.8"/>
+<line x1="16" y1="440" x2="544" y2="440" stroke="#cedbe5" stroke-width="1.8"/>
+<text x="17" y="474" fill="#142f49" text-anchor="start" font-size="22" font-weight="700">Why the direct-mapped cache missed</text>
+<text x="18" y="552" fill="#4a6175" text-anchor="start" font-size="20" font-weight="500">First = first access to the block (compulsory)</text>
+</svg>

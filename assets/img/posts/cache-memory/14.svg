@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="587" viewBox="0 0 560 587" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="587" fill="#fff"/>
+<title>Row and column walks over one aligned array, with the first four reads marked in the physical layout</title>
+<text x="18" y="31" fill="#142f49" text-anchor="start" font-size="23" font-weight="700">First four reads</text>
+<text x="542" y="31" fill="#4a6175" text-anchor="end" font-size="21" font-weight="700">Byte addresses</text>
+<text x="140" y="81" fill="#15588d" text-anchor="middle" font-size="23" font-weight="700">Row walk</text>
+<rect x="36" y="117" width="52" height="50" rx="0" fill="#15588d" stroke="#fff" stroke-width="1.7"/>
+<text x="62" y="149.48" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">0</text>
+<rect x="88" y="117" width="52" height="50" rx="0" fill="#15588d" stroke="#fff" stroke-width="1.7"/>
+<text x="114" y="149.48" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">4</text>
+<rect x="140" y="117" width="52" height="50" rx="0" fill="#15588d" stroke="#fff" stroke-width="1.7"/>
+<text x="166" y="149.48" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">8</text>
+<rect x="192" y="117" width="52" height="50" rx="0" fill="#15588d" stroke="#fff" stroke-width="1.7"/>
+<text x="218" y="149.48" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">12</text>
+<rect x="36" y="167" width="52" height="50" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="62" y="199.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">16</text>
+<rect x="88" y="167" width="52" height="50" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="114" y="199.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">20</text>
+<rect x="140" y="167" width="52" height="50" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="166" y="199.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">24</text>
+<rect x="192" y="167" width="52" height="50" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="218" y="199.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">28</text>
+<rect x="36" y="217" width="52" height="50" rx="0" fill="#fff" stroke="#4a6175" stroke-width="1.7"/>
+<text x="62" y="249.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">32</text>
+<rect x="88" y="217" width="52" height="50" rx="0" fill="#fff" stroke="#4a6175" stroke-width="1.7"/>
+<text x="114" y="249.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">36</text>
+<rect x="140" y="217" width="52" height="50" rx="0" fill="#fff" stroke="#4a6175" stroke-width="1.7"/>
+<text x="166" y="249.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">40</text>
+<rect x="192" y="217" width="52" height="50" rx="0" fill="#fff" stroke="#4a6175" stroke-width="1.7"/>
+<text x="218" y="249.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">44</text>
+<rect x="36" y="267" width="52" height="50" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="62" y="299.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">48</text>
+<rect x="88" y="267" width="52" height="50" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="114" y="299.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">52</text>
+<rect x="140" y="267" width="52" height="50" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="166" y="299.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">56</text>
+<rect x="192" y="267" width="52" height="50" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="218" y="299.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">60</text>
+<line x1="37" y1="104" x2="234.75" y2="104" stroke="#15588d" stroke-width="3"/>
+<polygon points="243,104 232,108.95 232,99.05" fill="#15588d"/>
+<text x="140" y="354" fill="#15588d" text-anchor="middle" font-size="22" font-weight="700">Step: 4 B</text>
+<text x="24" y="446" fill="#15588d" text-anchor="start" font-size="20" font-weight="700">Row walk</text>
+<text x="536" y="446" fill="#15588d" text-anchor="end" font-size="20" font-weight="700">1 block</text>
+<rect x="24" y="456" width="30.5" height="30" rx="0" fill="#15588d" stroke="#fff" stroke-width="1.7"/>
+<rect x="54.5" y="456" width="30.5" height="30" rx="0" fill="#15588d" stroke="#fff" stroke-width="1.7"/>
+<rect x="85" y="456" width="30.5" height="30" rx="0" fill="#15588d" stroke="#fff" stroke-width="1.7"/>
+<rect x="115.5" y="456" width="30.5" height="30" rx="0" fill="#15588d" stroke="#fff" stroke-width="1.7"/>
+<rect x="154" y="456" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="184.5" y="456" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="215" y="456" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="245.5" y="456" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="284" y="456" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="314.5" y="456" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="345" y="456" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="375.5" y="456" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="414" y="456" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="444.5" y="456" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="475" y="456" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="505.5" y="456" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<text x="420" y="81" fill="#a54814" text-anchor="middle" font-size="23" font-weight="700">Column walk</text>
+<rect x="316" y="117" width="52" height="50" rx="0" fill="#a54814" stroke="#fff" stroke-width="1.7"/>
+<text x="342" y="149.48" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">0</text>
+<rect x="368" y="117" width="52" height="50" rx="0" fill="#fff" stroke="#4a6175" stroke-width="1.7"/>
+<text x="394" y="149.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">4</text>
+<rect x="420" y="117" width="52" height="50" rx="0" fill="#fff" stroke="#4a6175" stroke-width="1.7"/>
+<text x="446" y="149.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">8</text>
+<rect x="472" y="117" width="52" height="50" rx="0" fill="#fff" stroke="#4a6175" stroke-width="1.7"/>
+<text x="498" y="149.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">12</text>
+<rect x="316" y="167" width="52" height="50" rx="0" fill="#a54814" stroke="#fff" stroke-width="1.7"/>
+<text x="342" y="199.48" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">16</text>
+<rect x="368" y="167" width="52" height="50" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="394" y="199.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">20</text>
+<rect x="420" y="167" width="52" height="50" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="446" y="199.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">24</text>
+<rect x="472" y="167" width="52" height="50" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="498" y="199.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">28</text>
+<rect x="316" y="217" width="52" height="50" rx="0" fill="#a54814" stroke="#fff" stroke-width="1.7"/>
+<text x="342" y="249.48" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">32</text>
+<rect x="368" y="217" width="52" height="50" rx="0" fill="#fff" stroke="#4a6175" stroke-width="1.7"/>
+<text x="394" y="249.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">36</text>
+<rect x="420" y="217" width="52" height="50" rx="0" fill="#fff" stroke="#4a6175" stroke-width="1.7"/>
+<text x="446" y="249.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">40</text>
+<rect x="472" y="217" width="52" height="50" rx="0" fill="#fff" stroke="#4a6175" stroke-width="1.7"/>
+<text x="498" y="249.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">44</text>
+<rect x="316" y="267" width="52" height="50" rx="0" fill="#a54814" stroke="#fff" stroke-width="1.7"/>
+<text x="342" y="299.48" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">48</text>
+<rect x="368" y="267" width="52" height="50" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="394" y="299.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">52</text>
+<rect x="420" y="267" width="52" height="50" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="446" y="299.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">56</text>
+<rect x="472" y="267" width="52" height="50" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="498" y="299.48" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">60</text>
+<line x1="304" y1="119" x2="304" y2="307.75" stroke="#a54814" stroke-width="3"/>
+<polygon points="304,316 299.05,305 308.95,305" fill="#a54814"/>
+<text x="420" y="354" fill="#a54814" text-anchor="middle" font-size="22" font-weight="700">Step: 16 B</text>
+<text x="24" y="528" fill="#a54814" text-anchor="start" font-size="20" font-weight="700">Column walk</text>
+<text x="536" y="528" fill="#a54814" text-anchor="end" font-size="20" font-weight="700">4 blocks</text>
+<rect x="24" y="538" width="30.5" height="30" rx="0" fill="#a54814" stroke="#fff" stroke-width="1.7"/>
+<rect x="54.5" y="538" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="85" y="538" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="115.5" y="538" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="154" y="538" width="30.5" height="30" rx="0" fill="#a54814" stroke="#fff" stroke-width="1.7"/>
+<rect x="184.5" y="538" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="215" y="538" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="245.5" y="538" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="284" y="538" width="30.5" height="30" rx="0" fill="#a54814" stroke="#fff" stroke-width="1.7"/>
+<rect x="314.5" y="538" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="345" y="538" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="375.5" y="538" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="414" y="538" width="30.5" height="30" rx="0" fill="#a54814" stroke="#fff" stroke-width="1.7"/>
+<rect x="444.5" y="538" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="475" y="538" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="505.5" y="538" width="30.5" height="30" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<line x1="16" y1="376" x2="544" y2="376" stroke="#cedbe5" stroke-width="1.8"/>
+<text x="280" y="406" fill="#142f49" text-anchor="middle" font-size="21" font-weight="700">Row-major layout: 16 B per block</text>
+</svg>

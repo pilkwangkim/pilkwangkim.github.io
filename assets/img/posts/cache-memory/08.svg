@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="506" viewBox="0 0 560 506" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="506" fill="#fff"/>
+<title>The eligible ways of set 1 in direct and two-way caches, or set 0 in a fully associative cache</title>
+<text x="17" y="31" fill="#142f49" text-anchor="start" font-size="23" font-weight="700">Where can block 9 go?</text>
+<text x="543" y="31" fill="#4a6175" text-anchor="end" font-size="22" font-weight="700">8 lines</text>
+<text x="17" y="86" fill="#142f49" text-anchor="start" font-size="22" font-weight="700">Direct-mapped</text>
+<text x="543" y="86" fill="#006b5b" text-anchor="end" font-size="21" font-weight="700">Set: 9 mod 8 = 1</text>
+<rect x="27" y="105" width="58" height="38" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<path d="M28 150v6h56v-6" fill="none" stroke-linejoin="round" stroke="#4a6175" stroke-width="2"/>
+<text x="56" y="179" fill="#4a6175" text-anchor="middle" font-size="19" font-weight="500">Set 0</text>
+<rect x="91" y="105" width="58" height="38" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<text x="120" y="131" fill="#006b5b" text-anchor="middle" font-size="20" font-weight="700">W0</text>
+<path d="M92 150v6h56v-6" fill="none" stroke-linejoin="round" stroke="#006b5b" stroke-width="2"/>
+<text x="120" y="179" fill="#006b5b" text-anchor="middle" font-size="19" font-weight="500">Set 1</text>
+<rect x="155" y="105" width="58" height="38" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<path d="M156 150v6h56v-6" fill="none" stroke-linejoin="round" stroke="#4a6175" stroke-width="2"/>
+<text x="184" y="179" fill="#4a6175" text-anchor="middle" font-size="19" font-weight="500">Set 2</text>
+<rect x="219" y="105" width="58" height="38" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<path d="M220 150v6h56v-6" fill="none" stroke-linejoin="round" stroke="#4a6175" stroke-width="2"/>
+<text x="248" y="179" fill="#4a6175" text-anchor="middle" font-size="19" font-weight="500">Set 3</text>
+<rect x="283" y="105" width="58" height="38" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<path d="M284 150v6h56v-6" fill="none" stroke-linejoin="round" stroke="#4a6175" stroke-width="2"/>
+<text x="312" y="179" fill="#4a6175" text-anchor="middle" font-size="19" font-weight="500">Set 4</text>
+<rect x="347" y="105" width="58" height="38" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<path d="M348 150v6h56v-6" fill="none" stroke-linejoin="round" stroke="#4a6175" stroke-width="2"/>
+<text x="376" y="179" fill="#4a6175" text-anchor="middle" font-size="19" font-weight="500">Set 5</text>
+<rect x="411" y="105" width="58" height="38" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<path d="M412 150v6h56v-6" fill="none" stroke-linejoin="round" stroke="#4a6175" stroke-width="2"/>
+<text x="440" y="179" fill="#4a6175" text-anchor="middle" font-size="19" font-weight="500">Set 6</text>
+<rect x="475" y="105" width="58" height="38" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<path d="M476 150v6h56v-6" fill="none" stroke-linejoin="round" stroke="#4a6175" stroke-width="2"/>
+<text x="504" y="179" fill="#4a6175" text-anchor="middle" font-size="19" font-weight="500">Set 7</text>
+<text x="17" y="220" fill="#142f49" text-anchor="start" font-size="22" font-weight="700">2-way</text>
+<text x="543" y="220" fill="#006b5b" text-anchor="end" font-size="21" font-weight="700">Set: 9 mod 4 = 1</text>
+<rect x="27" y="239" width="58" height="38" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="91" y="239" width="58" height="38" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<path d="M28 284v6h120v-6" fill="none" stroke-linejoin="round" stroke="#4a6175" stroke-width="2"/>
+<text x="88" y="313" fill="#4a6175" text-anchor="middle" font-size="19" font-weight="500">Set 0</text>
+<rect x="155" y="239" width="58" height="38" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<text x="184" y="265" fill="#006b5b" text-anchor="middle" font-size="20" font-weight="700">W0</text>
+<rect x="219" y="239" width="58" height="38" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<text x="248" y="265" fill="#006b5b" text-anchor="middle" font-size="20" font-weight="700">W1</text>
+<path d="M156 284v6h120v-6" fill="none" stroke-linejoin="round" stroke="#006b5b" stroke-width="2"/>
+<text x="216" y="313" fill="#006b5b" text-anchor="middle" font-size="19" font-weight="500">Set 1</text>
+<rect x="283" y="239" width="58" height="38" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="347" y="239" width="58" height="38" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<path d="M284 284v6h120v-6" fill="none" stroke-linejoin="round" stroke="#4a6175" stroke-width="2"/>
+<text x="344" y="313" fill="#4a6175" text-anchor="middle" font-size="19" font-weight="500">Set 2</text>
+<rect x="411" y="239" width="58" height="38" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<rect x="475" y="239" width="58" height="38" rx="0" fill="#f0f5f8" stroke="#90a6b6" stroke-width="1.7"/>
+<path d="M412 284v6h120v-6" fill="none" stroke-linejoin="round" stroke="#4a6175" stroke-width="2"/>
+<text x="472" y="313" fill="#4a6175" text-anchor="middle" font-size="19" font-weight="500">Set 3</text>
+<text x="17" y="354" fill="#142f49" text-anchor="start" font-size="22" font-weight="700">Fully associative</text>
+<text x="543" y="354" fill="#006b5b" text-anchor="end" font-size="21" font-weight="700">Set: 9 mod 1 = 0</text>
+<rect x="27" y="373" width="58" height="38" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<text x="56" y="399" fill="#006b5b" text-anchor="middle" font-size="20" font-weight="700">W0</text>
+<rect x="91" y="373" width="58" height="38" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<text x="120" y="399" fill="#006b5b" text-anchor="middle" font-size="20" font-weight="700">W1</text>
+<rect x="155" y="373" width="58" height="38" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<text x="184" y="399" fill="#006b5b" text-anchor="middle" font-size="20" font-weight="700">W2</text>
+<rect x="219" y="373" width="58" height="38" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<text x="248" y="399" fill="#006b5b" text-anchor="middle" font-size="20" font-weight="700">W3</text>
+<rect x="283" y="373" width="58" height="38" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<text x="312" y="399" fill="#006b5b" text-anchor="middle" font-size="20" font-weight="700">W4</text>
+<rect x="347" y="373" width="58" height="38" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<text x="376" y="399" fill="#006b5b" text-anchor="middle" font-size="20" font-weight="700">W5</text>
+<rect x="411" y="373" width="58" height="38" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<text x="440" y="399" fill="#006b5b" text-anchor="middle" font-size="20" font-weight="700">W6</text>
+<rect x="475" y="373" width="58" height="38" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<text x="504" y="399" fill="#006b5b" text-anchor="middle" font-size="20" font-weight="700">W7</text>
+<path d="M28 418v6h504v-6" fill="none" stroke-linejoin="round" stroke="#006b5b" stroke-width="2"/>
+<text x="280" y="447" fill="#006b5b" text-anchor="middle" font-size="19" font-weight="500">Set 0</text>
+<text x="280" y="488" fill="#4a6175" text-anchor="middle" font-size="20" font-weight="700">W0 = way 0 in the selected set</text>
+</svg>

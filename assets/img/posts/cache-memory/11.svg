@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="666" viewBox="0 0 560 666" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="666" fill="#fff"/>
+<title>The same set in two ways: compare tags, gate with valid bits, select way 1 and extract byte 5</title>
+<text x="18" y="28" fill="#15588d" text-anchor="start" font-size="22" font-weight="700">Read byte 37</text>
+<text x="542" y="28" fill="#4a6175" text-anchor="end" font-size="20" font-weight="700">4 sets, 2 ways</text>
+<text x="280" y="28" fill="#142f49" text-anchor="middle" font-size="23" font-weight="700">Set 2</text>
+<line x1="280" y1="37" x2="280" y2="57" stroke="#142f49" stroke-width="2.8"/>
+<circle cx="280" cy="57" r="4.4" fill="#142f49" stroke="none" stroke-width="1.5"/>
+<polyline points="280,57 158,57" fill="none" stroke-linejoin="round" stroke="#142f49" stroke-width="2.8"/>
+<line x1="158" y1="57" x2="158" y2="89.9" stroke="#142f49" stroke-width="2.8"/>
+<polygon points="158,98 153.14,87.2 162.86,87.2" fill="#142f49"/>
+<text x="71" y="78" fill="#4a6175" text-anchor="middle" font-size="21" font-weight="700">Way 0</text>
+<rect x="18" y="98" width="90" height="70" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="63" y="124" fill="#4a6175" text-anchor="middle" font-size="19" font-weight="700">Bytes</text>
+<text x="63" y="155" fill="#4a6175" text-anchor="middle" font-size="19" font-weight="700">224-239</text>
+<rect x="108" y="98" width="57" height="70" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="136.5" y="124" fill="#4a6175" text-anchor="middle" font-size="19" font-weight="700">V</text>
+<text x="136.5" y="155" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">1</text>
+<rect x="165" y="98" width="90" height="70" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="210" y="124" fill="#4a6175" text-anchor="middle" font-size="19" font-weight="700">Tag</text>
+<text x="210" y="155" fill="#4a6175" text-anchor="middle" font-size="22" font-weight="700">3</text>
+<line x1="210" y1="168" x2="210" y2="198.9" stroke="#4a6175" stroke-width="2.8"/>
+<polygon points="210,207 205.14,196.2 214.86,196.2" fill="#4a6175"/>
+<rect x="181" y="207" width="58" height="40" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="210" y="235.84" fill="#4a6175" text-anchor="middle" font-size="26" font-weight="700">=</text>
+<line x1="280" y1="227" x2="247.1" y2="227" stroke="#a54814" stroke-width="2.8"/>
+<polygon points="239,227 249.8,222.14 249.8,231.86" fill="#a54814"/>
+<line x1="210" y1="247" x2="210" y2="270.9" stroke="#4a6175" stroke-width="2.8"/>
+<polygon points="210,279 205.14,268.2 214.86,268.2" fill="#4a6175"/>
+<line x1="136.5" y1="168" x2="136.5" y2="270.9" stroke="#4a6175" stroke-width="2.8"/>
+<polygon points="136.5,279 131.64,268.2 141.36,268.2" fill="#4a6175"/>
+<rect x="115" y="279" width="114" height="45" rx="0" fill="#f0f5f8" stroke="#4a6175" stroke-width="1.7"/>
+<text x="172" y="308.64" fill="#4a6175" text-anchor="middle" font-size="21" font-weight="700">AND</text>
+<line x1="172" y1="324" x2="172" y2="367" stroke="#4a6175" stroke-width="2.8"/>
+<circle cx="172" cy="367" r="4.4" fill="#4a6175" stroke="none" stroke-width="1.5"/>
+<text x="114" y="355" fill="#4a6175" text-anchor="middle" font-size="20" font-weight="700">h0 = 0</text>
+<line x1="172" y1="367" x2="231.9" y2="367" stroke="#4a6175" stroke-width="2.8"/>
+<polygon points="240,367 229.2,371.86 229.2,362.14" fill="#4a6175"/>
+<line x1="172" y1="367" x2="172" y2="448.9" stroke="#4a6175" stroke-width="2.8"/>
+<polygon points="172,457 167.14,446.2 176.86,446.2" fill="#4a6175"/>
+<polyline points="63,168 63,427 115,427" fill="none" stroke-linejoin="round" stroke="#4a6175" stroke-width="2.7"/>
+<line x1="115" y1="427" x2="115" y2="448.975" stroke="#4a6175" stroke-width="2.7"/>
+<polygon points="115,457 110.185,446.3 119.815,446.3" fill="#4a6175"/>
+<polyline points="280,57 402,57" fill="none" stroke-linejoin="round" stroke="#142f49" stroke-width="2.8"/>
+<line x1="402" y1="57" x2="402" y2="89.9" stroke="#142f49" stroke-width="2.8"/>
+<polygon points="402,98 397.14,87.2 406.86,87.2" fill="#142f49"/>
+<text x="489" y="78" fill="#006b5b" text-anchor="middle" font-size="21" font-weight="700">Way 1</text>
+<rect x="452" y="98" width="90" height="70" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<text x="497" y="124" fill="#006b5b" text-anchor="middle" font-size="19" font-weight="700">Bytes</text>
+<text x="497" y="155" fill="#006b5b" text-anchor="middle" font-size="19" font-weight="700">32-47</text>
+<rect x="395" y="98" width="57" height="70" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<text x="423.5" y="124" fill="#006b5b" text-anchor="middle" font-size="19" font-weight="700">V</text>
+<text x="423.5" y="155" fill="#006b5b" text-anchor="middle" font-size="22" font-weight="700">1</text>
+<rect x="305" y="98" width="90" height="70" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<text x="350" y="124" fill="#006b5b" text-anchor="middle" font-size="19" font-weight="700">Tag</text>
+<text x="350" y="155" fill="#006b5b" text-anchor="middle" font-size="22" font-weight="700">0</text>
+<line x1="350" y1="168" x2="350" y2="198.9" stroke="#006b5b" stroke-width="2.8"/>
+<polygon points="350,207 345.14,196.2 354.86,196.2" fill="#006b5b"/>
+<rect x="321" y="207" width="58" height="40" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<text x="350" y="235.84" fill="#006b5b" text-anchor="middle" font-size="26" font-weight="700">=</text>
+<line x1="280" y1="227" x2="312.9" y2="227" stroke="#a54814" stroke-width="2.8"/>
+<polygon points="321,227 310.2,231.86 310.2,222.14" fill="#a54814"/>
+<line x1="350" y1="247" x2="350" y2="270.9" stroke="#006b5b" stroke-width="2.8"/>
+<polygon points="350,279 345.14,268.2 354.86,268.2" fill="#006b5b"/>
+<line x1="423.5" y1="168" x2="423.5" y2="270.9" stroke="#006b5b" stroke-width="2.8"/>
+<polygon points="423.5,279 418.64,268.2 428.36,268.2" fill="#006b5b"/>
+<rect x="331" y="279" width="114" height="45" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<text x="388" y="308.64" fill="#006b5b" text-anchor="middle" font-size="21" font-weight="700">AND</text>
+<line x1="388" y1="324" x2="388" y2="367" stroke="#006b5b" stroke-width="2.8"/>
+<circle cx="388" cy="367" r="4.4" fill="#006b5b" stroke="none" stroke-width="1.5"/>
+<text x="446" y="355" fill="#006b5b" text-anchor="middle" font-size="20" font-weight="700">h1 = 1</text>
+<line x1="388" y1="367" x2="328.1" y2="367" stroke="#006b5b" stroke-width="2.8"/>
+<polygon points="320,367 330.8,362.14 330.8,371.86" fill="#006b5b"/>
+<line x1="388" y1="367" x2="388" y2="448.9" stroke="#006b5b" stroke-width="2.8"/>
+<polygon points="388,457 383.14,446.2 392.86,446.2" fill="#006b5b"/>
+<polyline points="497,168 497,427 445,427" fill="none" stroke-linejoin="round" stroke="#006b5b" stroke-width="4"/>
+<line x1="445" y1="427" x2="445" y2="448" stroke="#006b5b" stroke-width="4"/>
+<polygon points="445,457 439.6,445 450.4,445" fill="#006b5b"/>
+<text x="280" y="193" fill="#a54814" text-anchor="middle" font-size="19" font-weight="700">Tag 0</text>
+<line x1="280" y1="199" x2="280" y2="227" stroke="#a54814" stroke-width="2.8"/>
+<circle cx="280" cy="227" r="4.4" fill="#a54814" stroke="none" stroke-width="1.5"/>
+<rect x="240" y="346" width="80" height="42" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<text x="280" y="374.14" fill="#006b5b" text-anchor="middle" font-size="21" font-weight="700">OR</text>
+<line x1="280" y1="388" x2="280" y2="405.125" stroke="#006b5b" stroke-width="2.8"/>
+<polygon points="280,413 275.275,402.5 284.725,402.5" fill="#006b5b"/>
+<text x="280" y="438" fill="#006b5b" text-anchor="middle" font-size="23" font-weight="700">Hit = 1</text>
+<path d="M90 457H470L437 510H123Z" fill="#d7f3ea" stroke-linejoin="round" stroke="#006b5b" stroke-width="2.6"/>
+<text x="280" y="491" fill="#006b5b" text-anchor="middle" font-size="22" font-weight="700">Way mux</text>
+<line x1="280" y1="510" x2="280" y2="543.75" stroke="#006b5b" stroke-width="3"/>
+<polygon points="280,552 275.05,541 284.95,541" fill="#006b5b"/>
+<text x="317" y="539" fill="#006b5b" text-anchor="start" font-size="19" font-weight="700">Way 1</text>
+<rect x="183" y="552" width="194" height="43" rx="0" fill="#dfedf9" stroke="#15588d" stroke-width="1.7"/>
+<text x="280" y="580.64" fill="#15588d" text-anchor="middle" font-size="21" font-weight="700">Byte mux</text>
+<text x="113" y="581" fill="#a54814" text-anchor="end" font-size="20" font-weight="700">Offset 5</text>
+<line x1="124" y1="574" x2="174.9" y2="574" stroke="#a54814" stroke-width="2.8"/>
+<polygon points="183,574 172.2,578.86 172.2,569.14" fill="#a54814"/>
+<line x1="280" y1="595" x2="280" y2="617.75" stroke="#15588d" stroke-width="3"/>
+<polygon points="280,626 275.05,615 284.95,615" fill="#15588d"/>
+<text x="280" y="651" fill="#15588d" text-anchor="middle" font-size="22" font-weight="700">Byte at address 37</text>
+</svg>

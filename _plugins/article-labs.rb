@@ -7,6 +7,10 @@ module ArticleLabAssets
   # These articles use their own controls and rendering code. File order is
   # also the order in which the browser loads the scripts.
   STANDALONE = {
+    'cache-memory' => {
+      styles: %w[cache-memory-article cache-memory],
+      scripts: %w[cache-memory]
+    },
     'chip-routing' => {
       styles: %w[chip-routing],
       scripts: %w[chip-routing]

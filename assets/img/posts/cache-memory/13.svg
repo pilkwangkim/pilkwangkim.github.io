@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="434" viewBox="0 0 560 434" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="434" fill="#fff"/>
+<title>Only L1 misses reach L2. Of the 100 that do, 80 hit and 20 continue to memory.</title>
+<text x="23" y="35" fill="#142f49" text-anchor="start" font-size="25" font-weight="700">L1</text>
+<text x="537" y="35" fill="#142f49" text-anchor="end" font-size="23" font-weight="700">1,000 requests</text>
+<rect x="30" y="61" width="450" height="58" rx="0" fill="#dfedf9" stroke="#15588d" stroke-width="1.7"/>
+<rect x="480" y="61" width="50" height="58" rx="0" fill="#ffead6" stroke="#a54814" stroke-width="1.7"/>
+<text x="255" y="98" fill="#15588d" text-anchor="middle" font-size="23" font-weight="700">900 hits</text>
+<path d="M480 122H530V236H30Z" fill="#f0f5f8" stroke-linejoin="round" stroke="none" stroke-width="0"/>
+<line x1="480" y1="122" x2="30" y2="236" stroke="#90a6b6" stroke-width="2"/>
+<line x1="530" y1="122" x2="530" y2="236" stroke="#90a6b6" stroke-width="2"/>
+<text x="27" y="165" fill="#15588d" text-anchor="start" font-size="21" font-weight="700">Hit rate: 90%</text>
+<text x="506" y="218" fill="#a54814" text-anchor="end" font-size="22" font-weight="700">100 misses to L2</text>
+<line x1="507" y1="131" x2="507" y2="171.9" stroke="#a54814" stroke-width="2.8"/>
+<polygon points="507,180 502.14,169.2 511.86,169.2" fill="#a54814"/>
+<rect x="30" y="240" width="400" height="58" rx="0" fill="#d7f3ea" stroke="#006b5b" stroke-width="1.7"/>
+<rect x="430" y="240" width="100" height="58" rx="0" fill="#ffead6" stroke="#a54814" stroke-width="1.7"/>
+<text x="230" y="277" fill="#006b5b" text-anchor="middle" font-size="23" font-weight="700">80 hits</text>
+<text x="480" y="277" fill="#a54814" text-anchor="middle" font-size="23" font-weight="700">20</text>
+<text x="25" y="338" fill="#142f49" text-anchor="start" font-size="24" font-weight="700">L2</text>
+<text x="72" y="338" fill="#006b5b" text-anchor="start" font-size="21" font-weight="500">Local hit rate: 80%</text>
+<line x1="480" y1="299" x2="480" y2="358.75" stroke="#a54814" stroke-width="3"/>
+<polygon points="480,367 475.05,356 484.95,356" fill="#a54814"/>
+<rect x="325" y="368" width="214" height="48" rx="0" fill="#ffead6" stroke="#a54814" stroke-width="1.7"/>
+<text x="432" y="399.82" fill="#a54814" text-anchor="middle" font-size="23" font-weight="700">20 to memory</text>
+<text x="25" y="398" fill="#a54814" text-anchor="start" font-size="23" font-weight="700">20 / 1,000 = 2%</text>
+</svg>
