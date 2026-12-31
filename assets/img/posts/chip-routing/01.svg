@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="390" viewBox="0 0 560 390" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="390" fill="#fff"/>
+<title>Two terminal pairs on a unit grid</title>
+<defs>
+<pattern id="blocked" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#e0e6eb" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#8799a8" stroke-width="2"/>
+</pattern>
+<pattern id="conflict" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#feeef2" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#ad2949" stroke-width="2"/>
+</pattern>
+<pattern id="vmetal" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#ffebd6" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="2"/>
+</pattern>
+</defs>
+<line x1="82.5" y1="191" x2="161.5" y2="191" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="161.5" y1="191" x2="240.5" y2="191" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="240.5" y1="191" x2="319.5" y2="191" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="319.5" y1="191" x2="398.5" y2="191" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="398.5" y1="191" x2="477.5" y2="191" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="161.5" y1="191" x2="161.5" y2="112" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="161.5" y1="112" x2="161.5" y2="33" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="161.5" y1="33" x2="240.5" y2="33" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="240.5" y1="33" x2="319.5" y2="33" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="319.5" y1="33" x2="398.5" y2="33" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="398.5" y1="33" x2="398.5" y2="112" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="398.5" y1="112" x2="398.5" y2="191" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="240.5" y1="349" x2="240.5" y2="270" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="240.5" y1="270" x2="240.5" y2="191" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="319.5" y1="191" x2="319.5" y2="270" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="319.5" y1="270" x2="319.5" y2="349" stroke="#8297a7" stroke-width="3.84"/>
+<circle cx="82.5" cy="191" r="25" fill="#155997" stroke="none" stroke-width="1.5"/>
+<text x="82.5" y="198.48" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">A1</text>
+<circle cx="161.5" cy="191" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<text x="161.5" y="230.6" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">X</text>
+<circle cx="240.5" cy="191" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<text x="240.5" y="170.1" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">U</text>
+<circle cx="319.5" cy="191" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<text x="319.5" y="170.1" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">V</text>
+<circle cx="398.5" cy="191" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<text x="398.5" y="230.6" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">Y</text>
+<circle cx="477.5" cy="191" r="25" fill="#155997" stroke="none" stroke-width="1.5"/>
+<text x="477.5" y="198.48" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">A2</text>
+<circle cx="161.5" cy="112" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<circle cx="161.5" cy="33" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<circle cx="240.5" cy="33" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<circle cx="319.5" cy="33" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<circle cx="398.5" cy="33" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<circle cx="398.5" cy="112" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<path d="M240.5 318l31 31 -31 31 -31 -31Z" fill="#b34e13" stroke-linejoin="round" stroke="#b34e13" stroke-width="1"/>
+<text x="240.5" y="356.48" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">B1</text>
+<circle cx="240.5" cy="270" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<circle cx="319.5" cy="270" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<path d="M319.5 318l31 31 -31 31 -31 -31Z" fill="#b34e13" stroke-linejoin="round" stroke="#b34e13" stroke-width="1"/>
+<text x="319.5" y="356.48" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">B2</text>
+</svg>

@@ -46,7 +46,7 @@ Begin with input A rising and output Y falling. The voltage trace comes from an 
 
 Place a cursor at the instant A reaches 0.4 V: 60 ps. Put a second cursor where Y falls through 0.4 V: about 78.396 ps. The difference, 18.396 ps, is the **propagation delay**. Shifting the input 50 ps later would shift both cursors without changing that difference, provided the initial state was settled and the other conditions were unchanged.
 
-Now put **both** cursors on A. The duration from 20% to 80% of supply is the input **slew** here: $0.6\times20=12$ ps. On Y measure from 80% down to 20%. The output slew is 18.724 ps. Only the propagation delay gets added to A's arrival time. Slew describes the shape of the transition already in progress.
+Now put **both** cursors on A. The duration from 20% to 80% of supply is the input **slew** here: $0.6\times20=12$ ps. On Y measure from 80% down to 20%. The output slew is 18.724 ps. Only the propagation delay gets added to A's arrival time. Slew describes the shape of the transition already in progress. The two measurements overlap in time: when Y passes the midpoint, its fall is already under way. The fall does not start at that midpoint.
 
 Which experiment should we run on a NAND? When the other input B stays high, rising A can discharge Y. With B held low, Y stays high no matter what A does. There is no delay to measure in the second case. A **timing arc** identifies a possible transition from an input to an output. A library can specify conditions on that arc. The two NAND inputs may have separate delays because they can leave different initial charge on the internal node.
 
@@ -64,6 +64,8 @@ d&=f(s_{\rm in},C_{\rm load}),\\
 s_{\rm out}&=g(s_{\rm in},C_{\rm load}).
 \end{aligned}
 $$
+
+Keep the answers separate. The delay $d$ tells us when Y crosses the timing threshold. The output slew $s_{\rm out}$ describes how rapidly Y changes. If an ideal wire connects Y to another gate using the same slew thresholds, that second gate uses this slew as its input when looking up its own delay.
 
 **Liberty** is the library format that names these functions, their units, axes, thresholds, pins and conditions. It can store other kinds of models as well. The two tables here use seven input slews and seven lumped loads. The points come from 49 simulations, each with the same transistor parameters.
 
@@ -178,7 +180,7 @@ The **clock** is a voltage that alternates between low and high. We use each low
 
 A **flip-flop** stores one bit. In the rising-edge D flip-flop (**DFF**) below, D is the data input and Q is the stored output. At the rising clock edge the device samples D. The new value appears at Q after a **clock-to-Q delay**. One DFF makes a one-bit register. Several DFFs sharing a clock can store a whole word. This lets different stages work on successive words at the same time, a **pipeline**.
 
-Between the sending register's Q and the receiving register's D are gates and wires. The gates compute a function without storing a result, so a transition at Q can propagate all the way to D before the next edge. The two registers use the same clock source, but the clock also travels through gates and wires. It need not reach both registers at the same instant.
+Call the sender the **launch register** and the receiver the **capture register**. Follow a data transition from the sender's Q through the gates and wires to the receiver's D. The gates compute a function without storing a result, so a transition at Q can propagate all the way to D before the next edge. The two registers use the same clock source, but the clock also travels through gates and wires. It need not reach both registers at the same instant.
 
 {% include dtco/diagram.html unit="15" %}
 
@@ -198,7 +200,9 @@ The edge at 320 ps must see the new result. Suppose the register needs D stable 
 
 The margins allow for errors in the assumed relative timing. For example, an earlier next capture edge leaves less time for the new result, while a later current edge endangers the old one.
 
-Try three arrival times at D. A change at 140 ps satisfies both limits. A change at 40 ps leaves too little margin after the current sample. A result that settles at 295 ps misses the required deadline, even though it precedes the next 320 ps edge. We need to check the **whole interval from 45 ps to 275 ps**, not just ask whether the propagation delay is less than one period.
+Suppose D changes just once. A change at 140 ps satisfies both limits. A change at 40 ps leaves too little margin after the current sample. A result that settles at 295 ps misses the deadline, even though it precedes the next 320 ps edge.
+
+What if D changes more than once as the gates finish computing? **45 ps to 275 ps** is the window in which changes are allowed, not a requirement that D stay constant throughout it. Check the first disturbance of the old value against the left boundary and the last transition to the correct new value against the right.
 
 ### Follow the fastest disturbance and the slowest result
 
@@ -213,7 +217,7 @@ Use the following path totals. Each cell term sums threshold-to-threshold delays
 | Wires | 15 ps | 5 ps |
 | Arrival at D | 295 ps | 40 ps |
 
-On B the earliest change arrives after $20+15+5=40$ ps. The two extremes need not occur on the same transition. For hold, even the first disturbance of the old value matters. For setup, the final correct result must have settled. We have not assumed that B always takes 40 ps or that A always takes 295 ps.
+On B the earliest change arrives after $20+15+5=40$ ps. On A the latest arrival is $60+220+15=295$ ps. Both times start at the sending register's clock edge. The two extremes need not occur on the same transition. For hold, even the first disturbance of the old value matters. For setup, the final correct result must have settled. We have not assumed that B always takes 40 ps or that A always takes 295 ps.
 
 {% include dtco/diagram.html unit="15" panel="3" %}
 
@@ -228,11 +232,11 @@ $$
 
 Both expressions are positive when there is room to spare. Here the setup slack is $275-295=-20$ ps. Hold slack is $40-45=-5$ ps. [The setup and hold report conventions](https://docs.amd.com/r/2024.2-English/ug906-vivado-design-analysis/Timing-Path-Summary-Header-Information) use opposite subtraction orders for this reason.
 
-Increase the period to 320 ps. Setup just passes. Hold still fails. Moving the next capture edge did nothing to protect the old value at the **current** edge.
+Increase the period to 320 ps. Watch the right boundary move until it meets the late arrival. Setup just passes. The left boundary and both data arrivals stay put, so hold still fails. Postponing the next sample does nothing to protect the old value at the **current** edge.
 
 {% include dtco/experiment.html lab="15" %}
 
-Return to the original period and change only the skew from 20 ps to 10 ps. The receiving register takes its current sample earlier, so hold now passes. But its next sample is earlier too: setup slack has gone from −20 ps to −30 ps.
+Return to the original period and change only the skew from 20 ps to 10 ps. This time both boundaries move together. The receiving register takes its current sample earlier, so hold now passes. But its next sample is earlier too: setup slack has gone from −20 ps to −30 ps.
 
 There is a quick way to see why no skew alone can rescue this period. The earliest and latest arrivals span 255 ps. The allowed interval spans only 230 ps. Changing skew slides the interval without widening it. We can make the period longer, or we can change the data paths to bring the two extremes closer together.
 
@@ -244,14 +248,16 @@ In **static timing analysis** (STA), the tool propagates times through this grap
 
 For a small example, let two signals reach the inputs of a gate at 90 ps and 110 ps in a late analysis. Their respective arcs to the same output edge take 45 ps and 15 ps. The candidate arrivals at the output are 135 ps and 125 ps. Keeping only the later **input** would throw away the later **output**. STA compares the sums. This comparison assumes the arcs are applicable; the two candidate transitions need not occur together.
 
-A tool can also propagate deadlines backward. If the last arc takes 15 ps and its receiver must settle by 275 ps, the driver must deliver by 260 ps. Where paths branch, the tightest applicable upper deadline wins. This reveals where an edit might help several endpoints at once.
+Now work backward from the pin being checked, the **endpoint**. In our example this is D. If the last wire takes 15 ps and D must settle by 275 ps, the driver output must settle by 260 ps. When one driver feeds several receivers, each imposes a deadline; the earliest one governs setup. In a timing report, **arrival time** comes from following the signal forward and **required time** from working back from the constraint.
 
 The worst setup path is **critical** in that analysis. If three endpoint setup slacks are −20, −7 and +40 ps, the worst negative slack (WNS) is −20 ps and the total negative slack (TNS) is −27 ps. Count each endpoint's worst violation for this summary, not every path reaching it. A faster ring oscillator helps little if the limiting endpoint still waits for a long interconnect, or if a different path becomes critical.
+
+Where does the clock period come from? The library describes what a cell does. The designer specifies **when the circuit must finish** in a set of timing constraints, often written as **SDC** commands.
 
 <details markdown="1">
 <summary>Which assumptions belong in the constraints? Which belong in the library?</summary>
 
-**SDC** is a command format for constraints. For example, if the time unit is ns and the top-level port is `clk`, `create_clock -period 0.300 [get_ports clk]` declares a 300 ps period. Clock uncertainty, external input and output timing, generated clocks and timing exceptions need their own definitions. A **false path** excludes a path from specified checks; it needs a functional reason such as mutually exclusive modes, not a negative slack. [OpenSTA's examples](https://github.com/The-OpenROAD-Project/OpenSTA/blob/master/doc/Examples.md) show how the constraints, library and interconnect files meet.
+If the time unit is ns and the top-level port is `clk`, `create_clock -period 0.300 [get_ports clk]` declares a 300 ps period. Clock uncertainty, external input and output timing, generated clocks and timing exceptions need their own definitions. A **false path** excludes a path from specified checks; it needs a functional reason such as mutually exclusive modes, not a negative slack. [OpenSTA's examples](https://github.com/The-OpenROAD-Project/OpenSTA/blob/master/doc/Examples.md) show how the constraints, library and interconnect files meet.
 
 The flip-flop library supplies setup and hold constraints, often indexed by data and clock slew. For asynchronous controls such as reset release, **recovery** and **removal** check stability relative to a clock edge. Other clock relationships can require different edge pairs; the same-edge hold shortcut above is specific to this example. See [AMD's hold and removal examples](https://docs.amd.com/r/2024.1-English/ug906-vivado-design-analysis/Hold/Removal-Relationship).
 
@@ -291,7 +297,7 @@ Even with freely chosen skew the fastest passing period is longer than 300 ps. T
 ## Where placement and routing change the path
 {: #unit-16 }
 
-The table charged 15 ps to the wires on the late path. Where does a timing tool get that number? To see what information is missing from a logic description, isolate a single receiving register. Suppose it stores a one if both input bits are high at the rising clock edge and a zero otherwise. In Verilog that is just:
+The table charged 15 ps to the wires on the late path. Where does a timing tool get that number? To see what information is missing from a logic description, take a smaller, separate example with a single receiving register. Suppose it stores a one if both input bits are high at the rising clock edge and a zero otherwise. In Verilog that is just:
 
 ```verilog
 module sample(input wire clk, a, b, output reg q);
@@ -311,15 +317,15 @@ Try an edge with a high and b low. The stored result is low. Let b rise while a 
 
 **Logic synthesis** rewrites the computation as logic. **Technology mapping** selects implementations from an available cell library. A NAND followed by an inverter gives AND because the two inversions cancel. A library might instead supply a single AND cell. In either case the result drives the D input of a flip-flop. The **netlist** names each use of a cell, called an instance, and the connections between its pins.
 
-Name the NAND U1 and the inverter U2. With both inputs high, U1/Y settles low. The low at U2/A causes U2/Y to go high. Now move U2 closer to the register. The output wire can get shorter, but the wire from U1/Y to U2/A may grow. A faster connection at the last gate can come at the cost of a slower input to that gate.
+Name the NAND U1 and the inverter U2. The notation U1/Y means pin Y of instance U1. With both inputs high, U1/Y settles low. The low at U2/A causes U2/Y to go high. Now move U2 closer to the register. The output wire can get shorter, but the wire from U1/Y to U2/A may grow. A faster connection at the last gate can come at the cost of a slower input to that gate.
 
-Trace the effect backwards once. A longer first wire generally adds capacitance to the load on U1. That changes the lookup for U1's own delay and output slew. The wire also changes the waveform on its way to U2. Consequently the U2 lookup can change on **both axes**. Even an exact measurement of how much wire length moved from one side of U2 to the other would not tell us the net change in arrival time.
+Start at U1 and follow the signal forward. A longer first wire generally adds capacitance to the load on U1. That changes the lookup for U1's own delay and output slew. The wire also changes the waveform on its way to U2. At U2, a slower input can increase delay while a lighter output load can reduce it. Moving just one cell can change the lookup on **both axes**, with opposing effects. Even an exact measurement of how much wire length moved from one side of U2 to the other would not tell us the net change in arrival time.
 
 A **process design kit** (PDK) supplies process-specific models, layers and rules. The standard-cell library supplies the implementations. Their views must agree. If instance U1 uses a particular NAND, its pin Y in the netlist must refer to the same output in the Liberty timing data and the LEF pin geometry. An SDC constraints file supplies the clock and other timing requirements so synthesis has a reason to choose a faster, larger cell.
 
 ### When does distance enter the design?
 
-A **floorplan** sets the core boundary, large blocks such as memories, external pin locations and regions available for rows of cells. Power must reach those rows. **Placement** first looks for useful neighborhoods, balancing distance, timing and crowding. Legalization assigns cells to allowed sites without overlap. Nearby connected cells are attractive, but too many pins in one neighborhood can overwhelm its wires.
+A **floorplan** sets the boundary of the **core**, the region reserved for the circuit. It specifies where large blocks such as memories and external pins go and which regions remain available for rows of cells. Power must reach those rows. **Placement** first looks for useful neighborhoods, balancing distance, timing and crowding. Legalization assigns cells to allowed sites without overlap. Nearby connected cells are attractive, but too many pins in one neighborhood can overwhelm its wires.
 
 **Clock tree synthesis** (CTS) adds branches and drivers to distribute the clock. Even if the Verilog uses a single `clk` name, thousands of physical destinations cannot all sit at one point. The difference in delay between two branches gives the clock skew for that register pair. Timing checks can now use propagated clock delays instead of an idealized arrival.
 
@@ -335,11 +341,11 @@ Draw a vertical line across the entire core, the region that contains our cells 
 
 Define **utilization** here as total placed-cell area divided by square core area. There are no fixed macros. With 960 µm² of cells at 60% utilization, the core area is 1,600 µm² and its side is 40 µm. Eighteen tracks are available. Seventeen independent nets fit the count.
 
-There are two different divisions here. Divide cell area by the target utilization to get **continuous** core area. Then divide the side length by the pitch and discard the fractional part to count **whole** crossings. A spare fraction is no help if it cannot accommodate the next track. Also notice why the height is a square root: shrinking both dimensions by the same percentage would reduce the area by more than that percentage.
+For fixed cell area, lowering the target utilization makes the core larger. The area changes smoothly because we divide the cell area by that target. Take the square root to get the side of the square. Now divide by the pitch and discard the fractional part. This second calculation changes in steps: spare space only helps when it can accommodate a whole track.
 
 Shrink the cells to 864 µm². The same utilization gives 1,440 µm² of core, with side about 37.95 µm. Only sixteen tracks remain. There is room for every cell, but a seventeenth wire has nowhere to cross.
 
-Try seventeen nets at the smaller cell area. Keep the 10% saving and lower utilization from 60% to 59%. The cells have not changed at all. What changed is how much space we allow around them. Then raise demand to eighteen signals. How much of the original height can we give up?
+Try seventeen nets at the smaller cell area. Keep the 10% saving and lower utilization from 60% to 59%. Look for the extra track at the cut. The cells did not change; the core grew just enough to admit another wire. Then raise demand to eighteen signals. How much of the original height can we give up?
 
 {% include dtco/experiment.html lab="16" %}
 
@@ -372,15 +378,17 @@ assert minimum_square(864, 18) == 1600
 
 ### Trace one wire from the drawing to the timing report
 
-A **DEF** file can describe instance placements and routes using the cells and layers defined by LEF. Extract the routed geometry and a **SPEF** file can assign resistors and capacitors to named nets. The timing engine now has both the cell responses and the electrical cost of reaching the next gate. The full cell layouts and top-level geometry are combined into the layout stream, commonly **GDSII**.
+Go back to the connection from U1/Y to U2/A. The netlist names its endpoints but says nothing about a detour. The **DEF** file can record the placed cells and the actual route, including layer changes. To see why the detour matters electrically, we need the resistance and capacitance of the segments and vias.
+
+Computing these parasitic elements from layout geometry and process data is **extraction**. A **SPEF** file describes the resulting electrical network for each extracted net. The timing tool can now calculate how the waveform at U1/Y changes on the way to U2/A. The full cell layouts and top-level geometry are combined into a layout file, commonly **GDSII**.
 
 Two checks answer different questions. **Design rule checking** (DRC) checks geometries such as wire widths and spacing against rules. **Layout versus schematic** (LVS) compares connectivity and devices extracted from the layout against the intended circuit. Two well-spaced wires attached to the wrong pins can pass a spacing check and fail LVS. Neither check establishes that the clock period is feasible.
 
 {% include dtco/diagram.html unit="16" panel="3" %}
 
-Find the signal from U1/Y to U2/A in the netlist. LEF tells the router where each pin is relative to its cell origin. DEF places those cells and describes the route. The extracted SPEF network tells the timing tool how the signal propagates between the two pins. Liberty supplies the cell responses. SDC sets the time requirements.
+Read one path report from top to bottom. Some reports show both the **increment** at each pin and the **cumulative arrival time**. The increment from a NAND input to U1/Y is a cell delay. The next increment, from U1/Y to U2/A, is a wire delay. If only cumulative times are available, subtract the two arrivals **on that same path**. Do not add the cumulative times together.
 
-Suppose the timing report shows a long delay on this net. If the routed wire detours around a memory, inspect the placement and route. If the wire is short but U1 drives many more inputs than expected, inspect the netlist and loads. If the report has no parasitic data for this net at all, check whether the names in the timing database and SPEF match. Those three diagnoses call for different changes.
+Which increment grew? A larger load can slow U1 itself, not just the wire. If the routed wire detours around a memory, inspect the placement and route. If the wire is short but U1 drives many more inputs than expected, inspect the netlist and loads. If the report has no parasitic data for this net at all, check whether the names in the timing database and SPEF match. Those three diagnoses call for different changes.
 
 ### Read one physical design before running it: Ibex on SKY130 HD
 
@@ -392,7 +400,7 @@ Before running anything, read two small files. In [this revision of the configur
 
 The script creates a clock on `clk_i` and a **virtual clock** with no physical pin. The second clock describes the timing of the world outside the block. It needs no clock tree inside the layout. The input delay models an arrival at the block boundary $8.0\times0.2=1.6$ ns after that reference. The output delay asks the block to produce a value 1.6 ns before the receiving reference edge.
 
-On a simple one-cycle input-to-register path with aligned clock references, 6.4 ns remain for the internal path and setup. On a register-to-output path the same 6.4 ns include clock-to-Q. A path between two internal registers crosses neither boundary. Neither external allowance applies to it. The diagram leaves out differences in clock arrival, uncertainty and path-specific exceptions. An actual timing report tells you which adjustments apply.
+On a simple one-cycle input-to-register path with aligned clock references, 6.4 ns remain for the internal path and setup. On a register-to-output path the same 6.4 ns include clock-to-Q. These are **different paths**: neither crosses both boundaries. A path between two internal registers crosses neither boundary. Neither external allowance applies to it. The diagram leaves out differences in clock arrival, uncertainty and path-specific exceptions. An actual timing report tells you which adjustments apply.
 
 <details markdown="1">
 <summary>Before comparing two runs, change just one assumption on paper</summary>
@@ -413,7 +421,9 @@ make DESIGN_CONFIG=./designs/sky130hd/ibex/config.mk
 make gui_final DESIGN_CONFIG=./designs/sky130hd/ibex/config.mk
 ```
 
-In the GUI's Tcl console, ask for the area, timing and power reports:
+Run the following commands in the GUI's Tcl console.
+
+The first command reports design area. The middle two summarize timing. Worst slack tells you how far the tightest check is from its limit; TNS also reflects violations at other endpoints. Check which timing analysis the report covers before concluding that both setup and hold pass. The last command estimates power using the available switching activity.
 
 ```tcl
 report_design_area
@@ -444,7 +454,7 @@ Keeping a compatible mapped netlist, placement and routing fixed helps isolate t
 
 </details>
 
-Return to the two branches feeding our register. Suppose clock tree synthesis has fixed the skew at 20 ps, and timing with the routed wires gives the 295 ps late arrival and 40 ps early arrival. To keep the 300 ps period we now need a data-path repair.
+Return to our two hypothetical branches, not the Ibex run. Suppose clock tree synthesis has fixed the skew at 20 ps, and timing with the routed wires gives the 295 ps late arrival and 40 ps early arrival. To keep the 300 ps period we now need a data-path repair.
 
 ## Repairing a path without breaking another
 {: #unit-17 }
@@ -492,7 +502,9 @@ Let $m$ be the number of buffers on B. The earliest and latest arrivals **throug
 
 For this exercise A never changes before 100 ps, so B sets the earliest arrival for all choices from zero to four buffers. The latest arrival is the larger of A and B. The model holds the delay through the shared gate fixed even if the input slew changes. A buffer **after** the merge would delay both paths, not just B.
 
-Start with the original design: size 1 and no buffer, Stress off. Follow the selected point on the blue curve as you set the size to 2. The setup bar crosses zero, but hold still fails. Add a buffer on B. The orange line rises, but it is still below the selected blue point. That is why hold improves without costing any setup slack at this endpoint.
+Start at size 1 with no buffer and Stress off. Set the size to 2. The selected blue point moves down: A now meets setup. Hold still fails because the first change comes through B.
+
+Add a buffer on B. The hold bar improves as B's **earliest** arrival moves later. The orange line also rises, but it shows B's **latest** arrival. While it stays below the selected blue point, A still sets the setup slack. Add more buffers until the orange line overtakes the blue point. Which path now limits the clock speed?
 
 {% include dtco/experiment.html lab="17" %}
 
@@ -507,7 +519,7 @@ Size 2 and one buffer cost two extra units. Start from size 1 with no buffer and
 
 ### The same repair under different operating conditions
 
-A **mode** describes how the circuit operates, such as normal operation or scan test. A **corner** specifies conditions such as device models, supply, temperature and interconnect parameters. **Multi-corner, multi-mode** analysis (MCMM) checks the applicable combinations. A path can matter in one mode and be disabled in another. A condition that makes data fast can also move the clock, so hold cannot be inferred from data delay alone.
+A **mode** describes how the circuit operates, such as normal operation or a scan test, in which test data can be shifted through a chain of registers. A **corner** specifies conditions such as device models, supply, temperature and interconnect parameters. **Multi-corner, multi-mode** analysis (MCMM) checks the applicable combinations. A path can matter in one mode and be disabled in another. A condition that makes data fast can also move the clock, so hold cannot be inferred from data delay alone.
 
 Turn on Stress. This second analysis gives 12 ps later worst arrivals and 4 ps earlier first disturbances than the first analysis, with the same required times. These are stipulated stress margins, not a model of a particular process corner. Size 2 and one buffer used to give 10 ps setup slack and 3 ps hold slack. They now give −2 and −1 ps. A second buffer repairs hold but does nothing about the 277 ps arrival on A.
 
@@ -515,6 +527,8 @@ Turn on Stress. This second analysis gives 12 ps later worst arrivals and 4 ps e
 <summary>Enumerate all edits and find the smallest period for both analyses</summary>
 
 Charge one extra area unit per size step and one per buffer. This toy cost counts added area, not actual power. Minimize the period first, then cost. The setup deadline shifts by one picosecond per picosecond of added period. Hold is unchanged.
+
+The constants in `margins` come from the original clock checks. Setup allows $T+20-35-10=T-25$ ps. The first transition must wait until $20+20+5=45$ ps for hold. The `stress` flag selects the original arrivals or their less favorable alternatives.
 
 ```python
 def margins(x, m, period, stress):

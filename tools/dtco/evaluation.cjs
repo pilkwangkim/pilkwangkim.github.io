@@ -87,9 +87,12 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
     controls:[['p','Power limit','전력 한도',6,21,.5,15,'mW'],['f','Frequency target','목표 주파수',1,3,.05,2.5,'GHz']],
     render:(v,ko)=>{
       const [a,b]=pw.map(p=>interp(v.p,p,f)),[c,d]=pw.map(p=>interp(v.f,f,p));
+      const pct=(x,y,up,down)=>Math.abs(x-y)<1e-9?(ko?'같습니다':'unchanged'):
+        (100*Math.abs(y/x-1)).toFixed(1)+'% '+(y>x?up:down);
       return {charts:[pfChart(v.p),pfChart(null,v.f)],
         readout:'A / B : '+a.toFixed(3)+' / '+b.toFixed(3)+' GHz, '+c.toFixed(2)+' / '+d.toFixed(2)+' mW',
-        note:(ko?'A 대비 B의 속도 증가율 ':'Frequency gain of B over A: ')+(100*(b/a-1)).toFixed(1)+(ko?'%, 전력 절감률 ':'%, power saving: ')+(100*(1-d/c)).toFixed(1)+'%.'};
+        note:ko?'전력 한도가 같을 때 B의 주파수는 A와 '+(Math.abs(a-b)<1e-9?'같습니다':'비교해 '+pct(a,b,'높습니다','낮습니다'))+'. 같은 주파수에서 B의 소비 전력은 A와 '+(Math.abs(c-d)<1e-9?'같습니다':'비교해 '+pct(c,d,'많습니다','적습니다'))+'.':
+          'B versus A: frequency at equal power is '+pct(a,b,'higher','lower')+'; power at equal frequency is '+pct(c,d,'higher','lower')+'.'};
     }
   };
 
@@ -209,13 +212,12 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
        caption:['Below zero, X3 wins. In the shaded interval from 13.8 to 15 fF the choice of wire changes the preferred size. The dots mark ties.','0 아래에서는 X3가 더 빠릅니다. 색칠한 13.8~15 fF 구간에서 배선 저항을 바꾸면 순위가 뒤집힙니다. 두 점에서는 각각 X2와 X3의 delay가 같습니다.'],draw:()=>sizeCross()}
     ],
     title:['What should drive the last load?','마지막 gate의 크기는 얼마가 좋을까요?'],
-    lead:['Compare the four sizes with the original 1 kΩ wire and the selected wire. In the X3 − X2 plots, a negative value means X3 is faster than X2.','배선 저항이 1 kΩ일 때와 직접 선택한 값일 때, 네 가지 크기에서 delay가 어떻게 달라지는지 비교해 보세요. X3 − X2가 음수이면 X3가 X2보다 빠릅니다.'],
+    lead:['Shading shows the range of delays across all settings. Compare the original 1 kΩ wire with your selection. Pass and Late refer to the selected wire and the 44 ps budget. A negative X3 − X2 means X3 is faster.','옅은 음영은 load와 배선 저항에 따라 delay가 달라지는 범위입니다. 기존 배선(1 kΩ)과 선택한 배선을 비교해 보세요. 선택한 배선으로 44 ps 안에 신호를 전달하면 Pass, 늦으면 Late로 표시합니다. X3 − X2가 음수이면 X3가 더 빠릅니다.'],
     controls:[['c','Final load','최종 load',4,20,.1,14,'fF'],['r','Wire resistance','배선 저항',.2,1.4,.05,.6,'kΩ']],
-    sharedY:true,
-    render:(v,ko,other=v)=>{
+    render:(v,ko)=>{
       const points=(r,c=v.c)=>[1,2,3,4].map(x=>[x,delay(x,c,r)]);
-      const times=[v,other].flatMap(({r,c})=>[...points(1,c),...points(r,c)]).map(([,t])=>t);
-      const range=[5*Math.floor(Math.min(...times)/5),5*Math.ceil(Math.max(...times)/5)];
+      // All four sizes, both wires and all load settings fit on this axis.
+      const range=[25,75];
       const best=points(v.r).sort((a,b)=>a[1]-b[1])[0],delta=diff(v.c,v.r);
       const ties=points(v.r).filter(([,y])=>Math.abs(y-best[1])<1e-9);
       const ref=diff(v.c,1),shift=delta-ref;
@@ -226,8 +228,16 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
         (ko?'1 kΩ일 때보다 X3 − X2가 '+Math.abs(shift).toFixed(3)+' ps '+(shift<0?'줄었습니다.':'늘었습니다.'):
           'Compared with 1 kΩ, X3 − X2 '+(shift<0?'decreases':'increases')+' by '+Math.abs(shift).toFixed(3)+' ps.');
       const cross=+(12+3*v.r).toFixed(2);
-      return {charts:[plot({x:[1,4],y:range,xticks:[1,2,3,4],xlabel:'Receiver size s',ylabel:'Path delay (ps)',series:[
-        {name:'Original',points:points(1),dots:true,color:blue},{name:'Selected wire',points:points(v.r),dots:true,color:orange,dash:'7 4'}],
+      // A sub-ps difference can occupy less than a pixel on a phone.
+      // Classify the actual delays, not their rounded labels or coordinates.
+      const timing=(X,Y,bottom)=>points(v.r).map(([x,t])=>
+        text(X(x),bottom+57,t<=44?'Pass':'Late',21,t<=44?blue:red,'middle',650)).join('');
+      return {charts:[plot({x:[1,4],y:range,yticks:[25,35,45,55,65,75],height:376,xticks:[1,2,3,4],ylabel:'Path delay (ps) by receiver size',annotate:timing,series:[
+        {points:[...points(1.4,20),...points(.2,4).reverse()],closed:true,shade:'#e8f1f8',width:0},
+        {name:'Original',points:points(1),dots:true,color:blue},{name:'Selected wire',points:points(v.r),dots:true,color:orange,dash:'7 4'},
+        {points:[[1,44],[4,44]],name:'44 ps budget',color:red,dash:'4 4',width:1.8},
+        {name:'Fastest size',points:[],color:red,markerOnly:true},
+        ...[1,2,3,4].map(x=>({color:violet,width:3,points:[[x,delay(x,v.c,1)],[x,delay(x,v.c,v.r)]]}))],
         dots:ties.map(([x,y])=>({x,y,color:red,r:7}))}),sizeCross(v.r,v.c),compare],
         readout:ties.map(([x])=>'X'+x).join(' = ')+' : '+best[1].toFixed(3)+' ps, X3 − X2 : '+(Math.abs(delta)<1e-9?0:delta).toFixed(3)+' ps',
         note:change+(ko?' Load가 '+cross+' fF이면 X2와 X3의 delay가 같고, 이보다 크면 X3가 X2보다 빠릅니다.':
@@ -403,8 +413,14 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
       s.unshift({points:band,closed:true,width:0,shade:'#fff0df'});
       s.push(upper);
     }
-    else if(ids.length<8)s.push(guide(next,55,next,85,red,'Next query'));
-    return gp(s,ids.map(x=>({x,y:exact(x),color:ink,r:5})),initial?[64,80]:undefined);
+    else{
+      s.unshift({points:[...s[0].points,...s[1].points.slice().reverse()],closed:true,width:0,shade:'#ffe5c7'});
+      if(ids.length<8)s.push(guide(next,55,next,85,red,'Next query'));
+      // Reserve the same legend row after the last call, without a ninth query.
+      else s.push({name:'Best observed',points:[],color:red,markerOnly:true});
+    }
+    const best=Math.min(...ids.map(exact));
+    return gp(s,ids.map(x=>({x,y:exact(x),color:ids.length===8&&exact(x)===best?red:ink,r:5})),initial?[64,80]:undefined);
   }
   function hypervolume(){
     const x=t=>63+(t-4)*66,y=t=>266-(t-60)*4;
@@ -432,14 +448,14 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
        caption:['Smaller is better on both axes. The candidate adds 2 mW × 15 ps of dominated area against the same reference.','두 축 모두 값이 작을수록 좋습니다. 같은 기준점에서 새 후보가 추가하는 면적은 2 mW × 15 ps입니다.'],draw:hypervolume}
     ],
     title:['Where would you spend the next call?','다음에는 어느 설정을 평가할까요?'],
-    lead:['Black dots have been evaluated. Step through the query order or change the weight to replay the search. The lower plot reveals the benchmark for review.','검은 점은 이미 평가한 설정입니다. 평가 횟수를 늘리거나 가중치를 바꿔 탐색 순서를 비교해 보세요. 아래 그래프는 확인용 전체 곡선입니다.'],
+    lead:['Start with three observations and raise the weight. The shaded gap is weight × predicted standard deviation, not a gain in circuit speed. The dashed score picks the next setting. The lower plot reveals the actual delays for comparison.','처음 세 곳만 평가한 상태에서 가중치를 높여 보세요. 음영의 폭은 예측한 표준편차에 가중치를 곱한 값입니다. 그만큼 회로가 빨라졌다는 뜻은 아닙니다. 점선으로 표시한 점수로 다음 후보를 고릅니다. 아래 그래프에서 그 후보의 실제 delay를 확인해 보세요.'],
     controls:[['n','Calls completed','평가 횟수',3,8,1,4],['w','Exploration weight','탐색 가중치',0,3,.25,2]],
     render:(v,ko)=>{
       const ids=[0,20,40];
       while(ids.length<v.n)ids.push(posterior(ids,v.w).next);
       const {next}=posterior(ids,v.w),best=Math.min(...ids.map(exact));
       if(ids.length===8)return {
-        charts:[prediction(ids,v.w),gp([series(exact,'Full evaluator',muted)],ids.map(x=>({x,y:exact(x),color:exact(x)===best?red:ink})))],
+        charts:[prediction(ids,v.w),gp([series(exact,'Full evaluator',muted),{name:'Best observed',points:[],color:red,markerOnly:true}],ids.map(x=>({x,y:exact(x),color:exact(x)===best?red:ink})))],
         readout:(ko?'최종 최단 delay: ':'Best after 8 calls: ')+best.toFixed(3)+' ps, x = '+ids.find(x=>exact(x)===best),
         note:(ko?'평가 순서: ':'Query order: ')+ids.join(' → ')};
       return {charts:[prediction(ids,v.w),gp([series(exact,'Full evaluator',muted),guide(next,55,next,85,red,'Next query')],ids.map(x=>({x,y:exact(x),color:ink})))],

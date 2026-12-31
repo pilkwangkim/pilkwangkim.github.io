@@ -36,6 +36,11 @@ layout: compress
     {% capture labs_head %}<link rel="stylesheet" href="{{ '/assets/css/article-labs.css' | relative_url }}?v={{ site.data.article_labs_version }}">{% for bundle in page.interactive_labs %}{% assign lab_stylesheet = site.data.article_lab_stylesheets[bundle] %}{% if lab_stylesheet %}<link rel="stylesheet" href="{{ lab_stylesheet | relative_url }}?v={{ site.data.article_lab_bundle_versions[bundle] }}">{% endif %}{% endfor %}</head>{% endcapture %}
     {% assign rendered_head = rendered_head | replace: '</head>', labs_head %}
   {% endif %}
+  {% assign standalone_lab = site.data.standalone_labs[page.interactive] %}
+  {% if standalone_lab %}
+    {% capture standalone_head %}{% for stylesheet in standalone_lab.styles %}<link rel="stylesheet" href="{{ stylesheet | relative_url }}?v={{ standalone_lab.version }}">{% endfor %}</head>{% endcapture %}
+    {% assign rendered_head = rendered_head | replace: '</head>', standalone_head %}
+  {% endif %}
   {{ rendered_head | replace: theme_css_original, theme_css_versioned }}
 
   <body lang="{{ lang }}">
@@ -105,6 +110,9 @@ layout: compress
     {% endfor %}
 
     {% include_cached search-loader.html lang=lang %}
+    {% for script in standalone_lab.scripts %}
+      <script defer src="{{ script | relative_url }}?v={{ standalone_lab.version }}"></script>
+    {% endfor %}
     {% if page.series == 'dtco-from-scratch' %}
       {% for dtco_asset in site.data.dtco.scripts %}
         <script defer src="{{ dtco_asset | relative_url }}?v={{ site.data.dtco.version }}"></script>

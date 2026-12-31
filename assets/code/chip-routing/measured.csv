@@ -1,0 +1,4 @@
+case,die_width_um,die_height_um,core_width_um,core_height_um,def_signal_um,def_clock_um,dpl_utilization_pct,last_legalized_hpwl_um,drt_wirelength_um,drt_vias,grt_resource,grt_demand,grt_usage_pct,grt_total_congestion,final_drt_violations,worst_max_slack_ps,tns_max_ps,flow_ms
+large,100.13,100.8,80.18,79.8,4498.81,352.875,9.3,4183.62,4851,2164,44228,1686,3.81,0,0,-25.97,-245.53,6413
+medium,78.09,79.8,58.14,58.8,3818.985,319.68,17.5,3578.42,4138,2204,27026,1445,5.35,0,0,-24.14,-215.16,6712
+small,66.12,67.2,46.17,46.2,3826.44,304.87,27.7,3148.96,4131,2201,18984,1539,8.11,0,0,-24.93,-227.32,7491

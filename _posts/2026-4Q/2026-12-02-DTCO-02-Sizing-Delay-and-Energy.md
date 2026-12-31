@@ -42,7 +42,7 @@ The first inverter must stay small: the circuit issuing the command can drive on
 
 ### Which wire gets charged by which transistor?
 
-Read the upper drawing from left to right. A triangle ending in a small circle is an inverter; the circle means that the logic value flips. A *logic gate* is a circuit like this one. A *MOS gate* is the electrode of a transistor. On the intermediate wire, the difference matters: one logic gate here presents **two** MOS gates, one on each transistor.
+Read the upper drawing from left to right. A triangle ending in a small circle is an inverter; the circle means that the logic value flips. A *logic gate* is a circuit like this one. A *MOS gate* is the electrode of a transistor. Here the first inverter drives one logic gate, the second inverter. Charging its input means charging **two** MOS gate electrodes connected to the same wire.
 
 Start with enable low. The first PMOS holds the intermediate wire high. That turns on the second NMOS, keeping the row low. Now raise enable. The first NMOS discharges the intermediate wire. As its voltage falls the second PMOS turns on, charging the row **from its own supply connection**. Charge for the row never has to pass through the first inverter.
 
@@ -89,7 +89,9 @@ Suppose the switch inputs together present $64C_0$. This specifies their total c
 
 For the first stage the external load is the input of the second, or $sC_0$. Dividing by its own input capacitance gives $h_1=s$. The second stage drives the row, so $h_2=64/s$.
 
-The time spent waiting for the intermediate wire counts toward the deadline even though that wire never leaves the buffer. We add the two delays by treating each input as a step at its midpoint crossing. This ignores the effect of the first output's **slew**, the time it takes to traverse a specified voltage range, on the next delay. For now take the same effective resistance for a rising or falling output. The total delay in units of $\tau$ is
+Start the clock when the buffer input crosses half the supply. Record the same crossing on the intermediate wire, then at the output. Adding the intervals gives the total delay exactly: the end of the first interval is the start of the second.
+
+The approximation comes in estimating each interval. We replace each input waveform by a step at its midpoint crossing. This neglects the effect of **slew** on the next gate’s delay. Slew is the time a signal takes to traverse a specified voltage range. For now take the same effective resistance for a rising or falling output. The total delay in units of $\tau$ is
 
 $$
 D(s)=(1+s)+(1+64/s).
@@ -108,7 +110,7 @@ $$
 
 A physical size is positive. The right side cannot be negative and it vanishes only at $s=8$. The minimum is fairly flat: at $s=7$ the penalty is only $1/7$ of a time unit. If the smaller gate clears the timing requirement, a small delay penalty may be worth the area saved.
 
-Select the three sizes below with the load set to $64$. Watch the two colored parts of the bar trade places. Now reduce the load to $16$. Which size balances them? The optimum has moved to $s=4$: a bigger driver would save too little time on the smaller row.
+Select the three sizes below with the load set to $64$. As you enlarge the second inverter, the first stage takes longer and the second gets faster. Follow the point on the total-delay curve. Now reduce the load to $16$. Only the second stage benefits from the smaller load. Which size now balances the two delays? The optimum has moved to $s=4$: a bigger driver would save too little time on the smaller row.
 
 For the original row the quickest buffer takes $18\tau$. Does it meet the deadline? If $\tau=5$ ps, all three candidates qualify. If $\tau=6$ ps, only the middle one does. We need a measurement of $\tau$ in picoseconds. We also need to test the assumption that the two directions take equally long.
 
@@ -224,7 +226,7 @@ Compare A and B on the timeline. B first **falls** at $8$ ps. Its first **rise**
 
 Comparing rising edges tells us how far apart those events occur within a cycle. One period corresponds to $360^\circ$, so the rise at B comes $360^\circ\times60/100=216^\circ$ later in this cycle than the rise at A. That is a **phase** comparison. When the widths of the pulses differ, using their falling edges can give a different offset.
 
-For the row design, keep a second reading along with the frequency. The **duty cycle** is the fraction of the period spent high: $48\%$ at A. The period tells us the *sum* of the two gate delays. The high time and low time differ by just **one fall in place of one rise**. This gives their difference. The two readings together carry information that the frequency alone discards.
+For the row design, keep a second reading along with the frequency. The **duty cycle** is the fraction of the period spent high: $48\%$ at A. The period tells us the *sum* of the two gate delays. With identical stages and a single traveling transition, all but one delay on each trip cancel when we subtract the low time from the high time. What remains is **one falling delay minus one rising delay**. The two readings together carry information that the frequency alone discards.
 
 ### A faster NMOS can leave the period unchanged
 
@@ -294,7 +296,7 @@ A ring with replica loads tests a different question. Add three identical receiv
 
 Return to the five-stage ring and suppose it really is FO1 at every stage, with negligible wire and readout capacitance. Use the same unit inverters, voltage and temperature as in the row buffer. Assume as before that $p=1$. Each stage then has one unit of external load and one of local drain capacitance. Its delay is **two** time units, not one.
 
-A frequency of $10$ GHz implies a mean stage delay of $10$ ps, hence a mean time unit of $5$ ps. A symmetric model would give $22\times5=110$ ps for the small and large candidates, and $18\times5=90$ ps for the middle one. On that evidence all three would pass. But the duty cycle already told us the delays are asymmetric.
+A frequency of $10$ GHz implies a mean stage delay of $10$ ps, hence a mean time unit of $5$ ps. A symmetric model would give $22\times5=110$ ps for the small and large candidates, and $18\times5=90$ ps for the middle one. On that evidence all three would pass. But the duty cycle already told us the delays are asymmetric. For the smallest buffer, the slow rise takes 122 ps and the fast fall takes 98 ps. Their average hides a missed deadline.
 
 <details markdown="1">
 <summary>Use both readings to predict the two delays of the buffer</summary>
@@ -390,7 +392,7 @@ Yes. Pairs $(6,14)$ and $(12,8)$ in ps have identical sums. For identical stages
 
 </details>
 
-The counter tells us **when**, not **how much**. In particular, the small and large buffers have identical mean delays. Do they draw the same energy for an enable pulse?
+A frequency counter tells us how often the ring switches. It cannot tell us how much charge the supply delivers on each cycle. Back at the row, the small and large buffers have identical mean delays. Do they draw the same energy for an enable pulse?
 
 ## How much energy does a pulse cost?
 {: #unit-07 }
@@ -448,7 +450,7 @@ Return to the two wires. Keep $p=1$ and set $C_0=1$ fF. For this estimate, treat
 | Intermediate | $1$ | $s$ | $1+s$ |
 | Row | $s$ | $64$ | $s+64$ |
 
-At $0.8$ V the two stages together draw $(65+2s)\times0.8^2$ fJ per pulse. The size appears **twice**: once at the gate electrodes of the second inverter and again at its drains. The fixed row accounts for most of the energy at small sizes.
+At $0.8$ V the two stages together draw $(65+2s)\times0.8^2$ fJ per pulse. The fixed part covers the first inverter’s drains and the row. The second inverter’s size appears **twice**: once at the gate electrodes of the second inverter and again at its drains. The fixed row accounts for most of the energy at small sizes.
 
 | Size | On (ps) | Off (ps) | Energy (fJ) |
 | ---: | ---: | ---: | ---: |
@@ -553,7 +555,7 @@ At $0.5$ V the circuit finishes $0.8$ billion operations per second at $2.5$ fJ 
 
 {% include dtco/experiment.html lab="07" %}
 
-Try setting leakage to zero first. The energy curve is then just a rising parabola. Restore $2$ µA and look at its left end. The vertical gap between the curves is the energy spent waiting for one operation to finish. At $0.5$ V the two contributions happen to match: $1.25$ fJ to switch and $1.25$ fJ in leakage. Equality by itself is not a rule for finding the minimum. Use the code to test the voltages allowed by the control, then impose the speed requirement.
+Try setting leakage to zero first. The energy curve is then just a rising parabola. Restore $2$ µA. The switching curve stays put, but the gap to the total grows especially large at low voltage, where each operation takes longer. The vertical gap between the curves is the energy lost to leakage during one operation. At $0.5$ V the two contributions happen to match: $1.25$ fJ to switch and $1.25$ fJ in leakage. Equality by itself is not a rule for finding the minimum. Use the code to test the voltages allowed by the control, then impose the speed requirement.
 
 Real leakage changes with voltage, temperature and logic state. Holding it fixed here isolates the effect of time. To predict an operating point, replace the assumed leakage current and speed limit with [circuit power and delay models](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2001/ERL-01-13.pdf) for the same design.
 

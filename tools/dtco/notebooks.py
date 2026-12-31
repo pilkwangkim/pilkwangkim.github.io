@@ -70,9 +70,16 @@ def chapter(post, key, lang, title, body):
         s = s.strip()
         if s.startswith("```python"):
             code = s.split("\n", 1)[1][:-3].rstrip()
-            output = StringIO()
+            # A reader may copy just this block from a folded section. It must
+            # work both alone and after the preceding cells, with the same answer.
+            program = compile(code, f"{post.name}: unit {key}, block {count+1}", "exec")
+            isolated, output = StringIO(), StringIO()
+            with redirect_stdout(isolated):
+                exec(program, {"__name__": "__main__"})
             with redirect_stdout(output):
-                exec(compile(code, post.name, "exec"), env)
+                exec(program, env)
+            if isolated.getvalue() != output.getvalue():
+                raise ValueError(f"{program.co_filename}: result depends on cell order")
             count += 1
             results = [nb.v4.new_output("stream", name="stdout", text=output.getvalue())] if output.getvalue() else []
             add(nb.v4.new_code_cell(code, execution_count=count, outputs=results))

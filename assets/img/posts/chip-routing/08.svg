@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="604" viewBox="0 0 560 604" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="604" fill="#fff"/>
+<title>Two requests for one worker or one routing edge</title>
+<defs>
+<pattern id="blocked" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#e0e6eb" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#8799a8" stroke-width="2"/>
+</pattern>
+<pattern id="conflict" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#feeef2" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#ad2949" stroke-width="2"/>
+</pattern>
+<pattern id="vmetal" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#ffebd6" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="2"/>
+</pattern>
+</defs>
+<text x="22" y="34" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">(a) Assignment</text>
+<text x="530" y="34" fill="#ad2949" text-anchor="end" font-size="21" font-weight="500">Same worker</text>
+<text x="260" y="82" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">Kim</text>
+<text x="387" y="82" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">Lee</text>
+<text x="166" y="137" fill="#465e71" text-anchor="end" font-size="21" font-weight="500">Task A</text>
+<rect x="196" y="99" width="127" height="61" rx="0" fill="#fff1f4" stroke="#d2dde6" stroke-width="1.6"/>
+<rect x="323" y="99" width="127" height="61" rx="0" fill="#fff" stroke="#d2dde6" stroke-width="1.6"/>
+<circle cx="260" cy="129" r="12" fill="#155997" stroke="none" stroke-width="1.5"/>
+<text x="166" y="198" fill="#465e71" text-anchor="end" font-size="21" font-weight="500">Task B</text>
+<rect x="196" y="160" width="127" height="61" rx="0" fill="#fff1f4" stroke="#d2dde6" stroke-width="1.6"/>
+<rect x="323" y="160" width="127" height="61" rx="0" fill="#fff" stroke="#d2dde6" stroke-width="1.6"/>
+<path d="M260 177l13 13 -13 13 -13 -13Z" fill="#b34e13" stroke-linejoin="round" stroke="#b34e13" stroke-width="1"/>
+<rect x="196" y="99" width="127" height="122" fill="none" stroke="#ad2949" stroke-width="2" stroke-dasharray="6 5"/>
+<line x1="24" y1="252" x2="536" y2="252" stroke="#d2dde6" stroke-width="2"/>
+<text x="22" y="292" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">(b) Routing</text>
+<text x="530" y="292" fill="#ad2949" text-anchor="end" font-size="21" font-weight="500">Same edge</text>
+<line x1="130" y1="441" x2="190" y2="441" stroke="#d2dde6" stroke-width="4.32"/>
+<line x1="190" y1="441" x2="250" y2="441" stroke="#d2dde6" stroke-width="4.32"/>
+<line x1="250" y1="441" x2="310" y2="441" stroke="#d2dde6" stroke-width="4.32"/>
+<line x1="310" y1="441" x2="370" y2="441" stroke="#d2dde6" stroke-width="4.32"/>
+<line x1="370" y1="441" x2="430" y2="441" stroke="#d2dde6" stroke-width="4.32"/>
+<line x1="190" y1="441" x2="190" y2="381" stroke="#d2dde6" stroke-width="4.32"/>
+<line x1="190" y1="381" x2="190" y2="321" stroke="#d2dde6" stroke-width="4.32"/>
+<line x1="190" y1="321" x2="250" y2="321" stroke="#d2dde6" stroke-width="4.32"/>
+<line x1="250" y1="321" x2="310" y2="321" stroke="#d2dde6" stroke-width="4.32"/>
+<line x1="310" y1="321" x2="370" y2="321" stroke="#d2dde6" stroke-width="4.32"/>
+<line x1="370" y1="321" x2="370" y2="381" stroke="#d2dde6" stroke-width="4.32"/>
+<line x1="370" y1="381" x2="370" y2="441" stroke="#d2dde6" stroke-width="4.32"/>
+<line x1="250" y1="561" x2="250" y2="501" stroke="#d2dde6" stroke-width="4.32"/>
+<line x1="250" y1="501" x2="250" y2="441" stroke="#d2dde6" stroke-width="4.32"/>
+<line x1="310" y1="441" x2="310" y2="501" stroke="#d2dde6" stroke-width="4.32"/>
+<line x1="310" y1="501" x2="310" y2="561" stroke="#d2dde6" stroke-width="4.32"/>
+<polyline points="130,441 190,441 250,441 310,441 370,441 430,441" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="9"/>
+<polyline points="250,561 250,501 250,441 310,441 310,501 310,561" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="9"/>
+<rect x="250" y="432" width="60" height="18" rx="0" fill="url(#conflict)" stroke="#ad2949" stroke-width="1.5"/>
+<circle cx="130" cy="441" r="20" fill="#155997" stroke="none" stroke-width="1.5"/>
+<text x="130" y="447.46" fill="#fff" text-anchor="middle" font-size="19" font-weight="700">A1</text>
+<circle cx="190" cy="441" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<text x="190" y="475.2" fill="#162e43" text-anchor="middle" font-size="20" font-weight="700">X</text>
+<circle cx="250" cy="441" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<text x="250" y="422.95" fill="#162e43" text-anchor="middle" font-size="20" font-weight="700">U</text>
+<circle cx="310" cy="441" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<text x="310" y="422.95" fill="#162e43" text-anchor="middle" font-size="20" font-weight="700">V</text>
+<circle cx="370" cy="441" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<text x="370" y="475.2" fill="#162e43" text-anchor="middle" font-size="20" font-weight="700">Y</text>
+<circle cx="430" cy="441" r="20" fill="#155997" stroke="none" stroke-width="1.5"/>
+<text x="430" y="447.46" fill="#fff" text-anchor="middle" font-size="19" font-weight="700">A2</text>
+<circle cx="190" cy="381" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<circle cx="190" cy="321" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<circle cx="250" cy="321" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<circle cx="310" cy="321" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<circle cx="370" cy="321" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<circle cx="370" cy="381" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<path d="M250 536.2l24.8 24.8 -24.8 24.8 -24.8 -24.8Z" fill="#b34e13" stroke-linejoin="round" stroke="#b34e13" stroke-width="1"/>
+<text x="250" y="567.46" fill="#fff" text-anchor="middle" font-size="19" font-weight="700">B1</text>
+<circle cx="250" cy="501" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<circle cx="310" cy="501" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<path d="M310 536.2l24.8 24.8 -24.8 24.8 -24.8 -24.8Z" fill="#b34e13" stroke-linejoin="round" stroke="#b34e13" stroke-width="1"/>
+<text x="310" y="567.46" fill="#fff" text-anchor="middle" font-size="19" font-weight="700">B2</text>
+</svg>

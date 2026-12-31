@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="480" viewBox="0 0 560 480" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="480" fill="#fff"/>
+<title>Moving a second 20 fF load across the wire resistor changes its delay contribution.</title>
+<text x="20" y="30" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">(a) Near tap</text>
+<text x="325" y="30" fill="#162e43" text-anchor="end" font-size="22" font-weight="700">Elmore: 4 ps</text>
+<text x="348" y="30" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">+</text>
+<text x="393" y="30" fill="#155997" text-anchor="middle" font-size="22" font-weight="700">4 ps</text>
+<text x="430" y="30" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">= 8 ps</text>
+<line x1="44" y1="97" x2="44" y2="118" stroke="#162e43" stroke-width="3"/>
+<circle cx="44" cy="139" r="21" fill="#fff" stroke="#162e43" stroke-width="3"/>
+<polyline points="31,148 44,148 44,130 57,130" fill="none" stroke-linejoin="round" stroke="#162e43" stroke-width="3"/>
+<line x1="44" y1="160" x2="44" y2="177" stroke="#162e43" stroke-width="3"/>
+<line x1="29" y1="177" x2="59" y2="177" stroke="#162e43" stroke-width="2.7"/>
+<line x1="34" y1="183" x2="54" y2="183" stroke="#162e43" stroke-width="2.7"/>
+<line x1="39" y1="189" x2="49" y2="189" stroke="#162e43" stroke-width="2.7"/>
+<text x="44" y="218" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Step</text>
+<polyline points="44,97 92,97 97.5,87 106.5,107 115.5,87 124.5,107 133.5,87 142.5,107 148,97 196,97" fill="none" stroke-linejoin="round" stroke="#162e43" stroke-width="3.1"/>
+<text x="120" y="74" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Driver 100 Ω</text>
+<polyline points="196,97 246,97 251.5,87 260.5,107 269.5,87 278.5,107 287.5,87 296.5,107 302,97 352,97" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="3.1"/>
+<text x="274" y="74" fill="#155997" text-anchor="middle" font-size="22" font-weight="700">Wire 200 Ω</text>
+<line x1="352" y1="97" x2="484" y2="97" stroke="#162e43" stroke-width="3"/>
+<line x1="484" y1="97" x2="484" y2="81" stroke="#162e43" stroke-width="3"/>
+<circle cx="484" cy="76" r="5" fill="#fff" stroke="#162e43" stroke-width="2.7"/>
+<text x="484" y="61" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Out</text>
+<circle cx="196" cy="97" r="5" fill="#b34e13" stroke="none" stroke-width="1.5"/>
+<line x1="196" y1="97" x2="196" y2="134" stroke="#b34e13" stroke-width="3"/>
+<line x1="178" y1="134" x2="214" y2="134" stroke="#b34e13" stroke-width="3.6"/>
+<line x1="178" y1="144" x2="214" y2="144" stroke="#b34e13" stroke-width="3.6"/>
+<line x1="196" y1="144" x2="196" y2="177" stroke="#b34e13" stroke-width="3"/>
+<line x1="181" y1="177" x2="211" y2="177" stroke="#162e43" stroke-width="2.7"/>
+<line x1="186" y1="183" x2="206" y2="183" stroke="#162e43" stroke-width="2.7"/>
+<line x1="191" y1="189" x2="201" y2="189" stroke="#162e43" stroke-width="2.7"/>
+<text x="196" y="218" fill="#b34e13" text-anchor="middle" font-size="22" font-weight="700">Extra 20 fF</text>
+<circle cx="484" cy="97" r="5" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<line x1="484" y1="97" x2="484" y2="134" stroke="#162e43" stroke-width="3"/>
+<line x1="466" y1="134" x2="502" y2="134" stroke="#162e43" stroke-width="3.6"/>
+<line x1="466" y1="144" x2="502" y2="144" stroke="#162e43" stroke-width="3.6"/>
+<line x1="484" y1="144" x2="484" y2="177" stroke="#162e43" stroke-width="3"/>
+<line x1="469" y1="177" x2="499" y2="177" stroke="#162e43" stroke-width="2.7"/>
+<line x1="474" y1="183" x2="494" y2="183" stroke="#162e43" stroke-width="2.7"/>
+<line x1="479" y1="189" x2="489" y2="189" stroke="#162e43" stroke-width="2.7"/>
+<text x="484" y="218" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Load 20 fF</text>
+<line x1="18" y1="240" x2="542" y2="240" stroke="#d2dde6" stroke-width="1.6"/>
+<text x="20" y="270" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">(b) Far tap</text>
+<text x="325" y="270" fill="#162e43" text-anchor="end" font-size="22" font-weight="700">Elmore: 4 ps</text>
+<text x="348" y="270" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">+</text>
+<text x="393" y="270" fill="#155997" text-anchor="middle" font-size="22" font-weight="700">8 ps</text>
+<text x="430" y="270" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">= 12 ps</text>
+<line x1="44" y1="337" x2="44" y2="358" stroke="#162e43" stroke-width="3"/>
+<circle cx="44" cy="379" r="21" fill="#fff" stroke="#162e43" stroke-width="3"/>
+<polyline points="31,388 44,388 44,370 57,370" fill="none" stroke-linejoin="round" stroke="#162e43" stroke-width="3"/>
+<line x1="44" y1="400" x2="44" y2="417" stroke="#162e43" stroke-width="3"/>
+<line x1="29" y1="417" x2="59" y2="417" stroke="#162e43" stroke-width="2.7"/>
+<line x1="34" y1="423" x2="54" y2="423" stroke="#162e43" stroke-width="2.7"/>
+<line x1="39" y1="429" x2="49" y2="429" stroke="#162e43" stroke-width="2.7"/>
+<text x="44" y="458" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Step</text>
+<polyline points="44,337 92,337 97.5,327 106.5,347 115.5,327 124.5,347 133.5,327 142.5,347 148,337 196,337" fill="none" stroke-linejoin="round" stroke="#162e43" stroke-width="3.1"/>
+<text x="120" y="314" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Driver 100 Ω</text>
+<polyline points="196,337 246,337 251.5,327 260.5,347 269.5,327 278.5,347 287.5,327 296.5,347 302,337 352,337" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="3.1"/>
+<text x="274" y="314" fill="#155997" text-anchor="middle" font-size="22" font-weight="700">Wire 200 Ω</text>
+<line x1="352" y1="337" x2="484" y2="337" stroke="#162e43" stroke-width="3"/>
+<line x1="484" y1="337" x2="484" y2="321" stroke="#162e43" stroke-width="3"/>
+<circle cx="484" cy="316" r="5" fill="#fff" stroke="#162e43" stroke-width="2.7"/>
+<text x="484" y="301" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Out</text>
+<circle cx="352" cy="337" r="5" fill="#b34e13" stroke="none" stroke-width="1.5"/>
+<line x1="352" y1="337" x2="352" y2="374" stroke="#b34e13" stroke-width="3"/>
+<line x1="334" y1="374" x2="370" y2="374" stroke="#b34e13" stroke-width="3.6"/>
+<line x1="334" y1="384" x2="370" y2="384" stroke="#b34e13" stroke-width="3.6"/>
+<line x1="352" y1="384" x2="352" y2="417" stroke="#b34e13" stroke-width="3"/>
+<line x1="337" y1="417" x2="367" y2="417" stroke="#162e43" stroke-width="2.7"/>
+<line x1="342" y1="423" x2="362" y2="423" stroke="#162e43" stroke-width="2.7"/>
+<line x1="347" y1="429" x2="357" y2="429" stroke="#162e43" stroke-width="2.7"/>
+<text x="352" y="458" fill="#b34e13" text-anchor="middle" font-size="22" font-weight="700">Extra 20 fF</text>
+<circle cx="484" cy="337" r="5" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<line x1="484" y1="337" x2="484" y2="374" stroke="#162e43" stroke-width="3"/>
+<line x1="466" y1="374" x2="502" y2="374" stroke="#162e43" stroke-width="3.6"/>
+<line x1="466" y1="384" x2="502" y2="384" stroke="#162e43" stroke-width="3.6"/>
+<line x1="484" y1="384" x2="484" y2="417" stroke="#162e43" stroke-width="3"/>
+<line x1="469" y1="417" x2="499" y2="417" stroke="#162e43" stroke-width="2.7"/>
+<line x1="474" y1="423" x2="494" y2="423" stroke="#162e43" stroke-width="2.7"/>
+<line x1="479" y1="429" x2="489" y2="429" stroke="#162e43" stroke-width="2.7"/>
+<text x="484" y="458" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Load 20 fF</text>
+</svg>

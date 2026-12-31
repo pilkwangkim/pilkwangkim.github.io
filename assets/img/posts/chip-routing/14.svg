@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="378" viewBox="0 0 560 378" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="378" fill="#fff"/>
+<title>Uniform wire with three lumped sections and a separate load</title>
+<defs>
+<pattern id="blocked" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#e0e6eb" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#8799a8" stroke-width="2"/>
+</pattern>
+<pattern id="conflict" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#feeef2" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#ad2949" stroke-width="2"/>
+</pattern>
+<pattern id="vmetal" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#ffebd6" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="2"/>
+</pattern>
+</defs>
+<text x="22" y="34" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">(a) Route A: no vias</text>
+<rect x="44" y="94" width="468" height="12" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<text x="278" y="78" fill="#155997" text-anchor="middle" font-size="21" font-weight="500">lower wire</text>
+<line x1="19" y1="157" x2="541" y2="157" stroke="#d2dde6" stroke-width="1.5"/>
+<polyline points="45,217 64,217 66.5,209 73.5,225 80.5,209 87.5,225 94.5,209 101.5,225 104,217 123,217" fill="none" stroke-linejoin="round" stroke="#162e43" stroke-width="2.7"/>
+<text x="80" y="194" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">R</text>
+<text x="89" y="199" fill="#162e43" text-anchor="start" font-size="16" font-weight="700">d</text>
+<line x1="123" y1="217" x2="193" y2="217" stroke="#162e43" stroke-width="2.7"/>
+<polyline points="193,217 212.5,217 215,209 222,225 229,209 236,225 243,209 250,225 252.5,217 272,217" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="2.7"/>
+<text x="232.5" y="194" fill="#155997" text-anchor="middle" font-size="21" font-weight="700">rL/3</text>
+<line x1="272" y1="217" x2="272" y2="262" stroke="#155997" stroke-width="2.7"/>
+<line x1="258" y1="262" x2="286" y2="262" stroke="#155997" stroke-width="3"/>
+<line x1="258" y1="271" x2="286" y2="271" stroke="#155997" stroke-width="3"/>
+<line x1="272" y1="271" x2="272" y2="309" stroke="#155997" stroke-width="2.7"/>
+<line x1="258" y1="309" x2="286" y2="309" stroke="#162e43" stroke-width="2.7"/>
+<line x1="263" y1="315" x2="281" y2="315" stroke="#162e43" stroke-width="2.7"/>
+<line x1="268" y1="321" x2="276" y2="321" stroke="#162e43" stroke-width="2.7"/>
+<text x="272" y="354" fill="#155997" text-anchor="middle" font-size="21" font-weight="700">cL/3</text>
+<circle cx="272" cy="217" r="4.5" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<polyline points="272,217 291.5,217 294,209 301,225 308,209 315,225 322,209 329,225 331.5,217 351,217" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="2.7"/>
+<text x="311.5" y="194" fill="#155997" text-anchor="middle" font-size="21" font-weight="700">rL/3</text>
+<line x1="351" y1="217" x2="351" y2="262" stroke="#155997" stroke-width="2.7"/>
+<line x1="337" y1="262" x2="365" y2="262" stroke="#155997" stroke-width="3"/>
+<line x1="337" y1="271" x2="365" y2="271" stroke="#155997" stroke-width="3"/>
+<line x1="351" y1="271" x2="351" y2="309" stroke="#155997" stroke-width="2.7"/>
+<line x1="337" y1="309" x2="365" y2="309" stroke="#162e43" stroke-width="2.7"/>
+<line x1="342" y1="315" x2="360" y2="315" stroke="#162e43" stroke-width="2.7"/>
+<line x1="347" y1="321" x2="355" y2="321" stroke="#162e43" stroke-width="2.7"/>
+<text x="351" y="354" fill="#155997" text-anchor="middle" font-size="21" font-weight="700">cL/3</text>
+<circle cx="351" cy="217" r="4.5" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<polyline points="351,217 370.5,217 373,209 380,225 387,209 394,225 401,209 408,225 410.5,217 430,217" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="2.7"/>
+<text x="390.5" y="194" fill="#155997" text-anchor="middle" font-size="21" font-weight="700">rL/3</text>
+<line x1="430" y1="217" x2="430" y2="262" stroke="#155997" stroke-width="2.7"/>
+<line x1="416" y1="262" x2="444" y2="262" stroke="#155997" stroke-width="3"/>
+<line x1="416" y1="271" x2="444" y2="271" stroke="#155997" stroke-width="3"/>
+<line x1="430" y1="271" x2="430" y2="309" stroke="#155997" stroke-width="2.7"/>
+<line x1="416" y1="309" x2="444" y2="309" stroke="#162e43" stroke-width="2.7"/>
+<line x1="421" y1="315" x2="439" y2="315" stroke="#162e43" stroke-width="2.7"/>
+<line x1="426" y1="321" x2="434" y2="321" stroke="#162e43" stroke-width="2.7"/>
+<text x="430" y="354" fill="#155997" text-anchor="middle" font-size="21" font-weight="700">cL/3</text>
+<circle cx="430" cy="217" r="4.5" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<line x1="430" y1="217" x2="508" y2="217" stroke="#162e43" stroke-width="2.7"/>
+<line x1="508" y1="217" x2="508" y2="262" stroke="#162e43" stroke-width="2.7"/>
+<line x1="494" y1="262" x2="522" y2="262" stroke="#162e43" stroke-width="3"/>
+<line x1="494" y1="271" x2="522" y2="271" stroke="#162e43" stroke-width="3"/>
+<line x1="508" y1="271" x2="508" y2="309" stroke="#162e43" stroke-width="2.7"/>
+<line x1="494" y1="309" x2="522" y2="309" stroke="#162e43" stroke-width="2.7"/>
+<line x1="499" y1="315" x2="517" y2="315" stroke="#162e43" stroke-width="2.7"/>
+<line x1="504" y1="321" x2="512" y2="321" stroke="#162e43" stroke-width="2.7"/>
+<text x="504" y="354" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">C</text>
+<text x="513" y="359" fill="#162e43" text-anchor="start" font-size="16" font-weight="700">L</text>
+<circle cx="508" cy="217" r="4.5" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<line x1="45" y1="217" x2="45" y2="246" stroke="#162e43" stroke-width="2.7"/>
+<circle cx="45" cy="266" r="20" fill="#fff" stroke="#162e43" stroke-width="2.7"/>
+<path d="M32,273 H44 V257 H58" fill="none" stroke-linejoin="round" stroke="#162e43" stroke-width="2.5"/>
+<line x1="45" y1="286" x2="45" y2="309" stroke="#162e43" stroke-width="2.7"/>
+<line x1="31" y1="309" x2="59" y2="309" stroke="#162e43" stroke-width="2.7"/>
+<line x1="36" y1="315" x2="54" y2="315" stroke="#162e43" stroke-width="2.7"/>
+<line x1="41" y1="321" x2="49" y2="321" stroke="#162e43" stroke-width="2.7"/>
+<text x="37" y="354" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">V</text>
+<text x="46" y="359" fill="#162e43" text-anchor="start" font-size="16" font-weight="700">in</text>
+<line x1="508" y1="217" x2="508" y2="200" stroke="#162e43" stroke-width="2.7"/>
+<circle cx="508" cy="196" r="4" fill="#fff" stroke="#162e43" stroke-width="2"/>
+<text x="502" y="184" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">V</text>
+<text x="511" y="189" fill="#162e43" text-anchor="start" font-size="16" font-weight="700">out</text>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="459" viewBox="0 0 560 459" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="459" fill="#fff"/>
+<title>Ties at four and eight bound the interval where only A detours</title>
+<defs>
+<pattern id="blocked" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#e0e6eb" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#8799a8" stroke-width="2"/>
+</pattern>
+<pattern id="conflict" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#feeef2" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#ad2949" stroke-width="2"/>
+</pattern>
+<pattern id="vmetal" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#ffebd6" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="2"/>
+</pattern>
+</defs>
+<text x="22" y="32" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">Path cost</text>
+<text x="326" y="72" fill="#13695f" text-anchor="middle" font-size="22" font-weight="700">4 &lt; p &lt; 8</text>
+<rect x="238" y="86" width="176" height="274" rx="0" fill="#d9f1ec" stroke="none" stroke-width="1.6"/>
+<line x1="62" y1="360" x2="502" y2="360" stroke="#d2dde6" stroke-width="1.4"/>
+<text x="44" y="367" fill="#465e71" text-anchor="end" font-size="21" font-weight="500">5</text>
+<line x1="62" y1="308" x2="502" y2="308" stroke="#d2dde6" stroke-width="1.4"/>
+<text x="44" y="315" fill="#465e71" text-anchor="end" font-size="21" font-weight="500">7</text>
+<line x1="62" y1="256" x2="502" y2="256" stroke="#d2dde6" stroke-width="1.4"/>
+<text x="44" y="263" fill="#465e71" text-anchor="end" font-size="21" font-weight="500">9</text>
+<line x1="62" y1="204" x2="502" y2="204" stroke="#d2dde6" stroke-width="1.4"/>
+<text x="44" y="211" fill="#465e71" text-anchor="end" font-size="21" font-weight="500">11</text>
+<line x1="62" y1="152" x2="502" y2="152" stroke="#d2dde6" stroke-width="1.4"/>
+<text x="44" y="159" fill="#465e71" text-anchor="end" font-size="21" font-weight="500">13</text>
+<line x1="62" y1="100" x2="502" y2="100" stroke="#d2dde6" stroke-width="1.4"/>
+<text x="44" y="107" fill="#465e71" text-anchor="end" font-size="21" font-weight="500">15</text>
+<line x1="62" y1="360" x2="62" y2="367" stroke="#465e71" stroke-width="2"/>
+<text x="62" y="395" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">0</text>
+<line x1="150" y1="360" x2="150" y2="367" stroke="#465e71" stroke-width="2"/>
+<text x="150" y="395" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">2</text>
+<line x1="238" y1="360" x2="238" y2="367" stroke="#465e71" stroke-width="2"/>
+<text x="238" y="395" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">4</text>
+<line x1="326" y1="360" x2="326" y2="367" stroke="#465e71" stroke-width="2"/>
+<text x="326" y="395" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">6</text>
+<line x1="414" y1="360" x2="414" y2="367" stroke="#465e71" stroke-width="2"/>
+<text x="414" y="395" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">8</text>
+<line x1="502" y1="360" x2="502" y2="367" stroke="#465e71" stroke-width="2"/>
+<text x="502" y="395" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">10</text>
+<line x1="62" y1="86" x2="62" y2="360" stroke="#465e71" stroke-width="2"/>
+<line x1="62" y1="360" x2="502" y2="360" stroke="#465e71" stroke-width="2"/>
+<line x1="62" y1="256" x2="502" y2="256" stroke="#155997" stroke-width="4"/>
+<text x="73" y="242" fill="#155997" text-anchor="start" font-size="21" font-weight="700">A detour</text>
+<line x1="238" y1="86" x2="238" y2="360" stroke="#13695f" stroke-width="2" stroke-dasharray="6 6"/>
+<line x1="62" y1="152" x2="502" y2="152" stroke="#b34e13" stroke-width="4" stroke-dasharray="10 6"/>
+<text x="73" y="138" fill="#b34e13" text-anchor="start" font-size="21" font-weight="700">B detour</text>
+<line x1="414" y1="86" x2="414" y2="360" stroke="#13695f" stroke-width="2" stroke-dasharray="6 6"/>
+<line x1="62" y1="360" x2="502" y2="100" stroke="#162e43" stroke-width="4.5"/>
+<text x="326" y="294" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Via U-V: 5 + p</text>
+<line x1="326" y1="270" x2="326" y2="211" stroke="#162e43" stroke-width="1.7"/>
+<circle cx="238" cy="256" r="8" fill="#fff" stroke="#162e43" stroke-width="3"/>
+<circle cx="414" cy="152" r="8" fill="#fff" stroke="#162e43" stroke-width="3"/>
+<text x="282" y="435" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">Extra cost on U-V (p)</text>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="456" viewBox="0 0 560 456" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="456" fill="#fff"/>
+<title>A change at D arrives 15 ps after the setup deadline</title>
+<text x="116" y="29" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Launch</text>
+<rect x="64" y="44" width="104" height="80" rx="0" fill="#f0f5f8" stroke="#162e43" stroke-width="2"/>
+<text x="83" y="85" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">D</text>
+<text x="149" y="85" fill="#155997" text-anchor="middle" font-size="22" font-weight="700">Q</text>
+<polyline points="105,124 116,110 127,124" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="2.7"/>
+<line x1="116" y1="124" x2="116" y2="154" stroke="#b34e13" stroke-width="3"/>
+<text x="444" y="29" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Capture</text>
+<rect x="392" y="44" width="104" height="80" rx="0" fill="#f0f5f8" stroke="#162e43" stroke-width="2"/>
+<text x="411" y="85" fill="#155997" text-anchor="middle" font-size="22" font-weight="700">D</text>
+<text x="477" y="85" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Q</text>
+<polyline points="433,124 444,110 455,124" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="2.7"/>
+<line x1="444" y1="124" x2="444" y2="154" stroke="#b34e13" stroke-width="3"/>
+<line x1="22" y1="77" x2="64" y2="77" stroke="#465e71" stroke-width="2.7"/>
+<line x1="496" y1="77" x2="538" y2="77" stroke="#465e71" stroke-width="2.7"/>
+<line x1="168" y1="77" x2="218" y2="77" stroke="#155997" stroke-width="4"/>
+<path d="M218 55L257 77L218 99Z" fill="#fff" stroke-linejoin="round" stroke="#155997" stroke-width="3"/>
+<line x1="257" y1="77" x2="383" y2="77" stroke="#155997" stroke-width="4"/>
+<polygon points="392,77 380,82.4 380,71.6" fill="#155997"/>
+<text x="237" y="40" fill="#155997" text-anchor="middle" font-size="21" font-weight="700">Buffer</text>
+<text x="323" y="63" fill="#155997" text-anchor="middle" font-size="21" font-weight="700">Wire</text>
+<text x="43" y="161" fill="#b34e13" text-anchor="middle" font-size="22" font-weight="700">CLK</text>
+<line x1="73" y1="154" x2="444" y2="154" stroke="#b34e13" stroke-width="3"/>
+<circle cx="116" cy="154" r="4.6" fill="#b34e13" stroke="none" stroke-width="1.5"/>
+<text x="280" y="144" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">Zero skew</text>
+<line x1="18" y1="180" x2="542" y2="180" stroke="#c8d5de" stroke-width="1.5"/>
+<rect x="270" y="235" width="200" height="131" rx="0" fill="#fff0de" stroke="none" stroke-width="1.6"/>
+<text x="370" y="209" fill="#b34e13" text-anchor="middle" font-size="22" font-weight="700">Setup: 25 ps</text>
+<line x1="370" y1="224" x2="277.5" y2="224" stroke="#b34e13" stroke-width="2"/>
+<polygon points="270,224 280,219.5 280,228.5" fill="#b34e13"/>
+<line x1="370" y1="224" x2="462.5" y2="224" stroke="#b34e13" stroke-width="2"/>
+<polygon points="470,224 460,228.5 460,219.5" fill="#b34e13"/>
+<line x1="270" y1="217" x2="270" y2="370" stroke="#465e71" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="470" y1="217" x2="470" y2="370" stroke="#465e71" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="390" y="307" fill="#ad2949" text-anchor="middle" font-size="20" font-weight="700">Arrival</text>
+<line x1="390" y1="311" x2="390" y2="370" stroke="#ad2949" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="112" y1="240" x2="112" y2="370" stroke="#c8d5de" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="43" y="274" fill="#b34e13" text-anchor="middle" font-size="22" font-weight="700">CLK</text>
+<text x="43" y="345" fill="#155997" text-anchor="middle" font-size="22" font-weight="700">D</text>
+<polyline points="83,284 112,284 112,250 151,250" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="4"/>
+<polyline points="181,284 470,284 470,250 539,250" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="4"/>
+<line x1="83" y1="353" x2="151" y2="353" stroke="#155997" stroke-width="4"/>
+<polyline points="181,353 390,353 390,321 539,321" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="4"/>
+<line x1="157" y1="281" x2="165" y2="257" stroke="#465e71" stroke-width="2.6"/>
+<line x1="167" y1="281" x2="175" y2="257" stroke="#465e71" stroke-width="2.6"/>
+<line x1="157" y1="365" x2="165" y2="341" stroke="#465e71" stroke-width="2.6"/>
+<line x1="167" y1="365" x2="175" y2="341" stroke="#465e71" stroke-width="2.6"/>
+<text x="43" y="395" fill="#465e71" text-anchor="middle" font-size="21" font-weight="700">ps</text>
+<text x="112" y="395" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">0</text>
+<text x="270" y="395" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">460</text>
+<text x="390" y="395" fill="#ad2949" text-anchor="middle" font-size="22" font-weight="700">475</text>
+<text x="470" y="395" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">485</text>
+<text x="260" y="323" fill="#162e43" text-anchor="end" font-size="20" font-weight="700">Deadline</text>
+<line x1="181" y1="330" x2="260.575" y2="330" stroke="#465e71" stroke-width="1.9"/>
+<polygon points="268,330 258.1,334.455 258.1,325.545" fill="#465e71"/>
+<text x="280" y="437" fill="#ad2949" text-anchor="middle" font-size="23" font-weight="700">Setup slack: 460 − 475 = −15 ps</text>
+</svg>

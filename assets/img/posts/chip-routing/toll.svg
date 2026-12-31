@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="285" viewBox="0 0 560 285" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="285" fill="#fff"/>
+<title>The cheapest joint bill is 19. At most 5 can be a toll.</title>
+<defs>
+<pattern id="fee" width="8" height="8" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="8" height="8" rx="0" fill="#fff0de" stroke="none" stroke-width="1.6"/>
+<line x1="0" y1="8" x2="8" y2="0" stroke="#e2b987" stroke-width="1.8"/>
+</pattern>
+</defs>
+<text x="42" y="34" fill="#162e43" text-anchor="start" font-size="22" font-weight="650">Cheapest bills at p = 5</text>
+<rect x="42" y="56" width="225" height="54" rx="0" fill="#dfedf9" stroke="#155997" stroke-width="1.6"/>
+<rect x="267" y="56" width="250" height="54" rx="0" fill="#fff0de" stroke="#b34e13" stroke-width="1.6"/>
+<text x="154.5" y="91" fill="#155997" text-anchor="middle" font-size="22" font-weight="650">A: 9</text>
+<text x="392" y="91" fill="#b34e13" text-anchor="middle" font-size="22" font-weight="650">B: 5 + 5 = 10</text>
+<line x1="267" y1="111" x2="267" y2="175" stroke="#869bac" stroke-width="1.8" stroke-dasharray="5 4"/>
+<line x1="392" y1="111" x2="392" y2="175" stroke="#869bac" stroke-width="1.8" stroke-dasharray="5 4"/>
+<text x="278" y="151" fill="#b34e13" text-anchor="start" font-size="20" font-weight="650">B wire</text>
+<text x="404" y="151" fill="#b34e13" text-anchor="start" font-size="20" font-weight="650">U-V toll</text>
+<rect x="42" y="176" width="350" height="54" rx="0" fill="#d9f1ec" stroke="#13695f" stroke-width="1.6"/>
+<rect x="392" y="176" width="125" height="54" rx="0" fill="url(#fee)" stroke="#b34e13" stroke-width="1.6"/>
+<text x="217" y="211" fill="#13695f" text-anchor="middle" font-size="22" font-weight="650">Wire: 9 + 5 = 14</text>
+<text x="454.5" y="211" fill="#162e43" text-anchor="middle" font-size="22" font-weight="650">5</text>
+<line x1="42" y1="233" x2="42" y2="243" stroke="#465e71" stroke-width="2"/>
+<text x="42" y="268" fill="#465e71" text-anchor="middle" font-size="22" font-weight="650">0</text>
+<line x1="267" y1="233" x2="267" y2="243" stroke="#465e71" stroke-width="2"/>
+<text x="267" y="268" fill="#465e71" text-anchor="middle" font-size="22" font-weight="650">9</text>
+<line x1="392" y1="233" x2="392" y2="243" stroke="#465e71" stroke-width="2"/>
+<text x="392" y="268" fill="#465e71" text-anchor="middle" font-size="22" font-weight="650">14</text>
+<line x1="517" y1="233" x2="517" y2="243" stroke="#465e71" stroke-width="2"/>
+<text x="517" y="268" fill="#465e71" text-anchor="middle" font-size="22" font-weight="650">19</text>
+</svg>

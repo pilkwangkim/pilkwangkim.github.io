@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="327" viewBox="0 0 560 327" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="327" fill="#fff"/>
+<title>Two layers overlapping in plan view, without and with a via</title>
+<defs>
+<pattern id="blocked" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#e0e6eb" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#8799a8" stroke-width="2"/>
+</pattern>
+<pattern id="conflict" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#feeef2" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#ad2949" stroke-width="2"/>
+</pattern>
+<pattern id="vmetal" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#ffebd6" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="2"/>
+</pattern>
+</defs>
+<text x="144" y="34" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">(a) No via</text>
+<line x1="32" y1="102" x2="256" y2="102" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="5 5"/>
+<line x1="80" y1="66" x2="80" y2="266" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="5 5"/>
+<line x1="32" y1="230" x2="256" y2="230" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="5 5"/>
+<line x1="208" y1="66" x2="208" y2="266" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="34" y="147" width="220" height="38" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<rect x="125" y="65" width="38" height="202" rx="0" fill="url(#vmetal)" stroke="#b34e13" stroke-width="2"/>
+<text x="68" y="134" fill="#155997" text-anchor="middle" font-size="22" font-weight="700">M1</text>
+<text x="197" y="91" fill="#b34e13" text-anchor="middle" font-size="22" font-weight="700">M2</text>
+<text x="144" y="305" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">Two nets</text>
+<text x="416" y="34" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">(b) Via at crossing</text>
+<line x1="304" y1="102" x2="528" y2="102" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="5 5"/>
+<line x1="352" y1="66" x2="352" y2="266" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="5 5"/>
+<line x1="304" y1="230" x2="528" y2="230" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="5 5"/>
+<line x1="480" y1="66" x2="480" y2="266" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="306" y="147" width="220" height="38" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<rect x="397" y="65" width="38" height="202" rx="0" fill="url(#vmetal)" stroke="#b34e13" stroke-width="2"/>
+<text x="340" y="134" fill="#155997" text-anchor="middle" font-size="22" font-weight="700">M1</text>
+<text x="469" y="91" fill="#b34e13" text-anchor="middle" font-size="22" font-weight="700">M2</text>
+<rect x="406" y="156" width="20" height="20" rx="0" fill="#162e43" stroke="#fff" stroke-width="2"/>
+<text x="416" y="305" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">One net</text>
+</svg>

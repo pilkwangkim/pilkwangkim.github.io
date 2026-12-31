@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="357" viewBox="0 0 560 357" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="357" fill="#fff"/>
+<title>One output pin drives two inputs on net n1</title>
+<rect x="16" y="249" width="136" height="92" rx="0" fill="#edf3f7" stroke="#869bac" stroke-width="2"/>
+<text x="84" y="280" fill="#162e43" text-anchor="middle" font-size="22" font-weight="650">u1  AND2</text>
+<rect x="408" y="249" width="136" height="92" rx="0" fill="#edf3f7" stroke="#869bac" stroke-width="2"/>
+<text x="476" y="280" fill="#162e43" text-anchor="middle" font-size="22" font-weight="650">u2  OR2</text>
+<rect x="212" y="14" width="136" height="84" rx="0" fill="#edf3f7" stroke="#869bac" stroke-width="2"/>
+<text x="280" y="45" fill="#162e43" text-anchor="middle" font-size="22" font-weight="650">u3  OR2</text>
+<line x1="142" y1="295" x2="418" y2="295" stroke="#155997" stroke-width="10"/>
+<line x1="280" y1="88" x2="280" y2="295" stroke="#155997" stroke-width="10"/>
+<circle cx="280" cy="295" r="10" fill="#155997" stroke="none" stroke-width="1.5"/>
+<text x="261" y="206" fill="#155997" text-anchor="end" font-size="24" font-weight="650">n1</text>
+<rect x="132" y="285" width="20" height="20" rx="0" fill="#162e43" stroke="none" stroke-width="1.6"/>
+<rect x="408" y="285" width="20" height="20" rx="0" fill="#162e43" stroke="none" stroke-width="1.6"/>
+<rect x="270" y="78" width="20" height="20" rx="0" fill="#162e43" stroke="none" stroke-width="1.6"/>
+<text x="121" y="303" fill="#162e43" text-anchor="end" font-size="22" font-weight="650">Z</text>
+<text x="439" y="303" fill="#162e43" text-anchor="start" font-size="22" font-weight="650">A</text>
+<text x="280" y="68" fill="#162e43" text-anchor="middle" font-size="22" font-weight="650">A</text>
+<text x="142" y="224" fill="#155997" text-anchor="middle" font-size="22" font-weight="650">A = u1.Z</text>
+<text x="418" y="224" fill="#155997" text-anchor="middle" font-size="22" font-weight="650">B = u2.A</text>
+<text x="301" y="142" fill="#155997" text-anchor="start" font-size="22" font-weight="650">C = u3.A</text>
+</svg>

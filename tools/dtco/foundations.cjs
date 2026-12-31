@@ -58,7 +58,7 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
       const v=F(u);
       dots.push({x:u,y:v,color:orange});
       return {name:i?'':'Slope = −1',color:orange,points:[[u,0],[u,v]],markerOnly:true,dash:'4 4',width:1.8};
-    }):[];
+    }):[{color:red,dash:'4 4',width:1.8,points:[[x,0],[x,F(x)],[0,F(x)]]}];
     return plot({x:[0,.8],y:[0,.8],xticks:axis,yticks:axis,xlabel:'Input (V)',ylabel:'Output (V)',height:380,
       series:[{name:'DC output',points:z,color:blue},{name:'Output = input',points:[[0,0],[.8,.8]],color:muted,dash:'6 5',width:2},
       ...guides,...(limits?[{name:'Test input: '+x+' V',color:red,points:[],markerOnly:true}]:[])],dots});
@@ -97,8 +97,10 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
     const bias=plot({x:[0,.8],y:[0,.8],xticks:axis,yticks:axis,xlabel:'NMOS gate voltage (V)',ylabel:'NMOS drain voltage (V)',height:370,
       series:[{name:'Switching path',points:xy,color:blue,width:5},{name:'DC probes',points:[],color:red,markerOnly:true},
         {name:'Settled VTC',points:curve(0,.8,v=>dc(v),640),color:muted,dash:'6 5',width:2},
-        {name:'DC balance at 0.4 V',points:[],color:violet,markerOnly:true}],
-      dots:[{x:.4,y:.8,color:red,r:7},{x:.8,y:.4,color:red,r:7},{x:0,y:.8,color:orange},{x:.4,y:.4,color:violet,r:6}]});
+        {name:'DC balance at 0.4 V',points:[],color:violet,markerOnly:true},
+        {points:[[gate(cross),0],[gate(cross),.4],[0,.4]],color:blue,width:1.7,dash:'4 4'}],
+      dots:[{x:.4,y:.8,color:red,r:7},{x:.8,y:.4,color:red,r:7},{x:0,y:.8,color:orange},{x:.4,y:.4,color:violet,r:6},
+        {x:gate(cross),y:.4,color:blue,ring:true,r:11}]});
     const avg=1000*load*(atInput-.4)/(cross-ramp/2);
     const area=plot({x:[0,120],y:[0,160],xticks:[0,20,40,60,80,100,120],yticks:[0,40,80,120,160],
       xlabel:'Time from ramp start (ps)',ylabel:'Net discharge current (µA)',
@@ -176,18 +178,22 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
       title:['Where does B pull ahead?','어떤 load에서 B가 더 빠를까요?'],
       lead:['Find the zero of B minus A. Then increase B’s own capacitance and follow the crossing.','아래 그래프에서 두 시간이 같아지는 지점을 찾아보세요. B의 내부 capacitance를 늘리면 그 지점이 어디로 이동할까요?'],
       controls:[['c','Added load','외부 load',0,8,.1,1,'fF'],['i','B current','B 전류',100,125,1,110,'µA'],['b','B internal C','B 자체 capacitance',1,1.6,.05,1.3,'fF']],
-      sharedY:true,
-      render:(input,ko,other=input)=>{
-        const {c,i,b}=input;
+      render:({c,i,b},ko)=>{
         const a=x=>4*(1+x),z=x=>400*(b+x)/i,d=x=>z(x)-a(x),g={x:[0,8],xlabel:'Added load (fF)'};
-        // The difference is nonincreasing on the allowed current range. Keep
-        // zero visible even when parallel lines leave a constant offset.
-        const edges=[input,other].map(({b,i})=>[400*(b+8)/i-36,400*b/i-4]);
-        const range=[Math.floor(Math.min(-1,...edges.map(e=>e[0]))),Math.ceil(Math.max(1,...edges.map(e=>e[1])))];
+        // Fixed limits cover -7.2 to +2.4 ps. Mark the exact crossover.
+        const tie=i===100?null:+((100*b-i)/(i-100)).toFixed(9);
+        const within=tie!==null && tie>=0 && tie<=8;
+        const where=i===100
+          ?(b===1?['The two lines coincide at every load.','두 직선이 겹쳐서 어느 load에서나 시간이 같습니다.']:['Equal currents give parallel lines. A has less capacitance and is always faster.','전류가 같아 두 직선이 평행합니다. 자체 capacitance가 작은 A가 항상 더 빠릅니다.'])
+          :within?['The lines meet at '+tie.toFixed(2)+' fF. B is faster to the right of the crossing.',tie.toFixed(2)+' fF에서 두 시간이 같습니다. 이보다 큰 load에서는 B가 더 빠릅니다.']
+          :tie<0?['B is faster even with no external load.','외부 load가 없어도 B가 더 빠릅니다.']:['A stays faster throughout this load range.','이 범위에서는 A가 항상 더 빠릅니다.'];
         return {charts:[plot({...g,y:[0,40],ylabel:'Time to half supply (ps)',series:[{name:'A',points:curve(0,8,a),color:blue},{name:'B',points:curve(0,8,z),color:orange,dash:'8 4'}],dots:[{x:c,y:a(c),color:blue},{x:c,y:z(c),color:orange}]}),
-        plot({...g,y:range,ylabel:'Time difference (ps, B faster below 0)',series:[{points:[[0,0],[8,0]],color:muted,width:1.5,dash:'5 5'},{name:'B − A',points:curve(0,8,d),color:red}],dots:[{x:c,y:d(c),color:red,r:7}]})],
+        plot({...g,y:[-8,3],yticks:[-8,-6,-4,-2,0,2],height:372,ylabel:'Time difference (ps, B faster below 0)',
+          series:[{points:[[0,0],[8,0]],color:muted,width:1.5,dash:'5 5'},{name:'B − A',points:curve(0,8,d),color:red},
+            {name:'Equal delay',points:within?[[tie,-8],[tie,3]]:[],color:violet,width:1.8,dash:'4 4'}],
+          dots:[...(within?[{x:tie,y:0,color:violet,ring:true,r:10}]:[]),{x:c,y:d(c),color:red,r:6}]})],
         readout:'A: '+a(c).toFixed(2)+' ps, B: '+z(c).toFixed(2)+' ps, Δ = '+d(c).toFixed(2)+' ps',
-        note:ko?'차이가 음수이면 B가 더 빠릅니다. 전류가 같으면 두 직선의 기울기도 같습니다.':'Below zero, B is faster. Equal currents give equal slopes.'};
+        note:where[ko?1:0]};
       }
     },
     '02':{
@@ -197,37 +203,40 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
       {alt:['A falling transfer curve with two points of slope −1 and a test input of 0.65 V.','VTC에서 기울기가 −1인 두 점과 0.65 V를 입력했을 때의 출력.'],
         caption:['Between the orange dots the output changes more than the input. At the red dot, a 0.65 V input already gives a 0 V output in this model.','주황색 두 점 사이에서는 입력보다 출력 전압의 변화 폭이 더 큽니다. 빨간 점을 보세요. 이 모델에서는 입력이 0.65 V만 돼도 출력은 0 V입니다.'],draw:()=>vtc(1,.65,noiseLimits())}],
       title:['Balance the currents','두 전류가 같아지는 출력 전압 찾기'],
-      lead:['Start at 0.40 V. Change only the PMOS strength. Where does the red dot move on each plot?','입력을 0.40 V로 두고 PMOS의 전류 구동 능력만 바꿔 보세요. 두 그래프의 빨간 점은 각각 어디로 움직일까요?'],
+      lead:['The two red dots mark the same output voltage. Change the input first, then hold it at 0.40 V and strengthen the PMOS. The default scale expands small currents.','빨간 점 두 개는 같은 출력 전압을 나타냅니다. 먼저 입력을 바꿔 보고, 다음에는 입력을 0.40 V로 고정한 채 PMOS의 구동 능력을 키워 보세요. 기본 눈금은 작은 전류를 확대해서 보여 줍니다.'],
+      linearOption:['Linear current scale','전류 축을 선형 눈금으로 보기'],
       controls:[['x','Input','입력 전압',0,.8,.005,.4,'V'],['b','PMOS / NMOS β','PMOS / NMOS β',.5,1.5,.05,1,'×']],
-      sharedY:true,
-      render:(input,ko,other=input)=>{
-        const {x,b}=input,n=y=>ids(x-.25,y),p=y=>ids(.55-x,.8-y,b),y=dc(x,b);
-        // The NMOS current peaks at Vout = VDD, the PMOS current at Vout = 0.
-        // Use a few linear ranges, shared by both curves and any pinned case.
-        const peak=({x,b})=>Math.max(ids(x-.25,.8),ids(.55-x,.8,b));
-        const max=Math.max(peak(input),peak(other));
-        const top=[10,15,20,25,30,40,50,60,80,100,125,150,200,250].find(v=>v>=max);
-        const graph=plot({x:[0,.8],y:[0,top],xticks:axis,yticks:[0,1,2,3,4,5].map(i=>top*i/5),height:380,
-          xlabel:'Trial output (V)',ylabel:'Current (µA), 0-'+top,
-          series:[{name:'NMOS',points:curve(0,.8,n,240),color:blue},{name:'PMOS',points:curve(0,.8,p,240),color:orange,dash:'8 4'},
+      render:({x,b},ko,linear=false)=>{
+        const n=y=>ids(x-.25,y),p=y=>ids(.55-x,.8-y,b),y=dc(x,b);
+        // Include zero and the largest current (235.95 µA) without moving
+        // the scale. The common monotone transform preserves equality.
+        const trace=fn=>[...curve(0,.8,fn,240),[y,fn(y)]].sort((a,b)=>a[0]-b[0]);
+        const graph=plot({x:[0,.8],y:[0,250],xticks:axis,height:396,
+          yticks:linear?[0,50,100,150,200,250]:[0,.5,2,10,50,250],
+          mapY:linear?undefined:i=>Math.asinh(i/.25),
+          xlabel:'Trial output (V)',ylabel:linear?'Current (µA), linear':'Current (µA), nonlinear scale',
+          series:[{name:'NMOS',points:trace(n),color:blue},{name:'PMOS',points:trace(p),color:orange,dash:'8 4'},
             {color:red,width:1.7,dash:'4 4',points:[[y,0],[y,n(y)]]}],
           dots:[{x:y,y:n(y),color:red,r:6}]});
+        const direction=y>.40000001?['At 0.4 V the PMOS supplies more current than the NMOS removes, so the output rises.','출력이 0.4 V일 때는 PMOS로 들어오는 전류가 더 커서 출력 전압이 올라갑니다.']:
+          y<.39999999?['At 0.4 V the NMOS removes more current than the PMOS supplies, so the output falls.','출력이 0.4 V일 때는 NMOS로 빠져나가는 전류가 더 커서 출력 전압이 내려갑니다.']:
+          ['At 0.4 V the currents balance. The capacitor gains no net charge.','출력이 0.4 V일 때 들어오는 전류와 나가는 전류가 같아 capacitor의 전하량이 변하지 않습니다.'];
         return {charts:[graph,vtc(b,x)],readout:'Vout = '+y.toFixed(4)+' V, I = '+n(y).toFixed(3)+' µA',
-          note:ko?'위 그래프에서 두 전류가 같을 때의 출력 전압을 가로축에서 읽어 보세요. 아래 그래프에서는 같은 값을 세로축에 표시합니다.':'Read the output voltage at the intersection on the horizontal axis. The same voltage appears on the vertical axis below.'};
+          note:direction[ko?1:0]+(ko?' 위 그래프의 가로축에서 읽은 출력 전압을 아래 그래프의 세로축에서 확인해 보세요.':' Read the output on the horizontal axis above and the vertical axis below.')};
       }
     },
     '03':{
       diagrams:[{alt:['Input and output crossings for a 20 ps ramp driving 5 fF, measured at 0.4 V.','20 ps 동안 입력이 상승할 때 5 fF load에서 두 전압이 0.4 V를 지나는 시각.'],
         caption:['Read the delay between the dashed verticals at half supply. The width of either edge is a different measurement.','두 신호가 각각 전원 전압의 절반을 지나는 시각을 세로 점선으로 표시했습니다. 두 점선 사이의 간격이 delay입니다.'],draw:()=>transient(20,5).waveform},
         {alt:['The transient starts at the upper left, bends to the right of the DC curve and falls vertically at 0.8 V on the gate.','왼쪽 위에서 출발한 파란 선이 VTC 오른쪽으로 휘어지다가 gate 전압이 0.8 V가 되면 수직으로 내려갑니다.'],
-        caption:['With an 80 ps ramp and a 5 fF load, the switching path starts at the orange dot. The dashed VTC passes through the purple switching point. The red dots mark two fixed DC test biases.','입력 상승 시간은 80 ps, load는 5 fF입니다. 파란 선은 주황색 점에서 출발합니다. 점선은 VTC, 보라색 점은 switching point입니다. 빨간 점 두 개는 DC 전류를 잴 때 쓰는 전압 조합입니다.'],draw:()=>transient(80,5).bias}],
+        caption:['With an 80 ps ramp and 5 fF load, the blue path starts at the orange dot. When the output falls to 0.4 V, the gate is at 0.741 V (blue ring), not the 0.4 V predicted by the settled VTC (purple dot). The red dots are fixed DC test biases.','입력 상승 시간은 80 ps, load는 5 fF입니다. 주황색 점에서 출발해 파란 선을 따라가 보세요. 출력이 0.4 V까지 내려갔을 때 gate 전압은 0.741 V(파란 원)입니다. 반면 DC 조건에서는 gate 전압이 0.4 V일 때 출력이 0.4 V입니다(보라색 점). 빨간 점 두 개는 DC 전류를 잴 때 쓰는 전압 조합입니다.'],draw:()=>transient(80,5).bias}],
       title:['Watch the operating point move','입력 속도에 따라 달라지는 동작점'],
       lead:['Pin a fast edge, then slow the input down. Does the output reach half supply at the same gate voltage?','빠른 입력 조건을 저장한 뒤 입력을 천천히 올려 보세요. 출력이 절반으로 떨어질 때의 gate 전압이 어떻게 바뀌나요?'],
       controls:[['r','Full input ramp','입력 상승 시간',2,80,2,20,'ps'],['c','Load','Load',2,10,.5,5,'fF']],
       render:({r,c},ko)=>{
         const {waveform,bias,cross,area,avg}=transient(r,c);
         return {charts:[waveform,area,bias],readout:'tPHL = '+(cross-r/2).toFixed(2)+' ps, VGS @ Vout = 0.4 V: '+(.8*Math.min(1,cross/r)).toFixed(3)+' V, Iavg = '+avg.toFixed(1)+' µA',
-          note:ko?'가운데 그래프에서 색칠한 면적이 빠져나간 전하량입니다. 마지막 그래프는 같은 시각의 두 전압을 짝지어 그렸습니다. 적분 간격은 0.02 ps입니다.':'Shading marks the charge removed between crossings. The last plot pairs voltages from the same instant. Integration step: 0.02 ps.'};
+          note:ko?'가운데 그래프에서 색칠한 면적이 빠져나간 전하량입니다. 마지막 그래프에서 파란 원 아래의 눈금을 읽으면 출력이 0.4 V가 된 순간의 gate 전압을 알 수 있습니다. 적분 간격은 0.02 ps입니다.':'Shading marks the charge removed between crossings. Read the gate voltage directly below the blue ring when the output falls to 0.4 V. Integration step: 0.02 ps.'};
       }
     },
     '04':{

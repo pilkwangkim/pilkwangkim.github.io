@@ -4,6 +4,22 @@ require 'digest'
 require 'json'
 
 module ArticleLabAssets
+  # These articles use their own controls and rendering code. File order is
+  # also the order in which the browser loads the scripts.
+  STANDALONE = {
+    'chip-routing' => %w[chip-routing]
+  }.freeze
+
+  def self.standalone_assets(source, names)
+    styles = names.map { |name| "/assets/css/#{name}.css" }
+    scripts = names.map { |name| "/assets/js/#{name}.js" }
+    digest = Digest::SHA256.new
+    (styles + scripts).each do |url|
+      digest << url << "\0" << File.binread(File.join(source, url)) << "\0"
+    end
+    { 'styles' => styles, 'scripts' => scripts, 'version' => digest.hexdigest[0, 12] }
+  end
+
   def self.canonical(value)
     case value
     when Hash then value.keys.sort.to_h { |key| [key, canonical(value.fetch(key))] }
@@ -18,6 +34,9 @@ module ArticleLabAssets
 end
 
 Jekyll::Hooks.register :site, :post_read do |site|
+  site.data['standalone_labs'] = ArticleLabAssets::STANDALONE.transform_values do |names|
+    ArticleLabAssets.standalone_assets(site.source, names)
+  end
   registry = {}
   bundles = {}
   site.data.each do |key, definitions|

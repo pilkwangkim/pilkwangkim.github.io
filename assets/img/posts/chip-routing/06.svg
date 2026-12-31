@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="345" viewBox="0 0 560 345" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="345" fill="#fff"/>
+<title>Three pins with and without an extra branching point</title>
+<defs>
+<pattern id="blocked" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#e0e6eb" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#8799a8" stroke-width="2"/>
+</pattern>
+<pattern id="conflict" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#feeef2" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#ad2949" stroke-width="2"/>
+</pattern>
+<pattern id="vmetal" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#ffebd6" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="2"/>
+</pattern>
+</defs>
+<text x="143" y="32" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Manhattan MST</text>
+<line x1="49" y1="235" x2="49" y2="94" stroke="#d2dde6" stroke-width="1.5"/>
+<line x1="96" y1="235" x2="96" y2="94" stroke="#d2dde6" stroke-width="1.5"/>
+<line x1="143" y1="235" x2="143" y2="94" stroke="#d2dde6" stroke-width="1.5"/>
+<line x1="190" y1="235" x2="190" y2="94" stroke="#d2dde6" stroke-width="1.5"/>
+<line x1="237" y1="235" x2="237" y2="94" stroke="#d2dde6" stroke-width="1.5"/>
+<line x1="49" y1="235" x2="237" y2="235" stroke="#d2dde6" stroke-width="1.5"/>
+<line x1="49" y1="188" x2="237" y2="188" stroke="#d2dde6" stroke-width="1.5"/>
+<line x1="49" y1="141" x2="237" y2="141" stroke="#d2dde6" stroke-width="1.5"/>
+<line x1="49" y1="94" x2="237" y2="94" stroke="#d2dde6" stroke-width="1.5"/>
+<polyline points="49,235 237,235" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="6"/>
+<polyline points="49,235 49,94 143,94" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="6"/>
+<circle cx="49" cy="235" r="9" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<text x="49" y="270" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">(0,0)</text>
+<circle cx="237" cy="235" r="9" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<text x="237" y="270" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">(4,0)</text>
+<circle cx="143" cy="94" r="9" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<text x="143" y="75" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">(2,3)</text>
+<text x="143" y="321" fill="#155997" text-anchor="middle" font-size="22" font-weight="700">Length = 9</text>
+<text x="417" y="32" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Steiner tree</text>
+<line x1="323" y1="235" x2="323" y2="94" stroke="#d2dde6" stroke-width="1.5"/>
+<line x1="370" y1="235" x2="370" y2="94" stroke="#d2dde6" stroke-width="1.5"/>
+<line x1="417" y1="235" x2="417" y2="94" stroke="#d2dde6" stroke-width="1.5"/>
+<line x1="464" y1="235" x2="464" y2="94" stroke="#d2dde6" stroke-width="1.5"/>
+<line x1="511" y1="235" x2="511" y2="94" stroke="#d2dde6" stroke-width="1.5"/>
+<line x1="323" y1="235" x2="511" y2="235" stroke="#d2dde6" stroke-width="1.5"/>
+<line x1="323" y1="188" x2="511" y2="188" stroke="#d2dde6" stroke-width="1.5"/>
+<line x1="323" y1="141" x2="511" y2="141" stroke="#d2dde6" stroke-width="1.5"/>
+<line x1="323" y1="94" x2="511" y2="94" stroke="#d2dde6" stroke-width="1.5"/>
+<polyline points="323,235 511,235" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="6"/>
+<polyline points="417,235 417,235 417,94" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="6"/>
+<circle cx="323" cy="235" r="9" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<text x="323" y="270" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">(0,0)</text>
+<circle cx="511" cy="235" r="9" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<text x="511" y="270" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">(4,0)</text>
+<circle cx="417" cy="94" r="9" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<text x="417" y="75" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">(2,3)</text>
+<path d="M417 224l11 11 -11 11 -11 -11Z" fill="#b34e13" stroke-linejoin="round" stroke="#b34e13" stroke-width="1"/>
+<text x="436" y="176" fill="#b34e13" text-anchor="start" font-size="20" font-weight="700">(2,0)</text>
+<line x1="431" y1="184" x2="423" y2="217" stroke="#b34e13" stroke-width="2"/>
+<text x="417" y="321" fill="#155997" text-anchor="middle" font-size="22" font-weight="700">Length = 7</text>
+</svg>

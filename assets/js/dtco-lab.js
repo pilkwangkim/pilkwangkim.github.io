@@ -16,7 +16,6 @@
     const box=el(root,'div','dtco-guide');
     root.insertBefore(box,root.querySelector('.dtco-desk'));
     el(box,'p','',def.question[lang]);
-    if(def.sharedY)el(box,'p','',ko?'세로축 범위는 값에 따라 바뀝니다. ‘비교용으로 저장’을 누르면 두 그래프의 눈금이 같아집니다.':'The vertical range adjusts in steps. Pin a case to compare both on the same scale.');
     const choices=el(box,'div','dtco-tools');
     choices.setAttribute('role','group');
     choices.setAttribute('aria-label',ko?'조건 비교':'Compare cases');
@@ -26,7 +25,7 @@
       choose.onclick=()=>{inputs.forEach(f=>f(values));render();};
       return {choose,values};
     });
-    let pinned=null;
+    let pinned=null,linear=false;
     function draw(target,plots) {
       target.innerHTML=plots.join('');
       for (const graph of target.children) {
@@ -37,7 +36,7 @@
     function render() {
       for (const {choose,values} of scenes)
         choose.setAttribute('aria-pressed',String(Object.keys(values).every(k=>data[k]===values[k])));
-      const r=def.render(data,ko,pinned??data);
+      const r=def.render(data,ko,linear);
       // A flat drain waveform has no timing offset. Identical ramps put
       // zero voltage across Cgd. Preserve the setting for the next change.
       for(const [key,{input,hint}] of sliders) {
@@ -47,9 +46,6 @@
         else input.removeAttribute('aria-describedby');
       }
       draw(charts,r.charts);
-      // Match the axes, not the slider values, to the other member of the pair.
-      if(pinned && def.sharedY)
-        draw(snapshot.querySelector('.dtco-charts'),def.render(pinned,ko,data).charts);
       out.textContent=r.readout;
       note.textContent=r.note||'';
     }
@@ -76,13 +72,27 @@
       input.addEventListener('input',()=>{update();render();});
       inputs.push(values=>{input.value=values?.[key]??initial;update();});
     }
+    // A scale change is always deliberate. It applies to both traces and
+    // the saved comparison, never as a side effect of moving a slider.
+    function setScale(value) {
+      linear=value;
+      scale.setAttribute('aria-pressed',String(linear));
+      if(pinned)draw(snapshot.querySelector('.dtco-charts'),def.render(pinned,ko,linear).charts);
+    }
+    let scale;
+    if(def.linearOption){
+      scale=el(el(controls,'div','dtco-tools'),'button','',def.linearOption[lang]);
+      scale.type='button';
+      scale.onclick=()=>{setScale(!linear);render();};
+      setScale(false);
+    }
     const buttons=el(controls,'div','dtco-tools');
     const reset=el(buttons,'button','',ko?'초기화':'Reset');
     const pin=el(buttons,'button','',ko?'비교용으로 저장':'Pin for comparison');
     const snapshot=el(root,'div','dtco-snapshot');
     snapshot.hidden=true;
     reset.type=pin.type='button';
-    reset.onclick=()=>{inputs.forEach(f=>f());render();};
+    reset.onclick=()=>{inputs.forEach(f=>f());if(scale)setScale(false);render();};
     pin.setAttribute('aria-pressed','false');
     pin.onclick=()=>{
       snapshot.hidden=!snapshot.hidden;
@@ -97,7 +107,6 @@
       }
       pin.textContent=snapshot.hidden?(ko?'비교용으로 저장':'Pin for comparison'):(ko?'비교 종료':'Remove comparison');
       pin.setAttribute('aria-pressed',String(!snapshot.hidden));
-      if(!pinned && def.sharedY)render();
     };
     render();
     root.dataset.ready='true';

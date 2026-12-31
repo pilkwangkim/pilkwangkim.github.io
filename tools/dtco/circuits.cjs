@@ -155,14 +155,10 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
       title:['Find the fastest second stage','두 번째 inverter를 얼마나 키우면 가장 빠를까?'],
       lead:['Change the size, then the load. The solid curve is the whole path; the bars split the selected delay between its two gates.','먼저 두 번째 inverter의 크기를 바꾼 뒤 load도 바꿔 보세요. 실선은 전체 delay, 막대는 선택한 크기에서 각 inverter의 delay를 나타냅니다.'],
       controls:[['s','Second size','두 번째 inverter 크기',2,24,1,8,'×'],['h','Load / C₀','Load / C₀',8,96,1,64,'']],
-      sharedY:true,
-      render:(input,ko,other=input)=>{
-        const {s,h}=input;
+      render:({s,h},ko)=>{
         const f=x=>2+x+h/x, ideal=Math.sqrt(h), ans='D = '+f(s).toFixed(2)+' τ, '+(ko?'최적 크기 ':'Best size ')+ideal.toFixed(2)+'×';
-        // The convex path delay reaches its maximum at s=2 or s=24.
-        const load=Math.max(h,other.h);
-        const top=10*Math.ceil(Math.max(4+load/2,26+load/24)/10);
-        const a=plot({x:[2,24],y:[0,top],xlabel:'Second size (×)',ylabel:'Delay (τ)',xticks:[2,4,8,12,16,20,24],yticks:[0,10,20,30,40,50,60].filter(t=>t<=top),height:393,
+        // Worst case is 2 + 2 + 96/2. Keep the first stage fixed on screen.
+        const a=plot({x:[2,24],y:[0,52],xlabel:'Second size (×)',ylabel:'Delay (τ)',xticks:[2,4,8,12,16,20,24],yticks:[0,10,20,30,40,50],height:393,
           series:[{name:'Path',color:ink,points:curve(2,24,f)},{name:'Stage 1',color:blue,dash:'3 3',points:[[2,3],[24,25]]},
             {name:'Stage 2',color:orange,dash:'6 5',points:curve(2,24,x=>1+h/x)},
             {color:red,width:1.8,dash:'4 5',points:[[s,0],[s,f(s)]]}],
@@ -464,24 +460,21 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
         }
       }],
       title:['Same conductance, different gate charge','Conductance가 같은데 전하량은 다를 수 있을까?'],
-      lead:['Set the oxide capacitance factor to 1.25 and mobility to 0.80. Look for two coincident conductance curves, then check the charge.','Oxide capacitance를 1.25배, mobility를 0.80배로 맞춰 보세요. 두 conductance 곡선이 겹칠 때 전하량도 같은지 확인하세요.'],
+      lead:['Set the oxide capacitance factor to 1.25 and mobility to 0.80. If conductance matches, does charge match too? Shading spans all slider settings.','Oxide capacitance를 1.25배, mobility를 0.80배로 맞춰 보세요. 두 conductance 곡선이 겹칠 때 전하량도 같은지 확인하세요. 옅은 음영은 두 값을 조절해서 얻을 수 있는 범위입니다.'],
       controls:[['c','Oxide capacitance','Oxide capacitance',.6,1.4,.05,1.25,'×'],['mu','Mobility','Mobility',.6,1.4,.05,.8,'×']],
-      sharedY:true,
-      render:(input,ko,other=input)=>{
-        const {c,mu}=input;
-        const build=(label,base,factor,ref)=>{
-          const peak=.6*base*Math.max(1,factor,ref);
-          const top=Math.ceil(2*peak)/2;
-          return plot({x:[.15,.6],y:[0,top],xticks:[.15,.3,.45,.6],
+      render:({c,mu},ko)=>{
+        const build=(label,base,factor,top,lo,hi)=>{
+          return plot({x:[.15,.6],y:[0,top],yticks:[0,1,2,3,4].map(i=>i*top/4),xticks:[.15,.3,.45,.6],
           xlabel:'Overdrive (V)',ylabel:label,height:300,
-          series:[{name:'Modified',color:blue,points:curve(.15,.6,u=>base*factor*u),width:4},
+          series:[{points:[[.15,base*lo*.15],[.6,base*lo*.6],[.6,base*hi*.6],[.15,base*hi*.15]],closed:true,shade:'#e8f1f8',width:0},
+            {name:'Modified',color:blue,points:curve(.15,.6,u=>base*factor*u),width:4},
             {name:'Baseline',color:violet,points:curve(.15,.6,u=>base*u),dash:'6 5'},
             {color:muted,width:1.4,dash:'4 5',points:[[.5,0],[.5,top]]}],
-          dots:[{x:.5,y:base/2,color:violet,r:8},{x:.5,y:base*factor/2,color:blue,r:5}]});
+          dots:[{x:.5,y:base/2,color:violet,r:9,ring:true},{x:.5,y:base*factor/2,color:blue,r:5}]});
         };
-        return {charts:[build('Channel conductance (mS)',2,c*mu,other.c*other.mu),build('Mobile charge magnitude (fC)',4,c,other.c)],
+        return {charts:[build('Channel conductance (mS)',2,c*mu,2.4,.6**2,1.4**2),build('Mobile charge magnitude (fC)',4,c,3.6,.6,1.4)],
           readout:'U = 0.5 V, '+(c*mu).toFixed(3)+' mS, '+(2*c).toFixed(2)+' fC',
-          note:ko?'두 값 모두 conductance에 영향을 줍니다. 반면 같은 overdrive에서 이 model의 전하량은 oxide capacitance에만 비례합니다.':'Conductance scales with both factors. At fixed overdrive, charge in this model scales only with oxide capacitance.'};
+          note:ko?'Mobility만 바꾸면 위쪽의 파란 선만 움직입니다. 아래쪽 전하량은 같은 overdrive에서 oxide capacitance에만 비례합니다. 파란 점이 보라색 원 안에 오면 기준값과 같습니다.':'Changing mobility alone moves only the blue conductance line. At fixed overdrive, the charge depends only on oxide capacitance. A blue dot centered in the purple ring matches the baseline.'};
       }
     },
     '10': {

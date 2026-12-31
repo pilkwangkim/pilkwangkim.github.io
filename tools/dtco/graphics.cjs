@@ -27,7 +27,7 @@ module.exports = function graphics() {
     for(let j=Math.ceil(a/step-1e-9);j<=Math.floor(b/step+1e-9);j++)out.push(+((j*step).toPrecision(7)));
     return out;
   }
-  function plot({x,y,xlabel='',ylabel='',series,dots=[],xticks=ticks(x),yticks=ticks(y),height=340,annotate}) {
+  function plot({x,y,xlabel='',ylabel='',series,dots=[],xticks=ticks(x),yticks=ticks(y),height=340,annotate,mapY=v=>v}) {
     const left=Math.max(60,Math.max(...yticks.map(n=>fmt(n).length))*12+16),right=534,top=43;
     const names=series.filter(s=>s.name), cols=names.some(s=>s.name.length>21)?1:2, rows=Math.ceil(names.length/cols);
     const H=Math.max(height,257+rows*28), bottom=H-76-30*rows;
@@ -35,7 +35,9 @@ module.exports = function graphics() {
     // strokes and even the largest hollow marker inside the frame on all sides.
     const pad=13;
     const X=a=>left+pad+(a-x[0])*(right-left-2*pad)/(x[1]-x[0]);
-    const Y=b=>bottom-pad-(b-y[0])*(bottom-top-2*pad)/(y[1]-y[0]);
+    // Tick values and samples are always supplied in physical units.
+    const floor=mapY(y[0]),span=mapY(y[1])-floor;
+    const Y=b=>bottom-pad-(mapY(b)-floor)*(bottom-top-2*pad)/span;
     let b=text(15,28,ylabel,22,ink,'start',600);
     for (const n of xticks) b+=line(X(n),top,X(n),bottom,grid,1)+text(X(n),bottom+31,fmt(n),21,muted);
     for (const n of yticks) b+=line(left,Y(n),right,Y(n),n===0?'#a4b6c3':grid,1)+text(left-10,Y(n)+7,fmt(n),21,muted,'end');
@@ -58,7 +60,7 @@ module.exports = function graphics() {
       const a=cols===1?55:18+i%2*270, t=bottom+86+30*Math.floor(i/cols);
       b+=(s.markerOnly?circle(a+13,t-6,6,s.color):line(a,t-6,a+26,t-6,s.color||blue,3,s.dash))+text(a+33,t,s.name,21,s.color||blue,'start',600);
     });
-    return svg(H,b+(annotate?annotate(X,Y):''));
+    return svg(H,b+(annotate?annotate(X,Y,bottom):''));
   }
   // Only this supplementary scale magnifies the neighborhood of a tie.
   // Its limits are fixed for the experiment, and ticks use the physical units.

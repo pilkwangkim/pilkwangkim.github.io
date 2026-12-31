@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="596" viewBox="0 0 560 596" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="596" fill="#fff"/>
+<title>B at U: A’s straight route blocks both exits, but its detour leaves a three-step finish.</title>
+<line x1="34" y1="139" x2="92" y2="139" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="92" y1="139" x2="150" y2="139" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="150" y1="139" x2="208" y2="139" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="208" y1="139" x2="266" y2="139" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="266" y1="139" x2="324" y2="139" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="92" y1="139" x2="92" y2="81" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="92" y1="81" x2="92" y2="23" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="92" y1="23" x2="150" y2="23" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="150" y1="23" x2="208" y2="23" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="208" y1="23" x2="266" y2="23" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="266" y1="23" x2="266" y2="81" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="266" y1="81" x2="266" y2="139" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="150" y1="255" x2="150" y2="197" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="150" y1="197" x2="150" y2="139" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="208" y1="139" x2="208" y2="197" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="208" y1="197" x2="208" y2="255" stroke="#8297a7" stroke-width="3.6"/>
+<polyline points="34,139 92,139 150,139 208,139 266,139 324,139" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="9"/>
+<polyline points="150,255 150,197 150,139" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="9"/>
+<circle cx="34" cy="139" r="22" fill="#155997" stroke="none" stroke-width="1.5"/>
+<text x="34" y="147" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">A1</text>
+<circle cx="92" cy="139" r="17" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<text x="92" y="147" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">X</text>
+<circle cx="150" cy="139" r="17" fill="#fff" stroke="#b34e13" stroke-width="4"/>
+<text x="150" y="147" fill="#b34e13" text-anchor="middle" font-size="23" font-weight="700">U</text>
+<circle cx="208" cy="139" r="17" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<text x="208" y="147" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">V</text>
+<circle cx="266" cy="139" r="17" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<text x="266" y="147" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">Y</text>
+<circle cx="324" cy="139" r="22" fill="#155997" stroke="none" stroke-width="1.5"/>
+<text x="324" y="147" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">A2</text>
+<circle cx="92" cy="81" r="5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<circle cx="92" cy="23" r="5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<circle cx="150" cy="23" r="5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<circle cx="208" cy="23" r="5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<circle cx="266" cy="23" r="5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<circle cx="266" cy="81" r="5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<path d="M150 227l25 28 -25 28 -25 -28Z" fill="#b34e13" stroke-linejoin="round" stroke="#b34e13" stroke-width="1"/>
+<text x="150" y="262.5" fill="#fff" text-anchor="middle" font-size="21" font-weight="700">B1</text>
+<circle cx="150" cy="197" r="5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<circle cx="208" cy="197" r="5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<path d="M208 227l25 28 -25 28 -25 -28Z" fill="#b34e13" stroke-linejoin="round" stroke="#b34e13" stroke-width="1"/>
+<text x="208" y="262.5" fill="#fff" text-anchor="middle" font-size="21" font-weight="700">B2</text>
+<text x="374" y="60" fill="#155997" text-anchor="start" font-size="24" font-weight="700">A straight</text>
+<text x="374" y="108" fill="#162e43" text-anchor="start" font-size="24" font-weight="700">g = 5 + 2 = 7</text>
+<text x="374" y="147" fill="#465e71" text-anchor="start" font-size="24" font-weight="700">h = 3</text>
+<text x="374" y="186" fill="#162e43" text-anchor="start" font-size="24" font-weight="700">f = 10</text>
+<text x="374" y="234" fill="#ad2949" text-anchor="start" font-size="24" font-weight="700">No exit at U</text>
+<line x1="13" y1="298" x2="547" y2="298" stroke="#d2dde6" stroke-width="2"/>
+<line x1="34" y1="437" x2="92" y2="437" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="92" y1="437" x2="150" y2="437" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="208" y1="437" x2="266" y2="437" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="266" y1="437" x2="324" y2="437" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="92" y1="437" x2="92" y2="379" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="92" y1="379" x2="92" y2="321" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="92" y1="321" x2="150" y2="321" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="150" y1="321" x2="208" y2="321" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="208" y1="321" x2="266" y2="321" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="266" y1="321" x2="266" y2="379" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="266" y1="379" x2="266" y2="437" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="150" y1="553" x2="150" y2="495" stroke="#8297a7" stroke-width="3.6"/>
+<line x1="150" y1="495" x2="150" y2="437" stroke="#8297a7" stroke-width="3.6"/>
+<polyline points="34,437 92,437 92,379 92,321 150,321 208,321 266,321 266,379 266,437 324,437" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="9"/>
+<polyline points="150,553 150,495 150,437" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="9"/>
+<g stroke-dashoffset="11.75">
+<polyline points="150,437 208,437 208,495 208,553" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="6" stroke-dasharray="9 5.5"/>
+</g>
+<circle cx="34" cy="437" r="22" fill="#155997" stroke="none" stroke-width="1.5"/>
+<text x="34" y="445" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">A1</text>
+<circle cx="92" cy="437" r="17" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<text x="92" y="445" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">X</text>
+<circle cx="150" cy="437" r="17" fill="#fff" stroke="#b34e13" stroke-width="4"/>
+<text x="150" y="445" fill="#b34e13" text-anchor="middle" font-size="23" font-weight="700">U</text>
+<circle cx="208" cy="437" r="17" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<text x="208" y="445" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">V</text>
+<circle cx="266" cy="437" r="17" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<text x="266" y="445" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">Y</text>
+<circle cx="324" cy="437" r="22" fill="#155997" stroke="none" stroke-width="1.5"/>
+<text x="324" y="445" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">A2</text>
+<circle cx="92" cy="379" r="5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<circle cx="92" cy="321" r="5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<circle cx="150" cy="321" r="5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<circle cx="208" cy="321" r="5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<circle cx="266" cy="321" r="5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<circle cx="266" cy="379" r="5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<path d="M150 525l25 28 -25 28 -25 -28Z" fill="#b34e13" stroke-linejoin="round" stroke="#b34e13" stroke-width="1"/>
+<text x="150" y="560.5" fill="#fff" text-anchor="middle" font-size="21" font-weight="700">B1</text>
+<circle cx="150" cy="495" r="5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<circle cx="208" cy="495" r="5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<path d="M208 525l25 28 -25 28 -25 -28Z" fill="#b34e13" stroke-linejoin="round" stroke="#b34e13" stroke-width="1"/>
+<text x="208" y="560.5" fill="#fff" text-anchor="middle" font-size="21" font-weight="700">B2</text>
+<text x="374" y="358" fill="#155997" text-anchor="start" font-size="24" font-weight="700">A detours</text>
+<text x="374" y="406" fill="#162e43" text-anchor="start" font-size="24" font-weight="700">g = 9 + 2 = 11</text>
+<text x="374" y="445" fill="#465e71" text-anchor="start" font-size="24" font-weight="700">h = 3</text>
+<text x="374" y="484" fill="#162e43" text-anchor="start" font-size="24" font-weight="700">f = 14</text>
+<text x="374" y="532" fill="#b34e13" text-anchor="start" font-size="24" font-weight="700">3 steps left</text>
+</svg>

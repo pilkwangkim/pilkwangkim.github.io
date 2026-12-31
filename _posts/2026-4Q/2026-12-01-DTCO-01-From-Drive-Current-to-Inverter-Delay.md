@@ -31,7 +31,7 @@ The device team has two versions of an NMOS. At the same gate and drain voltages
 
 One detail complicates the choice. The change that raised the current also increased the capacitance at the output from $1.0$ to $1.3\,\mathrm{fF}$. A larger current moves more charge per second. A larger capacitance means more charge has to move. The answer depends on how much of that work comes from the transistor itself and how much comes from the circuit beside it.
 
-That dependence runs both ways. A different transistor can make it worthwhile to change the wiring. A different way of connecting the wires can reverse the choice of transistor. Studying the process and the design together is **design-technology co-optimization (DTCO)**. We can see why it matters on a single wire before asking how to compare two chips.
+Suppose the wire is long. A stronger transistor may help, but so might placing the receiver closer. Shorten that wire and the stronger transistor may no longer save any time. Choosing the device technology and the circuit design together is **design-technology co-optimization (DTCO)**.
 
 {% include dtco/notebook.html %}
 
@@ -42,7 +42,7 @@ Imagine a switch that enables a row of circuits. Its control wire is initially a
 
 In digital logic, **high** and **low** describe ranges of voltage near the supply $V_{DD}$ and ground. For this signal, high means enabled and low means disabled. The wire voltage cannot jump between them: the charge on the wire and on the electrodes connected to it has to change.
 
-The circuit that changes this voltage is the **driver**. The wire and the inputs connected to it form its external **load**. In particular, current can reach the gate electrode of the next MOSFET along the wire without crossing the oxide. Even an input that draws no steady current can slow the change.
+The circuit that changes the wire voltage is the **driver**. The wire and the inputs connected to it form its external **load**. The next MOSFET's gate draws essentially no steady current in this example. Yet changing its voltage requires moving charge onto or off the gate electrode through the wire. The driver must supply or remove that charge.
 
 {% include dtco/diagram.html unit="01" %}
 
@@ -54,7 +54,7 @@ Where do the charges go? The arrow is **conventional current** toward ground. In
 
 Call the capacitance already present at the driver's output $C_i$ and that of the wire and receivers $C_L$. Treat both as constant. The circle with the arrow stands in for the transistor: as soon as we switch it on, it draws a constant current $I$ until the output falls to half the supply.
 
-Holding the current constant is a deliberate first experiment. If we cannot choose a winner even when B supplies more current at every instant, a single current reading from a real device is unlikely to settle the question.
+This assumption gives B a current advantage throughout the discharge. Does that guarantee B reaches half supply first? Compare the charge each device must remove to reach the same voltage.
 
 A voltage drop of $V_{DD}/2$ requires the removal of charge $\Delta Q=(C_i+C_L)V_{DD}/2$. Since current is charge per second, the time is
 
@@ -82,6 +82,8 @@ Read across at $0.4\,\mathrm V$. The magnitude of each slope is current divided 
 | 5 fF | 24.00 ps | 22.91 ps |
 
 At the larger load the extra internal capacitance is a small part of the total. B's extra current is now worth the cost. The supply, transistors and voltage target have not changed. Only the job has.
+
+In the experiment, change only the load first. The dots move along the two lines. Now hold the load fixed and raise B's internal capacitance. B needs more time at every load, so its line shifts up. Raising B's current instead makes the line less steep. Watch where the time difference changes sign.
 
 <details markdown="1">
 <summary>From femtofarads to picoseconds, and a trap in averaging current</summary>
@@ -231,11 +233,13 @@ At $0.40\,\mathrm V$ each channel carries $11.475\,\mu\mathrm A$. The capacitor 
 
 For a fixed input, plot each transistor's current against a range of possible outputs. The new plot has two curves instead of one. Where they intersect, their difference is 0, just as it was at the red dot above. Read the **horizontal** coordinate of that intersection. It is the steady output voltage.
 
-Now use a second plot. Put the input voltage on the horizontal axis and the output you just found on the **vertical** axis. Repeat for each input to obtain the **voltage transfer characteristic** (VTC). Each point describes a separate experiment in which the circuit has had time to settle.
+Now look at the plot of output versus input. Put the input voltage on the horizontal axis and the output you just found on the **vertical** axis. Repeat for each input to obtain the **voltage transfer characteristic** (VTC). Each point describes a separate experiment in which the circuit has had time to settle.
 
 Here is a different experiment. This time change the **input** instead of disturbing the output. Keep the PMOS/NMOS strength ratio at unity. Try $0.395$, $0.400$ and $0.405\,\mathrm V$. The settled outputs are about $0.694$, $0.400$ and $0.106\,\mathrm V$. How can a stable output be so sensitive?
 
 Disturb the output with the input fixed and the circuit drives the output back. Change the input and the circuit settles at a **different** output. Near the middle, both devices are in saturation. The currents respond strongly to a change in gate voltage but only weakly to a change in drain voltage. It can take a large change in drain voltage to make the two currents match again.
+
+In the current plot, β sets the strength of a transistor at a given bias. The strength slider varies only the PMOS coefficient relative to the NMOS. Keep the input at the middle setting and increase the ratio. At the old output voltage more current now enters than leaves. The capacitor charges until the curves meet at a higher output voltage. This time the entire transfer curve changes.
 
 {% include dtco/experiment.html lab="02" %}
 
@@ -285,9 +289,9 @@ assert abs(out(0.4)-0.4) < 1e-10
 
 ### How far can the voltage drift?
 
-The MOS threshold belongs to one transistor. The inverter's **switching point** $V_M$ is the input for which $V_{out}=V_{in}$. Make the PMOS stronger. At the old crossing there is now a net inflow, so a higher input is needed to restore equality on the diagonal. Neither transistor's threshold had to change.
+The MOS threshold belongs to one transistor. The inverter's **switching point** $V_M$ is the input for which $V_{out}=V_{in}$. Look for the intersection of the VTC with the diagonal, not the intersection of the current curves. A stronger PMOS raises the output at the old switching point. It takes a higher input to bring the output back onto the diagonal, even though neither transistor's threshold changed.
 
-But $V_M$ alone is a poor promise to the next gate. Near the steep part of the VTC a tiny difference at the input makes a large difference at the output. On the flat parts, it takes a large input change to move the output at all.
+How much input error can the next gate tolerate? The value of $V_M$ alone cannot tell us. Near the steep part of the VTC a tiny difference at the input makes a large difference at the output. On the flat parts, it takes a large input change to move the output at all.
 
 {% include dtco/diagram.html unit="02" panel="2" %}
 
@@ -300,7 +304,7 @@ For a smooth inverter VTC like this one, take the two points where the slope is 
 
 {% include dtco/diagram.html unit="02" panel="5" %}
 
-Think of two copies of the gate. The first promises to produce a low close to ground. The second agrees to recognize a wider range of lows. The unused space between these limits is the **noise margin**. Read the high side from the right toward the left. A high can lose some voltage and still be read correctly.
+Connect two identical inverters. Compare the highest voltage the first can produce as a low with the highest voltage the second accepts as a low. The difference is the low **noise margin**. For a high, reverse the question: how much voltage can the weakest high output lose before the receiver stops recognizing a high?
 
 Use the worst output within each accepted input range. For a decreasing VTC $F$, these are $V_{OH}=F(V_{IL})$ and $V_{OL}=F(V_{IH})$. An identical receiver allows
 
@@ -314,6 +318,20 @@ $$
 Numerically, $V_{IL}\simeq0.361\,\mathrm V$ and $V_{IH}\simeq0.439\,\mathrm V$. The corresponding worst high and low are $0.763$ and $0.037\,\mathrm V$. Each margin is about $0.324\,\mathrm V$. To reproduce the two slopes, approximate the derivative by a symmetric difference and search each half of the input range separately for a slope of −1.
 
 ```python
+def current(u, v, beta=1000):  # V, V, µA/V² -> µA
+    d = min(max(u, 0), v)
+    return beta * (u*d - d*d/2) * (1 + 0.05*v)
+
+def out(x):
+    lo, hi = 0., 0.8
+    for _ in range(60):
+        y = (lo+hi)/2
+        if current(0.8-x-0.25, 0.8-y) > current(x-0.25, y):
+            lo = y  # a net inflow would raise this trial voltage
+        else:
+            hi = y
+    return (lo+hi)/2
+
 def slope(x, h=1e-6):
     return (out(x+h) - out(x-h)) / (2*h)
 
@@ -328,6 +346,7 @@ def edge(lo, hi):
 
 vil, vih = edge(.01, .4), edge(.4, .79)
 print(round(vil-out(vih), 4), round(out(vil)-vih, 4))
+assert abs(vil-out(vih) - 0.32350652) < 1e-7
 ```
 
 A low output could be as high as $V_{OL}$ before noise. Add $NM_L$ and it is just at the receiver's low limit. For a high output, subtract $NM_H$. These are static margins for this pair. They do not tell us the response to a short pulse or guarantee operation across manufacturing and temperature variation.
@@ -388,6 +407,8 @@ At the input midpoint the output is still about $0.7972\,\mathrm V$. At that sam
 Start the integral at the input midpoint, not when the NMOS turns on. Of the $2\,\mathrm{fC}$ needed to go from the supply to half supply, about $0.014\,\mathrm{fC}$ has already left. The shaded area is the remaining $1.986\,\mathrm{fC}$.
 
 For $t_o>t_i$, imagine replacing that irregular area by a rectangle with the same width and area. Its height is the **time average of the net current during the delay**. At this load it is about $1000(1.986/18.40)=108\,\mu\mathrm A$. Dividing the remaining charge by this average recovers the delay exactly. It does not predict it: we already needed the waveform to draw the rectangle.
+
+Keep the load fixed and stretch the input ramp in the experiment. Even before the input reaches half supply, the NMOS can start discharging the output. The left edge of the shaded area marks the start of the delay measurement, not the start of conduction.
 
 ### Can we avoid simulating the whole edge?
 
@@ -647,7 +668,7 @@ Hold the other voltages fixed in each derivative. In the two-plate example, $J_{
 * Every column of $J$ sums to 0 if the sum of the modeled terminal charges is constant. Change one voltage and account for all the charge.
 * Every row sums to 0 if shifting all terminal voltages together leaves every charge unchanged. Only voltage differences matter.
 
-Neither constraint requires $J_{gd}=J_{dg}$. A transistor carrying current is not simply a collection of reciprocal capacitors. One common partition assigns a fraction $x/L$ of a channel charge element to the drain and the rest to the source, with $x$ measured from the source. The fractions add to 1 everywhere. They are bookkeeping weights, not probabilities for individual carriers.
+Neither constraint requires $J_{gd}=J_{dg}$. The first derivative measures how a drain voltage change affects gate charge. The second measures how a gate voltage change affects the share of channel charge assigned to the drain. In the linear partition, each strip contributes a fraction $x/L$ to the drain, with $x$ measured from the source. The two weights for each strip add to 1, but this does not make the two derivatives equal.
 
 For a large voltage change the derivatives may themselves change. If the other terminals are fixed and $J_{gg}$ changes over a 0.8 V swing, rising linearly from 1 to 2 fF, integrate the slope: the gate needs $1.5\times0.8=1.2$ fC, not the final slope times the entire swing.
 
@@ -713,6 +734,8 @@ Q_{\rm out}&=(C_i+1.75\,\mathrm{fF})(0.4\,\mathrm V)\\
 $$
 
 Here $\Delta V_Y$ means the rise **by the time X reaches half supply**, not the eventual swing. A and B can stop their timers at different instants. Predict the order if Y starts after both crossings, then move the ramp earlier. The unit on the lower graph is a femtosecond: $1000\,\mathrm{fs}=1\,\mathrm{ps}$.
+
+The lower trace shows B's time minus A's. When it falls below zero, B wins. Look for the change in slope of X while Y rises: with the same current available, discharging X takes longer because the driver must also remove the extra charge induced by Y.
 
 {% include dtco/experiment.html lab="04b" %}
 

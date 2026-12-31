@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="470" viewBox="0 0 560 470" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="470" fill="#fff"/>
+<title>The final two eastward steps can add a turn at J</title>
+<defs>
+<pattern id="blocked" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#e0e6eb" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#8799a8" stroke-width="2"/>
+</pattern>
+<pattern id="conflict" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#feeef2" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#ad2949" stroke-width="2"/>
+</pattern>
+<pattern id="vmetal" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#ffebd6" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="2"/>
+</pattern>
+</defs>
+<text x="22" y="29" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">(a) North into J</text>
+<text x="535" y="29" fill="#465e71" text-anchor="end" font-size="21" font-weight="500">6 steps, 2 bends</text>
+<polyline points="265,67 265,215 117,215 117,67 265,67 413,67" fill="none" stroke-linejoin="round" stroke="#d2dde6" stroke-width="4"/>
+<polyline points="117,215 265,215 265,67 413,67" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="6"/>
+<circle cx="117" cy="141" r="5" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<circle cx="191" cy="215" r="5" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<circle cx="191" cy="67" r="5" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<circle cx="265" cy="141" r="5" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<circle cx="265" cy="215" r="5" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<circle cx="117" cy="67" r="5" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<circle cx="339" cy="67" r="5" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<circle cx="265" cy="215" r="15" fill="none" stroke="#b34e13" stroke-width="3"/>
+<circle cx="265" cy="67" r="15" fill="none" stroke="#b34e13" stroke-width="3"/>
+<line x1="265" y1="128" x2="265" y2="104.025" stroke="#155997" stroke-width="8"/>
+<polygon points="265,93 271.615,107.7 258.385,107.7" fill="#155997"/>
+<circle cx="117" cy="215" r="7" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<text x="88" y="223" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">S</text>
+<circle cx="265" cy="67" r="7" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<text x="293" y="106" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">J</text>
+<circle cx="413" cy="67" r="7" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<text x="441" y="75" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">T</text>
+<text x="22" y="251" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">(b) East into J</text>
+<text x="535" y="251" fill="#465e71" text-anchor="end" font-size="21" font-weight="500">6 steps, 1 bend</text>
+<polyline points="265,289 265,437 117,437 117,289 265,289 413,289" fill="none" stroke-linejoin="round" stroke="#d2dde6" stroke-width="4"/>
+<polyline points="117,437 117,289 265,289 413,289" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="6"/>
+<circle cx="117" cy="363" r="5" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<circle cx="191" cy="437" r="5" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<circle cx="191" cy="289" r="5" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<circle cx="265" cy="363" r="5" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<circle cx="265" cy="437" r="5" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<circle cx="117" cy="289" r="5" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<circle cx="339" cy="289" r="5" fill="#fff" stroke="#465e71" stroke-width="2"/>
+<circle cx="117" cy="289" r="15" fill="none" stroke="#b34e13" stroke-width="3"/>
+<line x1="199" y1="289" x2="227" y2="289" stroke="#155997" stroke-width="8"/>
+<polygon points="239,289 223,296.2 223,281.8" fill="#155997"/>
+<circle cx="117" cy="437" r="7" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<text x="88" y="445" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">S</text>
+<circle cx="265" cy="289" r="7" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<text x="293" y="328" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">J</text>
+<circle cx="413" cy="289" r="7" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<text x="441" y="297" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">T</text>
+</svg>

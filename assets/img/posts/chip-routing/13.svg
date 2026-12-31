@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="652" viewBox="0 0 560 652" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="652" fill="#fff"/>
+<title>Spacing is measured from edge to edge, enclosure from via cut to metal edge</title>
+<defs>
+<pattern id="blocked" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#e0e6eb" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#8799a8" stroke-width="2"/>
+</pattern>
+<pattern id="conflict" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#feeef2" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#ad2949" stroke-width="2"/>
+</pattern>
+<pattern id="vmetal" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#ffebd6" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="2"/>
+</pattern>
+</defs>
+<text x="22" y="30" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">(a) Two wires</text>
+<text x="534" y="30" fill="#162e43" text-anchor="end" font-size="22" font-weight="700">2w + s</text>
+<rect x="168" y="90" width="88" height="77" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<line x1="212" y1="82" x2="175.425" y2="82" stroke="#155997" stroke-width="1.9"/>
+<polygon points="168,82 177.9,77.545 177.9,86.455" fill="#155997"/>
+<line x1="212" y1="82" x2="248.575" y2="82" stroke="#155997" stroke-width="1.9"/>
+<polygon points="256,82 246.1,86.455 246.1,77.545" fill="#155997"/>
+<text x="212" y="72" fill="#155997" text-anchor="middle" font-size="21" font-weight="700">w</text>
+<line x1="168" y1="65" x2="168" y2="90" stroke="#8297a7" stroke-width="1.5"/>
+<rect x="256" y="90" width="48" height="77" rx="0" fill="#fff0de" stroke="none" stroke-width="1.6"/>
+<line x1="280" y1="82" x2="263.425" y2="82" stroke="#b34e13" stroke-width="1.9"/>
+<polygon points="256,82 265.9,77.545 265.9,86.455" fill="#b34e13"/>
+<line x1="280" y1="82" x2="296.575" y2="82" stroke="#b34e13" stroke-width="1.9"/>
+<polygon points="304,82 294.1,86.455 294.1,77.545" fill="#b34e13"/>
+<text x="280" y="72" fill="#b34e13" text-anchor="middle" font-size="21" font-weight="700">s</text>
+<line x1="256" y1="65" x2="256" y2="90" stroke="#8297a7" stroke-width="1.5"/>
+<rect x="304" y="90" width="88" height="77" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<line x1="348" y1="82" x2="311.425" y2="82" stroke="#155997" stroke-width="1.9"/>
+<polygon points="304,82 313.9,77.545 313.9,86.455" fill="#155997"/>
+<line x1="348" y1="82" x2="384.575" y2="82" stroke="#155997" stroke-width="1.9"/>
+<polygon points="392,82 382.1,86.455 382.1,77.545" fill="#155997"/>
+<text x="348" y="72" fill="#155997" text-anchor="middle" font-size="21" font-weight="700">w</text>
+<line x1="304" y1="65" x2="304" y2="90" stroke="#8297a7" stroke-width="1.5"/>
+<line x1="392" y1="65" x2="392" y2="90" stroke="#8297a7" stroke-width="1.5"/>
+<text x="22" y="226" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">(b) With side metal</text>
+<text x="534" y="226" fill="#162e43" text-anchor="end" font-size="22" font-weight="700">2w + 3s</text>
+<rect x="72" y="286" width="48" height="77" rx="0" fill="url(#blocked)" stroke="none" stroke-width="1.6"/>
+<rect x="440" y="286" width="48" height="77" rx="0" fill="url(#blocked)" stroke="none" stroke-width="1.6"/>
+<rect x="120" y="286" width="48" height="77" rx="0" fill="#fff0de" stroke="none" stroke-width="1.6"/>
+<line x1="144" y1="278" x2="127.425" y2="278" stroke="#b34e13" stroke-width="1.9"/>
+<polygon points="120,278 129.9,273.545 129.9,282.455" fill="#b34e13"/>
+<line x1="144" y1="278" x2="160.575" y2="278" stroke="#b34e13" stroke-width="1.9"/>
+<polygon points="168,278 158.1,282.455 158.1,273.545" fill="#b34e13"/>
+<text x="144" y="268" fill="#b34e13" text-anchor="middle" font-size="21" font-weight="700">s</text>
+<line x1="120" y1="261" x2="120" y2="286" stroke="#8297a7" stroke-width="1.5"/>
+<rect x="168" y="286" width="88" height="77" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<line x1="212" y1="278" x2="175.425" y2="278" stroke="#155997" stroke-width="1.9"/>
+<polygon points="168,278 177.9,273.545 177.9,282.455" fill="#155997"/>
+<line x1="212" y1="278" x2="248.575" y2="278" stroke="#155997" stroke-width="1.9"/>
+<polygon points="256,278 246.1,282.455 246.1,273.545" fill="#155997"/>
+<text x="212" y="268" fill="#155997" text-anchor="middle" font-size="21" font-weight="700">w</text>
+<line x1="168" y1="261" x2="168" y2="286" stroke="#8297a7" stroke-width="1.5"/>
+<rect x="256" y="286" width="48" height="77" rx="0" fill="#fff0de" stroke="none" stroke-width="1.6"/>
+<line x1="280" y1="278" x2="263.425" y2="278" stroke="#b34e13" stroke-width="1.9"/>
+<polygon points="256,278 265.9,273.545 265.9,282.455" fill="#b34e13"/>
+<line x1="280" y1="278" x2="296.575" y2="278" stroke="#b34e13" stroke-width="1.9"/>
+<polygon points="304,278 294.1,282.455 294.1,273.545" fill="#b34e13"/>
+<text x="280" y="268" fill="#b34e13" text-anchor="middle" font-size="21" font-weight="700">s</text>
+<line x1="256" y1="261" x2="256" y2="286" stroke="#8297a7" stroke-width="1.5"/>
+<rect x="304" y="286" width="88" height="77" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<line x1="348" y1="278" x2="311.425" y2="278" stroke="#155997" stroke-width="1.9"/>
+<polygon points="304,278 313.9,273.545 313.9,282.455" fill="#155997"/>
+<line x1="348" y1="278" x2="384.575" y2="278" stroke="#155997" stroke-width="1.9"/>
+<polygon points="392,278 382.1,282.455 382.1,273.545" fill="#155997"/>
+<text x="348" y="268" fill="#155997" text-anchor="middle" font-size="21" font-weight="700">w</text>
+<line x1="304" y1="261" x2="304" y2="286" stroke="#8297a7" stroke-width="1.5"/>
+<rect x="392" y="286" width="48" height="77" rx="0" fill="#fff0de" stroke="none" stroke-width="1.6"/>
+<line x1="416" y1="278" x2="399.425" y2="278" stroke="#b34e13" stroke-width="1.9"/>
+<polygon points="392,278 401.9,273.545 401.9,282.455" fill="#b34e13"/>
+<line x1="416" y1="278" x2="432.575" y2="278" stroke="#b34e13" stroke-width="1.9"/>
+<polygon points="440,278 430.1,282.455 430.1,273.545" fill="#b34e13"/>
+<text x="416" y="268" fill="#b34e13" text-anchor="middle" font-size="21" font-weight="700">s</text>
+<line x1="392" y1="261" x2="392" y2="286" stroke="#8297a7" stroke-width="1.5"/>
+<line x1="440" y1="261" x2="440" y2="286" stroke="#8297a7" stroke-width="1.5"/>
+<text x="22" y="415" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">(c) Via enclosure</text>
+<rect x="182" y="439" width="196" height="196" rx="0" fill="#dfedf9" stroke="#155997" stroke-width="2"/>
+<rect x="242" y="499" width="76" height="76" rx="0" fill="#162e43" stroke="none" stroke-width="1.6"/>
+<text x="280" y="545" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">Cut</text>
+<text x="280" y="479" fill="#155997" text-anchor="middle" font-size="22" font-weight="700">Metal</text>
+<line x1="348" y1="545" x2="325.425" y2="545" stroke="#b34e13" stroke-width="1.9"/>
+<polygon points="318,545 327.9,540.545 327.9,549.455" fill="#b34e13"/>
+<line x1="348" y1="545" x2="370.575" y2="545" stroke="#b34e13" stroke-width="1.9"/>
+<polygon points="378,545 368.1,549.455 368.1,540.545" fill="#b34e13"/>
+<text x="348" y="535" fill="#b34e13" text-anchor="middle" font-size="21" font-weight="700">e</text>
+</svg>

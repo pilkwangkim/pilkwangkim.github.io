@@ -1,5 +1,5 @@
 {
-  "version": "4253e68ac059",
+  "version": "41f9bea89a81",
   "scripts": [
     "/assets/js/dtco-models.js",
     "/assets/js/dtco-lab.js"
@@ -241,8 +241,8 @@
         "ko": "어느 저항을 20% 줄이는 편이 더 유리할까요?"
       },
       "lead": {
-        "en": "The first bar splits the Elmore moment into driver and wire terms. The second shows their percentages. The bottom scale magnifies small differences near zero.",
-        "ko": "첫 막대는 Elmore moment에서 driver와 배선이 각각 차지하는 시간, 둘째 막대는 그 비율을 나타냅니다. 맨 아래 눈금은 두 효과가 거의 같아지는 지점 부근을 확대했습니다."
+        "en": "The bars show each contribution to the Elmore moment in ps and in percent. The pale band spans 1 to 4 Ω/µm for the wire. Red marks equal savings, purple the difference at your length. The bottom scale magnifies small differences.",
+        "ko": "막대에는 Elmore moment에서 driver와 배선이 각각 차지하는 시간과 비율을 표시했습니다. 옅은 주황색 영역은 배선 저항을 1 Ω/µm부터 4 Ω/µm까지 바꿨을 때의 절감량 범위입니다. 빨간 점은 두 효과가 같아지는 지점이고 보라색 선은 선택한 길이에서의 차이입니다. 차이가 작을 때는 맨 아래 눈금을 보세요."
       },
       "diagrams": [
         {
@@ -293,7 +293,7 @@
         },
         {
           "src": "/assets/img/posts/dtco/13-preview-2.svg",
-          "height": 340
+          "height": 388
         },
         {
           "src": "/assets/img/posts/dtco/13-preview-3.svg",
@@ -712,8 +712,8 @@
         "ko": "A / B : 2.214 / 2.500 GHz, 19.00 / 15.00 mW"
       },
       "note": {
-        "en": "Frequency gain of B over A: 12.9%, power saving: 21.1%.",
-        "ko": "A 대비 B의 속도 증가율 12.9%, 전력 절감률 21.1%."
+        "en": "B versus A: frequency at equal power is 12.9% higher; power at equal frequency is 21.1% lower.",
+        "ko": "전력 한도가 같을 때 B의 주파수는 A와 비교해 12.9% 높습니다. 같은 주파수에서 B의 소비 전력은 A와 비교해 21.1% 적습니다."
       }
     },
     "19": {
@@ -800,8 +800,8 @@
         "ko": "마지막 gate의 크기는 얼마가 좋을까요?"
       },
       "lead": {
-        "en": "Compare the four sizes with the original 1 kΩ wire and the selected wire. In the X3 − X2 plots, a negative value means X3 is faster than X2.",
-        "ko": "배선 저항이 1 kΩ일 때와 직접 선택한 값일 때, 네 가지 크기에서 delay가 어떻게 달라지는지 비교해 보세요. X3 − X2가 음수이면 X3가 X2보다 빠릅니다."
+        "en": "Shading shows the range of delays across all settings. Compare the original 1 kΩ wire with your selection. Pass and Late refer to the selected wire and the 44 ps budget. A negative X3 − X2 means X3 is faster.",
+        "ko": "옅은 음영은 load와 배선 저항에 따라 delay가 달라지는 범위입니다. 기존 배선(1 kΩ)과 선택한 배선을 비교해 보세요. 선택한 배선으로 44 ps 안에 신호를 전달하면 Pass, 늦으면 Late로 표시합니다. X3 − X2가 음수이면 X3가 더 빠릅니다."
       },
       "diagrams": [
         {
@@ -848,7 +848,7 @@
       "plots": [
         {
           "src": "/assets/img/posts/dtco/20-preview.svg",
-          "height": 340
+          "height": 376
         },
         {
           "src": "/assets/img/posts/dtco/20-preview-2.svg",
@@ -960,8 +960,8 @@
         "ko": "Read SNM이 커지면 읽는 데 더 오래 걸릴까요?"
       },
       "lead": {
-        "en": "The pull-down stays at 0.90 mS. Change the access conductance with the ratio slider. Each bitline has 20 fF. The orange dashed curve shows your setting; at a ratio of 15 it coincides with the blue reference at the same supply voltage.",
-        "ko": "Pull-down의 conductance는 0.90 mS, 각 bitline의 capacitance는 20 fF입니다. 비율을 조절하면 access transistor의 conductance가 달라집니다. 두 번째 그래프의 주황색 점선이 선택한 조건입니다. 비율을 15로 맞추면 같은 전원 전압에서 계산한 파란 기준선과 겹칩니다."
+        "en": "Keep the pull-down at 0.90 mS. Raising the ratio weakens the access transistor. Each bitline has 20 fF. The traces end at a 50 mV difference. The line above them shows how early (blue) or late (red) the orange trace reaches that threshold relative to 20 ps.",
+        "ko": "Pull-down의 conductance가 0.90 mS로 일정하므로 비율을 높일수록 access transistor에 흐르는 초기 전류가 줄어듭니다. 각 bitline의 capacitance는 20 fF입니다. 두 곡선은 전압 차이가 50 mV에 이르는 시점까지만 그렸습니다. 주황색 곡선이 기준에 도달하면 20 ps까지 남은 시간은 파란 가로선으로, 초과한 시간은 빨간 가로선으로 표시합니다."
       },
       "diagrams": [
         {
@@ -1090,7 +1090,7 @@
         },
         {
           "src": "/assets/img/posts/dtco/22-preview-2.svg",
-          "height": 369
+          "height": 406
         }
       ],
       "question": {
@@ -1102,8 +1102,8 @@
         "ko": "Read SNM : 220.0 mV, Hold : 280.0 mV"
       },
       "note": {
-        "en": "Static Q: 80.0 mV, Access: 0.100 mS, Initial current: 72.0 µA , 50 mV: 14.34 ps (on time)",
-        "ko": "정적 검사에서 Q: 80.0 mV, Access: 0.100 mS, 초기 전류: 72.0 µA , 50 mV: 14.34 ps (기한 내)"
+        "en": "Static Q: 80.0 mV, Access: 0.100 mS, Initial current: 72.0 µA, 50 mV: 14.34 ps (on time)",
+        "ko": "Read 중 Q의 DC 전압: 80.0 mV, Access: 0.100 mS, 초기 전류: 72.0 µA, 50 mV: 14.34 ps (기한 내)"
       }
     },
     "23": {
@@ -1116,8 +1116,8 @@
         "ko": "다음에는 어느 설정을 평가할까요?"
       },
       "lead": {
-        "en": "Black dots have been evaluated. Step through the query order or change the weight to replay the search. The lower plot reveals the benchmark for review.",
-        "ko": "검은 점은 이미 평가한 설정입니다. 평가 횟수를 늘리거나 가중치를 바꿔 탐색 순서를 비교해 보세요. 아래 그래프는 확인용 전체 곡선입니다."
+        "en": "Start with three observations and raise the weight. The shaded gap is weight × predicted standard deviation, not a gain in circuit speed. The dashed score picks the next setting. The lower plot reveals the actual delays for comparison.",
+        "ko": "처음 세 곳만 평가한 상태에서 가중치를 높여 보세요. 음영의 폭은 예측한 표준편차에 가중치를 곱한 값입니다. 그만큼 회로가 빨라졌다는 뜻은 아닙니다. 점선으로 표시한 점수로 다음 후보를 고릅니다. 아래 그래프에서 그 후보의 실제 delay를 확인해 보세요."
       },
       "diagrams": [
         {
@@ -1285,7 +1285,7 @@
         },
         {
           "src": "/assets/img/posts/dtco/01-preview-2.svg",
-          "height": 340
+          "height": 372
         }
       ],
       "question": {
@@ -1297,8 +1297,8 @@
         "ko": "A: 8.00 ps, B: 8.36 ps, Δ = 0.36 ps"
       },
       "note": {
-        "en": "Below zero, B is faster. Equal currents give equal slopes.",
-        "ko": "차이가 음수이면 B가 더 빠릅니다. 전류가 같으면 두 직선의 기울기도 같습니다."
+        "en": "The lines meet at 2.00 fF. B is faster to the right of the crossing.",
+        "ko": "2.00 fF에서 두 시간이 같습니다. 이보다 큰 load에서는 B가 더 빠릅니다."
       }
     },
     "02": {
@@ -1311,8 +1311,8 @@
         "ko": "두 전류가 같아지는 출력 전압 찾기"
       },
       "lead": {
-        "en": "Start at 0.40 V. Change only the PMOS strength. Where does the red dot move on each plot?",
-        "ko": "입력을 0.40 V로 두고 PMOS의 전류 구동 능력만 바꿔 보세요. 두 그래프의 빨간 점은 각각 어디로 움직일까요?"
+        "en": "The two red dots mark the same output voltage. Change the input first, then hold it at 0.40 V and strengthen the PMOS. The default scale expands small currents.",
+        "ko": "빨간 점 두 개는 같은 출력 전압을 나타냅니다. 먼저 입력을 바꿔 보고, 다음에는 입력을 0.40 V로 고정한 채 PMOS의 구동 능력을 키워 보세요. 기본 눈금은 작은 전류를 확대해서 보여 줍니다."
       },
       "diagrams": [
         {
@@ -1385,7 +1385,7 @@
       "plots": [
         {
           "src": "/assets/img/posts/dtco/02-preview.svg",
-          "height": 380
+          "height": 396
         },
         {
           "src": "/assets/img/posts/dtco/02-preview-2.svg",
@@ -1401,8 +1401,8 @@
         "ko": "Vout = 0.4000 V, I = 11.475 µA"
       },
       "note": {
-        "en": "Read the output voltage at the intersection on the horizontal axis. The same voltage appears on the vertical axis below.",
-        "ko": "위 그래프에서 두 전류가 같을 때의 출력 전압을 가로축에서 읽어 보세요. 아래 그래프에서는 같은 값을 세로축에 표시합니다."
+        "en": "At 0.4 V the currents balance. The capacitor gains no net charge. Read the output on the horizontal axis above and the vertical axis below.",
+        "ko": "출력이 0.4 V일 때 들어오는 전류와 나가는 전류가 같아 capacitor의 전하량이 변하지 않습니다. 위 그래프의 가로축에서 읽은 출력 전압을 아래 그래프의 세로축에서 확인해 보세요."
       }
     },
     "03": {
@@ -1439,8 +1439,8 @@
             "ko": "왼쪽 위에서 출발한 파란 선이 VTC 오른쪽으로 휘어지다가 gate 전압이 0.8 V가 되면 수직으로 내려갑니다."
           },
           "caption": {
-            "en": "With an 80 ps ramp and a 5 fF load, the switching path starts at the orange dot. The dashed VTC passes through the purple switching point. The red dots mark two fixed DC test biases.",
-            "ko": "입력 상승 시간은 80 ps, load는 5 fF입니다. 파란 선은 주황색 점에서 출발합니다. 점선은 VTC, 보라색 점은 switching point입니다. 빨간 점 두 개는 DC 전류를 잴 때 쓰는 전압 조합입니다."
+            "en": "With an 80 ps ramp and 5 fF load, the blue path starts at the orange dot. When the output falls to 0.4 V, the gate is at 0.741 V (blue ring), not the 0.4 V predicted by the settled VTC (purple dot). The red dots are fixed DC test biases.",
+            "ko": "입력 상승 시간은 80 ps, load는 5 fF입니다. 주황색 점에서 출발해 파란 선을 따라가 보세요. 출력이 0.4 V까지 내려갔을 때 gate 전압은 0.741 V(파란 원)입니다. 반면 DC 조건에서는 gate 전압이 0.4 V일 때 출력이 0.4 V입니다(보라색 점). 빨간 점 두 개는 DC 전류를 잴 때 쓰는 전압 조합입니다."
           },
           "height": 370,
           "src": "/assets/img/posts/dtco/03-2.svg"
@@ -1496,8 +1496,8 @@
         "ko": "tPHL = 18.40 ps, VGS @ Vout = 0.4 V: 0.800 V, Iavg = 108.0 µA"
       },
       "note": {
-        "en": "Shading marks the charge removed between crossings. The last plot pairs voltages from the same instant. Integration step: 0.02 ps.",
-        "ko": "가운데 그래프에서 색칠한 면적이 빠져나간 전하량입니다. 마지막 그래프는 같은 시각의 두 전압을 짝지어 그렸습니다. 적분 간격은 0.02 ps입니다."
+        "en": "Shading marks the charge removed between crossings. Read the gate voltage directly below the blue ring when the output falls to 0.4 V. Integration step: 0.02 ps.",
+        "ko": "가운데 그래프에서 색칠한 면적이 빠져나간 전하량입니다. 마지막 그래프에서 파란 원 아래의 눈금을 읽으면 출력이 0.4 V가 된 순간의 gate 전압을 알 수 있습니다. 적분 간격은 0.02 ps입니다."
       }
     },
     "04": {
@@ -1707,8 +1707,8 @@
         }
       ],
       "question": {
-        "en": "Which two sizes tie for the whole path while helping opposite stages?",
-        "ko": "서로 다른 단을 빠르게 해 주면서 전체 delay는 같은 두 크기는 무엇일까요?"
+        "en": "Which two sizes give the same total delay? What changes at each stage?",
+        "ko": "어느 두 크기에서 전체 delay가 같나요? 각 단에서 걸린 시간은 어떻게 달라졌나요?"
       },
       "initial": {
         "en": "D = 18.00 τ, Best size 8.00×",
@@ -1972,8 +1972,8 @@
         "ko": "Conductance가 같은데 전하량은 다를 수 있을까?"
       },
       "lead": {
-        "en": "Set the oxide capacitance factor to 1.25 and mobility to 0.80. Look for two coincident conductance curves, then check the charge.",
-        "ko": "Oxide capacitance를 1.25배, mobility를 0.80배로 맞춰 보세요. 두 conductance 곡선이 겹칠 때 전하량도 같은지 확인하세요."
+        "en": "Set the oxide capacitance factor to 1.25 and mobility to 0.80. If conductance matches, does charge match too? Shading spans all slider settings.",
+        "ko": "Oxide capacitance를 1.25배, mobility를 0.80배로 맞춰 보세요. 두 conductance 곡선이 겹칠 때 전하량도 같은지 확인하세요. 옅은 음영은 두 값을 조절해서 얻을 수 있는 범위입니다."
       },
       "diagrams": [
         {
@@ -2036,8 +2036,8 @@
         "ko": "U = 0.5 V, 1.000 mS, 2.50 fC"
       },
       "note": {
-        "en": "Conductance scales with both factors. At fixed overdrive, charge in this model scales only with oxide capacitance.",
-        "ko": "두 값 모두 conductance에 영향을 줍니다. 반면 같은 overdrive에서 이 model의 전하량은 oxide capacitance에만 비례합니다."
+        "en": "Changing mobility alone moves only the blue conductance line. At fixed overdrive, the charge depends only on oxide capacitance. A blue dot centered in the purple ring matches the baseline.",
+        "ko": "Mobility만 바꾸면 위쪽의 파란 선만 움직입니다. 아래쪽 전하량은 같은 overdrive에서 oxide capacitance에만 비례합니다. 파란 점이 보라색 원 안에 오면 기준값과 같습니다."
       }
     },
     "22b": {

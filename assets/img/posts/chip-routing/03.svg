@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="501" viewBox="0 0 560 501" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="501" fill="#fff"/>
+<title>Logic gates and the corresponding cell pins and routes</title>
+<defs>
+<pattern id="blocked" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#e0e6eb" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#8799a8" stroke-width="2"/>
+</pattern>
+<pattern id="conflict" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#feeef2" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#ad2949" stroke-width="2"/>
+</pattern>
+<pattern id="vmetal" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#ffebd6" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="2"/>
+</pattern>
+</defs>
+<text x="22" y="33" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">(a) Logic</text>
+<text x="531" y="33" fill="#465e71" text-anchor="end" font-size="21" font-weight="500">y = (a AND b) OR c</text>
+<path d="M102,65 H145 A43,43 0 0 1 145,151 H102 Z" fill="#edf3f7" stroke-linejoin="round" stroke="#162e43" stroke-width="3"/>
+<path d="M342,87 Q408,87 445,130 Q408,173 342,173 Q376,130 342,87 Z" fill="#edf3f7" stroke-linejoin="round" stroke="#162e43" stroke-width="3"/>
+<text x="140" y="115" fill="#162e43" text-anchor="middle" font-size="20" font-weight="700">AND</text>
+<text x="395" y="137" fill="#162e43" text-anchor="middle" font-size="20" font-weight="700">OR</text>
+<text x="35" y="93" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">a</text>
+<line x1="53" y1="86" x2="102" y2="86" stroke="#162e43" stroke-width="3"/>
+<text x="35" y="137" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">b</text>
+<line x1="53" y1="130" x2="102" y2="130" stroke="#162e43" stroke-width="3"/>
+<text x="35" y="198" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">c</text>
+<path d="M53,191 H289 V152 H355" fill="none" stroke-linejoin="round" stroke="#162e43" stroke-width="3"/>
+<line x1="188" y1="108" x2="355" y2="108" stroke="#155997" stroke-width="5"/>
+<text x="272" y="96" fill="#155997" text-anchor="middle" font-size="22" font-weight="700">n1</text>
+<line x1="445" y1="130" x2="499" y2="130" stroke="#162e43" stroke-width="3"/>
+<text x="521" y="137" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">y</text>
+<line x1="22" y1="221" x2="538" y2="221" stroke="#d2dde6" stroke-width="2"/>
+<text x="22" y="258" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">(b) Pins and wires</text>
+<rect x="88" y="317" width="128" height="102" rx="0" fill="#edf3f7" stroke="#8297a7" stroke-width="1.6"/>
+<rect x="344" y="343" width="128" height="102" rx="0" fill="#edf3f7" stroke="#8297a7" stroke-width="1.6"/>
+<text x="152" y="305" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">u1 (AND2)</text>
+<text x="408" y="331" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">u2 (OR2)</text>
+<line x1="50" y1="342" x2="98" y2="342" stroke="#465e71" stroke-width="8"/>
+<text x="31" y="349" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">a</text>
+<line x1="50" y1="394" x2="98" y2="394" stroke="#465e71" stroke-width="8"/>
+<text x="31" y="401" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">b</text>
+<path d="M50,468 H290 V420 H354" fill="none" stroke-linejoin="round" stroke="#465e71" stroke-width="8"/>
+<text x="31" y="475" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">c</text>
+<line x1="206" y1="368" x2="354" y2="368" stroke="#155997" stroke-width="10"/>
+<text x="280" y="350" fill="#155997" text-anchor="middle" font-size="22" font-weight="700">n1</text>
+<line x1="462" y1="394" x2="505" y2="394" stroke="#465e71" stroke-width="8"/>
+<text x="525" y="401" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">y</text>
+<rect x="89" y="333" width="18" height="18" rx="0" fill="#162e43" stroke="none" stroke-width="1.6"/>
+<text x="124" y="349" fill="#162e43" text-anchor="middle" font-size="20" font-weight="700">A</text>
+<rect x="89" y="385" width="18" height="18" rx="0" fill="#162e43" stroke="none" stroke-width="1.6"/>
+<text x="124" y="401" fill="#162e43" text-anchor="middle" font-size="20" font-weight="700">B</text>
+<rect x="197" y="359" width="18" height="18" rx="0" fill="#103f69" stroke="none" stroke-width="1.6"/>
+<text x="180" y="375" fill="#103f69" text-anchor="middle" font-size="20" font-weight="700">Z</text>
+<rect x="345" y="359" width="18" height="18" rx="0" fill="#103f69" stroke="none" stroke-width="1.6"/>
+<text x="380" y="375" fill="#103f69" text-anchor="middle" font-size="20" font-weight="700">A</text>
+<rect x="345" y="411" width="18" height="18" rx="0" fill="#162e43" stroke="none" stroke-width="1.6"/>
+<text x="380" y="427" fill="#162e43" text-anchor="middle" font-size="20" font-weight="700">B</text>
+<rect x="453" y="385" width="18" height="18" rx="0" fill="#162e43" stroke="none" stroke-width="1.6"/>
+<text x="436" y="401" fill="#162e43" text-anchor="middle" font-size="20" font-weight="700">Z</text>
+</svg>

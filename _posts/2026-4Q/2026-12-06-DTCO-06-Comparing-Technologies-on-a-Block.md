@@ -110,7 +110,7 @@ Suppose B uses a local memory to avoid the stalls. A power report for the arithm
 
 A low power estimate is of little use if routing failed or the requested clock was faster than timing allows. Check which implementation produced each report. The [OpenROAD flow tutorial](https://openroad-flow-scripts.readthedocs.io/en/latest/tutorials/FlowTutorial.html) shows how constraints, routes and reports fit together.
 
-Set the frequency target to 2.50 GHz and try both power limits. The top graph shows how fast each filter can run on that budget. On the bottom graph, the vertical line marks the target frequency. Compare the two powers there with the budget.
+Set the target to 2.50 GHz. Move the power limit from 7 mW to 15 mW. The filters themselves have not changed, so neither curve should move. On the upper graph, follow the intersections with the budget line to read off the fastest estimated frequencies. On the lower graph, start instead at the target frequency and read the power each filter would need.
 
 Watch the rings on the upper graph. Each marks the fastest listed setting that fits the power budget, even if it falls short of the requested frequency. Move the power limit slowly. Why does an intersection move while the ring stays put?
 
@@ -151,7 +151,7 @@ The code deliberately refuses requests beyond the table. It also needs strictly 
 
 Suppose we want to know what lower via resistance alone would buy on B. Start with a layout legal for both options. Change just the via resistance in the extraction model, then recompute timing and power for the same cells and routes. This isolates the effect on **that implementation**. Switching the entire process model could change other parasitics as well. Incompatible cell footprints might even rule out a common layout.
 
-Now let the designer take advantage of the change. If a buffer can be removed, its input capacitance disappears and a placement site becomes available. Rerun synthesis, placement and routing with the same function, area limit and implementation budget for each technology. This asks how good a design we can build on each platform. If we plot the best result at each target, adjacent dots may now come from different layouts. Voltage can change on a finished chip; placement cannot.
+Now let the designer take advantage of the change. Removing a buffer frees a placement site. The preceding gate now drives the wire and the downstream inputs directly. Recheck its delay before counting the area saving. Rerun synthesis, placement and routing with the same function, area limit and implementation budget for each technology. This asks how good a design we can build on each platform. If we plot the best result at each target, adjacent dots may now come from different layouts. Voltage can change on a finished chip; placement cannot.
 
 {% include dtco/diagram.html unit="18" panel="2" %}
 
@@ -183,7 +183,7 @@ Return to the camera with the 15 mW budget. Keep the original uninterrupted stre
 
 On one pipeline stage of the revised filter, suppose the 400 ps cycle must cover 320 ps for registers, clock allowances and logic we cannot change. That leaves **80 ps** for a small network with two outputs. Both must be ready. One signal takes 100 ps and the other takes 76 ps.
 
-Replace the last gate on the slower branch with one that has twice the drive. Its delay through the branch drops to 70 ps. But the signal on the other branch now takes 84 ps, even though we changed no gate there. Put the fixed 320 ps back: the stage needs 404 ps. Where did the extra time come from?
+Replace the last gate on the slower branch with one that has twice the drive. Its delay through the branch drops to 70 ps. But the signal on the other branch now takes 84 ps, even though we changed no gate there. The branches run in parallel. We wait for the later output, so the stage needs $320+\max(70,84)=404$ ps. Where did the extra time come from?
 
 ### A larger gate can slow a path that never passes through it
 
@@ -205,7 +205,7 @@ D &= \max(D_1,D_2).
 \end{aligned}
 $$
 
-The first line includes both the extra load on the driver and the benefit of the stronger upper gate. At unit size it gives 100 ps; doubling the size halves only the size-dependent term. For this comparison we neglect the effect of inserting the lower buffer on $D_1$.
+The first line is a fit to the delay of the **whole upper path**. Its coefficients describe the net result of a slower shared driver and a faster upper gate. They are not the delays of two individual gates. At unit size it gives 100 ps; doubling the size halves only the size-dependent term. For this comparison we neglect the effect of inserting the lower buffer on $D_1$.
 
 Why does each size step add 8 ps to $D_2$ without a buffer and only 5 ps with one? The buffer sits **after the fork**. It cannot stop the shared driver from charging the larger gate.
 
@@ -213,7 +213,7 @@ For example, let each step in size add 5 ps to the time it takes the shared net 
 
 We can take the maximum here because both signals start together and face the same deadline. With different deadlines, a shorter path can have less time to spare.
 
-Read the timing report in pairs. Before resizing, the first signal is 20 ps late and the second 4 ps early. Afterwards the first is 10 ps early and the second 4 ps late. We saved 30 ps on one path but recovered only 16 ps of **worst slack**. The second path now limits the clock.
+Look at **setup slack**, the time left before each signal's deadline. Before resizing, the first signal misses its deadline by 20 ps and the second has 4 ps to spare. Afterwards the first has 10 ps to spare but the second misses by 4 ps. We saved 30 ps on one path but recovered only 16 ps of **worst slack**. The second path now limits the clock.
 
 With a common required time $T$, each path has slack $T-D_i$. The smallest slack is $T-\max_i D_i$. A negative result tells us how much time the limiting path still needs.
 
@@ -360,7 +360,9 @@ D_s\approx{}&t_1(2+2s)\\
 \end{aligned}
 $$
 
-The first two terms use the [Elmore first moment](https://www.eecis.udel.edu/~vsaxena/courses/ece445/Handouts/Elmore%20Delay.pdf) as the time constant of a single exponential. There are really two voltages to track, one at each end of the wire. A second approximation is to turn the next driver on instantly when its input reaches half supply. That removes the effect of input slew. If a decision rests on a tiny difference in delay, we should test whether these approximations change the answer.
+Why does the receiver input appear in both of the first two terms? The same charge must pass through both $R$ and $R_w$. The near capacitor charges through $R$ alone. We are adding the effects of the two resistances, not charging the receiver twice.
+
+The first two terms use the [Elmore first moment](https://www.eecis.udel.edu/~vsaxena/courses/ece445/Handouts/Elmore%20Delay.pdf) as the time constant of a single exponential. There are really two voltages to track, one at each end of the wire. We also assume that the second driver **starts** discharging its load at full strength when its input reaches half supply. The third term is the time from there to the output crossing. That removes the effect of input slew. If a decision rests on a tiny difference in delay, we should test whether these approximations change the answer.
 
 Start with a lighter load to check the calculation. At $s=2$ and $C_L=8$, the three terms before multiplying by $\ln(2)$ are 28, 5 and 20 ps. The estimate is 36.74 ps. Only $5/53$ of it comes from the explicit wire resistance term. Reducing that resistance by 40% saves about 3.77% of the whole path delay.
 
@@ -370,7 +372,7 @@ To recover the three entries by hand, count from left to right in the drawing. B
 
 Suppose we can instead reduce the external series resistance by 20%, reduce output parasitic capacitance by 10%, or raise mobility by 10%. For the mobility experiment alone, assume channel resistance varies inversely with mobility. High-field current generally does not scale so simply. A fourth proposal lowers driver resistance but increases output capacitance. The fifth changes only the wire.
 
-Follow the contact proposal through the code. Reducing the external 1 kΩ by a fifth changes the **sum** to $3+0.8=3.8$ kΩ. It does not make the entire driver a fifth better. The delay rows for all sizes change; the separate wire term does not. By contrast, for the wire proposal we can reuse every cell row. The two experiments alter resistors on opposite sides of the extraction boundary.
+Follow the contact proposal through the code. Reducing the 1 kΩ outside the channel but inside the cell by a fifth changes the **sum** to $3+0.8=3.8$ kΩ. It does not make the entire driver a fifth better. The delay rows for all sizes change; the separate wire term does not. By contrast, for the wire proposal we can reuse every cell row. The two experiments alter resistors on opposite sides of the extraction boundary.
 
 ```python
 import numpy as np
@@ -449,7 +451,7 @@ The continuous minimum occurs at $s=\sqrt{RC_L/[2(R+R_w)]}$. To compare legal si
 <details markdown="1">
 <summary>Does the small win survive solving the two-node network?</summary>
 
-Call the near and far voltages $v_n,v_f$ and start with both at zero. Here $v_{\rm in}$ is the rising step at the supply side of the first driver resistance, not the falling logic input. At the near node the current divides between its capacitor and the wire. The wire current all goes to the far capacitor:
+Call the near and far voltages $v_n,v_f$ and start with both at zero. In fF, the two capacitances are $C_n=C_p+1$ and $C_f=1+2s$. Here $v_{\rm in}$ is the rising step at the supply side of the first driver resistance, not the falling logic input. At the near node the current divides between its capacitor and the wire. The wire current all goes to the far capacitor:
 
 $$
 \begin{aligned}
@@ -458,12 +460,27 @@ C_f\dot v_f&=\frac{v_n-v_f}{R_w}.
 \end{aligned}
 $$
 
-In the Laplace domain, differentiation with these initial conditions becomes multiplication by $z$. Use the second equation to eliminate the near voltage from the first.
+We want the time at which the far voltage reaches half its final value. One route is to use a Laplace transform to turn these two differential equations into ordinary algebra. Denote the transform of a voltage $v$ by $V$. Both capacitors start discharged, so a time derivative becomes multiplication by $z$. The second equation gives the near voltage. Adding the two equations cancels the wire current:
 
-For a unit step, the near and far capacitors are $C_n=C_p+1$ and $C_f=1+2s$. Current conservation at both nodes gives a far-end transfer function $1/(1+az+bz^2)$ in Laplace variable $z$, where $a=R(C_n+C_f)+R_wC_f$ and $b=RR_wC_nC_f$. Factor the denominator as $(1+h z)(1+l z)$. The fraction of the step still missing at time $t$ is $(h e^{-t/h}-l e^{-t/l})/(h-l)$. Bisect the time interval until half remains.
+$$
+\begin{aligned}
+V_n&=(1+zR_wC_f)V_f,\\
+V_{\rm in}&=(1+zRC_n)V_n+zRC_fV_f.
+\end{aligned}
+$$
+
+Substitute the first line into the second. The transfer function $V_f/V_{\rm in}$ is $1/(1+az+bz^2)$, with $a=R(C_n+C_f)+R_wC_f$ and $b=RR_wC_nC_f$. The single exponential used only $a$. Keeping $b$ gives two time constants: factor the denominator as $(1+h z)(1+l z)$ so that $h+l=a$ and $hl=b$. The code takes $h$ to be the longer of the two.
+
+For a step of height 1, $V_{\rm in}=1/z$. Transforming back gives the fraction of the voltage rise still to go:
+
+$$
+1-v_f(t)=\frac{h e^{-t/h}-l e^{-t/l}}{h-l}.
+$$
+
+This fraction falls from 1 to 0. If more than half remains at the midpoint of a trial time interval, the crossing must be later. Otherwise it must be earlier or exactly there. This is the bisection loop below. Only the wire and first driver have changed models. We still add $t_s(14)$ for the second inverter.
 
 ```python
-from math import sqrt, exp
+from math import exp, log, sqrt
 
 def two_pole(s, Rw):
     cn, cf = 2, 1+2*s
@@ -479,11 +496,12 @@ def two_pole(s, Rw):
             hi = t
     return t + log(2)*4*(1+14/s)
 
-print([round(two_pole(s, .6), 3) for s in [2, 3]])
-# [43.923, 43.847]
+delays = [round(two_pole(s, .6), 3) for s in [2, 3]]
+print(delays)
+assert delays == [43.923, 43.847]
 ```
 
-The ranking survives this check. Input slew, transistor nonlinearity and coupling to neighboring wires remain untested.
+X3 still crosses first, but by less than 0.1 ps. That checks the effect of the wire approximation alone. Input slew, transistor nonlinearity and coupling to neighboring wires remain untested.
 
 </details>
 

@@ -2,6 +2,7 @@
 # frozen_string_literal: true
 
 require 'jekyll'
+require 'tmpdir'
 require 'yaml'
 require_relative '../_plugins/article-labs'
 
@@ -28,3 +29,27 @@ registries.each do |path|
   raise "Title change did not affect fingerprint bytes: #{path}" if original == ArticleLabAssets.registry_bytes(changed)
 end
 puts "PASS stable registry JSON fixture, key-order independence and content sensitivity for #{registries.length} bundles"
+
+Dir.mktmpdir do |root|
+  names = %w[example example-plus]
+  Dir.mkdir(File.join(root, 'assets'))
+  %w[css js].each do |ext|
+    Dir.mkdir(File.join(root, 'assets', ext))
+    names.each { |name| File.write(File.join(root, 'assets', ext, "#{name}.#{ext}"), name) }
+  end
+  read_assets = -> { ArticleLabAssets.standalone_assets(root, names) }
+  original = read_assets.call
+  raise 'Unexpected standalone styles' unless original['styles'] == %w[/assets/css/example.css /assets/css/example-plus.css]
+  raise 'Unexpected standalone scripts' unless original['scripts'] == %w[/assets/js/example.js /assets/js/example-plus.js]
+  raise 'Unstable standalone version' unless original == read_assets.call
+
+  (original['styles'] + original['scripts']).each do |url|
+    path = File.join(root, url)
+    content = File.read(path)
+    File.write(path, content + ' changed')
+    raise "Stale standalone version for #{url}" if original['version'] == read_assets.call['version']
+
+    File.write(path, content)
+  end
+end
+puts 'PASS standalone lab asset order and cache invalidation for each stylesheet and script'

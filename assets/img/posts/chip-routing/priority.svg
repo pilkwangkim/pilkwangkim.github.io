@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="282" viewBox="0 0 560 282" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="282" fill="#fff"/>
+<title>After A1 to X: U or L?</title>
+<polyline points="57,223 146,223 235,223 324,223 413,223 502,223" fill="none" stroke-linejoin="round" stroke="#869bac" stroke-width="4"/>
+<polyline points="146,223 146,134 146,45 235,45 324,45 413,45 413,134 413,223" fill="none" stroke-linejoin="round" stroke="#869bac" stroke-width="4"/>
+<circle cx="57" cy="223" r="6" fill="white" stroke="#465e71" stroke-width="3"/>
+<circle cx="146" cy="223" r="6" fill="white" stroke="#465e71" stroke-width="3"/>
+<circle cx="235" cy="223" r="6" fill="white" stroke="#465e71" stroke-width="3"/>
+<circle cx="324" cy="223" r="6" fill="white" stroke="#465e71" stroke-width="3"/>
+<circle cx="413" cy="223" r="6" fill="white" stroke="#465e71" stroke-width="3"/>
+<circle cx="502" cy="223" r="6" fill="white" stroke="#465e71" stroke-width="3"/>
+<circle cx="146" cy="134" r="6" fill="white" stroke="#465e71" stroke-width="3"/>
+<circle cx="146" cy="45" r="6" fill="white" stroke="#465e71" stroke-width="3"/>
+<circle cx="235" cy="45" r="6" fill="white" stroke="#465e71" stroke-width="3"/>
+<circle cx="324" cy="45" r="6" fill="white" stroke="#465e71" stroke-width="3"/>
+<circle cx="413" cy="45" r="6" fill="white" stroke="#465e71" stroke-width="3"/>
+<circle cx="413" cy="134" r="6" fill="white" stroke="#465e71" stroke-width="3"/>
+<line x1="57" y1="223" x2="146" y2="223" stroke="#162e43" stroke-width="8"/>
+<circle cx="57" cy="223" r="24" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<text x="57" y="231" fill="white" text-anchor="middle" font-size="22" font-weight="650">A1</text>
+<circle cx="502" cy="223" r="24" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<text x="502" y="231" fill="white" text-anchor="middle" font-size="22" font-weight="650">A2</text>
+<line x1="146" y1="223" x2="146" y2="167.75" stroke="#13695f" stroke-width="5"/>
+<polygon points="146,158 151.85,171 140.15,171" fill="#13695f"/>
+<line x1="146" y1="223" x2="201.25" y2="223" stroke="#155997" stroke-width="5"/>
+<polygon points="211,223 198,228.85 198,217.15" fill="#155997"/>
+<circle cx="146" cy="223" r="9" fill="#162e43" stroke="none" stroke-width="1.5"/>
+<text x="146" y="265" fill="#162e43" text-anchor="middle" font-size="22" font-weight="650">X</text>
+<text x="324" y="265" fill="#162e43" text-anchor="middle" font-size="22" font-weight="650">V</text>
+<text x="413" y="265" fill="#162e43" text-anchor="middle" font-size="22" font-weight="650">Y</text>
+<circle cx="235" cy="223" r="21" fill="#155997" stroke="none" stroke-width="1.5"/>
+<text x="235" y="231" fill="white" text-anchor="middle" font-size="22" font-weight="650">U</text>
+<text x="235" y="183" fill="#155997" text-anchor="middle" font-size="22" font-weight="650">f = 2 + 3 = 5</text>
+<circle cx="146" cy="134" r="21" fill="#13695f" stroke="none" stroke-width="1.5"/>
+<text x="146" y="142" fill="white" text-anchor="middle" font-size="22" font-weight="650">L</text>
+<text x="188" y="141" fill="#13695f" text-anchor="start" font-size="22" font-weight="650">f = 2 + 5 = 7</text>
+</svg>

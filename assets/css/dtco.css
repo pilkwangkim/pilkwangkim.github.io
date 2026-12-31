@@ -50,8 +50,8 @@ article .content .dtco-lab h3 {font-size:1.16rem;line-height:1.42;margin:0 0 .45
  .dtco-controls{position:sticky;top:4rem;align-self:start}
  .dtco-label{flex-wrap:wrap;row-gap:.15rem}
 }
-/* With stacked graphs the last plot may be a screen below its input.
-   Keep a compact set of controls within reach while reading each trace. */
+/* In a single column a sticky control panel can cover an entire plot.
+   Keep the controls in flow, with each label beside its slider. */
 @container dtcolab (max-width:619.99px) {
  .dtco-controls{gap:.35rem;padding:.4rem 0;background:var(--card-bg,#fcfcfc);border-bottom:1px solid var(--main-border-color,#ccd6df)}
  .dtco-control{display:grid;grid-template-columns:minmax(0,45%) minmax(0,1fr);align-items:center;gap:.45rem}
@@ -63,9 +63,6 @@ article .content .dtco-lab h3 {font-size:1.16rem;line-height:1.42;margin:0 0 .45
  .dtco-controls .dtco-tools{justify-content:flex-end}
  .dtco-guide{padding-bottom:.45rem}
  .dtco-desk{gap:.4rem}
- @media screen and (min-height:650px) {
-   .dtco-desk:has(.dtco-charts>svg+svg) .dtco-controls {position:sticky;top:3rem;z-index:2}
- }
 }
 @container dtcolab (max-width:399px) {
  .dtco-charts text:is([font-size="17"],[font-size="18"],[font-size="19"]){font-size:20px}

@@ -51,14 +51,31 @@ function checkFrames(svg,id) {
 }
 const yLabels=s=>[...s.matchAll(/<text [^>]*text-anchor="end"[^>]*>(-?[\d.]+)<\/text>/g)].map(m=>+m[1]);
 {
-  const mid={x:.4,b:1},extreme={x:0,b:1.5};
-  for(const {inputs} of models['02'].cases)
-    assert.deepEqual(yLabels(render('02',inputs).charts[0]),[0,3,6,9,12,15]);
-  for(const [v,ref] of [[mid,extreme],[extreme,mid]]){
-    const r=models['02'].render(v,false,ref);
-    assert.equal(r.readout,render('02',v).readout);
-    assert.deepEqual(yLabels(r.charts[0]),[0,50,100,150,200,250]);
+  for(const ko of [false,true])for(const v of [{x:0,b:1.5},{x:.8,b:.5},...models['02'].cases.map(c=>c.inputs)]){
+    const a=render('02',v,ko),b=models['02'].render(v,ko,true);
+    assert.deepEqual(yLabels(a.charts[0]),[0,.5,2,10,50,250]);
+    assert.deepEqual(yLabels(b.charts[0]),[0,50,100,150,200,250]);
+    assert.equal(a.readout,b.readout);
+    assert.equal(a.charts[1],b.charts[1]);
+    checkFrames(b.charts[0],'02 linear');
   }
+}
+// A step up in resistance must not look like a reduction in time saved.
+// SVG y increases downwards. Compare coordinates, not just text outputs.
+const endpoint=(svg,color)=>[...svg.matchAll(/<polyline points="([^"]+)" [^>]+stroke="([^"]+)"[^>]*>/g)]
+  .find(m=>m[2]===color&&!m[0].includes('stroke-width="0"'))[1].split(' ').at(-1).split(',').map(Number);
+{
+  const [a,b]=[2,2.1].map(r=>render('13',{L:600,d:400,r}));
+  assert.match(a.readout,/15\.6/);
+  assert.match(b.readout,/16\.38/);
+  assert.deepEqual(endpoint(b.charts[1],'#104881'),endpoint(a.charts[1],'#104881'));
+  assert(endpoint(b.charts[1],'#b34b00')[1]<endpoint(a.charts[1],'#b34b00')[1]);
+  const [u,v]=[.8,1.4].map(mu=>render('09',{c:1.25,mu}).charts);
+  assert.deepEqual(u[1],v[1]);
+  assert(endpoint(v[0],'#104881')[1]<endpoint(u[0],'#104881')[1]);
+  const [early,late]=[3,15].map(g=>endpoint(render('22',{g,v:.8}).charts.at(-1),'#b34b00'));
+  assert.equal(early[1],late[1]);
+  assert(early[0]<297 && late[0]>297);
 }
 assert.match(render('01',{c:2,i:110,b:1.3}).readout,/A: 12.00 ps, B: 12.00/);
 assert.match(render('02',{x:.4,b:1}).readout,/0.4000 V, I = 11.475/);
@@ -141,6 +158,9 @@ for(let a=0;a<=30;a++)for(let u=40;u<=85;u++){
   assert(svg.includes('>'+Math.max(0,19-capacity)+' blocked<'));
 }
 assert.match(render('20',{c:5,r:1}).readout,/X1 = X2 : 32.578/);
+const status=r=>[...render('20',{c:14,r}).charts[0].matchAll(/>(Pass|Late)</g)].map(m=>m[1]);
+assert.deepEqual(status(1),['Late','Late','Late','Late']);
+assert.deepEqual(status(.6),['Late','Pass','Pass','Late']);
 assert.match(render('22',{g:9,v:.8}).readout,/220.0 mV.*280.0 mV/);
 // With g_d fixed at 0.90 mS, g_eq = g_d/(1 + g_d/g_a).
 // The initial current and time to 50 mV must change in opposite directions.
@@ -180,7 +200,10 @@ assert.deepEqual(fixedRoutes.slice(0,2).map(m=>m[1]),fixedRoutes.slice(2).map(m=
 assert.match(render('19',{a:3,p:8.5}).readout,/b = 0.*84 ps/);
 assert.match(render('19',{a:3,p:9}).readout,/b = 1.*71 ps/);
 const data=JSON.parse(fs.readFileSync('_data/dtco.json')).articles;
-let count=0;
+// Compare the complete grid and ticks before each nested plot viewport.
+const axes=charts=>charts.flatMap(svg=>svg.split(' overflow="hidden">').slice(0,-1)
+  .map(prefix=>prefix.slice(prefix.lastIndexOf('<text x="15" y="28"'))));
+let count=0,corners=0;
 for(const [k,d] of Object.entries(models)){
   assert.equal(d.diagrams.length,data[k].diagrams.length);
   d.diagrams.forEach((diag,i)=>{
@@ -189,16 +212,14 @@ for(const [k,d] of Object.entries(models)){
     checkFrames(svg,k+' plate '+(i+1));
   });
   const v=Object.fromEntries(d.controls.map(c=>[c[0],c[6]]));
-  if(d.sharedY){
-    const edge=i=>Object.fromEntries(d.controls.map(c=>[c[0],c[i]]));
-    for(const pair of [[v,edge(3)],[edge(3),edge(4)],[edge(4),v]]){
-      const compare=pair.map((values,i)=>{
-        const r=d.render(values,!!i,pair[1-i]);
-        assert.equal(r.readout,d.render(values,!!i).readout);
-        return r.charts.map(yLabels);
-      });
-      assert.deepEqual(...compare,k+' comparison axes');
-    }
+  const baseline=axes(d.render(v,false).charts);
+  const combinations=d.controls.reduce((rows,[key,,,lo,hi,,mid])=>
+    rows.flatMap(r=>[lo,mid,hi].map(n=>({...r,[key]:n}))),[{}]);
+  for(const input of combinations){
+    const charts=d.render(input,false).charts;
+    assert.deepEqual(axes(charts),baseline,k+' scale changed at '+JSON.stringify(input));
+    checkFrames(charts.join(''),k+' '+JSON.stringify(input));
+    corners++;
   }
   assert.equal(d.cases.length,3);
   const visual=new Set();
@@ -209,6 +230,7 @@ for(const [k,d] of Object.entries(models)){
       assert(z[key]>=lo&&z[key]<=hi&&Math.abs(ix-Math.round(ix))<1e-6,k+': '+key);
     }
     const charts=d.render(z,false).charts;
+    assert.deepEqual(axes(charts),baseline,k+' preset changed axes');
     assert.deepEqual(charts,d.render(z,true).charts);
     visual.add(charts.join('').replace(/<text[^>]*>.*?<\/text>/g,''));
   }
@@ -220,6 +242,7 @@ for(const [k,d] of Object.entries(models)){
       v[key]=+(lo+step*j).toFixed(7);
       const r=d.render(v,false),kr=d.render(v,true);
       checkFrames(r.charts.join(''),k+' '+key+'='+v[key]);
+      assert.deepEqual(axes(r.charts),baseline,k+' scale changed at '+key+'='+v[key]);
       assert.deepEqual(r.charts,kr.charts,k+' mismatched plots');
       const shape=r.charts.join('').replace(/<text[^>]*>.*?<\/text>/g,'');
       assert.notEqual(shape,last,k+': unchanged plot at '+key+'='+v[key]);
@@ -231,4 +254,4 @@ for(const [k,d] of Object.entries(models)){
   }
 }
 assert(frames>1000);
-console.log('All worked regression cases passed;',count,'paired slider settings;',frames,'plot frames.');
+console.log('All worked regression cases passed;',count,'paired slider settings;',corners,'joint settings;',frames,'plot frames.');

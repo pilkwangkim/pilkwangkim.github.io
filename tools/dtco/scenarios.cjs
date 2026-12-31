@@ -27,7 +27,7 @@ module.exports=(_,models)=>{
       cases:[{"label":["Rise together","동시 상승"],"values":[0.8,0]},
              {"label":["Drain later","Drain만 늦게 상승"],"values":[0.8,20]},
              {"label":["Opposite","반대 방향"],"values":[-0.8,0]}]},
-    '05':{question:["Which two sizes tie for the whole path while helping opposite stages?","서로 다른 단을 빠르게 해 주면서 전체 delay는 같은 두 크기는 무엇일까요?"],
+    '05':{question:["Which two sizes give the same total delay? What changes at each stage?","어느 두 크기에서 전체 delay가 같나요? 각 단에서 걸린 시간은 어떻게 달라졌나요?"],
       cases:[{"label":["×4","×4"],"values":[4]},
              {"label":["×8","×8"],"values":[8]},
              {"label":["×16","×16"],"values":[16]}]},

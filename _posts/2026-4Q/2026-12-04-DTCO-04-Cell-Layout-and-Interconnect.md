@@ -31,7 +31,9 @@ A memory controller has a line called *write request*. A low voltage on this lin
 
 We can replace the inverter with a two-input NAND. If enable is low, the output is high regardless of data. If enable is high, the output is the inverse of data, just as before. In ordinary static CMOS the change takes us from two transistors to four. The circuit designer wants to know: **will the replacement fit where the inverter used to be, and can it still drive the same wire in time?**
 
-Start with what “fit” means. A **standard cell** is a reusable circuit laid out inside a specified boundary. In a row of cells the heights normally match and the power rails line up. Positions come in increments called placement sites. The tool that assigns those positions, the **placer**, needs the outline and the allowed orientations. The **router** must connect the cells with actual conductors. It needs the shapes and positions of the terminals, or **pins**.
+A **standard cell** is a reusable circuit with a ready-made layout. Picture a row divided into slots called **placement sites**. A cell can occupy several adjacent sites. The heights of neighboring cells normally match, and their power rails line up. The **placer** chooses a position and orientation for each copy of a cell. Two cells with the same outline may fit in exactly the same slots.
+
+Now imagine leaving the wires in place and exchanging the two cells. Does each wire still meet the right terminal, or **pin**? The **router**, which connects the pins, needs to know more than the outline.
 
 Look at the physical descriptions of [this inverter](https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_sc_hd/main/cells/inv/sky130_fd_sc_hd__inv_1.lef) and [this NAND](https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_sc_hd/main/cells/nand2/sky130_fd_sc_hd__nand2_1.lef) in the public SKY130 high-density library. Both are 1.38 µm wide and 2.72 µm high. Each takes 3.7536 µm² of placement area. Now imagine sliding the drawing of one cell over the other. The outlines coincide. Do the input pins?
 
@@ -46,21 +48,21 @@ Look at the physical descriptions of [this inverter](https://raw.githubuserconte
 
 Line up the lower-left corners without rotating or mirroring either cell. A contact near the left side of the inverter's A pin can land on the NAND's **B** pin. Does that put the data on the wrong input?
 
-Give the original signal the name `data`. One possible wiring is `A = data` and `B = enable`. When enable is high, the lower branch of the NAND conducts to ground only if data is high. When enable is low, its NMOS breaks that branch and its PMOS pulls the output high. Reversing the pin assignment gives the same truth table. If the layout makes B easier to reach, we have an alternative to moving the old wire: connect data to B **and move enable to A**. The logic is unchanged, but the wire lengths and switching delays can change.
+Give the original signal the name `data`. One possible wiring is `A = data` and `B = enable`. When enable is high, the NAND has a conducting path from the output to ground only if data is also high. When enable is low, its NMOS breaks that branch and its PMOS pulls the output high. Reversing the pin assignment gives the same truth table. If the layout makes B easier to reach, we have an alternative to moving the old wire: connect data to B **and move enable to A**. The logic is unchanged, but the wire lengths and switching delays can change.
 
 Call the wire and all terminals that must be electrically connected to it a **net**. In the new circuit we have two separate input nets. The same data net can end at a different pin, but the two nets cannot share a piece of conductor. Short them together and enable can no longer override data. A pin, on the other hand, can consist of several connected rectangles.
 
-Look at Y, the tall output shape. We only need to reach it in one legal place. A **via** is a conducting link between wiring layers. To connect through a via, there must be room for the via itself and for the surrounding metal on both layers, with adequate clearance to neighboring conductors. This is why a design can have plenty of unused wiring space and still fail [pin-access analysis in detailed routing](https://openroad.readthedocs.io/en/latest/main/openroad/drt/README.html).
+Look at the tall output pin Y. We need just one place where a wire can reach its metal without violating a layout rule. Finding such a connection is the **pin access** problem. A **via** is a conducting link between wiring layers. To connect through a via, there must be room for the via itself and for the surrounding metal on both layers, with adequate clearance to neighboring conductors. This is why a design can have plenty of unused wiring space and still fail [pin-access analysis in detailed routing](https://openroad.readthedocs.io/en/latest/main/openroad/drt/README.html).
 
 ### Why swapping two equivalent inputs can change the timing
 
-We can already see one reason: the wire lengths can change. For another, look **inside** the NAND. A schematic treats every uninterrupted branch of an ideal wire as a single electrical node. A **netlist** specifies which device terminals attach to which nodes. Trace a conductor in the layout and check the terminals you reach against that list.
+The wire lengths can change. For another reason, look **inside** the NAND. On a schematic we treat an entire net of ideal wire as one **node**: at any instant all its terminals have the same voltage. A **netlist** tells us which terminals belong together. Later, when we account for wire resistance, we will represent one long net by several nodes with resistors between them.
 
 The [inverter netlist](https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_sc_hd/main/cells/inv/sky130_fd_sc_hd__inv_1.spice) connects A to both gates. Y joins one diffusion terminal of each transistor. The other diffusion terminal connects to ground on the NMOS and to the positive supply on the PMOS. In the drawing, **S and D describe the usual operating bias**: the NMOS pulls Y down toward its source at ground, and the PMOS pulls Y up toward its source at the supply.
 
 {% include dtco/diagram.html unit="11" panel="2" %}
 
-The gate crosses two active strips. A channel forms under the gate in each strip, with source and drain on opposite sides. A contact connects a gate or diffusion region to local wiring. Two shapes on different layers can overlap in this view **without making electrical contact**.
+The gate crosses two active strips. Source and drain lie on opposite sides of the gate in each strip. With the right gate bias, a conducting channel forms between them. A contact connects a gate or diffusion region to local wiring. Two shapes on different layers can overlap in this view **without making electrical contact**.
 
 <details markdown="1">
 <summary>Why does the SKY130 file put Y in the source position?</summary>
@@ -79,14 +81,14 @@ For the parallel PMOS pair, put the two drains together in the middle and connec
 
 Read the lower strip from left to right: output Y, internal node X, ground. A controls the channel between Y and X. B controls the channel between X and ground. In both trials start with Y high and finish with both inputs high. Allow the initial state to settle.
 
-- **Enable on A is already high.** While data on B is low, X can charge through the upper NMOS from Y. It need not reach the full supply voltage. When B rises, charge must leave both X and Y.
+- **Enable on A is already high.** While data on B is low, X can charge through the upper NMOS from Y. As the voltage at X rises, the gate-to-source voltage of that NMOS falls. The device can become a weak conductor well before X reaches the supply voltage. When B rises, charge must leave both X and Y.
 - **Enable on B is already high.** With data on A low, X is connected to ground. When A rises, Y starts discharging into a circuit in which X was already low.
 
 The truth table gives the same final Y. It says nothing about the initial charge at X. Even with equal input ramps and identical external wiring, the delays from the two pins can differ. Predicting which is faster also needs the transistor sizes and parasitic capacitances. A pin swap is a timing decision as well as a routing decision.
 
-This reasoning explains how compact layouts are possible. To identify the exact polygons responsible for the two published footprints, inspect the [SKY130 inverter layouts](https://skywater-pdk.readthedocs.io/en/main/contents/libraries/sky130_fd_sc_hd/cells/inv/README.html) alongside the [NAND layouts](https://skywater-pdk.readthedocs.io/en/main/contents/libraries/sky130_fd_sc_hd/cells/nand2/README.html). The pin drawings alone cannot tell us where the active regions stop.
+Sharing diffusion at X saves space; swapping the signals on A and B changes how X charges. These are two different consequences of the same layout. To identify the exact polygons responsible for the two published footprints, inspect the [SKY130 inverter layouts](https://skywater-pdk.readthedocs.io/en/main/contents/libraries/sky130_fd_sc_hd/cells/inv/README.html) alongside the [NAND layouts](https://skywater-pdk.readthedocs.io/en/main/contents/libraries/sky130_fd_sc_hd/cells/nand2/README.html). The pin drawings alone cannot tell us where the active regions stop.
 
-### Read the geometry without mistaking it for a transistor drawing
+### Read pin shapes and coordinates in LEF
 
 **GDSII** stores hierarchical layout geometry. **LEF** gives the physical-design tools an abstraction: outlines, pins, blocked routing regions and, in the technology description, layer and routing rules. A placeable rectangle can contain space that looks empty in a single layer. Another layer may need it for isolation, contact enclosure, power or access from the next cell.
 
@@ -94,7 +96,7 @@ Open the inverter LEF linked above and search for `PIN A`. Under `PORT`, `LAYER 
 
 Try tracing `PIN Y` the same way. Its port has three rectangles. At the narrow waist of the shape fewer horizontal positions are available for a connection than at the top. Drawing a single bounding box around the three would invent access to metal that isn't there.
 
-In the experiment, the square represents a hypothetical connection footprint. The whole square must fit inside a single colored input rectangle. We are testing containment, not applying the process's via rules. Keep the side at 0.08 µm and move the center from 0.350 to 0.375 and then 0.450 µm. At which position can the old connection survive the replacement?
+In the experiment, the square represents a hypothetical connection footprint. To reuse a connection, the square must fit entirely inside the old input pin and, at the same coordinates, entirely inside one of the new input pins. We are testing containment, not applying the process's via rules. Keep the side at 0.08 µm and move the center from 0.350 to 0.375 and then 0.450 µm. At which position can the old connection survive the replacement?
 
 {% include dtco/experiment.html lab="11" %}
 
@@ -144,7 +146,7 @@ Removing a transistor saves placement area only if the cell boundary can move to
 
 </details>
 
-For the write request, the replacement fits the **same site allocation**. We may even keep the data connection. We still need to bring in enable and connect Y to the memory. Suppose the next process proposal reduces the height of every cell row. The first place to look for trouble is precisely where those wires have to enter and leave.
+For the write request, the replacement fits the **same site allocation**. If the two pins overlap enough to fit a legal connection, the end of the data wire can stay put. We still need to bring in enable and connect Y to the memory. Suppose the next process proposal reduces the height of every cell row. The first place to look for trouble is precisely where those wires have to enter and leave.
 
 ## How much area does a shorter cell save?
 {: #unit-12 }
@@ -161,7 +163,7 @@ A **routing track** is a possible centerline for a wire on a particular metal la
 
 Now look across the page. Neighboring gates need room for the gate itself, separation and a contact to reach the diffusion in between. **Contacted gate pitch**, also called **CPP** for contacted poly pitch, describes the repeat distance for that arrangement. It is not the channel length. Four columns at a CPP of 48 nm occupy 192 nm.
 
-Number the columns across the cell and count the pitches vertically. If the old and new designs use the same two pitches, their area ratio depends only on those counts:
+Here a column spans one CPP. This is a model for the internal cell layout, not a rule that a placement site always equals one CPP. Let $N_{\rm new}$ be the new column count. If neither the metal pitch nor CPP changes, both pitches cancel in the area ratio:
 
 $$
 \frac{A_{\rm new}}{A_{\rm old}}
@@ -268,7 +270,7 @@ Consider the wire from Y to the memory input. Suppose the direct route is 100 µ
 
 The request is **active low**: a falling edge asserts it, and a rising edge releases it. The circuit below models the rising edge on the direct route. A falling edge would discharge the line through the pull-down network, whose resistance can differ from that of the pull-up network.
 
-We call the circuit at Y the **driver** and the input at the far end the **receiver**. At a 5 fF input, a 1 V increase requires 5 fC of charge in this model. The wire and the surrounding conductors also form a capacitor. After a full 1 V rise, the driver has supplied 25 fC in all. A single 25 fF capacitor connected to Y would give exactly the right total charge. Why might the receiver still switch later than this simulation predicts?
+We call the circuit at Y the **driver** and the input at the far end the **receiver**. At a 5 fF input, a 1 V increase requires 5 fC of charge in this model. The wire and the surrounding conductors also form a capacitor. After a full 1 V rise, the driver has supplied 25 fC in all. A single 25 fF capacitor connected to Y would give exactly the right total charge. But does getting the charge right also get the arrival time right?
 
 Imagine cutting the wire halfway along. Current charging the near half never has to cross the cut. Current charging the receiver always does. Replacing the wire by a capacitor deletes the resistance at the cut **and** every other resistance between Y and the receiver.
 
@@ -282,15 +284,15 @@ Suppose an on-state measurement includes a 40 Ω drain contact. Fitting the enti
 
 Device simulation can include selected contacts and conductors. **Parasitic extraction** (PEX) estimates resistance and capacitance from layout and material information, often using rules calibrated against an electromagnetic field solver. [OpenRCX](https://openroad.readthedocs.io/en/latest/main/openroad/rcx/README.html) uses geometry and nearby wires to estimate grounded and coupling capacitance and wire resistance. Check which shapes each model includes before joining the networks.
 
-### A resistor near the driver has more work to do
+### Why the same resistance matters more near the driver
 
 Replace the conducting transistor by an ideal voltage step behind a constant resistance $R_d$. Fold any lumped series contact resistance at the driver end of the wire into $R_d$. Take a uniform line of length $L$, resistance per length $r$, capacitance to ground per length $c$, and receiver capacitance $C_L$. Start with all capacitors discharged. Ignore inductance, branching and neighboring signals for the moment.
 
-The receiver voltage rises gradually. We could time its halfway crossing, but finding that crossing for a chain of capacitors requires solving for the waveform. Instead, ask a question we can answer by counting charge: **how long would the receiver have to wait at zero, then jump to its final voltage, to miss the same area under the voltage curve?**
+The write request is active low, so a rising edge at Y **ends** the request. We will model that edge. It takes time for the receiver to charge. Finding the instant it reaches half the final voltage requires its waveform. For a simpler comparison, measure the entire rise against a reference that jumps straight to the final voltage at the start.
 
-Draw a horizontal line at the final voltage and divide both voltages by the step height. The vertical gap starts at 1 and eventually falls to zero. A perfect jump after a wait of 10 ps leaves a rectangle of height 1 and width 10 ps. For a gradual rise, add up thin vertical strips of this gap instead.
+Divide the receiver voltage $v(t)$ by its final value $V$. The gap between the reference and $v(t)/V$ starts at 1 and gradually disappears. Imagine a second receiver that waits 10 ps at zero and then jumps to its final voltage. Its gap is a rectangle of height 1 and width 10 ps. **What wait would give the same area as the gradual rise?**
 
-A useful measure of response time is the area **above** the normalized rising step response $v(t)/V$ and below its final value of one. The area has units of time. For this RC line it is the [Elmore first moment](https://doi.org/10.1063/1.1697872):
+Because the rectangle has height 1, the answer is the area between the reference and the normalized waveform. It has units of time. For this RC line it is the [Elmore first moment](https://doi.org/10.1063/1.1697872):
 
 $$
 \begin{aligned}
@@ -357,11 +359,11 @@ Now the full wire resistance of 200 Ω carries the charge for everything. We pre
 
 ### Can the faster driver pay for the detour?
 
-Run the direct route at 100 µm with the original 400 Ω driver and 2 Ω/µm wire. Note the total above the first bar. Keep both resistances fixed and increase the length to 120 µm. Now reduce the driver resistance to 320 Ω. Did that 20% improvement recover the lost time?
+Run the direct route at 100 µm with the original 400 Ω driver and 2 Ω/µm wire. Note the total above the first bar. Keep the driver and the wire resistance **per unit length** fixed and increase the length to 120 µm. Now reduce the driver resistance to 320 Ω. Did that 20% improvement recover the lost time?
 
 {% include dtco/experiment.html lab="13" %}
 
-At 120 µm the load is 29 fF. The first bar has two segments: 11.60 ps from the driver (blue) and 4.08 ps from the wire (orange). Reducing the driver resistance lowers only the blue segment to 9.28 ps. The total is **13.36 ps**. Even with the faster driver we miss the original 13 ps by 0.36 ps.
+At 120 µm the load is 29 fF. Before the driver change, the first bar has two segments: 11.60 ps from the driver (blue) and 4.08 ps from the wire (orange). Reducing the driver resistance lowers only the blue segment to 9.28 ps. The total is **13.36 ps**. Even with the faster driver the moment still exceeds the original 13 ps by 0.36 ps.
 
 To match the original moment, the driver may contribute at most 8.92 ps. Divide by 29 fF: its resistance must be no more than about 307.6 Ω. Alternatively, leave the driver at 320 Ω and try 115 µm. We get 12.755 ps. Saving just 5 µm recovers more than the remaining deficit.
 
@@ -395,7 +397,7 @@ assert L == 377
 
 At the default settings, the first whole-micrometer length beyond the crossover is 377 µm. The wire term grows faster, so on the long side of the crossing it is the wire resistance we would cut.
 
-The comparison is between equal fractional changes in two **resistances**. A 20% increase in effective current is not a 20% resistance reduction, and a real device change may also change input capacitance. To compare process options, replace the model and remeasure under matched input and wiring conditions.
+The comparison is between equal fractional changes in two **resistances**. For the same voltage drop in this resistor model, resistance varies inversely with current. A 20% increase in effective current is not a 20% resistance reduction, and a real device change may also change input capacitance. To compare process options, replace the model and remeasure under matched input and wiring conditions.
 
 </details>
 
@@ -429,4 +431,4 @@ The wire contributes 23 fF and the receiver 5 fF. At the driver end the via adds
 
 </details>
 
-For the write request, the memory must see the right voltage at the right time. A smaller moment does not guarantee an earlier crossing of a particular threshold. It also does not tell us how sharply the signal changes at that crossing. How can we predict the delay of the **next** gate without simulating every transistor in the block?
+We have compared two routes for the rising edge that ends a write request. The falling edge that starts it uses the NAND's NMOS pair instead of the PMOS pull-up, so it needs its own driver model. A smaller moment does not guarantee an earlier crossing of a particular threshold. It also does not tell us how sharply the signal changes at that crossing. How can we predict the delay of the **next** gate without simulating every transistor in the block?

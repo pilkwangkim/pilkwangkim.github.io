@@ -31,7 +31,7 @@ A camera can finish a pixel every 400 ps on a nominal timing report. How many of
 
 Start with just one path. A **die** is an individual chip cut from a wafer. Reserve 290 ps of the cycle for everything outside a chain of eight gates, leaving 110 ps for the chain. Assume the rest of the timing is fixed. Call a die a pass for this test if the signal gets through the chain in time.
 
-Two factories make the same design. Over all the gates in each factory the delay has a mean of 12.5 ps and a standard deviation of 2 ps. Both paths therefore average 100 ps. Yet one factory could pass about 96% of dies on this test and the other only 80%. The clue is something we might throw away when combining the measurements: **which gates shared a die**.
+Two factories make the same design. Over all the gates in each factory the delay has a mean of 12.5 ps and a standard deviation of 2 ps. That 2 ps describes the spread of gate delays, not a guarantee that every delay is within 2 ps of the mean. The eight delays add to 100 ps on average in either factory. Yet one factory could pass about 96% of dies on this test and the other only 80%. The clue is something we might throw away when combining the measurements: **which gates shared a die**.
 
 {% include dtco/notebook.html %}
 
@@ -76,7 +76,7 @@ For $0\le\rho\le1$, changing $\rho$ reallocates the variance without changing th
 
 For example, with $\rho=0.5$ we want half the **variance** to come from each source. Scaling a random variable by a factor scales its squared deviations by the square of that factor. So we multiply each source by $\sqrt{0.5}$ rather than by half. With independent sources the resulting gate variance is $4(0.5+0.5)=4$ in squared ps.
 
-Why is the shared fraction also the correlation? Multiply the offsets of two different gates and average over dies. Terms containing either independent local offset average to zero. Only the product of the two identical die-wide offsets remains. Divide that average product by the product of the gate standard deviations and the shared fraction is all that remains.
+Why is the shared fraction also the correlation? Take two different gates on the same die. Multiply their offsets from the mean and average the product over dies. Each term involving a local draw averages to zero by independence. The shared term is $4\rho G^2$. Since $G^2$ averages to 1, the average product, or **covariance**, is $4\rho$ in squared ps. Divide by the product of the two standard deviations, $2\times2=4$ in the same units. The result is the dimensionless correlation $\rho$.
 
 A normal distribution is a bell curve extending in both directions. Its extreme tail even allows negative delays, so use this model for small deviations around an operating point, not for extrapolating rare physical failures. It ignores the way one stage's changed slew affects the next. Real correlation may depend on distance and direction, as in [Chang and Sapatnekar's statistical timing analysis](https://experts.umn.edu/en/publications/statistical-timing-analysis-under-spatial-correlations/).
 
@@ -94,7 +94,7 @@ For the second factory, a die with $G=1$ already has an extra $\sqrt{2}$ ps per 
 
 {% include dtco/diagram.html unit="21" panel="3" %}
 
-The **timing yield** of this test is the fraction of manufactured dies we expect to pass. The vertical line in the graph marks the deadline $t$. The area to its left counts passes; the part to its right counts misses. To use the same bell curve for both factories, subtract the mean from the deadline and measure the remaining time in units of that factory’s standard deviation. Write $\Phi(z)$ for the area under the standard normal curve up to $z$:
+The **timing yield** of this test is the fraction of manufactured dies we expect to pass. The height of the bell curve is a probability density. It is the **area** over an interval that tells us the fraction of dies in that interval. The vertical line in the graph marks the deadline $t$. The area to its left counts passes; the part to its right counts misses. To use the same bell curve for both factories, subtract the mean from the deadline and measure the remaining time in units of that factory’s standard deviation. Write $\Phi(z)$ for the area under the standard normal curve up to $z$:
 
 $$
 Y(t)=\Pr(T\le t)=\Phi\left(\frac{t-100}{\sigma_T}\right).
@@ -165,7 +165,7 @@ Time introduces another question. A part can pass today and miss timing after ex
 <details markdown="1">
 <summary>Exercise: what deadline lets 99% of paths pass this test?</summary>
 
-At $\rho=0.5$, the 99th percentile is $100+2.326\times12\approx127.9$ ps. Add a hypothetical 0.5 ps of aging delay to each stage with no change in variance. The required deadline rises by 4 ps to 131.9 ps. If the shift varies by die or depends on which gates spend time under stress, the distribution itself needs updating.
+Now ask the inverse question: what deadline would let 99% pass? Solve $\Phi(z)=0.99$ for $z$. That is where the factor 2.326 comes from. At $\rho=0.5$, the 99th percentile is $100+2.326\times12\approx127.9$ ps. Add a hypothetical 0.5 ps of aging delay to each stage with no change in variance. The required deadline rises by 4 ps to 131.9 ps. If the shift varies by die or depends on which gates spend time under stress, the distribution itself needs updating.
 
 </details>
 
@@ -272,7 +272,7 @@ At a conductance ratio of 9 and a supply of 0.8 V the low node rises to 80 mV. T
 
 ### Two voltage curves and the square between them
 
-Let $x$ be the voltage at $Q$ and $y$ the voltage at $\bar Q$, each divided by the supply. Suppose the two loaded inverters have the same voltage transfer curve $F$. One imposes $y=F(x)$, the other $x=F(y)$. Plot the second by swapping the coordinates of the first. Their intersections are states consistent with both inverters. The two outer intersections represent the stored bits; the middle one is unstable in this model.
+Let $x$ be the voltage at $Q$ and $y$ the voltage at $\bar Q$, each divided by the supply. To convert a distance along either axis back to volts, multiply it by the supply. Suppose the two loaded inverters have the same voltage transfer curve $F$. One imposes $y=F(x)$, the other $x=F(y)$. Plot the second by swapping the coordinates of the first. Their intersections are states consistent with both inverters. The two outer intersections represent the stored bits; the middle one is unstable in this model.
 
 {% include dtco/diagram.html unit="22" panel="2" %}
 
@@ -284,9 +284,9 @@ Read one point at a time at a supply of 0.8 V. At $r=0.1$, try $x=0.1$. The firs
 
 What about the middle crossing? In the transition region a small increase of the input produces a decrease three times as large at the output. The other inverter inverts and amplifies that change again. Near the middle, a small imbalance tends to grow. Near an outer crossing both inverters have zero local gain from their own input to their own output in this model, so the same small perturbation does not propagate around the loop.
 
-Compare the two plots in the experiment. The first shows the static test: read the **side length** of a shaded square, not its area. The second shows what happens when the precharge circuit releases the bitlines. As BL discharges, can the voltage difference reach the sensing threshold in time?
+Compare the two plots in the experiment. On the first, with both bitlines held high for the read test, look at the **side length** of the shaded square, not its area. On the second, the precharge circuit releases the bitlines and BL begins to discharge. Suppose that within 20 ps of the start of discharge the voltage difference must reach 50 mV for the amplifier. This is a separate test: a cell can retain its bit perfectly and still be too slow to read.
 
-Keep the supply and pull-down conductance fixed. Raising $g_d/g_a$ on this slider **reduces** $g_a$. The low node rises less and the square grows, but BL discharges more slowly.
+Set the supply to 0.8 V. Increase $g_d/g_a$ from 9 to 15. The pull-down conductance stays fixed, so the access conductance $g_a$ **decreases**. The low node rises less, making the square larger. But less current leaves BL. Watch the point where the voltage difference reaches 50 mV move from before the 20 ps deadline to after it.
 
 {% include dtco/experiment.html lab="22" %}
 
@@ -367,7 +367,7 @@ Put a 0 in the selected cell. Store a 1 in every other row of the same column. I
 
 {% include dtco/diagram.html unit="22" panel="7" %}
 
-For this short interval replace the earlier exponential model by constant currents, and let **both** wires move. Use the same capacitance $C_{\rm BL}$ on each. Count currents that discharge a wire as positive. Subtract the two capacitor equations for the signal $D=V_{\rm BLB}-V_{\rm BL}$:
+For this short interval replace the earlier exponential model by constant currents, and let **both** wires move. Use the same capacitance $C_{\rm BL}$ on each. A positive discharge current lowers the voltage, so $C_{\rm BL}\,dV/dt=-I$ on either wire. BL loses charge to the selected cell and to leakage. BLB loses charge only to leakage in this model. For the signal $D=V_{\rm BLB}-V_{\rm BL}$ we subtract the BL equation from the BLB equation. That reverses the signs of both currents on BL:
 
 $$
 C_{\rm BL}\frac{dD}{dt}
@@ -446,7 +446,9 @@ One alternative is to use separate banks for the old and new rows and swap their
 
 ### Will the whole array work?
 
-Suppose each bit independently fails a given test with probability $p$, with no repair or correction. Then all $N$ bits pass with probability $(1-p)^N$. What if one bit in a million fails on average?
+Suppose each bit independently fails a given test with probability $p$, with no repair or correction. A bit passes with probability $1-p$. All $N$ bits must pass, so the array yield is $(1-p)^N$. What if one bit in a million fails on average?
+
+We can also work backwards from a required yield $Y$. Start with $(1-p)^N\ge Y$ and take the $N$th root of both sides to get $p\le 1-Y^{1/N}$. The code computes both directions. When a probability is tiny, subtracting nearly equal numbers can discard most of its significant digits. For $x$ close to 0, the functions `log1p` and `expm1` evaluate $\ln(1+x)$ and $e^x-1$ accurately.
 
 ```python
 from math import exp, log1p, expm1
@@ -519,7 +521,7 @@ If a setting is a wire length, a simulation at one length might tell us somethin
 
 This is a second use of correlation. In the factory example, gates shared a physical process shift. Here we are uncertain about the **errors of our predictions** at neighboring settings. Running the same deterministic simulator again would still give the same result.
 
-A **surrogate** is a cheaper predictor of an expensive calculation. A Gaussian process (GP) represents our uncertainty by describing a distribution of possible curves. Start with a mean curve $m_0(x)$ and a rule for how deviations from that mean at two settings tend to move together. Our rule is
+A **surrogate** is a cheaper predictor of an expensive calculation. A Gaussian process (GP) describes a distribution of possible delay curves. At each setting $x$, start with a mean prediction $m_0(x)$. Suppose we discover that a simulation at $x$ takes longer to switch than predicted. How much should we raise our prediction at another setting $z$? Our starting assumption about the two prediction errors is encoded in this function:
 
 $$
 k(x,z)=5^2\exp\left[-\frac{(x-z)^2}{2\cdot4^2}\right].
@@ -529,9 +531,9 @@ Imagine drawing many plausible curves before seeing any data. At a given setting
 
 Pick two settings. On each curve, subtract the corresponding mean from each height and multiply the two deviations. The average product is the **covariance**. It is positive when products from deviations of the same sign outweigh those from opposite signs. The function $k$, called the **kernel**, specifies this covariance. Divide by the product of the two standard deviations to get the correlation.
 
-Before seeing data, the standard deviation is 5 ps. Two settings four steps apart have correlation $e^{-1/2}$, about 0.61. This is a modeling choice. If one step forces an abrupt redesign, the assumed smoothness can be wrong.
+The two numbers in this kernel play different roles. Set $z=x$ and the exponential becomes 1. The covariance of a delay with itself is its variance, so $k(x,x)=25$ in squared ps gives a standard deviation of 5 ps. The 4 in the denominator is a distance in **setting steps**, not a delay. Two settings four steps apart have correlation $e^{-1/2}$, about 0.61. Both numbers are modeling choices. If one step forces an abrupt redesign, the assumed smoothness can be wrong.
 
-Take a constant prior mean of 70 ps. Our first observation, at setting 0, is 76.404 ps. We underestimated the delay by 6.404 ps. At setting 4, where the correlation is smaller than one, we transfer only part of the correction: $6.404 e^{-1/2}$ ps. Far from the observation, the correction fades toward zero and the uncertainty returns toward 5 ps.
+Take a constant prior mean of 70 ps. Our first observation, at setting 0, is 76.404 ps. We underestimated the delay by 6.404 ps. At setting 4, where the correlation is smaller than one, we transfer only part of the correction: $6.404 e^{-1/2}$ ps. Our prediction there rises from 70 ps to 73.884 ps. Far from the observation, the correction fades toward zero and the uncertainty returns toward 5 ps.
 
 {% include dtco/diagram.html unit="23" panel="2" %}
 
@@ -549,7 +551,7 @@ c&=e^{-1/2}.
 \end{aligned}
 $$
 
-The first random draw contributes to both delays. The second affects only the prediction at the other setting. These draws describe our uncertainty about the curve; rerunning this deterministic simulator would give the same answer. Each delay has variance 25 and the covariance is $25c$. Observing the first delay tells us $U=(76.404-70)/5$ exactly in this model. Only the term involving $V$ remains uncertain. The new mean at the second setting is 73.884 ps and its standard deviation is $5\sqrt{1-c^2}\approx3.975$ ps.
+The first random draw contributes to both delays. The second affects only the prediction at the other setting. Each delay has variance 25 and the covariance is $25c$. Observing the first delay tells us $U=(76.404-70)/5$ exactly in this model. Only the term involving $V$ remains uncertain. The new mean at the second setting is 73.884 ps and its standard deviation is $5\sqrt{1-c^2}\approx3.975$ ps.
 
 An unexpectedly low observation would shift the mean in the other direction, but leave exactly the same standard deviation. With the kernel and observation noise fixed, the uncertainty here depends on **where we looked**, not how surprising the answer was.
 
@@ -572,13 +574,13 @@ This choice between checking a promising result and learning about a poorly know
 <details markdown="1">
 <summary>How the GP update becomes a linear solve</summary>
 
-Let $X$ index the observed inputs, with results $y$. Let $K$ be the matrix of pairwise kernel values for the full grid. Solve for a column of weights at each candidate $x$:
+Let $X$ list the settings already tried and $y$ their simulated delays. Collect the values $k(x,z)$ for all pairs of settings in a matrix $K$. In $K_{XX}$ keep only rows and columns for the tried settings. For a new candidate $x$, the column $K_{Xx}$ gives the covariance with each of the tried settings. Solve for one weight per observation:
 
 $$
 (K_{XX}+\epsilon I)v_x=K_{Xx}.
 $$
 
-Then the conditional mean and latent variance are
+The weights $v_x$ combine the errors at the tried settings into a correction at $x$. Using the full table of relationships among the observations keeps us from treating two almost identical observations as independent evidence. The second line of the update subtracts the variance explained by those observations from the original variance:
 
 $$
 \begin{aligned}
@@ -646,7 +648,9 @@ Each factor is the fraction of misses still available after the previous misses.
 
 The ordinary GP gets 63.201 ps and the two-level search 63.965 ps. Both miss setting 15, where the hidden minimum is 60.586 ps.
 
-Pause after the ordinary GP evaluates setting 12. Look at 15 and 28 on the upper chart. The blue mean predicts a shorter delay at 15, but the model is more uncertain at 28. After the uncertainty bonus, the orange scores are about 61.40 ps and 60.30 ps, respectively. The lower score sends the next call to 28. On the lower chart we can see the dip the model missed. Advance the search to the last call: it goes to 25.
+The experiment uses the ordinary GP. Select `4, w = 2`. With an exploration weight of 2, the model picks setting 12 after the three initial observations. Where should it look next? Compare settings 15 and 28 on the upper chart.
+
+The blue mean predicts a shorter delay at 15, but the model is more uncertain at 28. After the uncertainty bonus, the orange scores are about 61.40 ps and 60.30 ps, respectively. The lower score sends the next call to 28. On the lower chart we can see the dip the model missed. Select `8, w = 2` and follow the query order to the last call, at setting 25.
 
 {% include dtco/experiment.html lab="23" %}
 
@@ -673,7 +677,7 @@ Read the new point as 7 mW and 80 ps. From there to the reference is a large rec
 
 An automated agent can propose settings and launch a flow such as the [OpenROAD AutoTuner](https://openroad-flow-scripts.readthedocs.io/en/latest/user/InstructionsForAutoTuner.html). Give a separate checker responsibility for matching the job ID, tool and library versions, constraints, seeds, units, completion status and report stage. Keep failed jobs and their costs. A stale timing report from yesterday's successful run must never turn today's failed route into the new optimum.
 
-Had we committed to the grid in advance, our best verified setting would be 17 at 62.156 ps. It beat both GP searches at their original weight. We saw a lower delay only when grading against the hidden answers. On a real design we never get to lift that sheet of paper for free.
+Had we committed to the grid in advance, our best verified setting would be 17 at 62.156 ps. It beat both GP searches at their original weight. Trying another weight after seeing the answers found a faster design, but it took another search. On a real project those extra simulations also count.
 
 ### Which camera design should we take to the next test?
 
@@ -691,7 +695,7 @@ Suppose at least 99% of the batch must pass both screens. Which design qualifies
 <details markdown="1">
 <summary>Count each rejected die only once</summary>
 
-A meets the 400 ps nominal deadline with more time to spare. But its rejected count is $40+90-10=120$, so only 98.8% pass both checks. B loses $70+50-30=90$ dies and passes at 99.1%. Both designs pass each individual screen at more than 99%. Without the overlap counts we could not tell which met the combined target.
+A meets the 400 ps nominal deadline with more time to spare. Adding the logic and memory failures counts a die that failed both twice. Subtract the overlap once. For A that leaves $40+90-10=120$, so only 98.8% pass both checks. B loses $70+50-30=90$ dies and passes at 99.1%. Both designs pass each individual screen at more than 99%. Without the overlap counts we could not tell which met the combined target.
 
 </details>
 

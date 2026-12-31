@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="627" viewBox="0 0 560 627" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="627" fill="#fff"/>
+<title>A guide region resolves into tracks and two vias around a blockage</title>
+<defs>
+<pattern id="blocked" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#e0e6eb" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#8799a8" stroke-width="2"/>
+</pattern>
+<pattern id="conflict" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#feeef2" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#ad2949" stroke-width="2"/>
+</pattern>
+<pattern id="vmetal" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#ffebd6" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="2"/>
+</pattern>
+</defs>
+<text x="22" y="34" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">(a) Routing guide</text>
+<line x1="40" y1="53" x2="40" y2="258" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="100" y1="53" x2="100" y2="258" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="160" y1="53" x2="160" y2="258" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="220" y1="53" x2="220" y2="258" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="280" y1="53" x2="280" y2="258" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="340" y1="53" x2="340" y2="258" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="400" y1="53" x2="400" y2="258" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="460" y1="53" x2="460" y2="258" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="520" y1="53" x2="520" y2="258" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="25" y1="74" x2="535" y2="74" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="25" y1="114" x2="535" y2="114" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="25" y1="154" x2="535" y2="154" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="25" y1="194" x2="535" y2="194" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="25" y1="234" x2="535" y2="234" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<rect x="153" y="80" width="139" height="106" rx="0" fill="url(#blocked)" stroke="#8297a7" stroke-width="1.6"/>
+<rect x="162" y="106" width="121" height="55" rx="0" fill="#fff" stroke="none" stroke-width="1.6"/>
+<text x="222" y="128" fill="#465e71" text-anchor="middle" font-size="19" font-weight="700">M2</text>
+<text x="222" y="151" fill="#465e71" text-anchor="middle" font-size="19" font-weight="700">blocked</text>
+<path transform="translate(0,53)" d="M40,159 H312 V0 H520 V43 H368 V204 H40 Z" fill="#d9f1ec" stroke-linejoin="round" stroke="#13695f" stroke-width="2.5" stroke-dasharray="8 5"/>
+<rect x="22" y="216" width="36" height="36" rx="0" fill="#dfedf9" stroke="#155997" stroke-width="3"/>
+<rect x="30" y="224" width="20" height="20" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<rect x="502" y="56" width="36" height="36" rx="0" fill="#dfedf9" stroke="#155997" stroke-width="3"/>
+<rect x="510" y="64" width="20" height="20" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<text x="22" y="339" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">(b) Routed metal</text>
+<line x1="40" y1="358" x2="40" y2="563" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="100" y1="358" x2="100" y2="563" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="160" y1="358" x2="160" y2="563" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="220" y1="358" x2="220" y2="563" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="280" y1="358" x2="280" y2="563" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="340" y1="358" x2="340" y2="563" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="400" y1="358" x2="400" y2="563" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="460" y1="358" x2="460" y2="563" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="520" y1="358" x2="520" y2="563" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="25" y1="379" x2="535" y2="379" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="25" y1="419" x2="535" y2="419" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="25" y1="459" x2="535" y2="459" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="25" y1="499" x2="535" y2="499" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<line x1="25" y1="539" x2="535" y2="539" stroke="#d2dde6" stroke-width="1.6" stroke-dasharray="4 5"/>
+<rect x="153" y="385" width="139" height="106" rx="0" fill="url(#blocked)" stroke="#8297a7" stroke-width="1.6"/>
+<rect x="162" y="411" width="121" height="55" rx="0" fill="#fff" stroke="none" stroke-width="1.6"/>
+<text x="222" y="433" fill="#465e71" text-anchor="middle" font-size="19" font-weight="700">M2</text>
+<text x="222" y="456" fill="#465e71" text-anchor="middle" font-size="19" font-weight="700">blocked</text>
+<rect x="40" y="528" width="311" height="22" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<rect x="329" y="368" width="191" height="22" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<rect x="329" y="368" width="22" height="182" rx="0" fill="url(#vmetal)" stroke="#b34e13" stroke-width="2"/>
+<rect x="334" y="373" width="12" height="12" rx="0" fill="#162e43" stroke="#fff" stroke-width="2"/>
+<rect x="334" y="533" width="12" height="12" rx="0" fill="#162e43" stroke="#fff" stroke-width="2"/>
+<text x="411" y="470" fill="#b34e13" text-anchor="middle" font-size="22" font-weight="700">M2</text>
+<text x="231" y="520" fill="#155997" text-anchor="middle" font-size="22" font-weight="700">M1</text>
+<rect x="22" y="521" width="36" height="36" rx="0" fill="#dfedf9" stroke="#155997" stroke-width="3"/>
+<rect x="30" y="529" width="20" height="20" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<rect x="502" y="361" width="36" height="36" rx="0" fill="#dfedf9" stroke="#155997" stroke-width="3"/>
+<rect x="510" y="369" width="20" height="20" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<rect x="65" y="267" width="20" height="20" rx="0" fill="#dfedf9" stroke="#155997" stroke-width="2"/>
+<text x="134" y="284" fill="#155997" text-anchor="middle" font-size="22" font-weight="700">Pin</text>
+<rect x="255" y="267" width="32" height="20" rx="0" fill="#d9f1ec" stroke="none" stroke-width="1.6"/>
+<rect x="255" y="267" width="32" height="20" fill="none" stroke="#13695f" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="349" y="284" fill="#13695f" text-anchor="middle" font-size="22" font-weight="700">Guide</text>
+<rect x="167" y="588" width="18" height="18" rx="0" fill="#162e43" stroke="#fff" stroke-width="2"/>
+<text x="285" y="605" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">Via at each turn</text>
+</svg>

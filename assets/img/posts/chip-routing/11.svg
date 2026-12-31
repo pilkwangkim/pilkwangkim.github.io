@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="474" viewBox="0 0 560 474" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="474" fill="#fff"/>
+<title>The cut intersects only U-V after the top link is removed</title>
+<defs>
+<pattern id="blocked" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#e0e6eb" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#8799a8" stroke-width="2"/>
+</pattern>
+<pattern id="conflict" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#feeef2" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#ad2949" stroke-width="2"/>
+</pattern>
+<pattern id="vmetal" width="9" height="9" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="9" height="9" rx="0" fill="#ffebd6" stroke="none" stroke-width="1.6"/>
+<path d="M-3,3L3,-3 M0,9L9,0 M6,12L12,6" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="2"/>
+</pattern>
+</defs>
+<rect x="18" y="48" width="262" height="361" rx="0" fill="#dfedf9" stroke="none" stroke-width="1.6"/>
+<rect x="280" y="48" width="262" height="361" rx="0" fill="#fff0de" stroke="none" stroke-width="1.6"/>
+<text x="136" y="32" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Left</text>
+<text x="424" y="32" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Right</text>
+<line x1="105" y1="221" x2="175" y2="221" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="175" y1="221" x2="245" y2="221" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="245" y1="221" x2="315" y2="221" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="315" y1="221" x2="385" y2="221" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="385" y1="221" x2="455" y2="221" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="175" y1="221" x2="175" y2="151" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="175" y1="151" x2="175" y2="81" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="175" y1="81" x2="245" y2="81" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="315" y1="81" x2="385" y2="81" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="385" y1="81" x2="385" y2="151" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="385" y1="151" x2="385" y2="221" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="245" y1="361" x2="245" y2="291" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="245" y1="291" x2="245" y2="221" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="315" y1="221" x2="315" y2="291" stroke="#8297a7" stroke-width="3.84"/>
+<line x1="315" y1="291" x2="315" y2="361" stroke="#8297a7" stroke-width="3.84"/>
+<circle cx="105" cy="221" r="22" fill="#155997" stroke="none" stroke-width="1.5"/>
+<text x="105" y="228.14" fill="#fff" text-anchor="middle" font-size="21" font-weight="700">A1</text>
+<circle cx="175" cy="221" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<text x="175" y="258.8" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">X</text>
+<circle cx="245" cy="221" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<text x="245" y="201.05" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">U</text>
+<circle cx="315" cy="221" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<text x="315" y="201.05" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">V</text>
+<circle cx="385" cy="221" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<text x="385" y="258.8" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Y</text>
+<circle cx="455" cy="221" r="22" fill="#155997" stroke="none" stroke-width="1.5"/>
+<text x="455" y="228.14" fill="#fff" text-anchor="middle" font-size="21" font-weight="700">A2</text>
+<circle cx="175" cy="151" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<circle cx="175" cy="81" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<circle cx="245" cy="81" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<circle cx="315" cy="81" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<circle cx="385" cy="81" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<circle cx="385" cy="151" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<path d="M245 333.72l27.28 27.28 -27.28 27.28 -27.28 -27.28Z" fill="#b34e13" stroke-linejoin="round" stroke="#b34e13" stroke-width="1"/>
+<text x="245" y="368.14" fill="#fff" text-anchor="middle" font-size="21" font-weight="700">B1</text>
+<circle cx="245" cy="291" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<circle cx="315" cy="291" r="6" fill="#fff" stroke="#465e71" stroke-width="3.18"/>
+<path d="M315 333.72l27.28 27.28 -27.28 27.28 -27.28 -27.28Z" fill="#b34e13" stroke-linejoin="round" stroke="#b34e13" stroke-width="1"/>
+<text x="315" y="368.14" fill="#fff" text-anchor="middle" font-size="21" font-weight="700">B2</text>
+<line x1="280" y1="45" x2="280" y2="414" stroke="#ad2949" stroke-width="3" stroke-dasharray="9 6"/>
+<circle cx="280" cy="221" r="13" fill="none" stroke="#ad2949" stroke-width="3"/>
+<text x="280" y="449" fill="#ad2949" text-anchor="middle" font-size="22" font-weight="700">2 nets, 1 crossing edge</text>
+</svg>

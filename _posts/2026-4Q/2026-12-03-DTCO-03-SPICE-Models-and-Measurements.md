@@ -115,11 +115,11 @@ $$
 v_{n+1}=\frac{v_n+(h/RC)V_s}{1+h/RC}.
 $$
 
-Take one enormous step of $10$ ps. The result is exactly $0.4$ V. But the exact solution $V_s(1-e^{-t/RC})$ has already reached $0.506$ V. Satisfying the matrix equations perfectly did not give an accurate waveform.
+Take one enormous step of $10$ ps. The result is exactly $0.4$ V. But the exact solution $V_s(1-e^{-t/RC})$ has already reached $0.506$ V. Satisfying the matrix equations perfectly did not give an accurate waveform. The resistor current falls as the capacitor charges. Using the end-of-step current for the entire interval underestimates how much charge arrives.
 
 The physical crossing comes at $10\ln 2\approx6.93$ ps. The computed waveform takes over 3 ps longer to reach that voltage. To test the calculation, vary the **time step**, leaving every circuit parameter fixed.
 
-Read the first plot as the waveform and the second as an error measurement. A straight segment joins each pair of successive samples. The crossing time is estimated by linear interpolation along the segment containing half the supply. The bends on the error curve occur when a different pair of samples brackets that crossing. Find a time step that brings the error below $0.5$ ps.
+Watch the computed waveform approach the exact one as you reduce the step. In the second plot, the error is the difference between the computed and exact crossing times, not a voltage difference. A straight segment joins each pair of successive samples. The crossing time is estimated by linear interpolation along the segment containing half the supply. The bends on the error curve occur when a different pair of samples brackets that crossing. Find a time step that brings the error below $0.5$ ps.
 
 {% include dtco/experiment.html lab="08" %}
 
@@ -205,7 +205,7 @@ $$
 kv^2\approx (2kv_\star)v-kv_\star^2.
 $$
 
-The first term acts like a conductance and the second like a current source. At the trial voltage the pair gives exactly the device current and exactly the slope. The remaining network can be solved with the same linear algebra as the resistor circuit. Then the model is evaluated again at the corrected voltage.
+The coefficient of voltage is a conductance. The constant term is a current source; its minus sign means that current points into the node for a positive trial voltage. At the trial voltage the pair gives exactly the device current and exactly the slope. The remaining network can be solved with the same linear algebra as the resistor circuit. Then the model is evaluated again at the corrected voltage.
 
 ### Which loop advances time?
 
@@ -225,7 +225,7 @@ There are two loops. The **inner loop** corrects the voltage until the current b
 
 This explains why increasing the number of voltage corrections cannot rescue an excessively long time step. We already solved the linear RC example exactly at each step and still misplaced the crossing.
 
-With several nodes, nudging one voltage can alter several current balances. Put the change of residual $F_i$ per small change in voltage $v_j$ in row $i$, column $j$ of a matrix. This matrix of partial derivatives, the **Jacobian**, plays the role of the single slope in Newton's method. A resistor gives a simple example: raising one terminal voltage increases the current leaving that terminal and decreases the current leaving the other.
+With several nodes, nudging one voltage can alter several current balances. Put the change of residual $F_i$ per small change in voltage $v_j$ in row $i$, column $j$ of a matrix. This matrix of partial derivatives, the **Jacobian**, plays the role of the single slope in Newton's method. A resistor gives a simple example: raising one terminal voltage increases the current leaving that terminal and decreases the current leaving the other. Changing one node voltage therefore changes two rows in the current balance, even before we move to the next time step.
 
 **Debugging problem.** A run reaches a very small current residual at each step. Halving the maximum step still changes the measured delay by $8\%$. Would more Newton iterations necessarily help?
 
@@ -241,7 +241,7 @@ Back to the two runs at $18.4$ ps. Even if the result stops changing as we reduc
 ## What a DC current table leaves out
 {: #unit-09 }
 
-Connect two inverters in series. Replace the second by a table that returns its DC terminal currents for any combination of voltages. Make the table exact and its interpolation smooth enough for Newton's method. Neglect leakage through the gate oxide. How much current will the first inverter have to supply to the second according to this table?
+Connect the output of one inverter to the input of another. Replace the second by a table that returns its DC terminal currents for any combination of voltages. Make the table exact and its interpolation smooth enough for Newton's method. Neglect leakage through the gate oxide. How much current will the first inverter have to supply to the second according to this table?
 
 At a steady bias the gate current is zero. A simulator using the DC table alone would predict zero even during a transition. In that calculation, disconnecting the second inverter would not change the first inverter's output waveform at all.
 
@@ -332,7 +332,7 @@ $$
 
 Here $G_{\rm ch}$ measures how easily current flows at low drain bias. The second line counts mobile charge. Mobility sets the drift speed and appears only in the first line. Oxide capacitance sets how much charge can move and appears in both. These are charge-sheet estimates, not the BSIM-CMG equations.
 
-Suppose $\beta=2$ mA/V² and $C_{\rm ox}WL=4$ fF. At $U=0.5$ V the channel has $1$ mS conductance and $2$ fC of mobile charge in magnitude. Start at the baseline in the experiment. Raise $C_{\rm ox}$ by $25\%$. Both curves for the modified device become steeper. Now lower mobility to $80\%$ of its original value, holding threshold fixed. The conductance curves coincide again because $1.25\times0.8=1$. The channel still holds $2.5$ fC.
+Suppose $\beta=2$ mA/V² and $C_{\rm ox}WL=4$ fF. At $U=0.5$ V the channel has $1$ mS conductance and $2$ fC of mobile charge in magnitude. Start at the baseline in the experiment. Raise $C_{\rm ox}$ by $25\%$. Both curves for the modified device become steeper. Now lower mobility to $80\%$ of its original value, holding threshold fixed. The conductance curves coincide again because $1.25\times0.8=1$. The channel still holds $2.5$ fC. At fixed overdrive, changing mobility affects how fast carriers drift. It does not change the inversion charge in this model.
 
 {% include dtco/experiment.html lab="09" %}
 
@@ -462,11 +462,11 @@ The table showed two possible models. How many more are there? Pick any positive
 
 The axes of this drawing are parameters, not bias and current. Each point stands for one possible device model. At the first bias, raising $r$ by $0.1$ kΩ and lowering $a$ by $0.05$ kΩ·V leaves the sum unchanged. At the second bias the same trade changes the resistance by $0.1-0.05/0.25=-0.1$ kΩ. The two ways of changing resistance no longer compensate.
 
-Select the $0.50$ V preset. The second measurement simply repeats the first one. Move the access slider and watch the curves pivot around that point. Select the $0.48$ V and then the $0.25$ V preset. Both compare model B with A; the vertical line marks the proposed new measurement. The larger separation is a reason to choose the lower overdrive, as long as both devices remain in the regime assumed by the model.
+Select the $0.50$ V preset. The second measurement simply repeats the first one. Move the access slider. The experiment adjusts the channel term to keep the first resistance fixed. As the candidate curve pivots, the difference at the measurement point stays zero. Select the $0.48$ V and then the $0.25$ V preset. Both presets compare model B with A. Moving the vertical line changes where we measure the gap between the same two curves. The larger separation is a reason to choose the lower overdrive, as long as both devices remain in the regime assumed by the model.
 
 {% include dtco/experiment.html lab="10" %}
 
-Suppose the second result is $2.3$ kΩ. Plotting $R$ against $1/U$ gives a line whose slope is $a$ and whose intercept is $R_{\rm ext}$. Subtract the two equations to get $a=(2.3-1.3)/(4-2)=0.5$ kΩ·V. Substitution gives $R_{\rm ext}=0.3$ kΩ. Reserve a third point at $U=0.4$ V for a test: the prediction is $1.55$ kΩ.
+Suppose the result at the lower of those two overdrives is $2.3$ kΩ. Plotting $R$ against $1/U$ gives a line whose slope is $a$ and whose intercept is $R_{\rm ext}$. Subtract the two equations to get $a=(2.3-1.3)/(4-2)=0.5$ kΩ·V. Substitution gives $R_{\rm ext}=0.3$ kΩ. Reserve a third point at $U=0.4$ V for a test: the prediction is $1.55$ kΩ.
 
 Fitting the parameters of a chosen model to observations is **parameter extraction**. Whether the observations distinguish different parameter combinations is a separate question, called **identifiability**. We used two readings to make a prediction. We still need an independent measurement to test it. Even an exact match would not prove that only one physical mechanism can explain the data.
 

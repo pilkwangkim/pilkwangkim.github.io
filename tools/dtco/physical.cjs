@@ -477,12 +477,10 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
     caption:['A rises in all three plots. Compare the voltage on B (red dashes) during the shaded ramp. The numbers give the extra load on A due to coupling alone. In the first plot the two waveforms coincide.','세 그래프에서 A의 전압은 똑같이 올라갑니다. 음영 구간에서 B의 전압(빨간 점선)이 어떻게 달라지는지 비교해 보세요. 아래 숫자는 coupling 때문에 A에 추가되는 load입니다. 왼쪽에서는 두 파형이 정확히 겹칩니다.']}
   ],
   title:['Which 20% cut matters more?','어느 저항을 20% 줄이는 편이 더 유리할까요?'],
-  lead:['The first bar splits the Elmore moment into driver and wire terms. The second shows their percentages. The bottom scale magnifies small differences near zero.','첫 막대는 Elmore moment에서 driver와 배선이 각각 차지하는 시간, 둘째 막대는 그 비율을 나타냅니다. 맨 아래 눈금은 두 효과가 거의 같아지는 지점 부근을 확대했습니다.'],
+  lead:['The bars show each contribution to the Elmore moment in ps and in percent. The pale band spans 1 to 4 Ω/µm for the wire. Red marks equal savings, purple the difference at your length. The bottom scale magnifies small differences.','막대에는 Elmore moment에서 driver와 배선이 각각 차지하는 시간과 비율을 표시했습니다. 옅은 주황색 영역은 배선 저항을 1 Ω/µm부터 4 Ω/µm까지 바꿨을 때의 절감량 범위입니다. 빨간 점은 두 효과가 같아지는 지점이고 보라색 선은 선택한 길이에서의 차이입니다. 차이가 작을 때는 맨 아래 눈금을 보세요.'],
   controls:[['L','Wire length','배선 길이',20,600,5,100,'µm'],['d','Driver R','Driver 저항',200,600,20,400,'Ω'],['r','Wire R per length','단위 길이당 저항',1,4,.1,2,'Ω/µm']],
-  sharedY:true,
-  render:(input,ko,other=input)=>{
-    const {L,d,r}=input;
-    const driver=l=>d*(5+.2*l)/1000,wire=l=>r*l*(5+.1*l)/1000;
+  render:({L,d,r},ko)=>{
+    const driver=l=>d*(5+.2*l)/1000,wire=(l,rho=r)=>rho*l*(5+.1*l)/1000;
     const a=driver(L),b=wire(L),gap=.2*(b-a);
     // Positive root of 0.1r L² + (5r − 0.2d) L − 5d = 0, in µm.
     const k=.2*d-5*r,cross=(k+Math.sqrt(k*k+2*r*d))/(.2*r);
@@ -494,12 +492,18 @@ module.exports=({svg,plot,difference,line,arrow,rect,circle,path,text,curve,poly
      +segment(48,520/240)+left(20,95,'0 ps',muted)+right(540,95,'240 ps',muted)
      +segment(111,520/(a+b))+left(20,158,'0%',muted)+right(540,158,'100%',muted)
      +key(20,194,blue,'Driver: '+a.toFixed(2)+' ps')+key(301,194,orange,'Wire: '+b.toFixed(2)+' ps');
-    // The maximum saving for either cut occurs at the 600 µm endpoint.
-    const peak=({d,r})=>.2*Math.max(d*125,r*600*65)/1000;
-    const top=4*Math.ceil(Math.max(peak(input),peak(other))/4);
-    const chart=plot({x:[0,600],y:[0,top],yticks:[0,1,2,3,4].map(i=>i*top/4),xlabel:'Length (µm)',ylabel:'Time saved (ps)',
-     series:[{name:'Driver −20%',color:blue,points:curve(0,600,x=>.2*driver(x))},{name:'Wire −20%',color:orange,dash:'8 4',points:curve(0,600,x=>.2*wire(x))},{points:[[L,0],[L,top]],color:muted,width:1.5,dash:'4 4'}],
-     dots:[{x:L,y:.2*a,color:blue},{x:L,y:.2*b,color:orange,ring:true,r:9}]});
+    // At 600 µm the maximum possible reductions are 15 and 31.2 ps.
+    const visible=cross<=600;
+    const driverCurve=curve(0,600,x=>.2*driver(x)),wireCurve=curve(0,600,x=>.2*wire(x));
+    const chart=plot({x:[0,600],y:[0,32],yticks:[0,8,16,24,32],xticks:[0,100,200,300,400,500,600],
+     xlabel:'Length (µm)',ylabel:'Time saved (ps)',height:388,
+     series:[{points:[...curve(0,600,x=>.2*wire(x,4)),...curve(0,600,x=>.2*wire(x,1)).reverse()],closed:true,shade:'#fbe9d9',width:0},
+       {name:'Driver −20%',color:blue,points:driverCurve},{name:'Wire −20%',color:orange,dash:'8 4',points:wireCurve},
+       {points:[[L,0],[L,32]],color:muted,width:1.5,dash:'4 4'},
+       {name:'Equal savings',points:visible?[[cross,0],[cross,.2*driver(cross)]]:[],color:red,width:2,dash:'5 4'},
+       {name:'Gap at selection',points:[[L,.2*a],[L,.2*b]],color:violet,width:4}],
+     dots:[...(visible?[{x:cross,y:.2*driver(cross),color:red,r:6}]:[]),
+       {x:L,y:.2*a,color:blue},{x:L,y:.2*b,color:orange,ring:true,r:9}]});
     const compare=difference({label:'Time saved: wire − driver',value:gap,unit:'ps',span:30,gain:1200,digits:4,
       negative:'Driver saves more',positive:'Wire saves more'});
     const verdict=Math.abs(gap)<1e-9?(ko?'어느 저항을 줄여도 효과가 같습니다.':'Both cuts save the same time.'):

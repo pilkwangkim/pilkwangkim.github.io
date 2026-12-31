@@ -29,11 +29,13 @@ chapter in the same language, preserving experiment and figure bookmarks.
 - Run `node tools/dtco/test.cjs` for numerical regressions and all slider stops
   individually, with the other controls at defaults. This checks chart equality
   between languages, all preset positions, distinct geometry and the static
-  fallbacks. It does not measure browser layout or solve a PDK.
+  fallbacks. It also checks fixed plot scales and stroke clearances at combinations
+  of minimum, default and maximum settings. Only the reader can switch the current
+  scale in 02, for both panels together. The tests do not measure browser layout or solve a PDK.
 - After **reviewing the Python code** in the posts, run
   `python tools/dtco/notebooks.py` with Python 3.10+, nbformat, NumPy and librsvg.
-  This executes the trusted Python examples in document order in a fresh namespace
-  per chapter. Pass optional two-digit volume IDs to regenerate a subset. SPICE, Verilog,
+  This runs each trusted Python example both in isolation and in document order
+  and compares the output. Pass optional two-digit volume IDs to regenerate a subset. SPICE, Verilog,
   shell and Tcl examples are text, not Python cells. Reproduce SPICE with the
   included decks; the compact models are instructional, not process cards.
 - Run the translation skill's compare.rb on every pair. Run metadata checks,
