@@ -1,0 +1,14 @@
+astar-relax:
+  bundle: astar-proof
+  stylesheet: /assets/css/astar-proof.css
+  title: {en: "Build a heuristic by discounting one road", ko: "도로 한 구간의 비용을 낮춰 heuristic 만들기"}
+  note:
+    en: "The two graphs have the same directed edges. Only the copy used to compute h replaces the cost 9 by r. The highlighted routes minimize cost in their own graphs. For A* on the original graph, ties in g + h go to smaller h, then earlier insertion. Counting expansions excludes the goal."
+    ko: "방향과 연결 관계는 두 graph에서 같습니다. Heuristic을 구할 때만 A→G 비용을 9 대신 r로 계산합니다. 굵은 선은 각 graph에서 비용이 가장 적게 드는 경로입니다. 원래 graph에서 A*를 실행할 때 g + h가 같으면 h가 작은 후보부터, h까지 같으면 먼저 넣은 후보부터 꺼냅니다. Goal은 expansion 횟수에 포함하지 않습니다."
+astar-proof:
+  bundle: astar-proof
+  stylesheet: /assets/css/astar-proof.css
+  title: {en: "Is it safe to stop at G?", ko: "G를 찾았는데 여기서 멈춰도 될까요?"}
+  note:
+    en: "Start with r = 1. The optional overestimate changes only h(B), from 2 to 9. A* stores a new entry on each strict improvement and accepts G only on a valid minimum-priority pop. The display omits obsolete entries. The dashed route and optimal cost 5 are for comparison only. A* does not know them in advance."
+    ko: "r = 1에서 구한 heuristic을 씁니다. 과대평가 옵션을 켜면 h(B)만 2에서 9로 바뀝니다. A*는 비용이 더 작아질 때마다 새 후보를 넣고, 유효한 후보 중 priority가 가장 작은 G를 꺼낼 때 종료합니다. 예전 비용으로 넣어 둔 항목은 표에서 제외했습니다. 비교를 위해 최적 경로와 비용 5를 표시했지만, A*가 이 정보를 미리 알고 있는 건 아닙니다."

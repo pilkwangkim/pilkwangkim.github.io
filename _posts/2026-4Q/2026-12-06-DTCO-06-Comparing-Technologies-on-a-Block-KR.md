@@ -110,6 +110,48 @@ B에서 stall을 없애려고 필터 옆에 메모리를 따로 달았다고 합
 
 아무리 전력을 적게 써도 배선을 마치지 못했거나 목표 주파수에서 timing을 만족하지 못했다면 그 조건으로 제품을 만들 수는 없습니다. [OpenROAD flow 실습](https://openroad-flow-scripts.readthedocs.io/en/latest/tutorials/FlowTutorial.html)을 보면 어떤 설계에 어떤 제약을 적용해 배선하고 결과를 얻었는지 확인하는 방법이 나옵니다.
 
+### 그래프에서 15 mW라는 값은 어떻게 구했을까?
+
+필터 B의 전압을 0.80 V로 맞췄더니 setup time과 clock에 필요한 여유까지 감안해 한 주기가 적어도 398 ps는 돼야 한다고 합시다. 2.50 GHz에서는 한 주기가 400 ps이니 이 조건을 만족합니다. Hold와 배선에도 문제가 없다면 pipeline이 가득 찬 뒤 2 µs 동안 처리한 pixel 수를 셉니다. 쉬지 않고 동작했다면 5,000개입니다. 같은 시간 동안 전원 전압과 전류의 곱을 적분한 값이 30 nJ라면 평균 전력은 **15 mW**, pixel 하나를 처리하는 데 쓴 에너지는 **6 pJ**입니다. 그런데 전압은 그대로 두고 2.75 GHz로 올리면 한 주기가 363.64 ps밖에 안 됩니다. 전력 계산 결과가 있더라도 이 점은 그래프에 넣으면 안 됩니다.
+
+<details markdown="1">
+<summary>가상의 timing과 에너지 데이터로 두 곡선 그리기</summary>
+
+필터마다 배선까지 마친 설계 하나를 두고 전압과 주파수만 바꿉니다. 입력 영상, process corner, 온도는 그대로 두고 각 전압에 맞는 timing 모델과 전력 모델을 씁니다. 같은 pixel 패턴을 중간에 쉬지 않고 반복해서 처리하더라도 주기가 짧을수록 같은 시간에 더 많은 pixel을 처리합니다. 에너지는 각 조건에서 따로 구해야 합니다.
+
+```python
+# Fixed 2 us window, after fill. (GHz, V, minimum period in ps, total nJ).
+# Hold, area and routing checks pass in this example.
+trials = {
+    "A": [(1, .62, 982, 8), (1.5, .70, 655, 14), (2, .76, 485, 24),
+          (2.5, .84, 392, 38), (3, .90, 331, 56)],
+    "B": [(1, .62, 964, 12), (1.5, .70, 647, 16), (2, .76, 493, 22),
+          (2.5, .80, 398, 30), (2.75, .80, 398, None), (3, .90, 329, 42)]
+}
+valid = []
+for name, rows in trials.items():
+    for f, v, need, energy in rows:
+        if 1000/f < need:
+            print("late", name, f, v)
+            continue
+        assert energy is not None
+        valid.append((name, f, energy/2))  # nJ / us = mW
+
+def beats(a, b):
+    return a[1] >= b[1] and a[2] <= b[2] and a[1:] != b[1:]
+
+front = [b for b in valid if not any(beats(a, b) for a in valid)]
+print(front)
+assert max(f for _, f, p in front if p <= 15) == 2.5
+assert min(p for _, f, p in front if f >= 2.5) == 15
+```
+
+주파수별로 비교하면 1, 1.5 GHz에서는 A가, 2, 2.5, 3 GHz에서는 B가 전력을 덜 씁니다. 코드에서는 더 빠르면서 전력도 적게 쓰거나, 한쪽이 같고 나머지가 더 나은 대안이 있으면 해당 설정을 제외합니다. 이렇게 남은 다섯 가지는 설계 단계에서 고를 수 있는 후보입니다. B를 넣어 만든 카메라가 낮은 주파수에서만 A를 쓸 수는 없습니다.
+
+</details>
+
+### 전력을 고정할 때와 주파수를 고정할 때
+
 목표 주파수를 2.50 GHz로 맞추고 전력 한도를 7 mW에서 15 mW로 올려 보세요. 필터 자체가 달라진 건 아니니 두 곡선은 그대로입니다. 위쪽 그래프에서는 가로선과 각 곡선의 교점으로 최고 주파수를 추정합니다. 아래쪽 그래프에서는 반대로 목표 주파수에 세로선을 그어 두 필터가 각각 얼마의 전력을 필요로 하는지 읽어 보세요.
 
 첫 그래프의 동그라미는 점으로 표시한 조합 중에서 전력 한도를 지키면서 가장 빠른 설정입니다. 이 설정으로도 목표 주파수를 못 맞출 수 있습니다. 전력 한도를 조금씩 올릴 때 가로선과 그래프의 교점은 움직이는데 동그라미는 왜 한동안 그대로일까요?
@@ -151,11 +193,22 @@ print("Saving at 2.5 GHz:", 100*(1-interp(2.5, freq, B)/19))
 
 B에서 via 저항만 낮추면 어떤 효과가 있을까요? 두 공정에서 모두 허용하는 layout을 고른 다음 parasitic을 추출하는 모델에서 via 저항만 바꿉니다. Cell과 배선을 그대로 둔 채 timing과 전력을 다시 계산하면 **현재 설계에서** 저항이 낮아진 효과만 따로 알 수 있습니다. 공정 모델을 통째로 바꾸면 다른 parasitic도 달라질 수 있습니다. Cell 크기나 pin 위치가 호환되지 않으면 같은 layout으로 비교하기도 어렵습니다.
 
-이번에는 낮아진 저항을 감안해 설계도 바꿔 봅시다. Buffer를 하나 빼면 cell을 놓을 자리가 생깁니다. 대신 앞단 gate가 배선과 다음 단의 입력을 직접 구동해야 하니 delay가 얼마나 달라지는지 먼저 확인해야 합니다. 두 공정에서 구현할 기능과 면적 한도를 같게 두고 비슷한 시간과 자원을 들여 synthesis부터 placement, routing까지 다시 합니다. 공정별로 어디까지 성능을 높일 수 있는지 알아보는 겁니다. 이렇게 목표값마다 가장 좋은 결과를 골라 이어 놓은 곡선에서는 이웃한 두 점이 서로 다른 layout에서 나올 수도 있습니다. 이미 만든 칩에서 전압을 바꾼다고 cell의 위치까지 달라지지는 않으니 앞의 그래프와는 구분해서 봐야 합니다.
+이번에는 gate의 크기와 buffer를 포함한 mapped netlist는 고정하고 배치와 배선만 새로 해 봅시다. Via 저항이 커져도 배선이 짧아져서 delay가 줄 수 있습니다. Floorplan과 제약 조건을 맞추고 설계를 최적화하는 데도 비슷한 시간과 자원을 씁니다. 도중에 도구가 buffer를 추가했다면 더 이상 같은 netlist를 비교하는 게 아닙니다.
+
+마지막으로 낮아진 저항을 감안해 설계도 바꿔 봅시다. Buffer를 하나 빼면 cell을 놓을 자리가 생깁니다. 대신 앞단 gate가 배선과 다음 단의 입력을 직접 구동해야 하니 delay가 얼마나 달라지는지 먼저 확인해야 합니다. 두 공정에서 구현할 기능과 면적 한도를 같게 두고 비슷한 시간과 자원을 들여 synthesis부터 placement, routing까지 다시 합니다. 공정별로 어디까지 성능을 높일 수 있는지 알아보는 겁니다. 이렇게 목표값마다 가장 좋은 결과를 골라 이어 놓은 곡선에서는 이웃한 두 점이 서로 다른 layout에서 나올 수도 있습니다. 이미 만든 칩에서 전압을 바꾼다고 cell의 위치까지 달라지지는 않으니 앞의 그래프와는 구분해서 봐야 합니다.
 
 {% include dtco/diagram.html unit="18" panel="2" %}
 
-[imec과 Arm의 backside power delivery 비교 연구](https://www.imec-int.com/en/articles/backside-power-delivery-options-dtco-study)도 좋은 예입니다. 배선에 쓸 수 있는 공간과 실제 개선 폭은 cell architecture와 설계 목표에 따라 달라집니다. 전원망을 뒤쪽으로 옮겼을 때 어떤 이점이 있을지는 소자 전류만으로 예측하기 어렵습니다.
+공개 연구에서 말하는 개선율은 무엇과 비교한 값일까요? [imec과 Arm의 연구](https://www.imec-int.com/en/articles/backside-power-delivery-options-dtco-study)에서는 고성능 A14 nanosheet용 설계 환경에서 64-bit processor block의 전원망 세 가지를 비교했습니다. Backside 방식은 웨이퍼 뒷면에서 수직으로 연결한 via를 통해 매립형 전원선(buried power rail)에 전력을 공급합니다. 허용한 IR drop은 35 mV입니다. 똑같은 backside 방식이라도 어떤 전원망과 비교하느냐에 따라 개선율이 달라집니다.
+
+| Backside 방식과 비교한 기준 | 주파수 | Core 면적 |
+| --- | ---: | ---: |
+| 기존 frontside 전원망 | +6% | −16% |
+| Buried power rail을 쓴 frontside 전원망 | +2% | −8% |
+
+이 수치는 block을 설계해 평가한 결과입니다. 같은 자료에 나오는 소자 제작 결과나 ring oscillator simulation과는 구분해야 합니다. Ring oscillator 주파수가 곧 processor의 clock 주파수는 아니니까요.
+
+그렇다면 왜 더 작은 core에 같은 회로를 넣을 수 있었을까요? 출력 pin에 접근할 수 있는 유일한 track을 전원선이 차지했다면, 그 선을 옮기는 것만으로도 신호선이 돌아갈 필요가 없어집니다. 반면 소자 폭 때문에 cell을 더 작게 만들 수 없다면 track이 비어도 면적은 그대로일 수 있습니다. 어느 쪽인지 알려면 같은 core 면적에서 우회하는 배선과 연결하지 못한 pin부터 비교합니다. 그다음 core 면적을 줄여 가며 timing, 배선, IR drop을 다시 확인합니다. 표에 나온 개선율만으로는 카메라의 배선 길이나 같은 처리량에서의 전력을 알 수 없습니다.
 
 <details markdown="1">
 <summary>연습: 전력을 24 mW까지 쓸 수 있는 고객에게 이 그래프만 보고 제품을 추천해도 될까요?</summary>
@@ -372,7 +425,8 @@ $$
 
 그림에서 왼쪽부터 직접 더해 볼까요? 배선 저항 앞에는 $1+1=2$ fF가, 뒤에는 $1+4=5$ fF가 있습니다. 첫 driver는 둘 다 충전하므로 $4(2+5)=28$ ps입니다. 배선 저항에는 뒤쪽으로 가는 전류만 흐르므로 $1\times 5=5$ ps를 더합니다. 두 번째 driver에는 자체 2 fF와 마지막 load 8 fF가 연결돼 있고 저항은 절반이니 $2(2+8)=20$ ps가 됩니다. 단위도 $\mathrm{k\Omega}\cdot\mathrm{fF}=\mathrm{ps}$로 바로 맞아떨어집니다.
 
-### 공정의 어느 부분을 바꾸면 cell의 delay 표를 다시 만들어야 할까?
+### 소자 특성이 달라지면 delay 표는 어떻게 바뀔까?
+{: id="공정의-어느-부분을-바꾸면-cell의-delay-표를-다시-만들어야-할까" }
 
 배선 대신 channel 밖의 직렬 저항을 20% 낮추거나, output parasitic capacitance를 10% 줄이거나, mobility를 10% 높일 수 있다고 합시다. Mobility를 바꾸는 실험에서만 channel resistance가 mobility에 반비례한다고 가정합니다. 전기장이 강할 때는 전류가 이렇게 단순하게 달라지지 않습니다. 네 번째로는 driver 저항이 낮아지는 대신 output capacitance가 커지는 경우를, 다섯 번째로는 배선 저항만 바꾸는 경우를 계산합니다.
 
@@ -419,6 +473,44 @@ for name in ("base", "wire"):
 
 </details>
 
+### 기존 timing table을 그대로 쓸 수 있는 조건은?
+
+공정팀에서 저항을 낮췄다고 하면 먼저 **어디의 저항이 달라졌는지** 물어봐야 합니다. 같은 기능을 하는 회로에 같은 입력 파형과 외부 load를 적용합니다. 전원 전압, 온도, workload도 같게 두고 공정별로 서로 대응하는 process corner를 고릅니다.
+
+| 달라진 부분 | 그대로 쓸 수 있는 것 | 다시 확인할 것 |
+| --- | --- | --- |
+| Cell 내부 contact | 호환된다면 기존 footprint와 외부 배선 | 저항이 card와 내부 RC 중 어디에 들어 있는지 찾아 한 번만 반영합니다. 해당 arc에서 양쪽 edge의 delay, 출력 slew, 에너지를 다시 구합니다. |
+| Pin 바깥 배선 | 특성이 그대로인 cell의 library | 배선의 parasitic을 다시 추출합니다. 새로 구한 slew로 다음 arc의 표를 조회하고 도착 시각과 전력을 다시 계산합니다. |
+| Pin 위치나 footprint | 논리 기능 | Site, 전원 rail, pin 접근 경로를 확인합니다. 필요하면 library와 배선도 바꿉니다. 면적과 혼잡도를 확인하고 같은 처리량에서 전력을 비교합니다. |
+
+**같은 표를 써도 예전에 읽은 값이 맞는지는 다시 확인해야 합니다.** 예를 들어 출력 load는 여전히 5 fF인데 입력 slew가 달라졌다면, 바뀐 조건이 표의 범위 안에 있는지부터 확인합니다. Contact 변경으로 단자 전하까지 달라졌다면 예전 전류 데이터만으로 파형의 변화를 예측하기도 어렵습니다.
+
+<details markdown="1">
+<summary>새 배선과 X2를 쓸 때 어느 저항을 1% 줄이는 게 가장 유리할까?</summary>
+
+검산할 때는 8 fF를 썼지만 카메라의 load는 14 fF입니다. 배선도 새것으로 바꿔 $R_w=0.6$으로 둡니다. 첫 driver가 충전하는 capacitance는 7 fF입니다. 두 번째 driver는 구동 능력이 두 배이므로 단위 저항을 기준으로 계산할 때는 $(2+14)/2=8$ fF로 환산합니다. 배선 저항을 통해 충전하는 건 5 fF뿐입니다. 두 driver 모두 단위 크기에서 channel 저항은 3 kΩ, cell 안에 직렬로 더해지는 저항은 1 kΩ입니다. 시간을 ps로 나타내면 다음과 같습니다.
+
+$$
+\begin{aligned}
+D_2/\ln(2)&=(3+1)(7+8)+0.6(5)\\
+&=45+15+3=63.
+\end{aligned}
+$$
+
+나머지는 그대로 두고 각 저항만 바꿔 보면 channel, 직렬 저항, 배선 저항에 대한 normalized sensitivity는 차례로 $45/63$, $15/63$, $3/63$입니다. 직렬 저항을 1% 줄이면 $\ln(2)\times0.15\approx0.104$ ps를 아낍니다. 두 inverter를 지나는 시간의 약 0.24%인데, 나머지 356 ps까지 포함한 전체 시간과 비교하면 0.026%에 불과합니다.
+
+한 공정 변수 $x$가 저항과 capacitance를 모두 바꾼다면 두 효과를 함께 계산해야 합니다. 다른 변화가 없다면 chain rule을 적용해 다음과 같이 쓸 수 있습니다.
+
+$$
+\frac{dD}{dx}=
+\frac{\partial D}{\partial R}\frac{dR}{dx}
++\frac{\partial D}{\partial C}\frac{dC}{dx}.
+$$
+
+외부 배선까지 달라졌다면 그에 해당하는 항을 더합니다. 단, contact 저항을 이미 반영해 구동 전류를 구했다면 같은 저항의 효과를 또 더하면 안 됩니다. Effective current가 몇 % 늘었는지 알아도 저항이 그만큼 줄었다고 볼 수는 없습니다. 파형이나 충전해야 할 전하량까지 바뀔 수 있기 때문입니다. Layout이 달라지거나 다른 path가 가장 느려졌다면 각 설계에서 다시 계산해 비교해야 합니다.
+
+</details>
+
 ### 배선을 바꾸면 X2와 X3의 순위가 바뀌는 이유
 
 {% include dtco/diagram.html unit="20" panel="2" %}
@@ -431,9 +523,17 @@ X2를 X3로 바꾸면 배선 끝에 2 fF가 더 붙습니다. 따라서 첫 단�
 
 14 fF라면 어느 배선을 쓰든 gate를 키우면 출력 쪽에서 6.47 ps를 줄입니다. 반면 입력 쪽에서 추가로 걸리는 시간은 배선 저항을 낮추면서 6.93에서 6.38 ps로 줄어듭니다. 양쪽에서 각각 몇 ps씩 차이가 나지만 서로 거의 상쇄되기 때문에 이 정도 변화로도 순위가 뒤집힙니다.
 
-아래에서 load를 고정하고 배선 저항을 한 단계씩 바꿔 보세요. 두 delay의 차이가 영이 되는 지점은 슬라이더의 어느 두 눈금 사이에 있나요? 이번에는 배선 저항을 고정하고 load만 바꿔도 순위가 뒤집힐까요?
+### 둘 중 더 빠르면 44 ps 안에 들어올까?
+
+지금까지는 배선 양 끝의 전압을 따로 구하지 않고 수신단 파형을 지수함수 하나로 근사했습니다(One pole). 이번에는 두 전압을 모두 구해서 수신단 전압이 전원 전압의 절반에 도달하는 시간을 계산합니다(Two nodes). 두 번째 inverter의 계산법은 그대로 둡니다. 첫 그래프에서 같은 크기의 빈 점과 채운 점을 비교해 보세요. 0보다 오른쪽에 있어야 시간 여유가 있습니다.
+
+배선 저항은 0.6 kΩ으로 고정합니다. **마지막 출력**의 load를 14.0 fF에서 0.1 fF만큼 늘리면 어느 쪽에서 두 점이 0을 사이에 두고 갈리나요? 여기서 0.1 fF를 더 늘리면 두 gate의 순위도 바뀌나요?
 
 {% include dtco/experiment.html lab="20" %}
+
+14.1 fF에서 지수함수 하나로 근사한 X2와 X3의 delay는 각각 43.807 ps와 43.668 ps입니다. 배선 양 끝의 전압을 따로 구하면 **44.061 ps와 43.940 ps**입니다. 이번에는 X3만 통과합니다. 14.2 fF에서는 둘 다 늦습니다. 줄곧 X3가 더 빠른데도 말이죠. 두 모델 모두 한 단계마다 $\ln(2)\,(4/s)\,0.1$ ps씩 늘어나지만, 처음부터 남아 있던 시간이 다릅니다.
+
+다시 14 fF로 돌아가서 X3와 X2의 delay 차이를 그린 그래프를 보세요. 배선 저항을 한 단계씩 바꿀 때 어느 두 눈금 사이에서 부호가 바뀌나요? 이 그래프는 지수함수 하나로 근사한 결과입니다.
 
 <details markdown="1">
 <summary>두 gate의 delay가 같아지는 load를 근사식에서 바로 구하기</summary>
@@ -481,12 +581,12 @@ $$
 1-v_f(t)=\frac{h e^{-t/h}-l e^{-t/l}}{h-l}.
 $$
 
-이 차이는 1에서 0으로 줄어듭니다. 시간 구간의 중간에서 차이가 아직 절반보다 크다면 뒷부분만 다시 살펴보면 됩니다. 절반 이하라면 앞부분을 살펴봅니다. 코드의 반복문은 이렇게 구간을 반씩 나눠 전압이 절반에 이르는 시각을 찾습니다. 여기까지 바꾼 건 첫 driver와 배선의 계산법뿐입니다. 두 번째 inverter의 delay는 앞에서처럼 $t_s(14)$를 더합니다.
+이 차이는 1에서 0으로 줄어듭니다. 시간 구간의 중간에서 차이가 아직 절반보다 크다면 뒷부분만 다시 살펴보면 됩니다. 절반 이하라면 앞부분을 살펴봅니다. 코드의 반복문은 이렇게 구간을 반씩 나눠 전압이 절반에 이르는 시각을 찾습니다. 여기까지 바꾼 건 첫 driver와 배선의 계산법뿐입니다. 두 번째 inverter의 delay는 앞에서처럼 $t_s(C_L)$를 더합니다.
 
 ```python
 from math import exp, log, sqrt
 
-def two_pole(s, Rw):
+def two_pole(s, Rw, CL):
     cn, cf = 2, 1+2*s
     a, b = 4*(cn+cf) + Rw*cf, 4*Rw*cn*cf
     h = (a + sqrt(a*a-4*b))/2
@@ -498,14 +598,17 @@ def two_pole(s, Rw):
             lo = t
         else:
             hi = t
-    return t + log(2)*4*(1+14/s)
+    return (lo+hi)/2 + log(2)*4*(1+CL/s)
 
-delays = [round(two_pole(s, .6), 3) for s in [2, 3]]
-print(delays)
-assert delays == [43.923, 43.847]
+for CL, count in [(14, 2), (14.1, 1), (14.2, 0)]:
+    one = [log(2)*(4*(3+2*s) + .6*(1+2*s) + 4*(1+CL/s)) for s in [2, 3]]
+    two = [two_pole(s, .6, CL) for s in [2, 3]]
+    print(CL, [round(d, 3) for d in one + two])
+    assert one[1] < one[0] <= 44 and two[1] < two[0]
+    assert sum(d <= 44 for d in two) == count
 ```
 
-여전히 X3가 더 빠르지만 그 차이는 0.1 ps도 안 됩니다. 이번에 확인한 건 배선을 근사하는 방법에 따라 순위가 바뀌는지뿐입니다. 입력 slew, transistor의 비선형성, 이웃 배선과의 coupling은 아직 반영하지 않았습니다.
+14 fF에서는 여전히 X3가 더 빠르지만 그 차이는 0.1 ps도 안 됩니다. 이번에 확인한 건 배선을 근사하는 방법에 따라 순위와 통과 여부가 달라지는지입니다. 입력 slew, transistor의 비선형성, 이웃 배선과의 coupling은 아직 반영하지 않았습니다.
 
 </details>
 
@@ -516,13 +619,77 @@ assert delays == [43.923, 43.847]
 
 </details>
 
+### Sheet가 네 장일 때도 같은 공정 변경이 유리할까?
+
+X2와 14 fF의 load를 그대로 두고 지수함수 하나로 근사해 봅시다. Gate stack을 바꿨더니 같은 전압에서 channel conductance가 5% 커지고 입력을 충전하는 데 필요한 전하량도 10% 늘었다고 합시다. 두 번째 inverter는 출력을 더 빨리 방전할 수 있지만 첫 번째 inverter가 공급해야 할 전하량도 늘었습니다. 어느 쪽 영향이 더 클까요?
+
+{% include dtco/diagram.html unit="20" panel="4" %}
+
+Sheet가 세 장일 때는 새 card를 쓰면 0.250 ps가 줄지만 네 장일 때는 오히려 **0.171 ps가 더 걸립니다.** 이 예에서는 sheet가 늘면 gate 면적도 커집니다. 그만큼 입력에 더 많은 전하를 공급해야 하는데, 전체 저항에서 channel이 차지하는 비중은 오히려 작아집니다. 5%와 10% 중 어느 한쪽만 봐서는 어느 공정이 더 나은지 알 수 없습니다.
+
+<details markdown="1">
+<summary>일곱 가지 값이 달라지는데, 네 가지만 골라도 되는 이유</summary>
+
+여러 조건이 함께 바뀔 때 각각의 효과를 구별할 수 있도록 실험 조건을 정하는 일을 **design of experiments**(DOE)라고 합니다. 아래 표에서 한 행에 하나씩 고르면 16가지 조합이 나옵니다. 수치는 모두 가정한 값입니다. 특히 conductance와 전하량이 얼마나 달라지는지는 산화막 두께로 계산한 게 아니라 각 card에 주어진 값입니다.
+
+| 선택할 조건 | 이 조건에 따라 달라지는 값 |
+| --- | --- |
+| CPP 48 또는 46 nm | 32 nm를 빼면 contact 폭은 16 또는 14 nm입니다. 단위 크기의 직렬 저항은 16을 이 폭의 nm 단위 값으로 나눈 값으로 둡니다. 저항 단위는 kΩ입니다. |
+| Metal pitch 24 또는 22 nm | 6 track 중 간격과 여유 공간에 96 nm를 쓰고 나머지를 반으로 나누면 sheet 폭은 24 또는 18 nm입니다. 배선 길이와 두께를 고정하고 저항은 pitch에 반비례한다고 가정합니다. 배선 capacitance는 2 fF로 둡니다. |
+| Sheet 3장 또는 4장 | 길이를 nm로 나타내고 기준 둘레 174 nm에 대한 비율 $g=2N(w+5)/174$를 구합니다. Channel conductance와 input capacitance에 각각 $g$를 곱합니다. |
+| Card 0 또는 1 | Equivalent oxide thickness(EOT)는 1 또는 0.9 nm이고 threshold voltage의 크기는 0.30 또는 0.28 V입니다. 앞에서 가정한 conductance와 전하량 변화가 두 card의 차이입니다. |
+
+CPP에 따라 contact 저항을 바꿔 놓고 이 저항을 한 번 더 바꾸면 두 효과를 구분하기 어렵습니다. Contact 자체를 비교하려면 형상을 고정한 채 비저항을 바꿔야 합니다. 두 card의 결과만으로 EOT만 바꿨을 때의 효과를 알 수 없는 것도 같은 이유입니다.
+
+출력의 parasitic은 고정합니다. 비교할 값은 delay(ps), 0.8 V에서 두 출력 node를 한 번씩 충전하고 방전할 때 전원이 공급하는 에너지(fJ), 4개 column을 차지하는 cell의 면적(nm²)입니다. 고정된 capacitance는 $1+2+2+14=19$ fF이고 여기에 X2의 input capacitance를 더합니다. 이 에너지에는 leakage와 cell 내부의 switching이 빠져 있습니다. 면적도 배선을 마친 block 전체가 아니라 cell 하나의 면적입니다.
+
+```python
+from itertools import product
+from math import log
+
+# CPP, metal pitch (nm), sheet count, stack ID. 0 and 1 are paired cards.
+def screen(cpp, pitch, n, card):
+    w = 24 if pitch == 24 else 18
+    if cpp == 46 and w == 24:
+        return "pin blocked"  # assumed layout check
+    if (cpp, pitch, n, card) == (46, 22, 4, 1):
+        return "missing Q"    # repeat this run
+    eot, vt, drive, charge = [(1, .30, 1, 1), (.9, .28, 1.05, 1.10)][card]
+    g = 2*n*(w+5)/174
+    r_ext = 16/(cpp-32)
+    r = 3/(g*drive) + r_ext
+    rw, cin = .6*24/pitch, 4*g*charge
+    delay = log(2)*(r*(3+cin+8) + rw*(1+cin))
+    if delay > 44:
+        return "late"
+    return delay, (19+cin)*.8**2, 4*cpp*6*pitch
+
+def dominates(x, y):
+    return x != y and all(a <= b for a, b in zip(x, y))
+
+runs = {}
+for key in product([48, 46], [24, 22], [3, 4], [0, 1]):
+    result = screen(*key)
+    print(key, result)
+    if not isinstance(result, str):
+        runs[key] = result
+front = [k for k, y in runs.items()
+         if not any(dominates(x, y) for x in runs.values())]
+assert len(runs) == 6 and len(front) == 4
+print("Front:", front)
+```
+
+가정한 layout 조건 때문에 네 가지는 배선할 수 없습니다. 한 가지는 전하량 계산 결과가 빠졌고, 다섯 가지는 timing을 만족하지 못했습니다. 나머지 여섯 가지 중 네 가지가 frontier에 남습니다. 예를 들어 CPP가 48 nm, metal pitch가 24 nm이고 sheet가 네 장일 때는 card 1을 쓰면 card 0에 비해 면적은 그대로인데 시간도 더 걸리고 에너지도 더 듭니다. 차이가 작다면 설계를 확정하기 전에 실제 파형으로 다시 확인해야 합니다. 전하량을 구하지 못한 경우도 성능이 나쁜 게 아니라 계산을 다시 해야 하는 경우입니다.
+
+</details>
+
 ### 카메라에는 어느 쪽을 쓸까?
 
-X2를 그대로 두고 배선만 바꿔도 45.055 ps에서 43.668 ps로 줄어듭니다. 이 상태에서 X3로 바꿔 더 줄일 수 있는 시간은 0.092 ps뿐입니다. 배선 양 끝의 전압을 따로 계산하면 각각 43.923, 43.847 ps가 나옵니다. 순위는 그대로지만 계산 방법을 바꿨을 때 달라지는 시간이 **두 크기 사이의 차이보다 큽니다**.
+처음 쓴 card와 14 fF 조건으로 돌아갑시다. X2를 그대로 두고 배선만 바꿔도 45.055 ps에서 43.668 ps로 줄어듭니다. 이 상태에서 X3로 바꿔 더 줄일 수 있는 시간은 0.092 ps뿐입니다. 배선 양 끝의 전압을 따로 계산하면 각각 43.923, 43.847 ps가 나옵니다. 순위는 그대로지만 계산 방법을 바꿨을 때 달라지는 시간이 **두 크기 사이의 차이보다 큽니다**.
 
-나머지 회로에 필요한 356 ps를 다시 더해 봅시다. 배선 양 끝의 전압을 따로 구한 결과를 쓰면 X2를 선택했을 때 이 단계에서 399.923 ps가 걸립니다. 여유가 0.077 ps밖에 없습니다. 그런데 다른 단계에서 이미 400 ps가 걸린다면 이쪽을 더 빠르게 만들어도 clock frequency를 높일 수는 없습니다. 이 단계에서만 여유가 조금 더 생깁니다.
+나머지 회로에 필요한 356 ps를 다시 더해 봅시다. 배선 양 끝의 전압을 따로 구한 결과를 쓰면 X2를 선택했을 때 이 단계에서 399.923 ps가 걸립니다. 여유가 0.077 ps밖에 없습니다. 그런데 다른 단계에서 이미 400 ps가 걸린다면 이쪽을 더 빠르게 만들어도 clock frequency를 높일 수는 없습니다. 이 단계에서만 여유가 조금 더 생깁니다. 그렇다면 앞에서 다섯 단짜리 ring oscillator로 계산한 주파수 개선율 $8.7\%$를 여기에 적용해도 될까요? Ring의 주기는 신호가 한 바퀴 돌아 반전되고 다시 한 바퀴 돌아 원래 값으로 돌아오는 데 걸리는 시간입니다. 카메라의 다른 단계가 여전히 400 ps를 쓴다면 카메라는 2.50 GHz보다 빨라질 수 없습니다.
 
-**설계 문제.** 새 배선에 X2를 연결했더니 필터 전체가 2.50 GHz에서 14.99 mW를 쓴다고 합시다. 제어 신호는 네 주기마다 low에서 high로 올라갔다가 다시 low로 돌아옵니다. 이런 회로 열 곳에서 모두 X3로 바꾸면 어떨까요? 배치할 공간은 충분하고, 0.8 V에서 늘어난 capacitance만큼만 에너지가 더 든다고 합시다.
+**설계 문제.** 별도로 전력을 계산한 결과, 새 배선에 X2를 연결하면 필터 전체가 2.50 GHz에서 14.99 mW를 쓴다고 합시다. 제어 신호는 네 주기마다 low에서 high로 올라갔다가 다시 low로 돌아옵니다. 이런 회로 열 곳에서 모두 X3로 바꾸면 어떨까요? 배치할 공간은 충분하고, 0.8 V에서 늘어난 capacitance만큼만 에너지가 더 든다고 합시다.
 
 <details markdown="1">
 <summary>한 번 충전할 때 더 드는 에너지로 전체 소비 전력 구하기</summary>
@@ -540,6 +707,8 @@ $$
 
 </details>
 
-일단 새 배선에 X2를 연결한 설계부터 검증해 봅시다. 실제 입력 slew와 load에서 두 cell의 특성을 구하고, 각각의 배선에서 parasitic을 추출해 [전체 netlist의 static timing](https://github.com/The-OpenROAD-Project/OpenSTA/blob/master/doc/Examples.md)을 다시 확인합니다. 같은 영상을 처리할 때 필터 전체가 쓰는 전력도 비교합니다. 그래도 X2가 timing을 만족한다면 나머지 회로에 전력과 공간을 더 쓸 수 있습니다.
+14.1 fF에서 배선 양 끝의 전압을 따로 계산한 결과를 보면 그 위치에서는 X3를 검토할 이유가 있습니다. 그렇다고 열 곳을 모두 바꿀 이유는 없습니다. Load가 바뀌었다면 기준 전력도 다시 확인해야 합니다.
+
+14 fF라면 새 배선에 X2를 연결한 설계부터 검증해 봅시다. 실제 입력 slew와 load에서 두 cell의 특성을 구하고, 각각의 배선에서 parasitic을 추출해 [전체 netlist의 static timing](https://github.com/The-OpenROAD-Project/OpenSTA/blob/master/doc/Examples.md)을 다시 확인합니다. 같은 영상을 처리할 때 필터 전체가 쓰는 전력도 비교합니다. 그래도 X2가 timing을 만족한다면 나머지 회로에 전력과 공간을 더 쓸 수 있습니다.
 
 그런데 대표적인 공정 조건에서 아무리 정밀하게 계산하더라도 아직 답할 수 없는 질문이 하나 있습니다. 설계할 때부터 시간 여유가 이렇게 적다면 실제로 만들어 낸 칩 중 몇 개나 제시간에 동작할까요?

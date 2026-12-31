@@ -29,7 +29,7 @@ published: true
 
 Two SPICE runs predict the same falling delay to one decimal place: $18.4$ ps. The specification allows $20$ ps for each direction. Both simulations finished without an error message. Would you trust either one to predict what happens when the input reverses?
 
-The two runs are for a single inverter. The delay starts when the input crosses half the supply and ends when the output crosses the same level in the opposite direction. To settle the question, we need to separate two tasks. **Solving the circuit** means finding the voltages and currents implied by the equations. **Choosing the equations** means deciding which device properties and loads should have gone into the calculation in the first place.
+The two runs are for a single inverter, not the 2-stage row buffer with a $120$ ps deadline. The delay starts when the input crosses half the supply and ends when the output crosses the same level in the opposite direction. To settle the question, we need to separate two tasks. **Solving the circuit** means finding the voltages and currents implied by the equations. **Choosing the equations** means deciding which device properties and loads should have gone into the calculation in the first place.
 
 We can test the solver against a circuit whose answer is known. Replace the conducting PMOS with a resistor, disconnect the NMOS and charge a capacitor from a fixed supply. This will not predict the inverter's delay. It will tell us how an error in time can survive even when every current appears to balance.
 
@@ -315,6 +315,8 @@ In the FinFET cross section, the channel sits in a thin upright strip of semicon
 [Berkeley's BSIM-CMG](https://www.bsim.berkeley.edu/models/bsimcmg/) uses a surface-potential formulation. The **surface potential** is the electrostatic potential on the semiconductor side of the gate dielectric, measured against a reference. The applied gate voltage is not all dropped inside the semiconductor. How much falls across the dielectric depends on charge, which in turn depends on the potential in the semiconductor.
 
 The model uses analytical descriptions of that electrostatics at the source and drain ends. A thin body can carry inversion charge well inside the semiconductor, not just at a single surface. The model accounts for this **volume inversion**. The resulting charge and transport descriptions must work across weak and strong inversion, not just at a single on-state bias.
+
+In the section through the gate, the blue dot marks one place to read the surface potential $\psi_s$. The source and drain lie **out of the section**, along the fin. At the same terminal voltages a drift-diffusion calculation can solve for potential $\phi$ and carrier densities $n,p$ at many locations along and across it. BSIM-CMG instead relates the gate bias to the surface potentials near the two ends of the channel. The difference in inversion charge along the channel affects conduction; integrating and allocating that charge gives the terminal charging terms. Both descriptions can supply terminal currents and charges. Only the spatial calculation here supplies a map of the field inside the fin.
 
 ### Same conductance, different charging times
 
@@ -628,5 +630,106 @@ You have tested bias interpolation at known lengths. Reserve an entire length be
 </details>
 
 A usable model card therefore needs a version, a record of which contacts and parasitics it already includes, and a range of biases, geometries and temperatures over which it was checked. A **corner** is a selected combination of process assumptions, supply voltage and temperature. A few such combinations do not tell us how likely any one of them is. Estimating probabilities by repeated random simulations would require additional data on variation and correlation.
+
+### Can one current measurement select a BSIM-CMG card?
+
+Take three cards that differ only in the NMOS gate work function, `PHIG`. Changing the gate material can shift the gate voltage needed to draw a given current. Here the work function is a **fitting parameter**. Fixing every other parameter makes the test deliberately easier than extracting a full card from TCAD.
+
+Use a separate $0.7$ V test at $25$ °C. Each transistor has three fins and $L=21$ nm. On a single NMOS hold the drain at $0.7$ V, ground the source and body, and sweep the gate. Pick the card with the smallest current error at **gate voltage $0.35$ V only**. The target is a fourth simulation with a value of `PHIG` outside the candidate list. Which measurements can still prove the choice inadequate?
+
+Reserve the current at $0.70$ V and the gate charge increment for a swing from 0 to the supply. One attocoulomb (aC) is $10^{-18}$ C. Also test both output delays of a separate inverter with $20$ ps ramps and a $5$ fF external load. Set tolerances of $1$ µA, $0.5$ aC and $0.25$ ps per edge for these four errors.
+
+| PHIG (eV) | 0.35 V (µA) | 0.70 V (µA) | ΔQ (aC) | Fall (ps) | Rise (ps) |
+|:--|--:|--:|--:|--:|--:|
+| 4.372 | 5.997 | 106.180 | 76.74 | 23.281 | 26.975 |
+| 4.392 | 3.777 | 99.882 | 74.58 | 24.662 | 26.973 |
+| 4.412 | 2.216 | 93.456 | 72.49 | 26.217 | 26.970 |
+| Target | 3.503 | 98.926 | 74.26 | 24.884 | 26.973 |
+
+The $4.392$ eV card wins on the first current alone. The held-out errors are about $0.956$ µA, $0.318$ aC, $0.221$ ps and less than $0.001$ ps. It passes this test. Tighten the falling-delay tolerance to $0.20$ ps and it fails despite remaining the best current fit. The target uses the same equations, so this checks parameter recovery on a coarse grid, not agreement with silicon.
+
+<details markdown="1">
+<summary>Build the model and adapt the public card</summary>
+
+Use the [BSIM-CMG 111.2.1 Verilog-A directory](https://github.com/dwarning/VA-Models/tree/11f5d3aec8e518b438de7276fbc7e24f712c95ad/code/bsimcmg/vacode) including its local headers. In a fresh working copy of that directory put the [ASAP7 TT parameter file](https://raw.githubusercontent.com/The-OpenROAD-Project/asap7_pdk_r1p7/58d72c9d291e186a77468586ab0c43d8a21eda6a/models/hspice/7nm_TT_160803.pm). The original HSPICE file selects version 107. For this exercise we import its coefficients into 111.2.1, **not** an equivalent implementation of the original deck. The command changes the model type, sets polarity explicitly and drops the old version selector and four names this implementation does not accept: `coremod`, `capmod`, `nseg` and `etaqm`.
+
+```sh
+openvaf-r bsimcmg.va
+sed -E '
+  s/ nmos level = 72/ bsimcmg_va type=1/
+  s/ pmos level = 72/ bsimcmg_va type=-1/
+  s/(version|coremod|capmod|nseg|etaqm) *= *[0-9.]+//g
+' 7nm_TT_160803.pm > rvt.lib
+```
+
+The runs used [OpenVAF Reloaded v24.0.3mob](https://github.com/OpenVAF/OpenVAF-Reloaded/releases/tag/v24.0.3mob) and ngspice 47 with [OSDI](https://ngspice.sourceforge.io/osdi.html), the interface that loads the compiled device. Check that `bsimcmg.osdi` loads without unknown model or parameter warnings. In the regular-threshold pair (`rvt`), `type=1` selects NMOS and `type=-1` PMOS. The four electrical nodes are drain, gate, source and body. Self-heating and non-quasi-static operation are off (`shmod=0`, `nqsmod=0`). No thermal terminal is wired. The series-resistance model stays in the card; there is no extra contact resistor.
+
+Save the following as `cmg.cir` beside the compiled model. Run `ngspice -b cmg.cir` in that directory. In `rvt.lib`, find `.model nmos_rvt`. Change only `phig` from $4.372$ to each candidate and finally to $4.395$ eV for the target. Restart the simulator for each value.
+
+```spice
+DTCO: one NMOS probe and an independent inverter
+.temp 25
+.include rvt.lib
+Vdd vdd 0 0.7
+Vin in 0 pulse(0 0.7 50p 20p 20p 250p 600p)
+Nn out in 0 0 nmos_rvt L=21n NFIN=3
+Np out in vdd vdd pmos_rvt L=21n NFIN=3
+Cload out 0 5f
+Vd d 0 0.7
+Vg g 0 pulse(0 0.7 50p 20p 20p 250p 600p)
+Nx d g 0 0 nmos_rvt L=21n NFIN=3
+.control
+pre_osdi ./bsimcmg.osdi
+dc Vg 0 0.7 0.01
+meas dc i1 find i(Vd) at=0.35
+meas dc i2 find i(Vd) at=0.70
+tran 0.05p 550p 0 0.05p
+meas tran qu integ i(Vg) from=40p to=80p
+meas tran qd integ i(Vg) from=310p to=350p
+meas tran tphl trig v(in) val=0.35 rise=1 targ v(out) val=0.35 fall=1
+meas tran tplh trig v(in) val=0.35 fall=1 targ v(out) val=0.35 rise=1
+quit
+.endc
+.end
+```
+
+</details>
+
+<details markdown="1">
+<summary>Recover charge from two ramps and check the raw readings</summary>
+
+The drain supply reports current into its positive terminal. Negate that reading to get the current entering the NMOS. The gate supply has the same sign convention. Since gate tunneling is enabled (`igcmod=1`), integrating its current in one direction alone also counts leakage.
+
+The two $40$ ps windows cover reversed gate trajectories with the same dwell times and fixed drain voltage. In the quasi-static model the leakage integral is the same, while the charging term changes sign. Thus $\Delta Q_g=(q_d-q_u)/2$ for the signed source integrals `qd` and `qu`. At $4.392$ eV, halving both `0.05p` entries changed this estimate by less than $0.01$ aC and each delay by less than $0.001$ ps.
+
+```python
+# ngspice: PHIG in eV, Vd currents in A, Vg integrals in C, delays in s
+def readings(i1, i2, qu, qd, fall, rise):
+    return -i1*1e6, -i2*1e6, (qd-qu)*0.5e18, fall*1e12, rise*1e12
+
+cards = {
+    4.372: readings(-5.99674e-6, -1.06180e-4, -7.67466e-17, 7.67304e-17, 2.32813e-11, 2.69753e-11),
+    4.392: readings(-3.77733e-6, -9.98824e-5, -7.45905e-17, 7.45744e-17, 2.46624e-11, 2.69729e-11),
+    4.412: readings(-2.21646e-6, -9.34564e-5, -7.24949e-17, 7.24792e-17, 2.62171e-11, 2.69704e-11),
+}
+target = readings(-3.50300e-6, -9.89260e-5, -7.42722e-17, 7.42562e-17, 2.48837e-11, 2.69725e-11)
+best = min(cards, key=lambda p: abs(cards[p][0] - target[0]))
+errors = [abs(a-b) for a, b in zip(cards[best][1:], target[1:])]
+print("PHIG (eV):", best, "errors (uA, aC, ps, ps):", errors)
+assert best == 4.392
+assert all(e <= limit for e, limit in zip(errors, (1, 0.5, 0.25, 0.25)))
+```
+
+</details>
+
+With TCAD data, keep the same terminal boundaries when replacing the target row. If the input is $C_{gg}$, integrate it over gate voltage at the **same fixed drain, source and body voltages** to obtain the quasi-static gate-charge increment. A DC sweep alone cannot supply the inverter targets. Reserve independent transient results and other geometries before adjusting additional parameters.
+
+### Did the small row buffer really miss the deadline?
+
+The $20$ ps limit applied to one Level 1 inverter. The row has **two** stages and a $120$ ps limit from enable to row on each edge. The $s=4$ estimate was $122$ ps on and $98$ ps off. Neither single-inverter experiment settles that $2$ ps miss.
+
+Keep the unit driver, the $64C_0$ row load, both wires, the supply and the temperature fixed. Drive each candidate with the same measured enable pulse. Let the first stage generate the second stage's input. Time both directions from enable to row, check step convergence to well below $2$ ps, and compare energy per pulse only among designs that meet both limits. Without those waveforms and calibrated loads, the smallest buffer remains undecided.
+
+If the process team changes a contact, first locate it. If the card already includes the contact, update the card; if it belongs to the cell wiring, update that resistance instead. Recompute the affected transitions once with the new model. A change confined to the wire **between** cells can leave the cell data valid while changing the input waveform at the next gate.
 
 Even a well-tested card cannot say how much layout area a circuit will occupy. Consider replacing the first inverter of the enable buffer with a two-input NAND, as we did to add reset. The gate now needs twice as many transistors and one more input wire. Does it need twice the space?

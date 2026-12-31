@@ -1,5 +1,5 @@
 {
-  "version": "41f9bea89a81",
+  "version": "1c936b9e87c5",
   "scripts": [
     "/assets/js/dtco-models.js",
     "/assets/js/dtco-lab.js"
@@ -246,7 +246,7 @@
       },
       "diagrams": [
         {
-          "number": 7,
+          "number": 8,
           "alt": {
             "en": "Four wire sections modeled as series resistors and shunt capacitors. The final resistor charges two capacitors.",
             "ko": "배선을 네 구간으로 나눈 RC 회로입니다. 마지막 저항을 통해 capacitor 두 개가 충전됩니다."
@@ -259,7 +259,7 @@
           "src": "/assets/img/posts/dtco/13-1.svg"
         },
         {
-          "number": 8,
+          "number": 10,
           "alt": {
             "en": "Four constant levels descend above a line that slopes from 25 fF down to the 5 fF receiver.",
             "ko": "계단 모양 아래쪽에서 직선이 25 fF부터 receiver의 5 fF까지 일정하게 내려갑니다."
@@ -272,7 +272,7 @@
           "src": "/assets/img/posts/dtco/13-2.svg"
         },
         {
-          "number": 9,
+          "number": 11,
           "alt": {
             "en": "The effective coupling load on wire A is zero, Cc or twice Cc for the three matched ramp intervals.",
             "ko": "A와 B의 전압이 어떻게 변하느냐에 따라 A의 coupling load가 0, Cc, 2Cc로 달라집니다."
@@ -283,6 +283,32 @@
           },
           "height": 432,
           "src": "/assets/img/posts/dtco/13-3.svg"
+        },
+        {
+          "number": 7,
+          "alt": {
+            "en": "A low pulse on Y starts on the falling edge. A shaded band marks only the rising edge.",
+            "ko": "Y가 내려가면서 low 펄스가 시작됩니다. 다시 올라가는 쪽에만 음영이 있습니다."
+          },
+          "caption": {
+            "en": "The NAND pulls Y low through two NMOS devices to request a write. The shaded edge releases the request. The RC calculation uses the pull-up resistance for that edge.",
+            "ko": "NAND의 NMOS 두 개를 통해 Y가 low로 내려가면 쓰기를 요청합니다. 음영을 넣은 곳에서 요청을 해제합니다. 이때는 출력 전압이 올라가므로 RC 계산에 pull-up 저항을 씁니다."
+          },
+          "height": 240,
+          "src": "/assets/img/posts/dtco/13-4.svg"
+        },
+        {
+          "number": 9,
+          "alt": {
+            "en": "The drain contact extends from B at the semiconductor to T at the underside of the local metal.",
+            "ko": "Drain 쪽 contact는 반도체 표면의 B에서 local metal 아랫면의 T까지 이어집니다."
+          },
+          "caption": {
+            "en": "Cross-section along the channel. Choose one reference plane at the drain. Moving the terminal from T to B moves the same 40 Ω from the transistor model into the extracted circuit.",
+            "ko": "Channel을 따라 자른 단면입니다. Drain 단자를 T에서 B로 옮기면 contact 저항 40 Ω을 transistor 모델에서 빼서 layout에서 추출한 회로에 넣습니다."
+          },
+          "height": 401,
+          "src": "/assets/img/posts/dtco/13-5.svg"
         }
       ],
       "mobileHeight": 564,
@@ -704,7 +730,7 @@
         }
       ],
       "question": {
-        "en": "Which option is faster under each power limit? Check both measured and interpolated choices.",
+        "en": "Which option is faster under each power limit? Check both listed and interpolated choices.",
         "ko": "각 전력 한도에서 어느 쪽이 더 빠를까요? 주어진 설정과 보간 결과를 구분해서 보세요."
       },
       "initial": {
@@ -800,8 +826,8 @@
         "ko": "마지막 gate의 크기는 얼마가 좋을까요?"
       },
       "lead": {
-        "en": "Shading shows the range of delays across all settings. Compare the original 1 kΩ wire with your selection. Pass and Late refer to the selected wire and the 44 ps budget. A negative X3 − X2 means X3 is faster.",
-        "ko": "옅은 음영은 load와 배선 저항에 따라 delay가 달라지는 범위입니다. 기존 배선(1 kΩ)과 선택한 배선을 비교해 보세요. 선택한 배선으로 44 ps 안에 신호를 전달하면 Pass, 늦으면 Late로 표시합니다. X3 − X2가 음수이면 X3가 더 빠릅니다."
+        "en": "The top plot compares two estimates of time left: 44 ps minus delay. A pair straddling zero means the models disagree on passing. The other plots use only the one-pole estimate. The shaded band spans the sweep.",
+        "ko": "맨 위 그래프는 44 ps에서 delay를 뺀 값입니다. 두 점이 0을 사이에 두고 갈리면 어느 모델로 계산하느냐에 따라 통과 여부가 달라집니다. 아래 그래프들은 한 개의 지수함수로 근사한 결과입니다. 음영은 설정에 따른 delay 범위입니다."
       },
       "diagrams": [
         {
@@ -842,34 +868,51 @@
           },
           "height": 340,
           "src": "/assets/img/posts/dtco/20-3.svg"
+        },
+        {
+          "number": 10,
+          "alt": {
+            "en": "With three sheets the return arrow crosses zero. With four it stops to the right of zero.",
+            "ko": "Sheet가 3장이면 왼쪽으로 향하는 화살표가 0을 지나지만 4장이면 0에 못 미칩니다."
+          },
+          "caption": {
+            "en": "At 48 nm CPP and 24 nm metal pitch, follow the arrows from zero. Card 1 costs time up to the X2 input and saves time at the output. The dot is the net change, calculated before rounding.",
+            "ko": "CPP는 48 nm, metal pitch는 24 nm입니다. 0부터 화살표를 따라가 보세요. Card 1로 바꾸면 X2 입력까지는 더 오래 걸리고 출력은 더 빨리 방전됩니다. 반올림하기 전에 두 시간의 변화를 더한 값이 검은 점입니다."
+          },
+          "height": 418,
+          "src": "/assets/img/posts/dtco/20-4.svg"
         }
       ],
       "mobileHeight": 655,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/20-preview.svg",
-          "height": 376
+          "height": 325
         },
         {
           "src": "/assets/img/posts/dtco/20-preview-2.svg",
-          "height": 340
+          "height": 376
         },
         {
           "src": "/assets/img/posts/dtco/20-preview-3.svg",
+          "height": 340
+        },
+        {
+          "src": "/assets/img/posts/dtco/20-preview-4.svg",
           "height": 224
         }
       ],
       "question": {
-        "en": "Which single wire change tips the choice from X2 to X3 at the same load?",
-        "ko": "Load를 그대로 두고 배선만 바꾸면 언제 X2보다 X3가 빨라질까요?"
+        "en": "Which sizes meet 44 ps in each model? Keep the new wire at 0.6 kΩ.",
+        "ko": "배선 저항을 0.6 kΩ으로 고정하면 각 모델에서 어떤 크기가 44 ps를 만족할까요?"
       },
       "initial": {
         "en": "X3 : 43.576 ps, X3 − X2 : -0.092 ps",
         "ko": "X3 : 43.576 ps, X3 − X2 : -0.092 ps"
       },
       "note": {
-        "en": "Compared with 1 kΩ, X3 − X2 decreases by 0.555 ps. X2 and X3 tie at 13.8 fF. Above that load X3 is faster than X2.",
-        "ko": "1 kΩ일 때보다 X3 − X2가 0.555 ps 줄었습니다. Load가 13.8 fF이면 X2와 X3의 delay가 같고, 이보다 크면 X3가 X2보다 빠릅니다."
+        "en": "Both models give the same verdict for each size. Compared with 1 kΩ, X3 − X2 decreases by 0.555 ps. With one pole X2 and X3 tie at 13.8 fF. Above that load X3 is faster than X2.",
+        "ko": "X2와 X3 모두 모델을 바꿔도 판정은 같습니다. 1 kΩ일 때보다 X3 − X2가 0.555 ps 줄었습니다. 지수함수 하나로 근사한 X2와 X3의 delay는 load가 13.8 fF일 때 같습니다. 이보다 크면 X3가 더 빠릅니다."
       }
     },
     "21": {
@@ -1171,6 +1214,19 @@
           },
           "height": 340,
           "src": "/assets/img/posts/dtco/23-4.svg"
+        },
+        {
+          "number": 17,
+          "alt": {
+            "en": "One ngspice and two OpenROAD report cases pass through an independent check. Only the current run has a usable slack value.",
+            "ko": "ngspice 측정 한 건과 OpenROAD report 두 건을 따로 검증합니다. 이번 실행에서 나온 slack만 쓸 수 있습니다."
+          },
+          "caption": {
+            "en": "The parser finds a positive slack in sta8. The request is for sta9. Keep its negative slack as a constraint violation and charge the budget even for unusable results.",
+            "ko": "Parser가 양수인 slack을 찾은 곳은 sta8이지만 요청한 실행은 sta9입니다. sta9의 음수 slack은 제약 위반으로 기록합니다. 쓸 수 없는 결과에도 비용은 듭니다."
+          },
+          "height": 414,
+          "src": "/assets/img/posts/dtco/23-5.svg"
         }
       ],
       "mobileHeight": 528,
@@ -1448,14 +1504,14 @@
         {
           "number": 12,
           "alt": {
-            "en": "Shaded net current and equal-area rectangle between the two midpoint crossings.",
-            "ko": "두 신호가 각각 기준 전압을 지나는 시각 사이에서 전류 곡선 아래의 면적과 점선 직사각형의 넓이가 같습니다."
+            "en": "Between crossings the equal-area rectangle rises above the horizontal line for the two DC probes.",
+            "ko": "두 신호가 기준 전압을 지나는 시각 사이에서 색칠한 부분과 면적이 같은 직사각형을 그리면 윗변이 두 DC 전류의 평균선보다 높습니다."
           },
           "caption": {
-            "en": "20 ps input ramp, 5 fF load. The unshaded current after the output midpoint still discharges the load but does not enter this delay.",
-            "ko": "입력은 20 ps 동안 올라가고 load는 5 fF입니다. 출력이 절반을 지난 뒤에도 전류는 흐르지만 그 구간은 delay에 포함하지 않습니다."
+            "en": "20 ps ramp, 5 fF load. The red rectangle counts only charge removed between crossings. Its height is the time average. The purple line averages two fixed bias readings.",
+            "ko": "입력 상승 시간은 20 ps, load는 5 fF입니다. 빨간 직사각형의 넓이는 두 신호가 기준 전압을 지나는 시각 사이에 빠져나간 전하량이고, 높이는 그동안의 평균 전류입니다. 보라색 선은 미리 정한 두 전압 조건에서 잰 전류의 평균입니다."
           },
-          "height": 340,
+          "height": 370,
           "src": "/assets/img/posts/dtco/03-3.svg"
         },
         {
@@ -1480,7 +1536,7 @@
         },
         {
           "src": "/assets/img/posts/dtco/03-preview-2.svg",
-          "height": 340
+          "height": 370
         },
         {
           "src": "/assets/img/posts/dtco/03-preview-3.svg",
@@ -1492,12 +1548,12 @@
         "ko": "출력이 0.4 V를 지나고도 입력이 계속 올라가는 경우를 찾아보세요."
       },
       "initial": {
-        "en": "tPHL = 18.40 ps, VGS @ Vout = 0.4 V: 0.800 V, Iavg = 108.0 µA",
-        "ko": "tPHL = 18.40 ps, VGS @ Vout = 0.4 V: 0.800 V, Iavg = 108.0 µA"
+        "en": "tPHL = 18.40 ps, VGS @ Vout = 0.4 V: 0.800 V, Iavg = 108.0 µA, Ieff = 77.25 µA",
+        "ko": "tPHL = 18.40 ps, VGS @ Vout = 0.4 V: 0.800 V, Iavg = 108.0 µA, Ieff = 77.25 µA"
       },
       "note": {
-        "en": "Shading marks the charge removed between crossings. Read the gate voltage directly below the blue ring when the output falls to 0.4 V. Integration step: 0.02 ps.",
-        "ko": "가운데 그래프에서 색칠한 면적이 빠져나간 전하량입니다. 마지막 그래프에서 파란 원 아래의 눈금을 읽으면 출력이 0.4 V가 된 순간의 gate 전압을 알 수 있습니다. 적분 간격은 0.02 ps입니다."
+        "en": "The shading measures charge removed. Compare the red rectangle’s height with the purple DC mean. The blue ring marks the operating point when the output falls to 0.4 V. Integration step: 0.02 ps.",
+        "ko": "가운데 그래프에서 색칠한 면적이 빠져나간 전하량입니다. 빨간 직사각형의 높이와 보라색 수평선을 비교해 보세요. 마지막 그래프의 파란 원은 출력이 0.4 V가 된 순간의 동작점입니다. 적분 간격은 0.02 ps입니다."
       }
     },
     "04": {
@@ -1979,14 +2035,14 @@
         {
           "number": 4,
           "alt": {
-            "en": "The cut A-A′ runs through the gate perpendicular to the fin. In section a single gate surrounds three faces of the fin. The circuit symbol separates gate charging from drain-to-source conduction.",
-            "ko": "Fin을 가로질러 gate 한가운데를 A-A′ 방향으로 자른 단면입니다. Gate 하나가 fin의 세 면을 감쌉니다. 회로 기호에는 gate를 충전하는 전류와 drain에서 source로 흐르는 전류를 따로 표시했습니다."
+            "en": "The A-A′ cut crosses the fin under the gate. Grid lines fill the silicon; a dot marks its interface with the dielectric. The circuit symbol separates gate charging from channel current.",
+            "ko": "Gate 아래에서 fin을 가로지르는 A-A′ 단면입니다. Si 안에 격자를 그리고 절연막과 맞닿은 면에 점을 찍었습니다. 회로 기호에는 gate를 충전하는 전류와 channel 전류를 따로 표시했습니다."
           },
           "caption": {
-            "en": "In (a) the channel runs from source to drain. The cut in (b) shows the thin dielectric between the gate and the silicon fin. In (c), with gate leakage neglected, a changing gate charge still draws current. The blue arrow denotes the channel component only.",
-            "ko": "(a)에서 channel은 source와 drain을 잇는 방향으로 이어집니다. (b)의 단면을 보면 gate와 Si fin 사이에 얇은 절연막이 있습니다. (c)에서 gate leakage를 무시해도 gate의 전하량이 바뀔 때는 전류가 흐릅니다. 파란 화살표는 drain 전류 중 channel을 통해 흐르는 성분만 나타냅니다."
+            "en": "At the same terminal biases, a drift-diffusion solver finds potential and carrier densities throughout a mesh. The dot marks one surface location. BSIM-CMG uses surface potentials at the channel ends to model terminal currents and charges. With gate leakage neglected, the gate draws current only as its charge changes. The blue arrow denotes channel conduction.",
+            "ko": "단자 전압은 같습니다. Drift-diffusion으로 계산할 때는 격자 곳곳의 전위와 전자, 정공 농도를 구합니다. 점은 Si 표면의 한 지점입니다. BSIM-CMG는 channel 양 끝의 표면 전위를 이용해 단자 전류와 전하를 구합니다. Gate leakage를 무시하면 gate 전하가 변할 때만 gate 전류가 흐릅니다. 파란 화살표는 channel 전류입니다."
           },
-          "height": 508,
+          "height": 590,
           "src": "/assets/img/posts/dtco/09-1.svg"
         },
         {
@@ -2016,7 +2072,7 @@
           "src": "/assets/img/posts/dtco/09-3.svg"
         }
       ],
-      "mobileHeight": 678,
+      "mobileHeight": 760,
       "plots": [
         {
           "src": "/assets/img/posts/dtco/09-preview.svg",
@@ -2071,6 +2127,39 @@
       "note": {
         "en": "The difference is still below 50 mV at the sensing time. Adding equal leakage on both sides lowers both voltages without changing their difference.",
         "ko": "읽는 시점에 50 mV에 못 미칩니다. BL과 BLB에서 같은 크기의 전류가 추가로 빠져나가면 두 전압은 모두 낮아지지만 전압 차이는 그대로입니다."
+      }
+    },
+    "23b": {
+      "title": {
+        "en": "Which run would you buy?",
+        "ko": "어느 후보를 평가할까요?"
+      },
+      "lead": {
+        "en": "Set the chance that A fits. The bars show the expected gain. Choose one outcome separately: 0 before evaluation, 1 A fits, 2 A exceeds the die area limit, 3 B fits. A square marks a new feasible result.",
+        "ko": "A가 면적 한도를 지킬 확률을 정하면 막대에 기대 개선량이 나타납니다. 평가 결과는 따로 고르세요. 0은 평가 전, 1은 A 통과, 2는 A 면적 초과, 3은 B 통과입니다. 새로 통과한 점은 사각형으로 표시합니다."
+      },
+      "diagrams": [],
+      "plots": [
+        {
+          "src": "/assets/img/posts/dtco/23b-preview.svg",
+          "height": 183
+        },
+        {
+          "src": "/assets/img/posts/dtco/23b-preview-2.svg",
+          "height": 354
+        }
+      ],
+      "question": {
+        "en": "Find the tie before the run. At 9/12, how does A's outcome change the frontier?",
+        "ko": "평가 전에 두 막대의 길이가 같아지는 조건을 찾아보세요. 확률이 9/12일 때 A의 평가 결과에 따라 frontier는 어떻게 달라질까요?"
+      },
+      "initial": {
+        "en": "Before the run: B (A: 15, B: 20 mW·ps)",
+        "ko": "평가 전 추천: B (A: 15, B: 20 mW·ps)"
+      },
+      "note": {
+        "en": "Not evaluated. Only the original two designs are plotted.",
+        "ko": "평가 전. 아래 그래프에는 기존 두 점만 있습니다."
       }
     }
   }

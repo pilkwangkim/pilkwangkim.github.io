@@ -77,11 +77,31 @@ async function main() {
       const stop = lab.ctx.view.all(n => n.role === 'button' && (n.attributes['aria-label'] || '').startsWith('D,'))[0];
       stop.fire('click'); if (id.endsWith('delivery')) lab.click('Check my delivery'); await roundTrip(lab);
     }
+    const delivery = await mount('search-dijkstra-delivery', ko);
+    for (const stop of 'DEFGH') delivery.nodes('sd-node').find(n => n.attributes['aria-label'].startsWith(stop + ',')).fire('click');
+    for (const [road, metric] of [['traffic', '30 / 12 min'], ['bridge', '× / 12 min'], ['isolated', '× / ∞ min'], ['normal', '10 / 10 min']]) {
+      delivery.controls[0].value = road; delivery.render();
+      eq(delivery.provider.read().manual.join(''), 'ADEFGH', 'Original route survives traffic, closures and reopening');
+      eq(delivery.metrics[0].textContent, metric);
+      if (road === 'bridge') assert(delivery.nodes('sd-outcome')[0].textContent.includes('E-F'));
+      await roundTrip(delivery);
+    }
     const tiles = await mount('search-astar-tiles', ko); tiles.click('Step search'); await roundTrip(tiles); tiles.click('Hint: one move'); await roundTrip(tiles); tiles.click('Play solver solution'); await roundTrip(tiles);
     const detective = await mount('search-astar-detective', ko); detective.ctx.view.all(n => n.tagName === 'BUTTON')[0].fire('click'); await roundTrip(detective); detective.click('Finish'); await roundTrip(detective);
     for (const id of ['astar-traversal', 'astar-weighted']) { const lab = await mount(id, ko); lab.click('Step'); lab.click('Step'); await roundTrip(lab); lab.click('Finish now'); await roundTrip(lab); }
     const blocked = await mount('astar-weighted', ko); blocked.controls[0].value = 'blocked'; blocked.render(); blocked.click('Finish now'); await roundTrip(blocked);
     const priority = await mount('astar-priority-lab', ko); priority.ctx.ui.all(n => n.tagName === 'INPUT')[0].value = 'g + 0.3 * h'; priority.render(); await roundTrip(priority);
+    priority.controls[1].value = '5'; priority.render();
+    eq(priority.provider.read().formula, 'g + 5*h');
+    eq(priority.nodes('pf-run').length, 2);
+    eq(priority.nodes('pf-run')[1].textContent.includes('38 / 10'), true);
+    priority.click('First step'); eq(priority.provider.read().frame, 1); await roundTrip(priority);
+    priority.click('Finish'); await roundTrip(priority);
+    const editor = await mount('astar-weighted', ko);
+    editor.controls[0].value = 'comparison'; editor.controls[4].value = '5'; editor.render(); editor.click('Finish now');
+    eq(editor.metrics[2].textContent, '38 / 16');
+    eq(editor.nodes('pf-mud').length, 8);
+    await roundTrip(editor);
     const quiz = await mount('astar-quiz', ko); quiz.ctx.view.all(n => n.role === 'radio')[1].fire('click'); quiz.click('Show / hide hint'); quiz.click('Next exercise'); quiz.ctx.view.all(n => n.role === 'radio')[0].fire('click'); await roundTrip(quiz);
     eq(quiz.provider.write({ ...clone(quiz.provider.read()), answers: [99, -1, -1, -1, -1] }), false, 'Invalid quiz answer rejected');
     const code = await mount('astar-code-test', ko); code.click('Load reference solution'); code.click('Show / hide hint'); await roundTrip(code);

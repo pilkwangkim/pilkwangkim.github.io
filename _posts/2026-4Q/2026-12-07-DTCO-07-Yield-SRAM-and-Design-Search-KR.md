@@ -646,7 +646,7 @@ $$
 
 한 번씩 빗나갈 때마다 남은 후보 중에서 다시 빗나갈 확률을 차례로 곱합니다. 코드처럼 이미 고른 설정을 제외하고 나머지 중에서 같은 확률로 뽑으면 전부 놓칠 확률은 약 31.7%, 하나라도 찾을 확률은 약 68.3%입니다.
 
-기본 GP에서는 63.201 ps, 두 모델을 함께 썼을 때는 63.965 ps가 나옵니다. 두 방법 모두 설정 15에 있는 최솟값 60.586 ps를 놓쳤습니다.
+기본 GP에서는 63.201 ps, 두 모델을 함께 썼을 때는 63.965 ps가 나옵니다. 세 방법 중에서는 grid search가 설정 17에서 얻은 62.156 ps가 가장 짧습니다. 세 방법 모두 설정 15에 있는 최솟값 60.586 ps를 놓쳤습니다.
 
 아래 실습에서는 기본 GP를 씁니다. `4, w = 2`를 눌러 보세요. 가중치를 2로 두면 처음 세 곳에 이어 네 번째로 설정 12를 평가합니다. 그다음에는 어디를 평가하면 좋을까요? 위 그래프에서 15와 28을 비교해 봅시다.
 
@@ -661,11 +661,83 @@ $$
 
 </details>
 
-### 실제 설계에서 탐색을 자동화하기 전에
+### GP는 경로를 가장 빠르게 만드는 receiver 크기를 찾을까?
 
-소자 변수를 연속적으로 바꾸는 sweep이라면 매끄러운 곡선을 가정한 GP가 잘 맞을 수 있습니다. 회로마다 연결 구조가 다르다면 설계 번호만 쓸 게 아니라 어떤 cell과 net이 어떻게 연결됐는지도 입력에 반영해야 합니다. 같은 sweep에서 이웃한 점을 잘 맞히는지만 보지 말고 학습에 쓰지 않은 설계에서도 확인해야 합니다.
+6편에서 비교한 네 가지 크기로 돌아가 봅시다. 최종 load는 14 fF로 고정하고 배선이 바뀌면 처음부터 다시 탐색합니다. 단일 지수 함수로 근사한 모델로 **세 가지 크기**의 delay만 계산할 수 있다고 합시다. 탐색 알고리즘에는 식을 알려 주지 않고 고른 크기의 delay만 알려 줍니다. 이 정도 계산이라면 네 가지를 모두 구해도 되지만, 하나를 가려 두면 탐색 결과가 맞았는지 확인할 수 있습니다.
 
-예측이 잘 맞는다고 해서 충분한 건 아닙니다. 두 compact model이 측정한 전류는 똑같이 재현하면서 다음 bias에서 전하량은 다르게 예측할 수 있습니다. 이럴 때는 비슷한 전류를 한 번 더 측정하기보다 두 모델의 예측이 엇갈리는 지점에서 전하량을 재는 게 어느 모델을 쓸지 판단하는 데 도움이 됩니다.
+GP는 X1과 X4를 평가한 뒤 X2와 X3 중 하나를 고릅니다. 관측 전 평균은 50 ps, 표준편차는 5 ps로 두고 kernel의 길이 척도는 크기 한 단계로 정합니다. 탐색 가중치는 앞에서와 같이 2입니다. Grid search는 중간값을 내림해 X1, X2, X4를 고릅니다. Random search는 크기가 겹치지 않게 세 가지를 같은 확률로 뽑습니다.
+
+| 배선 저항 | GP 최단 시간(ps) | Grid 최단 시간(ps) | 네 가지 중 가장 빠른 크기 |
+|:--|--:|--:|:--|
+| 0.6 kΩ | 43.576 | 43.668 | X3 |
+| 1 kΩ | 45.517 | 45.055 | X2 |
+
+GP는 **두 배선 모두** X3를 고릅니다. 아직 평가하지 않은 두 크기는 양 끝에서 대칭인 위치에 있어 예측의 불확실성이 같습니다. X1보다 X4가 빠르니 X4에 가까운 쪽을 고른 겁니다. 하지만 저항이 큰 배선에서는 X3의 입력을 충전하는 데 시간이 더 걸려 예측이 빗나갑니다. 무작위로 세 가지씩 뽑을 때는 어느 배선에서든 가능한 네 조합 중 세 조합에 가장 빠른 크기가 들어 있습니다. 기존 배선에서는 가장 빠른 크기조차 44 ps를 넘깁니다.
+
+<details markdown="1">
+<summary>GP에 나머지 두 크기의 delay를 알려 주지 않고 세 방법 비교하기</summary>
+
+Covariance 행렬도, 처음 평가할 두 크기도 정해져 있습니다. 따라서 delay를 알기 전에 가중치와 표준편차를 구해 둘 수 있습니다. 배선별로 마지막에 출력하는 네 값은 뽑힐 확률이 같은 네 조합에서 각각 얻은 최단 시간입니다. GP가 네 번 더 평가한 결과가 아닙니다.
+
+```python
+from itertools import combinations
+import numpy as np
+
+s = np.arange(1, 5)
+K = 25*np.exp(-.5*(s[:, None]-s[None, :])**2)
+start = [0, 3]  # X1 and X4
+W = np.linalg.solve(K[np.ix_(start, start)], K[start])
+sd = np.sqrt(np.maximum(0, K.diagonal() - (K[start]*W).sum(axis=0)))
+
+for rw in (.6, 1.):
+    def run(size):
+        return np.log(2)*(4*(3+2*size) + rw*(1+2*size) + 4*(1+14/size))
+
+    measured = run(s[start])
+    mean = 50 + (measured-50) @ W
+    score = mean - 2*sd
+    score[start] = np.inf
+    third = s[score.argmin()]
+    best_gp = min(measured.min(), run(third))
+
+    # Reveal all four only for scoring and alternate policies.
+    y = run(s)
+    best_grid = y[[0, 1, 3]].min()
+    random_bests = [min(sample) for sample in combinations(y, 3)]
+    print(rw, "X"+str(third), np.round([best_gp, best_grid, y.min()], 3))
+    print("Random:", np.round(sorted(random_bests), 3))
+    assert sum(v == y.min() for v in random_bests) == 3
+```
+
+</details>
+
+### 어떤 불확실성을 줄일 수 있을까?
+{: id="실제-설계에서-탐색을-자동화하기-전에" }
+
+**Active learning**에서는 지금까지 얻은 결과를 보고 다음에 어떤 데이터를 모을지 정합니다. 소자 특성 곡선을 더 정확히 그리려 할 때와 block 설계를 고르려 할 때는 마지막 한 번의 계산을 어디에 쓸지도 달라집니다.
+
+| 알고 싶은 것 | 무엇을 예측하고 어디서 데이터를 더 얻을까? | 따로 검증할 것 |
+|:--|:--|:--|
+| TCAD로 계산한 소자 특성 | 소자 형상, bias, 온도에 따라 간단한 모델의 전류나 전하 예측이 얼마나 빗나가는지 GP로 학습합니다. 동작 조건 근처에서 불확실성이 큰 곳을 더 계산합니다. | 한 가지 형상은 통째로 빼 두고 검증합니다. 곡선이 급격히 꺾이는 곳을 놓쳤다면 학습용 소자에서 그 주변을 더 계산하고 새 데이터로 다시 검증합니다. |
+| 측정값에 맞는 compact model | 계수와 bias로 전류와 전하를 예측합니다. 각 오차를 측정 불확실성으로 나눈 뒤 제곱합이 작아지도록 계수를 맞춥니다. 여러 모델이 비슷하게 맞으면 예측이 서로 다른 조건을 찾습니다. | 계수를 맞출 때 빼 둔 전하 데이터나 inverter의 반대쪽 edge로 검증합니다. 어느 모델도 맞지 않으면 가정부터 다시 살핍니다. |
+| 구현할 block | Cell 종류와 연결 구조, 배치 조건처럼 성격이 다른 입력을 함께 다루려면 여러 decision tree의 예측을 종합하는 방법을 써 볼 수 있습니다. 전력, delay, 면적을 예측하고 제약을 만족할 확률도 구합니다. | 설계 단위로 빼 둔 데이터에서 예측 오차와 통과 확률을 검증합니다. 선택한 후보는 직접 구현하고 report를 확인합니다. |
+
+서로 다른 계수 조합이 한 측정값을 똑같이 재현하기도 합니다. 한 조합으로 실행한 simulation 결과를 GP가 아무리 정확히 예측해도 이런 **parameter degeneracy**는 남습니다. 3편의 두 저항 모델을 떠올려 보세요. 두 모델 모두 1.3 kΩ을 예측하는 overdrive는 0.50 V입니다. 반면 0.25 V에서는 각각 2.3 kΩ과 1.8 kΩ을 예측합니다. 두 조건 모두 측정 오차의 표준편차가 0.10 kΩ이라면 처음에는 차이가 없다가 나중에는 표준편차의 다섯 배만큼 벌어집니다. 두 bias 중에서는 0.25 V에서 측정하는 편이 낫습니다. [Yu 등의 연구](https://doi.org/10.1109/TCAD.2015.2514083)에서는 compact model의 계수를 구할 때 기대하는 정보량의 증가를 기준으로 bias를 고르는 방법을 다룹니다.
+
+어느 모델을 쓰느냐에 따라 실제 선택도 달라질까요? 처음 bias에서 access resistance를 20% 줄이는 안과 channel 저항을 10% 줄이는 안을 비교해 봅시다. 모델 A에서는 각각 0.06 kΩ과 0.10 kΩ을, 모델 B에서는 각각 0.16 kΩ과 0.05 kΩ을 줄일 수 있습니다. **어느 저항부터 줄일지 결론이 바뀝니다.** 두 안을 모두 시험하는 비용과, 두 모델을 구별한 뒤 한쪽 안만 검증하는 비용을 비교합니다. 후자가 더 저렴하고 측정으로 어느 안이 유리한지 가릴 수 있다면 측정부터 합니다. 두 모델 모두 같은 설계가 확실히 유리하다고 예측하면 그 설계를 바로 검증해도 됩니다.
+
+<details markdown="1">
+<summary>Bayesian optimization에 두 모델을 함께 쓰려면?</summary>
+
+가능한 모델은 둘뿐이고 처음에는 둘 다 맞을 확률이 같다고 가정합니다. 이번에는 0.25 V에서 2.10 kΩ이 나왔다고 합시다. 측정 오차는 평균이 0이고 표준편차가 0.10 kΩ인 정규분포를 따릅니다. 측정값과 모델 A, B의 예측값은 각각 표준편차의 두 배와 세 배만큼 차이가 납니다. 따라서 likelihood ratio는 $e^{(3^2-2^2)/2}\approx12.18$이고, A가 맞을 확률은 $12.18/(1+12.18)\approx0.924$로 올라갑니다. 계산할 때는 B도 남겨 둡니다. 두 모델이 모두 측정값을 제대로 설명하지 못한다면 어느 쪽이 상대적으로 더 잘 맞는지만 봐서는 안 됩니다.
+
+두 공정 변경안의 저항 감소량을 각 모델이 맞을 확률에 따라 가중평균해 봅시다. 처음에 두 모델의 가중치가 같을 때는 access 저항을 줄이면 0.110 kΩ, channel 저항을 줄이면 0.075 kΩ을 아낄 것으로 예상했습니다. 측정 후에는 기대하는 감소량이 각각 약 0.068 kΩ과 0.096 kΩ으로 바뀝니다. 이제는 channel 저항을 줄이는 안부터 시험합니다.
+
+Block 전체의 성능을 예측할 때는 모델별 예측에도 불확실성이 있습니다. 각 설계에 대해 이 확률대로 모델을 하나 뽑고, 해당 모델의 결과를 학습한 surrogate에서 성능과 제약 조건에 해당하는 값을 함께 뽑습니다. 매번 같은 검증 결과를 기준으로 얼마나 나아지는지 계산하되 제약을 어긴 경우에는 개선량을 0으로 둡니다. 이렇게 얻은 개선량을 평균해 예산 안에서 가장 유망한 설계를 평가하고, 새 결과를 얻을 때마다 예측을 갱신합니다. A로 simulation을 하면 A의 응답을 더 잘 예측할 수는 있지만 A가 실제 소자에 잘 맞는지까지 검증한 건 아닙니다.
+
+</details>
+
+### 어느 설계를 더하면 선택지가 늘어날까?
 
 Block 설계에서는 routing에 실패한 경우와 배선까지 마쳤지만 timing이 좋지 않은 경우부터 구분합니다. [Constrained search](https://proceedings.mlr.press/v32/gardner14.html)에서는 제약을 만족할 가능성이 높은 곳도 학습할 수 있습니다.
 
@@ -675,15 +747,88 @@ Block 설계에서는 routing에 실패한 경우와 배선까지 마쳤지만 t
 
 새 점은 7 mW, 80 ps입니다. 여기서 기준점까지 직사각형을 그리면 꽤 넓어 보이지만 기존 설계로 이미 색칠한 부분을 빼야 합니다. 전력 7에서 9 mW, delay 80에서 95 ps 사이만 새로 늘었습니다. 넓이는 $2\times15=30$ mW·ps입니다. 선택한 좌표에서 면적으로 매긴 점수이지, 실제 동작 중에 소비한 에너지를 측정한 값은 아닙니다.
 
-자동화 agent에 설정을 제안하고 [OpenROAD AutoTuner](https://openroad-flow-scripts.readthedocs.io/en/latest/user/InstructionsForAutoTuner.html) 같은 도구를 실행하는 일을 맡길 수 있습니다. 대신 검증은 별도로 합니다. 실행한 작업의 ID, 도구와 library의 버전, 제약 조건, seed, 단위, 정상 종료 여부, 어느 단계의 report인지까지 대조해야 합니다. 실패한 작업도 비용과 함께 기록합니다. 어제 성공한 작업의 timing report가 남아 있다고 해서 오늘 routing에 실패한 설정이 최적 설계로 뽑혀서는 안 됩니다.
+이번에는 그 점을 **평가하기 전**으로 돌아가 봅시다. 한 번 더 평가할 예산이 남았고 두 후보의 평가 비용은 같습니다. Workload와 그래프의 기준점은 고정하고 칩 면적에는 한도를 둡니다.
 
-처음에 grid search를 쓰기로 했다면 설정 17에서 얻은 62.156 ps가 가장 좋은 결과입니다. 처음 정한 가중치로 두 GP가 찾은 값보다 짧습니다. 결과를 본 뒤에 가중치를 바꿔 더 빠른 설계를 찾긴 했지만, 그러려면 탐색을 한 번 더 해야 했습니다. 실제 프로젝트라면 거기 들어간 계산 비용까지 포함해야 합니다.
+- A는 면적 한도 안에 들어오면 그림에 표시한 점을 얻습니다. 한도를 지킬 확률을 50%로 가정합니다. 한도를 넘으면 그래프에서 새로 얻는 면적은 0입니다.
+- B는 면적 한도를 반드시 지키고 8 mW, 75 ps를 얻습니다. 그래프에서 새로 늘어나는 직사각형의 넓이는 $1\times20=20$ mW·ps입니다.
+
+A를 평가할 때 그래프에서 늘어날 면적의 기댓값은 $0.5\times30=15$ mW·ps입니다. 따라서 **B를 먼저 평가합니다.** A가 칩 면적 한도를 지킬 확률 $p$가 $2/3$보다 높으면 A를 고릅니다. $p=2/3$이면 두 점수가 같습니다. 여기서 확률은 가정한 값입니다. 카메라의 검사 통과율과는 별개입니다.
+
+{% include dtco/experiment.html lab="23b" %}
+
+<details markdown="1">
+<summary>한 번 더 평가할 수 있다면 A를 평가한 뒤에도 B가 유리할까?</summary>
+
+세 번째 후보 C가 새로 생겼다고 합시다. C는 9.5 mW, 62 ps이고 칩 면적 한도를 지킵니다. 평가 비용은 앞의 두 후보와 같습니다. C를 더하면 그래프에서 $(11-9.5)(70-62)=12$ mW·ps만큼 늘어나는데, 전부 A가 추가할 수 있는 영역의 오른쪽에 있습니다.
+
+A가 한도를 지켰다면 B로 더 얻는 건 8에서 9 mW, 75에서 80 ps 사이의 $1\times5=5$ mW·ps뿐입니다. 이때는 C를 고릅니다. A가 면적 한도를 넘었다면 B로 여전히 20 mW·ps를 더 얻을 수 있어 B를 고릅니다. B와 C의 예측값은 그대로인데 다음 선택은 달라집니다.
+
+</details>
+
+### Agent가 읽은 report를 믿어도 될까?
+
+탐색을 맡은 agent는 설계 후보를 제안하고 [OpenROAD AutoTuner](https://openroad-flow-scripts.readthedocs.io/en/latest/user/InstructionsForAutoTuner.html) 같은 도구에 실행을 요청할 수 있습니다. 오늘은 배선 도중에 실행이 멈췄는데 report 폴더에 어제 timing이 잘 나왔을 때의 결과가 남아 있다면 어떨까요? 숫자를 정확히 읽어도 엉뚱한 설계를 좋은 후보로 학습하게 됩니다.
+
+{% include dtco/diagram.html unit="23" panel="5" %}
+
+실행할 때마다 새 ID를 붙이고 빈 폴더를 만듭니다. 명령과 입력 파일, 파일별 hash, 도구와 library 버전, seed, corner, workload, 제약 조건과 필요한 출력 목록을 **run manifest**에 고정합니다. Runner가 이 명세대로 실행하면 parser는 이번에 만든 파일에서 요청한 항목의 값과 단위를 읽습니다. 별도의 checker가 출력 파일과 읽어 온 값을 명세와 대조합니다. 매번 종료 상태, 로그, 출력 파일의 경로와 hash, 검증 결과와 실제 비용을 기록합니다. 재실행할 때도 예산을 차감하고 새 ID를 붙입니다.
+
+- 3편의 inverter에서는 [ngspice](https://ngspice.sourceforge.io/docs.html)가 구한 `tphl`을 입력이 처음 올라가면서 0.4 V를 지나는 시각과 출력이 처음 내려가면서 같은 전압을 지나는 시각의 차이로 검산합니다. 단위는 초에서 ps로 바꿉니다. 정상 종료했어도 기준 전압을 지나지 않았다면 **delay를 구할 수 없습니다.** 소자가 전환되지 않았다고 판단하기 전에 파형, 입력 신호와 관측 구간을 확인합니다.
+- [OpenROAD timing](https://openroad-flow-scripts.readthedocs.io/en/latest/tutorials/FlowTutorial.html)에서는 최종 단계의 결과인지, clock과 corner가 맞는지, parasitic과 경로별 제약이 적용됐는지 확인합니다. 이전 실행의 report는 **이번 관측값으로 쓸 수 없습니다.** 반면 setup 분석을 끝까지 마쳤는데 slack이 음수라면 **제약을 위반한 유효한 결과**입니다. 제약을 학습할 때 쓰고 frontier에서는 뺍니다.
+
+<details markdown="1">
+<summary>측정값이 없거나, 오래됐거나, 기한을 넘긴 경우로 checker 시험하기</summary>
+
+단위 변환까지 마쳤다고 가정한 테스트용 기록입니다. Runner는 어떤 실행에서 나온 값인지와 완료 여부를 기록하고, 파형을 검사한 결과는 `edges_ok`에 넣습니다. 한 번에 한 항목씩 검사하므로 한 가지 검사를 통과했다는 사실만으로 block을 채택할 수는 없습니다.
+
+```python
+from math import isfinite
+
+def check(request, result):
+    # Match these fields against the request, not the optimizer's summary.
+    for key in ("run", "stage", "metric", "unit"):
+        if result.get(key) != request[key]:
+            return "mismatch: " + key
+    if result.get("exit") != 0 or result.get("complete") is not True:
+        return "incomplete"
+    x = result.get("value")
+    if type(x) not in (int, float) or not isfinite(x):
+        return "no measurement"
+    if request["metric"] == "tphl":
+        if result.get("edges_ok") is not True:
+            return "check waveform"
+        ok = x <= request["limit"]
+    elif request["metric"] == "setup_slack":
+        ok = x >= request["limit"]
+    else:
+        return "unknown metric"
+    return "pass" if ok else "violation"
+
+inv = dict(run="inv7", stage="tran", metric="tphl", unit="ps", limit=20)
+sta = dict(run="sta9", stage="final", metric="setup_slack", unit="ps", limit=0)
+pulse = dict(inv, exit=0, complete=True, value=18.40, edges_ok=True)
+path = dict(sta, exit=0, complete=True, value=-12)
+for request, record, expected in [
+    (inv, pulse, "pass"),
+    (inv, dict(pulse, value=None, edges_ok=False), "no measurement"),
+    (inv, dict(pulse, edges_ok=False), "check waveform"),
+    (sta, dict(path, run="sta8", value=30), "mismatch: run"),
+    (sta, dict(path, unit="ns"), "mismatch: unit"),
+    (sta, dict(path, exit=1), "incomplete"),
+    (sta, path, "violation"),
+]:
+    status = check(request, record)
+    assert status == expected
+    print(request["run"], status)
+```
+
+</details>
 
 ### 카메라에 쓸 설계로 어느 쪽을 더 검증할까?
 
-다시 2.50 GHz로 동작하는 영상 필터를 생각해 봅시다. 새 후보 A는 연산 회로를 더 빠르게 만들었습니다. B는 여유 공간의 일부를 메모리 읽기 회로에 썼습니다. 두 설계 모두 면적 한도를 지켰고 같은 영상을 처리할 때 소비 전력도 15 mW 이내입니다. 각각 10,000개씩 만들었다고 가정하고, die마다 연산 회로와 메모리를 **둘 다** 검사합니다. 저장한 값이 바뀌거나 잘못 읽었을 때, 정해진 시간 안에 읽기와 쓰기를 끝내지 못했을 때는 모두 메모리 불량으로 셉니다.
+다시 2.50 GHz로 동작하는 영상 필터를 생각해 봅시다. 새 설계가 두 가지 있습니다. **연산 우선안**에서는 연산 회로를 더 빠르게 만들었고, **메모리 우선안**에서는 여유 공간의 일부를 메모리 읽기 회로에 썼습니다. 두 설계 모두 면적 한도를 지켰고 같은 영상을 처리할 때 소비 전력도 15 mW 이내입니다. 각각 10,000개씩 만들었다고 가정하고, die마다 연산 회로와 메모리를 **둘 다** 검사합니다. 저장한 값이 바뀌거나 잘못 읽었을 때, 정해진 시간 안에 읽기와 쓰기를 끝내지 못했을 때는 모두 메모리 불량으로 셉니다.
 
-| 검사 항목 | A | B |
+| 검사 항목 | 연산 우선안 | 메모리 우선안 |
 |:--|--:|--:|
 | 기준 조건에서 연산 한 단계에 걸리는 시간(ps) | 386 | 394 |
 | 연산 회로 불량 | 40 | 70 |
@@ -695,10 +840,10 @@ Block 설계에서는 routing에 실패한 경우와 배선까지 마쳤지만 t
 <details markdown="1">
 <summary>두 검사에서 모두 탈락한 die는 한 번만 셉니다</summary>
 
-A는 기준 조건에서 목표인 400 ps까지 여유가 더 많습니다. 그런데 두 검사의 불량 개수를 그냥 더하면 양쪽 모두에서 탈락한 die를 두 번 세게 됩니다. 겹치는 개수를 한 번 빼면 A의 불량은 $40+90-10=120$개로, 두 검사를 모두 통과한 제품은 98.8%에 그칩니다. B는 $70+50-30=90$개가 불량이라 99.1%가 통과합니다. 검사별로만 보면 둘 다 통과율이 99%를 넘습니다. 양쪽에서 모두 탈락한 die가 몇 개인지 모르면 어느 설계가 최종 조건을 만족하는지 알 수 없습니다.
+기준 조건에서 목표인 400 ps까지 여유가 더 많은 쪽은 연산 우선안입니다. 그런데 두 검사의 불량 개수를 그냥 더하면 양쪽 모두에서 탈락한 die를 두 번 세게 됩니다. 겹치는 개수를 한 번 빼면 연산 우선안의 불량은 $40+90-10=120$개로, 두 검사를 모두 통과한 제품은 98.8%에 그칩니다. 메모리 우선안은 $70+50-30=90$개가 불량이라 99.1%가 통과합니다. 검사별로만 보면 둘 다 통과율이 99%를 넘습니다. 양쪽에서 모두 탈락한 die가 몇 개인지 모르면 어느 설계가 최종 조건을 만족하는지 알 수 없습니다.
 
 </details>
 
-**다음 검증에는 B를 씁니다.** Die별로 검사 기록을 남기고 메모리 불량이 어떤 주소와 데이터 패턴, 온도에서 발생했는지 확인합니다. 통과율 99.1%는 이번 생산분이 정한 기준을 넘었다는 뜻입니다. 앞으로 생산할 칩의 수율이나 오래 사용한 메모리의 reliability까지 보장하지는 않습니다.
+**다음에는 메모리 우선안을 검증합니다.** Die별로 검사 기록을 남기고 메모리 불량이 어떤 주소와 데이터 패턴, 온도에서 발생했는지 확인합니다. 통과율 99.1%는 이번 생산분이 정한 기준을 넘었다는 뜻입니다. 앞으로 생산할 칩의 수율이나 오래 사용한 메모리의 reliability까지 보장하지는 않습니다.
 
 Transistor에 전류가 더 많이 흐르면 전압이 바뀌는 시간을 줄일 수 있습니다. 하지만 카메라에서 필요한 건 정확한 pixel 값이 제때 나오는 겁니다. 정해진 전력 안에서 그렇게 동작하는 칩을 충분히 많이 만들 수 있어야 합니다. 소자만 비교했을 때와 달리 메모리까지 포함해 검증하면 어떤 공정과 회로를 선택할지가 달라지는 이유입니다.

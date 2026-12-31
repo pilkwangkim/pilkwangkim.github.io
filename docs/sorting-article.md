@@ -1,7 +1,7 @@
 # Sorting tutorial assets and checks
 
 The English and Korean `Sorting-From-Scratch` posts belong to the existing Data
-Structure & Algorithm topic. They use the `sorting` article-lab bundle, eight
+Structure & Algorithm topic. They use the `sorting` article-lab bundle, nine
 desktop/mobile figure pairs, and self-contained executed Python notebooks.
 
 Source ownership:
@@ -20,6 +20,17 @@ has a different pivot policy; its expected bound is over random pivot choices.
 Animation traces allocate snapshots and are not implementations with the
 workspace bounds of the underlying sorting algorithms.
 
+Figure 3a tracks saved run heads and the exact array contents after each write
+from [3,4] and [1,2], including stale slots. Figure 3b embeds this same merge in
+the left half of level 2 and counts output slots, not all buffer copies.
+
+The ten browser activities include a three-hidden-key decision game in Section 12
+and a paired comparison in Section 18. The latter counts relational tests and
+record-slot writes on identical eight-key inputs, with separate record buffer
+capacity and nontrivial recursion depth. Counting uses nine buckets indexed by
+0 through 8, not an inferred range. The two-way quicksort sends strictly smaller
+keys left and uses the same first-pivot policy as its three-way counterpart.
+
 The five questions share inputs with Figure 8. The notebook generator reads the
 browser's question definitions and verifies that the eight Python coding
 fixtures match the browser fixtures. Browser coding controls select bounded
@@ -28,8 +39,12 @@ notebook and `.py` file support editing the full Python implementation.
 
 All coding versions mutate and return the same list object. The executable
 starter has three editable decisions, working counters and finite safety stops.
-Its initial settings genuinely pass 3/8 fixtures; the reference must pass all
-eight. Browser result cards separate remaining unknown records, unsorted output,
+Only the empty input passes all checks initially (1/8); the reference must pass
+all eight. In particular, a sorted all-2 array cannot pass by skipping records:
+the unknown interval must lose exactly one slot on every iteration, and the
+classified regions must match their colors. The Python exercise checks the old
+low, mid and high slots because only these can be written or change region in a
+single step of the three-choice exercise. Browser result cards separate remaining unknown records, unsorted output,
 pointer-invariant violations and work-budget stops. Quiz feedback explains each
 selected option, not just the correct option; notebook conversion carries all
 option rationales and case purposes.

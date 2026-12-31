@@ -1,0 +1,41 @@
+.aw-lab { --aw-sea:#167364; --aw-clay:#bc5322; }
+.content:has(#lab-astar-mud) .article-lab .al-header h3 { text-wrap:balance; word-break:keep-all; overflow-wrap:anywhere; }
+html[data-bs-theme=dark] .aw-lab { --aw-sea:#50c4ae; --aw-clay:#ff965c; }
+.aw-scene { display:block; width:100%; height:auto; max-width:440px; margin:auto; }
+.aw-scene text { font-size:12px; fill:currentColor; font-variant-numeric:tabular-nums; }
+.aw-scene .aw-tile { font-size:14px; fill:#142b40; font-weight:700; }
+.aw-scene .aw-bold { font-weight:700; }
+.aw-scene .aw-end { font-size:9px; font-weight:800; fill:#152b40; stroke:white; stroke-width:1.7; paint-order:stroke; }
+.aw-path { fill:none; stroke:#00665d; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.aw-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; text-align:center; font-size:.82rem; }
+.aw-pair svg { margin:.4rem auto; }
+.aw-pair strong { display:block; min-height:2.6em; font-variant-numeric:tabular-nums; }
+.aw-field input { display:block; width:100%; min-width:0; min-height:2rem; padding:.35rem; color:inherit; background:var(--main-bg); border:1px solid var(--al-control-line); border-radius:.25rem; font:inherit; }
+.aw-lab .al-status { font-size:.81rem; color:inherit; }
+.aw-lab .al-metrics dt, .aw-lab .al-control-label, .aw-lab button { font-size:.8rem; }
+@container articlelab (max-width:519.98px) {
+  .aw-lab .al-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #lab-astar-ties .al-control { grid-column:1/-1; }
+}
+.content table.astar-worked-table, .content table.astar-choices { width:100%; min-width:0; }
+.content table:is(.astar-worked-table,.astar-choices) :is(th,td) { white-space:normal; padding:.5rem .4rem; overflow-wrap:anywhere; }
+.content table.astar-choices { font-size:.88rem; }
+/* Leave room for the equation number as well as the aligned rows. */
+@media (max-width:389px) {
+  .content:has(#lab-astar-mud) mjx-container[display="true"] { font-size:clamp(15px, 4.85vw, 19px) !important; }
+}
+@media (max-width:767px) {
+  .content table.astar-worked-table { font-size:.8rem; }
+  .content table.astar-choices, .content table.astar-choices tbody { display:block; }
+  .content table.astar-choices thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+  .content table.astar-choices tr { display:block; margin-bottom:1rem; border:1px solid var(--main-border-color); }
+  .content table.astar-choices td { display:block; padding:.42rem .6rem; }
+  .content table.astar-choices td:first-child { font-weight:700; background:var(--card-header-bg); }
+  .content table.astar-choices td:not(:first-child)::before { color:var(--text-muted-color); font-size:.8rem; }
+  .content table.astar-choices td:nth-child(2)::before { content:'Next: '; }
+  .content table.astar-choices td:nth-child(3)::before { content:'Optimal: '; }
+  .content table.astar-choices td:nth-child(4)::before { content:'Use: '; }
+  .content:lang(ko) table.astar-choices td:nth-child(2)::before { content:'다음 후보: '; }
+  .content:lang(ko) table.astar-choices td:nth-child(3)::before { content:'최적 경로 보장: '; }
+  .content:lang(ko) table.astar-choices td:nth-child(4)::before { content:'용도: '; }
+}

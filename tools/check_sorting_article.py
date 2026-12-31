@@ -43,10 +43,11 @@ def main():
     en, ko = map(parts, sources)
     for field in ("code", "display", "figures", "labs"):
         assert en[field] == ko[field], f"Bilingual mismatch: {field}"
-    assert len(en["labs"]) == 8 and len(set(en["labs"])) == 8
+    assert len(en["labs"]) == 10 and len(set(en["labs"])) == 10
     assert set(en["labs"]) == {f"sorting-{name}" for name in (
-        "playground", "random", "inversions", "merge", "partition", "distribution", "quiz", "code")}
-    assert len(en["figures"]) == 16, "Eight desktop/mobile figure pairs expected"
+        "playground", "random", "inversions", "merge", "partition", "decisions",
+        "distribution", "race", "quiz", "code")}
+    assert len(en["figures"]) == 18, "Nine desktop/mobile pairs including Figures 3a and 3b"
     for source in sources:
         assert source.count('<details markdown="1">') == source.count("</details>")
         assert "categories: [\"Data Structure & Algorithm\"]" in source
@@ -77,7 +78,10 @@ def main():
     assert all(row["passed"] for row in challenge["run_tests"](reference, False))
     starter_results = challenge["run_tests"](challenge["sort_colors"], False)
     assert not all(row["passed"] for row in starter_results), "The TODO starter must reveal an incorrect decision"
-    assert [row["id"] for row in starter_results if row["passed"]] == ["empty", "sorted", "all-twos"]
+    assert [row["id"] for row in starter_results if row["passed"]] == ["empty"]
+    all_twos = next(row for row in starter_results if row["id"] == "all-twos")
+    assert all_twos["sorted_output"] and all_twos["done"] and not all_twos["classified"]
+    assert all_twos["iterations"] == 2 and "4 -> 2" in all_twos["first_failure"]
     code_cases = 0
     for n in range(9):
         for values in itertools.product(range(3), repeat=n):
@@ -120,7 +124,7 @@ def main():
                 assert f"attachment:{name}" in text
                 assert base64.b64decode(attachment["image/png"]) == (ASSETS / name).read_bytes()
                 figures += 1
-        assert figures == 8, f"Notebook must embed all eight figures: {figures}"
+        assert figures == 9, f"Notebook must embed all nine diagrams: {figures}"
         assert any("exercise-starter" in c["metadata"].get("tags", []) for c in code)
         assert any("exercise-solution" in c["metadata"].get("tags", []) for c in code)
         notebooks.append({"language": language, "cells": len(notebook["cells"]),
@@ -128,7 +132,7 @@ def main():
     assert code_sequences[0] == code_sequences[1], "Notebook code must match between languages"
     report = {"status": "passed", "article_python_snippets": len(en["code"]),
               "display_equations": len(en["display"]), "math_fragments": len(en["math"]),
-              "figure_pairs": 8, "activities": len(en["labs"]),
+              "figure_pairs": 9, "activities": len(en["labs"]),
               "reference_matches_article": True, "notebooks_freshly_executed": True,
               "sort_colors_exhaustive_cases": code_cases,
               "inversion_permutations": inversion_permutations, "notebooks": notebooks,

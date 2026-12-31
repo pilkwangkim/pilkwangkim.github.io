@@ -26,6 +26,11 @@ STEM = "2026-10-24-A-Star-From-Scratch"
 ASSETS = ROOT / "assets/img/posts/2026-10-24-astar-from-scratch"
 EXERCISES = ROOT / "assets/data/astar-exercises.json"
 LABS = {
+    "astar-mud": ("Straight or around?", "직진과 우회 비교"),
+    "astar-relax": ("Build an estimate", "Heuristic 만들기"),
+    "astar-proof": ("Follow the optimal prefix", "최적 경로의 후보 추적하기"),
+    "astar-ties": ("Race two tie rules", "동점 처리에 따른 차이"),
+    "astar-break": ("Find a counterexample", "반례 찾기"),
     "astar-traversal": ("DFS/BFS traversal lab", "DFS/BFS 탐색 실습"),
     "astar-weighted": ("Editable weighted-map lab", "Weighted map 수정 실습"),
     "astar-priority-lab": ("Priority-expression exercise", "Priority 식 작성 실습"),
@@ -134,7 +139,7 @@ def exercise_markdown(data: dict, language: str, attachments: dict,
         instruction = ("아래 함수의 TODO_PRIORITY, TODO_RELAXATION, TODO_GOAL_CHECK를 채운 뒤 "
                        "다음 cell을 실행하세요. Stats에는 expansion과 heap pop 횟수 등을 기록합니다. "
                        "TODO가 남아 있으면 테스트 결과가 FAIL로 표시됩니다. "
-                       "코드 전체를 직접 수정할 수 있습니다. Reference solution은 마지막 cell에 따로 있습니다.")
+                       "코드 전체를 직접 수정할 수 있습니다. Reference solution은 테스트 바로 다음 cell에 있습니다.")
         reference_label = "Reference solution - 먼저 직접 풀어 본 뒤 확인"
     else:
         instruction = ("Fill TODO_PRIORITY, TODO_RELAXATION and TODO_GOAL_CHECK, then run the next cell. "
@@ -163,7 +168,7 @@ def article_cells(language: str) -> list[dict]:
                   "이 notebook" if language == "ko" else "this notebook", text)
     text = text.replace("{{ site.baseurl }}", "https://pilkwangkim.github.io")
     # Kramdown's table-style attribute is for the blog, not notebook Markdown.
-    text = re.sub(r"(?m)^\{:[ \t]*\.astar-worked-table[ \t]*\}[ \t]*$", "", text)
+    text = re.sub(r"(?m)^\{:[ \t]*\.astar-(?:worked-table|choices)[ \t]*\}[ \t]*$", "", text)
     # Preserve existing blog anchors when headings are renamed, but keep the
     # Kramdown-only explicit-ID syntax out of Jupyter Markdown.
     text = re.sub(r'(?m)^\{:[ \t]*id="[^"\n]+"[ \t]*\}[ \t]*$', "", text)

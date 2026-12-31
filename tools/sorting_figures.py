@@ -241,51 +241,123 @@ def fig02(mobile):
     return fig
 
 
-def fig03(mobile):
-    fig, ax = canvas(mobile, 1110 if mobile else 850)
+def merge_steps():
+    """Trace the first two writes and the tail copy from saved runs."""
+    buf = [3, 4, 1, 2]
+    dest = buf.copy()
+    i, j = 0, 2
+    trace = []
+    for k in range(2):
+        heads = [i, j]
+        source = i if buf[i] <= buf[j] else j
+        dest[k] = buf[source]
+        trace.append((heads, [source], dest.copy()))
+        if source == i:
+            i += 1
+        else:
+            j += 1
+    assert i == 0 and j == 4
+    dest[2:] = buf[:2]
+    trace.append(([], [0, 1], dest.copy()))
+    assert trace[0][2] == [1, 4, 1, 2]
+    assert trace[1][2] == [1, 2, 1, 2]
+    assert dest == sorted(buf)
+    return buf, trace
+
+
+def fig03a(mobile):
+    """Keep the actual stored values, including stale slots, visible."""
+    fig, ax = canvas(mobile, 870 if mobile else 410)
     w = 480 if mobile else 960
-    heading(ax, w/2, 38, "Merge sort: linear work per level")
-    groups = [
-        [[8], [3], [6], [1], [7], [2], [5], [4]],
-        [[3, 8], [1, 6], [2, 7], [4, 5]],
-        [[1, 3, 6, 8], [2, 4, 5, 7]],
-        [[1, 2, 3, 4, 5, 6, 7, 8]],
-    ]
-    ys = [128, 355, 582, 809] if mobile else [115, 305, 495, 685]
-    cell = 37 if mobile else 58
-    gap = 3 if mobile else 5
-    full = 8*cell+7*gap
-    x0 = (w-full)/2
+    heading(ax, w/2, 32, "Read from the buffer")
+    buf, trace = merge_steps()
+    red = "#a74425"
+    cell = 58 if mobile else 52
+    def slot(x, y, value, color, filled=False, head=False, stale=False):
+        face = color if filled else LIGHT if stale else PALE
+        edge = GRID if stale else color
+        ax.add_patch(Rectangle((x-cell/2, y-26), cell, 52,
+                               facecolor=face, edgecolor=edge, zorder=4,
+                               linestyle=(0, (3, 2)) if stale else "solid",
+                               linewidth=2.6 if head else 1.0))
+        text(ax, x, y, str(value), size=20, color=LIGHT if filled else MUTED if stale else color,
+             weight="normal" if stale else "bold")
+    for stage, (heads, moves, state) in enumerate(trace):
+        cx = 292 if mobile else 243 + 281*stage
+        y = 83 + (stage * 263 if mobile else 0)
+        if mobile or stage == 0:
+            text(ax, 20 if mobile else 12, y+60, "Buffer", ha="left", size=17, color=MUTED)
+            text(ax, 20 if mobile else 12, y+201, "Array", ha="left", size=17, color=MUTED)
+        if mobile:
+            line(ax, 20, y-25, 460, y-25)
+        elif stage:
+            line(ax, cx-140, y-16, cx-140, y+243)
+        step = f"{buf[heads[0]]} vs {buf[heads[1]]}" if heads else "Copy the rest"
+        text(ax, cx, y, step, weight="bold", size=18)
+        inputs = [cx+(i-1.5)*(cell+4)+(-10 if i<2 else 10) for i in range(4)]
+        outputs = [cx+(i-1.5)*(cell+4) for i in range(4)]
+        for i, v in enumerate(buf):
+            stale = i >= 2 and i < 2+stage
+            slot(inputs[i], y+60, v, BLUE if i<2 else red,
+                 filled=i in moves, head=i in heads, stale=stale)
+        for i, v in enumerate(state):
+            slot(outputs[i], y+201, v, BLUE if v > 2 else red,
+                 filled=stage <= i < stage+len(moves), stale=i >= stage+len(moves))
+        for j, src in enumerate(moves):
+            x1, x2 = inputs[src], outputs[stage+j]
+            color = BLUE if src < 2 else red
+            path = PlotPath([(x1, y+91), (x1, y+124), (x2, y+137), (x2, y+168)],
+                            [PlotPath.MOVETO]+[PlotPath.CURVE4]*3)
+            ax.add_patch(FancyArrowPatch(path=path, arrowstyle="-|>", mutation_scale=16,
+                                         linewidth=2.5, color=color))
+    if not mobile:
+        text(ax, w/2, 363, "Solid fill: copied now      Dashed outline: ignored", size=18, color=MUTED)
+    return fig
+
+
+def merge_levels():
+    levels = [[[v] for v in [3, 4, 1, 2, 8, 5, 7, 6]]]
+    while len(levels[-1]) > 1:
+        children = levels[-1]
+        levels.append([sorted(a + b) for a, b in zip(children[::2], children[1::2])])
+    assert [level[0] for level in levels[2:]] == [[1, 2, 3, 4], list(range(1, 9))]
+    return levels
+
+
+def fig03(mobile):
+    fig, ax = canvas(mobile, 740 if mobile else 620)
+    w = 480 if mobile else 960
+    heading(ax, w/2, 32, "Eight keys at every level")
+    groups = merge_levels()
+    stride = 54 if mobile else 74
+    center = w/2 if mobile else 439
     for level, group in enumerate(groups):
-        y = ys[level]
-        offset = 0
-        if level:
-            text(ax, w/2 if mobile else 850, y-56 if mobile else y+29,
-                 f"Level {level}: scan 8 items" if mobile else f"Level {level}\n8 items",
-                 color=TEAL, size=17 if mobile else 19)
+        cy = (124 + 170*level) if mobile else (112 + 134*level)
+        span = 2**level
+        label = f"{len(group)} runs of {span}" if level<3 else "1 run of 8"
+        stage = f"Level {level}" if level else "Start"
+        if mobile:
+            text(ax, w/2, cy-48, stage+": "+label, weight="bold", size=17)
+        else:
+            text(ax, 72, cy, stage, weight="bold", size=18)
+            text(ax, 833, cy, label, color=MUTED, size=18)
         for j, values in enumerate(group):
-            color = BLUE
-            array(ax, values, y, x=x0+offset*(cell+gap), cell=cell, gap=gap,
-                  colors=[color]*len(values), size=17 if mobile else 20)
-            offset += len(values)
-        if level < 3:
-            for j in range(2**(2-level)):
-                block = 2**(level+1)
-                midpoint = x0+(j*block+block/2)*(cell+gap)-gap/2
-                # Each pair of sorted child runs feeds one wider parent run.
-                child_width = (block/2)*(cell+gap)
-                fork_y, target_y = y+(92 if mobile else 76), ys[level+1]-91
-                left_center, right_center = midpoint-child_width/2, midpoint+child_width/2
-                line(ax, left_center, y+66, left_center, fork_y)
-                line(ax, right_center, y+66, right_center, fork_y)
-                line(ax, left_center, fork_y, right_center, fork_y)
-                down(ax, midpoint, fork_y, target_y, color=MUTED)
-    text(ax, w/2, 940 if mobile else 809,
-         "3 merge levels × 8 items" if mobile else r"$\log_2 n$ merge levels × $n$ items = $\Theta(n\log n)$",
-         color=BLUE, weight="bold", size=19 if mobile else 23)
-    if mobile:
-        text(ax, w/2, 1001, r"$\log_2 n$ levels × $n$ items", color=BLUE)
-        text(ax, w/2, 1053, r"$\Theta(n\log n)$", color=BLUE, weight="bold", size=23)
+            x = center + (j * span - 4)*stride
+            color = BLUE if j%2 == 0 else "#a74425"
+            ax.add_patch(Rectangle((x+5, cy-24), span*stride-10, 48, facecolor=PALE,
+                                   edgecolor=color, linewidth=1.6, zorder=3))
+            for i, v in enumerate(values):
+                text(ax, x+(i+.5)*stride, cy, str(v), color=color, weight="bold", size=19)
+            if level < 3:
+                source = x + span*stride/2
+                target = x + (0 if j % 2 else span)*stride
+                mid = cy + 62
+                line(ax, source, cy+29, source, mid, color, 1.7)
+                line(ax, source, mid, target, mid, color, 1.7)
+                if not j % 2:
+                    down(ax, target, mid, cy + (93 if mobile else 103))
+    text(ax, w/2, 699 if mobile else 586, "3 levels × 8 output slots", color=BLUE,
+         weight="bold", size=17 if mobile else 21)
     return fig
 
 
@@ -697,7 +769,8 @@ def sanity():
                          "distribution": {"input": distribution, "destinations": destinations},
                          "network": {"input": [3, 1, 4, 2], "output": [1, 2, 3, 4],
                                      "stages": stages, "arrowhead": "minimum output"}},
-            "inversions": [2, 1, 0], "merge": {"n": 8, "merge_levels": 3, "items_per_level": 8},
+            "inversions": [2, 1, 0], "merge": {"n": 8, "merge_levels": 3, "items_per_level": 8,
+                 "runs": merge_levels(), "buffer": merge_steps()[0], "heads_copies_array": merge_steps()[1]},
             "partition": {"input": [4, 2, 4, 1, 5, 4, 3], "pivot": 4,
                           "valid_partition": [[2, 1, 3], [4, 4, 4], [5]], "kind": "valid grouping, not an implementation trace"},
             "counting": {"input": counting, "counts": counts, "exclusive_offsets": starts,
@@ -721,7 +794,7 @@ def contact_sheet(mobile):
     )
 
 
-NAMES = ["fig-01-families", "fig-02-inversions", "fig-03-merge-levels", "fig-04-partition",
+NAMES = ["fig-01-families", "fig-02-inversions", "fig-03-merge-buffer", "fig-03-merge-levels", "fig-04-partition",
          "fig-05-lower-bound", "fig-06-counting-radix", "fig-07-heap-network", "fig-08-exercises"]
 
 
@@ -732,7 +805,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     assets = []
     for mobile in (False, True):
-        for key, maker in zip(NAMES, [fig01, fig02, fig03, fig04, fig05, fig06, fig07, fig08]):
+        for key, maker in zip(NAMES, [fig01, fig02, fig03a, fig03, fig04, fig05, fig06, fig07, fig08]):
             fig = maker(mobile)
             stem = key+("-mobile" if mobile else "")
             check = validate(fig, stem)
@@ -740,6 +813,10 @@ def main():
                 path = OUT / (stem+"."+extension)
                 kwargs = {"metadata": {"Date": None}} if extension == "svg" else {"metadata": {"Software": "Matplotlib"}}
                 fig.savefig(path, dpi=160, **kwargs)
+                if extension == "svg" and key.startswith("fig-03-"):
+                    data = path.read_text(encoding="utf-8")
+                    path.write_text("".join(row.rstrip()+"\n" for row in data.splitlines()),
+                                    encoding="utf-8")
             assets.append({"stem": stem, "width": round(fig.get_figwidth()*160),
                            "height": round(fig.get_figheight()*160), "layout": check})
             plt.close(fig)
@@ -752,12 +829,12 @@ def main():
     for mobile in [False, True]:
         contact_sheet(mobile)
     record = {"generator": "tools/sorting_figures.py", "assets": assets, "mathematics": sanity(),
-              "design": {"revision": 3, "background": "white", "strokes": "thin",
+              "design": {"revision": 4, "background": "white", "strokes": "thin",
                          "palette": {"structure": BLUE, "stable_or_equal": TEAL,
                                      "unknown_or_digit_key": GOLD, "inverted_or_greater": CORAL},
                          "families": ["local updates", "merge", "partition", "heap order",
                                       "key distribution", "fixed schedule"],
-                         "dimensions": "Figure 1: six mechanism panels; other figure and cover dimensions unchanged",
+                         "dimensions": "Figure 3a: buffer trace; Figure 3b: eight keys grouped by sorted runs.",
                          "cover": {"input": [5, 1, 6, 2, 4, 3], "output": [1, 2, 3, 4, 5, 6],
                                    "highlight_key": 4, "paths": "record identity, not execution steps"}},
               "svg_text": "Outlined paths; no installed-font dependency",

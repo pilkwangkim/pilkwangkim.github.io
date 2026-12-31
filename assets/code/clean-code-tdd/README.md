@@ -30,6 +30,18 @@ state = cancel(state, "Ada")
 assert state == {"capacity": 1, "confirmed": ["Bo"], "waiting": ["Cy"]}
 ```
 
+## Practice: make the first registration pass
+
+Run `python -m pytest -q test_practice.py` explicitly. The default suite skips
+this file. The first test fails because `practice.py` returns an unchanged copy.
+Edit its `register` function, run again, then add one test at a time from
+section 6. Leave `workshop.py` unchanged: it is the completed reference.
+
+The regression test `test_cancel_respects_arrival_order` in
+`tests/test_workshop.py` uses waiting IDs D then C. Sorting the queue before
+removing its first ID breaks this case even though it passes the old 52 tests
+in that file. Use `python -m pytest -q tests/test_workshop.py` to run all 53.
+
 ## State contract
 
 - Exactly three dictionary keys: `capacity`, `confirmed`, `waiting`.
@@ -54,6 +66,12 @@ The repository command `python tools/build_cleancode_assets.py` executes each
 snapshot in a fresh temporary directory to record real pytest outcomes.
 
 ## JSON boundary
+
+Run section 11's round-trip test with
+`python -m pytest -q tests/test_storage.py::test_workshop_survives_a_json_round_trip`.
+With A and B confirmed, D joined the queue before C. Saving and loading must
+preserve `["D", "C"]`. The test passes a copy to the writer to keep its expected
+state independent.
 
 ```python
 from storage import load_workshop, save_workshop
@@ -83,13 +101,14 @@ Implement `increase_capacity(state, new_capacity)` in `exercise.py`.
 4. Preserve the input and return independent lists, even for a value no-op.
 5. Validate state and positive integer capacity under the same contract.
 
-The published tests specify exact expected values and errors:
+Start with the unchanged-capacity test, then run all 18 published cases:
 
 ```sh
+python -m pytest -q exercise_tests -k same_capacity
 python -m pytest exercise_tests -q
 ```
 
-That command is intentionally RED until you implement the starter: its function
+Both commands initially fail because the starter function
 raises `NotImplementedError`. This exercise RED is distinct from the recorded
 TDD snapshots, whose RED steps fail behavioral assertions.
 
@@ -105,12 +124,21 @@ then remove it with `Remove-Item Env:WORKSHOP_EXERCISE_SOLUTION`.
 
 ## 한국어 실행 안내
 
-기본 `python -m pytest -q`는 완성된 예제의 `tests/`만 실행한다.
-`exercise.py`의 미완성 과제는 `python -m pytest exercise_tests -q`로 따로
-실행한다. 과제를 구현하기 전에는 `NotImplementedError`로 실패한다.
-`exercise_solution.py`의 정답은 스타터를 바꾸지 않으며, 위의 환경변수를
-설정하면 같은 과제 테스트로 확인할 수 있다.
+기본 명령 `python -m pytest -q`는 완성된 예제의 `tests/`만 실행합니다.
+6절 실습은 `python -m pytest -q test_practice.py`로 시작합니다.
+처음에는 A가 명단에 없어 실패합니다. `practice.py`의 함수를 고쳐 첫 테스트를
+통과한 뒤 본문의 테스트를 하나씩 추가하세요.
+11절의 파일 저장과 읽기를 검사하려면 다음 명령을 실행하세요.
+`python -m pytest -q tests/test_storage.py::test_workshop_survives_a_json_round_trip`
+대기 중인 D가 C보다 먼저 신청했다면 파일을 다시 읽은 뒤에도 D가 앞서야 합니다.
 
-ID는 공백을 제거하거나 대소문자를 통일하지 않고 원문 그대로 비교한다. 입력 상태와 중첩
-리스트를 바꾸지 않는다. JSON 예제는 순차 실행만 다루며 파일 잠금이나 원자적
-저장, 동시 신청 처리를 보장하지 않는다.
+15절 과제에서는 `python -m pytest -q exercise_tests -k same_capacity`로
+정원이 그대로인 경우부터 검사하세요. `python -m pytest exercise_tests -q`로
+공개 테스트 18개를 모두 실행할 수 있습니다.
+`exercise.py`를 구현하기 전에는 `NotImplementedError`로 실패합니다.
+위의 환경 변수를 설정하면 작성한 코드를 그대로 두고 `exercise_solution.py`의
+정답에 같은 테스트를 적용할 수 있습니다.
+
+ID는 공백과 대소문자를 그대로 두고 비교합니다. 원래 상태와 두 명단은 바꾸지
+않습니다. JSON 예제는 요청을 하나씩 처리하며 파일 잠금, atomic write,
+동시 신청 처리는 다루지 않습니다.

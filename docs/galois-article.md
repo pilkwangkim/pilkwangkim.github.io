@@ -6,7 +6,7 @@ They belong to the shared Algebra category and topic. English was authored
 first; the Korean version preserves all displayed equations and Python fences.
 
 The main concrete obstruction is `x^5-5x+1`: translating by `x-1` exposes
-Eisenstein at 5, its derivative proves three real roots, and complex conjugation
+Eisenstein at 5, monotonicity, extrema and end behavior prove three real roots, and complex conjugation
 exchanges the remaining pair. Transitivity in prime degree and the conjugate-edge
 graph argument establish S5. The independent proof A5'=A5 uses an explicit
 commutator and generation by 3-cycles, without assuming simplicity of A5.
@@ -15,7 +15,7 @@ Source ownership:
 
 - Articles: prose, 62 displayed equations, six Python fences, seven coding fixtures.
 - `assets/js/article-labs-galois.js` and `_data/article_labs_galois.yml`:
-  six bilingual browser activities and the five-question illustrated quiz.
+  seven bilingual browser activities including the five-question illustrated quiz.
 - `assets/css/galois-lab.css`: scoped lab styles, responsive figures, and equation containment.
 - `assets/code/galois-reference.py`: standalone standard-library permutation calculations.
 - `tools/galois_figures.py`: reproducible outlined SVG/PNG desktop/mobile figures and cover.
@@ -27,7 +27,9 @@ Source ownership:
 The browser performs exact bounded integer/permutation calculations, except for
 the explicitly numerical double-precision bisection activity. The article's
 bisection code instead uses Fraction endpoints; both start with width-two
-brackets. Numerical residuals are not used to decide radical solvability.
+brackets. The zoomed strip shows the interval immediately before the most
+recent split and marks the estimate on the retained half. Numerical residuals
+are not used to decide radical solvability.
 
 Permutations are zero-based image arrays. Composition applies the right argument
 first: `compose(p,q)[i]=p[q[i]]`. The Python/SymPy comparison checks invariant
@@ -37,7 +39,10 @@ Each notebook embeds all ten figures, expands the actual five browser quiz
 questions with every option's reasoning, and executes six Python cells. The
 optional symbolic cell needs SymPy (verified with 1.14.0). The editable coding
 starter is defined but not called by Run All; a separately named reference
-solution passes seven fixtures and never overwrites the starter.
+solution passes seven fixtures and never overwrites the starter. The first
+quiz uses the expression tree for `√(2 + √3)` in Figure 10, the browser and
+both notebooks. The derived-series lab reveals its verdict only at the final
+step (identity or a repeated subgroup).
 
 Reproduce the artifacts and checks:
 
@@ -65,7 +70,7 @@ article URLs, downloads, and figure references remain unchanged. Local QA builds
 do not commit, push, or publish the articles.
 
 Source and model tests are distinct from browser review. Check both languages
-at desktop and mobile widths, all six controls and reset, MathJax errors and
+at desktop and mobile widths, all seven activities and reset, MathJax errors and
 equation overflow, intrinsic image dimensions, reciprocal links, topic filtering,
 and optional proofs/quiz input folds.
 
@@ -81,15 +86,17 @@ concept-to-example sequence.
 
 The visible explanation motivates each new concept with a short calculation.
 The recurring examples are Q(sqrt2), its sign automorphism, and the four sign
-maps of Q(sqrt2,sqrt3). They connect vector-space coordinates to subgroups,
-fixed fields, cosets, and restriction homomorphisms. General proofs, longer
+maps of Q(sqrt2,sqrt3). The roots of x³−2 then connect six permutations to
+fixed fields, cosets, and restriction homomorphisms. In the cubic activity
+the image of ω is the image of r₂ divided by the image of r₁. Fixing ω,
+then α gives subgroup orders 6, 3, 1. A derived series computes commutators,
+not a sequence of user-selected constraints. General proofs, longer
 worked calculations, and full implementations live in sibling details blocks.
-Main section headings and all six browser activities remain outside those
+Main section headings and all seven browser activities remain outside those
 blocks; `check_galois_article.py` checks this and paired fold placement.
 
-The learning-layer revision preserves all 62 numbered displayed equations,
-six Python snippets, ten responsive figure pairs, lab identities, and post
-metadata. Added inline examples have independent exact checks in
+The two versions share 62 numbered displayed equations, six Python snippets,
+ten responsive figure pairs and lab identities. Added inline examples have independent exact checks in
 `test_galois_math.py`: quadratic inverses, S3 products and cosets, the V4
 restriction example, Cardano's chosen cubes, the degree-four product basis,
 and the concrete quartic resolvent. These checks verify the examples, not
@@ -99,10 +106,15 @@ Inline sets use the TeX commands `lbrace` and `rbrace` with leading backslashes.
 Markdown consumes backslash-escaped literal braces before MathJax runs, so
 ordinary escaped braces in inline math can disappear even with no MathJax
 error. The source checker rejects that spelling, and browser review checks
-that the actual set delimiters are visible. Numbered display equations retain
-their existing source unchanged.
+that the actual set delimiters are visible. Equation (33) conditions the
+quotient formula on normality of H in G.
 
 ## Scientific figure design
+
+The plate filenames retain their original IDs for stable URLs. In the posts
+and notebooks the plate order is 01, 02, 03, 04, 05, 07, 08, 09, 06, 10,
+so the fifth-root orbit appears with the quintic comparison in section 15.
+Caption numbers follow reading order.
 
 The cover is an adjacency-preserving geometric embedding of the actual
 60-vertex Cayley graph of A5 generated by (12345) and (23)(45). Vertices denote

@@ -200,6 +200,34 @@ def randomized(ns, audit):
                         f"radix boundary/base {base} failed", "radix_boundaries")
 
 
+def digit_and_gap_passes(ns, audit):
+    from unittest.mock import Mock, patch
+
+    # The final array cannot distinguish one units pass from none.
+    for values, passes in [([], 0), ([0, 0], 1), ([13, 2, 1], 2)]:
+        count = Mock(wraps=ns["counting_sort"])
+        with patch.dict(ns, counting_sort=count):
+            result = ns["radix_sort_nonnegative"](iter(values))
+        audit.check(result == sorted(values) and count.call_count == passes,
+                    f"radix iterator {values}: {result}, {count.call_count} passes", "radix_passes")
+
+    class WriteLog(list):
+        writes = 0
+
+        def __setitem__(self, index, value):
+            self.writes += 1
+            super().__setitem__(index, value)
+
+    for m in [4, 8, 16, 32, 64]:
+        a = WriteLog(x for j in range(1, m + 1) for x in (m + j, j))
+        ns["shell_sort_halving"](a)
+        # Each insertion finishes with one placement, even without any shift.
+        placements = sum(len(a) - (m >> k) for k in range(m.bit_length()))
+        shifts = a.writes - placements
+        audit.check(a == list(range(1, 2*m + 1)) and shifts == m*(m+1)//2,
+                    f"Shell counterexample: m={m}, shifts={shifts}", "shell_shifts")
+
+
 def validation(ns, audit):
     for values, K in [([], 0), ([], 1), ([0], 1), ([0, 0], 1), ([3, 0, 3, 1], 4)]:
         audit.check(ns["counting_sort"](values, K) == sorted(values),
@@ -208,7 +236,7 @@ def validation(ns, audit):
         audit.raises((ValueError, TypeError), ns["counting_sort"], values, K, group="invalid_counting")
     for values in [[-1], [0, -5, 3]]:
         audit.raises((ValueError, TypeError), ns["radix_sort_nonnegative"], values, group="invalid_radix")
-    for base in [0, 1, -2]:
+    for base in [0, 1, -2, 2.5]:
         audit.raises((ValueError, TypeError), ns["radix_sort_nonnegative"], [1], base=base, group="invalid_radix")
     for values in [[-0.01], [1.0], [2.0], [float("nan")], [float("inf")]]:
         audit.raises((ValueError, TypeError), ns["bucket_sort_unit"], values, group="invalid_bucket")
@@ -279,6 +307,25 @@ class CountedList(list):
 
 def work_counters(ns, audit):
     rows = []
+    # Reproduce both rows of the worked example with the Python implementations,
+    # independently of the counters in the browser. Differences of successive
+    # prefix totals give the individual binary probes listed in the fold.
+    for values, probes, ordinary, shifts in [
+            (list(range(1, 9)), [1, 1, 2, 2, 2, 2, 3], 7, 0),
+            (list(range(8, 0, -1)), [1, 2, 2, 3, 3, 3, 3], 28, 28)]:
+        for name, expected in [("insertion_sort", ordinary),
+                               ("binary_insertion_sort", sum(probes))]:
+            totals = [0]
+            for size in range(2, 9):
+                a = CountedList(values[:size])
+                CountedKey.comparisons = 0
+                ns[name](a, key=CountedKey)
+                totals.append(CountedKey.comparisons)
+            audit.check(totals[-1] == expected and a.writes == shifts + 7,
+                        f"Section 8: {name}, {values}", "insertion_worked_example")
+            if name == "binary_insertion_sort":
+                audit.check([b - a for a, b in zip(totals, totals[1:])] == probes,
+                            f"Section 8 probes for {values}", "insertion_worked_example")
     n = 64
     I = n*(n-1)//2
     for pattern, values in [("reversed", list(range(n-1, -1, -1))), ("sorted", list(range(n)))]:
@@ -306,6 +353,12 @@ def work_counters(ns, audit):
 
 
 def brute_force(ns, audit):
+    tagged = [(2, "a"), (1, "a"), (2, "b")]
+    accepted = [p for p in itertools.permutations(tagged)
+                if ns["is_sorted"](p, key=lambda row: row[0])]
+    audit.check(len(accepted) == 2 and sum(p.index((2, "a")) < p.index((2, "b"))
+                                          for p in accepted) == 1,
+                "Two labeled orders should be sorted but only one stable", "bogo_duplicates")
     for n in range(8):
         for values in itertools.product(range(3), repeat=n):
             a = list(values)
@@ -336,6 +389,7 @@ def main():
     arrays = core_arrays(ns, audit)
     records = stable_records(ns, audit)
     randomized(ns, audit)
+    digit_and_gap_passes(ns, audit)
     validation(ns, audit)
     advanced_examples(ns, audit)
     counters = work_counters(ns, audit)

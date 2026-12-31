@@ -247,6 +247,13 @@ html:not([data-navigation-ready='true']) .topic-latest-posts { display: none; }
   [aria-current='page'] { color: var(--text-color); font-weight: 700; }
 }
 
+/* Keep a heading's permalink with its text on narrow lab pages. */
+@media (max-width: 576px) {
+  article .content:has(.article-lab, .dtco-lab) :is(h2, h3, h4):has(> a.anchor) {
+    text-wrap: balance;
+  }
+}
+
 /* Technical articles share the site's typography and responsive scientific content. */
 .technical-article h1,
 .technical-article .content h2,

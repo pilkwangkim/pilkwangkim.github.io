@@ -21,6 +21,16 @@ assert.equal(allowed.length, 4); checks++;
 assert(!g.rootPermutationChecks([2, 3, 0, 1]).valid); checks++;
 assert(g.rootPermutationChecks([1, 0, 3, 2]).valid); checks++;
 const subgroups = new Set();
+assert.deepEqual(g.CUBIC.map(([, p]) => p.join('')).sort(), g.permutations(3).map(p => p.join('')).sort());
+for (const [level, count] of [6, 3, 1].entries()) {
+  const valid = g.CUBIC.filter(([, p]) => g.cubicCheck(p, level).allowed);
+  check(valid.length === count);
+  for (const [, p] of g.CUBIC) {
+    const result = g.cubicCheck(p, level);
+    check(result.exponent === (g.parity(p) ? 2 : 1));
+    check(result.allowed === (level === 0 || (level === 1 ? !g.parity(p) : p.join('') === '012')));
+  }
+}
 for (let mask = 0; mask < 8; mask++) {
   const h = g.v4Closure([1, 2, 3].filter((_, i) => mask & 1 << i)); subgroups.add(h.join(','));
   check(h.length * g.fixedBasis(h).length === 4);
@@ -30,10 +40,29 @@ check(subgroups.size === 5);
 assert.deepEqual(g.fixedBasis([0, 1]), [0, 2]); checks++;
 assert.deepEqual(g.fixedBasis([0, 2]), [0, 1]); checks++;
 assert.deepEqual(g.fixedBasis([0, 3]), [0, 3]); checks++;
+// The subgroup in quiz 4 includes every map fixing √3, not just the identity.
+const fixesSqrt3 = [0, 1, 2, 3].filter(map => g.fixedBasis([map]).includes(2));
+assert.deepEqual(fixesSqrt3, [0, 1]); checks++;
+assert.deepEqual(g.QUIZ[3].options[g.QUIZ[3].answer], ['{e, σ}', '{e, σ}']); checks++;
+// Fixing ω gives S₃′ for this cubic, whereas fixing α first does not.
+const cubicMaps = g.CUBIC.map(([, permutation]) => permutation);
+assert.deepEqual(g.derivedSubgroup(cubicMaps), cubicMaps.filter(p => g.cubicCheck(p, 1).allowed)); checks++;
+assert.deepEqual(g.CUBIC.filter(([, p]) => p[0] === 0).map(([name]) => name), ['e', '(23)']); checks++;
+// A common binary denominator suffices for every midpoint up to step 40.
+// Evaluate both polynomials in integers to audit the displayed signs independently.
+function scaledValue(name, x) {
+  const d = 2n ** 41n, n = BigInt(x * Number(d));
+  return name === 'obstruction' ? n ** 5n - 5n * n * d ** 4n + d ** 5n : n ** 5n - 2n * d ** 5n;
+}
 for (const [name, model] of Object.entries(g.QUINTICS)) for (let i = 0; i < model.brackets.length; i++) {
   let previous = Infinity;
   for (let steps = 0; steps <= 40; steps++) {
     const result = g.bisection(name, i, steps);
+    check(result.width === 2 / 2 ** steps);
+    check(scaledValue(name, result.lo) * scaledValue(name, result.hi) < 0n);
+    for (const x of [result.lo, result.middle, result.hi]) {
+      check(BigInt(Math.sign(model.f(x))) * scaledValue(name, x) > 0n);
+    }
     check(result.width <= previous); check(model.f(result.lo) * model.f(result.hi) <= 0); previous = result.width;
     const endpoints = g.formatBisectionBracket(result.lo, result.hi).slice(1, -1).split(', ');
     check(Number(endpoints[0]) === result.lo); check(Number(endpoints[1]) === result.hi);
@@ -49,6 +78,7 @@ for (const q of g.QUIZ) { check(q.options.length === 3 && q.optionReasons.length
 class Element {
   constructor(tag = 'div', attrs = {}, children = []) { this.tagName = tag.toUpperCase(); Object.assign(this, attrs); this.children = [children].flat(Infinity).filter(x => x !== null); this.classList = { add() {} }; this.checked = false; this.value = ''; this.listeners = {}; }
   append(...children) { this.children.push(...children); }
+  setAttribute(key, value) { this[key] = value; }
   replaceChildren(...children) { this.children = children; }
   addEventListener(type, callback) { (this.listeners[type] ||= []).push(callback); }
   click() { for (const callback of this.listeners.click || []) callback(); }
@@ -74,11 +104,11 @@ function mount(id, factory, ko) {
     }
   };
   factory(ctx);
-  return { fields, defaults, buttons, state, ctx, render: () => render(), reset: () => reset(),
+  return { fields, defaults, buttons, metrics, state, ctx, render: () => render(), reset: () => reset(),
     snapshot: () => JSON.stringify({ model: state.read(), view: visibleText(ctx.view), metrics: metrics.map(node => node.textContent), disabled: fields.map(node => Boolean(node.disabled)) }) };
 }
 for (const [id, factory] of factories) for (const ko of [false, true]) {
-  const { fields, defaults, buttons, state, ctx, render, reset } = mount(id, factory, ko);
+  const { fields, defaults, buttons, metrics, state, ctx, render, reset } = mount(id, factory, ko);
   const saved = JSON.parse(JSON.stringify(state.read())), baseline = JSON.stringify(saved);
   const reject = payload => { assert.equal(state.write(payload), false, id + ': invalid state accepted'); assert.equal(JSON.stringify(state.read()), baseline, id + ': invalid state partially changed fields'); stateChecks++; };
   reject({}); reject({ fields: [] }); reject({ ...saved, fields: [...saved.fields, 'extra'] });
@@ -107,10 +137,43 @@ for (const [id, factory] of factories) for (const ko of [false, true]) {
     assert(!visibleText(ctx.view).includes('undefined')); stateChecks++;
     assert.equal(state.write(saved), true); stateChecks++;
   }
-  if (id === 'galois-derived') for (const bad of [-1, 99, .5, '1', null]) reject({ ...saved, step: bad });
+  if (id === 'galois-derived') {
+    for (const bad of [-1, 99, .5, '1', null]) reject({ ...saved, step: bad });
+    for (const [name, orders] of Object.entries({ C5:[5,1], S3:[6,3,1], S4:[24,12,4,1], A5:[60,60], S5:[120,60,60] })) {
+      fields[0].value = name; render();
+      for (const [step, order] of orders.entries()) {
+        if (step) buttons[0]();
+        const end = step === orders.length - 1;
+        const answer = order === 1 ? ctx.text('Yes', '그렇다') : ctx.text('No', '아니다');
+        check(metrics[0].textContent === String(order));
+        check(metrics[1].textContent === (end ? answer : '?'));
+        check(visibleText(ctx.view).includes(step ? orders[step - 1] + ' → ' + order : name));
+      }
+    }
+    check(state.write(saved));
+    check(metrics[1].textContent === '?');
+  }
   if (id === 'galois-quintic') {
     for (const bad of [-1, 41, .5, '1', null]) reject({ ...saved, steps: bad });
     reject({ ...saved, fields: ['radical', '1'] });
+    for (const [name, model] of Object.entries(g.QUINTICS)) for (let i = 0; i < model.brackets.length; i++) {
+      for (const steps of [0, 1, 20, 40]) {
+        check(state.write({ fields: [name, String(i)], steps }));
+        const single = name === 'radical';
+        check(fields[1].disabled === single);
+        check(fields[1].options[0].textContent === (single ? ctx.text('Only real root', '유일한 실근') : ctx.text('Left real root', '왼쪽 실근')));
+        const shapes = descendants(ctx.view);
+        const detail = shapes.find(node => node.class === 'galois-detail');
+        const line = detail.children.at(-1).d;
+        check(line.startsWith('M0 ') && line.includes('L400 ') && !/NaN|Infinity/.test(line));
+        const previous = g.bisection(name, i, Math.max(0, steps - 1));
+        const left = model.f(previous.lo) * previous.residual < 0;
+        if (steps) check(visibleText(ctx.view).includes(left ? 'f(a), f(m)' : 'f(m), f(b)'));
+        const dot = shapes.find(node => node.class === 'galois-estimate');
+        check(dot.style === 'left:' + (!steps ? 50 : left ? 25 : 75) + '%');
+        if (steps) check(detail.children[0].x === (left ? 0 : 200));
+      }
+    }
     assert.equal(state.write({ ...saved, fields: ['radical', '0'] }), true); stateChecks++;
     assert(visibleText(ctx.view).includes(ko ? '실수가 아닌 복소수' : 'four roots are nonreal')); stateChecks++;
     assert.equal(state.write(saved), true); stateChecks++;
@@ -123,6 +186,21 @@ for (const [id, factory] of factories) for (const ko of [false, true]) {
   if (id === 'galois-quiz') {
     reject({ ...saved, answers: [3, null, null, null, null] });
     reject({ ...saved, hints: [true, true] });
+    for (const [index, q] of g.QUIZ.entries()) {
+      fields[0].value = String(index); render();
+      check(visibleText(ctx.view).includes(ko ? q.promptKo : q.promptEn));
+      if (index === 0) {
+        check(q.diagram.at(-1) === '√(2 + √3)');
+        check(q.diagram.every(expression => visibleText(ctx.view).includes(expression)));
+      }
+      if (index === 1) check(visibleText(ctx.view).includes('a + b√2') && visibleText(ctx.view).includes('a + 2b√2'));
+      if (index === 2) check(!visibleText(ctx.view).includes('α²'));
+      if (index === 3) check(visibleText(ctx.view).includes(ko ? '빠짐없이' : 'all the Q-automorphisms'));
+      for (let option = 0; option < 3; option++) {
+        descendants(ctx.view).filter(node => node.tagName === 'BUTTON')[option].click();
+        check(visibleText(ctx.view).includes(q.optionReasons[option][Number(ko)]));
+      }
+    }
   }
   assert.equal(state.write(saved), true); assert.equal(JSON.stringify(state.read()), baseline); stateChecks++;
   fields.forEach((field, i) => Object.assign(field, defaults[i])); reset(); render();
@@ -136,6 +214,17 @@ for (const [id, factory] of factories) for (const ko of [false, true]) {
   const active = mount(id, factory, ko), { fields, buttons, render, ctx } = active;
   if (id === 'galois-quadratic') { ['-3', '2', '0', '-4'].forEach((value, i) => { fields[i].value = value; }); render(); }
   if (id === 'galois-permutations') buttons[2]();
+  if (id === 'galois-cubic') {
+    for (const [level, expected] of [6, 3, 1].entries()) {
+      fields[0].value = String(level); render();
+      const options = descendants(ctx.view).filter(node => node.tagName === 'BUTTON');
+      check(options.length === 6 && options.filter(b => b['data-allowed'] === 'true').length === expected);
+      options.forEach((button, i) => {
+        button.click(); check(active.state.read().index === i);
+        check(visibleText(ctx.view).includes(g.CUBIC[i][0]));
+      });
+    }
+  }
   if (id === 'galois-correspondence') { fields.forEach((field, i) => { field.checked = i === 2; }); render(); }
   if (id === 'galois-derived') { fields[0].value = 'S4'; render(); buttons[0](); buttons[0](); }
   if (id === 'galois-quintic') { fields[1].value = '2'; render(); buttons[1](); buttons[0](); }

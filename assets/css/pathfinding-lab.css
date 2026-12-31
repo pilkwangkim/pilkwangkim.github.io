@@ -6,8 +6,7 @@
 .pf-lab:is([data-article-lab="astar-quiz"],[data-article-lab="astar-code-test"]) .al-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pf-lab:is([data-article-lab="astar-quiz"],[data-article-lab="astar-code-test"]) .al-control { grid-column: 1 / -1; }
 .pf-lab .al-view { min-width: 0; }
-.pf-lab .pf-grid-scroll { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
-.pf-lab .pf-grid-scroll:focus-visible { outline: 2px solid var(--al-blue); outline-offset: 2px; }
+.pf-lab .pf-grid-scroll { min-width: 0; max-width: 100%; }
 .pf-lab:is([data-article-lab="astar-quiz"],[data-article-lab="astar-code-test"]) .al-view { grid-template-columns: minmax(0, 1fr); }
 .pf-lab .al-control-label, .pf-lab .al-control :is(select,input[type=number]) { font-size: .85rem; }
 .pf-lab .al-metrics dt { font-size: .78rem; }
@@ -26,6 +25,11 @@
 .pf-lab .pf-expanded { color: #3d4752; background: #d5dce2; }
 .pf-lab .pf-current { color: #573400; background: #f6bb66; }
 .pf-lab .pf-path { color: #0b4531; background: #8dd9ad; }
+.pf-lab .pf-mud, .pf-lab .pf-key.pf-terrain { background-image: linear-gradient(transparent 78%, #b46a08 78%); }
+.pf-lab .pf-mud { padding-bottom: 10%; }
+.pf-lab .pf-key.pf-terrain { padding-bottom: .25rem; }
+.pf-lab .al-control:has(:disabled) { opacity: .65; }
+.pf-lab .pf-frontier-view table { font-variant-numeric: tabular-nums; }
 .pf-lab .pf-legend { display: flex; flex-wrap: wrap; gap: .35rem .65rem; font-size: .81rem; line-height: 1.5; }
 .pf-lab .pf-key { padding: .08rem .32rem; border: 1px solid #a5afb9; border-radius: 3px; }
 .pf-lab .pf-detail { font-size: .9rem; line-height: 1.6; margin: .7rem 0; overflow-wrap: anywhere; }
@@ -60,15 +64,54 @@
 .content .pf-lab p.pf-code-failure, .content .pf-lab p.pf-code-counter-note { font-size: .92rem; line-height: 1.7; margin: .6rem 0; overflow-wrap: anywhere; }
 .pf-lab .pf-code-results { min-width: 0; max-width: 100%; }
 .pf-lab .pf-code-results .al-table-wrap { max-width: 100%; }
-.content .pf-lab .pf-code-results table { min-width: 35rem; }
+.content .pf-lab .pf-code-results table :is(td,th) { white-space: normal; }
+@container articlelab (max-width: 595px) {
+  .content .pf-lab .pf-code-results :is(table,tbody) { display: block; }
+  .content .pf-lab .pf-code-results thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .content .pf-lab .pf-code-results tr { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: .18rem; padding: .4rem 0; border-top: 1px solid var(--al-line); }
+  .content .pf-lab .pf-code-results td { padding: .1rem; border: 0; overflow-wrap: anywhere; }
+  .content .pf-lab .pf-code-results td:is(:first-child,:last-child) { grid-column: 1/-1; font-weight: 600; }
+  .content .pf-lab .pf-code-results td:not(:first-child,:last-child)::before { display: block; content: attr(data-col); font-size: .72rem; color: var(--text-muted-color); }
+  .content .pf-lab .pf-code-results .al-table-wrap { max-height: 24rem; }
+}
+.article-lab.pf-race .al-body { grid-template-columns: minmax(0, 1fr); }
+.article-lab.pf-race .al-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+.article-lab.pf-race .pf-expression { min-height: 42px; padding: .35rem .45rem; }
+.article-lab.pf-race .al-button { font-size: .86rem; min-height: 42px; padding: .3rem; }
+.article-lab.pf-race .al-button:disabled { opacity: .45; cursor: default; }
+.article-lab.pf-race[data-custom-weight=true] .al-control-value { visibility: hidden; }
+.article-lab.pf-race .al-control :is(input,select) { min-height: 42px; }
+.pf-race .pf-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.pf-race .pf-run { display: grid; grid-template-rows: 1fr auto auto; gap: .3rem; text-align: center; font-size: .93rem; font-variant-numeric: tabular-nums; }
+.pf-race .pf-run strong { align-self: end; }
+.pf-race .pf-run svg, .pf-race .pf-chart svg { display: block; width: 100%; height: auto; }
+.pf-race .pf-chart { width: 100%; max-width: 26rem; margin: .4rem auto .7rem; text-align: center; }
+.content .article-lab.pf-race .al-view p { font-size: .88rem; line-height: 1.55; }
+.content .article-lab.pf-race .pf-race-note { padding: .4rem .7rem; border-inline-start: 3px solid var(--al-blue); background: color-mix(in srgb, var(--al-blue) 7%, transparent); }
+.pf-race .pf-test-output { min-width: 0; }
+.content .pf-race .pf-test-output table :is(td,th),
+.content .pf-lab .pf-frontier-view table :is(td,th) { white-space: normal; overflow-wrap: anywhere; padding: .25rem .18rem; }
+.content .pf-race .pf-test-output table :is(td,th):not(:first-child) { text-align: end; }
+@container articlelab (max-width: 500px) {
+  .article-lab.pf-race .pf-expression-label { grid-column: 1/-1; }
+  .article-lab.pf-race .al-controls { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .34rem; }
+  .article-lab.pf-race .al-control { grid-column: span 3; }
+  .article-lab.pf-race .al-controls > .al-button { grid-column: span 2; }
+  .pf-race .pf-pair { gap: .38rem; }
+  .pf-race .pf-run { font-size: .8rem; }
+  .article-lab.pf-lab .al-control:has(option[value="comparison"]) { grid-column: 1 / -1; }
+}
+@container articlelab (max-width: 355px) {
+  .article-lab.pf-lab .al-control:has(option[value="8"]), .article-lab.pf-lab .al-control:has(option[value="terrain"]) { grid-column: 1 / -1; }
+  .article-lab.pf-lab .pf-cell { font-size: .68rem; }
+}
 .astar-figure-desktop, .astar-figure-mobile { width: 100%; margin: 1.25rem 0 .5rem; }
 .astar-figure-desktop > a, .astar-figure-mobile > a { display: block; width: 100%; }
 .astar-figure-desktop img, .astar-figure-mobile img { display: block; width: 100%; height: auto; }
 .astar-figure-mobile { display: none; }
 .content:has(.astar-figure-desktop) mjx-container[display="true"] { min-width: 0 !important; }
 @media (max-width: 640px) {
-  /* Keep dense map cells usable without widening the article itself. */
-  .pf-lab .pf-board { min-width: calc(13 * 28px + 4px); }
+  .pf-lab .pf-board { min-width: 0; }
   .astar-figure-desktop { display: none; }
   .astar-figure-mobile { display: block; }
   /* Short worked traces should fit beside their explanation, not inherit

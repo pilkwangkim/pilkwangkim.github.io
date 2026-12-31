@@ -66,7 +66,7 @@ for (let trial = 0; trial < 120; trial++) {
     // Random downward perturbations preserve admissibility but need not be consistent.
     const hValues = back.map(h => Number.isFinite(h) ? h * random() : 0); hValues[map.goal] = 0;
     check(sameCost(runSearch(map, { movement, heuristic: baseH, hValues }).cost, exact), 'Admissible inconsistent heuristic with reopening');
-    for (const weight of [1.25, 2, 3]) {
+    for (const weight of [1.25, 2, 3, 5]) {
       const weighted = runSearch(map, { movement, heuristic: baseH, weight });
       check(!Number.isFinite(exact) ? !weighted.found : weighted.cost <= weight * exact + 1e-8, 'Weighted A* bounded suboptimality');
     }
@@ -106,6 +106,8 @@ for (const expression of ['window', 'g=1', 'Math.min(g,h)', 'g;h', 'g**h', 'g()'
 for (const expression of ['1/(g-g)', '1000000*1000000*1000000']) { assert.throws(() => parsePriority(expression)(2, 1)); assertions++; }
 check(priorityTests('g+h').every(x => x.optimal), 'g+h solves bounded examples optimally');
 check(priorityTests('h').some(x => !x.optimal), 'Tests expose greedy counterexample');
+assert.deepEqual(priorityTests('g+2*h').map(x => x.optimal), [true, true, true, true]); assertions++;
+assert.deepEqual(priorityTests('g+3*h').filter(x => !x.optimal).map(x => x.name), ['comparison']); assertions++;
 const figure = require('../assets/img/posts/2026-10-24-astar-from-scratch/figure-data.json');
 const comparison = makePreset('comparison');
 assert.deepEqual(comparison.cells, figure.grid.flatMap(row => [...row].map(cell => cell === '#' ? 0 : cell === '5' ? 5 : 1))); assertions++;
@@ -119,7 +121,7 @@ for (const algorithm of ['bfs', 'dijkstra', 'greedy', 'astar']) {
   assert.deepEqual(coordinates(result.expandedOrder), expected.expanded_nodes); assertions++;
   assert.deepEqual(coordinates(result.selectedOrder), expected.pop_order); assertions++;
 }
-for (const expected of figure.weighted_astar.filter(row => row.weight <= 3)) {
+for (const expected of figure.weighted_astar) {
   const result = runSearch(comparison, { algorithm: 'astar', weight: expected.weight });
   check(result.cost === expected.cost && result.expanded === expected.expanded && result.path.length - 1 === expected.steps, 'Figure 8 weighted costs and counts: ' + expected.weight);
   assert.deepEqual(coordinates(result.path), expected.path); assertions++;

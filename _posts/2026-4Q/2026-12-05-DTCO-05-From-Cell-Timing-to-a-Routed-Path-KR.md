@@ -48,9 +48,13 @@ published: true
 
 이번에는 커서 두 개를 **모두 A에** 놓습니다. 전원 전압의 20%에서 80%까지 올라가는 데 걸리는 시간을 여기서는 입력 **slew**로 정합니다. 따라서 $0.6\times20=12$ ps입니다. Y에서는 80%에서 20%까지 내려가는 시간을 재면 18.724 ps입니다. A에 신호가 도착한 시각에 더하는 건 propagation delay뿐입니다. Slew는 그 신호가 얼마나 가파르게 변하는지 나타냅니다. Y가 기준 전압을 지날 때는 이미 전압이 내려가고 있습니다. 그때부터 출력 전압이 내려가기 시작하는 게 아니죠.
 
+20 ps에 걸쳐 올라가는 파형은 1편과 같습니다. 입력이 바뀌기 전에 50 ps를 기다렸을 뿐입니다. 표에서 **12 ps, 5 fF**를 찾으면 같은 하강 delay 18.3958 ps와 출력 slew 18.7235 ps가 나옵니다. 앞의 20 ps는 입력이 처음부터 끝까지 올라가는 시간이고, 12 ps는 그중 가운데 구간만 잰 시간입니다.
+
 NAND에서는 어떻게 측정할까요? B를 high로 유지하면 A가 올라갈 때 Y가 방전됩니다. B를 low로 두면 A가 어떻게 바뀌든 Y는 high로 유지되니 측정할 delay가 없습니다. 어느 입력의 변화가 어느 출력의 변화로 이어질 수 있는지를 나타내는 게 **timing arc**입니다. Library에 해당 arc가 유효한 조건도 명시할 수 있습니다. 앞에서 본 NAND처럼 내부 node에 처음부터 쌓여 있던 전하량이 다르면 어느 입력이 바뀌었느냐에 따라 delay도 다를 수 있습니다.
 
 Inverter의 **출력이 내려갈** 때는 NMOS가 전하를 빼냅니다. 반대로 Y가 low인 상태에서 A를 내리면 PMOS가 전하를 공급해 출력이 올라갑니다. 입력 slew와 load가 같아도 이 두 과정에 걸리는 시간은 다를 수 있습니다. 조합 논리 회로의 delay 표에서 rise와 fall은 **출력** 전압이 변하는 방향을 가리킵니다.
+
+4편의 active-low 쓰기 요청에서는 enable을 high로 유지합니다. 요청을 보낼 때는 NAND의 `cell_fall`을, 해제할 때는 `cell_rise`를 읽습니다. 어떤 pin에 연결했는지도 확인하세요. Data 배선을 A에서 B로 옮겼다면 이제 B에서 시작하는 arc를 써야 합니다.
 
 ### Slew와 load를 따로 바꿔 가며 측정하는 이유
 
@@ -137,6 +141,24 @@ assert isclose(d, 22.3482) and isclose(s, 22.51105)
 
 </details>
 
+<details markdown="1">
+<summary>어떤 결과를 표에 넣을까? 측정값부터 확인하기</summary>
+
+위 deck을 ngspice 47에서 그대로 실행합니다. 회로와 20 ps 입력 ramp, delay를 재는 기준 전압 0.4 V는 고정합니다. 두 번째 실행에서는 `Cload`만 5에서 7 fF로 바꿉니다. 아래는 초 단위로 측정한 값입니다.
+
+| 측정값 (s) | 5 fF | 7 fF |
+|:--|--:|--:|
+| 입력 0.4 V | 6.00000e-11 | 6.00000e-11 |
+| 출력 0.4 V | 7.83958e-11 | 8.35777e-11 |
+| `tphl` | 1.83958e-11 | 2.35777e-11 |
+| `tf` | 1.87235e-11 | 2.62129e-11 |
+
+각 열에서 출력이 기준 전압을 지난 시각에서 입력이 지난 시각을 빼면 `tphl`입니다. 여기에 $10^{12}$을 곱하면 ps가 됩니다. 하강 delay 한도가 20 ps라면 18.3958 ps는 통과하고 23.5777 ps는 탈락합니다. 그래도 **두 값 모두 표에 넣습니다.** 두 경우 모두 정상적으로 측정한 값이기 때문입니다.
+
+다시 5 fF로 돌리고 종료 시각만 550에서 70 ps로 바꿔 보세요. 출력이 아직 기준 전압을 지나지 않아 두 측정 모두 `out of interval`로 끝납니다. 이 경우에는 표를 비워 둡니다. 시뮬레이션 시간을 늘리고 전압이 지나는 방향까지 확인한 뒤 값을 넣습니다. 종료 시각을 550 ps로 복구하고 두 step 설정을 0.025 ps로 절반씩 줄여도 두 측정값은 표시된 자릿수까지 같습니다. 다음에는 전체 ramp를 25 ps로, load를 6 fF로 정해 표 사이에서 보간한 값도 확인해 보세요.
+
+</details>
+
 ### 실제 library에서 delay와 slew 찾기
 
 [SKY130 inverter 데이터](https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_sc_hd/main/cells/inv/sky130_fd_sc_hd__inv_1__tt_025C_1v80.lib.json)에서 `cell_fall,del_1_7_7`을 찾아보세요. 두 축의 첫 값이 각각 0.01과 0.0005입니다. 무슨 뜻일까요?
@@ -148,11 +170,44 @@ Inverter 데이터로 돌아가서 `pin,Y` 아래의 `timing`을 찾아보세요
 A가 100 ps에 기준 전압을 지났다고 합시다. 위 조건이면 Y가 기준 전압을 지나는 시각은 114.3656 ps입니다. 배선이 이상적이라면 다음 cell의 입력 전압도 **같은 시각에 기준 전압을 지나면서 내려갑니다. 이때 slew는 7.8064 ps입니다.** Slew는 기준 전압 전후의 일정한 전압 구간을 지나는 데 걸린 시간이므로 도착 시각에 따로 더하지 않습니다.
 
 <details markdown="1">
-<summary>Delay와 slew만으로 알 수 없는 파형과 에너지</summary>
+<summary>전체 load가 같은데 전류가 다르면 NLDM과 CCS에서는 어떻게 계산할까?</summary>
 
-두 입력이 전원 전압의 20%, 50%, 80%를 각각 같은 시각에 통과해도 transistor의 threshold 부근에서 머무는 시간은 다를 수 있습니다. 배선의 여러 지점에 분포한 RC도 capacitor 하나와 다르게 동작할 수 있습니다. **Composite Current Source**(CCS) 모델은 시간에 따라 전류가 어떻게 변하는지 더 자세한 정보를 제공합니다. 이 정보로 driver와 배선의 상호작용을 계산합니다. 보통은 저장할 데이터가 늘고 계산량도 많아집니다. 관심 있는 조건에서 예측이 더 정확해졌는지는 transient 시뮬레이션과 비교해야 합니다. [Synopsys의 CCS 소개](https://news.synopsys.com/home?item=122791)를 참고하세요.
+1 V step 전원에 400 Ω의 driver 저항과 200 Ω의 배선 저항을 차례로 연결합니다. Driver pin에는 20 fF, receiver에는 5 fF를 놓습니다. 두 capacitor의 위치를 바꿔도 합은 25 fF입니다. 그런데 5 ps에 driver가 공급하는 전류는 처음에 1.497 mA였고, 위치를 바꾸니 1.264 mA입니다. 배선 끝의 전압도 각각 0.336 V와 0.279 V입니다. 배선 저항을 지나서 충전할 양이 달라지면 양쪽 파형이 모두 달라집니다.
 
-Power arc를 구하려면 **전원에서 cell로 들어가는** 전류를 기준으로 신호가 바뀌는 동안 공급 전력을 적분합니다. 정상 상태의 leakage에 해당하는 부분을 분리하고, 외부 load의 switching energy는 해당 library의 계산 기준에 맞게 처리해야 합니다. 그렇지 않으면 같은 load를 충전하는 데 쓴 에너지가 internal power와 net switching power 양쪽에 들어갈 수 있습니다. Leakage는 각 논리 상태를 유지한 채 따로 측정합니다. 앞의 공개 inverter 데이터에서도 internal power와 leakage 항목이 구분돼 있습니다.
+```python
+import numpy as np
+
+# kΩ, fF, ps, V. Node order: driver pin, receiver.
+G = np.array([[7.5, -5.0], [-5.0, 5.0]])
+for c in np.array([[20, 5], [5, 20]]):
+    rate, q = np.linalg.eigh(G / np.sqrt(np.outer(c, c)))
+    v = 1 - q @ ((q.T @ np.sqrt(c))*np.exp(-5*rate)) / np.sqrt(c)
+    print(c, (1-v[0])/0.4, "mA", v[1], "V")
+```
+
+4편과 같은 선형 RC 방정식을 푼 결과입니다. 전체 capacitance와 입력 slew만 같게 넣으면 표에서 두 회로를 구별할 수 없습니다. 그렇다고 NLDM을 쓸 때 배선 RC를 무시하는 건 아닙니다. 배선 RC를 이용해 driver에서 본 **effective capacitance**를 추정하고 각 receiver까지 신호가 어떻게 전달되는지도 계산할 수 있습니다. [OpenSTA의 delay 계산 방식](https://github.com/The-OpenROAD-Project/OpenSTA#delay-calculation)이 한 예입니다.
+
+**Composite Current Source**(CCS) 모델은 시간에 따른 driver 전류를 제공하므로 이 정보로 driver와 배선의 상호작용을 계산할 수 있습니다. 보통은 저장할 데이터와 계산량이 늘어납니다. 정확도가 얼마나 좋아지는지 알려면 두 회로 모두에서 각 pin의 기준 전압 통과 시각과 slew를 transistor 수준의 transient 시뮬레이션 결과와 비교해야 합니다. 위 RC 계산만으로는 그 차이를 알 수 없습니다. [Synopsys의 CCS 소개](https://news.synopsys.com/home?item=122791)를 참고하세요.
+
+</details>
+
+<details markdown="1">
+<summary>출력이 내려갈 때 power table에 왜 음수가 들어갈까?</summary>
+
+앞의 5 fF, 전체 ramp 20 ps 조건에서만 `.end` 앞에 다음 네 줄을 추가합니다. 첫 적분 구간은 Y가 내려갈 때, 두 번째는 올라갈 때입니다. 두 구간 모두 전압이 안정된 상태에서 시작해 다음 입력 변화 전에 끝납니다. Leakage가 크다면 논리 상태별로 정지 전류를 측정해 둡니다. 입력이 중간 전압을 지나는 시각을 전후로 각 상태에 해당하는 정지 전류를 빼고 적분합니다. 여기서는 leakage를 무시합니다.
+
+```text
+.measure tran qf INTEG i(Vdd) FROM=40p TO=270p
+.measure tran qr INTEG i(Vdd) FROM=310p TO=540p
+.measure tran ef PARAM='-0.8*qf - 1.6e-15'
+.measure tran er PARAM='-0.8*qr - 1.6e-15'
+```
+
+ngspice 47에서 구한 전류 적분값은 차례로 −2.31574e-18과 −4.00231e-15 C입니다. 전원이 전하를 내보낼 때 전류의 부호가 음수이므로 각각 −0.8 V를 곱합니다. 전원이 공급한 에너지는 출력이 내려갈 때 약 0.00185 fJ, 올라갈 때 약 3.20185 fJ입니다. 합하면 2편에서 구한 한 주기의 에너지 3.20370 fJ가 나옵니다.
+
+외부 load를 충전하는 데 든 $CV^2$을 두 번의 전압 변화에 절반씩 배분해 net switching 에너지로 잡습니다. 각 측정값에서 1.6 fJ씩 빼면 내부 에너지는 **−1.59815 fJ**와 **+1.60185 fJ**입니다. 출력이 내려갈 때 실제로 전원에서 공급한 에너지보다 더 큰 값을 뺐기 때문에 음수가 남습니다. 같은 방식으로 유효한 arc와 slew, load, PVT 조합마다 적분 구간을 조절해 표를 채웁니다. 전력을 추정할 때는 각 변화에 드는 에너지에 초당 발생 횟수를 곱합니다. 여기에 net switching 전력과 각 논리 상태에 머문 비율로 가중한 leakage 전력을 한 번씩 더합니다.
+
+공개된 SKY130 파일에서 TT, 25 °C, 1.8 V 조건의 `pin,Y` → `internal_power`를 찾아보세요. `related_pin`은 A입니다. 10 ps, 0.5 fF에서 `fall_power,power_outputs_1`과 `rise_power,power_outputs_1`의 첫 값은 −0.0020153과 +0.0077341입니다. [OpenSTA에서 에너지 단위를 정할 때는](https://github.com/The-OpenROAD-Project/OpenSTA/blob/6e95d93a44f7c46bb572933f5e2f8a624135820b/liberty/LibertyReader.cc#L701-L706) 전압 단위의 제곱에 capacitance 단위를 곱합니다. 여기서는 1 V의 제곱에 1 pF를 곱하므로 1 pJ입니다. 따라서 두 변화에 든 내부 에너지의 합은 $-2.0153+7.7341=5.7188$ fJ입니다. 공통 설정에서 `switching_power_split_model`은 true입니다. A가 high일 때와 low일 때의 `leakage_power`는 별도로 기록하며 단위는 nW입니다.
 
 </details>
 
@@ -167,7 +222,15 @@ Power arc를 구하려면 **전원에서 cell로 들어가는** 전류를 기준
 
 </details>
 
-이번에는 15 ps, 6 fF 조건에서 배선까지 고려해 봅시다. A가 60 ps에 기준 전압을 지나면 Y에서는 82.3482 ps에 같은 전압을 지납니다. 출력 slew는 22.5111 ps입니다. 배선 모델로 계산했더니 다음 입력에서는 기준 전압을 4 ps 늦게 지나고 slew는 26 ps로 늘었다고 합시다. 그러면 다음 gate의 입력 도착 시각은 **86.3482 ps**이고 표의 입력 slew 자리에 넣을 값은 **26 ps**입니다. 도착 시각을 계산할 때 cell delay와 배선 delay는 한 번씩 더했고 slew는 어느 쪽도 더하지 않았습니다.
+이번에는 **15 ps, 6 fF** 조건을 pin별로 정리해 봅시다. A가 60 ps에 기준 전압을 지나고, 배선을 지나면서 도착 시각은 4 ps 늦어지고 slew는 26 ps로 늘어난다고 가정합니다.
+
+| Pin | Increment (ps) | 도착 시각 (ps) | Slew (ps) |
+|:--|--:|--:|--:|
+| Inverter A ↑ | 입력 | 60 | 15 |
+| Inverter Y ↓ | 22.3482 | 82.3482 | 22.5111 |
+| 다음 입력 ↓ | 4 | **86.3482** | **26** |
+
+도착 시각을 위에서 아래로 읽다가 마지막 행에서 오른쪽을 보세요. 다음 cell의 입력 도착 시각은 **86.3482 ps**이고 표의 입력 slew 자리에 넣을 값은 **26 ps**입니다. Slew는 어느 쪽도 도착 시각에 더하지 않습니다.
 
 같은 방식으로 경로 끝에 신호가 도착할 시각을 구할 수 있습니다. 300 ps마다 새 결과를 저장할 수 있을지 판단하려면 언제부터 시간을 재고 언제까지 결과가 나와야 하는지도 알아야 합니다. 그뿐 아니라 새 결과가 너무 일찍 도착해서 이전 값을 바꿔 버리지는 않는지도 확인해야 합니다.
 
@@ -263,6 +326,8 @@ Flip-flop library에는 setup과 hold 조건이 들어 있습니다. 데이터�
 
 PVT corner로 기본 동작 조건을 정해도 같은 chip 안에서 경로별로 특성이 달라질 수 있습니다. 이 차이를 고려하는 것이 **on-chip variation**(OCV) 분석입니다. 간단한 방법은 빠른 경우와 느린 경우에 delay에 곱하는 계수를 다르게 두는 것입니다. Advanced OCV에서는 경로에 포함된 논리 단계 수나 거리에 따라 이 계수를 달리 적용할 수 있습니다. Parametric OCV에서는 편차의 통계 정보를 활용합니다. [Liberty Variation Format](https://news.synopsys.com/2014-09-30-Synopsys-Announces-New-Additions-to-Liberty-to-Significantly-Speed-up-Timing-Closure)은 이런 정보를 전달하는 형식입니다. Skew 하나와 두 가지 여유 시간만으로는 이런 편차까지 고려한 clock 분석을 대신할 수 없습니다.
 
+Level 1 모델에서 변수 하나만 바꿔 봅시다. 3편처럼 NMOS의 KP를 200에서 250 µA/V²로 올립니다. 12 ps, 5 fF에서 같은 arc를 ngspice 47로 다시 측정하면 하강 delay는 18.3958에서 15.8026 ps로, 출력 slew는 18.7235에서 14.9970 ps로 줄어듭니다. 늦은 경로에서 이 delay만 바뀐다면 setup slack은 −20에서 −17.4068 ps로 늘어납니다. 경로 전체를 다시 계산할 때는 바뀐 slew도 다음 단에 넘겨야 합니다. KP를 이렇게 바꾼 건 영향을 알아보기 위해서입니다. 이 값이 나올 확률까지 정한 건 아닙니다. 실제 편차를 예측하려면 소자 간 상관관계를 유지한 공정 표본마다 같은 arc를 측정하고, 그 통계량이나 corner별 특성을 timing 분석에 반영해야 합니다.
+
 </details>
 
 ### Clock이 도착하는 시각을 조정하면 두 문제를 해결할 수 있을까?
@@ -333,6 +398,8 @@ NAND에 U1, inverter에 U2라는 이름을 붙이겠습니다. U1/Y는 U1의 Y p
 
 [Global routing](https://openroad.readthedocs.io/en/latest/main/openroad/grt/README.html)은 각 구역에 배선이 얼마나 들어가는지 고려해 대략적인 경로를 정합니다. [Detailed routing](https://openroad.readthedocs.io/en/latest/main/openroad/drt/README.html)에서는 실제로 쓸 track과 via를 선택하고 pin까지 연결합니다. 구역 전체로는 여유가 있어도 특정 pin에 규칙을 지키면서 연결할 방법이 없을 수 있습니다.
 
+U2를 register 쪽으로 한 칸 옮겨 봅시다. 입력 쪽 거리는 2칸에서 3칸으로 늘고 출력 쪽은 5칸에서 4칸으로 줄면 합은 여전히 7칸입니다. 옮길 자리에 이미 다른 cell이 있으면 이 안은 제외합니다. 새로 입력 배선이 지나갈 구간에 빈 track이 없다면 출력 배선이 짧아진 것만 보지 말고 얼마나 우회해야 하는지부터 따져야 합니다. 배치와 배선이 가능하다면 달라진 load와 실제 clock tree를 반영해 timing을 다시 계산합니다. 가장 빡빡한 조건에 여유가 생기면서 hold나 배선에 새 문제가 없을 때만 U2를 옮깁니다.
+
 ### Cell 면적을 줄여도 block 크기는 그대로일 수 있습니다
 
 새 library를 쓰니 cell 면적의 합이 10% 줄었다고 합시다. 이제 block 전체도 줄이면 일부 배선은 더 짧아질 겁니다. 그런데 배선을 나란히 놓을 자리는 충분할까요?
@@ -382,11 +449,15 @@ U1/Y와 U2/A 사이의 배선을 다시 봅시다. Netlist를 읽으면 두 pin�
 
 Layout 도형과 공정 정보로 이런 parasitic 성분을 계산하는 작업이 **extraction**입니다. 이렇게 구한 저항과 capacitor가 각 net에 어떻게 연결돼 있는지 **SPEF** 파일에 기록합니다. 이제 timing 분석 도구는 U1/Y에서 출발한 신호가 U2/A에 도착할 때까지 파형이 어떻게 변하는지 계산할 수 있습니다. Cell 내부의 전체 layout과 최상위 배선 등을 합친 도형은 흔히 **GDSII**로 저장합니다.
 
+Pin마다 **이 성분을 이미 어느 모델에 넣었는지** 확인하세요. Cell 내부의 drain contact를 포함해 Liberty arc를 측정했다면 같은 저항을 외부 net에 또 넣지 않습니다. Receiver의 입력 capacitance도 library에서 가져오는지, 배선에서 추출한 값에 포함됐는지 확인하고 한 번만 반영합니다.
+
 최종 layout을 확인할 때 서로 다른 두 가지 검사가 필요합니다. **Design rule checking**(DRC)은 배선 폭과 간격 등 도형이 설계 규칙에 맞는지 확인합니다. **Layout versus schematic**(LVS)은 layout에서 추출한 소자와 연결 관계를 원래 의도한 회로와 대조합니다. 배선 간격은 잘 지켰지만 다른 pin에 연결했다면 간격 검사는 통과해도 LVS에서 문제가 됩니다. 두 검사 모두 통과해도 원하는 clock 주기로 동작한다는 뜻은 아닙니다.
 
 {% include dtco/diagram.html unit="16" panel="3" %}
 
 Timing report에서 경로 하나를 골라 위에서부터 읽어 보세요. 보고서에 따라 각 구간에 걸린 시간인 **increment**와 그때까지의 시간을 누적한 **arrival time**을 나란히 보여 줍니다. NAND의 입력에서 U1/Y까지 걸린 시간은 cell delay이고, U1/Y에서 U2/A까지 걸린 시간은 배선 delay입니다. 누적된 시각만 나와 있다면 **같은 경로에서** 두 pin의 도착 시각을 빼면 됩니다. 누적값들을 다시 더하면 같은 구간을 여러 번 세게 됩니다.
+
+예를 들어 U1/B가 high인 상태에서 60 ps에 U1/A가 올라갔다고 합시다. NAND의 increment가 30 ps라면 U1/Y의 도착 시각은 90 ps입니다. U2/A가 94 ps에 내려갔다면 이 net의 increment는 4 ps입니다. 다음 arc는 U2/A에서 시작해서 U2/Y가 올라갈 때 끝납니다.
 
 어느 구간에서 시간이 더 걸렸나요? Load가 커지면 배선뿐 아니라 U1 자체도 느려질 수 있습니다. 배선이 메모리를 빙 돌아간다면 cell의 위치와 배선 경로부터 확인합니다. 배선은 짧은데 U1이 예상보다 훨씬 많은 입력을 구동한다면 netlist와 load를 확인합니다. 정작 보고서에 이 net의 parasitic 정보가 없다면 timing 분석에 쓴 데이터와 SPEF에서 이름이 일치하는지부터 살펴야 합니다. 원인에 따라 고쳐야 하는 부분도 다릅니다.
 
@@ -412,7 +483,7 @@ Timing report에서 경로 하나를 골라 위에서부터 읽어 보세요. �
 <details markdown="1">
 <summary>직접 실행하고 보고서에 쓰인 파일 확인하기</summary>
 
-필요한 도구를 설치하고 설정을 마쳤다면 ORFS 저장소의 최상위 디렉터리에서 시작하세요.
+필요한 도구를 설치하고 설정을 마쳤다면 ORFS 저장소의 최상위 디렉터리에서 시작하세요. 8.0 ns 조건으로 실행하려면 위에서 본 버전과 제약 조건부터 확인합니다.
 
 ```bash
 git rev-parse HEAD
@@ -423,12 +494,15 @@ make gui_final DESIGN_CONFIG=./designs/sky130hd/ibex/config.mk
 
 GUI의 Tcl 콘솔에서 아래 명령을 실행해 보세요.
 
-첫 번째 명령은 설계 면적을 보여 줍니다. 이어지는 두 명령으로는 timing을 확인합니다. Worst slack은 가장 여유가 적은 곳이 기준에서 얼마나 벗어났는지 알려 주고, TNS에는 다른 endpoint에서 발생한 위반도 반영됩니다. Setup과 hold를 모두 통과했다고 판단하기 전에 각각 어떤 조건을 검사한 보고서인지 확인하세요. 마지막 명령은 신호가 얼마나 자주 바뀌는지를 바탕으로 전력을 추정합니다.
+면적을 확인한 뒤 max와 min을 나눠 worst slack을 비교합니다. 개별 경로의 increment를 읽을 때는 [ORFS가 보고서에 넣는 항목](https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/e678204a75ca9935bc466dc7c4488b853e5e019f/flow/scripts/report_metrics.tcl)을 그대로 써 보세요. 전력 추정값은 현재 불러온 회로에 적용한 activity에 따라 달라집니다.
 
 ```tcl
 report_design_area
-report_worst_slack
+report_worst_slack -max
+report_worst_slack -min
 report_tns
+report_checks -path_delay max -fields {slew cap input net fanout} -digits 4
+report_checks -path_delay min -fields {slew cap input net fanout} -digits 4
 report_power
 ```
 
@@ -445,12 +519,60 @@ report_power
 
 </details>
 
+### 배선 오류가 없어도 timing을 만족하지 못한 사례
+
+SKY130 HD의 `base` 조건으로 실행한 [Ibex 결과 파일](https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/759a184520a7efa5720a27066436fd9ec8d458e2/flow/designs/sky130hd/ibex/metadata-base-ok.json)을 열어 보세요. ORFS에서 공개한 2025-02-14 실행 기록이며 OpenROAD 버전은 `v2.0-19022-g05f3fd926`입니다. 기록된 clock 주기와 [당시 저장소의 SDC](https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/759a184520a7efa5720a27066436fd9ec8d458e2/flow/designs/sky130hd/ibex/constraint.sdc)는 모두 **10.0 ns**입니다. 앞의 8.0 ns와는 다른 조건입니다. 링크의 버전으로 결과 파일은 찾을 수 있지만 실행에 쓴 script의 정확한 commit은 기록에 남아 있지 않습니다.
+
+| 보고서 항목 | 실행 결과 |
+|:--|--:|
+| 최종 instance 면적 | 184,431 µm² |
+| Core / die 면적 | 300,280 / 304,549 µm² |
+| 최악의 setup slack / setup TNS | −1.29703 / −251.904 ns |
+| Setup / hold 위반 수 | 931 / 0 |
+| 최종 상세 배선 DRC 오류 수 | 0 |
+| 전체 전력 추정값 | 121.607 mW |
+
+Instance 면적을 core 면적으로 나누면 utilization은 약 61.42%입니다. 배선 오류가 하나도 없는데도 **가장 늦은 경로는 setup 기준을 약 1.30 ns 넘겼습니다.** Hold 위반이 없다는 것만으로는 최소 여유 시간이 얼마인지 알 수 없습니다. 최종 DRC 오류 수만 보고 배선이 가장 많이 몰린 곳의 혼잡도를 알 수도 없습니다.
+
+<details markdown="1">
+<summary>공개된 실행 기록에서 항목과 전력 단위, 계산 조건 확인하기</summary>
+
+`finish__design__instance__area`, `finish__timing__setup__ws`, `detailedroute__route__drc_errors`를 찾아보세요. 배선 오류는 뒤에 반복 횟수가 붙은 중간값이 아니라 최종값을 읽습니다. 혼잡도를 확인하려면 이 실행에서 생성한 global routing 보고서가 필요합니다.
+
+[당시 저장소의 공정 설정](https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/759a184520a7efa5720a27066436fd9ec8d458e2/flow/platforms/sky130hd/config.mk)에는 TT, 25 °C, 1.8 V와 OpenRCX 규칙이 지정돼 있습니다. 이 규칙을 쓰면 [최종 보고서를 만드는 script](https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/759a184520a7efa5720a27066436fd9ec8d458e2/flow/scripts/final_report.tcl)에서 배선 RC를 추출한 뒤 `6_final.spef`를 다시 읽습니다. 여기까지는 설정에서 확인한 내용입니다. 실제로 몇 개 net에 RC를 반영했는지, activity를 어디에서 얻었는지, 어떤 workload를 썼는지는 결과 요약만으로 알 수 없습니다.
+
+`finish__power__total`에 공정 설정의 `1nW`를 곱하지 않는 이유는 뭘까요? [OpenROAD의 기록 코드](https://github.com/The-OpenROAD-Project/OpenROAD/blob/05f3fd926b4c5c1d69672c5922a3fd04cbc99d1a/src/Metrics.tcl#L143-L164)를 보면 `design_power`가 반환한 값을 그대로 저장합니다. [OpenSTA가 이 값을 표시하는 단위는 W입니다](https://github.com/The-OpenROAD-Project/OpenSTA/blob/6e95d93a44f7c46bb572933f5e2f8a624135820b/power/Power.tcl#L83-L94). 내부 전력 0.0546336 W, switching 전력 0.0669734 W, leakage 전력 7.62946e-08 W를 더하면 보고서 자릿수로 0.121607 W입니다. 이 값만으로는 명령어 하나를 처리할 때 드는 에너지를 알 수 없습니다.
+
+</details>
+
+<details markdown="1">
+<summary>별도로 공개된 timing report에서 경로 하나를 끝까지 읽기</summary>
+
+Ibex 요약 파일에는 pin별 도착 시각이 없습니다. [ORFS의 setup 위반 수정 예제](https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/blob/e678204a75ca9935bc466dc7c4488b853e5e019f/docs/tutorials/FlowTutorial.md#L1330-L1395)에는 **Nangate45**의 slow corner에서 구한 max 경로가 나옵니다. Clock은 이상적이고 metal3의 RC는 배치를 바탕으로 추정했습니다. 시작점은 `r1`, 끝점은 `r2`입니다. 수정 전 경로의 마지막 부분을 ns 단위로 읽어 봅시다.
+
+| Pin | Increment | 도착 시각 |
+|:--|--:|--:|
+| `r1/Q` | 0.835 | 0.835 |
+| `u5/A`까지 중간 gate와 배선 | 0.559 | 1.394 |
+| `u5/Z` | 0.367 | 1.761 |
+| `r2/D` | 0.048 | 1.809 |
+
+중간에 묶은 구간은 보고서에 표시된 두 도착 시각의 차이로 계산했습니다. 마지막 buffer에서 0.367 ns, 마지막 배선에서 0.048 ns가 걸립니다. Clock 주기 0.300 ns에서 library의 setup 시간 0.155 ns를 빼면 required time은 0.145 ns입니다. 따라서 slack은 $0.145-1.809=-1.664$ ns입니다. 튜토리얼에서 수정 후 통과한 결과를 보면 clock 주기도 달라졌습니다. Slack이 늘어난 이유를 buffer 변경만으로 설명할 수는 없습니다.
+
+</details>
+
 **공정을 바꾼 뒤 합성부터 다시 해도 공정한 비교일까요?**
 
 <details markdown="1">
 <summary>무엇을 비교하려는지에 따라 달라집니다</summary>
 
-새 공정에서도 쓸 수 있는 netlist와 배치, 배선을 고정하면 전기적 모델이 달라진 영향만 따로 보기 좋습니다. 기존 layout이 새 공정에서도 규칙을 만족해야 합니다. 반면 같은 설계 조건에서 합성부터 배치와 배선까지 다시 하면 새 library를 활용해 도구가 어떤 회로를 만들어 낼 수 있는지 알 수 있습니다. 가능하다면 두 결과를 함께 제시하세요. Netlist가 바뀌면 앞에서 core 크기를 제한했던 그 단면을 지나는 배선 수도 달라질 수 있습니다.
+기능과 workload, timing 제약, 면적 한도를 같게 두고 세 가지로 나눠 비교합니다.
+
+1. **배선 고정.** Site와 rail, pin이 맞고 설계 규칙도 지키는지 확인합니다. 외부 배선 저항만 달라졌다면 배선의 parasitic 성분을 갱신하고 timing과 전력을 다시 계산합니다. Cell 자체와 PVT가 그대로라면 기존 표를 다시 쓸 수 있지만 표에서 읽을 위치는 달라질 수 있습니다.
+2. **합성한 netlist는 고정하고 배치와 배선만 변경.** Instance와 연결 관계를 유지하려면 cell 추가와 크기 변경을 막아야 합니다. Clock tree도 고정할지 정해 둡니다. 배치와 배선을 다시 하고 RC를 추출하면 같은 cell의 위치를 바꿨을 때 얼마나 달라지는지 알 수 있습니다.
+3. **합성부터 배치와 배선까지 다시 실행.** 어떤 cell로 구현할지도 다시 정합니다. Cell이 바뀌면 core 크기를 결정한 단면을 지나는 배선 수도 달라질 수 있습니다.
+
+Contact 저항처럼 cell 안의 특성이 바뀌었다면 세 경우 모두 소자 모델이나 cell 내부에서 추출한 회로 중 한 곳만 수정하고 영향받는 arc를 다시 측정해야 합니다. Pin 위치까지 바뀌면 배선을 고정한 비교는 불가능할 수 있습니다.
 
 </details>
 

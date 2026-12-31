@@ -189,6 +189,44 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
       +sub(427,468,'sC','p',violet,20,' + C','L'));
   }
   const delay=(s,cl,rw)=>Math.LN2*(4*(3+2*s)+rw*(2*s+1)+4*(1+cl/s));
+  // Only the first inverter and the wire change models (ps, kΩ, fF).
+  function twoNode(s,cl,rw){
+    const near=2,far=1+2*s;
+    const a=4*(near+far)+rw*far,b=4*rw*near*far;
+    const h=(a+Math.sqrt(a*a-4*b))/2,l=b/h;
+    let lo=0,hi=10*h;
+    for(let i=0;i<60;i++){
+      const t=(lo+hi)/2;
+      if((h*Math.exp(-t/h)-l*Math.exp(-t/l))/(h-l)>.5)lo=t;
+      else hi=t;
+    }
+    return (lo+hi)/2+Math.LN2*4*(1+cl/s);
+  }
+  function budgetPlot(rows){
+    // Offset vertically so both marks are readable even far from zero.
+    const X=v=>245+162*Math.asinh(v/.05)/Math.asinh(20/.05);
+    let b=heading(14,28,'Time left at 44 ps (ps)')
+      +text(546,28,'Expanded near zero',20,muted,'end')
+      +circle(88,61,7,paper,ink,3)+text(104,68,'One pole',21,ink,'start')
+      +circle(268,61,7,ink)+text(284,68,'Two nodes',21,ink,'start')
+      +rect(73,90,172,166,'#fbeaf0','none')+rect(245,90,172,166,'#e7f1fa','none');
+    for(const v of [-20,-1,-.1,0,.1,1,20]){
+      b+=line(X(v),90,X(v),256,v?grid:ink,v?1.5:2.5)
+        +text(X(v),281,String(v).replace('-','−'),20,ink);
+    }
+    rows.forEach(({size,slack},i)=>{
+      const y=130+86*i;
+      b+=text(36,y+7,'X'+size,23,ink,'middle',650)
+        +line(73,y,417,y,muted,1,'3 5')
+        +line(X(slack[0]),y-17,X(slack[1]),y+17,ink,2.8);
+      slack.forEach((v,j)=>{
+        const col=v<0?red:blue,cy=y-17+j*34;
+        b+=circle(X(v),cy,8,j?col:paper,col,3)
+          +text(533,cy+7,(v<0?'−':'+')+Math.abs(v).toFixed(3),22,col,'end',650);
+      });
+    });
+    return svg(325,b+text(159,313,'Late',22,red,'middle',650)+text(331,313,'Pass',22,blue,'middle',650));
+  }
   const diff=(cl,rw)=>delay(3,cl,rw)-delay(2,cl,rw);
   function sizeCross(rw=.6,load=null){
     const s=[{name:'1 kΩ',color:blue,points:curve(4,20,x=>diff(x,1))},
@@ -212,7 +250,7 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
        caption:['Below zero, X3 wins. In the shaded interval from 13.8 to 15 fF the choice of wire changes the preferred size. The dots mark ties.','0 아래에서는 X3가 더 빠릅니다. 색칠한 13.8~15 fF 구간에서 배선 저항을 바꾸면 순위가 뒤집힙니다. 두 점에서는 각각 X2와 X3의 delay가 같습니다.'],draw:()=>sizeCross()}
     ],
     title:['What should drive the last load?','마지막 gate의 크기는 얼마가 좋을까요?'],
-    lead:['Shading shows the range of delays across all settings. Compare the original 1 kΩ wire with your selection. Pass and Late refer to the selected wire and the 44 ps budget. A negative X3 − X2 means X3 is faster.','옅은 음영은 load와 배선 저항에 따라 delay가 달라지는 범위입니다. 기존 배선(1 kΩ)과 선택한 배선을 비교해 보세요. 선택한 배선으로 44 ps 안에 신호를 전달하면 Pass, 늦으면 Late로 표시합니다. X3 − X2가 음수이면 X3가 더 빠릅니다.'],
+    lead:['The top plot compares two estimates of time left: 44 ps minus delay. A pair straddling zero means the models disagree on passing. The other plots use only the one-pole estimate. The shaded band spans the sweep.','맨 위 그래프는 44 ps에서 delay를 뺀 값입니다. 두 점이 0을 사이에 두고 갈리면 어느 모델로 계산하느냐에 따라 통과 여부가 달라집니다. 아래 그래프들은 한 개의 지수함수로 근사한 결과입니다. 음영은 설정에 따른 delay 범위입니다.'],
     controls:[['c','Final load','최종 load',4,20,.1,14,'fF'],['r','Wire resistance','배선 저항',.2,1.4,.05,.6,'kΩ']],
     render:(v,ko)=>{
       const points=(r,c=v.c)=>[1,2,3,4].map(x=>[x,delay(x,c,r)]);
@@ -232,7 +270,11 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
       // Classify the actual delays, not their rounded labels or coordinates.
       const timing=(X,Y,bottom)=>points(v.r).map(([x,t])=>
         text(X(x),bottom+57,t<=44?'Pass':'Late',21,t<=44?blue:red,'middle',650)).join('');
-      return {charts:[plot({x:[1,4],y:range,yticks:[25,35,45,55,65,75],height:376,xticks:[1,2,3,4],ylabel:'Path delay (ps) by receiver size',annotate:timing,series:[
+      const rows=[2,3].map(size=>({size,slack:[delay,twoNode].map(fn=>44-fn(size,v.c,v.r))}));
+      const flips=rows.filter(({slack:[a,b]})=>(a>=0)!==(b>=0)).map(r=>'X'+r.size).join(', ');
+      const verdict=flips?(ko?flips+': 모델에 따라 통과 여부가 달라집니다. ':flips+': the models disagree on passing. '):
+        (ko?'X2와 X3 모두 모델을 바꿔도 판정은 같습니다. ':'Both models give the same verdict for each size. ');
+      return {charts:[budgetPlot(rows),plot({x:[1,4],y:range,yticks:[25,35,45,55,65,75],height:376,xticks:[1,2,3,4],ylabel:'One pole: delay by size (ps)',annotate:timing,series:[
         {points:[...points(1.4,20),...points(.2,4).reverse()],closed:true,shade:'#e8f1f8',width:0},
         {name:'Original',points:points(1),dots:true,color:blue},{name:'Selected wire',points:points(v.r),dots:true,color:orange,dash:'7 4'},
         {points:[[1,44],[4,44]],name:'44 ps budget',color:red,dash:'4 4',width:1.8},
@@ -240,8 +282,8 @@ module.exports = ({svg,plot,difference,line,arrow,rect,circle,path,text,curve,po
         ...[1,2,3,4].map(x=>({color:violet,width:3,points:[[x,delay(x,v.c,1)],[x,delay(x,v.c,v.r)]]}))],
         dots:ties.map(([x,y])=>({x,y,color:red,r:7}))}),sizeCross(v.r,v.c),compare],
         readout:ties.map(([x])=>'X'+x).join(' = ')+' : '+best[1].toFixed(3)+' ps, X3 − X2 : '+(Math.abs(delta)<1e-9?0:delta).toFixed(3)+' ps',
-        note:change+(ko?' Load가 '+cross+' fF이면 X2와 X3의 delay가 같고, 이보다 크면 X3가 X2보다 빠릅니다.':
-          ' X2 and X3 tie at '+cross+' fF. Above that load X3 is faster than X2.')};
+        note:verdict+change+(ko?' 지수함수 하나로 근사한 X2와 X3의 delay는 load가 '+cross+' fF일 때 같습니다. 이보다 크면 X3가 더 빠릅니다.':
+          ' With one pole X2 and X3 tie at '+cross+' fF. Above that load X3 is faster than X2.')};
     }
   };
 

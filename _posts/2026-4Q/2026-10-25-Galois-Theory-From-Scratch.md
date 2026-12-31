@@ -12,7 +12,7 @@ lang: en
 translation_key: galois-theory-from-scratch
 image:
   path: /assets/img/posts/2026-10-25-galois-from-scratch/cover-galois.png
-  alt: "A graph connecting 60 transformations of the roots of a fifth-degree equation. The adjacent equations identify the transformation structure that prevents a formula using arithmetic and root extractions."
+  alt: "Each point represents one of the 60 even permutations of five roots, half of the 120 possible arrangements. Lines connect arrangements related by one of two fixed moves."
   width: 1600
   height: 900
   fit: contain
@@ -33,6 +33,8 @@ The square-root term $\sqrt{b^2-4ac}$ is a **radical**. The same name covers cub
 Cubic and quartic equations also have formulas involving arithmetic and radicals. For degree five, something changes. It is not merely that the corresponding expression becomes too long: some quintics have roots that no finite expression of that kind can represent.
 
 Yet their roots exist, and a computer can approximate them. The difference is between **finding a number to a chosen accuracy** and **expressing that number using a prescribed collection of exact operations**.
+
+Compare $x^5-2=0$ with $x^5-5x+1=0$. For the first, any fifth root of $2$ is an exact solution. For the second, even one root is beyond the reach of radicals starting from rational numbers. Both equations have five distinct roots. What can distinguish them if the degree alone cannot?
 
 The answer depends on **which exchanges of the roots preserve their arithmetic relationships**. For $x^2-2=0$, exchanging $\sqrt2$ and $-\sqrt2$ preserves each root's square $2$, their sum $0$, and their product $-2$. In general, every addition-and-multiplication relation determined by the coefficients must survive, not just one selected equation. The allowed transformations form the **Galois group**. The structure obtained by composing these transformations determines whether the roots can be expressed using arithmetic and radicals.
 
@@ -294,20 +296,22 @@ $$
 \tag{10}
 $$
 
-An **$m$-th root of unity** is a number $z$ satisfying $z^m=1$. A **primitive** root $\zeta_m$ has $m$ distinct powers $1,\zeta_m,\ldots,\zeta_m^{m-1}$, giving all the roots of that equation. The number $\omega$ above is a primitive cube root of unity.
+An **$m$-th root of unity** is a number $z$ satisfying $z^m=1$. Choose a root $\zeta_m$ whose $m$ powers $1,\zeta_m,\ldots,\zeta_m^{m-1}$ are all distinct. These powers account for every solution of $z^m=1$. We call $\zeta_m$ a **primitive $m$-th root of unity**. The number $\omega$ above is a primitive cube root of unity.
 
-For example, the fourth roots of unity are $1,i,-1,-i$. The powers of $i$ produce all four, so $i$ is primitive. The number $-1$ also satisfies $(-1)^4=1$, but its powers only alternate between $1$ and $-1$, so it is not primitive. Multiplying a root by these factors gives the different possible choices of a radical: if $\beta^m=a$ with $a\ne0$, then the $m$ roots are $\beta\zeta_m^k$, for $k=0,\ldots,m-1$.
+For example, the fourth roots of unity are $1,i,-1,-i$. The powers of $i$ produce all four, so $i$ is a primitive fourth root of unity. The number $-1$ also satisfies $(-1)^4=1$, but its powers only alternate between $1$ and $-1$.
+
+How does this help with $x^m=a$? Suppose $a\ne0$ and we know one root $\beta$. For any other root $x$, the ratio satisfies $(x/\beta)^m=1$. Conversely, multiplying $\beta$ by any $m$-th root of unity gives a root of $x^m=a$. With a **primitive** $\zeta_m$, the list $\beta\zeta_m^k$ for $k=0,\ldots,m-1$ gives all $m$ roots without repetition.
 
 <details markdown="1">
 <summary>Roots of unity as equally spaced points on a circle</summary>
 
-The **complex plane** represents $a+bi$ by the point $(a,b)$. The fourth roots $1,i,-1,-i$ are the four points $(1,0),(0,1),(-1,0),(0,-1)$. Multiplying by $i$ rotates each point a quarter turn, so four multiplications return to $1$.
+The **complex plane** represents $a+bi$ by the point $(a,b)$. The fourth roots $1,i,-1,-i$ are the four points $(1,0),(0,1),(-1,0),(0,-1)$. Multiplying by $i$ rotates each point a quarter turn, so four multiplications return each point to its own starting position.
 
 More generally, $e^{i\theta}$ denotes the point $\cos\theta+i\sin\theta$ on the unit circle. Multiplication adds the angles, as follows from the sine and cosine addition formulas. Choosing $\zeta_m=e^{2\pi i/m}$ gives a rotation by $1/m$ of a full turn. Its first $m$ powers visit $m$ distinct, equally spaced points and the next returns to $1$. For $m=3$, this gives $\omega=-1/2+i\sqrt3/2$, the number in (10).
 
 </details>
 
-Every element of $\mathbb Q(\alpha)$ is real, but the last two roots are nonreal. The **splitting field** is the smallest field containing the base field and every root. Here it is
+Every element of $\mathbb Q(\alpha)$ is real, so the last two roots are missing. What is the smallest addition that gives us all three? Adjoin $\omega$ and multiply. Conversely, any field containing all three roots must already contain $\omega$: divide the second root by the first to get $(\omega\alpha)/\alpha=\omega$. This is why the **splitting field**, the smallest field containing the base field and every root, is
 
 $$
 L=\mathbb Q(\alpha,\omega).
@@ -318,7 +322,7 @@ The first step has degree $3$. The second has degree $2$: $\omega$ satisfies $x^
 
 The difference between the quadratic and cubic examples concerns **normality**. An extension is **normal** if every irreducible polynomial over the base field that has one root in the extension has all its roots there. The requirement concerns all such polynomials, not just a single chosen equation. In $\mathbb Q(\sqrt2)$, every irrational element $a+b\sqrt2$ has minimal polynomial $(x-a)^2-2b^2$; its other root $a-b\sqrt2$ is in the same field. Rational elements have degree-$1$ minimal polynomials, so they have no missing partner either. This extension is therefore normal. In the cubic example, $x^3-2$ itself witnesses the failure: it has a root in $\mathbb Q(\sqrt[3]2)$ but its other two roots are missing.
 
-A **repeated root** is a root appearing more than once as a factor: for example, $(x-1)^2$ has the root $1$ twice. An extension is **separable** if each element's minimal polynomial has no repeated roots. A finite extension that is both normal and separable is a **Galois extension**. Over $\mathbb Q$, separability is automatic: for example, the minimal polynomials $x^2-2$ and $x^3-2$ have distinct roots. The reason is that $\mathbb Q$ has **characteristic zero**: repeatedly adding $1$ never gives $0$. The derivative argument below proves why this property excludes repeated roots in irreducible polynomials. Thus the splitting fields above are Galois extensions; the normality condition is why collecting all roots matters.
+A **repeated root** is one whose linear factor occurs more than once: for example, $(x-1)^2$ has the root $1$ twice. An extension is **separable** if each element's minimal polynomial has no repeated roots. A finite extension that is both normal and separable is a **Galois extension**. Over $\mathbb Q$, separability is automatic: for example, the minimal polynomials $x^2-2$ and $x^3-2$ have distinct roots. The reason is that $\mathbb Q$ has **characteristic zero**: repeatedly adding $1$ never gives $0$. The derivative argument below proves why this property excludes repeated roots in irreducible polynomials. Thus the splitting fields above are Galois extensions; the normality condition is why collecting all roots matters.
 
 <details markdown="1">
 <summary>Precise definitions of normal and separable, and why separability holds over Q</summary>
@@ -337,6 +341,8 @@ For example, $x^2-2$ and its derivative $2x$ have no common root: a common root 
 </details>
 
 A splitting field of a polynomial over $\mathbb Q$ is a finite Galois extension. If the polynomial itself has repeated factors, use its distinct irreducible factors; its splitting field is unchanged.
+
+Now imagine exchanging the last two roots while leaving the first alone. The ratio we just computed changes from $\omega$ to $\omega^2$. Is that a problem? Only if $\omega$ was supposed to stay fixed. To decide what we may exchange, we need to specify both the arithmetic rules and the numbers that must not change.
 
 
 ## 5. Automorphisms preserve arithmetic, not just a list of roots
@@ -358,7 +364,7 @@ The displayed rules state preservation of addition, multiplication, and $1$. The
 
 It is automatically $F$-linear, because $\sigma(cu)=c\sigma(u)$ for $c\in F$. But linearity alone is not enough. In $\mathbb Q(\sqrt2)$, the linear map $a+b\sqrt2\mapsto a+2b\sqrt2$ is invertible and fixes $1$, yet it sends $\sqrt2$ to $2\sqrt2$, whose square is $8$, not $2$. It is not a field automorphism.
 
-Why must an automorphism send a root to another root? If $f(x)=\sum c_jx^j$ has coefficients in $F$ and $f(\alpha)=0$, then
+Why must the image of a root still solve the equation? If $f(x)=\sum c_jx^j$ has coefficients in $F$ and $f(\alpha)=0$, then
 
 $$
 \begin{aligned}
@@ -408,7 +414,7 @@ Every element of $L$ can be expressed using its roots, base-field numbers, and a
 
 In **cycle notation**, a cycle lists labels that move around a loop: $(123)$ sends $1\mapsto2\mapsto3\mapsto1$ and fixes unlisted labels. A two-label cycle such as $(12)$ simply exchanges those labels. **Disjoint cycles**, such as $(12)(34)$, act on separate labels and can be applied in either order.
 
-A **cyclic group** consists of the integer powers of one operation, called a **generator**; negative powers use the inverse operation. In a **finite group**, one with finitely many elements, repeatedly applying the generator eventually returns to the identity and produces the whole group. The quadratic group $\lbrace e,\sigma\rbrace $ is cyclic because $\sigma^2=e$. “Cyclic group” describes how the whole group is generated, not whether each permutation is drawn as a single cycle.
+A **cyclic group** consists of the integer powers of one operation, called a **generator**; negative powers use the inverse operation. A group with finitely many elements is a **finite group**. In a finite cyclic group, successive powers of the generator visit every element before returning to the identity. The quadratic group $\lbrace e,\sigma\rbrace $ is cyclic because $\sigma^2=e$. “Cyclic group” describes how the whole group is generated, not whether each permutation is drawn as a single cycle.
 
 Two operations **commute** when applying them in either order gives the same result. Composition order can matter when cycles overlap: $(12)(23)=(123)$, but $(23)(12)=(132)$. For instance, the first product sends $1$ first to $1$ under $(23)$ and then to $2$ under $(12)$; the reversed product sends $1$ first to $2$ and then to $3$. These two operations therefore do not commute.
 
@@ -488,10 +494,10 @@ The notation $C_m$ denotes a cyclic group with $m$ elements, so $C_2$ describes 
 A group is **abelian** when every pair of its operations commutes; otherwise it is **nonabelian**. This group is abelian because its two independent sign flips commute; the overlapping cycles in the preceding section show why a permutation group need not be abelian.
 
 <div class="galois-figure-desktop">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-03-permutations.svg" alt="True real-axis root locations show independent sign swaps; a zoom distinguishes the forbidden cross-family exchange." width="960" height="480">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-03-permutations.svg" alt="On the real axis, each sign change exchanges two roots with the same square. The inset shows why roots with different squares cannot be exchanged." width="960" height="480">
 </div>
 <div class="galois-figure-mobile">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-03-permutations-mobile.svg" alt="True real-axis root locations show independent sign swaps; a zoom distinguishes the forbidden cross-family exchange. Mobile layout." width="480" height="800">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-03-permutations-mobile.svg" alt="On the real axis, each sign change exchanges two roots with the same square. The inset shows why roots with different squares cannot be exchanged." width="480" height="800">
 </div>
 *Figure 3. Panel (a) places the roots at their actual real values. Each sign flip stays within one square-value family. Panel (b) uses a separate horizontal scale to enlarge the forbidden exchange between roots whose squares are $2$ and $3$.*
 
@@ -581,10 +587,10 @@ $$
 The **order** $\lvert H\rvert$ is the number of maps in $H$, whereas $[L:E]$ is a vector-space dimension. The theorem equates these two different kinds of count. For $H=\lbrace e,\sigma\rbrace $, there are $2$ maps out of $4$, and its fixed field $\mathbb Q(\sqrt3)$ has degree $4/2=2$ over $\mathbb Q$. The remaining extension $L/\mathbb Q(\sqrt3)$ has degree $2$, recovering the tower-law product $4=2\cdot2$. The ratio $\lvert G\rvert/\lvert H\rvert$ is called the subgroup's **index**, written $[G:H]$; here it is $2$. It counts equal-sized blocks of maps, rather than basis vectors. [Milne, §3](https://www.jmilne.org/math/CourseNotes/FT.pdf)
 
 <div class="galois-figure-desktop">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-04-correspondence.svg" alt="A single paired Hasse diagram shows fields and their fixing subgroups with opposite inclusion directions." width="960" height="590">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-04-correspondence.svg" alt="Each point pairs a field with the subgroup that fixes it. Moving up a line enlarges the field and reduces the subgroup." width="960" height="590">
 </div>
 <div class="galois-figure-mobile">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-04-correspondence-mobile.svg" alt="A single paired Hasse diagram shows fields and their fixing subgroups with opposite inclusion directions. Mobile layout." width="480" height="710">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-04-correspondence-mobile.svg" alt="Each point pairs a field with the subgroup that fixes it. Moving up a line enlarges the field and reduces the subgroup." width="480" height="710">
 </div>
 *Figure 4. Each vertex pairs a blue field $E$ with its teal fixing subgroup $\operatorname{Gal}(L/E)$. A line joins neighboring inclusions; longer chains also imply inclusion. Field inclusion runs upward, while subgroup inclusion runs downward. This way of drawing an inclusion relation is called a Hasse diagram.*
 
@@ -603,9 +609,9 @@ For $\alpha=\sqrt[3]2$, the field $\mathbb Q(\alpha)$ has three embeddings into 
 
 An **algebraic closure** of $F$ is a field of algebraic elements over $F$ in which every nonconstant polynomial with coefficients in that field splits completely. It provides one place containing every algebraic root we might need. For $\mathbb Q$, the complex algebraic numbers form such a field: they contain $\sqrt2$, $i$, and all the cubic roots above.
 
-First, a degree-$d$ finite separable extension has exactly $d$ embeddings into an algebraic closure that fix its base field. For an extension $F(\alpha)$ generated by one number, the image of $\alpha$ must be a root of its minimal polynomial, giving $d$ choices. For a tower, these choices multiply as dimensions do. Separability ensures that the choices are distinct; in characteristic zero it holds automatically. Normality ensures that the embeddings of a splitting field land back in that field, hence are automorphisms.
+First, a degree-$d$ finite separable extension has exactly $d$ embeddings into an algebraic closure that fix its base field. For an extension $F(\alpha)$ generated by one number, the image of $\alpha$ must be a root of its minimal polynomial, giving $d$ candidates. Each works: replacing the generator by another root preserves every polynomial relation because every polynomial vanishing at the generator is divisible by its minimal polynomial. For a tower, extend each embedding one generator at a time, applying the embedding to the coefficients of the next minimal polynomial. The numbers of choices multiply as dimensions do. Separability ensures that the choices are distinct; in characteristic zero it holds automatically. Normality ensures that the embeddings of a splitting field land back in that field, hence are automorphisms.
 
-Second, if a finite group $H$ acts on a field $L$ by automorphisms, then $[L:L^H]=\lvert H\rvert$. The linear-algebra content of this **fixed-field theorem** is as follows.
+Second, let $H$ be a finite subgroup of the automorphism group of $L$. Then $[L:L^H]=\lvert H\rvert$; we count **distinct maps**. Here is the linear-algebra argument for this **fixed-field theorem**. [Milne, §3, Corollary 3.5](https://www.jmilne.org/math/CourseNotes/FT.pdf#page=37)
 
 Let $h=\lvert H\rvert$. If $x_1,\ldots,x_m$ are independent over $L^H$ with $m>h$, the $h$ equations
 
@@ -615,11 +621,15 @@ $$
 \tag{26}
 $$
 
-have a nonzero solution $y\in L^m$: there are more unknowns than equations. Choose one with the fewest nonzero coordinates and divide all coordinates by one nonzero coordinate to make it $1$. Applying any $\tau\in H$ to every coefficient and unknown only permutes the equations, since $\tau\sigma$ runs through $H$ again. Thus $\tau(y)-y$ is another solution. Its normalized coordinate is $1-1=0$, and coordinates that were zero stay zero, so it would have fewer nonzero coordinates unless the entire difference were zero. Minimality therefore forces every $y_j$ to be fixed by $H$. The row for $\sigma=e$ in (26) would then give a nonzero $L^H$-linear relation among the $x_j$, a contradiction. Thus the dimension is at most $h$. It is at least $h$ because a degree-$d$ extension has at most $d$ distinct base-fixing embeddings, while $H$ supplies $h$ of them.
+have a nonzero solution $y\in L^m$: there are more unknowns than equations. Among the nonzero solutions, choose one with the fewest nonzero coordinates. Divide all coordinates by one of those nonzero entries to make it $1$.
+
+Applying any $\tau\in H$ to every coefficient and unknown only permutes the equations, since $\tau\sigma$ runs through $H$ again. Thus $\tau(y)-y$ is another solution. Its normalized coordinate is $1-1=0$, and coordinates that were zero stay zero, so it would have fewer nonzero coordinates unless the entire difference were zero. Minimality therefore forces every $y_j$ to be fixed by $H$. The row for $\sigma=e$ in (26) would then give a nonzero $L^H$-linear relation among the $x_j$, a contradiction.
+
+Thus the dimension is at most $h$. It is at least $h$ because a degree-$d$ extension has at most $d$ distinct base-fixing embeddings, while $H$ supplies $h$ of them.
 
 For any intermediate $E$, the extension $L/E$ is still a separable splitting field, so $\lvert\operatorname{Gal}(L/E)\rvert=[L:E]$. Its fixed field contains $E$ and has the same extension degree below $L$; the tower law therefore makes it equal to $E$. Conversely, $H\subseteq\operatorname{Gal}(L/L^H)$, and both have order $[L:L^H]=\lvert H\rvert$, so they are equal.
 
-The real field $\mathbb Q(\sqrt[3]2)$ shows why normality matters: it has degree $3$ but only the identity as a $\mathbb Q$-automorphism. Its other two embeddings leave the real field.
+The real field $\mathbb Q(\sqrt[3]2)$ shows why normality matters: it has degree $3$ but only the identity as a $\mathbb Q$-automorphism. The other two embeddings send the real cube root of two to nonreal roots. Neither is an automorphism of this field.
 
 </details>
 
@@ -627,7 +637,9 @@ The real field $\mathbb Q(\sqrt[3]2)$ shows why normality matters: it has degree
 ## 8. The cubic: a nonabelian group can still allow radical formulas
 {: id="8-the-cubic-noncommuting-symmetries-can-still-be-manageable" }
 
-Return to $L=\mathbb Q(\sqrt[3]2,\omega)$, of degree $6$, and write $\alpha=\sqrt[3]2$. Give the roots $\alpha,\omega\alpha,\omega^2\alpha$ the labels $1,2,3$, respectively. An automorphism is determined by its action on these roots. This is a splitting field in characteristic zero, so (25) gives six automorphisms. There are only six permutations of three labels, so every permutation occurs and the group is $S_3$.
+In the quartic example, some exchanges would have changed a square from $2$ to $3$. What about $x^3-2$? Label the roots $r_1=\alpha$, $r_2=\omega\alpha$, $r_3=\omega^2\alpha$, where $\alpha=\sqrt[3]2$. Each cubes to $2$. That alone does not prove that every exchange works.
+
+We can count instead. The splitting field $L=\mathbb Q(\alpha,\omega)$ has degree $3\cdot2=6$ over $\mathbb Q$ by (11) and the tower law. Equation (25) gives six automorphisms. Two different automorphisms cannot act alike on all three roots, because those roots generate $L$. There are only $3!=6$ permutations to choose from, so **all six occur**. The group is $S_3$.
 
 One map, $\rho=(123)$, rotates the roots:
 
@@ -654,11 +666,29 @@ The order matters even when we inspect just $\alpha$: $\rho c(\alpha)=\omega\alp
 </div>
 *Figure 5. The actual roots of $x^3-2$ lie at radius $\alpha=\sqrt[3]2$. On this root set, $\rho$ acts as a $120^\circ$ rotation; complex conjugation $c$ reflects across the real axis, fixing $\alpha$ and exchanging the nonreal pair.*
 
-Noncommutativity cannot by itself forbid radicals: all three roots $\alpha,\omega\alpha,\omega^2\alpha$ already have radical expressions. The obstruction must therefore distinguish this nonabelian group from the group of a quintic whose roots cannot be expressed by radicals.
+### What changes if we already know ω?
+
+Keep the same splitting field and the same three points. First require only rational numbers to stay fixed. Now require $\omega$ to stay fixed as well. To test a permutation $\sigma$, we need just one division: since $\omega=r_2/r_1$, we compute $\sigma(\omega)=\sigma(r_2)/\sigma(r_1)$ and check whether the ratio is still $\omega$.
+
+- Try $(23)$. The new ratio is $r_3/r_1=\omega^2$. The map still respects rational arithmetic, but fails the new condition.
+- Try $(123)$. The new ratio is $r_3/r_2=\omega$. This rotation still works. Would it work if $\alpha$ also had to stay fixed?
+
+{% include interactive/article-lab.html id="galois-cubic" %}
+
+Fixing $\omega$ leaves just the three rotations, including the identity. Fixing $\alpha$ as well leaves only the identity: now both factors of every root $\omega^k\alpha$ must stay fixed. **The polynomial never changed. We changed which numbers an automorphism must leave alone.**
+
+| Field fixed pointwise | Allowed permutations | Count |
+|---|---|---:|
+| $\mathbb Q$ | All of $S_3$ | 6 |
+| $\mathbb Q(\omega)$ | $e,(123),(132)$ | 3 |
+| $\mathbb Q(\omega,\alpha)$ | $e$ | 1 |
+{: .article-example-table }
+
+Order matters for the full group, yet the calculation of the roots uses only radicals: first choose $\omega=(-1+\sqrt{-3})/2$, then $\alpha=\sqrt[3]2$. A square root gives two choices and a cube root gives three. We can likewise describe a symmetry in two steps: specify what happens to $\omega$, then where $\alpha$ goes.
 
 ### Where square and cube roots enter Cardano's formula
 
-For a general cubic, write a candidate root as $x=u+v$. The expansion contains a mixed term involving $uv$; choosing this product appropriately leaves two conditions on $u^3,v^3$. These conditions form a quadratic. Its formula supplies square roots, and recovering $u,v$ supplies cube roots. Thus a nonabelian symmetry group can still correspond to a calculation built from radicals.
+The same two operations suffice for a general cubic, but now the choices must agree. After shifting the variable to remove the quadratic term, put $x=u+v$. The mixed term in $(u+v)^3$ is $3uv(u+v)$, so we can choose $uv$ to cancel the linear term. Then we know both the sum and the product of $u^3$ and $v^3$. Just as two numbers with sum $s$ and product $p$ solve $t^2-st+p=0$, these two cubes solve a quadratic. Its formula uses a square root. Taking cube roots recovers $u,v$, subject to their required product.
 
 <details markdown="1">
 <summary>Cardano's calculation, with a numerical-coefficient example</summary>
@@ -699,11 +729,11 @@ Even when the final roots are real, intermediate radical values can be complex. 
 
 ## 9. Normal subgroups, quotients, and commutators
 
-A group can be nonabelian overall while becoming abelian after some transformations are grouped together. A **quotient group** makes that grouping precise.
+Suppose we record only what happens to $\omega$. Three maps preserve it and three send it to $\omega^2$. If two maps both exchange $\omega$ and $\omega^2$, their composition fixes $\omega$ again. We know this without knowing where either map sends $\alpha$. This is the idea of a **quotient group**: keep just enough information to compose whole classes of maps.
 
-Use the earlier quartic group $G=\lbrace e,\sigma,\tau,\sigma\tau\rbrace $, where $\sigma$ flips $\sqrt2$ and $\tau$ flips $\sqrt3$. Let $H=\lbrace e,\sigma\rbrace $. Composing $\tau$ on the left with every member of $H$ gives $\tau H=\lbrace\tau e,\tau\sigma\rbrace=\lbrace\tau,\sigma\tau\rbrace$, since these sign changes commute. The two sets $H$ and $\tau H$ partition all four transformations: every map belongs to exactly one of the two sets.
+Let $G=S_3$ and $H=\lbrace e,\rho,\rho^2\rbrace$, the rotations fixing $\omega$. Compose each rotation with complex conjugation $c$ on the left. This gives $cH=\lbrace c,c\rho,c\rho^2\rbrace$, precisely the three maps that send $\omega$ to $\omega^2$. Here and below, read compositions from right to left.
 
-Such a set $gH=\lbrace gh:h\in H\rbrace $ is a **left coset**: a copy of the subgroup obtained by composing the same map $g$ with each of its elements. Multiplication by $g$ can be undone by $g^{-1}$, so it neither merges nor loses elements. Each coset therefore has $\lvert H\rvert$ elements; distinct cosets do not overlap. The **index** $[G:H]$ counts these cosets. Here it is $2$, and $4=2\cdot2$ is the instance of
+A set $gH=\lbrace gh:h\in H\rbrace$ is a **left coset**. Applying $g^{-1}$ undoes the last step, so every coset has $\lvert H\rvert$ elements. Two cosets that share an element are equal: if $gh_1=kh_2$, then $g=k(h_2h_1^{-1})$ with $h_2h_1^{-1}\in H$, so $gH=kH$. The **index** $[G:H]$ counts the distinct cosets. Here $6=2\cdot3$, an instance of
 
 $$
 \lvert G\rvert=[G:H]\,\lvert H\rvert.
@@ -712,15 +742,19 @@ $$
 
 ### Quotients distinguish actions, rather than individual maps
 
-Consider only the numbers in $E=\mathbb Q(\sqrt3)$. Both elements of $H$ act as the identity on $E$, even though $\sigma$ is not the identity on the larger field. Both elements of $\tau H$ instead send $\sqrt3$ to $-\sqrt3$. Four transformations of $L$ therefore give just two different transformations of $E$.
+On $E=\mathbb Q(\omega)$ all maps in $H$ act as the identity. All maps in $cH$ exchange $\omega$ and $\omega^2$. Each coset is one **class** of maps indistinguishable on $E$. The rule for composing them is short:
 
-Each coset is now treated as a single **class** of indistinguishable maps on $E$. The class $H$ does nothing to $E$, while $\tau H$ changes the sign of $\sqrt3$. Their multiplication is $H\cdot H=H$, $H\cdot\tau H=\tau H\cdot H=\tau H$, and $\tau H\cdot\tau H=H$. For the last product, choosing $\tau$ from each class gives $\tau^2=e\in H$; choosing $\sigma\tau$ instead still gives a product in $H$.
+| Compose | $H$ | $cH$ |
+|---|---|---|
+| $H$ | $H$ | $cH$ |
+| $cH$ | $cH$ | $H$ |
+{: .article-example-table }
 
-These two classes form $G/H\cong C_2$. The symbol $\cong$ means **isomorphic**: after renaming the two classes as the two elements of $C_2$, the multiplication agrees exactly. The quotient does not delete half the maps or divide each map by $H$: it treats maps with the same restricted action as one element.
+This is the same multiplication as in the two-element cyclic group $C_2$. We write $G/H\cong C_2$, where **isomorphic** ($\cong$) means that renaming the elements makes the operations agree exactly. The quotient still accounts for all six maps; it counts only two different actions on $E$.
 
-A **group homomorphism** is a map $\phi$ from one group to another that preserves composition: $\phi(gh)=\phi(g)\phi(h)$. Here $\phi(g)$ is the **restriction** of $g$ to $E$: use the same rule, but allow only inputs from $E$. Composing and then restricting gives the same result as composing the restrictions, so this is a homomorphism. Explicitly, $\phi(e)=\phi(\sigma)=\operatorname{id}_E$, while $\phi(\tau)=\phi(\sigma\tau)$ is the sign-changing map on $E$.
+The **restriction** $\phi(g)$ uses the same map $g$ but only on inputs from $E$. Here it sends elements of $E$ back into $E$. Composing first and then restricting gives the same result as restricting each map and then composing: $\phi(gh)=\phi(g)\phi(h)$. A map between groups that satisfies this rule is a **group homomorphism**.
 
-Its **kernel** consists of inputs sent to the identity of the target group; here it is exactly $H$. This resembles the kernel of a linear map, with the group identity replacing the zero vector. The restriction is **surjective** onto the two-element automorphism group of $E/F$: both possible maps on $E$ occur. It is not **injective**, because distinct maps such as $e,\sigma$ have the same image. Thus a quotient can lose distinctions between maps without losing any of the resulting actions on the smaller field.
+Its **kernel** is the set of inputs sent to the identity, here $H$. Think of the kernel of a linear map, with the identity in place of the zero vector. Both automorphisms of $E/\mathbb Q$ occur, so restriction is **surjective**. It is not **injective**: $e$ and $\rho$ differ on $\alpha$, yet both restrict to the identity on $E$.
 
 ### Why normality is necessary
 
@@ -728,28 +762,37 @@ A coset multiplication must not depend on which **representative**, or member of
 
 The operation $h\mapsto ghg^{-1}$ is **group conjugation**. For a permutation, it relabels the action of $h$: for instance, $(123)(12)(132)=(23)$. More generally, $g(ab)g^{-1}=(g(a)\,g(b))$. This is different from complex conjugation $z\mapsto\bar z$: one acts on group elements, while the other is a particular map on numbers.
 
-Our $V_4$ example is abelian, so $ghg^{-1}=h$; for instance, $\tau\sigma\tau^{-1}=\sigma$. Thus $H$ is normal. The same argument does not work in an arbitrary nonabelian group. The notation $H\triangleleft G$ means “$H$ is normal in $G$.” For a finite Galois extension, the exact field-group statement is
+The rotation subgroup $H$ is normal. Conjugating by a rotation changes nothing, and conjugating by $c$ interchanges $\rho$ and $\rho^{-1}$, leaving $H$ intact. This covers $G=H\cup cH$. In contrast, the subgroup that fixes $\alpha$ alone fails this test, as the example below shows. The notation $H\triangleleft G$ means “$H$ is normal in $G$.”
+
+For a finite Galois extension $L/F$, write $G=\operatorname{Gal}(L/F)$. Choose a subgroup $H$ of $G$ and let $E=L^H$ be its fixed field. The extension $E/F$ is Galois exactly when $H$ is normal in $G$. Only then can we form the quotient group in the last line.
 
 $$
 \begin{gathered}
-E/F\text{ is Galois}\iff H\triangleleft G,\\
+E/F\text{ is Galois}\\
+\Updownarrow\\
+H\triangleleft G\\
+\Downarrow\\
 \operatorname{Gal}(E/F)\cong G/H.
 \end{gathered}
 \tag{33}
 $$
 
-Here $G=\operatorname{Gal}(L/F)$ and $E=L^H$. The two uses of **normal** concern different objects. For a field extension $E/F$, it means that every irreducible polynomial over $F$ with a root in $E$ has all its roots there. For a subgroup $H$, it means that conjugation preserves $H$ as a set. Equation (33) connects these definitions. A normal $H$ ensures that every map of $L$ sends $E$ back to itself. Restricting all maps then gives every automorphism of $E/F$; its kernel is $H$, producing the quotient.
+The two uses of **normal** concern different objects. For a field extension $E/F$, it means that every irreducible polynomial over $F$ with one root in $E$ has all its roots there. For a subgroup $H$, it means that conjugation by any element of $G$ preserves $H$ as a set.
+
+When $H$ is normal, every $g\in G$ satisfies $g(E)=E$. Here we use only automorphisms of $L$ that fix $F$ pointwise. They need not fix each element of $E$: complex conjugation preserves $\mathbb Q(\omega)$ but swaps $\omega$ and $\omega^2$.
+
+Restricting these maps to $E$ gives every automorphism of $E$ fixing $F$. Exactly the elements of $H$ restrict to the identity on $E$. Thus the restriction map has kernel $H$, and its cosets give the quotient in (33).
 
 <details markdown="1">
 <summary>A subgroup of S3 that cannot define a quotient group</summary>
 
-In the cubic example, let $\rho=(123)$, $c=(23)$, and $H=\lbrace e,c\rbrace $. Direct composition gives $\rho H=\lbrace (123),(12)\rbrace $, but $H\rho=\lbrace (123),(13)\rbrace $. Thus the left and right cosets differ. Relabeling also gives $\rho H\rho^{-1}=\lbrace e,(13)\rbrace \ne H$, so $H$ is not normal.
+In the cubic example, let $\rho=(123)$, $c=(23)$, and $J=\lbrace e,c\rbrace $. Direct composition gives $\rho J=\lbrace (123),(12)\rbrace $, but $J\rho=\lbrace (123),(13)\rbrace $. Thus the left and right cosets differ. Relabeling also gives $\rho J\rho^{-1}=\lbrace e,(13)\rbrace \ne J$, so $J$ is not normal.
 
-The product of classes actually becomes ambiguous. The maps $e,c$ represent the same class $H$, but multiplying them by $\rho$ gives $e\rho=(123)$ and $c\rho=(13)$. These lie in different left cosets, because $(13)$ is not in $\rho H$. Thus “multiply $H$ by $\rho H$” has no single answer independent of the representative.
+The product of classes actually becomes ambiguous. The maps $e,c$ represent the same class $J$, but multiplying them by $\rho$ gives $e\rho=(123)$ and $c\rho=(13)$. These lie in different left cosets, because $(13)$ is not in $\rho J$. Thus “multiply $J$ by $\rho J$” has no single answer independent of the representative.
 
 This subgroup fixes the real field $\mathbb Q(\sqrt[3]2)$, which is not Galois over $\mathbb Q$. Restricting every splitting-field automorphism to that real field would not give maps from the real field to itself.
 
-By contrast, the rotation subgroup $N=\lbrace e,\rho,\rho^2\rbrace $ is normal: reflection exchanges $\rho$ with $\rho^{-1}$ but leaves the set unchanged. Its two cosets are the rotations and the three reflections. They form $S_3/N\cong C_2$, matching the two automorphisms of the fixed field $\mathbb Q(\omega)/\mathbb Q$.
+By contrast, the rotation subgroup $H=\lbrace e,\rho,\rho^2\rbrace $ is normal: reflection exchanges $\rho$ with $\rho^{-1}$ but leaves the set unchanged. Its two cosets are the rotations and the three reflections. They form $S_3/H\cong C_2$, matching the two automorphisms of the fixed field $\mathbb Q(\omega)/\mathbb Q$.
 
 </details>
 
@@ -764,7 +807,7 @@ $$
 
 It compares the two orders of composition: $gh=[g,h]hg$, so it is the identity exactly when $gh=hg$. This is a multiplicative group commutator, not the matrix expression $gh-hg$. For example, with rightmost-first composition, $[(12),(23)]=(132)$. Applying the four factors to each label gives the images $1\mapsto3$, $2\mapsto1$, $3\mapsto2$.
 
-The **derived subgroup** $G'$ is the smallest subgroup containing all commutators: include their products and inverses until the set is closed. The prime is a name for this operation, not a derivative. For an abelian group such as $V_4$, every commutator is $e$, so $V_4'=\lbrace e\rbrace$. For $S_3$, the 3-cycle just found generates $\lbrace e,(123),(132)\rbrace $. Checking the six transformations shows that every commutator belongs to this set, so it is exactly $S_3'$. It is a cyclic group of order $3$.
+The **derived subgroup** $G'$ is the smallest subgroup containing all commutators: include their products and inverses until the set is closed. The prime is a name for this operation, not a derivative. For an abelian group such as $V_4$, every commutator is $e$, so $V_4'=\lbrace e\rbrace$. For $S_3$, the 3-cycle just found generates $\lbrace e,(123),(132)\rbrace $. Why can no commutator be a reflection? On $\mathbb Q(\omega)$, the two possible actions commute, so every $ghg^{-1}h^{-1}$ fixes $\omega$. Thus all commutators are rotations, and the 3-cycle already generates them all. This proves $S_3'=H$. It is a cyclic group of order $3$.
 
 The subgroup $G'$ is normal because relabeling a commutator gives another commutator:
 
@@ -787,6 +830,8 @@ $$
 
 This is the **derived series**; the superscript $(j)$ counts repetitions, not powers of a group element. At every step use the group left by the preceding step, not the original group again. A finite group is **solvable** when this process reaches $\lbrace e\rbrace $. For the cubic, $S_3'=\lbrace e,(123),(132)\rbrace $ is cyclic, hence abelian. All commutators inside this three-element group are therefore $e$. Its next derived subgroup is $\lbrace e\rbrace $: the orders are $6\to3\to1$. Nonabelian at the beginning does not prevent termination.
 
+The experiment also gave $6\to3\to1$, but **the two calculations are different**. In the experiment we chose numbers to fix. The derived series uses only commutators. The chains agree here because the three rotations fixing $\omega$ form exactly the derived subgroup of the full group. Fixing $\alpha$ first would leave just $e$ and $c$, without changing the derived series of $S_3$.
+
 Equivalently, a solvable group can be reduced to $\lbrace e\rbrace $ through a chain in which each subgroup is normal in the preceding one and each successive quotient is abelian. The quotient records one abelian layer of the transformations. The derived series supplies such a chain when it reaches the identity group. If it never reaches that group, choosing a different subgroup chain cannot avoid the obstruction.
 
 <details markdown="1">
@@ -798,7 +843,9 @@ Suppose $G=N_0\supseteq N_1\supseteq\cdots\supseteq N_r=\lbrace e\rbrace$, with 
 
 ## 10. Why radicals lead to solvable groups
 
-A finite radical expression can be evaluated one root extraction at a time. The fields containing the numbers available after each step form a **radical tower**:
+In the cubic, start with $K_0=\mathbb Q$. Take a square root of $-3$ to form $K_1=\mathbb Q(\sqrt{-3})=\mathbb Q(\omega)$: the equality follows from $2\omega+1=\sqrt{-3}$ for our chosen root. A cube root of $2$ then gives $K_2=K_1(\alpha)$. The first step accounts for the two actions on $\omega$; the second leaves three possible rotations if $\omega$ is held fixed.
+
+Any finite radical expression can be evaluated one root extraction at a time. The fields of available numbers form a **radical tower**:
 
 $$
 \begin{gathered}
@@ -815,7 +862,7 @@ For example, start with $K_0=\mathbb Q$, add $\sqrt3$ to obtain $K_1$, then add 
 
 For a polynomial to be solvable by radicals, its splitting field must be **contained in** the final radical field. Equality is not required; a formula may introduce extra intermediate numbers.
 
-Suppose first that the current field $K$ already contains every $m$-th root of unity, the numbers whose $m$-th power is $1$. Choose a primitive one $\zeta_m$, whose powers list all $m$ of them. If $\beta^m=a\in K$ with $a\ne0$, an automorphism fixing $K$ must send $\beta$ to another root of $x^m-a$. These possibilities are
+Suppose first that the current field $K$ already contains every $m$-th root of unity, the numbers whose $m$-th power is $1$. Choose a primitive one $\zeta_m$, whose powers list all $m$ of them. If $\beta^m=a\in K$ with $a\ne0$, an automorphism fixing $K$ must send $\beta$ to a root of $x^m-a$, possibly itself. The candidates are
 
 $$
 \beta,\ \zeta_m\beta,\ldots,\zeta_m^{m-1}\beta.
@@ -824,17 +871,9 @@ $$
 
 All these roots lie in $K(\beta)$, so $K(\beta)$ is the splitting field of $x^m-a$ over $K$. In characteristic zero it is Galois. Each map fixing $K$ is determined by its choice $\beta\mapsto\zeta_m^k\beta$. If one map has exponent $k$ and another has exponent $\ell$, their composition sends $\beta$ to $\zeta_m^{k+\ell}\beta$: the maps fix $\zeta_m$, so this multiplier stays unchanged when the next map is applied. Exponents wrap around after $m$, since $\zeta_m^m=1$. Adding exponents commutes, so these maps commute. Their group is a subgroup of $C_m$, not necessarily all of $C_m$, and is therefore abelian.
 
-The cubic gives a concrete example. Over $K=\mathbb Q(\omega)$, the map $\beta\mapsto\omega\beta$ for $\beta=\sqrt[3]2$ has three powers. Applying it to $\omega^2\beta$ gives $\omega^3\beta=\beta$. Applying the exponent-$2$ map twice gives $\omega^4\beta=\omega\beta$: $2+2=4$ becomes $1$ modulo $3$, meaning that we keep the remainder after division by $3$. Thus the remaining radical choice has group $C_3$, even though the full group over $\mathbb Q$ was $S_3$.
+For the cubic, put $\beta=\alpha=\sqrt[3]2$ and $K=\mathbb Q(\omega)$. These are precisely the three rotations we just tested. Applying $\rho^2$ twice sends $\alpha$ to $\omega^4\alpha=\omega\alpha$: the exponent $2+2=4$ reduces to $1$ modulo $3$, the remainder upon division by $3$. The group over $K$ is $C_3$, even though the full group over $\mathbb Q$ was $S_3$.
 
-The roots of unity are essential. The original real extension $\mathbb Q(\sqrt[3]2)/\mathbb Q$ is not Galois, so an arbitrary radical tower cannot be treated directly as a tower of cyclic Galois extensions.
-
-<div class="galois-figure-desktop">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-06-radical-tower.svg" alt="Five roots of x to the fifth minus 2 form the cyclic orbit over Q(zeta5), with 72-degree rotation steps." width="960" height="560">
-</div>
-<div class="galois-figure-mobile">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-06-radical-tower-mobile.svg" alt="Five roots of x to the fifth minus 2 form the cyclic orbit over Q(zeta5), with 72-degree rotation steps. Mobile layout." width="480" height="650">
-</div>
-*Figure 6. For $K=\mathbb Q(\zeta_5)$ and $\beta=\sqrt[5]2$, the extension $K(\beta)/K$ has degree $5$. The automorphism $\sigma$ fixes $K$ and sends $\beta$ to $\zeta_5\beta$. On the five roots, its action is a $72^\circ$ rotation, generating $C_5$.*
+Why not just adjoin $\alpha$ first? The field $\mathbb Q(\alpha)$ contains no nonreal roots of $x^3-2$, so that first step is not Galois. Even though a formula can be evaluated in that order, we cannot argue that every radical tower is already a tower of cyclic Galois extensions.
 
 For a whole tower, the extra difficulty is that a map may change an earlier radicand. The **$F$-conjugates** of an algebraic number are the roots of its minimal polynomial over $F$; equivalently, they are its possible images under arithmetic-preserving maps that fix $F$ and may take values in a larger field. For example, $2+\sqrt3$ has minimal polynomial $t^2-4t+1$ over $\mathbb Q$, so its conjugates are $2+\sqrt3$ and $2-\sqrt3$. Both are real: this use of “conjugate” is not just complex conjugation, and it is not conjugation of group elements either.
 
@@ -847,7 +886,7 @@ The **normal closure** of a finite extension is the smallest normal extension of
 
 Work in one algebraic closure of a characteristic-zero field $F$, a common field containing all algebraic roots needed by the calculation. Choose $N$ divisible by all extraction exponents $m_j$, and begin with $T_0=F(\zeta_N)$. Its automorphisms send $\zeta_N$ to powers $\zeta_N^u$ that are still primitive. Composing these maps multiplies their exponents modulo $N$, and these multiplications commute. Thus the initial Galois group is abelian.
 
-At stage $j$, include all roots of $x^{m_j}-a$ for every $F$-conjugate $a$ of the radicand. This gives fields $T_j$ that contain the original radical tower and are finite Galois extensions of $F$.
+At stage $j$, take every $F$-conjugate $a$ of the radicand and adjoin all roots of $x^{m_j}-a$ to the preceding field. The resulting field $T_j$ contains the corresponding stage $K_j$ of the original tower, and is a finite Galois extension of $F$. The final field $T_r$ therefore contains the entire original tower.
 
 A map fixing $T_{j-1}$ multiplies each new nonzero radical by a root of unity. Record one multiplier for each chosen radical. Composition multiplies these coordinates separately, so the resulting group is abelian. Restriction onto $\operatorname{Gal}(T_{j-1}/F)$ is surjective: every automorphism of the earlier field extends to at least one automorphism of $T_j$. Its kernel is $\operatorname{Gal}(T_j/T_{j-1})$, precisely the maps just described. If the earlier group is solvable, enough derived steps have trivial image there and therefore lie in this abelian kernel. One further step reaches the identity. Induction makes $\operatorname{Gal}(T_r/F)$ solvable.
 
@@ -904,7 +943,7 @@ where $L$ is the splitting field of $f$ over $F$. [Milne, Theorem 3.28 and §5](
 
 The quadratic example shows the linear-algebra mechanism. On $E=\mathbb Q(\sqrt2)$, the automorphism $\sigma(a+b\sqrt2)=a-b\sqrt2$ has matrix $\operatorname{diag}(1,-1)$ in the basis $(1,\sqrt2)$. Its eigenvector $\beta=\sqrt2$ has eigenvalue $-1$. Squaring removes that sign change: $\sigma(\beta^2)=(-\beta)^2=\beta^2$. The number $\beta^2$ is therefore in the fixed field $\mathbb Q$; here it is $2$. Recovering $\beta$ from this fixed value is exactly one square-root extraction. The important link is not just that $\sigma$ has eigenvectors: a suitable power of an eigenvector is fixed by every map in the group.
 
-A **cyclic extension** is a Galois extension whose Galois group is cyclic. When its degree is a prime $p$, a suitable eigenvector similarly has a $p$-th power in the fixed field. After the needed roots of unity are present, each such stage can therefore be obtained by one radical. A solvable group's abelian quotient stages can be divided into cyclic stages of prime order. For example, $S_3\supset C_3\supset\lbrace e\rbrace$ has quotients of orders $2$ and $3$, matching square-root and cube-root stages. Galois correspondence reverses the group chain to give the field extensions. The forward implication from section 10 is the part that rules out a radical formula for a nonsolvable group; the converse explains why the solvable cases really do have formulas.
+A **cyclic extension** is a Galois extension whose Galois group is cyclic. When the degree is a prime $p$ and the base field contains a primitive root of unity of that order, a suitable eigenvector generates the extension and its $p$-th power lies in the fixed field. A single radical then suffices. A solvable group's abelian quotient stages can be divided into cyclic stages of prime order. For example, $S_3\supset C_3\supset\lbrace e\rbrace$ has quotients of orders $2$ and $3$, matching square-root and cube-root stages. Galois correspondence reverses the group chain to give the field extensions. The forward implication from section 10 is the part that rules out a radical formula for a nonsolvable group; the converse explains why the solvable cases really do have formulas.
 
 <details markdown="1">
 <summary>The general cyclic-stage eigenvector proof</summary>
@@ -1003,7 +1042,9 @@ A permutation of four labels permutes these three pairings. For example, $(12)$ 
 
 A **resolvent** is an auxiliary polynomial that records simpler combinations of the unknown roots. For a quartic with roots $a,b,c,d$, use the three values $ab+cd$, $ac+bd$, and $ad+bc$: one for each pairing. Their sum is $ab+ac+ad+bc+bd+cd$, exactly the $x^2$ coefficient of the monic quartic obtained by multiplying $(x-a)(x-b)(x-c)(x-d)$. The pairwise-product sum and product of the three pairing values can also be rewritten using the original coefficients; their explicit expansions are given below. Negating the sum and product, but keeping the pairwise-product sum, gives the three nonleading coefficients of a monic cubic whose roots are the pairing values. Knowing the four roots in advance is unnecessary.
 
-Solving this cubic determines the three pairing values. The remaining quadratic stages recover the individual root choices. The cubic therefore solves a smaller bookkeeping problem inside the quartic, not a new four-root problem disguised as a three-root one. If pairing values happen to coincide, repeated values must be handled rather than assumed distinct.
+Solving this cubic gives the three pairing values. Quadratic equations then recover the individual roots. This is why a cubic appears in the quartic formula.
+
+Could two pairings have the same value? Subtract the first two: $(ab+cd)-(ac+bd)=(a-d)(b-c)$. The other differences have the same form after relabeling. If the four roots are distinct, no such difference can vanish. A repeated root, on the other hand, makes at least two pairing values coincide.
 
 <details markdown="1">
 <summary>A concrete resolvent for the earlier quartic</summary>
@@ -1028,7 +1069,7 @@ Thus all three coefficients of the resolvent can be found from $A,B,C,D$, withou
 
 Why do we get one linear and one quadratic factor? Here $\sigma$ and $\tau$ act as $(12)$ and $(34)$, respectively. Each fixes $12\mid34$ and exchanges $13\mid24$ with $14\mid23$. Thus every automorphism fixes $y_1$, which is rational, while $y_2,y_3$ are exchanged and are irrational. Their quadratic factor $t^2-24$ is irreducible over $\mathbb Q$.
 
-A group smaller than $S_4$ need not force such a factorization. For a quartic with distinct roots and Galois group $A_4$, the permutation $(123)$ cycles through all three pairings. Their values form a single orbit, so the cubic resolvent is irreducible over $\mathbb Q$.
+A group smaller than $S_4$ need not force such a factorization. Consider a quartic over $\mathbb Q$ with distinct roots and Galois group $A_4$. The permutation $(123)$ cycles through the three distinct pairing values. None can be rational, since every element of the Galois group fixes every rational number. A reducible cubic over $\mathbb Q$ would have a linear factor and hence a rational root. So this cubic resolvent is irreducible over $\mathbb Q$.
 
 </details>
 
@@ -1038,7 +1079,7 @@ A group smaller than $S_4$ need not force such a factorization. For a quartic wi
 <div class="galois-figure-mobile">
 <img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-07-derived-series-mobile.svg" alt="Logarithmic group order versus discrete derived step shows S3 and S4 reaching 1 and S5 remaining at 60. Mobile layout." width="480" height="600">
 </div>
-*Figure 7. At each integer step $j$, replace the current group by the subgroup generated by its commutators; a marker counts the remaining elements. The vertical scale is logarithmic, so equal vertical gaps represent equal ratios, not equal differences. The series for $S_3$ and $S_4$ reach order $1$ (identity only), while $S_5$ remains at the order-$60$ group $A_5$.*
+*Figure 6. At each integer step $j$, replace the current group by the subgroup generated by its commutators; a marker counts the remaining elements. The vertical scale is logarithmic, so equal vertical gaps represent equal ratios, not equal differences. The series for $S_3$ and $S_4$ reach order $1$ (identity only), while $S_5$ remains at the order-$60$ group $A_5$.*
 
 ## 13. The obstruction inside $S_5$
 
@@ -1110,7 +1151,7 @@ Thus $A_5'$ contains every 3-cycle, hence the whole group they generate. Therefo
 <div class="galois-figure-mobile">
 <img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-08-a5-mobile.svg" alt="Five label trajectories through the four factors of a commutator, including the intermediate swaps of labels 1 and 2. Mobile layout." width="480" height="910">
 </div>
-*Figure 8. Lines track the five labels through $h^{-1},g^{-1},h,g$, left to right on desktop and top to bottom on mobile. The gray labels $1,2$ return only after all four operations; the colored labels form the cycle $(345)$. Producing this cycle and all its conjugates gives $A_5'=A_5$.*
+*Figure 7. Follow each label through $h^{-1},g^{-1},h,g$, left to right on desktop or top to bottom on mobile. The gray labels $1,2$ swap at every step and return to their starting positions after steps two and four. The other three labels form the cycle $(345)$. This cycle and its conjugates generate $A_5$, so $A_5'=A_5$.*
 
 ### Implementing the group calculation
 
@@ -1186,13 +1227,22 @@ The results are the exact orders $6,3,1$; $24,12,4,1$; and $120,60,60$. Enumerat
 
 </details>
 
+Choose one of $C_5$, $S_3$, $S_4$, $A_5$, and $S_5$. Before clicking **Next derived subgroup**, predict whether the order will eventually reach $1$. Compare the last two orders for $S_4$ and $S_5$.
+
 {% include interactive/article-lab.html id="galois-derived" %}
 
-Compare $C_5$, $S_3$, $S_4$, $A_5$, and $S_5$. Before stepping, predict whether the chain will reach identity: $C_5$ is abelian, $S_3$ and $S_4$ are nonabelian but solvable, and $A_5$ and $S_5$ are nonsolvable. A repeated order means the subgroup itself is unchanged, because each next subgroup is contained in the previous one. Reaching order $1$ is success; remaining at order $60$ is not.
+<details markdown="1">
+<summary>Why is a repeated order enough to stop?</summary>
+
+Each derived subgroup is contained in the preceding group. If two consecutive orders are equal, the groups themselves must be equal. Every subsequent step will then repeat the same group.
+
+$C_5$ is abelian and reaches order $1$ in one step. The nonabelian groups $S_3$ and $S_4$ take more steps but also reach order $1$, so both are solvable. In contrast, $S_5$ reaches $A_5$ of order $60$. The next derived subgroup is again $A_5$. Neither $A_5$ nor $S_5$ is solvable.
+
+</details>
 
 ## 14. A specific quintic whose Galois group is $S_5$
 
-The nonsolvability of $S_5$ is an obstruction only if an actual quintic has that Galois group. Such an equation is
+Knowing that $S_5$ is not solvable does not by itself rule out a formula for all quintics. We need one quintic with a nonsolvable Galois group. The following example has the full group $S_5$:
 
 $$
 f(x)=x^5-5x+1.
@@ -1258,7 +1308,7 @@ Now clear denominators in any rational factorization of a primitive integer poly
 
 ### 14.2 Three real roots and one nonreal pair
 
-The number of real roots determines what complex conjugation does to the five labels. It is enough to locate the turning points, where the function switches between increasing and decreasing; exact expressions for the roots are unnecessary. The derivative is
+To count the pairs of roots exchanged by complex conjugation, we only need to count the real roots. We can do that without solving the equation: check where the curve rises or falls, then compare the signs at the turning points and at the two ends of the curve. The derivative is
 
 $$
 f'(x)=5(x^4-1).
@@ -1284,7 +1334,7 @@ Separability excludes repeated roots, so the remaining two roots are exactly one
 <div class="galois-figure-mobile">
 <img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-09-quintic-mobile.svg" alt="The quintic's real curve and its actual complex roots, with conjugation exchanging only the nonreal pair. Mobile layout." width="480" height="940">
 </div>
-*Figure 9. The real curve shows three crossings and the critical values $f(-1)=5$, $f(1)=-3$. The complex plane locates all five roots: conjugation fixes the three real roots and exchanges only $z,\bar z$, giving one transposition. The derivative argument establishes the exact root count.*
+*Figure 8. The derivative tells us where the curve rises and falls. The critical values $f(-1)=5$ and $f(1)=-3$, together with the behavior at both ends of the curve, show that each of the three intervals contains exactly one crossing. In the complex plane, conjugation fixes the three real roots and exchanges only $z,\bar z$, giving one transposition.*
 
 ### 14.3 Transitivity and a transposition determine S₅
 {: id="143-irreducibility-makes-the-action-transitive" }
@@ -1384,7 +1434,28 @@ k=0,\ldots,4.
 \tag{61}
 $$
 
-These are radical expressions: $\zeta_5$ is a primitive fifth root of $1$, one of the allowed fifth-root choices. “Primitive” means that $1,\zeta_5,\zeta_5^2,\zeta_5^3,\zeta_5^4$ are all distinct before the fifth power returns to $1$. Over $\mathbb Q$, the splitting-field Galois group has order $20$ and is solvable; it is not simply $C_5$. After adjoining $\zeta_5$, the remaining degree-five stage is cyclic.
+These are radical expressions: $\zeta_5$ is a primitive fifth root of $1$, one of the allowed fifth-root choices. “Primitive” means that $1,\zeta_5,\zeta_5^2,\zeta_5^3,\zeta_5^4$ are all distinct before the fifth power returns to $1$. The diagram uses $\zeta_5=e^{2\pi i/5}$, the first fifth root of unity reached by turning counterclockwise from the positive real axis.
+
+<div class="galois-figure-desktop">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-06-radical-tower.svg" alt="Five roots of x to the fifth minus 2 form the cyclic orbit over Q(zeta5), with 72-degree rotation steps." width="960" height="560">
+</div>
+<div class="galois-figure-mobile">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-06-radical-tower-mobile.svg" alt="Five roots of x to the fifth minus 2 form the cyclic orbit over Q(zeta5), with 72-degree rotation steps. Mobile layout." width="480" height="650">
+</div>
+*Figure 9. For $K=\mathbb Q(\zeta_5)$ and $\beta=\sqrt[5]2$, the extension $K(\beta)/K$ has degree $5$. The automorphism $\sigma$ fixes $K$ and sends $\beta$ to $\zeta_5\beta$. On the five roots, its action is a $72^\circ$ rotation, generating $C_5$.*
+
+As in Figure 5, the rotations in Figure 9 describe only those maps that fix the chosen root of unity. Over $\mathbb Q$, there are $20$ maps in all. The image of $\zeta_5$ can be any of the four primitive fifth roots of unity. Each of these choices allows five images for the real fifth root of two. Thus the full group has $4\cdot5=20$ elements, far fewer than the $5!=120$ permutations of the five roots. It is solvable, but it is larger than $C_5$.
+
+| Over $\mathbb Q$ | $x^5-2$ | $x^5-5x+1$ |
+|---|---|---|
+| Distinct roots | 5 | 5 |
+| Allowed permutations | 20 | 120 |
+| Galois group | Solvable | $S_5$, not solvable |
+| Radical expressions | Yes | No |
+| Numerical approximations | Yes | Yes |
+{: .article-example-table }
+
+The obstruction for $x^5-5x+1$ is not the number of roots. It is the subgroup $A_5$ that keeps reappearing when we take commutators.
 
 <details markdown="1">
 <summary>Why the solvable quintic has group order 20</summary>
@@ -1471,7 +1542,9 @@ The approximations are about $-1.541651684105$, $0.200064102630$, and $1.4405003
 
 {% include interactive/article-lab.html id="galois-quintic" %}
 
-Before each bisection step, use the midpoint's sign to predict which half will remain, then check the interval width. Switch to $x^5-2$: the same method approximates both a radical-solvable and a radical-nonsolvable polynomial. Numerical convergence does not test radical solvability. A small residual $\lvert f(x)\rvert$ measures how close the function value is to zero; it is not by itself a bound on the error in $x$. Here the sign-changing interval supplies that guarantee.
+Select the middle real root. Use the signs at the endpoints and the midpoint to predict which half to keep. Bisect once, then 20 more times. The upper graph keeps its original scale. The lower graph shows the interval just before the latest split. Its dashed vertical line marks the midpoint $m$ used to split that interval. On the bar below, hatching marks the discarded half. The red dot marks the midpoint of the retained half, our new estimate.
+
+Switch to $x^5-2$. Bisection works in both examples; convergence does not test radical solvability. The residual shown is the signed value at the current midpoint. A small $\lvert f(x)\rvert$ means the function value is close to zero; by itself it does not bound the error in $x$. In exact arithmetic the interval gives an error bound. The browser uses rounded floating-point values; the Python example uses exact fractions.
 
 <details markdown="1">
 <summary>Optional SymPy check: exact structure and numerical output</summary>
@@ -1499,7 +1572,7 @@ The library's permutation multiplication convention need not match the explicit 
 
 ## 17. Exercises: distinguish the exact obstruction
 
-The questions use only the distinctions already established: a finite formula versus successive approximations; preserving linear combinations versus preserving products; and shrinking a derived series versus merely being nonabelian. For the field-subgroup question, recall that fixing more numbers permits fewer automorphisms. No additional theorem or symbolic-algebra package is needed.
+The questions use only the distinctions already established: a finite formula versus successive approximations; preserving linear combinations versus preserving products; and shrinking a derived series versus merely being nonabelian. For the field-subgroup question, recall that requiring additional numbers to stay fixed can reduce the set of allowed automorphisms but never enlarges it.
 
 <details markdown="1">
 <summary>Printable quiz inputs</summary>
@@ -1510,13 +1583,13 @@ The questions use only the distinctions already established: a finite formula ve
 <div class="galois-figure-mobile">
 <img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-10-exercises-mobile.svg" alt="Five geometric quiz inputs: a radical expression tree, a coordinate stretch, root-pair exchanges, a field chain, and derived-series orders. Mobile layout." width="480" height="1740">
 </div>
-*Figure 10. Inputs for the five interactive questions. Panel 2 uses rational coordinates in the basis $(1,\sqrt2)$; panel 3 keeps $2,3$ fixed; panel 4 specifies $\sigma$ and the field $E$. The final panel gives derived-subgroup orders.*
+*Figure 10. Panel 1 builds $\sqrt{2+\sqrt3}$ from $2$ and $3$. Panel 2 uses rational coordinates in the basis $(1,\sqrt2)$; panel 3 asks whether the proposed swaps preserve the squares $2,3$. Panel 4 specifies $\sigma$ and the field $E$. The final panel gives derived-subgroup orders.*
 
 </details>
 
 {% include interactive/article-lab.html id="galois-quiz" %}
 
-The five questions test finite radicals versus approximation, linearity versus multiplicativity, allowed root permutations, reversed field-subgroup inclusion, and nonabelian versus nonsolvable groups. Each option has its own explanation. Previous/Next preserves choices; Reset starts over.
+Select an answer to see why it is right or wrong. Previous and Next preserve your choices. Reset clears your answers and closes all hints.
 
 ### Coding exercise: generators are not the generated group
 
@@ -1528,7 +1601,7 @@ By contrast, the $S_5$ test below has only two input generators but a closure of
 
 The functions `group_closure` and `derived_subgroup` from section 13 are available; their implementations need not be rewritten. `group` is a Python set of permutation tuples. Thus `len(group)` counts its elements, and `next_group == group` compares the actual sets, not just their sizes. For empty input generators, closure still contains identity, so the loop is skipped and the answer is `True`.
 
-The starter omits two decisions: which helper computes the next subgroup, and what to return if that subgroup equals the current nonidentity group. It is an intentionally unfinished exercise: calling it before filling the TODOs raises `NotImplementedError`.
+The starter omits two decisions: which helper computes the next subgroup, and what to return if that subgroup equals the current nonidentity group. It is an intentionally unfinished exercise: calling it with a nontrivial generated group before filling the TODOs raises `NotImplementedError`.
 
 ```python
 def generated_solvable(generators, n):
@@ -1579,7 +1652,8 @@ def test_solvability(candidate):
 
 assert test_solvability(reference_generated_solvable) == 7
 print("Reference solution: 7/7 cases")
-# After completing the starter, run: test_solvability(generated_solvable)
+# After completing the starter, uncomment the next line:
+# test_solvability(generated_solvable)
 ```
 
 A derived subgroup is contained in the current group. If it is a **proper subgroup**, meaning strictly smaller, it has fewer elements; otherwise the subgroup has stabilized. Its order is a positive integer, so the loop either reaches order $1$ or detects a nontrivial fixed point.

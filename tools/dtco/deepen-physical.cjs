@@ -95,6 +95,53 @@ module.exports = ({svg,rect,line,text,arrow,circle,poly,logic,palette},a)=>{
     ['Multiply the area under each profile by wire resistance per length. Dots mark midpoints. Every segment carries the charge for the 5 fF receiver.',
      '각 그래프 아래의 면적에 단위 길이당 배선 저항을 곱합니다. 점은 구간의 중간 지점부터 배선 끝까지 남은 capacitance를 표시합니다. 어느 구간에서도 receiver의 5 fF가 포함됩니다.'],1);
 
+  function requestPulse(){
+    const fall=156,rise=390,hi=74,lo=170;
+    return svg(240,
+      rect(rise-36,44,72,153,sand,'none')
+      +label(fall,30,'Assert',ink,21)+label(rise,30,'Release',violet,21)
+      +arrow(fall,40,fall,hi-7,muted)+arrow(rise,40,rise,hi-7,violet)
+      +left(22,129,'Y',ink,23)
+      +line(55,hi,fall,hi,orange,5)+line(fall,hi,fall,lo,ink,3)
+      +line(fall,lo,rise,lo,blue,5)+line(rise,lo,rise,hi,ink,3)+line(rise,hi,529,hi,orange,5)
+      +label((rise+fall)/2,145,'Write active',blue,20)
+      +label(106,106,'High',orange)+label(478,106,'High',orange)
+      +arrow(55,215,467,215,muted,1.7)+left(481,222,'Time',muted));
+  }
+  add('13',requestPulse,
+    ['A low pulse on Y starts on the falling edge. A shaded band marks only the rising edge.',
+     'Y가 내려가면서 low 펄스가 시작됩니다. 다시 올라가는 쪽에만 음영이 있습니다.'],
+    ['The NAND pulls Y low through two NMOS devices to request a write. The shaded edge releases the request. The RC calculation uses the pull-up resistance for that edge.',
+     'NAND의 NMOS 두 개를 통해 Y가 low로 내려가면 쓰기를 요청합니다. 음영을 넣은 곳에서 요청을 해제합니다. 이때는 출력 전압이 올라가므로 RC 계산에 pull-up 저항을 씁니다.']);
+
+  function contactBoundary(){
+    // Cut along source to drain. The two reference planes touch opposite
+    // faces of the same contact, not two contacts in series.
+    let b=rect(22,70,348,154,'#f9fafc','none')
+      +rect(22,224,348,88,gray,muted)
+      +rect(47,224,89,40,pale,blue)+rect(237,224,114,40,pale,blue)
+      +label(92,251,'Source',blue)+label(294,251,'Drain',blue)
+      +label(196,296,'Substrate',muted)
+      +rect(136,214,101,10,peach,orange)+rect(136,166,101,48,sand,violet)
+      +label(186,197,'Gate',violet)
+      +rect(68,96,48,128,muted,'none')+rect(34,69,116,27,muted,'none')
+      +rect(269,96,50,128,peach,orange)+rect(242,69,130,27,muted,'none')
+      +label(305,50,'Local metal',muted)
+      +label(432,151,'Contact',orange,19)+label(432,177,'40 Ω',orange,20)
+      +line(319,158,383,158,orange,1.6);
+    for(const [tag,y,col] of [['T',96,violet],['B',224,blue]]){
+      b+=line(245,y,458,y,col,2.4,'7 4')+circle(294,y,5,col)
+        +label(478,y+7,tag,col,21);
+    }
+    return svg(401,b+left(31,350,'T',violet,21)+left(65,350,'Contact inside transistor model')
+      +left(31,384,'B',blue,21)+left(65,384,'Contact in extracted circuit'));
+  }
+  add('13',contactBoundary,
+    ['The drain contact extends from B at the semiconductor to T at the underside of the local metal.',
+     'Drain 쪽 contact는 반도체 표면의 B에서 local metal 아랫면의 T까지 이어집니다.'],
+    ['Cross-section along the channel. Choose one reference plane at the drain. Moving the terminal from T to B moves the same 40 Ω from the transistor model into the extracted circuit.',
+     'Channel을 따라 자른 단면입니다. Drain 단자를 T에서 B로 옮기면 contact 저항 40 Ω을 transistor 모델에서 빼서 layout에서 추출한 회로에 넣습니다.']);
+
   add('14',()=>a['14'].render({s:13.5,c:6.6},false).charts[1],
     ['Four interpolation weights for 13.5 ps and 6.6 fF: 15%, 60%, 5% and 20%.',
      '13.5 ps, 6.6 fF 조건에서 네 점에 적용하는 가중치는 15%, 60%, 5%, 20%입니다.'],

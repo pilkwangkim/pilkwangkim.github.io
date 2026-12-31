@@ -294,7 +294,7 @@ Unloaded는 각 단계에 load를 *일부러 더 달지 않았다*는 뜻입니�
 
 {% include dtco/diagram.html unit="06" panel="4" %}
 
-다음 gate가 지금 신호를 보내는 gate와 같은 종류이고 크기도 같다면 입력 하나만 연결한 경우를 **FO1**이라고 합니다. Fan-out이 하나라는 뜻입니다. 이때도 실제로 충전하고 방전하는 capacitance는 입력 하나의 값보다 큽니다. Effective drive current가 같은 두 ring도 배선이나 출력 단자 자체의 capacitance가 다르면 주파수가 달라질 수 있습니다.
+다음 gate가 지금 신호를 보내는 gate와 같은 종류이고 크기도 같다면 입력 하나만 연결한 경우를 **FO1**이라고 합니다. Fan-out이 하나라는 뜻입니다. 일부러 load를 더 달지 않은 unloaded ring도 FO1일 수 있습니다. 이때도 실제로 충전하고 방전하는 capacitance는 입력 하나의 값보다 큽니다. Effective drive current가 같은 두 ring도 배선이나 출력 단자 자체의 capacitance가 다르면 주파수가 달라질 수 있습니다.
 
 각 node에 다음 단계와 동일한 입력을 세 개씩 추가하면 원래 연결된 입력까지 합쳐 네 개를 구동하는 실험이 됩니다. 이때 input slew는 ring의 동작에 따라 결정됩니다. 반면 별도의 [FO4 inverter benchmark](https://pages.hmc.edu/harris/research/FO4.pdf)에서는 측정할 inverter 앞뒤에 어떤 회로를 연결할지 직접 정할 수 있습니다. 두 실험 모두 inverter로만 속도를 잽니다. 직렬로 연결된 transistor가 있는 NAND와 긴 배선을 거치는 신호도 같은 비율로 빨라지리라는 보장은 없습니다.
 
@@ -386,6 +386,54 @@ ngspice 47에서 열 주기에 걸린 시간은 $1.49534$ ns(단계당 $5$ fF)�
 반올림 오차를 감안하면 주기가 정확히 두 배입니다. 위의 Level 1 model에는 gate oxide, overlap, junction capacitance를 결정하는 parameter를 지정하지 않아 ngspice가 세 성분을 모두 영으로 둡니다. 따라서 각 출력에서 충방전되는 건 따로 연결한 capacitor뿐입니다. 각 단계의 전압을 모은 벡터를 $\mathbf V$, 출력 $i$로 들어오는 순전류를 $I_i$라고 하면 $C\,dV_i/dt=I_i(\mathbf V)$가 성립합니다. 같은 전압에서 흐르는 전류는 그대로이므로 모든 단계의 $C$를 두 배로 늘리면 같은 전압 변화를 거치는 데 두 배의 시간이 걸립니다. 실제 ring에는 소자와 배선의 capacitance도 있어서 외부 load만 두 배로 늘려서는 이런 비율을 기대하기 어렵습니다.
 
 첫 번째 측정값을 열로 나누면 한 주기가 나옵니다. 세 단계의 출력이 한 번씩 올라갔다 내려오므로 한 주기를 다시 여섯으로 나누면 전환 한 번에 평균 $149.534/6\approx24.92$ ps가 걸립니다. Pulse generator로 inverter 하나를 구동한 결과와 비교할 때는 load뿐 아니라 **입력 파형도** 확인해야 합니다. Ring에서는 바로 앞 inverter의 출력이 입력 파형이 되기 때문입니다.
+
+### 어느 쪽 transistor가 더 강해졌을까요?
+
+3단 ring과 별도로 inverter를 하나 더 둡니다. 입력 하나의 capacitance가 $1.25$ fF라고 가정하고, **모든 출력**에 입력 네 개를 합친 만큼의 load를 답니다. FO4 조건에서 capacitance만 반영한 겁니다. Ring에서는 다음 단의 입력 하나와 추가로 연결한 입력 세 개에 해당합니다. 이 모델에서 gate 자체의 입력 capacitance는 0이므로 네 개를 모두 외부 load에 넣습니다. 별도로 둔 inverter의 입력은 올라갈 때도 내려갈 때도 $20$ ps가 걸리게 합니다.
+
+온도는 $27$ °C입니다. 전원 전압은 $0.8$ V, 추가 배선 capacitance는 0, NMOS와 PMOS의 전류 계수는 각각 $200$과 $100$ µA/V²로 놓고 한 번에 한 조건만 바꿉니다. 앞의 두 열은 별도로 둔 inverter의 **출력**이 내려갈 때와 올라갈 때의 delay입니다. 마지막 열은 ngspice 47에서 ring이 열 번 진동하는 데 걸린 시간을 열로 나눈 값입니다.
+
+| 기준에서 바꾼 조건 | 하강 delay (ps) | 상승 delay (ps) | 주기 (ps) |
+|:--|--:|--:|--:|
+| 없음 | 18.3958 | 18.3958 | 149.534 |
+| `rail=0.7` | 22.6428 | 22.6428 | 197.845 |
+| `wire=5f` | 31.3532 | 31.3532 | 299.067 |
+| `kn=250u` | 15.8026 | 18.3993 | 134.139 |
+| `kp=125u` | 18.3993 | 15.8026 | 134.139 |
+
+마지막 두 줄의 **주기는 같습니다**. 그런데 NMOS를 강하게 한 쪽은 출력이 더 빨리 내려가고 PMOS를 강하게 한 쪽은 더 빨리 올라갑니다. 잠시 두 transistor가 함께 켜지기 때문에 반대 방향의 delay도 조금 달라집니다. NMOS의 전류 계수를 $25\%$ 늘리면 단일 inverter의 하강 delay는 약 $14.1\%$ 줄고, ring 주파수는 $149.534/134.139-1\approx11.5\%$ 올라갑니다. 각 단의 delay를 미리 정한 5단 ring에서 주파수가 $8.7\%$ 올라간 것과는 다른 결과입니다.
+
+<details markdown="1">
+<summary>두 회로를 함께 실행하고 기준 전압 확인하기</summary>
+
+```spice
+DTCO: four input loads on each output
+.temp 27
+.param rail=0.8 wire=0 kn=200u kp=100u
+Vdd vdd 0 {rail}
+.model NM nmos level=1 vto=0.25 kp={kn} lambda=0.05
+.model PM pmos level=1 vto=-0.25 kp={kp} lambda=0.05
+.subckt inv in out vdd
+Mn out in 0 0 NM W=1u L=0.2u
+Mp out in vdd vdd PM W=2u L=0.2u
+Cload out 0 {4*1.25f+wire}
+.ends inv
+Vin in 0 PULSE(0 {rail} 50p 20p 20p 250p 600p)
+Xtest in y vdd inv
+X1 c a vdd inv
+X2 a b vdd inv
+X3 b c vdd inv
+.ic v(y)={rail} v(a)={rail} v(b)=0 v(c)={rail}
+.tran 0.05p 6n 0 0.05p uic
+.measure tran tphl trig v(in) val={rail/2} rise=1 targ v(y) val={rail/2} fall=1
+.measure tran tplh trig v(in) val={rail/2} fall=1 targ v(y) val={rail/2} rise=1
+.measure tran ten trig v(a) val={rail/2} rise=5 targ v(a) val={rail/2} rise=15
+.end
+```
+
+`sweep.cir`로 저장한 뒤 `ngspice -b sweep.cir`를 실행합니다. `.param`에서 한 항목만 바꾸고 다음 실험 전에 원래 값으로 되돌리세요. `kn`은 NMOS의 KP, `kp`는 PMOS의 KP입니다. `rail`을 바꾸면 전원 전압, 입력 pulse의 높이, 초기 high 전압이 함께 바뀝니다. 두 회로 모두 전원 전압의 절반을 기준으로 시간을 재므로 $0.7$ V에서는 기준 전압이 $0.35$ V로 내려갑니다. 초 단위의 `ten`에 $10^{12}/10$을 곱하면 한 주기가 몇 ps인지 알 수 있습니다. 두 곳의 `0.05p`를 모두 절반으로 줄여도 inverter의 delay와 ring 주기는 각각 $0.001$ ps 미만으로 달라졌습니다.
+
+</details>
 
 **측정 문제.** 다섯 단계로 만든 ring 두 개의 주파수가 모두 $10$ GHz입니다. 한쪽의 falling delay가 다른 쪽의 두 배일 수도 있을까요? 무엇을 더 측정하면 확인할 수 있을까요?
 

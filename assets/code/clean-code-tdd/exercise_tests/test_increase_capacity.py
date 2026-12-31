@@ -21,9 +21,10 @@ def test_same_capacity_is_a_value_noop():
 
 
 def test_larger_capacity_promotes_in_fifo_order():
-    state = {"capacity": 2, "confirmed": ["Ed", "Ada"], "waiting": ["Di", "Bo", "Cy"]}
+    # Leave two people waiting so a reversal is visible in either list.
+    state = {"capacity": 2, "confirmed": ["Ed", "Ada"], "waiting": ["Di", "Bo", "Cy", "Al"]}
     assert increase_capacity(state, 4) == {
-        "capacity": 4, "confirmed": ["Ed", "Ada", "Di", "Bo"], "waiting": ["Cy"]
+        "capacity": 4, "confirmed": ["Ed", "Ada", "Di", "Bo"], "waiting": ["Cy", "Al"]
     }
 
 

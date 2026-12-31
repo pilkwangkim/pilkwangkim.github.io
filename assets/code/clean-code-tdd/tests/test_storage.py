@@ -7,6 +7,16 @@ from storage import load_workshop, save_workshop
 from workshop import cancel, new_workshop, register
 
 
+def test_workshop_survives_a_json_round_trip(tmp_path):
+    path = tmp_path / "workshop.json"
+    expected = {"capacity": 2, "confirmed": ["A", "B"], "waiting": ["D", "C"]}
+
+    save_workshop(path, deepcopy(expected))
+    actual = load_workshop(path)
+
+    assert actual == expected
+
+
 def test_json_round_trip(tmp_path):
     path = tmp_path / "workshop.json"
     state = {"capacity": 1, "confirmed": ["아다"], "waiting": ["Bo"]}

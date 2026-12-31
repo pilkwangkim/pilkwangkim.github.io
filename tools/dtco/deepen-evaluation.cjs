@@ -79,6 +79,43 @@ module.exports = (g,a) => {
     caption:['Read from right to left as the wire improves. Below the dashed line the extra time at the input is smaller than the saving at the output.',
       '배선 저항을 낮추면 파란 점이 오른쪽에서 왼쪽으로 이동합니다. 점선 아래에서는 출력에서 아낀 시간이 입력에서 더 걸리는 시간보다 깁니다.']});
 
+  // Card change at fixed X2. Connect the two increments head to tail.
+  function sheets(){
+    const X=t=>225+t*345;
+    let s=text(16,27,'Delay change: card 1 minus card 0 (ps)',22,ink,'start',650);
+    for(const t of [-.3,0,.3,.6,.9]){
+      s+=text(X(t),61,String(t).replace('-','−'),20,muted)
+        +line(X(t),72,X(t),375,t===0?ink:grid,t===0?2:1.6);
+    }
+    for(const n of [3,4]){
+      const y=n===3?102:269;
+      const f=n/3,r=3/f+1,z=3/(1.05*f)+1;
+      const dt=(a,b)=>Math.LN2*(a*(3+b)+.6*(1+b));
+      const input=dt(z,4*f*1.1)-dt(r,4*f);
+      const output=Math.LN2*(z-r)*8,net=input+output;
+      s+=text(12,y+7,n+' sheets',21,ink,'start',650)
+        +text(12,y+48,'X2 out',20,blue,'start',600)
+        +text(12,y+89,'Total',20,ink,'start',600)
+        +g.arrow(X(0),y,X(input),y,orange,5)
+        +text(X(input/2),y-10,'+'+input.toFixed(3),20,orange,'middle',650)
+        +line(X(input),y,X(input),y+41,muted,1.6,'4 4')
+        +g.arrow(X(input),y+41,X(net),y+41,blue,5)
+        +text(X((input+net)/2),y+31,'−'+(-output).toFixed(3),20,blue,'middle',650)
+        +line(X(net),y+41,X(net),y+82,muted,1.6,'4 4')
+        +line(X(0),y+82,X(net),y+82,ink,3)
+        +circle(X(net),y+82,6,ink)
+        +text(Math.max(X(net),X(0))+15,y+89,(net>0?'+':'−')+Math.abs(net).toFixed(3),22,ink,'start',650);
+    }
+    return svg(418,s+line(26,218,535,218,grid,1.5)
+      +g.arrow(29,400,76,400,orange,4)+text(87,407,'To X2 input',20,orange,'start',600)
+      +g.arrow(311,400,264,400,blue,4)+text(326,407,'Through X2',20,blue,'start',600));
+  }
+  a['20'].diagrams.push({draw:sheets,
+    alt:['With three sheets the return arrow crosses zero. With four it stops to the right of zero.',
+      'Sheet가 3장이면 왼쪽으로 향하는 화살표가 0을 지나지만 4장이면 0에 못 미칩니다.'],
+    caption:['At 48 nm CPP and 24 nm metal pitch, follow the arrows from zero. Card 1 costs time up to the X2 input and saves time at the output. The dot is the net change, calculated before rounding.',
+      'CPP는 48 nm, metal pitch는 24 nm입니다. 0부터 화살표를 따라가 보세요. Card 1로 바꾸면 X2 입력까지는 더 오래 걸리고 출력은 더 빨리 방전됩니다. 반올림하기 전에 두 시간의 변화를 더한 값이 검은 점입니다.']});
+
   // 21. Distinct signs can cancel only if the experiment allows them to differ.
   function coins(){
     let s=text(16,27,'Probability (%)',19,ink,'start',600);
@@ -150,4 +187,99 @@ module.exports = (g,a) => {
       series:[{name:'A : 64 − w',color:blue,points:[[0,64],[3,61]]},
         {name:'B : 68 − 5w',color:orange,points:[[0,68],[3,53]],dash:'7 4'}],
       dots:[{x:1,y:63,color:red},{x:2,y:62,color:blue},{x:2,y:58,color:orange}]})});
+
+  // The optimizer sees verified observations, but the cost ledger keeps every attempt.
+  function audit(){
+    const {arrow}=g, cols=[93,277,461];
+    const fork=(x,y,a,b)=>line(x,y,x,y+14,muted)
+      +line(a,y+14,b,y+14,muted)+arrow(a,y+14,a,y+41,muted)+arrow(b,y+14,b,y+41,muted);
+    let s=text(280,27,'Request and new run directory',22,ink,'middle',650)
+      +fork(280,36,93,369)+heading(93,100,'ngspice: inv7',blue)+heading(369,100,'OpenROAD: sta9',blue)
+      +arrow(93,109,93,150,muted)+fork(369,109,277,461);
+    for (const [i,x] of cols.entries()){
+      const color=i===2?blue:red;
+      s+=text(x,173,['No crossing','sta8 report','sta9 report'][i],20)
+        +text(x,199,['No tphl','+30 ps','−12 ps'][i],20,ink,'middle',600)
+        +arrow(x,208,x,232,muted)+arrow(x,276,x,302,color,2,i===2?'':'5 3')
+        +text(x,326,['Missing','Wrong ID','Violation'][i],21,color,'middle',650)
+        +line(x,334,x,350,muted);
+    }
+    s+=line(24,235,536,235,blue)+line(24,273,536,273,blue)
+      +text(280,261,'Independent check: ID, stage, units, value',21,blue,'middle',600)
+      +line(93,350,461,350,muted)+arrow(277,350,277,377,muted)
+      +text(280,399,'Record every run and its cost',21,ink,'middle',600);
+    return svg(414,s);
+  }
+  a['23'].diagrams.push({draw:audit,
+    alt:['One ngspice and two OpenROAD report cases pass through an independent check. Only the current run has a usable slack value.',
+      'ngspice 측정 한 건과 OpenROAD report 두 건을 따로 검증합니다. 이번 실행에서 나온 slack만 쓸 수 있습니다.'],
+    caption:['The parser finds a positive slack in sta8. The request is for sta9. Keep its negative slack as a constraint violation and charge the budget even for unusable results.',
+      'Parser가 양수인 slack을 찾은 곳은 sta8이지만 요청한 실행은 sta9입니다. sta9의 음수 slack은 제약 위반으로 기록합니다. 쓸 수 없는 결과에도 비용은 듭니다.']});
+
+  // The expected gain is conditional on passing the die-area check. No
+  // forecast enters the lower plot until the reader supplies an outcome.
+  const left=[6,95], right=[9,70], ref=[11,110], A=[7,80], B=[8,75];
+  const gain=([p,t])=>(right[0]-p)*(left[1]-t);
+  function expectedBars(a,b){
+    const X=z=>64+13*z;
+    let body=text(17,28,'Expected gain before the run (mW·ps)',22,ink,'start',600);
+    for(const z of [0,10,20,30])body+=line(X(z),44,X(z),142,grid,2)
+      +text(X(z),170,z,21,muted);
+    for(const [id,value,y,c] of [['A',a,68,orange],['B',b,116,blue]]){
+      body+=text(32,y+7,id,23,c,'middle',650)+rect(X(0),y-12,X(value)-X(0),24,c,'none')
+        +text(540,y+7,value,22,c,'end',600);
+    }
+    return svg(183,body);
+  }
+  function feasibleFront(point,overLimit){
+    const X=p=>67+65*(p-4),Y=t=>278-4.4*(t-60);
+    const [l,h]=left,[r,d]=right,[maxP,maxT]=ref;
+    const region=(p,t,u,v,c)=>rect(X(p),Y(v),X(u)-X(p),Y(t)-Y(v),c,'none');
+    let body=text(17,28,'Delay (ps), feasible designs',22,ink,'start',600)
+      +region(l,h,maxP,maxT,'#d6e8f7')+region(r,d,maxP,h,'#d6e8f7');
+    const edge=[[X(l),Y(maxT)],[X(l),Y(h)]];
+    if(point){
+      const [p,t]=point;
+      body+=region(p,t,r,h,'#ffe3c3');
+      edge.push([X(p),Y(h)],[X(p),Y(t)],[X(r),Y(t)]);
+    }else edge.push([X(r),Y(h)]);
+    edge.push([X(r),Y(d)],[X(maxP),Y(d)]);
+    for(const p of [4,5,6,7,8,9,10,11])body+=line(X(p),Y(maxT),X(p),Y(60),'#c0ced8',1)
+      +text(X(p),308,p,20,muted);
+    for(const t of [60,70,75,80,95,110])body+=line(X(4),Y(t),X(maxP),Y(t),'#c0ced8',1)
+      +text(54,Y(t)+6,t,19,muted,'end');
+    body+=line(X(4),Y(maxT),X(4),Y(60))+line(X(4),Y(60),X(maxP),Y(60))
+      +g.poly(edge,blue,3)+mark(X(l),Y(h),blue)+mark(X(r),Y(d),blue)
+      +mark(X(maxP),Y(maxT),ink)+text(X(maxP)-14,Y(maxT)+25,'Reference',20,ink,'end')
+      +text(290,340,'Power (mW)',22);
+    if(point){
+      const [p,t]=point;
+      body+=rect(X(p)-7,Y(t)-7,14,14,orange,'white',0,2)
+        +text(X(p)-14,Y(t)+7,point===A?'A':'B',22,orange,'end',650);
+    }
+    if(overLimit)body+=line(374,12,390,28,red,3)+line(374,28,390,12,red,3)
+      +text(401,28,'A over limit',21,red,'start',600);
+    return svg(354,body);
+  }
+
+  a['23b']={
+    diagrams:[],
+    title:['Which run would you buy?', '어느 후보를 평가할까요?'],
+    lead:['Set the chance that A fits. The bars show the expected gain. Choose one outcome separately: 0 before evaluation, 1 A fits, 2 A exceeds the die area limit, 3 B fits. A square marks a new feasible result.',
+      'A가 면적 한도를 지킬 확률을 정하면 막대에 기대 개선량이 나타납니다. 평가 결과는 따로 고르세요. 0은 평가 전, 1은 A 통과, 2는 A 면적 초과, 3은 B 통과입니다. 새로 통과한 점은 사각형으로 표시합니다.'],
+    controls:[['k','Chance A fits','A 통과 확률',1,11,1,6,'/ 12'],
+      ['result','Outcome scenario','평가 결과',0,3,1,0]],
+    render({k,result},ko){
+      const a=gain(A)*k/12,b=gain(B);
+      const winner=a===b?(ko?'동점':'Tie'):(a>b?'A':'B');
+      const observed=[null,A,null,B][result];
+      const status=ko?['평가 전','A 통과','A 면적 초과','B 통과']:['Not evaluated','A fits','A exceeds limit','B fits'];
+      return {
+        charts:[expectedBars(a,b),feasibleFront(observed,result===2)],
+        readout:(ko?'평가 전 추천: ':'Before the run: ')+winner+' (A: '+a+', B: '+b+' mW·ps)',
+        note:status[result]+(result===0?(ko?'. 아래 그래프에는 기존 두 점만 있습니다.':'. Only the original two designs are plotted.')
+          :(ko?'. 확인한 증가량: ':'. Realized gain: ')+(observed?gain(observed):0)+' mW·ps.')
+      };
+    }
+  };
 };

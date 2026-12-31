@@ -1,7 +1,7 @@
 """State trajectories and code-extraction plates for the Clean Code article.
 
 These three renderers are intentionally separate from export/publishing.  Every
-arrow has a specific role: movement of an ID, progression of a TDD cycle, or a
+arrow has a specific role: movement of an ID, an independent test run, or a
 call/extraction dependency.  Array positions are not seats assigned to people.
 """
 from __future__ import annotations
@@ -10,7 +10,7 @@ import sys
 
 sys.dont_write_bytecode = True
 
-from matplotlib.patches import FancyArrowPatch, Rectangle
+from matplotlib.patches import FancyArrowPatch
 from matplotlib.path import Path
 
 
@@ -40,13 +40,6 @@ def _route(c, points, color=TEAL, width=2.8, dash=None, arrow=True):
     c.ax.add_patch(patch)
 
 
-def _cell(c, x, y, value, color=INK, fill="white", crossed=False, size=76):
-    c.box(x-size/2, y-size/2, size, size, fill, color, 8, 1.8)
-    c.text(x, y, value, 40, color, ha="center", weight="bold", mono=True)
-    if crossed:
-        c.line((x-size*.41, y+size*.34), (x+size*.41, y-size*.34), color, 2.6)
-
-
 def _array(c, x_positions, y, values, label, label_x, crossed=None,
            promotion=None, label_y=None):
     c.text(label_x, label_y or y-64, label, 28, MUTED, mono=True)
@@ -59,14 +52,6 @@ def _array(c, x_positions, y, values, label, label_x, crossed=None,
         c.text(x,y+35,str(i),28,MUTED,ha="center",mono=True)
         if value == crossed:
             c.line((x-29,y+4),(x+29,y-39),RED,2.6)
-
-
-def _curve(c, vertices, color=TEAL, width=2.8):
-    """A cubic route whose control points are given in source-pixel coordinates."""
-    codes=[Path.MOVETO]+[Path.CURVE4]*(len(vertices)-1)
-    c.ax.add_patch(FancyArrowPatch(path=Path(vertices,codes),arrowstyle="-|>",
-                                   mutation_scale=18,linewidth=width,color=color,
-                                   capstyle="round",joinstyle="round",zorder=1))
 
 
 def fig01(mobile):
@@ -117,73 +102,59 @@ def fig01(mobile):
     return c.fig
 
 
-def _outcome(c, x, y, value, color, stage, count):
-    c.ax.add_patch(Rectangle((x-45,y-45),90,90,facecolor="white",edgecolor=color,
-                            linewidth=2.2, zorder=3))
-    c.text(x, y, "["+value+"]", 40, color, ha="center", weight="bold", mono=True)
-    c.text(x, y-87, stage, 30, color, ha="center", weight="bold")
-    c.text(x, y+91, count, 28, MUTED, ha="center")
-
-
 def fig03(mobile):
-    """A closed TDD loop with the recorded cancellation outputs and counts."""
+    """Each row starts afresh, using the actual last cancellation test."""
     Canvas, _, state = _api()
     c = Canvas(mobile, 960 if mobile else 730)
+    before = state(1, ["Ada"], ["Bo", "Cy"])
+    expected = state(1, ["Bo"], ["Cy"])
+    stages = [
+        ("RED", RED, "4 pass, 1 fail", "No seat change", before),
+        ("GREEN", TEAL, "5 pass, 0 fail", "Seat goes to Bo", expected),
+        ("REFACTOR", GOLD, "5 pass, 0 fail", "Use copy_state()", expected),
+    ]
+
+    def roster(x, y, data, mismatch=False):
+        c.seat(x, y, data["confirmed"][0], RED if mismatch else INK, 84, 29)
+        for i, name in enumerate(data["waiting"]):
+            c.token(x+97+i*90, y, name, TEAL, 36, TP, 29)
+
     if mobile:
-        c.text(24, 36, "One behavior, one cycle", 32, weight="bold")
-        c.text(240,88,"Implement",28,RED,ha="center")
-        for x,value,name,color,passed,failed in [
-            (105,"A","RED",RED,4,1),(375,"B","GREEN",TEAL,5,0)]:
-            c.text(x,125,name,30,color,ha="center",weight="bold")
-            _cell(c,x,210,"["+value+"]",RED if failed else TEAL,
-                  RP if failed else TP,size=90)
-            c.text(x,285,f"{passed} pass",28,MUTED,ha="center")
-            c.text(x,324,f"{failed} fail",28,RED if failed else MUTED,ha="center")
-        _curve(c,[(158,210),(195,135),(285,135),(322,210)],RED,2.7)
-        # Match the two cubic tangents while clearing the REFACTOR label.
-        _curve(c,[(428,210),(475,250),(470,490),(425,550),
-                  (380,610),(370,730),(293,730)],TEAL,2.7)
-        _curve(c,[(187,730),(15,650),(15,440),(35,380),
-                  (55,320),(35,210),(52,210)],MUTED,2.1)
-        c.text(240,412,"Same test",30,INK,ha="center",weight="bold")
-        c.text(240,456,"cancel(A)",28,INK,ha="center",mono=True)
-        c.text(240,500,"expect [B]",28,TEAL,ha="center",mono=True)
-        c.text(165,550,"Next behavior",28,MUTED,ha="center")
-        c.text(260,600,"Restructure",28,TEAL,ha="center")
-        c.text(240,652,"REFACTOR",30,GOLD,ha="center",weight="bold")
-        _cell(c,240,730,"[B]",TEAL,TP,size=90)
-        c.text(240,820,"copy_state()",28,GOLD,ha="center",mono=True)
-        c.text(240,868,"5 pass",28,MUTED,ha="center")
-        c.text(240,909,"0 fail - same tests",28,MUTED,ha="center")
+        c.text(22, 36, "One test: cancel Ada", 32, weight="bold")
+        c.text(183, 94, "Seat", 27, MUTED, ha="center")
+        c.text(324, 94, "Waiting", 27, TEAL, ha="center")
+        for i, (label, color, count, _, result) in enumerate(stages):
+            y = 124 + i*276
+            c.line((22, y), (458, y), FAINT)
+            c.text(22, y+34, label, 29, color, weight="bold")
+            c.text(458, y+34, count, 27, color, ha="right")
+            for offset, caption, data in [(110, "Input", before), (216, "Result", result)]:
+                c.text(22, y+offset, caption, 27, MUTED)
+                roster(183, y+offset, data, i == 0 and caption == "Result")
+            c.arrow((112, y+145), (112, y+181), color, 2)
     else:
-        c.text(32,36,"One behavior, three checkpoints",32,weight="bold")
-        _curve(c,[(243,235),(330,105),(630,105),(717,235)],RED,2.8)
-        c.text(480,90,"Implement",28,RED,ha="center")
-        _outcome(c,190,235,"A",RED,"RED","4 pass, 1 fail")
-        _outcome(c,770,235,"B",TEAL,"GREEN","5 pass, 0 fail")
-        # A test defines the reference value around which the structure changes.
-        c.text(480,340,"Same test",30,INK,ha="center",weight="bold")
-        c.text(480,385,"cancel(A)",30,INK,ha="center",mono=True)
-        c.text(480,430,"expect [B]",30,TEAL,ha="center",mono=True)
-        _curve(c,[(823,235),(950,235),(950,400),(850,450),
-                  (750,500),(655,580),(533,580)],TEAL,2.8)
-        c.text(785,400,"Restructure",28,TEAL,ha="center")
-        c.text(480,510,"REFACTOR",30,GOLD,ha="center",weight="bold")
-        _cell(c,480,580,"[B]",TEAL,TP,size=90)
-        c.text(480,655,"copy_state()",28,GOLD,ha="center",mono=True)
-        c.text(480,700,"5 pass, 0 fail - same tests",28,MUTED,ha="center")
-        _curve(c,[(427,580),(135,590),(30,415),(30,295),
-                  (30,235),(90,235),(137,235)],MUTED,2.0)
-        c.text(190,440,"Next behavior",28,MUTED,ha="center")
-    c.fig._semantics={"fixture":state(1,["A"],["B"]),"operation":"cancel(A)",
-                      "red_actual_confirmed":["A"],"expected_confirmed":["B"],
-                      "green_change":"promote waiting[0]","refactor":"extract copy_state()",
-                      "result_after_green_and_refactor":"same tests pass",
-                      "test_counts":{"red":{"passed":4,"failed":1},
-                                     "green":{"passed":5,"failed":0},
-                                     "refactor":{"passed":5,"failed":0}},
-                      "source_snapshot_ids":["cancel-red","cancel-green","copy-refactor"],
-                      "return_arrow":"choose a new test for the next behavior"}
+        c.text(32, 42, "Cancel Ada in three versions of the same function", 33, weight="bold")
+        for x, title in [(332, "Same input"), (678, "Actual result")]:
+            c.text(x+111, 109, title, 30, ha="center", weight="bold")
+            c.text(x, 161, "Seat", 26, MUTED, ha="center")
+            c.text(x+142, 161, "Waiting", 26, TEAL, ha="center")
+        for i, (label, color, count, change, result) in enumerate(stages):
+            y = 274 + i*179
+            c.line((32, y-85), (928, y-85), FAINT)
+            c.text(32, y-45, label, 30, color, weight="bold")
+            c.text(32, y, change, 27)
+            c.text(32, y+45, count, 27, color)
+            roster(332, y, before)
+            c.arrow((570, y), (624, y), color, 2.6)
+            roster(678, y, result, i == 0)
+    c.fig._semantics = {
+        "fixture": before, "operation": "cancel(Ada)", "expected": expected,
+        "outputs": [row[-1] for row in stages],
+        "test_counts": {"red": {"passed": 4, "failed": 1},
+                        "green": {"passed": 5, "failed": 0},
+                        "refactor": {"passed": 5, "failed": 0}},
+        "source_snapshot_ids": ["cancel-red", "cancel-green", "copy-refactor"],
+    }
     return c.fig
 
 

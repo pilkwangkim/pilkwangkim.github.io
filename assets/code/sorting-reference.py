@@ -235,14 +235,16 @@ assert counting_sort(records, 3, key=lambda record: record[0]) == [
 # Requires the stable counting_sort from Section 13.
 def radix_sort_nonnegative(a, base=10):
     """Return a sorted copy of nonnegative integers, one digit per pass."""
-    if base < 2:
-        raise ValueError("base must be at least 2")
-    if any(not isinstance(x, int) or x < 0 for x in a):
-        raise ValueError("expected nonnegative integers")
+    if not isinstance(base, int) or base < 2:
+        raise ValueError("base must be an integer of at least 2")
+    # Read the input once, even if it is a single-use iterator.
     out = list(a)
+    if any(not isinstance(x, int) or x < 0 for x in out):
+        raise ValueError("expected nonnegative integers")
     if not out:
         return out
-    maximum = max(out)
+    # Zero has one digit, so even [0, 0] gets a units pass.
+    maximum = max(1, max(out))
     place = 1
     while place <= maximum:
         out = counting_sort(
@@ -254,6 +256,7 @@ def radix_sort_nonnegative(a, base=10):
 assert radix_sort_nonnegative([170, 45, 75, 90, 802, 24, 2, 66]) == [
     2, 24, 45, 66, 75, 90, 170, 802
 ]
+assert radix_sort_nonnegative(iter([13, 2, 1])) == [1, 2, 13]
 
 
 # Requires insertion_sort from Section 7 for each local bucket.

@@ -384,8 +384,8 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
     },
     '09': {
       diagrams:[{
-        alt:['The cut A-A′ runs through the gate perpendicular to the fin. In section a single gate surrounds three faces of the fin. The circuit symbol separates gate charging from drain-to-source conduction.','Fin을 가로질러 gate 한가운데를 A-A′ 방향으로 자른 단면입니다. Gate 하나가 fin의 세 면을 감쌉니다. 회로 기호에는 gate를 충전하는 전류와 drain에서 source로 흐르는 전류를 따로 표시했습니다.'],
-        caption:['In (a) the channel runs from source to drain. The cut in (b) shows the thin dielectric between the gate and the silicon fin. In (c), with gate leakage neglected, a changing gate charge still draws current. The blue arrow denotes the channel component only.','(a)에서 channel은 source와 drain을 잇는 방향으로 이어집니다. (b)의 단면을 보면 gate와 Si fin 사이에 얇은 절연막이 있습니다. (c)에서 gate leakage를 무시해도 gate의 전하량이 바뀔 때는 전류가 흐릅니다. 파란 화살표는 drain 전류 중 channel을 통해 흐르는 성분만 나타냅니다.'],
+        alt:['The A-A′ cut crosses the fin under the gate. Grid lines fill the silicon; a dot marks its interface with the dielectric. The circuit symbol separates gate charging from channel current.','Gate 아래에서 fin을 가로지르는 A-A′ 단면입니다. Si 안에 격자를 그리고 절연막과 맞닿은 면에 점을 찍었습니다. 회로 기호에는 gate를 충전하는 전류와 channel 전류를 따로 표시했습니다.'],
+        caption:['At the same terminal biases, a drift-diffusion solver finds potential and carrier densities throughout a mesh. The dot marks one surface location. BSIM-CMG uses surface potentials at the channel ends to model terminal currents and charges. With gate leakage neglected, the gate draws current only as its charge changes. The blue arrow denotes channel conduction.','단자 전압은 같습니다. Drift-diffusion으로 계산할 때는 격자 곳곳의 전위와 전자, 정공 농도를 구합니다. 점은 Si 표면의 한 지점입니다. BSIM-CMG는 channel 양 끝의 표면 전위를 이용해 단자 전류와 전하를 구합니다. Gate leakage를 무시하면 gate 전하가 변할 때만 gate 전류가 흐릅니다. 파란 화살표는 channel 전류입니다.'],
         draw:()=>{
           const oxide='#ebe3f6';
           // Plan and section share the silicon and metal colors. The dashed
@@ -404,7 +404,12 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
             +rect(104,331,72,100,sky,blue,0,2)
             +path('M94 431 V331 Q94 321 104 321 H176 Q186 321 186 331 V431 H176 V331 H104 V431 Z',violet,1.8,oxide)
             +path('M62 431 V303 Q62 289 76 289 H204 Q218 289 218 303 V431 H186 V331 Q186 321 176 321 H104 Q94 321 94 331 V431 Z',orange,2.3,peach)
-            +bold(140,312,'Gate',orange,19)+bold(140,379,'Si',blue,20)+bold(140,402,'fin',blue,19)
+            +bold(140,312,'Gate',orange,19)
+            +[116,128,140,152,164].map(x=>line(x,332,x,430,'#91b4cc',1)).join('')
+            +[344,356,369,381,394,406,419].map(y=>line(105,y,175,y,'#91b4cc',1)).join('')
+            +rect(109,370,62,22,sky,'none')+bold(140,387,'Si fin',blue,19)
+            +path('M104 356 H40 V340',blue,1.8)+circle(104,356,4,blue)
+            +bold(33,330,'ψ',blue,22)+bold(44,334,'s',blue,16)
             +bold(140,463,'Isolation',muted,19)
             +path('M181 364 H244 V283',violet,1.6)+circle(181,364,3.4,violet)
             +text(258,275,'Dielectric',18,violet,'end',600);
@@ -416,7 +421,11 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
             +arrow(328,348,387,348,orange,2.8)+bold(337,328,'dQ',orange,20)+bold(357,332,'g',orange,16)+bold(378,328,'/dt',orange,20)
             +arrow(482,322,482,426,blue,2.8)+bold(505,381,'I',blue,21)+bold(519,385,'ds',blue,16)
             +text(420,490,'Body omitted',18,muted);
-          return svg(508,b);
+          b+=line(18,508,542,508,grid,1.5)+line(280,521,280,579,grid,1.5)
+            +bold(140,540,'TCAD mesh')+bold(420,540,'Compact model')
+            +text(140,571,'φ, n, p at mesh nodes',20,blue)
+            +text(420,571,'ψ at S and D → I, Q',20,blue);
+          return svg(590,b);
         }
       },{
         alt:['A short slice at x = L/4 assigns three quarters of its charge to the source. Below, two linear weights split a triangular charge profile.','x = L/4인 지점의 전하량 중 4분의 3을 source에 배분합니다. 아래에는 위치에 따른 가중치와 삼각형 모양의 전하 분포에 적용한 결과를 그렸습니다.'],

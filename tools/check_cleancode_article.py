@@ -37,9 +37,9 @@ FIGURE_NAMES = ["fig-01-state", "fig-02-test", "fig-03-cycle", "fig-04-refactor"
 COVER_STEM = "cover-flat"
 COVER_SIZE = (1672, 941)
 MATRIX_TESTS = ["boundary", "duplicate", "fifo", "nonmutation"]
-LABS = ["cleancode-state", "cleancode-tdd", "cleancode-refactor", "cleancode-tests", "cleancode-quiz"]
-LAB_SECTIONS = [2, 5, 9, 13, 15]
-FOLD_SECTIONS = [2, 4, 6, 7, 12, 13, 14, 15]
+LABS = ["cleancode-state", "cleancode-tdd", "cleancode-refactor", "cleancode-order", "cleancode-tests", "cleancode-quiz"]
+LAB_SECTIONS = [2, 5, 9, 13, 13, 15]
+FOLD_SECTIONS = [2, 4, 6, 7, 8, 12, 13, 14, 15]
 QUOTES = ["Readability counts.", "Duplication is a hint, not a command.",
           "without changing its observable behavior."]
 REQUIRED_REFERENCES = [
@@ -241,7 +241,7 @@ def check_structure(post, language):
     for asset in local_assets:
         require((ROOT / asset.lstrip("/")).is_file(), f"{name}: missing local asset {asset}")
     require(len(fenced_blocks(body)) > 0, f"{name}: no code examples")
-    print(f"{language}: 16 sections, 8 optional folds, 5 ordered labs, 5 responsive pairs, one native test matrix, {len(urls)} source URLs, {len(local_assets)} local assets")
+    print(f"{language}: 16 sections, {len(folds)} optional folds, {len(LABS)} ordered labs, 5 responsive pairs, one native test matrix, {len(urls)} source URLs, {len(local_assets)} local assets")
 
 
 def png_dimensions(path):
@@ -333,6 +333,28 @@ def check_figures():
 
 EXTRA_TEST = '''
 
+def test_spy_detects_changes_on_either_side_of_save(monkeypatch):
+    # The two references agree at return time even when save saw a bad value.
+    def save_wrong_state(participant_id, load, save):
+        updated = register(load(), participant_id)
+        updated["waiting"].append("X")
+        save(updated)
+        updated["waiting"].pop()
+        return updated
+
+    def return_wrong_state(participant_id, load, save):
+        updated = register(load(), participant_id)
+        save(updated)
+        updated["waiting"].append("X")
+        return updated
+
+    test = test_registration_can_be_checked_without_a_file
+    for faulty in (save_wrong_state, return_wrong_state):
+        monkeypatch.setitem(test.__globals__, "register_with_storage", faulty)
+        with pytest.raises(AssertionError):
+            test()
+
+
 def test_article_copy_state_matches_project_and_keeps_lists_independent():
     import json
     from copy import deepcopy
@@ -405,6 +427,40 @@ def test_article_worked_registration_matches_handwritten_fixtures():
 
 def check_python(post, language):
     blocks = [source for tag, source in fenced_blocks(post["body"]) if tag == "python"]
+    storage_name = "test_workshop_survives_a_json_round_trip"
+    storage_case = next(block for block in blocks if "def " + storage_name in block)
+    require(storage_case[storage_case.index("def "):].strip() in
+            (PROJECT / "tests/test_storage.py").read_text(), "round trip differs from ZIP")
+    for command in ["python -m pytest -q tests/test_designs.py",
+                    "python -m pytest -q tests/test_storage.py::" + storage_name,
+                    "python -m pytest -q exercise_tests -k same_capacity"]:
+        require(command in post["body"], f"{language}: missing command {command}")
+    designs = [block for block in blocks if "def fill_" in block]
+    require(len(designs) == 3, f"{language}: expected three design examples")
+    with tempfile.TemporaryDirectory(prefix="clean-designs-") as directory:
+        module = Path(directory) / "tests/test_designs.py"
+        module.parent.mkdir()
+        module.write_text("\n\n".join(designs), encoding="utf-8")
+        run = subprocess.run([sys.executable, "-m", "pytest", "-q", "tests/test_designs.py"],
+                             cwd=directory, text=True, capture_output=True,
+                             env={**os.environ, "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"})
+        require(run.returncode == 0 and "1 passed" in run.stdout, run.stdout + run.stderr)
+    # Section 6 intentionally imports a failing implementation. Check its Red
+    # independently in the ZIP test and run these four cases against the answer.
+    starter = next(block for block in blocks if 'from practice import register' in block)
+    require(starter.strip() in (PROJECT / "test_practice.py").read_text(), "starter drifted from ZIP")
+    cases = next(block for block in blocks if 'def test_duplicate_registration_changes_nothing' in block)
+    with tempfile.TemporaryDirectory(prefix="clean-registration-") as directory:
+        test = Path(directory) / "test_registration.py"
+        test.write_text(starter.replace("from practice import register", "from workshop import register")
+                        + "\n" + cases)
+        env = {**os.environ, "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+               "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": str(PROJECT)}
+        run = subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=directory, env=env,
+                             text=True, capture_output=True)
+        require(run.returncode == 0 and "4 passed" in run.stdout, run.stdout + run.stderr)
+    blocks.remove(starter)
+    blocks.remove(cases)
     source = "\n\n".join(blocks)
     tree = ast.parse(source)
     function_names = [node.name for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))]
@@ -424,7 +480,7 @@ def check_python(post, language):
     output = process.stdout + process.stderr
     require(process.returncode == 0, f"{language}: article Python failed\n{output}")
     summary = next(line for line in reversed(output.splitlines()) if re.search(r"\d+ passed", line))
-    print(f"{language}: all {len(blocks)} displayed Python fences concatenated into one real pytest module; {summary}")
+    print(f"{language}: 4 practice cases with the solution, then {len(blocks)} other Python fences; {summary}")
     print(f"{language}: scope includes the deliberately assertion-free demonstration; its PASS is not correctness evidence")
 
 

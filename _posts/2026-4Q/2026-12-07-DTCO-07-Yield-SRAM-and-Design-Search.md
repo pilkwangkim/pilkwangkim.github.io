@@ -646,7 +646,7 @@ $$
 
 Each factor is the fraction of misses still available after the previous misses. This calculation assumes uniform sampling without replacement, exactly what the code requests. The product is about 31.7%, so the chance of finding at least one passing setting is about 68.3%.
 
-The ordinary GP gets 63.201 ps and the two-level search 63.965 ps. Both miss setting 15, where the hidden minimum is 60.586 ps.
+The ordinary GP gets 63.201 ps and the two-level search 63.965 ps. The grid wins among these three policies with setting 17 at 62.156 ps. All three miss setting 15, where the hidden minimum is 60.586 ps.
 
 The experiment uses the ordinary GP. Select `4, w = 2`. With an exploration weight of 2, the model picks setting 12 after the three initial observations. Where should it look next? Compare settings 15 and 28 on the upper chart.
 
@@ -661,11 +661,83 @@ This run visits 15 and finds the minimum. Choosing the winning weight after insp
 
 </details>
 
-### Before running the chip design flow automatically
+### Does the GP pick the receiver that makes the path faster?
 
-A search over a continuous device parameter may suit a smooth GP. For circuits with different connections, describe the cells and nets rather than assigning a number to each design. Test the predictor on designs set aside in advance, not just neighboring points from one sweep.
+Go back to the four sizes in Part 6. Keep the final load at 14 fF and start a fresh search for each wire. Use the single-exponential approximation as the evaluator. Each search can ask for **three** delays. It cannot inspect the equation to decide where to look. With a formula this cheap we could simply evaluate all four; hiding one result lets us check what the search inferred.
 
-A good fit is not always enough. Two compact models may give the same measured current but predict different charges at the next bias. Repeating the current measurement there may add little. A charge measurement where the models disagree can help decide between them.
+The GP evaluates X1 and X4, then chooses between X2 and X3. Use a prior mean of 50 ps, a standard deviation of 5 ps, a kernel length of one size step and the same exploration weight of 2. The grid takes X1, X2 and X4, rounding the midpoint down. Random search samples three distinct sizes uniformly.
+
+| Wire resistance | GP best (ps) | Grid best (ps) | Fastest of all four |
+|:--|--:|--:|:--|
+| 0.6 kΩ | 43.576 | 43.668 | X3 |
+| 1 kΩ | 45.517 | 45.055 | X2 |
+
+The GP chooses X3 on **both** wires. The two untried sizes have equal uncertainty by symmetry. X4 beats X1, so the GP favors the size closer to X4. The extra input delay of X3 on the more resistive wire overturns that prediction. Random search finds the fastest size in three of the four possible samples on either wire. On the original wire even the fastest size misses 44 ps.
+
+<details markdown="1">
+<summary>Replay all three policies without showing the GP the missing delays</summary>
+
+The covariance matrix and the positions of the first two calls are fixed. We can compute the weights and standard deviations before seeing either delay. The last four values printed for each wire are the best results of the four equally likely random samples, not four more calls available to the GP.
+
+```python
+from itertools import combinations
+import numpy as np
+
+s = np.arange(1, 5)
+K = 25*np.exp(-.5*(s[:, None]-s[None, :])**2)
+start = [0, 3]  # X1 and X4
+W = np.linalg.solve(K[np.ix_(start, start)], K[start])
+sd = np.sqrt(np.maximum(0, K.diagonal() - (K[start]*W).sum(axis=0)))
+
+for rw in (.6, 1.):
+    def run(size):
+        return np.log(2)*(4*(3+2*size) + rw*(1+2*size) + 4*(1+14/size))
+
+    measured = run(s[start])
+    mean = 50 + (measured-50) @ W
+    score = mean - 2*sd
+    score[start] = np.inf
+    third = s[score.argmin()]
+    best_gp = min(measured.min(), run(third))
+
+    # Reveal all four only for scoring and alternate policies.
+    y = run(s)
+    best_grid = y[[0, 1, 3]].min()
+    random_bests = [min(sample) for sample in combinations(y, 3)]
+    print(rw, "X"+str(third), np.round([best_gp, best_grid, y.min()], 3))
+    print("Random:", np.round(sorted(random_bests), 3))
+    assert sum(v == y.min() for v in random_bests) == 3
+```
+
+</details>
+
+### Which uncertainty can we reduce?
+{: id="before-running-the-chip-design-flow-automatically" }
+
+A simulation can answer very different questions. In **active learning**, the answers so far help choose which data to collect next. A good next sample for learning a device curve need not be a good use of the last run before choosing a block.
+
+| Question | What to fit and where to sample | Independent check |
+|:--|:--|:--|
+| What will TCAD predict? | Fit a GP to errors in a simple current or charge model versus geometry, bias and temperature. Sample uncertain regions near operating conditions. | Reserve an entire geometry. If the fit misses a sharp turn, sample around that transition on training devices and retest on fresh data. |
+| Which compact model fits? | Predict current and charge from parameters and bias. Fit the parameters by minimizing squared residuals scaled by measurement uncertainty. Where fits tie, seek a measurement that separates them. | Test unused charge data or the other inverter edge. If neither model fits, revisit the model assumptions. |
+| Which block should we build? | For mixed choices of cells, connectivity and placement settings, try an ensemble of trees on design features. Predict power, delay and area, and estimate the chance of meeting constraints. | Set aside whole designs to test prediction errors and pass probabilities. Implement the selected candidate and verify its reports. |
+
+Two parameter sets can fit the same data. This **parameter degeneracy** does not go away when the GP becomes very confident about simulations made with one set. Recall the two resistance models in Part 3. Both give 1.3 kΩ at 0.50 V overdrive. At 0.25 V they give 2.3 and 1.8 kΩ. With the same 0.10 kΩ measurement standard deviation, the separation grows from zero to five standard deviations. Of these two biases, measure at 0.25 V. [Yu and colleagues](https://doi.org/10.1109/TCAD.2015.2514083) study bias selection by expected information gain for compact model extraction.
+
+Does it matter which model we use? At the original bias, compare cutting the access resistance by 20% with cutting the channel resistance by 10%. Model A predicts savings of 0.06 versus 0.10 kΩ. Model B predicts 0.16 versus 0.05 kΩ. **The preferred process change reverses.** Compare the cost of a discriminating measurement plus one verification with the cost of testing both changes. If the former costs less and the measurement can settle the choice, take it first. If both models favor the same design with room to spare, test that design directly.
+
+<details markdown="1">
+<summary>How can Bayesian optimization use both models?</summary>
+
+Suppose only these two models are possible and initially equally likely. At 0.25 V, suppose a new reading gives 2.10 kΩ. Assume Gaussian measurement error with mean 0 and standard deviation 0.10 kΩ. The errors relative to A and B are two and three standard deviations in magnitude. The likelihood ratio is $e^{(3^2-2^2)/2}\approx12.18$. A now has probability $12.18/(1+12.18)\approx0.924$. Keep B in the calculation. If both models predict the data poorly, their relative odds alone cannot rescue the fit.
+
+For the two process changes, average each resistance saving with these weights. With equal weights we expected to save 0.110 kΩ by changing the access regions and 0.075 kΩ by changing the channel. After the measurement the expected savings are about 0.068 and 0.096 kΩ. We would now test the channel change first.
+
+When predicting a whole block, we also have uncertainty within each model. For each design, draw a model with these probabilities, then draw the design's performance and constraints jointly from the surrogate fitted for that model. Score each draw against the same verified alternatives, giving an improvement of 0 to an infeasible outcome. Average the scores and evaluate the most promising design within budget. Refit with each new result. A simulation made with A teaches us about A's response; it is not independent evidence that A describes the device.
+
+</details>
+
+### Which design adds more choices?
 
 For block design, first distinguish a routing failure from a completed design with poor timing. A [constrained search](https://proceedings.mlr.press/v32/gardner14.html) can learn where legal results are likely.
 
@@ -675,15 +747,88 @@ If lower power and shorter delay both matter, put a reference point above and to
 
 Read the new point as 7 mW and 80 ps. From there to the reference is a large rectangle, but the old designs already cover much of it. Only the strip from 7 to 9 mW and 80 to 95 ps is new. Its area is $2\times15=30$ mW·ps. This is a geometric score in the chosen coordinates, not energy consumed during a measured operation.
 
-An automated agent can propose settings and launch a flow such as the [OpenROAD AutoTuner](https://openroad-flow-scripts.readthedocs.io/en/latest/user/InstructionsForAutoTuner.html). Give a separate checker responsibility for matching the job ID, tool and library versions, constraints, seeds, units, completion status and report stage. Keep failed jobs and their costs. A stale timing report from yesterday's successful run must never turn today's failed route into the new optimum.
+Now go back to **before** that evaluation. Suppose we can afford just one run. Both candidates cost the same. Keep the workload and reference point fixed, and treat die area as a constraint.
 
-Had we committed to the grid in advance, our best verified setting would be 17 at 62.156 ps. It beat both GP searches at their original weight. Trying another weight after seeing the answers found a faster design, but it took another search. On a real project those extra simulations also count.
+- A reaches the point in the drawing if it fits. Assume it has a 50% chance of fitting. If it does not fit, the gain is 0.
+- B is certain to fit at 8 mW and 75 ps. Its new rectangle measures $1\times20=20$ mW·ps.
+
+The expected gain of A is $0.5\times30=15$ mW·ps. **Try B.** If the probability $p$ that A fits rises above $2/3$, try A instead. At $p=2/3$ the scores tie. These are assumed probabilities, not pass rates from the camera.
+
+{% include dtco/experiment.html lab="23b" %}
+
+<details markdown="1">
+<summary>One more run becomes available. After trying A, should we still try B?</summary>
+
+Suppose a third design C is now available at 9.5 mW and 62 ps, certain to fit at the same cost. It adds $(11-9.5)(70-62)=12$ mW·ps, all to the right of A's new strip.
+
+If A met the area limit, B can add only the strip from 8 to 9 mW and 75 to 80 ps. That leaves $1\times5=5$ mW·ps. Choose C. If A failed the area constraint, B still adds 20 mW·ps. Choose B. The second decision changes even though the forecasts for B and C did not.
+
+</details>
+
+### Can the agent trust the report?
+
+A search agent can propose a design and request a run through a tool such as [OpenROAD AutoTuner](https://openroad-flow-scripts.readthedocs.io/en/latest/user/InstructionsForAutoTuner.html). Suppose today's route stops early, but the report directory still contains yesterday's excellent timing result. Parsing that number correctly would teach the search the wrong lesson.
+
+{% include dtco/diagram.html unit="23" panel="5" %}
+
+Give each attempt a new ID and an empty directory. Freeze the command, input files and their hashes, tool and library versions, seed, corner, workload, constraints and expected outputs in a **run manifest**. A runner executes that request. A parser extracts named quantities and units from this run's artifacts. A separate checker compares the artifacts and parsed values with the manifest. Save every attempt with its exit status, logs, artifact paths and hashes, checker verdict and actual cost. A retry spends budget and gets a new ID.
+
+- For the Part 3 inverter, check the [ngspice](https://ngspice.sourceforge.io/docs.html) measurement `tphl` against the first rising input and falling output crossings of 0.4 V. Convert seconds to ps. A normal exit with no crossing gives **no delay measurement**. Inspect the waveform, stimulus and time window before deciding whether the device failed to switch.
+- For [OpenROAD timing](https://openroad-flow-scripts.readthedocs.io/en/latest/tutorials/FlowTutorial.html), check the final stage, clock, corner, parasitic annotation and constrained paths. A stale report supplies **no observation**. A complete setup check with negative slack is a **valid violation**. Use it to learn the constraint, but keep the design off the frontier.
+
+<details markdown="1">
+<summary>Test the checker with missing, stale and late results</summary>
+
+These are test records after unit conversion. The runner supplies the provenance and completion fields; the waveform check supplies `edges_ok`. The example checks one metric at a time. Passing one check does not qualify a block.
+
+```python
+from math import isfinite
+
+def check(request, result):
+    # Match these fields against the request, not the optimizer's summary.
+    for key in ("run", "stage", "metric", "unit"):
+        if result.get(key) != request[key]:
+            return "mismatch: " + key
+    if result.get("exit") != 0 or result.get("complete") is not True:
+        return "incomplete"
+    x = result.get("value")
+    if type(x) not in (int, float) or not isfinite(x):
+        return "no measurement"
+    if request["metric"] == "tphl":
+        if result.get("edges_ok") is not True:
+            return "check waveform"
+        ok = x <= request["limit"]
+    elif request["metric"] == "setup_slack":
+        ok = x >= request["limit"]
+    else:
+        return "unknown metric"
+    return "pass" if ok else "violation"
+
+inv = dict(run="inv7", stage="tran", metric="tphl", unit="ps", limit=20)
+sta = dict(run="sta9", stage="final", metric="setup_slack", unit="ps", limit=0)
+pulse = dict(inv, exit=0, complete=True, value=18.40, edges_ok=True)
+path = dict(sta, exit=0, complete=True, value=-12)
+for request, record, expected in [
+    (inv, pulse, "pass"),
+    (inv, dict(pulse, value=None, edges_ok=False), "no measurement"),
+    (inv, dict(pulse, edges_ok=False), "check waveform"),
+    (sta, dict(path, run="sta8", value=30), "mismatch: run"),
+    (sta, dict(path, unit="ns"), "mismatch: unit"),
+    (sta, dict(path, exit=1), "incomplete"),
+    (sta, path, "violation"),
+]:
+    status = check(request, record)
+    assert status == expected
+    print(request["run"], status)
+```
+
+</details>
 
 ### Which camera design should we take to the next test?
 
-Return to the 2.50 GHz filter. One new design, A, uses a faster arithmetic path. Another, B, spends some of the available space on the memory readout. Both fit and both stay inside 15 mW on the agreed workload. In this final exercise we have a hypothetical batch of 10,000 dies for each design. Test the logic and the row memory **on the same dies**. Count a memory failure if the stored data, readout or required access schedule fails.
+Return to the 2.50 GHz filter. We have two new options. The **compute-first** design speeds up the arithmetic path. The **memory-first** design spends some of the available space on the memory readout. Both fit and both stay inside 15 mW on the agreed workload. Suppose we have a batch of 10,000 dies for each design. Test the logic and the row memory **on the same dies**. Count a memory failure if the stored data, readout or required access schedule fails.
 
-| Screen | A | B |
+| Screen | Compute-first | Memory-first |
 |:--|--:|--:|
 | Nominal logic stage (ps) | 386 | 394 |
 | Logic failures | 40 | 70 |
@@ -695,10 +840,10 @@ Suppose at least 99% of the batch must pass both screens. Which design qualifies
 <details markdown="1">
 <summary>Count each rejected die only once</summary>
 
-A meets the 400 ps nominal deadline with more time to spare. Adding the logic and memory failures counts a die that failed both twice. Subtract the overlap once. For A that leaves $40+90-10=120$, so only 98.8% pass both checks. B loses $70+50-30=90$ dies and passes at 99.1%. Both designs pass each individual screen at more than 99%. Without the overlap counts we could not tell which met the combined target.
+The compute-first design meets the 400 ps nominal deadline with more time to spare. Adding the logic and memory failures counts a die that failed both twice. Subtract the overlap once. For the compute-first design that leaves $40+90-10=120$, so only 98.8% pass both checks. The memory-first design loses $70+50-30=90$ dies and passes at 99.1%. Both designs pass each individual screen at more than 99%. Without the overlap counts we could not tell which met the combined target.
 
 </details>
 
-**Take B to the next test.** Keep the die identifiers and investigate the memory failures by address, pattern and temperature. A 99.1% pass fraction qualifies this batch under the stated rule. It does not establish the yield of future lots or the reliability of the memory in use.
+**Take the memory-first design to the next test.** Keep the die identifiers and investigate the memory failures by address, pattern and temperature. A 99.1% pass fraction qualifies this batch under the stated rule. It does not establish the yield of future lots or the reliability of the memory in use.
 
 A larger drive current can shorten a voltage transition. In the camera, the useful result is a correct pixel, delivered on time, on a chip we can make often enough and power within the budget. That is why a process decision can change when we follow the signal all the way from the transistor to the memory and back.

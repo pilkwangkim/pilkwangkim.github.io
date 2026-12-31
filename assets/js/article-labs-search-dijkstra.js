@@ -37,8 +37,9 @@
     if (!Array.isArray(route) || route.length === 0 || route.some(id => !graph.nodes.some(node => node.id === id))) return { legal: false, cost: Infinity, reason: 'node' };
     let cost = 0;
     for (let i = 1; i < route.length; i++) {
-      const edge = graph.edges.find(e => !e.closed && edgeKey(e.a, e.b) === edgeKey(route[i - 1], route[i]));
+      const edge = graph.edges.find(e => edgeKey(e.a, e.b) === edgeKey(route[i - 1], route[i]));
       if (!edge) return { legal: false, cost: Infinity, reason: 'road' };
+      if (edge.closed) return { legal: false, cost: Infinity, reason: 'closed', road: edgeKey(edge.a, edge.b) };
       cost += edge.minutes;
     }
     return { legal: true, cost, reason: null };
@@ -101,7 +102,7 @@
       const shape = direct ? 'path' : 'line', coords = direct ? { d: 'M50 110 Q250 -72 450 110' } : { x1: first.x, y1: first.y, x2: second.x, y2: second.y };
       // Keep both encodings visible when the player chose an optimal road.
       if (solutionKeys.has(key) && manualKeys.has(key)) svg.append(ctx.svg(shape, { ...coords, class: 'sd-road sd-solution-road' }));
-      svg.append(ctx.svg(shape, { ...coords, class: `sd-road${edge.closed ? ' sd-closed-road' : ''}${solutionKeys.has(key) ? ' sd-solution-road' : ''}${manualKeys.has(key) ? ' sd-manual-road' : ''}` }));
+      svg.append(ctx.svg(shape, { ...coords, class: `sd-road${edge.closed ? ' sd-closed-road' : ''}${solutionKeys.has(key) ? ' sd-solution-road' : ''}${!edge.closed && manualKeys.has(key) ? ' sd-manual-road' : ''}` }));
       const x = direct ? 250 : (first.x + second.x) / 2 + (first.x === second.x ? 21 : 0), y = direct ? 27 : (first.y + second.y) / 2 + (first.y === second.y ? -21 : 0);
       const group = ctx.svg('g', { class: 'sd-weight' });
       group.append(ctx.svg('rect', { x: x - 25, y: y - 18, width: 50, height: 33, rx: 7 }), ctx.svg('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, edge.closed ? '×' : edge.minutes));
@@ -123,7 +124,7 @@
     const road = ctx.control('Road conditions', '도로 상황', { type: 'select', value: 'normal', options: [
       { value: 'normal', en: 'Normal traffic', ko: '평소 교통량' }, { value: 'traffic', en: 'Lower roads ×3 slower', ko: '아래쪽 도로 시간 ×3' }, { value: 'bridge', en: 'Close road E-F', ko: 'E-F 도로 폐쇄' }, { value: 'isolated', en: 'Harbor H isolated', ko: 'Harbor H 진입 불가' }
     ] });
-    const stationPreset = dispatch ? ctx.control('Two-station preset', 'Station 두 곳', { type: 'select', value: 'A,H', options: [{ value: 'A,H', en: 'A + H', ko: 'A + H' }, { value: 'A,G', en: 'A + G (tie at E)', ko: 'A + G (E에서 동점)' }, { value: 'B,F', en: 'B + F', ko: 'B + F' }] }) : null;
+    const stationPreset = dispatch ? ctx.control('Two-station preset', 'Station 두 곳', { type: 'select', value: 'A,H', options: [{ value: 'A,H', en: 'A + H', ko: 'A + H' }, { value: 'A,G', en: 'A + G', ko: 'A + G' }, { value: 'B,F', en: 'B + F', ko: 'B + F' }] }) : null;
     const interaction = dispatch ? ctx.control('Click a stop to…', 'Stop 클릭 동작', { type: 'select', value: 'inspect', options: [{ value: 'inspect', en: 'Inspect emergency arrival', ko: '도착 시간과 경로 확인' }, { value: 'station1', en: 'Move station 1', ko: 'Station 1 옮기기' }, { value: 'station2', en: 'Move station 2', ko: 'Station 2 옮기기' }] }) : null;
     const metricCost = ctx.metric(dispatch ? 'Selected arrival' : 'Your route / optimal', dispatch ? '선택한 곳의 도착 시간' : '내 경로 / 최적 시간');
     const metricSettled = ctx.metric('Settled / queue removals', 'Settled / queue에서 꺼낸 수');
@@ -145,7 +146,7 @@
       } else if (!dispatch) {
         const candidate = [...manual, id];
         if (manual[manual.length - 1] === id) message = ctx.text('Already at this stop. Choose a connected stop.', '이미 이곳에 있습니다. 도로로 연결된 다른 stop을 고르세요.');
-        else if (!manualRoute(graph, candidate).legal) message = ctx.text('No open road connects the last stop to that stop.', '마지막 stop과 이곳을 잇는 열린 도로가 없습니다.');
+        else if (!manualRoute(graph, candidate).legal) message = ctx.text('No open road connects the last stop to that stop.', '두 지점 사이에 통행할 수 있는 도로가 없습니다.');
         else { manual = candidate; checked = false; message = ''; }
       }
       paint();
@@ -179,7 +180,7 @@
       const finalPath = dispatch ? search.settled.has(chosen) ? search.path(chosen) : [] : search.found ? search.path('H') : [];
       board.replaceChildren(networkView(ctx, graph, search, chosen, click, dispatch, stations, dispatch ? [] : manual, finalPath));
       legend.replaceChildren(...(dispatch ? [ctx.el('span', { class: 'sd-key sd-owner-one' }, `${stations[0]} (station 1)`), ctx.el('span', { class: 'sd-key sd-owner-two' }, `${stations[1]} (station 2)`), ctx.el('span', { class: 'sd-key' }, ctx.text('Square ring = station; solid outline = settled', '사각 테두리 = station, 실선 테두리 = settled'))] : [ctx.el('span', { class: 'sd-key' }, ctx.text('Blue dashed = your route', '파란 점선 = 내 경로')), ctx.el('span', { class: 'sd-key' }, ctx.text('Gold = final Dijkstra route', '금색 = Dijkstra 최종 경로'))]));
-      metricCost.textContent = dispatch ? `${chosen}: ${fmt(search.distance[chosen])} min${search.settled.has(chosen) ? ' ✓' : ' ?'}` : `${fmt(result.cost)} / ${fmt(reference.distance.H)} min`;
+      metricCost.textContent = dispatch ? `${chosen}: ${fmt(search.distance[chosen])} min${search.settled.has(chosen) ? ' ✓' : ' ?'}` : `${result.legal ? fmt(result.cost) : '×'} / ${fmt(reference.distance.H)} min`;
       metricSettled.textContent = `${search.settled.size} / ${search.pops}`; metricStale.textContent = String(search.stale);
       if (dispatch) {
         const final = search.settled.has(chosen), route = search.path(chosen), owner = search.owner[chosen];
@@ -187,8 +188,15 @@
         const fromEach = stations.map(source => new Dijkstra(graph, [source]).run().distance[chosen]);
         outcome.textContent = message || (search.done ? ctx.text(`Full comparison at ${chosen}: ${stations[0]}=${fmt(fromEach[0])} min, ${stations[1]}=${fmt(fromEach[1])} min. Equal times go to the alphabetically earlier station. Fewer roads do not necessarily mean faster arrival.`, `${chosen}까지의 시간을 비교하면 ${stations[0]}=${fmt(fromEach[0])}분, ${stations[1]}=${fmt(fromEach[1])}분입니다. 동점이면 알파벳이 앞선 station을 선택합니다. 도로를 적게 지난다고 더 빨리 도착하는 것은 아닙니다.`) : ctx.text('Choose an emergency stop; its owner and g may change until it is settled. Move either station, then watch both zero-time sources compete.', '긴급 출동할 stop을 선택하세요. Settled가 되기 전에는 담당 station과 g가 바뀔 수 있습니다. Station을 옮기면 두 출발점의 g=0에서 다시 탐색합니다.'));
       } else {
-        routeLine.textContent = ctx.text(`Your delivery: ${join(manual)}, ${result.cost} min. Click an adjacent stop; destination H.`, `내 배달 경로: ${join(manual)}, ${result.cost}분. 연결된 stop을 클릭해 H까지 가세요.`);
-        if (message) outcome.textContent = message;
+        const normalCost = manualRoute(makeNetwork('normal'), manual).cost;
+        const now = result.legal ? ctx.text(`${result.cost} min`, `${result.cost}분`) : ctx.text('blocked', '통행 불가');
+        const time = graph.preset === 'normal' ? now : ctx.text(`normal ${normalCost} min → now ${now}`, `평소 ${normalCost}분 → 현재 ${now}`);
+        routeLine.textContent = ctx.text(`Your route: ${join(manual)} (${time}).`, `내 경로: ${join(manual)} (${time}).`);
+        if (!result.legal) {
+          const alternative = Number.isFinite(reference.distance.H) ? ctx.text(`Fastest now: ${join(reference.path('H'))} (${reference.distance.H} min).`, `지금은 ${join(reference.path('H'))} 경로가 가장 빠릅니다(${reference.distance.H}분).`) : ctx.text('No route to H remains.', '현재 H로 갈 수 있는 경로가 없습니다.');
+          outcome.textContent = ctx.text(`${result.road} is closed. ${alternative} Undo stops to reroute or reopen the road.`, `${result.road} 구간은 통행할 수 없습니다. ${alternative} 마지막 이동을 취소해 다른 길을 찾거나 도로 상황을 바꿔 보세요.`);
+        }
+        else if (message) outcome.textContent = message;
         else if (!checked) outcome.textContent = ctx.text('Can you beat the one-road A-H trip? Plan first, then check. Gray g labels belong to Dijkstra, not your delivery.', 'A-H 도로 하나로 가는 것보다 빨리 갈 수 있을까요? 경로를 고른 뒤 채점해 보세요. 회색 g는 내 이동 시간이 아니라 Dijkstra의 기록입니다.');
         else if (!Number.isFinite(reference.distance.H)) outcome.textContent = ctx.text('H is unreachable under these closures. No legal delivery route exists.', '현재 폐쇄된 도로 때문에 H에 도달할 수 없습니다. 가능한 배달 경로가 없습니다.');
         else if (manual[manual.length - 1] !== 'H') outcome.textContent = ctx.text('The route is legal but has not reached H. Continue the delivery.', '지금까지의 이동은 가능하지만 아직 H에 도착하지 않았습니다. 경로를 이어 보세요.');
@@ -202,7 +210,11 @@
     ctx.onReset(() => { stop(); stations = stationPreset ? stationPreset.value.split(',') : ['A', 'H']; loadedStations = stationPreset ? stationPreset.value : ''; manual = ['A']; chosen = dispatch ? 'E' : 'A'; restart(); });
     ctx.onChange(() => {
       if (stationPreset && loadedStations !== stationPreset.value) { stations = stationPreset.value.split(','); loadedStations = stationPreset.value; }
-      if (!search || signature !== road.value + '|' + stations.join(',')) { manual = ['A']; restart(); }
+      if (!search || signature !== road.value + '|' + stations.join(',')) {
+        // Changing the roads invalidates search distances, not the user's sketch.
+        restart();
+        checked = !dispatch && manual[manual.length - 1] === 'H';
+      }
       paint();
     });
     ctx.checkpointState({
@@ -211,7 +223,7 @@
         const ids = NODES.map(n => n.id);
         if (!s || !PRESETS.includes(s.road) || !Array.isArray(s.stations) || s.stations.length !== 2 || s.stations[0] === s.stations[1] || !s.stations.every(id => ids.includes(id)) || !ids.includes(s.chosen) || typeof s.checked !== 'boolean' || typeof s.message !== 'string' || s.message.length > 600 || !Number.isInteger(s.steps) || s.steps < 0 || s.steps > 100 || (dispatch ? !['A,H', 'A,G', 'B,F'].includes(s.loadedStations) : s.loadedStations !== '') || !Array.isArray(s.manual) || !s.manual.length || s.manual.length > 1000 || s.manual[0] !== 'A') return false;
         const nextGraph = makeNetwork(s.road), next = new Dijkstra(nextGraph, dispatch ? s.stations : ['A'], dispatch ? null : 'H');
-        if (!manualRoute(nextGraph, s.manual).legal) return false;
+        if (!manualRoute(makeNetwork('normal'), s.manual).legal) return false;
         for (let i = 0; i < s.steps; i++) { if (next.done) return false; next.step(); }
         stop(); road.value = s.road; stations = s.stations.slice(); loadedStations = s.loadedStations; if (stationPreset) stationPreset.value = loadedStations;
         graph = nextGraph; search = next; signature = road.value + '|' + stations.join(','); chosen = s.chosen; manual = s.manual.slice(); checked = s.checked; message = s.message; paint(); return true;

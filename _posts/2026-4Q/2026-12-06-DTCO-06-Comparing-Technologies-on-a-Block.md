@@ -110,6 +110,48 @@ Suppose B uses a local memory to avoid the stalls. A power report for the arithm
 
 A low power estimate is of little use if routing failed or the requested clock was faster than timing allows. Check which implementation produced each report. The [OpenROAD flow tutorial](https://openroad-flow-scripts.readthedocs.io/en/latest/tutorials/FlowTutorial.html) shows how constraints, routes and reports fit together.
 
+### Where does the 15 mW point come from?
+
+Pick B at 0.80 V. Suppose the timing report requires a period of at least 398 ps, including setup and clock allowances. At 2.50 GHz the period is 400 ps. With hold and routing checks also clear, count the valid outputs for 2 µs after the pipeline fills: 5,000 pixels. If the integral of supply voltage times supply current over that window is 30 nJ, the average power is **15 mW** and the cost is **6 pJ per pixel**. At the same voltage, 2.75 GHz gives only 363.64 ps. Do not put that point on the curve, even if a power tool returns a number.
+
+<details markdown="1">
+<summary>Build both curves from hypothetical timing and energy reports</summary>
+
+Each row describes a proposed operating mode of the same routed filter A or B. Keep the images, process corner and temperature fixed. Use the timing and power models for the row's voltage. Repeat the same pixel pattern without stalls. A shorter period changes the number of pixels in the window, so use the energy for that run.
+
+```python
+# Fixed 2 us window, after fill. (GHz, V, minimum period in ps, total nJ).
+# Hold, area and routing checks pass in this example.
+trials = {
+    "A": [(1, .62, 982, 8), (1.5, .70, 655, 14), (2, .76, 485, 24),
+          (2.5, .84, 392, 38), (3, .90, 331, 56)],
+    "B": [(1, .62, 964, 12), (1.5, .70, 647, 16), (2, .76, 493, 22),
+          (2.5, .80, 398, 30), (2.75, .80, 398, None), (3, .90, 329, 42)]
+}
+valid = []
+for name, rows in trials.items():
+    for f, v, need, energy in rows:
+        if 1000/f < need:
+            print("late", name, f, v)
+            continue
+        assert energy is not None
+        valid.append((name, f, energy/2))  # nJ / us = mW
+
+def beats(a, b):
+    return a[1] >= b[1] and a[2] <= b[2] and a[1:] != b[1:]
+
+front = [b for b in valid if not any(beats(a, b) for a in valid)]
+print(front)
+assert max(f for _, f, p in front if p <= 15) == 2.5
+assert min(p for _, f, p in front if f >= 2.5) == 15
+```
+
+Read each frequency column in the figure again. At 1 and 1.5 GHz A uses less power; at 2, 2.5 and 3 GHz B does. The code keeps settings no other listed setting can beat in one respect without losing in the other. These five points are alternatives at design time. A camera built with B cannot switch to A at low frequency.
+
+</details>
+
+### Two questions for the same curves
+
 Set the target to 2.50 GHz. Move the power limit from 7 mW to 15 mW. The filters themselves have not changed, so neither curve should move. On the upper graph, follow the intersections with the budget line to read off the fastest estimated frequencies. On the lower graph, start instead at the target frequency and read the power each filter would need.
 
 Watch the rings on the upper graph. Each marks the fastest listed setting that fits the power budget, even if it falls short of the requested frequency. Move the power limit slowly. Why does an intersection move while the ring stays put?
@@ -151,11 +193,22 @@ The code deliberately refuses requests beyond the table. It also needs strictly 
 
 Suppose we want to know what lower via resistance alone would buy on B. Start with a layout legal for both options. Change just the via resistance in the extraction model, then recompute timing and power for the same cells and routes. This isolates the effect on **that implementation**. Switching the entire process model could change other parasitics as well. Incompatible cell footprints might even rule out a common layout.
 
+There is a middle option. Freeze the mapped netlist, including gate sizes and buffers, but allow a new placement and route. A shorter net can now offset a worse via. Keep the floorplan, constraints and search budget comparable. If an optimization pass inserts a buffer, it has left this experiment.
+
 Now let the designer take advantage of the change. Removing a buffer frees a placement site. The preceding gate now drives the wire and the downstream inputs directly. Recheck its delay before counting the area saving. Rerun synthesis, placement and routing with the same function, area limit and implementation budget for each technology. This asks how good a design we can build on each platform. If we plot the best result at each target, adjacent dots may now come from different layouts. Voltage can change on a finished chip; placement cannot.
 
 {% include dtco/diagram.html unit="18" panel="2" %}
 
-A useful public example is [imec and Arm's comparison of backside power delivery options](https://www.imec-int.com/en/articles/backside-power-delivery-options-dtco-study). The available routing resources and the gains depend on the cell architecture and design target. Device current alone cannot predict the benefit of moving a power network.
+What can a published improvement tell us? [Imec and Arm evaluated three power networks](https://www.imec-int.com/en/articles/backside-power-delivery-options-dtco-study) on a 64-bit processor block using a high-performance A14 nanosheet design kit. In their block study, vertical connections from the back of the wafer land on buried power rails. The IR drop limit was 35 mV. Change the baseline and even the size of the reported gain changes:
+
+| Baseline for the backside design | Frequency | Core area |
+| --- | ---: | ---: |
+| Conventional frontside network | +6% | −16% |
+| Frontside supply with buried rails | +2% | −8% |
+
+These are block design results, distinct from both the fabrication demonstration and the ring oscillator simulations in the same article. The latter do not measure the clock of the processor.
+
+Why might a smaller core be possible? Recall the blocked output pin. If a supply route occupies the only usable track, freeing it may eliminate a detour. If the cell is already limited by the width of its devices, freeing that track need not save area. To distinguish the two explanations, compare the detours and failed pin accesses at the same core size, then reduce the core size while checking timing, routing and IR drop again. The published percentages alone give neither the camera's route lengths nor its power at a specified throughput.
 
 <details markdown="1">
 <summary>Decision exercise: are the curves enough for an order at 24 mW?</summary>
@@ -368,7 +421,8 @@ Start with a lighter load to check the calculation. At $s=2$ and $C_L=8$, the th
 
 To recover the three entries by hand, count from left to right in the drawing. Before the wire resistor there is $1+1=2$ fF. Beyond it there is $1+4=5$ fF. The unit driver sees both groups, so its contribution is $4(2+5)=28$ ps. The extra resistance on the route sees only the latter, giving $1\times 5=5$ ps. The second driver sees its own 2 fF and the final 8 fF, with half the resistance: $2(2+8)=20$ ps. The unit conversion is built in: $\mathrm{k\Omega}\cdot\mathrm{fF}=\mathrm{ps}$.
 
-### Which process changes require new cell tables?
+### What changes in a cell delay row?
+{: id="which-process-changes-require-new-cell-tables" }
 
 Suppose we can instead reduce the external series resistance by 20%, reduce output parasitic capacitance by 10%, or raise mobility by 10%. For the mobility experiment alone, assume channel resistance varies inversely with mobility. High-field current generally does not scale so simply. A fourth proposal lowers driver resistance but increases output capacitance. The fifth changes only the wire.
 
@@ -415,6 +469,44 @@ A useful check before looking for a subtle modeling error is to read off the row
 
 </details>
 
+### Can we reuse yesterday's timing table?
+
+The useful question for a process engineer is **where the resistance changed**. Keep the function, input waveform, external load, supply, temperature and workload fixed for the first comparison. Use the corresponding process corner for each option.
+
+| Change | What can stay? | What needs a new check? |
+| --- | --- | --- |
+| Contact inside the cell | Footprint and external route, if compatible | Locate the contact in the card or internal RC. Update it once. Remeasure both edges, output slew and energy for the affected arcs. |
+| Wire outside the pin | An unchanged cell library | Extract the new net. Propagate the new arrival and slew, looking up the next arc at its new input. Rerun timing and power. |
+| New pin or footprint | Logical function | Check site, rail and pin access, adapt the library and reroute as needed. Recheck area, congestion and power at the same throughput. |
+
+A table can be valid while **the old lookup is wrong**. For example, the same 5 fF output load can now go with a different input slew. Check that the new pair still lies inside the characterized range. If the contact also changes terminal charge, the old current fit alone cannot tell us how far the waveform moves.
+
+<details markdown="1">
+<summary>Which 1% matters most at X2 on the new wire?</summary>
+
+Switch from the 8 fF check to the camera load of 14 fF and use $R_w=0.6$. The first driver sees 7 fF, the second sees $(2+14)/2=8$ fF after accounting for its doubled drive, and the wire resistance sees 5 fF. Both drivers share a unit channel resistance of 3 kΩ and an extra 1 kΩ inside the cell. Thus, in ps,
+
+$$
+\begin{aligned}
+D_2/\ln(2)&=(3+1)(7+8)+0.6(5)\\
+&=45+15+3=63.
+\end{aligned}
+$$
+
+Vary just one unit resistance at a time. The normalized sensitivities to channel, series and wire resistance are $45/63$, $15/63$ and $3/63$. A 1% cut in series resistance saves $\ln(2)\times0.15\approx0.104$ ps. That is about 0.24% of the path, but after adding the other 356 ps to the denominator it is only 0.026%.
+
+If a process variable $x$ changes both resistance and capacitance, use the chain rule. For example, when those are the only changes,
+
+$$
+\frac{dD}{dx}=
+\frac{\partial D}{\partial R}\frac{dR}{dx}
++\frac{\partial D}{\partial C}\frac{dC}{dx}.
+$$
+
+Add a term for a distinct wire change. Do not insert a second term for contact resistance if it is already in the fitted drive. Even a precise change in effective current cannot in general be substituted for the negative of a resistance change: the waveform and the charge to move can change too. If a layout or the limiting path switches, compare the resulting implementations directly.
+
+</details>
+
 ### Why X2 and X3 trade places
 
 {% include dtco/diagram.html unit="20" panel="2" %}
@@ -427,9 +519,17 @@ Moving from X2 to X3 adds 2 fF at the end of the wire. The first stage pays $\ln
 
 At 14 fF we save 6.47 ps on the output either way. The extra input delay falls from 6.93 to 6.38 ps when the wire improves. The winner changes because two effects of roughly six picoseconds almost cancel.
 
-At this load, find two adjacent wire resistance settings where the delay difference has opposite signs. The slider can step over the exact tie. Now hold the wire resistance fixed and try to reverse the ranking by changing the load alone.
+### Does the faster size actually meet 44 ps?
+
+We replaced the two voltages at the ends of the wire with one exponential response. Now keep both voltages and solve for the instant the far end reaches half supply. Leave the second inverter unchanged. The two models are labeled **One pole** and **Two nodes**. On the first graph, read the open and filled dots for the same size. To the right of 0 there is time to spare.
+
+On the 0.6 kΩ wire, start at 14.0 fF. Add just 0.1 fF at the **final output**. Which pair of dots now straddles 0? Add another 0.1 fF. Has the faster gate changed?
 
 {% include dtco/experiment.html lab="20" %}
+
+At 14.1 fF the one-pole estimates are 43.807 ps and 43.668 ps for X2 and X3. The two-node calculation gives **44.061 ps and 43.940 ps**. Only X3 passes the second test. At 14.2 fF neither passes it. X3 wins every race, but winning is not enough. Each step adds $\ln(2)\,(4/s)\,0.1$ ps in both models. It is the starting margin that differs.
+
+Return to 14 fF. On the plot of X3 minus X2, find two adjacent wire settings where the difference changes sign. This plot uses only the one-pole estimate.
 
 <details markdown="1">
 <summary>Find the exact crossover within the approximation</summary>
@@ -477,12 +577,12 @@ $$
 1-v_f(t)=\frac{h e^{-t/h}-l e^{-t/l}}{h-l}.
 $$
 
-This fraction falls from 1 to 0. If more than half remains at the midpoint of a trial time interval, the crossing must be later. Otherwise it must be earlier or exactly there. This is the bisection loop below. Only the wire and first driver have changed models. We still add $t_s(14)$ for the second inverter.
+This fraction falls from 1 to 0. If more than half remains at the midpoint of a trial time interval, the crossing must be later. Otherwise it must be earlier or exactly there. This is the bisection loop below. Only the wire and first driver have changed models. We still add $t_s(C_L)$ for the second inverter.
 
 ```python
 from math import exp, log, sqrt
 
-def two_pole(s, Rw):
+def two_pole(s, Rw, CL):
     cn, cf = 2, 1+2*s
     a, b = 4*(cn+cf) + Rw*cf, 4*Rw*cn*cf
     h = (a + sqrt(a*a-4*b))/2
@@ -494,14 +594,17 @@ def two_pole(s, Rw):
             lo = t
         else:
             hi = t
-    return t + log(2)*4*(1+14/s)
+    return (lo+hi)/2 + log(2)*4*(1+CL/s)
 
-delays = [round(two_pole(s, .6), 3) for s in [2, 3]]
-print(delays)
-assert delays == [43.923, 43.847]
+for CL, count in [(14, 2), (14.1, 1), (14.2, 0)]:
+    one = [log(2)*(4*(3+2*s) + .6*(1+2*s) + 4*(1+CL/s)) for s in [2, 3]]
+    two = [two_pole(s, .6, CL) for s in [2, 3]]
+    print(CL, [round(d, 3) for d in one + two])
+    assert one[1] < one[0] <= 44 and two[1] < two[0]
+    assert sum(d <= 44 for d in two) == count
 ```
 
-X3 still crosses first, but by less than 0.1 ps. That checks the effect of the wire approximation alone. Input slew, transistor nonlinearity and coupling to neighboring wires remain untested.
+At 14 fF X3 still crosses first, but by less than 0.1 ps. That checks the effect of the wire approximation alone. Input slew, transistor nonlinearity and coupling to neighboring wires remain untested.
 
 </details>
 
@@ -512,13 +615,77 @@ For one full toggle cycle on each node, size 3 adds 2 fF at the receiver input a
 
 </details>
 
+### Would the same process change help a four-sheet device?
+
+Keep the X2 receiver, the 14 fF load and the single-exponential estimate. Suppose a different gate stack increases channel conductance by 5% but increases input charge by 10% at the same voltage. The second inverter discharges faster, but the first has more charge to supply. Which change matters more?
+
+{% include dtco/diagram.html unit="20" panel="4" %}
+
+With three sheets the new card saves 0.250 ps. With four it **costs** 0.171 ps. Adding a sheet increases the gate area in this example. The penalty for extra charge grows, while the channel accounts for less of the total resistance. Neither the 5% nor the 10% alone tells us which card to choose.
+
+<details markdown="1">
+<summary>Seven quantities, four choices: screen 16 process options</summary>
+
+Here is a small **design of experiments** (DOE), a list of runs chosen to separate effects. Each row below offers two alternatives. Take one from each row. Values are hypothetical; the fitted factors are inputs, not predictions from oxide thickness.
+
+| Choice | What follows from the choice |
+| --- | --- |
+| CPP 48 or 46 nm | With 32 nm reserved, contact width is 16 or 14 nm. Let unit series resistance in kΩ be 16 divided by that width in nm. |
+| Metal pitch 24 or 22 nm | In a 6-track row keep 96 nm for clearances and separation. Split the rest equally: sheet width is 24 or 18 nm. Scale wire resistance inversely with pitch at fixed length and thickness, keeping wire capacitance at 2 fF. |
+| 3 or 4 sheets | Use perimeter relative to 174 nm, $g=2N(w+5)/174$, with dimensions in nm. Multiply both channel conductance and input capacitance by $g$. |
+| Card 0 or 1 | Equivalent oxide thickness (EOT) is 1 or 0.9 nm. Threshold magnitude is 0.30 or 0.28 V. These pairs come with the conductance and charge factors above. |
+
+Changing CPP and then varying its derived resistance again would not isolate either effect. For an independent contact experiment keep the geometry fixed and vary resistivity. Likewise these two cards tell us nothing about the effect of EOT **alone**.
+
+Hold output parasitics fixed. Rank results by delay in ps, energy in fJ drawn for one full cycle of the two output nodes at 0.8 V, and a 4-column cell footprint in nm². The fixed capacitance is $1+2+2+14=19$ fF, plus the X2 input. This energy excludes leakage and internal switching; the footprint is not routed block area.
+
+```python
+from itertools import product
+from math import log
+
+# CPP, metal pitch (nm), sheet count, stack ID. 0 and 1 are paired cards.
+def screen(cpp, pitch, n, card):
+    w = 24 if pitch == 24 else 18
+    if cpp == 46 and w == 24:
+        return "pin blocked"  # assumed layout check
+    if (cpp, pitch, n, card) == (46, 22, 4, 1):
+        return "missing Q"    # repeat this run
+    eot, vt, drive, charge = [(1, .30, 1, 1), (.9, .28, 1.05, 1.10)][card]
+    g = 2*n*(w+5)/174
+    r_ext = 16/(cpp-32)
+    r = 3/(g*drive) + r_ext
+    rw, cin = .6*24/pitch, 4*g*charge
+    delay = log(2)*(r*(3+cin+8) + rw*(1+cin))
+    if delay > 44:
+        return "late"
+    return delay, (19+cin)*.8**2, 4*cpp*6*pitch
+
+def dominates(x, y):
+    return x != y and all(a <= b for a, b in zip(x, y))
+
+runs = {}
+for key in product([48, 46], [24, 22], [3, 4], [0, 1]):
+    result = screen(*key)
+    print(key, result)
+    if not isinstance(result, str):
+        runs[key] = result
+front = [k for k, y in runs.items()
+         if not any(dominates(x, y) for x in runs.values())]
+assert len(runs) == 6 and len(front) == 4
+print("Front:", front)
+```
+
+The hypothetical layout check rejects four cases. One needs a new charge calculation. Five more miss timing. Of the six eligible results, four remain on the frontier. For example, at 48 nm CPP and 24 nm pitch with four sheets, card 1 needs both more time and more energy than card 0 at equal area. Before ordering a full implementation, repeat close calls with the actual waveforms. A missing charge is a reason to retry, not evidence of poor performance.
+
+</details>
+
 ### What would we put in the camera?
 
-Hold X2 fixed and change the wire. The estimate falls from 45.055 ps to 43.668 ps. Replacing X2 with X3 on the new wire saves only another 0.092 ps. Solving the two-node circuit instead gives 43.923 and 43.847 ps. The ranking holds, but the correction to **either** estimate is larger than the difference between the two sizes.
+Return to the original card and 14 fF. Hold X2 fixed and change the wire. The estimate falls from 45.055 ps to 43.668 ps. Replacing X2 with X3 on the new wire saves only another 0.092 ps. Solving the two-node circuit instead gives 43.923 and 43.847 ps. The ranking holds, but the correction to **either** estimate is larger than the difference between the two sizes.
 
-Put the remaining 356 ps back into the calculation. With the two-node model, X2 gives a stage time of 399.923 ps. That leaves only 0.077 ps. If another stage still needs 400 ps, the larger cell cannot raise the clock at all. It can only provide a little extra margin here.
+Put the remaining 356 ps back into the calculation. With the two-node model, X2 gives a stage time of 399.923 ps. That leaves only 0.077 ps. If another stage still needs 400 ps, the larger cell cannot raise the clock at all. It can only provide a little extra margin here. Could we claim the $8.7\%$ frequency gain of the five-stage ring here? No. In the ring an edge propagates once around the loop to invert the signal and a second time to restore it. With the other stage fixed at 400 ps, the camera is still limited to 2.50 GHz.
 
-**Design exercise.** Suppose that at 2.50 GHz the complete filter with X2 on the new wire draws 14.99 mW. For a control pattern that goes from low to high and back to low every four clocks, what happens if we enlarge ten identical receivers? Assume each has space for X3 and the only energy change is in the added capacitance at 0.8 V.
+**Design exercise.** In a separate power estimate, suppose that at 2.50 GHz the complete filter with X2 on the new wire draws 14.99 mW. For a control pattern that goes from low to high and back to low every four clocks, what happens if we enlarge ten identical receivers? Assume each has space for X3 and the only energy change is in the added capacitance at 0.8 V.
 
 <details markdown="1">
 <summary>Convert a change in energy per transition into a change in block power</summary>
@@ -536,6 +703,8 @@ Ten copies add 12 µW. We had only 10 µW left, so the new total is 15.002 mW. E
 
 </details>
 
-Take X2 on the improved wire into the next check. Characterize both sizes at the actual input slew and load, extract both routes and rerun [static timing on the complete netlist](https://github.com/The-OpenROAD-Project/OpenSTA/blob/master/doc/Examples.md). Compare the power of the whole filter on the same image stream. If the smaller size still meets timing it leaves more power and space for the rest of the design.
+At 14.1 fF the two-node estimate gives us a reason to test X3 at that location, not to upgrade all ten. Check the power baseline again if the load has changed.
+
+At 14 fF, take X2 on the improved wire into the next check. Characterize both sizes at the actual input slew and load, extract both routes and rerun [static timing on the complete netlist](https://github.com/The-OpenROAD-Project/OpenSTA/blob/master/doc/Examples.md). Compare the power of the whole filter on the same image stream. If the smaller size still meets timing it leaves more power and space for the rest of the design.
 
 Even an exact answer for a nominal circuit would leave a question for manufacturing. If the design has very little time to spare, how often will a chip made from that layout finish on time?

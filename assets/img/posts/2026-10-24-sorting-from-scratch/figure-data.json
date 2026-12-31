@@ -26,15 +26,27 @@
       }
     },
     {
-      "stem": "fig-03-merge-levels",
+      "stem": "fig-03-merge-buffer",
       "width": 1536,
-      "height": 1360,
+      "height": 656,
       "layout": {
-        "labels": 37,
+        "labels": 31,
         "bounds": "PASS",
         "text_collisions": "PASS",
         "target_css_width": 690,
-        "minimum_label_css_px": 18.97
+        "minimum_label_css_px": 16.97
+      }
+    },
+    {
+      "stem": "fig-03-merge-levels",
+      "width": 1536,
+      "height": 992,
+      "layout": {
+        "labels": 42,
+        "bounds": "PASS",
+        "text_collisions": "PASS",
+        "target_css_width": 690,
+        "minimum_label_css_px": 17.97
       }
     },
     {
@@ -122,11 +134,23 @@
       }
     },
     {
+      "stem": "fig-03-merge-buffer-mobile",
+      "width": 768,
+      "height": 1392,
+      "layout": {
+        "labels": 34,
+        "bounds": "PASS",
+        "text_collisions": "PASS",
+        "target_css_width": 358,
+        "minimum_label_css_px": 17.61
+      }
+    },
+    {
       "stem": "fig-03-merge-levels-mobile",
       "width": 768,
-      "height": 1776,
+      "height": 1184,
       "layout": {
-        "labels": 39,
+        "labels": 38,
         "bounds": "PASS",
         "text_collisions": "PASS",
         "target_css_width": 358,
@@ -348,7 +372,130 @@
     "merge": {
       "n": 8,
       "merge_levels": 3,
-      "items_per_level": 8
+      "items_per_level": 8,
+      "runs": [
+        [
+          [
+            3
+          ],
+          [
+            4
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            8
+          ],
+          [
+            5
+          ],
+          [
+            7
+          ],
+          [
+            6
+          ]
+        ],
+        [
+          [
+            3,
+            4
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            5,
+            8
+          ],
+          [
+            6,
+            7
+          ]
+        ],
+        [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          [
+            5,
+            6,
+            7,
+            8
+          ]
+        ],
+        [
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        ]
+      ],
+      "buffer": [
+        3,
+        4,
+        1,
+        2
+      ],
+      "heads_copies_array": [
+        [
+          [
+            0,
+            2
+          ],
+          [
+            2
+          ],
+          [
+            1,
+            4,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            0,
+            3
+          ],
+          [
+            3
+          ],
+          [
+            1,
+            2,
+            1,
+            2
+          ]
+        ],
+        [
+          [],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ]
+      ]
     },
     "partition": {
       "input": [
@@ -649,7 +796,7 @@
     }
   },
   "design": {
-    "revision": 3,
+    "revision": 4,
     "background": "white",
     "strokes": "thin",
     "palette": {
@@ -666,7 +813,7 @@
       "key distribution",
       "fixed schedule"
     ],
-    "dimensions": "Figure 1: six mechanism panels; other figure and cover dimensions unchanged",
+    "dimensions": "Figure 3a: buffer trace; Figure 3b: eight keys grouped by sorted runs.",
     "cover": {
       "input": [
         5,

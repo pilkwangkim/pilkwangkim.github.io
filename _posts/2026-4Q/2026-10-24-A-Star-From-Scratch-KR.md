@@ -1,18 +1,18 @@
 ---
 title: "A* 알고리즘: 남은 비용을 추정해 최적 경로 찾기"
-description: "A*는 각 후보까지 든 비용에 목적지까지 남은 비용의 추정값을 더합니다. 이 합이 가장 작은 후보부터 탐색합니다."
+description: "진흙길로 네 걸음, 잔디로 여섯 걸음. 어느 쪽이 더 나을까요? A*가 모든 길을 가 보지 않고도 가장 싼 경로를 찾는 원리를 지도에서 확인해 보세요."
 date: 2026-10-24 09:00:00 +0900
 categories: ["Data Structure & Algorithm"]
 tags: [search-algorithms, a-star, algorithms, breadth-first-search, depth-first-search, dijkstra, heuristics, pathfinding, python]
 math: true
-interactive_labs: [pathfinding, search-unweighted, search-dijkstra, search-astar]
+interactive_labs: [pathfinding, search-unweighted, search-dijkstra, search-astar, astar-proof, astar-workshop]
 pin: false
 topic: search-algorithms
 lang: ko
 translation_key: a-star-from-scratch
 image:
   path: /assets/img/posts/2026-10-24-astar-from-scratch/cover-astar.png
-  alt: "A*가 f = g + h를 기준으로 weighted grid에서 이동 비용이 작은 경로를 찾습니다."
+  alt: "같은 지도에서 Dijkstra는 55칸, A*는 23칸을 살펴봤습니다. 두 경로의 비용은 모두 16입니다."
   width: 1960
   height: 1120
   fit: contain
@@ -21,17 +21,19 @@ image:
 
 [Read in English]({{ site.baseurl }}/posts/A-Star-From-Scratch/) / [실행 가능한 Python notebook]({{ site.baseurl }}/assets/notebooks/astar-from-scratch-ko.ipynb)
 
-잔디 한 칸을 밟는 비용이 1이고 진흙 한 칸을 밟는 비용이 5라면, 목적지까지 곧장 가는 편이 유리할까요? 진흙을 가로지르면 몇 걸음 덜 걷겠지만, 잔디를 밟으며 돌아가는 쪽이 오히려 비용이 적게 들 수 있습니다. 여기서 최소화할 값은 경로를 따라 움직일 때 드는 **이동 비용의 합**입니다.
+배달할 곳이 바로 네 칸 앞에 있습니다. 그런데 마침 비가 와서 가운데 세 칸이 전부 진흙탕입니다. 위아래로는 잔디가 깔려 있고요. **그냥 가로질러 갈까요, 아니면 잔디를 밟으며 돌아갈까요?**
 
-A\*는 다음에 살펴볼 후보를 고를 때 두 가지를 함께 고려합니다. 지금까지 얼마나 들었고, 목적지까지 앞으로 얼마나 더 들까요?
+출발점 S에서 목적지 G까지 상하좌우로 한 칸씩 움직일 수 있습니다. 한 칸을 옮길 때마다 얼마나 힘이 드는지 비용으로 나타내 봅시다. 잔디에 들어가면 1, 진흙에 들어가면 5가 듭니다. 출발할 때는 비용이 들지 않고, 마지막에 G를 밟을 때는 잔디와 똑같이 1이 듭니다. 먼저 길을 고른 다음 진흙 한 칸을 지나는 비용을 바꿔 보세요.
 
-“A star”라고 읽는 A\*는 두 비용을 다음과 같이 더해 탐색 순서를 정합니다.
+{% include interactive/article-lab.html id="astar-mud" %}
 
-$$
-f(n)=g(n)+h(n).
-$$
+곧장 가면 네 걸음이면 되지만 비용은 `5 + 5 + 5 + 1 = 16`입니다. 반면 위로 한 칸 올라가 오른쪽으로 네 칸을 간 뒤 한 칸 내려오면 여섯 걸음에 비용은 6밖에 들지 않습니다. 그런데 땅이 말라서 진흙을 밟아도 1밖에 안 든다면 굳이 두 걸음 더 걸을 이유가 없겠죠.
 
-$g(n)$은 지금까지 찾은 경로를 따라 state $n$까지 오는 데 든 비용입니다. $h(n)$은 남은 비용의 추정값으로, **heuristic**이라고 합니다. 두 값을 더한 $f(n)$이 priority입니다. 이 값이 작은 후보부터 처리하면 가능성이 낮은 경로를 덜 살펴볼 수 있습니다. 실제 남은 최소 비용을 넘지 않는 lower bound를 heuristic으로 쓰고, 비용 갱신과 종료 조건을 지키면 최적 경로를 보장할 수 있습니다. Heuristic은 탐색 순서에만 영향을 줍니다. 경로 자체의 비용은 처음과 마찬가지로 이동 비용만 더해 계산합니다.
+진흙 한 칸을 지나는 비용을 $c$라고 하면 $3c+1=6$일 때 두 경로의 비용이 같습니다. 즉 $c>5/3$이면 돌아가는 편이 낫습니다. 실습에서는 값을 0.1씩 바꿀 수 있으니 1.6과 1.7을 비교해 보세요. 어느 쪽이 더 싼지 뒤바뀝니다. 그런데 혹시 이 둘보다 더 좋은 길도 있지 않을까요?
+
+직진하지 않으면 적어도 여섯 걸음은 걸어야 합니다. 위로 한 칸 올라가면 나중에 다시 내려와야 하고, 왼쪽으로 한 칸 가면 오른쪽으로 그만큼 더 가야 하니까요. 한 걸음에 최소 1이 들므로 그런 길은 아무리 잘 골라도 비용이 6보다 작을 수 없습니다. **다른 길을 일일이 따라가 보지 않고도 그중에 더 나은 길이 없다는 걸 알아낸 셈입니다.**
+
+가로와 세로가 각각 천 칸인 지도라면 이렇게 눈으로 우회로를 찾기는 어렵습니다. 그래도 길을 찾다가 같은 질문을 던질 수는 있습니다. 여기서부터 목적지까지 최대한 수월하게 간다고 해도, 이미 찾아둔 길보다 비용이 덜 들 수 있을까요? A\*(에이 스타)는 이 질문을 바탕으로 다음에 살펴볼 곳을 고릅니다.
 
 ## 1. 탐색 대상과 표현 방법
 {: id="1-탐색의-대상부터-정하자" }
@@ -66,14 +68,16 @@ C^{\ast}&=\min_{P:s\leadsto t}C(P).
 \tag{2}
 $$
 
-입니다. Edge를 몇 번 지나는지는 $k$로, 그 과정에서 드는 비용의 합은 $C(P)$로 구분합니다. 모든 edge의 비용이 1일 때만 두 값이 같습니다. 경로가 없으면 $C^{\ast}=\infty$로 두고 경로를 반환하지 않습니다. $s=t$라면 이동할 필요가 없으므로 비용은 0입니다.
+입니다. Edge를 몇 번 지나는지는 $k$로, 그 과정에서 드는 비용의 합은 $C(P)$로 구분합니다. 모든 edge의 비용이 1이면 두 값은 항상 같습니다. 비용이 0과 2인 두 edge를 지나는 경우처럼 우연히 합이 이동 횟수와 같을 수도 있습니다. 경로가 없으면 $C^{\ast}=\infty$로 두고 경로를 반환하지 않습니다. $s=t$라면 이동할 필요가 없으므로 비용은 0입니다.
 
 별도로 명시한 경우를 제외하면 graph는 유한하고, 모든 edge cost는 유한한 0 이상의 값이라고 가정합니다. 탐색하는 동안 graph와 비용도 바뀌지 않습니다. 비용이 0인 edge는 허용하지만 음수인 edge는 다루지 않습니다. 음수 비용에는 다른 알고리즘이 필요합니다. 특히 시작점에서 도달 가능한 negative cycle을 거쳐 목적지로 갈 수 있다면, cycle을 한 번 더 돌 때마다 비용이 줄어듭니다. 이런 경우에는 비용이 가장 작은 경로 자체가 존재하지 않을 수 있습니다.
 
-<div class="astar-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-01-search-problem.svg" alt="State와 방향 및 가중치가 있는 edge로 graph를 구성합니다. 경로 비용은 각 edge 비용을 더한 값입니다." width="1512" height="560"></div>
-<div class="astar-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-01-search-problem-mobile.svg" alt="State graph에서 한 경로를 강조하고 그 경로의 edge 비용을 더했습니다." width="700" height="980"></div>
+처음 지도에서는 칸 하나가 vertex 하나에 해당합니다. 이제 어떤 후보들이 순서를 기다리는지 한눈에 볼 수 있도록 지점이 다섯 곳뿐인 일방통행 도로망을 생각해 봅시다. 숫자는 이동 시간이고 단위는 분입니다. 아까 진흙길에서처럼, 도로를 적게 거친다고 더 빨리 도착하는 건 아닙니다.
 
-*Figure 1. Graph는 어디로 이동할 수 있는지와 각 이동의 비용을 나타냅니다. 탐색 알고리즘에 따라 후보를 살펴보는 순서는 달라져도, 구하려는 답은 이동 비용의 합이 가장 작은 경로입니다.*
+<div class="astar-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-01-search-problem.svg" alt="State와 방향 및 가중치가 있는 edge로 graph를 구성합니다. 경로 비용은 각 edge 비용을 더한 값입니다." width="1512" height="560"></div>
+<div class="astar-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-01-search-problem-mobile.svg" alt="일방통행 도로의 소요 시간을 다섯 지점을 잇는 화살표 위에 표시했습니다." width="700" height="980"></div>
+
+*Figure 1. 교차로는 점으로, 일방통행 도로는 화살표로 나타냈습니다. 길이 어떻게 휘어 있든 S → A → G로 가면 11분, S → B → C → G로 가면 5분입니다.*
 
 ### 1.2 Adjacency list로 표현하기
 
@@ -170,6 +174,9 @@ Adjacency list를 사용하고 dictionary 연산에 평균적으로 constant tim
 
 집합을 감싼 세로선은 원소 수를 뜻합니다. V에서는 state 수를, E에서는 edge 수를 셉니다. **Big-O 표기법**은 입력 크기에 따라 연산량이나 메모리 사용량이 얼마나 빠르게 늘어나는지 상한으로 나타냅니다. 상수 배와 더 느리게 증가하는 항은 생략합니다. 위 식은 graph가 충분히 크면 작업량이 state 수와 edge 수를 더한 값의 일정한 상수 배를 넘지 않는다는 뜻입니다. 이 식만으로 실행 시간이 몇 초인지 알 수는 없습니다. 추가 메모리를 계산할 때는 입력 graph를 저장한 공간을 제외합니다.
 
+<details markdown="1">
+<summary>더 해보기: DFS로 미로 만들기와 N-Queens 풀기</summary>
+
 ### 2.1 DFS로 미로 만들기: stack과 backtracking
 {: id="21-dfs로-미로를-만들면-stack이-보인다" }
 
@@ -230,6 +237,8 @@ assert len(list(queen_solutions(4))) == 2
 `enumerate(partial)`은 앞서 놓은 queen의 column과 row를 차례로 꺼냅니다. 새 queen이 이들 모두와 충돌하지 않아야 `all(...)`이 참이 됩니다. `(row,)`는 원소가 하나인 tuple입니다. 기존 tuple에 이를 붙여 새 배치를 만들기 때문에 이전 배치는 바뀌지 않습니다. 해를 찾으면 `yield`로 하나씩 반환하고, 재귀 호출이 찾은 해는 `yield from`으로 전달합니다. 이처럼 값을 하나씩 만드는 함수를 generator라고 합니다. `list(...)`로 해들을 모은 뒤 `len(...)`으로 개수를 셉니다.
 
 `(1, 3)` 다음에 row 2를 고르면 왜 안 될까요? Column 1, row 3에 놓은 queen과 같은 diagonal에 놓이기 때문입니다. 이 문제에서 방문한 칸만 전역 set에 저장하면 충분하지 않습니다. 어떤 칸에 놓을 수 있는지는 지금까지 놓은 queen들의 배치에 따라 달라집니다.
+
+</details>
 
 </details>
 
@@ -298,7 +307,7 @@ $$
 <div class="astar-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-02-dfs-bfs.svg" alt="DFS는 stack으로 한 갈래를 깊이 따라가고, BFS는 queue로 거리가 같은 층을 차례로 처리합니다." width="1512" height="658"></div>
 <div class="astar-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-02-dfs-bfs-mobile.svg" alt="State 일곱 개로 이루어진 같은 tree에서 DFS와 BFS가 후보를 꺼내는 순서입니다." width="700" height="1120"></div>
 
-*Figure 2. 코드의 graph와는 별개로, 7개 state로 이루어진 tree에서 DFS와 BFS의 처리 순서를 비교했습니다. 빨간 숫자는 왼쪽 이웃을 먼저 처리할 때 후보를 꺼내는 순서입니다. 화살표는 graph의 edge이며, 숫자 순서대로 연속해서 이동하는 경로를 나타내지는 않습니다. 이웃 순서를 바꾸면 동순위 후보의 처리 순서도 달라집니다.*
+*Figure 2. 일곱 지점이 있는 이 tree에서 S와 A를 차례로 꺼낸 직후를 비교해 보세요. DFS는 stack의 맨 위에 있는 C를, BFS는 queue 맨 앞에 있는 B를 꺼냅니다. 숫자는 실제 이동 경로가 아니라 후보를 꺼내는 순서입니다.*
 
 {% include interactive/article-lab.html id="astar-traversal" %}
 
@@ -311,6 +320,9 @@ DFS를 고르고 **한 단계**를 몇 번 눌러 보세요. 다음에 어떤 �
 
 </details>
 
+<details markdown="1">
+<summary>더 해보기: 단어 바꾸기와 물 4리터 맞추기</summary>
+
 ### 3.2 Word ladder: 한 글자씩 바꾸는 최단 경로
 {: id="32-word-ladder-지도-좌표-없이도-경로를-찾는다" }
 
@@ -320,7 +332,7 @@ DFS를 고르고 **한 단계**를 몇 번 눌러 보세요. 다음에 어떤 �
 
 가능한 다음 단어를 골라 chain을 이어 보세요. 같은 단어를 다시 쓰지 않고 goal까지 갈 수 있을까요? 완성한 chain을 BFS의 답과 비교하고, 각 단어가 어느 distance layer에 놓이는지도 확인해 보세요. Goal과 철자가 비슷해 보여도 최단 경로에 있는 단어가 아닐 수 있습니다.
 
-기본 `COLD` → `WARM` 예제의 답은 `COLD` → `CORD` → `CARD` → `WARD` → `WARM`입니다. 네 번만 바꾸면 됩니다. 처음과 마지막 단어는 네 자리가 모두 다르므로, 어떤 경로를 택해도 최소 네 번은 바꿔야 합니다. 이 답은 그 lower bound와 같으므로 최단임을 알 수 있습니다. 반면 `HEAD` → `TAIL` 예제에서는 우회가 필요합니다. 마찬가지로 네 자리가 모두 다르지만, 허용된 단어들만으로는 다섯 번을 바꿔야 합니다. 필요한 중간 단어를 목록에서 빼면 경로가 아예 사라질 수도 있습니다.
+기본 `COLD` → `WARM` 예제의 답은 `COLD` → `CORD` → `CARD` → `WARD` → `WARM`입니다. 네 번만 바꾸면 됩니다. 처음과 마지막 단어는 네 자리가 모두 다르므로, 어떤 경로를 택해도 최소 네 번은 바꿔야 합니다. 최소 네 번이 필요한데 실제로 네 번 만에 해냈으므로 최단임을 알 수 있습니다. 반면 `HEAD` → `TAIL` 예제에서는 우회가 필요합니다. 마찬가지로 네 자리가 모두 다르지만, 허용된 단어들만으로는 다섯 번을 바꿔야 합니다. 필요한 중간 단어를 목록에서 빼면 경로가 아예 사라질 수도 있습니다.
 
 <details markdown="1">
 <summary>Python으로 word graph의 edge 만들기</summary>
@@ -373,6 +385,8 @@ $$
 기본 퍼즐은 최소 여섯 action이 필요합니다. 먼저 5리터 통을 채우고 3리터 통에 붓습니다. 3리터 통을 비운 뒤, 5리터 통에 남은 2리터를 3리터 통으로 옮깁니다. 이제 5리터 통을 다시 채웁니다. 마지막으로 3리터 통의 빈 공간에 1리터를 채우면 `(3, 4)`가 되어 목표를 달성합니다.
 
 용량이 2와 4인 물통으로는 홀수 리터를 만들 수 없습니다. 위 action들을 어떻게 조합해도 각 통의 물은 2의 배수이기 때문입니다. Lab은 도달 가능한 후보를 전부 확인한 뒤 해가 없다고 표시합니다. State가 유한하므로 끝없이 시도하지 않고도 실패를 판정할 수 있습니다. 다만 통을 끝까지 채우고 비우고 붓는 규칙에서의 결과입니다. 원하는 양만큼 조금씩 부을 수 있다면 문제의 조건이 달라집니다.
+
+</details>
 
 </details>
 
@@ -548,6 +562,9 @@ Python의 `heapq`에는 기존 항목의 priority를 낮추는 decrease-key 연�
 
 Heap 배열은 전체를 정렬해 놓은 list와 다릅니다. 최솟값이 root에 있다는 것은 보장하지만 나머지 항목이 비용순으로 나열되지는 않습니다. 화면에 정렬해서 보여 주는 frontier도 읽기 편하게 순서를 바꿔 표시한 것으로, 내부 배열의 배치와 구분해야 합니다.
 
+<details markdown="1">
+<summary>더 해보기: 배달 경로와 긴급 출동 시간을 Dijkstra로 계산하기</summary>
+
 ### 6.3 배달 경로의 도로 수와 소요 시간
 {: id="63-배달-경로-도로-수는-적은데-시간은-더-걸린다" }
 
@@ -600,10 +617,14 @@ assert dijkstra(dispatch_graph, super_source, "F")[1] == 4
 
 </details>
 
-## 7. 더 쉬운 문제의 답으로 구하는 heuristic
+</details>
+
+## 7. 아직 찾지 못한 길의 비용을 어떻게 추정할까?
 {: id="7-heuristic-더-쉬운-문제의-답으로-남은-비용을-추정한다" }
 
-Heuristic $h(n)$은 $n$에서 목적지까지 앞으로 얼마나 더 비용이 들지 추정하는 함수입니다. 추정하려는 대상은 남은 경로 중 가장 저렴한 경로의 비용입니다. A\* 자체에는 이 함수를 학습하는 과정이 없습니다. 문제에 맞는 함수를 따로 만들어 제공해야 합니다.
+처음의 잔디밭으로 돌아가 봅시다. S에서 바로 위 칸까지 왔다면 목적지는 여기서 오른쪽으로 네 칸, 아래로 한 칸 떨어져 있습니다. 중간에 뭐가 있든 **적어도 다섯 걸음**은 더 걸어야 합니다. 한 걸음에 아무리 적게 들더라도 1이니, 앞으로 드는 비용은 5 이상입니다. 아직 어떤 길로 갈지도 모르는데 여기까지는 알 수 있습니다.
+
+이렇게 현재 위치 $n$에서 목적지까지 남은 비용을 추정하는 함수를 **heuristic**이라고 하고 $h(n)$으로 씁니다. 이 추정값이 실제 최소 비용을 넘지 않는다는 근거가 있으면 **lower bound**로 쓸 수 있습니다. 추정값이 5라고 해서 꼭 다섯 걸음 만에 도착할 수 있다는 뜻은 아닙니다. 울타리가 가로막고 있다면 두 걸음 더 돌아가야 할 수도 있습니다.
 
 Dijkstra는 출발 후 누적한 비용만 비교합니다. 그 값만으로는 앞으로 목적지까지 가는 데 얼마나 더 들지 알 수 없습니다. 이때 필요한 정보가 heuristic입니다. `best_g`에는 “여기까지 오는 데 든 비용”을 기록하고, heuristic으로는 “여기서 목적지까지 더 들 비용”을 추정합니다. 목적지가 정해져 있다면 현재 state를 입력으로 받는 간단한 함수로 만들 수 있습니다. 탐색 중에는 필요할 때 이 함수만 계산하면 됩니다. 매번 별도의 최단 경로 탐색을 실행할 필요는 없습니다.
 
@@ -626,6 +647,10 @@ $$
 
 예를 들어 현재 위치가 2열 1행이고 목적지가 6열 4행이라고 합시다. 가로로 최소 네 번, 세로로 최소 세 번 이동해야 합니다. 한 번의 이동 비용이 적어도 2라면, 벽을 없애고 비용을 2로 낮춘 문제의 답은 14입니다. 벽을 피해 돌아가느라 실제 최소 비용이 18이 될 수는 있어도 14보다 작아질 수는 없습니다. 14는 좌표와 최소 이동 비용만으로 바로 계산합니다. 실제 답인 18을 알아내려면 벽을 피해 갈 경로를 탐색해야 합니다. Heuristic은 이처럼 정답을 직접 구하는 것보다 적은 계산으로 탐색에 쓸 정보를 제공할 때 유용합니다.
 
+**앞의 도로망에서는 어떻게 추정하면 좋을까요?** A에서 G로 가는 길이 막혀서 지금은 9분이 걸리지만 차가 없을 때는 1분이면 된다고 합시다. 지도를 한 장 더 그려 A → G에만 9 대신 1이라고 적습니다. 이 지도는 시간을 추정할 때만 씁니다. 어느 경로를 택하든 이 지도에서 걸리는 시간은 실제보다 길어질 수 없으니, 여기서 구한 최소 시간은 원래 문제의 lower bound가 됩니다.
+
+G부터 거꾸로 계산하면 간단합니다. G에서는 더 갈 필요가 없으니 0분입니다. C에서는 마지막 한 구간만 가면 되니 1분, B에서는 C까지 1분을 더해 2분입니다. A에서는 추정용 지도에 적힌 대로 1분입니다. S에서는 A를 거치는 `2 + 1 = 3`분과 B를 거치는 `3 + 1 + 1 = 5`분 중 작은 쪽을 고릅니다. 이렇게 하면 다섯 지점의 추정값이 모두 정해집니다.
+
 ### 7.1 추정값만 사용하는 greedy best-first search
 {: id="71-greedy-best-first-search는-추정값만-사용한다" }
 
@@ -638,7 +663,7 @@ $$
 
 목적지까지 남은 추정 비용이 작은 후보를 우선하므로 빠르게 goal을 찾을 수 있습니다. 다만 그 후보에 도착하기까지 든 비용은 비교하지 않습니다. 목적지에 가까워 보이는 state라도 그곳까지 오는 데 이미 큰 비용을 썼을 수 있습니다.
 
-앞의 graph에 다음 heuristic을 적용합니다. 각 값은 탐색 중 바뀌지 않습니다.
+방금 구한 추정값을 그대로 써 봅시다.
 
 $$
 \begin{aligned}
@@ -648,21 +673,24 @@ h(G)&=0.
 \end{aligned}
 $$
 
-이 값들은 모두 남은 비용의 lower bound이고, 뒤에서 정의할 consistency도 만족합니다. 그런데도 greedy는 B보다 A를 먼저 고르고, A에서 G를 발견하면 B보다 G를 먼저 골라 비용 11인 경로를 반환합니다. Heuristic이 이런 조건을 갖췄어도 $g$를 비교하지 않는 greedy에서는 최소 비용을 보장할 수 없습니다.
+어느 지점에서도 남은 시간을 실제보다 길게 잡지 않았습니다. 그렇다면 지금까지 걸린 시간 $g$는 무시해도 될까요?
 
-| S를 expand한 직후의 후보 | $g$ | $h$ | Dijkstra: $g$ | Greedy: $h$ | A\*: $g+h$ |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| A | 2 | 1 | 2 | 1 | 3 |
-| B | 3 | 2 | 3 | 2 | 5 |
+S에서 갈 수 있는 곳은 A와 B입니다. Greedy는 남은 시간이 더 짧아 보이는 A를 먼저 살펴봅니다. 이제 A를 거쳐 G까지 가는 길을 하나 찾았습니다. 11분이 걸립니다. **바로 이때** 다음 두 후보를 비교해 보세요.
 
-Dijkstra와 A\*도 여기서는 A를 먼저 expand합니다. 차이는 A에서 G를 **발견한 다음**에 드러납니다. Greedy에서 G의 priority는 0이지만 A\*에서는 11입니다. A\*는 더 작은 priority의 다른 후보가 남아 있으므로 탐색을 계속합니다.
+| 후보 | 지금까지 $g$ | 남은 시간 추정 $h$ | 합계 $g+h$ |
+| --- | ---: | ---: | ---: |
+| B | 3 | 2 | 5 |
+| A를 거친 G | 11 | 0 | 11 |
+{: .astar-worked-table }
 
-“이미 쓴 비용”은 후보 경로별로 계산합니다. 탐색 알고리즘이 한 사람처럼 graph 위를 걸어 다니며 쓴 비용을 모두 더하는 것은 아닙니다. 여러 후보를 함께 보관하기 때문에 A를 처리한 다음 B를 골라도 A에서 B로 돌아갈 필요가 없습니다. Greedy는 G에서 목적지까지 남은 비용이 0이라는 점만 봅니다. G에 도착하는 비용 11의 경로와 B에 도착하는 비용 3의 미완성 경로를 전체 예상 비용으로 비교하지 않습니다.
+Greedy는 더 갈 곳이 없는 G를 고릅니다. Dijkstra는 지금까지 11분이 걸린 G보다 3분밖에 안 걸린 B를 먼저 살펴봅니다. 두 경로를 모두 **목적지까지 가는 데 걸리는 시간**으로 비교하면 어떨까요? A를 거치는 길은 11분이 걸린다고 이미 알고 있습니다. 반면 B를 거치는 길은 앞으로 2분이 더 걸린다고 잡아도 총 5분입니다. 그러니 B 쪽을 더 알아볼 만합니다.
+
+이때 A에서 B로 되돌아가는 시간은 셀 필요가 없습니다. 실제로 A까지 걸어간 게 아니라, S에서 출발하는 두 경로를 지도 위에서 비교하고 있으니까요.
 
 <div class="astar-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-04-priority-functions.svg" alt="Dijkstra는 누적 비용, greedy는 남은 비용 추정값, A*는 두 값의 합으로 탐색 순서를 정합니다." width="1512" height="1036"></div>
 <div class="astar-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-04-priority-functions-mobile.svg" alt="Priority를 g, h, 두 값의 합 중 무엇으로 정하느냐에 따라 frontier에서 고르는 후보가 달라집니다." width="700" height="1680"></div>
 
-*Figure 4. 위 표와 달리 후보가 세 개인 별도의 예제입니다. Dijkstra는 A를, greedy와 A\*는 C를 고릅니다. B와 C는 $g+h=5$로 같고, 여기서는 $h$가 작은 쪽을 우선하는 tie-break에 따라 C를 고릅니다. Heuristic을 더하면 탐색 순서가 바뀝니다. 최소화하려는 경로 비용과 relaxation 규칙은 그대로입니다.*
+*Figure 4. A에서 나가는 도로를 확인한 직후입니다. Greedy는 G를 고릅니다. Dijkstra와 A\*는 둘 다 B를 고르지만, 전자는 지금까지 걸린 3분을, 후자는 앞으로 걸릴 시간까지 합한 5분을 기준으로 판단합니다.*
 
 ## 8. A\*의 누적 비용과 남은 비용 추정값
 {: id="8-a-지금까지의-비용과-남은-비용을-더한다" }
@@ -674,15 +702,15 @@ f(n)=g(n)+h(n).
 \tag{10}
 $$
 
-$g(n)$은 시작점에서 현재 state까지 발견한 경로, 즉 prefix에 실제로 든 비용입니다. $h(n)$은 그 뒤로 목적지까지 이어 갈 경로, 즉 suffix의 최소 비용을 추정합니다. 둘의 합은 **현재 후보 경로를 거쳐 목적지까지 가는 전체 예상 비용**입니다. Heuristic을 계산할 때 장애물을 무시했을 수도 있으므로, 이 추정값과 비용이 정확히 같은 실제 경로가 존재할 필요는 없습니다.
+$g(n)$은 시작점에서 현재 위치 $n$까지 찾아낸 경로, 즉 **prefix**에 실제로 든 비용입니다. $h(n)$은 $n$에서 목적지까지 남은 구간, 즉 **suffix**의 최소 비용을 추정합니다. 둘의 합은 **현재 후보 경로를 거쳐 목적지까지 가는 전체 예상 비용**입니다. Heuristic을 계산할 때 장애물을 무시했을 수도 있으므로, 이 추정값과 비용이 정확히 같은 실제 경로가 존재할 필요는 없습니다.
 
 $h\equiv0$으로 놓으면 후보를 비교하는 기준이 Dijkstra와 같아집니다. Tie-break까지 같게 처리하면 동작도 같습니다. A\*는 Dijkstra와 무관한 새 탐색 방식이 아니라, 같은 relaxation에 목적지까지의 추정 비용을 더해 순서를 정하는 알고리즘입니다.
 
-Priority는 **지금까지 찾은 경로로 그 state에 도달하는 비용과 거기서 목적지까지 남은 비용의 추정값을 더한 값**입니다. 시작점에서 얼마나 멀리 왔는지만으로는 정할 수 없습니다. 합이 가장 작은 후보를 꺼내는 순간에도 목적지까지 이어지는 경로는 아직 모를 수 있습니다. 이때 정해지는 건 다음에 어느 state를 살펴볼지뿐입니다.
+여기서 한 가지 짚고 넘어갈 게 있습니다. **지금 가장 유망해 보이는 길을 끝까지 따라갈 필요는 없습니다.** 합이 가장 작은 후보를 꺼냈다는 건 다음에 어느 지점에서 나가는 길을 살펴볼지 정했다는 뜻입니다. 그 길이 생각보다 비싸다면 다른 후보가 먼저 뽑힐 수 있습니다.
 
 앞의 graph로 실행 순서를 따라가 보겠습니다. 괄호에는 `(g, h, f)`를 적었습니다. 같은 state의 기록이 여러 개라면 현재 유효한 최신 항목만 표시했습니다.
 
-| 여기까지 expand한 state | 유효한 frontier 항목 | 다음에 꺼낼 항목 |
+| 방금 expand한 state | 유효한 frontier 항목 | 다음에 꺼낼 항목 |
 | --- | --- | --- |
 | 아직 없음 | S `(0, 3, 3)` | S |
 | S | A `(2, 1, 3)`; B `(3, 2, 5)` | A |
@@ -691,7 +719,15 @@ Priority는 **지금까지 찾은 경로로 그 state에 도달하는 비용과 
 | C | G `(5, 0, 5)` | G: 비용 5 반환 |
 {: .astar-worked-table }
 
-A\*도 처음에는 A를 고릅니다. Heuristic이 첫 선택부터 정답 경로를 알아맞혀야 하는 것은 아닙니다. 비싼 goal을 발견했더라도 더 작은 priority의 후보가 남아 있으면 그 후보를 먼저 살펴보는 것이 중요합니다. C를 expand하면 G까지의 기록이 비용 5인 경로로 바뀝니다. Heap 안에 비용 11인 예전 항목이 남아 있을 수는 있지만, 현재 가장 저렴한 경로는 비용 5인 쪽입니다.
+A\*도 처음에는 A를 고릅니다. Heuristic이 첫 선택부터 정답 경로를 알아맞혀야 하는 것은 아닙니다. G까지 가는 길을 하나 찾았더라도 그보다 점수가 낮은 후보가 있다면 그 후보부터 살펴봅니다. C를 expand하면 G까지의 기록이 비용 5인 경로로 바뀝니다. Heap 안에 비용 11인 예전 항목이 남아 있을 수는 있지만, 현재 가장 저렴한 경로는 비용 5인 쪽입니다.
+
+이번에는 **추정용 지도에서만** A → G의 시간을 바꿔 보세요. 이 값을 $r$이라고 하면 $h(A)=r$이고 $h(S)=\min(2+r,5)$입니다. 어느 값을 골라도 실제로 A에서 G로 가면 9분이 걸립니다. 값을 바꿀 때마다 처음부터 다시 탐색합니다.
+
+{% include interactive/article-lab.html id="astar-relax" %}
+
+$r=1$이면 $2+1<3+2$라서 A가 먼저입니다. $r=4$로 바꾸면 $2+4>3+2$이므로 B를 먼저 살펴봅니다. 이번에는 B에서 C를 거쳐 5분 만에 도착하는 길을 찾을 때까지 A가 한 번도 뽑히지 않습니다. $r=3$이면 둘 다 5분으로 동점입니다. 이 실습에서는 남은 시간이 더 짧아 보이는 B를 먼저 고릅니다. 어느 경우에나 정답은 같습니다. 정답을 찾기까지 얼마나 많은 곳을 살펴보느냐가 달라집니다.
+
+그런데 추정값 하나 구하자고 지도를 또 풀어야 한다면 무슨 이득이 있을까요? 지점이 다섯 곳이면 별 차이가 없습니다. 반면 큰 지도에서 벽을 없애고 한 걸음의 비용을 통일하면, 복잡한 길찾기 문제가 가로와 세로로 몇 칸 떨어져 있는지 계산하는 문제로 바뀝니다. 탐색을 덜 해서 절약한 시간이 추정값을 계산하는 데 든 시간보다 길어야 실제로 빨라집니다.
 
 ### 8.1 Admissibility와 남은 비용의 lower bound
 {: id="81-admissibility-실제-남은-최소-비용보다-크게-추정하지-않는다" }
@@ -706,7 +742,7 @@ h(t)=0.
 \tag{11}
 $$
 
-목적지로 갈 수 없는 state에서는 $h^{\ast}(n)=\infty$이므로 유한한 heuristic을 써도 이 부등식을 만족합니다. 문제는 목적지에 갈 수 있는 state에서 남은 비용을 실제보다 크게 잡는 경우입니다. 그러면 저렴한 경로의 priority를 지나치게 높여 탐색을 뒤로 미룬 사이, 더 비싼 goal 경로를 답으로 반환할 수 있습니다.
+목적지로 갈 수 없는 state에서는 $h^{\ast}(n)=\infty$이므로 유한한 heuristic을 써도 이 부등식을 만족합니다. 문제는 목적지에 갈 수 있는 state에서 남은 비용을 실제보다 크게 잡는 경우입니다. 실제로는 더 싼 경로인데도 점수가 커져서 차례가 뒤로 밀립니다. 그사이에 더 비싼 경로를 답으로 내놓고 탐색을 끝낼 수도 있습니다.
 
 기록한 $g(n)$의 성질과 비교해 보겠습니다. $g(n)$은 실제로 발견한 경로의 비용이므로 $g(n)\ge g^{\ast}(n)$입니다. 도착 비용은 실제 최솟값 이상의 값을 기록하고, 남은 비용은 실제 최솟값 이하로 추정하는 셈입니다. 두 값은 서로 다른 구간의 비용에 대한 조건입니다.
 
@@ -717,15 +753,19 @@ $g^{\ast}(n)$은 **시작점에서 해당 state까지**의 실제 최소 비용�
 ### 8.2 Admissible A\*가 최적 경로를 찾는 이유
 {: id="82-admissible-a는-왜-최적-경로를-반환할까" }
 
-Graph는 유한하고 모든 edge cost는 0 이상인 유한한 값이라고 가정합니다. 탐색하는 동안에는 고정된 admissible heuristic을 씁니다. **이미 처리한 state라도 더 저렴한 경로를 찾으면 다시 후보로 넣습니다.** 이 과정을 reopening이라고 합니다. Priority queue에서 유효한 goal 항목을 꺼낼 때 탐색을 끝냅니다.
+A에서 나가는 도로까지 확인한 순간에 멈춰 봅시다. G를 발견하자마자 끝냈다면 11분이 걸리는 길을 택했을 겁니다. 대신 **다음**을 누르면서 최적 경로 위의 어느 지점이 순서를 기다리고 있는지 확인해 보세요. B, C, G가 차례로 뽑히고, 뽑힐 때마다 점수는 5입니다. 점선으로 그린 최적 경로는 결과를 확인하기 위해 표시해 둔 겁니다. 알고리즘은 이 경로를 모릅니다.
 
-최적 비용으로 goal을 꺼내기 전에는 최적 경로 위의 state $n$ 중 적어도 하나가 최적 prefix 비용으로 frontier에 남아 있습니다. 바로 앞의 state를 최적 비용으로 expand할 때 relaxation을 통해 이 항목이 생깁니다. 같은 state를 이미 더 비싼 경로로 expand했더라도 reopening을 허용하면 더 저렴한 경로를 반영할 수 있습니다.
+{% include interactive/article-lab.html id="astar-proof" %}
 
-이 항목이 항상 존재하는 이유를 최적 경로 하나를 따라 확인해 보겠습니다. 시작점은 비용 0으로 frontier에 들어가므로 처음부터 최적 비용이 기록되어 있습니다. 이 경로의 한 state를 최적 prefix 비용으로 expand하면 다음 edge를 relaxation하면서 다음 state에도 최적 비용을 기록합니다. 그다음 state는 frontier에서 차례를 기다리거나, 이미 그 비용으로 expand되어 다음 state를 같은 방식으로 처리했을 것입니다. 아직 최적 goal을 꺼내지 않았다면, 이 경로에서 다음 처리를 기다리는 항목이 적어도 하나는 남아 있어야 합니다.
+이번에는 $h(B)=9$로 바꿔 보세요. B의 점수는 $3+9=12$가 됩니다. 이미 찾아둔 G의 점수 11보다 큽니다. 그래서 B에서 어디로 갈 수 있는지 확인하기도 전에 G를 꺼내고 끝납니다. 도로에서 걸리는 시간을 잘못 더한 게 아닙니다. B에서 남은 시간을 너무 길게 잡은 게 문제였습니다.
 
-여기에는 최적 경로의 prefix도 최적이라는 성질을 사용했습니다. 중간 state까지 더 저렴하게 올 수 있다면 그 경로로 앞부분만 바꿔 전체 비용을 줄일 수 있습니다. 그러면 원래 경로가 최적이었다는 가정과 모순됩니다. Reopening은 이 최적 비용이 중간에서 막히지 않게 해 줍니다. 어떤 state를 전에 더 비싼 경로로 처리했어도, 더 저렴한 비용으로 다시 처리해 다음 state에 반영할 수 있습니다.
+**그렇다면 남은 시간을 실제 최소 시간보다 길게 잡지 않는 한 이런 일이 절대 없을까요?** 목적지까지 갈 수 있는 유한한 graph에서 최적 경로 하나를 골라 봅시다. 모든 edge cost는 유한하고 0 이상이고, 탐색 중에는 같은 admissible heuristic을 씁니다. 이미 처리한 state라도 더 싼 경로를 찾으면 다시 queue에 넣습니다. 이를 **reopening**이라고 합니다.
 
-이렇게 최적 prefix 비용을 기록한 항목에는 다음 관계가 성립합니다.
+1. **최적 경로는 중간까지만 가더라도 최적입니다.** 가령 B까지 더 빨리 가는 길이 있다면 거기까지만 바꾸고 B부터는 원래대로 가면 됩니다. 전체 시간도 줄어들 테니 처음 고른 길이 최적이었다는 가정에 어긋납니다. 단, B에 어떻게 도착했든 이후에 갈 수 있는 길은 같아야 합니다.
+2. **시작점부터 최적 경로를 따라가 봅시다.** 그 지점까지의 최소 비용으로는 아직 한 번도 expand하지 않은 첫 state를 $n$이라고 합시다. 시작점이라면 이미 비용 0으로 queue에 들어 있습니다. 아니라면 바로 앞 지점을 최소 비용으로 처리하면서 $n$까지 가는 최소 비용도 계산했을 겁니다.
+3. **그 비용으로 들어간 후보는 아직 차례를 기다리고 있습니다.** 이미 최소 비용이니 더 싼 기록으로 교체될 일은 없습니다. 그 비용으로 꺼내서 처리했다면 2번에서 그다음 지점으로 넘어갔겠지요. 예전에 $n$을 더 비싼 비용으로 처리한 적이 있더라도 reopening을 허용했으니 최소 비용으로 다시 들어갑니다.
+
+목적지를 꺼내기 직전까지 매번 이런 후보가 적어도 하나는 있습니다. 위 예제에서는 B, C, G가 차례로 그 역할을 했습니다. 최적 경로를 그 지점에서 둘로 나누면 앞뒤 구간의 실제 최소 비용을 더한 값은 출발점부터 목적지까지의 최소 비용 $C^{\ast}$와 같습니다. 이 후보는 지금까지 든 비용이 정확히 최소이고, 앞으로 들 비용은 실제 최솟값보다 크게 잡지 않았습니다.
 
 $$
 \begin{aligned}
@@ -740,7 +780,7 @@ $$
 
 코드에서도 이 논리에 맞춰 두 가지를 지켜야 합니다. 첫째, goal의 heuristic은 0으로 둬야 합니다. 그래야 goal의 priority가 기록한 경로 비용과 같아집니다. 둘째, goal을 처음 발견했을 때가 아니라 queue에서 가장 작은 **유효한** 항목으로 꺼냈을 때 종료합니다. 비용 11인 goal을 처음 발견했던 위 예제처럼, 발견 시점에는 더 작은 priority의 다른 후보가 남아 있을 수 있습니다.
 
-여기서 증명한 것은 반환하는 경로의 최적성입니다. *모든* state를 최적 prefix 비용으로만 expand한다는 더 강한 성질을 얻으려면 consistency가 필요합니다. 또한 A\*는 최종 경로 밖의 state도 탐색할 수 있습니다. Heuristic이 낮은 비용을 예상한 후보가 실제로는 막다른 길로 이어질 수도 있기 때문입니다.
+여기서 증명한 것은 반환하는 경로의 최적성입니다. *모든* state를 최적 prefix 비용으로만 expand한다는 더 강한 성질을 보장하는 충분조건이 바로 consistency입니다. 또한 A\*는 최종 경로 밖의 state도 탐색할 수 있습니다. Heuristic이 낮은 비용을 예상한 후보가 실제로는 막다른 길로 이어질 수도 있기 때문입니다.
 
 <details markdown="1">
 <summary>유한한 graph와 strict update 조건이 중요한 이유</summary>
@@ -763,7 +803,7 @@ $$
 
 $u$에서 바로 다음 state로 이동하는 비용에 그곳의 추정값을 더해 보겠습니다. 이 합이 이동 전의 추정값보다 작아지면 안 됩니다. Triangle inequality와 비슷한 조건입니다. 목적지까지 이어지는 경로의 edge마다 이 부등식을 적용하면 $h(u)\le C(u\leadsto t)$를 얻습니다. 가장 저렴한 경로에도 성립하므로 admissibility도 만족합니다.
 
-두 조건의 차이는 비교 대상에 있습니다. Admissibility를 확인하려면 목적지까지의 실제 최소 비용을 알아야 하는데, 이를 구하는 데 큰 계산이 필요할 수도 있습니다. Consistency는 이웃한 두 state의 추정값과 이미 아는 edge cost 하나만 비교하면 됩니다. 예를 들어 edge cost가 1이고 이동 후 heuristic이 0이라면, 이동 전 heuristic은 최대 1이어야 consistent합니다. 이동 전 값이 4라면 목적지까지 실제로 비용이 4 이상 들더라도 consistency는 위반합니다. 전체 비용은 과대평가하지 않았지만, 비용 1짜리 이동 한 번에 추정값이 4나 줄었기 때문입니다.
+두 조건의 차이는 비교 대상에 있습니다. Admissibility는 목적지까지 남은 최소 비용과 추정값을 비교합니다. 두 값을 직접 대조하려면 정답을 알아야 하지만, 7절에서 벽을 없앴을 때처럼 정답을 구하지 않고도 부등식이 성립한다는 걸 증명할 수 있습니다. Consistency는 이웃한 두 state의 추정값과 이미 아는 edge cost 하나만 비교하면 됩니다. 예를 들어 edge cost가 1이고 이동 후 heuristic이 0이라면, 이동 전 heuristic은 최대 1이어야 consistent합니다. 이동 전 값이 4라면 목적지까지 실제로 비용이 4 이상 들더라도 consistency는 위반합니다. 전체 비용은 과대평가하지 않았지만, 비용 1짜리 이동 한 번에 추정값이 4나 줄었기 때문입니다.
 
 발견한 특정 경로에서 $g(v)=g(u)+c(u,v)$이므로
 
@@ -799,7 +839,7 @@ h(B)&=4,\quad h(G)=0.
 \end{aligned}
 $$
 
-S, A, B, G에서 목적지까지 남은 최소 비용은 차례로 5, 3, 4, 0입니다. 어느 추정값도 이를 넘지 않으므로 모두 admissible합니다. 하지만 $B\to A$에서는 $4>1+0$이므로 consistency를 위반합니다.
+S, A, B, G에서 목적지까지 남은 최소 비용은 차례로 5, 3, 4, 0입니다. 어느 추정값도 이를 넘지 않으므로 모두 admissible합니다. 하지만 $S\to A$에서는 $5>3+0$, $B\to A$에서는 $4>1+0$이므로 두 edge에서 consistency가 성립하지 않습니다. 특히 두 번째 부등식에 주목해 보세요. B를 거치면 A까지 가는 더 싼 길이 나옵니다.
 
 S를 expand하면 A는 $(g,f)=(3,3)$, B는 $(1,5)$입니다. A의 priority가 더 작으므로 A부터 expand합니다. 이때 G까지 가는 경로를 하나 찾습니다. 비용은 6입니다. 하지만 queue에는 priority가 5인 B가 남아 있습니다. B를 거치면 $g(A)=2$로 줄어듭니다. 이미 처리한 A를 다시 살펴보지 않으면 G까지의 비용은 6에 머뭅니다. A를 priority 2로 다시 열어야 G까지의 비용도 5로 줄어듭니다.
 
@@ -810,7 +850,7 @@ Reopening할 때는 A까지의 최소 기록 비용을 2로 고치고, parent를
 <div class="astar-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-06-reopening.svg" alt="Heuristic이 admissible하지만 inconsistent해서 B를 거쳐 더 저렴한 경로를 찾으면 A를 다시 열어야 합니다." width="1512" height="826"></div>
 <div class="astar-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-06-reopening-mobile.svg" alt="비용 3에서 확장한 A를 비용 2에서 다시 열어 목적지까지의 비용이 6에서 5로 줄어듭니다." width="700" height="1344"></div>
 
-*Figure 5. B를 거치면 A까지 드는 비용이 3에서 2로 줄어듭니다. 이 차이가 G까지 전달되려면 A에서 나가는 edge를 다시 확인해야 합니다.*
+*Figure 5. A의 parent는 S에서 B로 바뀌지만 G의 parent는 그대로 A입니다. A까지 가는 비용이 3에서 2로 줄어든 뒤 A에서 나가는 길을 한 번 더 확인해야 G의 비용도 6에서 5로 줄어듭니다.*
 
 여기서 **언제 멈추는가**와 **어느 state를 다시 여는가**는 별개의 결정입니다.
 
@@ -868,17 +908,21 @@ $$
 ```python
 import math
 
-def astar(graph, start, goal, heuristic, weight=1.0):
-    if not math.isfinite(weight) or weight < 0:
-        raise ValueError("weight must be finite and nonnegative")
-
+def astar(graph, start, goal, heuristic, weight=1):
     # Cache a state-only heuristic: changing estimates during search would
     # invalidate this implementation's stored priorities and its proof.
     h_cache = {}
+    def finite(x):
+        # math.isfinite coerces very large Python integers to float.
+        return isinstance(x, int) or math.isfinite(x)
+
+    if not finite(weight) or weight < 0:
+        raise ValueError("weight must be finite and nonnegative")
+
     def h(node):
         if node not in h_cache:
-            value = float(heuristic(node))
-            if not math.isfinite(value) or value < 0:
+            value = heuristic(node)
+            if not finite(value) or value < 0:
                 raise ValueError("heuristic must be finite and nonnegative")
             h_cache[node] = value
         return h_cache[node]
@@ -886,10 +930,10 @@ def astar(graph, start, goal, heuristic, weight=1.0):
     if h(goal) != 0:
         raise ValueError("the goal heuristic must be zero")
     serial = count()
-    best_g = {start: 0.0}
+    best_g = {start: 0}
     parent = {start: None}
     # Tuple fields: priority, h tie-breaker, unique serial, g snapshot, state.
-    heap = [(weight * h(start), h(start), next(serial), 0.0, start)]
+    heap = [(weight * h(start), h(start), next(serial), 0, start)]
     expansion_order = []  # Includes repeated expansions after reopening.
 
     while heap:
@@ -901,10 +945,10 @@ def astar(graph, start, goal, heuristic, weight=1.0):
 
         expansion_order.append(u)
         for v, edge_cost in graph.get(u, []):
-            if not math.isfinite(edge_cost) or edge_cost < 0:
+            if not finite(edge_cost) or edge_cost < 0:
                 raise ValueError("edge costs must be finite and nonnegative")
             candidate = g_entry + edge_cost
-            if not math.isfinite(candidate):
+            if not finite(candidate):
                 raise OverflowError("path cost overflow")
             if candidate < best_g.get(v, math.inf):
                 best_g[v] = candidate
@@ -941,6 +985,33 @@ Heap의 두 번째 값에 따라 priority가 같으면 $h$가 작은 후보를 �
 Stale 검사에서는 heap 항목에 저장한 floating-point 값과, 그때 같은 값을 복사해 둔 `best_g`를 비교합니다. 합을 따로 다시 계산한 뒤 두 계산 결과가 같은지 묻는 검사가 아니므로 이 비교에 등호를 쓸 수 있습니다. 한편 strict relaxation 조건에 큰 tolerance를 넣으면 실제로 더 저렴한 경로까지 무시할 수 있습니다. 정수 비용을 쓰면 이런 수치 문제가 많이 줄어듭니다. Floating-point 비용을 쓴다면 비용이 거의 같은 경로들도 따로 테스트하는 편이 좋습니다.
 
 이 함수는 heuristic 값이 유한하고 0 이상인지, goal에서의 값이 0인지 검사합니다. 실제 남은 비용의 lower bound인지, 즉 admissible한지는 그 heuristic을 설계할 때 따로 확인해야 합니다. Edge cost 역시 탐색 중 실제로 만난 edge에 대해서만 검사합니다. Implicit graph 전체를 미리 생성해 검증하는 구현은 아닙니다.
+
+7절 실험을 직접 재현해 봅시다. 실제 도로망은 그대로 두고 추정값을 담은 표만 바꿉니다.
+
+```python
+def relaxed_times(r):
+    # Only the estimate uses the cheaper A -> G.
+    assert 1 <= r <= 9
+    return {"G": 0, "C": 1, "B": 2, "A": r, "S": min(2 + r, 5)}
+
+for r in (1, 2, 3, 4, 9):
+    p, total, order = astar(graph, "S", "G", relaxed_times(r).__getitem__)
+    assert total == 5 and order == (["S", "A", "B", "C"] if r < 3 else ["S", "B", "C"])
+    print(r, order, total)
+```
+
+<details markdown="1">
+<summary>시작 비용에 0.0 대신 정수 0을 쓰는 이유</summary>
+
+Edge cost, 추정값, weight가 모두 정수라면 Python에서 정수끼리 정확하게 비교할 수 있습니다. 반면 binary64 형식의 실수로 계산하면 `2**53`에 1을 더해도 반올림 때문에 값이 그대로입니다. 아래에서는 그 차이 때문에 B를 거치는 길이 1만큼 더 싸다는 사실을 놓칠 수 있습니다. 대각선 이동이나 소수점이 있는 weight를 쓰면 여전히 실수로 계산합니다.
+
+```python
+big = 2**53
+large = {"S": [("A", big), ("B", big)], "A": [("G", 1)], "B": [("G", 0)]}
+assert astar(large, "S", "G", lambda _: 0)[:2] == (["S", "B", "G"], big)
+```
+
+</details>
 
 ## 11. 이동 규칙에 맞는 grid heuristic
 {: id="11-grid-heuristic은-이동-규칙과-맞아야-한다" }
@@ -1089,6 +1160,9 @@ assert len(bfs(grid, start, goal)) - 1 == 4
 
 여덟 방향 이동으로 바꾸면 어떤 heuristic을 고를 수 있는지도 확인해 보세요. Lab에서는 해당 이동 비용에 맞는 lower bound만 선택할 수 있습니다. **클릭 / Enter 동작**에서 편집할 항목을 고른 뒤 칸을 클릭하면 됩니다. 지도에 focus를 두고 화살표 키로 칸을 고른 다음 Enter나 Space를 눌러도 됩니다. 지도를 편집할 때마다 기존 frontier를 비우고 새 탐색을 시작합니다.
 
+<details markdown="1">
+<summary>더 해보기: 같은 알고리즘으로 sliding puzzle 풀기</summary>
+
 ### 11.4 Sliding tile puzzle에서 board 전체를 state로 표현하기
 {: id="114-sliding-tile-puzzle-board-전체가-state-하나다" }
 
@@ -1137,6 +1211,8 @@ assert tile_manhattan(tuple(map(int, "123687540"))) == 10
 
 </details>
 
+</details>
+
 ## 12. A\*가 줄이는 계산과 보장하지 않는 것
 
 ### 12.1 최적 비용을 기준으로 나뉘는 탐색 영역
@@ -1150,6 +1226,22 @@ assert tile_manhattan(tuple(map(int, "123687540"))) == 10
 Lower bound가 커지면 이 경계 안쪽에 들어가는 state를 줄일 수 있습니다. 두 admissible heuristic이 모든 state에서 $h_2(n)\ge h_1(n)$을 만족하면 $h_2$가 $h_1$을 **dominate**한다고 합니다. 그렇다고 모든 실행에서 계산량이 반드시 줄어드는 것은 아닙니다. Priority가 같은 후보가 넓게 모인 plateau, reopening 여부, heuristic 자체의 계산 비용, tie-break도 결과에 영향을 줍니다.
 
 남은 비용을 정확히 아는 $h=h^{\ast}$를 써도 최적 경로 위의 state만 하나씩 expand하고 끝나리라는 보장은 없습니다. 비용이 똑같은 최적 경로가 여러 개라면, 그 위에 있는 많은 state가 모두 $f=C^{\ast}$를 가질 수 있기 때문입니다. 이처럼 priority가 같을 때 $h$가 작은 후보를 먼저 고르면 goal에 빨리 도달하는 데 도움이 되는 경우가 많습니다. 최적 비용은 그대로이고, 이를 찾기까지의 탐색량이 달라지는 것입니다.
+
+**남은 비용을 한 치의 오차도 없이 안다면 어떨까요?** 장애물이 없는 15 × 15 지도에서 왼쪽 위 S를 출발해 오른쪽 아래 G로 갑니다. 상하좌우로 한 칸 움직이는 비용은 1입니다. 출발점을 원점으로 놓으면 $(x,y)$까지 가는 데 최소 $x+y$걸음이 필요합니다. 거기서 오른쪽으로 $14-x$칸, 아래로 $14-y$칸 가면 G입니다. 가로막는 게 없으니 이만큼만 걸으면 됩니다.
+
+$$
+\begin{aligned}
+g^\ast(x,y)&=x+y,\\
+h^\ast(x,y)&=(14-x)+(14-y),\\
+g^\ast(x,y)+h^\ast(x,y)&=28.
+\end{aligned}
+$$
+
+어느 칸을 거치든 총 28걸음 만에 G까지 갈 수 있습니다. 비용은 정확히 알지만 동점인 후보가 너무 많아서 어느 쪽을 먼저 살펴볼지 정할 수 없습니다. 29번째 후보를 꺼냈을 때 두 지도를 비교해 보세요.
+
+{% include interactive/article-lab.html id="astar-ties" %}
+
+둘 다 A\*입니다. 동점일 때 먼저 들어온 후보부터 꺼내는 FIFO를 쓰면 출발점에서 한 걸음 떨어진 칸, 두 걸음 떨어진 칸 순으로 살펴봅니다. 마지막에 남는 칸은 G 하나라서 나머지 224칸을 전부 살펴봐야 합니다. 반면 동점일 때 $h$가 작은 쪽을 먼저 고르면 매번 G에 한 걸음 더 가까운 칸을 고릅니다. 28칸을 살펴보고 나면 다음 후보가 바로 G입니다. 최종 비용은 둘 다 28입니다. 여덟 배 차이가 나는 건 이 지도에서의 expansion 횟수이지, 실행 시간이 아닙니다.
 
 ### 12.2 구현과 state space에 따른 복잡도
 {: id="122-복잡도는-구현과-state-space에-따라-다르다" }
@@ -1185,14 +1277,15 @@ Inconsistent heuristic을 쓰면 reopening할 때 같은 edge를 다시 확인�
 <div class="astar-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-07-search-comparison.svg" alt="같은 지형에서 BFS, Dijkstra, greedy search, A*의 경로 비용과 expansion 횟수를 각각 비교합니다." width="1512" height="1316"></div>
 <div class="astar-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-07-search-comparison-mobile.svg" alt="같은 지도에서도 네 탐색 알고리즘이 살펴본 영역과 경로 비용이 다릅니다." width="700" height="2632"></div>
 
-*Figure 7. 같은 지도에서 지형 비용, 이웃 순서, tie-break 규칙을 고정하고 경로 비용과 탐색량을 각각 비교했습니다. 다른 지도에서는 처리 횟수나 순위가 달라질 수 있습니다.*
+*Figure 7. 같은 지도에서 지형 비용, 이웃 순서, tie-break 규칙을 고정하고 경로 비용과 탐색량을 각각 비교했습니다. G에서는 이웃을 확인하지 않으므로 expansion 횟수에 포함하지 않습니다. 다른 지도에서는 처리 횟수나 순위가 달라질 수 있습니다.*
 
-| Figure 7의 지도에서 실행 | 반환 비용 | 경로의 이동 횟수 | Expansion 수: goal 제외 |
+| 탐색 방법 | 비용 | 걸음 수 | Expansion |
 | --- | ---: | ---: | ---: |
 | BFS | 38 | 10 | 44 |
 | Dijkstra | 16 | 16 | 55 |
 | Greedy | 38 | 10 | 10 |
 | A\* | 16 | 16 | 23 |
+{: .astar-worked-table }
 
 표의 한 행을 가로로 읽어 보겠습니다. BFS가 찾은 경로는 열 번만 움직이지만, 진흙 일곱 칸과 일반 칸 세 곳에 들어가므로 비용이 `7 × 5 + 3 = 38`입니다. **이동 횟수**는 최소여도 지형 비용은 최소가 아닙니다. Dijkstra와 A\*는 비용 1인 칸으로 열여섯 번 이동하는 경로를 반환합니다. 둘 다 같은 최적 비용을 얻었지만, 이를 찾는 데 Dijkstra는 55회, A\*는 23회 expand했습니다. Greedy는 열 번만 expand했어도 반환 비용이 38이므로, 탐색량만 보고 더 낫다고 평가해서는 안 됩니다.
 
@@ -1227,7 +1320,7 @@ assert path_cost(comparison_grid, bfs(comparison_grid, cs, ct)) == 38
 
 ### 12.3 알고리즘별 비교
 
-| 방법 | 다음 후보를 고르는 기준 | 유한한 graph에서 최소 비용 보장 조건 | 주로 선택하는 이유 |
+| 방법 | 다음 후보 | 최적 경로 보장 조건 | 용도 |
 | --- | --- | --- | --- |
 | Graph DFS | 가장 최근에 넣은 후보 | 보장하지 않음 | 도달 가능성, graph 구조 탐색, 간단한 구현 |
 | Graph BFS | 가장 먼저 넣은 후보 | 동일한 edge cost | Unweighted 문제의 최소 이동 횟수 |
@@ -1235,6 +1328,7 @@ assert path_cost(comparison_grid, bfs(comparison_grid, cs, ct)) == 38
 | Dijkstra / UCS | 최소 $g$ | 0 이상의 비용 | 유용한 heuristic이 없거나 여러 goal까지의 거리가 필요할 때 |
 | Greedy best-first | 최소 $h$ | 보장하지 않음 | 빠르게 후보 경로를 얻고 품질을 따로 확인할 때 |
 | A\* with reopening | 최소 $g+h$ | Admissible $h$ | 하나의 goal과 유용한 남은 비용 lower bound가 있을 때 |
+{: .astar-choices }
 
 유한한 graph에서 중복을 적절히 처리하면, 위 방법들은 경로가 없을 때도 탐색을 끝내고 그 사실을 반환할 수 있습니다. Greedy는 최적 비용을 보장하지 않지만, 그렇다고 유한한 graph에서도 반드시 답을 놓치거나 끝없이 실행되는 것은 아닙니다. Greedy가 incomplete할 수 있다는 설명은 무한한 탐색 공간이나 cycle을 제대로 처리하지 않는 구현 등을 전제로 합니다.
 
@@ -1298,15 +1392,29 @@ $$
 
 *Figure 8. 같은 지도에서 weight를 바꿀 때마다 탐색을 새로 실행한 결과입니다. (a)의 점선은 최적 비용 $C^{\ast}=16$입니다. 반환 비용의 상한 $wC^{\ast}$는 그림에 표시하지 않았습니다. $w=3$일 때는 측정값 32가 상한 48보다 작고, $w=5$일 때는 측정값 38이 상한 80보다 작습니다.*
 
+막대 아래의 두 지도도 비교해 보세요. $w=1$에서 $w=2$로 바꾸면 최종 비용은 같은데도 expansion은 23회에서 34회로 **늘어납니다.** 목적지까지 남은 거리를 더 중요하게 따지면서 진흙 위의 후보도 먼저 살펴봅니다. 이 지도에서 실제로 expansion한 진흙 칸은 한 칸에서 다섯 칸으로 늘어납니다. $w=3$에서는 18회 만에 다른 길을 택하지만 비용은 32로 두 배가 됩니다. Weight를 올린다고 무조건 적게 탐색하거나 빨리 끝나는 건 아닙니다.
+
+<details markdown="1">
+<summary>Figure 7의 지도로 두 그래프 재현하기</summary>
+
+11절의 grid 코드와 Figure 7의 예제를 먼저 실행해 주세요. 각 줄에 weight, 최종 비용, expansion 횟수가 차례로 나옵니다.
+
+```python
+for w in (1, 1.25, 1.5, 2, 3, 5):
+    p, total, order = astar(comparison_grid, cs, ct, ch, weight=w)
+    assert path_cost(comparison_grid, p) == total <= w * cc
+    print(w, total, len(order))
+```
+
+</details>
+
 ### 13.1 Priority 규칙을 직접 작성하고 테스트하기
 
 {% include interactive/article-lab.html id="astar-priority-lab" %}
 
-`g + h`를 입력해 test map에서 실행하고, `g`, `h`, `g + 2*h`로 바꿨을 때와 비교해 보세요. 편집기에는 `g`와 `h`로 이루어진 제한된 산술식만 입력할 수 있습니다. JavaScript나 Python 코드 전체를 실행하는 방식이 아니어서, 잘못 입력한 코드가 다른 작업을 하거나 무한 loop를 만드는 일은 없습니다. 일반 Python 코드를 수정하며 실험하려면 notebook을 내려받으면 됩니다.
+기본 식인 `g + 2*h`와 일반 A\*를 동시에 재생해 보세요. 지도 네 개에서 모두 최적 비용을 구합니다. 이번에는 `g + 3*h`로 바꿔 보세요. 네 지도 중 Figure 7에서만 더 비싼 길을 택합니다. 입력란에는 `g`와 `h`를 사용한 산술식을 쓸 수 있습니다. Python 프로그램 전체를 실행하려면 notebook을 이용하세요.
 
-여러 test map에서 정답을 얻어도 admissibility나 worst-case bound까지 증명한 것은 아닙니다. 테스트로 확인하는 것은 주어진 입력에서의 결과입니다. 반면 앞의 부등식은 가정을 만족하는 **모든 입력**에 대한 보장입니다. 테스트는 구현 오류를 찾고 구체적인 동작을 이해하는 데 쓰고, 일반적인 보장은 별도의 논리로 확인해야 합니다.
-
-Reference cost를 보기 전에 결과를 예상해 보세요. 지금까지 든 비용을 무시하는 식은 어느 것인가요? 최적해를 보장하지 못하는 식은 무엇인가요? 보장 조건이 다른 두 식이 같은 경로를 찾을 수도 있는 이유는 무엇일까요?
+그렇다면 첫 번째 식은 항상 맞을까요? 9.1절의 네 지점으로 돌아가 봅시다. A를 먼저 살펴보고 나면 G까지 가는 비용은 6입니다. 그런데 B의 점수는 $1+2\times4=9$입니다. B를 거쳐 A까지 더 싸게 갈 수 있다는 걸 알아내기 전에 G를 꺼내고 끝납니다. 네 번 다 정답을 맞힌 식의 반례가 이미 앞에 나왔던 겁니다.
 
 ## 14. 더 강한 heuristic을 만들고 검증하기
 
@@ -1350,6 +1458,8 @@ A\*를 딱 한 번 실행할 생각이라면, 정확한 남은 비용을 미리 
 <details markdown="1">
 <summary>Undirected graph에서 landmark로 lower bound 만들기</summary>
 
+가로로 세 칸, 세로로 네 칸 떨어진 두 지점 사이를 벽이 가로막고 있습니다. 한 칸의 비용이 1이고 상하좌우로만 움직인다면 직선거리는 5, Manhattan distance는 7입니다. 그런데 역 L에서 실제 길을 따라 첫 지점까지는 최소 2걸음, 두 번째 지점까지는 최소 13걸음이 필요하다고 합시다. 두 지점 사이를 11걸음보다 적게 걸을 수 있다면 L에서 첫 지점을 거쳐 13걸음도 안 돼 두 번째 지점에 도착합니다. 최소 13걸음이라는 사실에 어긋나죠. 좌표만 봐서는 알 수 없던 우회 거리까지 추정에 반영한 셈입니다.
+
 Edge cost가 0 이상인 undirected graph에서 landmark $L$을 고르면 triangle inequality에 따라
 
 $$
@@ -1367,6 +1477,8 @@ $$
 </details>
 
 ## 15. Priority 규칙으로 해결할 수 없는 모델링 오류
+
+로봇이 교차로 X에 서쪽에서 들어오면 비용이 3, 남쪽에서 들어오면 4입니다. 출구는 북쪽으로 한 칸 앞에 있고, 한 칸 전진하는 비용은 1, 90도 회전하는 비용은 2입니다. 서쪽에서 왔다면 몸을 돌려야 하므로 총비용이 `3 + 2 + 1 = 6`입니다. 반면 남쪽에서 왔다면 이미 북쪽을 보고 있으니 `4 + 1 = 5`입니다. `best_g[X]` 하나만 남기면 정작 더 좋은 길을 버립니다. 로봇이 바라보는 방향에 따라 `(X, east)`와 `(X, north)`를 구분해야 합니다.
 
 **State에 필요한 정보가 빠진 경우.** 같은 칸에 도착했더라도 남은 연료, 가진 열쇠, 바라보는 방향, 도착 시각에 따라 다음에 할 수 있는 행동이 달라질 수 있습니다. 이때는 위치만으로 state를 정해서는 안 됩니다. 같은 좌표까지 오는 데 쓴 $g$가 작아도 연료가 거의 없다면, 비용은 더 들었지만 연료가 많이 남은 경로보다 나쁘게 이어질 수 있습니다. 이후 행동에 영향을 주는 변수를 state에 넣거나 적절한 multi-label 방법을 사용해야 합니다.
 
@@ -1409,6 +1521,15 @@ Waypoint를 쓰는 경우라면 waypoint 하나가 state, 실제로 통과할 �
 </details>
 
 ### 도로 경로 탐색과 대규모 고정 graph
+
+<details markdown="1">
+<summary>양쪽에서 출발해 중간에서 만나면 더 빠를까요?</summary>
+
+한 번 움직일 때마다 세 갈래로 갈라진다고 합시다. 한쪽에서 여덟 번 움직이면 마지막 단계에만 6,561개 경로가 생깁니다. 양쪽에서 네 번씩 움직이면 각각 81개입니다. 매번 세 갈래씩 뻗는 tree에서 경로 수를 비교한 것이므로 실제 도로망에서도 그만큼 빨라진다는 뜻은 아닙니다. 일방통행 도로에서는 목적지 쪽 탐색에 방향만 뒤집고 비용은 그대로 둔 graph를 씁니다.
+
+이동 비용이 제각각이면 양쪽이 처음 만났다고 끝내면 안 됩니다. 앞의 다섯 지점에서 출발점 쪽은 A까지 비용 2, 목적지 쪽은 A까지 비용 9인 길을 찾을 수 있습니다. 두 길을 이으면 11이지만 정답은 5입니다. Bidirectional Dijkstra는 양쪽을 이은 경로 중 가장 싼 비용을 기록하고, 두 queue를 보고 더 싼 길이 나올 가능성이 없는지 판단합니다. [MIT 6.006 강의 노트](https://courses.csail.mit.edu/6.006/fall09/lecture_notes/lecture17.pdf)에 종료 조건이 나옵니다.
+
+</details>
 
 직선거리를 실제로 가능한 최대 속도로 나누면 이동 시간의 lower bound로 쓸 수 있습니다. 같은 도로망에서 경로를 반복해서 찾는다면 preprocessing에 더 많은 계산을 투자할 수 있습니다. ALT 같은 landmark 방법으로 A\*의 heuristic을 강화하거나, hierarchical 방법과 contraction-based routing으로 도로망의 구조를 활용할 수 있습니다. 실제 지도 서비스의 전체 경로 탐색을 A\* 하나만으로 설명할 수 있는 것은 아닙니다.
 
@@ -1479,6 +1600,26 @@ assert astar(exercise_graph, "S", "G", exercise_h.__getitem__)[1] == 5
 
 함수 전체를 직접 고치려면 [Python 문제와 테스트 파일]({{ site.baseurl }}/assets/code/astar-code-test.py)을 내려받으면 됩니다. [실행 가능한 notebook]({{ site.baseurl }}/assets/notebooks/astar-from-scratch-ko.ipynb)에도 같은 그림 문제 다섯 개, 코드 뼈대, 테스트 입력 여덟 개, 별도의 reference solution이 들어 있습니다. 먼저 직접 풀어 본 뒤 정답을 열어 보세요. 한 번 통과했다면 세 결정 중 하나만 바꿔 보고, 어느 테스트에서 왜 실패하는지도 확인해 보세요.
 
+### 17.3 여덟 문제를 다 맞혔는데도 틀릴 수 있을까?
+
+위에서 식은 `g + 1.1*h`, 비용 갱신 조건은 `candidate < old_g`, 종료 시점은 유효한 후보를 꺼낸 직후로 설정해 보세요. 여덟 문제를 모두 통과합니다. 뒤의 두 조건은 그대로 두고 아래 삼각형에서 **직행 비용이 더 비싼데도** 직행을 고르게 할 수 있을까요? 실선이 알고리즘이 고른 경로입니다. 위에서 직접 쓴 식을 가져와 시험해 봐도 좋습니다.
+
+{% include interactive/article-lab.html id="astar-break" %}
+
+<details markdown="1">
+<summary>남은 비용을 정확히 알아도 틀리는 예</summary>
+
+A → G의 비용과 추정값은 둘 다 20으로 두고 직행 비용을 24에서 22로 내려 보세요. A를 거치면 21이지만 A의 점수는 $1+1.1\times20=23$입니다. G의 점수는 22라서 직행을 고릅니다. 추정값 자체는 정확했는데 여기에 1.1을 곱하면서 더 이상 lower bound로 쓸 수 없게 됐습니다. `g + h`로 바꾸면 다시 21이 나옵니다.
+
+```python
+trap = {"S": [("G", 22), ("A", 1)], "A": [("G", 20)], "G": []}
+exact = {"S": 21, "A": 20, "G": 0}
+assert astar(trap, "S", "G", exact.__getitem__, weight=1.1)[1] == 22
+assert astar(trap, "S", "G", exact.__getitem__)[1] == 21
+```
+
+</details>
+
 ## 18. 알고리즘을 구분하는 핵심
 
 DFS는 가장 최근에 넣은 갈래부터 이어 가고, BFS는 가장 먼저 넣은 후보부터 살펴봅니다. Dijkstra는 지금까지의 비용이 가장 작은 prefix를, greedy는 목적지까지의 추정 비용이 가장 작은 state를 고릅니다. A\*는 이 둘을 함께 봅니다. **지금까지 든 비용과 앞으로 필요한 비용의 lower bound를 더한 값**이 가장 작은 prefix를 고릅니다.
@@ -1486,6 +1627,8 @@ DFS는 가장 최근에 넣은 갈래부터 이어 가고, BFS는 가장 먼저 
 A\*는 graph로 표현할 수 있는 다양한 문제에 적용할 수 있습니다. 조건에 맞게 구현하면 최적 경로를 보장하면서도, 좋은 heuristic으로 탐색 범위를 크게 줄일 수 있습니다. 대신 여러 후보를 보관하느라 메모리를 많이 쓰고, heuristic이 약하면 계산량도 별로 줄지 않습니다. Heuristic이 과대평가하거나 state에 필요한 정보가 빠지면 앞서 증명한 보장은 적용할 수 없습니다.
 
 $f=g+h$를 계산하는 것만으로는 충분하지 않습니다. Edge cost와 state를 정확히 정의하고, strict relaxation으로 비용과 parent를 갱신해야 합니다. Stale entry는 건너뛰고 유효한 goal을 꺼낼 때 탐색을 끝냅니다. Consistency를 보장할 수 없다면 reopening도 허용해야 합니다. 이 조건을 모두 지켜야 앞서 증명한 최적성을 구현에서도 보장할 수 있습니다.
+
+처음 잔디밭에서 더 싼 우회로가 없다는 걸 확인할 때도 모든 길을 걸어 볼 필요는 없었습니다. A\*는 아직 다 가 보지 않은 경로마다 같은 질문을 던집니다. 그런데 이렇게 고른 최적 경로가 다른 사람에게는 유일한 통로였다면 어떨까요? [From A\* to Chip Routing]({{ site.baseurl }}/posts/From-A-Star-to-Chip-Routing-KR/)에서는 두 배선이 같은 공간을 써야 할 때, 첫 배선의 최단 경로를 정확히 찾고도 두 번째 배선을 연결하지 못하는 이유를 살펴봅니다.
 
 ## 참고문헌과 더 읽을 자료
 

@@ -29,7 +29,7 @@ published: true
 
 SPICE로 두 번 계산했더니 소수점 첫째 자리까지 표시한 falling delay가 두 번 다 $18.4$ ps로 나왔습니다. 출력이 올라갈 때도 내려갈 때도 $20$ ps 이내여야 합니다. 두 계산 모두 오류 없이 끝났습니다. 이 결과만 보고 출력이 올라갈 때의 delay도 두 계산에서 비슷하게 나오리라 기대해도 될까요?
 
-측정 대상은 inverter 하나입니다. 입력 전압이 전원 전압의 절반을 지난 순간부터 출력 전압이 반대 방향으로 같은 전압을 지날 때까지 시간을 잽니다. 이 계산을 검증하려면 두 가지를 구별해야 합니다. **주어진 식을 제대로 풀었는가?** 그리고 **그 식에 소자의 특성과 load를 제대로 반영했는가?**
+지금은 $120$ ps 안에 신호를 전달해야 하는 2단 row buffer와 달리 inverter 하나만 놓고 잽니다. 입력 전압이 전원 전압의 절반을 지난 순간부터 출력 전압이 반대 방향으로 같은 전압을 지날 때까지 시간을 잽니다. 이 계산을 검증하려면 두 가지를 구별해야 합니다. **주어진 식을 제대로 풀었는가?** 그리고 **그 식에 소자의 특성과 load를 제대로 반영했는가?**
 
 첫 번째 질문에 답하려면 정확한 해를 아는 회로가 유용합니다. 켜진 PMOS를 저항으로 바꾸고 NMOS는 떼어 낸 뒤 일정한 전압으로 capacitor를 충전해 봅시다. 이 회로로 inverter의 실제 delay를 구할 수는 없습니다. 대신 회로에 흐르는 전류가 계산상으로는 모두 맞아떨어지는데도 왜 시간에는 오차가 생길 수 있는지 확인할 수 있습니다.
 
@@ -315,6 +315,8 @@ FinFET의 단면도를 보면 얇은 반도체를 세워 놓은 모양의 fin에
 [Berkeley의 BSIM-CMG](https://www.bsim.berkeley.edu/models/bsimcmg/)는 surface potential을 이용해 소자의 특성을 계산합니다. **Surface potential**은 gate dielectric과 반도체의 경계에서 반도체 쪽의 전위를 일정한 기준에 대해 나타낸 값입니다. Gate에 걸어 준 전압이 전부 반도체 안에 걸리지는 않습니다. Dielectric 양단에 걸리는 전압은 전하량에 따라 달라지고, 그 전하량은 다시 반도체 내부 전위에 따라 달라집니다.
 
 이 model은 channel의 source 쪽 끝과 drain 쪽 끝에서 전위와 전하량의 관계를 해석식으로 구합니다. Body가 얇으면 inversion charge가 표면 부근에만 모이지 않고 반도체 안쪽까지 분포할 수 있습니다. BSIM-CMG는 이런 **volume inversion**도 고려합니다. 회로 계산에 쓰려면 한 가지 on-state bias뿐 아니라 weak inversion부터 strong inversion에 이르는 구간에서 전하량과 전류를 모두 설명할 수 있어야 합니다.
+
+Gate를 가로지르는 단면에서 파란 점은 표면 전위 $\psi_s$를 읽을 수 있는 한 지점입니다. Source와 drain은 fin을 따라 **단면의 앞뒤**에 있습니다. 같은 단자 전압에서 drift-diffusion으로 계산하면 fin의 길이 방향과 단면 곳곳에서 전위 $\phi$와 전자, 정공 농도 $n,p$를 구할 수 있습니다. 반면 BSIM-CMG는 gate 전압과 channel 양 끝의 표면 전위가 어떻게 연결되는지 계산합니다. Channel을 따라 inversion charge가 어떻게 달라지는지에 따라 전도 전류가 달라집니다. 이 전하를 적분해 각 단자에 나누면 단자를 충전하는 데 필요한 전류도 구할 수 있습니다. 두 방법 모두 단자 전류와 전하량을 구할 수 있지만, 여기서 fin 내부의 전기장 분포까지 알 수 있는 건 공간을 격자로 나누어 푼 쪽입니다.
 
 ### Conductance가 같은데 충전 시간은 왜 다를까?
 
@@ -628,5 +630,106 @@ NMOS의 KP는 $200$과 $250$ µA/V², load는 $5$와 $6.25$ fF로 두고 네 조
 </details>
 
 따라서 model card를 쓸 때는 버전과 함께 어떤 contact와 parasitic 성분이 이미 포함돼 있는지, bias와 소자 치수, 온도를 어느 범위에서 검증했는지 확인해야 합니다. 공정 조건, 전원 전압, 온도를 특정한 값으로 조합한 게 **corner**입니다. 몇 가지 corner에서 계산한 결과만으로는 각각의 조건이 실제로 얼마나 자주 나타날지 알 수 없습니다. 조건을 무작위로 바꿔 가며 simulation을 반복해 확률을 추정하려면 각 값이 얼마나 변하고 서로 어떤 상관관계가 있는지도 알아야 합니다.
+
+### 전류 한 점으로 BSIM-CMG card를 고를 수 있을까요?
+
+NMOS gate의 일함수인 `PHIG`만 다른 card 세 장이 있습니다. Gate 재료가 달라지면 같은 전류를 흘리는 데 필요한 gate 전압도 달라질 수 있습니다. 이때 일함수를 **fitting parameter**로 두고 다른 값은 모두 고정합니다. TCAD 결과로 card 전체를 추출하는 것보다 훨씬 단순한 문제입니다.
+
+이번 실험은 별도로 전원 전압을 $0.7$ V, 온도를 $25$ °C로 둡니다. 각 transistor의 fin은 세 개이고 $L=21$ nm입니다. NMOS 하나의 drain은 $0.7$ V에 고정하고 source와 body는 접지한 채 gate 전압을 바꿉니다. **Gate 전압이 $0.35$ V일 때의 전류**만 보고 오차가 가장 작은 card를 고르세요. 기준값은 세 후보에 없는 `PHIG`를 넣어 한 번 더 계산한 결과입니다. 선택한 card가 쓸 만한지는 무엇으로 확인할까요?
+
+Gate 전압이 $0.70$ V일 때의 전류와 gate 전압을 0에서 전원 전압까지 올릴 때의 전하 증가량을 검증용으로 남겨 둡니다. 전하량의 단위인 attocoulomb(aC)은 $10^{-18}$ C입니다. 별도의 inverter에서 입력 전압이 오르내리는 시간을 각각 $20$ ps로 놓고 외부 load를 $5$ fF로 고정해 양쪽 delay도 잽니다. 허용오차는 전류 $1$ µA, 전하량 $0.5$ aC, 각 방향의 delay $0.25$ ps로 정합니다.
+
+| PHIG (eV) | 0.35 V (µA) | 0.70 V (µA) | ΔQ (aC) | 하강 (ps) | 상승 (ps) |
+|:--|--:|--:|--:|--:|--:|
+| 4.372 | 5.997 | 106.180 | 76.74 | 23.281 | 26.975 |
+| 4.392 | 3.777 | 99.882 | 74.58 | 24.662 | 26.973 |
+| 4.412 | 2.216 | 93.456 | 72.49 | 26.217 | 26.970 |
+| 기준값 | 3.503 | 98.926 | 74.26 | 24.884 | 26.973 |
+
+첫 번째 전류만 보면 $4.392$ eV가 가장 잘 맞습니다. 검증용으로 남겨 둔 네 값의 오차는 차례대로 약 $0.956$ µA, $0.318$ aC, $0.221$ ps, $0.001$ ps 미만입니다. 모두 통과합니다. 하지만 하강 delay의 허용오차를 $0.20$ ps로 바꾸면 같은 card가 탈락합니다. 전류 오차가 가장 작다는 사실은 그대로인데도 말입니다. 기준값도 같은 식으로 구했으니 이 실험으로 알 수 있는 건 주어진 후보 중에서 원래 parameter에 얼마나 가까운 값을 찾을 수 있는지입니다. 실제 소자와의 오차는 알 수 없습니다.
+
+<details markdown="1">
+<summary>모델을 컴파일하고 공개 card를 실습에 맞게 바꾸기</summary>
+
+[BSIM-CMG 111.2.1 Verilog-A 디렉터리](https://github.com/dwarning/VA-Models/tree/11f5d3aec8e518b438de7276fbc7e24f712c95ad/code/bsimcmg/vacode)를 헤더 파일까지 모두 복사한 뒤 그 안에 [ASAP7 TT parameter 파일](https://raw.githubusercontent.com/The-OpenROAD-Project/asap7_pdk_r1p7/58d72c9d291e186a77468586ab0c43d8a21eda6a/models/hspice/7nm_TT_160803.pm)을 넣습니다. 원본 HSPICE 파일이 지정한 버전은 107입니다. 여기서는 계수들을 111.2.1 구현에 옮겨 씁니다. **원본과 같은 결과를 낸다고 볼 수는 없습니다.** 아래 명령은 모델 종류를 바꾸고 NMOS와 PMOS를 구분하는 값을 지정합니다. 기존 버전 번호와 이 구현에서 인식하지 못하는 `coremod`, `capmod`, `nseg`, `etaqm`은 제외합니다.
+
+```sh
+openvaf-r bsimcmg.va
+sed -E '
+  s/ nmos level = 72/ bsimcmg_va type=1/
+  s/ pmos level = 72/ bsimcmg_va type=-1/
+  s/(version|coremod|capmod|nseg|etaqm) *= *[0-9.]+//g
+' 7nm_TT_160803.pm > rvt.lib
+```
+
+실험에는 [OpenVAF Reloaded v24.0.3mob](https://github.com/OpenVAF/OpenVAF-Reloaded/releases/tag/v24.0.3mob)와 ngspice 47을 썼습니다. 컴파일한 모델을 읽어 들이는 인터페이스가 [OSDI](https://ngspice.sourceforge.io/osdi.html)입니다. `bsimcmg.osdi`를 불러올 때 모델이나 parameter를 인식하지 못했다는 경고가 없는지 확인하세요. 일반 문턱전압(`rvt`) 소자 중 `type=1`이 NMOS, `type=-1`이 PMOS입니다. 전기 단자 네 개는 drain, gate, source, body 순입니다. 자체 발열과 non-quasi-static 계산은 꺼 두었고(`shmod=0`, `nqsmod=0`) 열 단자는 연결하지 않았습니다. 직렬 저항은 card에 들어 있는 모델을 그대로 쓰며 contact 저항을 따로 더하지 않습니다.
+
+다음 내용을 컴파일한 모델과 같은 디렉터리에 `cmg.cir`로 저장하고 `ngspice -b cmg.cir`를 실행합니다. `rvt.lib`의 `.model nmos_rvt` 아래에서 `phig`만 $4.372$에서 나머지 후보 값으로 차례대로 바꿉니다. 마지막에는 기준값을 얻기 위해 $4.395$ eV로 바꿉니다. 값을 바꿀 때마다 시뮬레이터를 새로 실행하세요.
+
+```spice
+DTCO: one NMOS probe and an independent inverter
+.temp 25
+.include rvt.lib
+Vdd vdd 0 0.7
+Vin in 0 pulse(0 0.7 50p 20p 20p 250p 600p)
+Nn out in 0 0 nmos_rvt L=21n NFIN=3
+Np out in vdd vdd pmos_rvt L=21n NFIN=3
+Cload out 0 5f
+Vd d 0 0.7
+Vg g 0 pulse(0 0.7 50p 20p 20p 250p 600p)
+Nx d g 0 0 nmos_rvt L=21n NFIN=3
+.control
+pre_osdi ./bsimcmg.osdi
+dc Vg 0 0.7 0.01
+meas dc i1 find i(Vd) at=0.35
+meas dc i2 find i(Vd) at=0.70
+tran 0.05p 550p 0 0.05p
+meas tran qu integ i(Vg) from=40p to=80p
+meas tran qd integ i(Vg) from=310p to=350p
+meas tran tphl trig v(in) val=0.35 rise=1 targ v(out) val=0.35 fall=1
+meas tran tplh trig v(in) val=0.35 fall=1 targ v(out) val=0.35 rise=1
+quit
+.endc
+.end
+```
+
+</details>
+
+<details markdown="1">
+<summary>전압을 올리고 내릴 때의 전류로 전하량을 구하고 원시 결과 검산하기</summary>
+
+Drain에 연결한 전압원에서는 양극으로 들어오는 전류를 양수로 표시합니다. 부호를 바꾸면 NMOS로 들어가는 전류가 됩니다. Gate 전압원도 부호 규약이 같습니다. 이 모델은 gate tunneling을 포함하므로(`igcmod=1`) 전압이 한쪽으로 변할 때의 전류만 적분하면 leakage까지 함께 셉니다.
+
+두 측정 구간은 각각 $40$ ps입니다. Drain 전압은 일정하고 gate 전압은 두 구간에서 같은 전압을 반대 순서로 거치며 각 전압에 머무는 시간도 같습니다. Quasi-static 모델에서는 두 구간의 leakage 적분값이 같지만 충방전 전류의 적분값은 부호가 반대입니다. 따라서 전압원 전류를 부호까지 고려해 적분한 `qd`와 `qu`로 $\Delta Q_g=(q_d-q_u)/2$를 구할 수 있습니다. $4.392$ eV에서 두 곳의 `0.05p`를 절반으로 줄였을 때 전하량 차이는 $0.01$ aC 미만, 각 방향의 delay 차이는 $0.001$ ps 미만이었습니다.
+
+```python
+# ngspice: PHIG in eV, Vd currents in A, Vg integrals in C, delays in s
+def readings(i1, i2, qu, qd, fall, rise):
+    return -i1*1e6, -i2*1e6, (qd-qu)*0.5e18, fall*1e12, rise*1e12
+
+cards = {
+    4.372: readings(-5.99674e-6, -1.06180e-4, -7.67466e-17, 7.67304e-17, 2.32813e-11, 2.69753e-11),
+    4.392: readings(-3.77733e-6, -9.98824e-5, -7.45905e-17, 7.45744e-17, 2.46624e-11, 2.69729e-11),
+    4.412: readings(-2.21646e-6, -9.34564e-5, -7.24949e-17, 7.24792e-17, 2.62171e-11, 2.69704e-11),
+}
+target = readings(-3.50300e-6, -9.89260e-5, -7.42722e-17, 7.42562e-17, 2.48837e-11, 2.69725e-11)
+best = min(cards, key=lambda p: abs(cards[p][0] - target[0]))
+errors = [abs(a-b) for a, b in zip(cards[best][1:], target[1:])]
+print("PHIG (eV):", best, "errors (uA, aC, ps, ps):", errors)
+assert best == 4.392
+assert all(e <= limit for e, limit in zip(errors, (1, 0.5, 0.25, 0.25)))
+```
+
+</details>
+
+기준값을 TCAD 결과로 바꿀 때는 두 모델에서 단자를 어디에 두었는지부터 맞춥니다. $C_{gg}$ 데이터가 있다면 **drain, source, body 전압을 같은 값에 고정한 조건**에서 gate 전압에 대해 적분하면 quasi-static gate 전하의 증가량을 얻습니다. DC 전류만으로는 inverter의 검증용 파형을 얻을 수 없습니다. 더 많은 parameter를 조정하기 전에 별도의 transient 결과와 다른 형상의 소자 데이터를 검증용으로 남겨 두세요.
+
+### 작은 row buffer는 정말 기한을 넘겼을까요?
+
+$20$ ps는 Level 1 inverter 하나의 기준이었습니다. Row buffer는 **두 단계**를 거칩니다. Enable에서 row까지 양쪽 방향 모두 $120$ ps 이내여야 합니다. $s=4$일 때 켜는 데 $122$ ps, 끄는 데 $98$ ps가 걸린다는 추정이 맞다면 켤 때만 $2$ ps 늦습니다. 앞의 단일 inverter 실험 두 가지로는 이 차이를 판정할 수 없습니다.
+
+첫 번째 inverter는 단위 크기로 두고 row의 load는 $64C_0$로 유지합니다. 배선 두 개와 전원 전압, 온도도 그대로 둡니다. 모든 후보에 똑같이 실측한 enable pulse를 넣고 첫 번째 inverter의 출력을 두 번째 inverter에 그대로 전달합니다. Enable에서 row까지 양쪽 방향의 시간을 재고 time step을 줄였을 때 그 차이가 $2$ ps보다 충분히 작아지는지 확인합니다. 두 기한을 모두 지킨 후보끼리만 pulse당 에너지를 비교합니다. 실제 입력 파형과 검증된 부하 값이 없으니 가장 작은 buffer를 쓸 수 있을지는 아직 결정할 수 없습니다.
+
+공정팀에서 contact 구조를 바꿨다면 그 저항을 어디에 반영했는지부터 확인합니다. 이미 card에 넣었다면 card를, cell 내부 배선에 넣었다면 그 저항을 고칩니다. 한 곳에만 변경을 반영한 뒤 영향받는 전이를 다시 계산합니다. **Cell과 cell 사이**의 배선만 바뀌었다면 기존 cell 특성표를 그대로 쓸 수 있어도 다음 gate에 도착하는 파형은 달라질 수 있습니다.
 
 충분히 검증한 model card가 있어도 회로가 차지할 면적까지 알 수는 없습니다. 앞에서 reset 기능을 넣으려고 enable 신호를 전달하는 buffer의 첫 번째 inverter를 입력이 두 개인 NAND로 바꿨습니다. 이 gate에 필요한 transistor 수는 두 배가 되고 입력 배선도 하나 더 필요합니다. 차지하는 면적도 두 배가 될까요?

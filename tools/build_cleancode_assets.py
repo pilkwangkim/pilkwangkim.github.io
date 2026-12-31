@@ -30,6 +30,8 @@ ARCHIVE_MEMBERS = (
     "exercise.py",
     "exercise_solution.py",
     "exercise_tests/test_increase_capacity.py",
+    "practice.py",
+    "test_practice.py",
     "pytest.ini",
     "requirements.txt",
     "storage.py",
@@ -163,7 +165,7 @@ def build_recordings():
         "python_version": platform.python_version(),
         "pytest_version": pytest.__version__,
         "scope": {"en": "Saved subprocess runs, not Python executed by the browser. Early snapshots cover valid inputs; workshop.py adds full validation.",
-                  "ko": "브라우저의 Python 실행이 아니라 저장된 subprocess 실행 기록이다. 초기 snapshot은 유효한 입력을 다루며 workshop.py에서 전체 검증을 추가한다."},
+                  "ko": "로컬에서 Python과 pytest를 실행한 기록입니다. 초기 버전은 입력이 올바르다고 가정하고, 완성된 workshop.py는 입력도 검사합니다."},
         "snapshots": [run_snapshot(source) for source in sources],
     }
 

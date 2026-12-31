@@ -26,14 +26,14 @@ POSTS = ROOT / "_posts/2026-4Q"
 ASSETS = ROOT / "assets/img/posts/2026-10-24-sorting-from-scratch"
 CODE_PATH = ROOT / "assets/code/sorting-code-test.py"
 LABS = {
-    "sorting-playground": ("Sorting workbench", "정렬 과정 직접 비교하기"),
-    "sorting-random": ("Bounded bogo experiment", "Bogo sort 실험"),
-    "sorting-inversions": ("Inversion challenge", "Inversion 없애기"),
-    "sorting-merge": ("Stable merge challenge", "Stable merge 직접 해 보기"),
-    "sorting-partition": ("Three-way partition", "3-way partition 실습"),
-    "sorting-distribution": ("Counting and radix scatter", "Counting과 radix 배치 과정"),
-    "sorting-quiz": ("Five illustrated questions", "그림으로 풀어 보는 다섯 문제"),
-    "sorting-code": ("Sort Colors coding exercise", "Sort Colors 코드 연습"),
+    "sorting-playground": ("Sorting, step by step", "정렬 과정 한 단계씩 보기"),
+    "sorting-random": ("Shuffle until sorted: how long is n!?", "정렬될 때까지 섞기: n!은 얼마나 클까?"),
+    "sorting-inversions": ("Inversion game: remove the disorder", "Inversion: 순서가 뒤집힌 쌍은 몇 개일까?"),
+    "sorting-merge": ("Merge two runs: who wins a tie?", "두 run 합치기: key가 같으면 어느 쪽을 고를까?"),
+    "sorting-partition": ("Dutch flag: shrink the unknown region", "Dutch flag: 아직 확인하지 않은 구간 줄이기"),
+    "sorting-decisions": ("Which orders still fit?", "어떤 순서가 가능할까요?"),
+    "sorting-distribution": ("Stable buckets: counting and LSD radix", "Stable bucket: counting과 LSD radix"),
+    "sorting-race": ("One input, two sorting algorithms", "같은 입력을 두 가지 방법으로 정렬하면?"),
 }
 
 
@@ -104,14 +104,13 @@ def article_cells(lang, content):
     title = json.loads(re.search(r'^title: (".*")$', raw, re.M).group(1))
     text = raw.split("---", 2)[2].lstrip()
     notebook_note = (
-        "Python 3의 standard library만 있으면 실행할 수 있습니다. 그림도 notebook에 포함돼 있습니다. "
-        "예제 cell을 위에서부터 차례로 실행하세요. 마지막 coding exercise의 starter에는 "
-        "일부러 오류를 넣었습니다. 세 TODO를 모두 확인하고 잘못된 선택을 고친 뒤 테스트를 다시 실행해 보세요. "
-        "모든 테스트를 통과하는 reference solution은 별도 cell에 있습니다."
+        "Python 3.9 이상의 표준 라이브러리만 있으면 실행할 수 있습니다. 그림은 notebook에 포함돼 있습니다. "
+        "셀을 위에서부터 차례로 실행하세요. 버튼이나 슬라이더를 쓰는 실습은 각 절의 링크에서 열 수 있습니다. "
+        "마지막 코딩 문제의 starter에는 일부러 오류를 넣었습니다. 정답 코드는 별도 셀에 있습니다."
         if lang == "ko" else
-        "Python 3 standard library only; all figures are embedded. Run the example cells "
-        "in order. The final coding starter runs but deliberately fails some cases; "
-        "edit its three TODOs. The separately labelled reference solution passes all tests."
+        "Python 3.9 or later, standard library only. All figures are embedded. Run the cells "
+        "in order. Follow the activity links to use the buttons and sliders in the browser. "
+        "The final coding starter deliberately fails some tests. A separate cell contains the solution."
     )
     text = f"# {title}\n\n{notebook_note}\n\n" + text
     # Keep the reciprocal-language link, but not this notebook's download link.
@@ -119,6 +118,10 @@ def article_cells(lang, content):
                      for line in text.splitlines())
     text = text.replace("{{ site.baseurl }}", "https://pilkwangkim.github.io")
     text = re.sub(r'<div class="sorting-figure-mobile">.*?</div>\s*', "", text, flags=re.S)
+    # The two offline exercises replace their browser controls with static
+    # questions and executable cells. Strip only their marked UI directions.
+    text, removed = re.subn(r'(?m)^[^\n]+\n\{: \.sorting-browser-only \}$', "", text)
+    assert removed == 2, "Expected browser-only directions for quiz and code"
     text = re.sub(r'(?m)^\{:[^\n]*\}\s*$', "", text)
     text = re.sub(r' <span class="sorting-section-anchor" id="[^"]+"></span>', "", text)
     attachments = {}
@@ -141,31 +144,45 @@ def article_cells(lang, content):
     def lab(match):
         lab_id = match.group(1)
         if lab_id == "sorting-quiz":
-            return "\n".join(question_markdown(question, lang, i + 1)
-                             for i, question in enumerate(content["quiz"]))
+            instruction = (
+                "먼저 답을 고른 뒤 각 문제 아래에 있는 힌트와 보기별 해설을 읽어 보세요. "
+                "Figure 8에서 다섯 문제의 입력을 한눈에 볼 수 있습니다."
+                if lang == "ko" else
+                "Choose an answer before reading the hint and the explanation for each option. "
+                "Figure 8 collects the inputs for all five questions."
+            )
+            return instruction + "\n\n" + "\n".join(
+                question_markdown(question, lang, i + 1) for i, question in enumerate(content["quiz"]))
         if lab_id == "sorting-code":
             instruction = (
-                "아래 starter의 TODO 세 곳에는 일부러 잘못 고른 항목이 있습니다. "
-                "그대로 실행하면 일부 테스트가 실패합니다. TODO 1-3을 모두 확인하고 잘못된 선택을 고친 뒤 테스트 cell을 다시 실행해 보세요. "
-                "Counter와 iteration 제한은 이미 설정돼 있습니다. 원래 list를 직접 정렬하고 같은 list를 "
-                "반환해야 합니다. 테스트마다 실행 결과와 정답, 실패 이유를 확인할 수 있습니다. "
-                "정답 코드는 별도의 reference solution cell에 있습니다."
+                "먼저 starter와 테스트 셀을 차례로 실행하세요. TODO 1-3을 모두 확인하고 잘못된 규칙만 고쳐 보세요. "
+                "수정한 뒤에는 `sort_colors`를 정의하는 셀을 다시 실행하고 바로 아래 테스트 셀을 실행하세요. "
+                "반복 횟수와 쓰기 횟수를 세고 무한 반복을 막는 코드는 이미 들어 있습니다. "
+                "원래 list를 직접 정렬하고 같은 list를 반환해야 합니다."
                 if lang == "ko" else
-                "The starter is runnable, but some of its three decisions are wrong. "
-                "Edit TODOs 1-3, then rerun the test cell. Counters and a finite iteration "
+                "Run the starter cell and the test cell in order. Review TODOs 1-3 and correct only "
+                "the wrong decisions. Rerun the cell defining `sort_colors` before you rerun the "
+                "test cell immediately below it. Counters and a finite iteration "
                 "guard are already included. Mutate and return the original list. Each case "
                 "prints actual/expected results and a diagnosis. A separate reference cell follows."
             )
-            return (f"\n{instruction}\n\n```python\n{sections['sort_colors']}\n```\n\n"
+            diagnosis = (
+                "수정하기 전 테스트 출력에서 `all-twos`를 찾아보세요. 입력은 `[2, 2, 2, 2]`입니다. "
+                "왜 `sorted output=True`인데도 `classified=False`일까요?"
+                if lang == "ko" else
+                "Find `all-twos` in the original starter's test output. The input is `[2, 2, 2, 2]`. "
+                "Why does it show `sorted output=True` but `classified=False`?"
+            )
+            return (f"\n{instruction}\n\n```python\n{sections['check_step']}\n\n{sections['sort_colors']}\n```\n\n"
                     f"```python\n{sections['CASES']}\n\n{sections['CASE_PURPOSES']}\n\n{sections['run_tests']}\n\n"
                     "starter_results = run_tests(sort_colors)\n```\n\n"
-                    "#### Reference solution\n\n```python\n"
+                    f"{diagnosis}\n\n#### Reference solution\n\n```python\n"
                     + sections["reference_sort_colors"] + "\n\n"
                     + "reference_results = run_tests(reference_sort_colors)\n"
                     + "assert all(row['passed'] for row in reference_results)\n```\n")
         label = LABS[lab_id][lang == "ko"]
         url = f"https://pilkwangkim.github.io/posts/Sorting-From-Scratch{suffix}/#lab-{lab_id}"
-        return (f"\n**{label}:** ["
+        return (f"\n**{label}** ["
                 + ("블로그에서 직접 조작하기" if lang == "ko" else "Open the browser activity")
                 + f"]({url}).\n")
 

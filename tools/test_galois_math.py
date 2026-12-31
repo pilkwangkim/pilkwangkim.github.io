@@ -130,6 +130,12 @@ def permutation_checks(audit):
     g = compose(cycle(5, [0, 1]), cycle(5, [2, 3]))
     h = compose(cycle(5, [0, 1]), cycle(5, [2, 4]))
     c = commutator(g, h)
+    # Figure 7 uses one-based labels. Check intermediate returns, not just the cycle.
+    pair = (0, 1)
+    for step, operation in enumerate((inverse(h), inverse(g), h, g), start=1):
+        pair = tuple(operation[i] for i in pair)
+        audit.check(pair == ((1, 0) if step % 2 else (0, 1)),
+                    f"Labels 1,2 are misplaced after step {step}", "a5")
     audit.check(c == cycle(5, [2, 3, 4]),
                 "Rightmost-first [(12)(34),(12)(35)] must be (345)", "a5")
     conjugates = {compose(compose(p, c), inverse(p)) for p in a5}
@@ -368,6 +374,10 @@ def sympy_checks(audit, mode):
     import sympy as sp
     from sympy.polys.numberfields import galois_group
     x = sp.symbols("x")
+    a, b, c, d = sp.symbols("a b c d")
+    y1, y2, y3 = a*b+c*d, a*c+b*d, a*d+b*c
+    for diff, factors in ((y1-y2, (a-d)*(b-c)), (y1-y3, (a-c)*(b-d)), (y2-y3, (a-b)*(c-d))):
+        audit.check(sp.expand(diff - factors) == 0, "Incorrect pairing difference", "sympy")
     f = x ** 5 - 5 * x + 1
     audit.check(sp.Poly(f, x).is_irreducible, "SymPy irreducibility cross-check failed", "sympy")
     audit.check(sp.expand(f.subs(x, x - 1)) == x ** 5 - 5 * x ** 4 + 10 * x ** 3 - 10 * x ** 2 + 5,

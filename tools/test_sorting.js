@@ -49,6 +49,68 @@ for (let n = 2; n <= 24; n++) {
   eq(m.sortingTrace(equal, 'quick3').at(-1).comparisons, 2 * (n - 1), 'all-equal 3-way partition scans once with two tests per record');
   eq(m.sortingTrace(reversed, 'quick3').at(-1).comparisons, n * (n - 1) / 2, 'deterministic first-pivot reverse worst case');
 }
+// Verify every input/algorithm pair, including highlighted operand identities.
+for (const shape of Object.keys(m.RACE_INPUTS)) {
+  for (const i of m.RACE_PAIRS.keys()) {
+    for (const {kind,steps,slots} of m.race(i,shape)) {
+      const last = steps.at(-1);
+      eq(last.array.map(r => r.key), m.RACE_INPUTS[shape].slice().sort((a,b) => a-b));
+      eq(slots, ['merge','counting'].includes(kind) ? 8 : 0);
+      if (kind === 'merge') eq(last.peakDepth,3);
+      if (kind === 'counting') eq(last.writes,16);
+      for (const s of steps.filter(s => s.operands)) {
+        const visible = [...s.active.map(k => s.array[k]), ...s.auxActive.map(k => s.aux[k])];
+        if (s.compareHeld) visible.push(s.held);
+        eq(visible, s.operands, 'source operands highlighted');
+      }
+      for (const s of steps.filter(s => s.held)) {
+        const visible = s.array.slice(); visible[s.hole] = s.held;
+        eq(new Set(visible.map(r => r.id)).size, 8);
+      }
+    }
+  }
+}
+const work = (pair,shape) => m.race(pair,shape).map(({steps}) => {
+  const s = steps.at(-1); return [s.comparisons,s.writes,s.peakDepth];
+});
+eq(work(0,'sorted'), [[7,7,0],[13,7,0]]);
+eq(work(0,'reverse'), [[28,35,0],[17,35,0]]);
+eq(work(1,'reverse'), [[28,56,0],[28,35,0]]);
+eq(work(3,'equal'), [[28,0,7],[14,0,1]]);
+eq(work(3,'reverse'), [[28,8,7],[28,56,7]]);
+eq(work(3,'sorted'), [[28,0,7],[34,32,4]]);
+eq(m.bogoExperiment(6,6625,1999).success, false);
+eq(m.bogoExperiment(6,6625).success, true, 'the very last shuffle may succeed');
+for (const [base,writes,lastPlace,keys] of [[10,16,10,[1,2]],[2,40,16,[0,1]]]) {
+  const last = m.distributionTrace([21,13,21,12], 'radix', base).at(-1);
+  eq([last.writes,last.place],[writes,lastPlace]);
+  eq(last.buckets.flatMap((b,index)=>b.length ? [index] : []),keys);
+  eq(last.buckets.flat().map(r=>r.label),['12','13','21a','21b']);
+}
+eq(m.colorsTrace([2,2]).steps.at(-2).writes, 2, 'last singleton causes no write');
+for (const order of m.ORDERS) for (const first of m.QUESTIONS) {
+  eq(m.decide(order,[first]).possible.length,3);
+  for (const second of m.QUESTIONS.filter(q => q !== first)) {
+    const {possible} = m.decide(order,[first,second]);
+    ok(possible.includes(order) && [1,2].includes(possible.length));
+  }
+  eq(m.decide(order,m.QUESTIONS).possible,[order]);
+}
+eq(m.decide('abc',['ab','ac']).possible,['abc','acb']);
+eq(m.decide('abc',['ab','bc']).possible,['abc']);
+const replay = m.sortingTrace([3,4,1,2], 'merge');
+const pick = replay[19], written = replay[20];
+eq(pick.array.map(r=>r.key),[1,4,1,2]);
+eq(pick.aux.map(r=>r.key),[3,4,1,2]);
+eq(pick.auxActive,[0,3]);
+eq(pick.flow.dst,1);
+eq(written.flow.src,3);
+eq(written.array.map(r=>r.key),[1,2,1,2]);
+for (const step of replay.filter(s=>s.flow?.phase==='write')) {
+  eq(step.aux[step.flow.src].id,step.array[step.flow.dst].id,'connector endpoints agree');
+}
+const skip = m.colorsTrace([2,2,2,2], { condition:'<',zero:'advance',two:'advance' });
+ok(skip.sorted && !skip.passed && skip.failedStep === 1 && skip.iterations === 2);
 // Distribution reference checks compare full record identities, not just sorted keys.
 for (let n = 2; n <= 5; n++) enumerate(n, [0, 1, 10], values => {
   for (const method of ['counting', 'radix']) for (const base of [2, 10]) {
@@ -90,7 +152,7 @@ for (const condition of ['<', '<=']) for (const zero of ['advance', 'stay']) for
   }
 }
 eq(rejectedMutations, 7);
-eq(m.judgeColors({ condition: '<', zero: 'advance', two: 'advance' }).filter(c => c.passed).map(c => c.id), ['empty', 'sorted', 'all-twos'], 'runnable wrong starter has genuine example passes, not artificial failure');
+eq(m.judgeColors({ condition: '<', zero: 'advance', two: 'advance' }).filter(c => c.passed).map(c => c.id), ['empty'], 'only the empty case avoids a skipped record');
 for (const n of [3, 4, 5, 6, 7]) for (const seed of [0, 17, 9999]) {
   const run = m.bogoExperiment(n, seed); eq(run, m.bogoExperiment(n, seed), 'seed reproducible');
   ok(run.attempts.length <= 2000); eq(run.expected, Array.from({ length: n }, (_, i) => i + 1).reduce((a, b) => a * b, 1));
@@ -104,6 +166,8 @@ for (const text of ['', '1', '1,,2', '1, -2', '1,1.2', '1,100', '1e1,2', 'NaN,2'
 eq(m.parseInput(' 0, 2, 99 '), [0, 2, 99]);
 throws(() => m.sortingTrace([100])); throws(() => m.sortingTrace([1], 'unknown')); throws(() => m.colorsTrace([3])); throws(() => m.colorsTrace([1], {})); throws(() => m.bogoExperiment(8)); throws(() => m.bogoExperiment(3, -1)); throws(() => m.bogoExperiment(3, 1, 2001)); throws(() => m.distributionTrace([1, 2], 'bad')); throws(() => m.distributionTrace([1, 2], 'radix', 3));
 eq(m.QUIZ.length, 5); eq(m.CODE_CASES.length, 8); eq(m.QUIZ.map(q => q.answer), [0, 1, 1, 0, 1]);
+eq(m.QUIZ[4].en, 'Dutch flag: where should mid point after the swap?');
+eq(m.QUIZ[4].ko, 'Dutch flag: swap 뒤 mid는 어디를 가리킬까?');
 for (const q of m.QUIZ) {
   for (const field of ['en', 'ko', 'skillEn', 'skillKo', 'promptEn', 'promptKo', 'hintEn', 'hintKo', 'explainEn', 'explainKo']) ok(typeof q[field] === 'string' && q[field].length > 0, 'bilingual quiz field');
   eq(q.optionReasons.length, q.options.length);
@@ -144,8 +208,29 @@ function mount(id, ko) {
     reset: () => { controls.forEach(c => { c.node.value = c.node.initial.value; c.node.checked = c.node.initial.checked; }); reset(); render(); }
   };
 }
-eq(factories.size, 8);
+eq(factories.size, 10);
 for (const ko of [false, true]) {
+  const comparison = mount('sorting-race', ko), summaries = new Set();
+  const explanation = lab => descendants(lab.ctx.view).find(n => n.className === 'sort-explanation').textContent;
+  for (const i of m.RACE_PAIRS.keys()) for (const [shape,values] of Object.entries(m.RACE_INPUTS)) {
+    comparison.control('Algorithm pair').value = String(i);
+    comparison.control('Input order').value = shape;
+    comparison.render();
+    const intro = explanation(comparison);
+    comparison.click('Finish');
+    const summary = explanation(comparison);
+    ok(summary !== intro && !/NaN|undefined|Infinity/.test(summary));
+    summaries.add(summary);
+    const [a, b] = work(i, shape);
+    if (i === 3) {
+      ok(summary.includes(ko ? `2-way가 ${a[0]}번, 3-way가 ${b[0]}번` : `2-way ${a[0]}, 3-way ${b[0]}`));
+      eq(/one partition|한 번에 끝납니다/.test(summary), shape === 'equal');
+    }
+    if (i === 0) ok(summary.includes(ko ? `미는 횟수는 ${m.inversionCount(values)}번` : `${m.inversionCount(values)} shifts`));
+    comparison.click('Back');
+    eq(explanation(comparison), intro, 'rewinding clears the previous verdict');
+  }
+  eq(summaries.size, 36, 'every pair and input has a matching explanation');
   for (const id of factories.keys()) {
     const lab = mount(id, ko), hooks = lab.state(); ok(hooks, 'every custom workbench has checkpoint/share state');
     const saved = JSON.stringify(hooks.read()); ok(saved.length < 16384, 'bounded state'); ok(hooks.write(JSON.parse(saved)) !== false); eq(JSON.stringify(hooks.read()), saved);
@@ -165,16 +250,18 @@ for (const ko of [false, true]) {
     }
     const invalid = {
       'sorting-playground': [{ cursor: 1e9 }, { values: Array(25).fill(0) }, { speed: 81 }],
+      'sorting-race': [{ cursor: -1 }, { pair: '7' }, { shape: 'weird' }],
+      'sorting-decisions': [{ asked: ['ab','ab'] }, { secret: 'cdc' }],
       'sorting-random': [{ cursor: 1e9 }, { n: 8 }, { seed: 10000 }],
-      'sorting-inversions': [{ cursor: 1e9 }, { values: Array(9).fill(0) }, { swaps: 100001 }, { feedback: 'x'.repeat(501) }],
-      'sorting-merge': [{ picks: Array(7).fill('L') }, { picks: ['L', 'L', 'L', 'L'] }, { feedback: 'x'.repeat(501) }],
+      'sorting-inversions': [{ cursor: 1e9 }, { values: Array(9).fill(0) }, { swaps: 100001 }, { ids: [0,0,2,3] }, { ids: [3,2,1,0] }, { feedback: 'x'.repeat(501) }],
+      'sorting-merge': [{ picks: Array(7).fill('L') }, { picks: ['L', 'L', 'L', 'L'] }, { picks: ['L', 'other'] }],
       'sorting-partition': [{ cursor: 1e9 }, { values: [0, 3] }],
       'sorting-distribution': [{ cursor: 1e9 }, { values: Array(17).fill(0) }, { base: 3 }],
       'sorting-quiz': [{ question: 5 }, { answers: Array(5).fill(3) }, { hints: Array(5).fill('true') }],
       'sorting-code': [{ condition: 'while(true)' }, { zero: 'invalid' }, { tested: 'true' }]
     }[id];
     for (const patch of invalid) {
-      eq(rebuilt.state().write({ ...progressed, ...patch }), false, 'bounded provider rejects corrupt progressed checkpoint');
+      eq(rebuilt.state().write({ ...progressed, ...patch }), false, `${id}: bounded provider must reject ${JSON.stringify(patch)}`);
       eq(JSON.stringify(rebuilt.state().read()), JSON.stringify(progressed), 'rejected checkpoint preserves active experiment');
     }
     lab.reset(); ok(lab.ctx.status.textContent.length > 0); eq(timers.size, 0, 'Reset cancels timers');
@@ -186,18 +273,121 @@ for (const ko of [false, true]) {
   const random = mount('sorting-random', ko); random.control('Distinct keys n').value = '7'; random.render(); random.click('Finish'); eq(random.metric('Expected shuffles'), '5040 = 7!'); ok(/2,000|2,000/.test(random.ctx.status.textContent) || /seed|seed/.test(random.ctx.status.textContent));
   const inversions = mount('sorting-inversions', ko); eq(inversions.metric('Current inversions I'), '6'); inversions.click('Swap one inverted pair'); eq(inversions.metric('Current inversions I'), '5'); inversions.control('Insertion trace').value = 'binary-insertion'; inversions.render(); inversions.click('Finish'); ok(Number(inversions.metric('Trace comparisons / writes').split(' / ')[1]) >= 5);
   const manualInversions = mount('sorting-inversions', ko);
-  function swapFirstPair() { descendants(manualInversions.ctx.view).find(n => n.attrs['aria-label'] === (ko ? 'Index 0와 1 바꾸기' : 'Swap indices 0 and 1')).fire('click'); }
+  function swapFirstPair() { descendants(manualInversions.ctx.view).find(n => n.attrs['aria-label'] === (ko ? '두 위치 바꾸기: 0, 1' : 'Swap indices 0 and 1')).fire('click'); }
   swapFirstPair();
   ok(manualInversions.ctx.view.textContent.includes(ko ? '하나 줄었습니다' : 'removes exactly one'), 'inverted swap feedback reports decrease');
+  manualInversions.click('Step');
+  ok(!explanation(manualInversions).includes('→'), 'a manual swap must not mask the next insertion step');
   swapFirstPair();
   ok(manualInversions.ctx.view.textContent.includes(ko ? '하나 늘었습니다' : 'creates exactly one'), 'ordered swap feedback reports increase');
-  const equalSettings = JSON.parse(JSON.stringify(manualInversions.state().read()));
-  ok(manualInversions.state().write({ ...equalSettings, values: [2, 2, 1, 1], cursor: 0 }));
+  manualInversions.control('Starting array').value = 'duplicates';
+  manualInversions.render();
+  const labelList = (lab, className) => descendants(lab.ctx.view).filter(n => n.className === className).map(n => n.textContent);
+  const boardLabels = lab => labelList(lab, 'sort-record-value');
+  const barLabels = lab => labelList(lab, 'sort-bar-label');
+  descendants(manualInversions.ctx.view).find(n => n.textContent === '1 ↔ 2').fire('click');
+  eq(boardLabels(manualInversions), ['2a', '2b', '1a', '1b']);
   swapFirstPair();
   ok(manualInversions.ctx.view.textContent.includes(ko ? '변하지 않습니다' : 'do not change'), 'equal-key swap feedback reports unchanged count');
-  const merge = mount('sorting-merge', ko); const wrongRight = descendants(merge.ctx.view).find(n => n.tagName === 'BUTTON' && /right|오른쪽/.test(n.textContent)); wrongRight.fire('click'); merge.click('Complete stable merge'); eq(merge.metric('Sorted / stable so far'), '✓ / ✗'); merge.reset(); merge.click('Complete stable merge'); eq(merge.metric('Sorted / stable so far'), '✓ / ✓');
-  const partition = mount('sorting-partition', ko); partition.control('Input').value = 'recheck'; partition.render(); partition.click('Step'); const partitionStep = JSON.stringify(partition.state().read()); partition.render(); eq(JSON.stringify(partition.state().read()), partitionStep, 'render keeps partition step'); partition.click('Finish'); eq(partition.metric('Unknown records'), '0'); eq(partition.metric('Iterations / n'), '3 / 3');
+  eq(manualInversions.metric('Current inversions I'), '4');
+  eq(boardLabels(manualInversions), ['2b', '2a', '1a', '1b'], 'record labels survive a manual equal-key swap');
+  eq(barLabels(manualInversions), boardLabels(manualInversions), 'trace starts with the actual board labels');
+  const restoredBoard = mount('sorting-inversions', ko);
+  ok(restoredBoard.state().write(JSON.parse(JSON.stringify(manualInversions.state().read()))));
+  restoredBoard.render();
+  eq(boardLabels(restoredBoard), boardLabels(manualInversions), 'record identities survive a checkpoint');
+  for (const method of ['insertion', 'binary-insertion']) {
+    restoredBoard.control('Insertion trace').value = method;
+    restoredBoard.render();
+    restoredBoard.click('Finish');
+    eq(barLabels(restoredBoard), ['1a', '1b', '2b', '2a'], 'insertion must preserve the current order, not regenerate suffixes');
+  }
+  restoredBoard.click('Swap one inverted pair');
+  eq(boardLabels(restoredBoard), ['2b', '1a', '2a', '1b']);
+  eq(barLabels(restoredBoard), boardLabels(restoredBoard));
+  const merge = mount('sorting-merge', ko);
+  const mergeMarks = () => merge.metric('Possible: sorted / ties in order');
+  const headButton = side => descendants(merge.ctx.view).find(n => n.tagName === 'BUTTON' && (side === 'L' ? /left|왼쪽/ : /right|오른쪽/).test(n.textContent));
+  const choose = side => headButton(side).fire('click');
+  choose('R');
+  eq(mergeMarks(), '✓ / ✗', 'first 2b makes one tie impossible immediately');
+  ok(explanation(merge).includes('2b') && explanation(merge).includes('2a'));
+  merge.click('Undo pick');
+  eq(mergeMarks(), '✓ / ✓');
+  choose('L'); choose('L');
+  eq(mergeMarks(), '✗ / ✓', '4 before 2b blocks ascending order but not tie order');
+  merge.click('Undo pick');
+  eq(mergeMarks(), '✓ / ✓');
+  merge.click('Use merge rule once');
+  eq(merge.state().read().picks.join(''), 'LR');
+  merge.click('Merge remaining records');
+  eq(mergeMarks(), '✓ / ✓');
+  // Independently enumerate all C(6,3) completions and every legal prefix.
+  // A constraint is possible if at least one completion satisfies it.
+  const sequences = [];
+  enumerate(6, ['L','R'], picks => {
+    if (picks.filter(side => side === 'L').length !== 3) return;
+    const runs = {L:['2a','4','6a'], R:['2b','3','6b']};
+    const output = picks.map(side => runs[side].shift());
+    sequences.push({ path: picks.join(''), sorted: output.map(x => x[0]).join('') === '223466',
+      stable: ['2','6'].every(x => output.indexOf(x+'a') < output.indexOf(x+'b')) });
+  });
+  eq(sequences.length, 20);
+  const prefixes = new Set(sequences.flatMap(({path}) => Array.from({length: 7}, (_,i) => path.slice(0,i))));
+  for (const path of prefixes) {
+    const candidates = sequences.filter(s => s.path.startsWith(path));
+    const expected = ['sorted','stable'].map(key => candidates.some(s => s[key]) ? '✓' : '✗').join(' / ');
+    merge.reset();
+    for (const side of path) choose(side);
+    eq(mergeMarks(), expected, `merge feasibility after ${path}`);
+    const message = explanation(merge);
+    const saved = merge.state().read();
+    merge.click('Merge remaining records');
+    eq(mergeMarks(), expected, 'automatic completion never repairs a prior mistake');
+    ok(merge.state().read().picks.join('').startsWith(path));
+    eq(merge.state().read().picks.length, 6);
+    ok(merge.state().write(JSON.parse(JSON.stringify(saved))));
+    eq(mergeMarks(), expected, 'restored merge feasibility');
+    eq(explanation(merge), message, 'restored feedback follows the picks');
+  }
+  const partition = mount('sorting-partition', ko);
+  const usePreset = value => { partition.control('Input').value = value; partition.render(); };
+  usePreset('recheck');
+  partition.click('Step');
+  const partitionStep = JSON.stringify(partition.state().read());
+  partition.render();
+  eq(JSON.stringify(partition.state().read()), partitionStep, 'render keeps partition step');
+  partition.click('Finish');
+  eq(partition.metric('Unknown records'), '0');
+  eq(partition.metric('Iterations / n'), '3 / 3');
+  usePreset('twos');
+  partition.custom[0].value = '1,2,0';
+  partition.click('Apply colors');
+  eq(partition.control('Input').value, 'custom');
+  eq(boardLabels(partition), ['1', '2', '0']);
+  partition.click('Step');
+  const manualPartition = JSON.parse(JSON.stringify(partition.state().read()));
+  usePreset('twos');
+  eq(boardLabels(partition), ['2a','2b','2c','2d'], 'can select the previous preset again');
+  for (const preset of ['custom','twos']) {
+    ok(partition.state().write({...manualPartition, preset}));
+    partition.render();
+    eq(partition.control('Input').value, 'custom', 'manual values cannot keep a stale preset label');
+    eq(partition.metric('Iterations / n'), '1 / 3');
+    eq(boardLabels(partition), ['1','2','0']);
+  }
+  const beforeBadColors = JSON.stringify(partition.state().read());
+  partition.custom[0].value = '1,2,3';
+  partition.click('Apply colors');
+  eq(JSON.stringify(partition.state().read()), beforeBadColors, 'bad colors leave the current trace untouched');
   const distribution = mount('sorting-distribution', ko); distribution.control('Radix base').value = '2'; distribution.render(); distribution.click('Run'); eq(timers.size, 1); distribution.reset(); eq(timers.size, 0, 'distribution reset cancels timer');
+  for (const method of ['counting','radix']) {
+    distribution.control('Method').value = method;
+    distribution.render();
+    eq(distribution.control('Radix base').disabled, method === 'counting');
+    distribution.click('Finish');
+    eq(distribution.metric('Record-array writes'),method === 'counting' ? '8' : '16');
+  }
   const quiz = mount('sorting-quiz', ko); for (let i = 0; i < 5; i++) {
     quiz.control('Question').value = String(i); quiz.render();
     const answers = descendants(quiz.ctx.view).filter(n => n.attrs.role === 'radio'); eq(answers.length, 3);
@@ -210,7 +400,7 @@ for (const ko of [false, true]) {
     ok(quiz.ctx.view.textContent.includes(m.QUIZ[i][ko ? 'skillKo' : 'skillEn']));
   }
   eq(quiz.metric('Correct / answered'), '5 / 5'); quiz.click('Previous question'); eq(quiz.metric('Correct / answered'), '5 / 5'); quiz.reset(); eq(quiz.metric('Correct / answered'), '0 / 0');
-  const code = mount('sorting-code', ko); code.click('Run eight tests'); eq(code.metric('Passed / cases'), '3 / 8', 'executable wrong starter matches Python');
+  const code = mount('sorting-code', ko); code.click('Run eight tests'); eq(code.metric('Passed / cases'), '1 / 8', 'executable wrong starter matches Python');
   const cards = descendants(code.ctx.view).filter(n => n.tagName === 'DETAILS'); eq(cards.length, 8);
   eq(cards.filter(n => Object.hasOwn(n.attrs, 'open')).length, 1, 'open only the first failure; all eight cases remain expandable');
   ok(code.ctx.view.textContent.includes(ko ? '마지막 unknown record' : 'final unknown record'), 'a sorted-looking singleton still reports unfinished classification');

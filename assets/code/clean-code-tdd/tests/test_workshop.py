@@ -49,6 +49,17 @@ def test_cancel_confirmed_promotes_first_waiting_participant():
     }
 
 
+def test_cancel_respects_arrival_order():
+    before = {
+        "capacity": 2,
+        "confirmed": ["A", "B"],
+        "waiting": ["D", "C"],
+    }
+    after = cancel(before, "A")
+    assert after["confirmed"] == ["B", "D"]
+    assert after["waiting"] == ["C"]
+
+
 def test_cancel_confirmed_without_waiting_leaves_a_free_seat():
     state = {"capacity": 2, "confirmed": ["Ada", "Bo"], "waiting": []}
     assert cancel(state, "Ada") == {

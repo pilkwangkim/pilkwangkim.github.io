@@ -5,7 +5,7 @@ Seven English/Korean pairs in `_posts/2026-4Q/2026-12-??-DTCO-*.md` contain
 The ordered `dtco_units` list preserves the former slugs. Its first two digits
 identify each chapter (01-23), **not** its volume. Each H2 is followed by
 `{: #unit-01 }` with the matching chapter number. Diagrams specify `unit`;
-experiments specify `lab` (including 04b and 22b). The first chapter supplies
+experiments specify `lab` (including 04b, 22b and 23b). The first chapter supplies
 the volume's cover filenames. The build assigns figure numbers in reading
 order, restarting at 1 per volume. Keep the two languages in sync.
 
@@ -37,7 +37,10 @@ chapter in the same language, preserving experiment and figure bookmarks.
   This runs each trusted Python example both in isolation and in document order
   and compares the output. Pass optional two-digit volume IDs to regenerate a subset. SPICE, Verilog,
   shell and Tcl examples are text, not Python cells. Reproduce SPICE with the
-  included decks; the compact models are instructional, not process cards.
+  included decks. Unit 10's independent BSIM-CMG experiment needs the exact
+  public card adaptation, compiler and OSDI setup in the article. The Python
+  example scores the supplied readings; it does not compile or run the model.
+  Unit 16 distinguishes archived OpenROAD results from the runnable recipe.
 - Run the translation skill's compare.rb on every pair. Run metadata checks,
   production build and HTML-Proofer as in [post metadata](../../docs/post-metadata.md).
   After building, `bundle exec ruby tools/dtco/check.rb _site` checks dates, links,

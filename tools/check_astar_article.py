@@ -49,9 +49,11 @@ def main():
     assert not missing, f"Missing Korean formula occurrences: {missing}"
     assert all(re.fullmatch(r"\$[A-Za-z]\$", value) for value in extra), extra
     assert en["tags"] == [str(n) for n in range(1, 28)]
-    assert len(en["figures"]) == 16 and len(en["labs"]) == 13
-    assert len(set(en["labs"])) == 13
-    assert en["labs"][-2:] == ["astar-quiz", "astar-code-test"]
+    assert len(en["figures"]) == 16 and len(en["labs"]) == 18
+    assert len(set(en["labs"])) == 18
+    assert en["labs"][-3:] == ["astar-quiz", "astar-code-test", "astar-break"]
+    assert en["labs"][0] == "astar-mud"
+    assert {"astar-relax", "astar-proof", "astar-ties"} <= set(en["labs"])
     exercises = json.loads((ROOT / "assets/data/astar-exercises.json").read_text())
     assert len(exercises["questions"]) == 5
     assert len({q["id"] for q in exercises["questions"]}) == 5

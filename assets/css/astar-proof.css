@@ -1,0 +1,74 @@
+/* The two road diagrams always share the same scale and labeling. */
+.article-lab.ap-lab {
+  --ap-active: #006b66;
+  --ap-priority: #194f91;
+  --ap-estimate: #a64c0b;
+  --ap-paper: var(--card-bg, var(--main-bg, white));
+  font-variant-numeric: tabular-nums;
+  font-size: .91rem;
+  line-height: 1.5;
+}
+html[data-bs-theme='dark'] .ap-lab {
+  --ap-active: #79d8c8;
+  --ap-priority: #9fc6ff;
+  --ap-estimate: #ffb879;
+}
+.ap-lab .al-body { grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ap-lab .al-sidebar { display: contents; }
+.ap-lab .al-controls { gap: .45rem; align-items: center; }
+.ap-relax .al-controls { grid-template-columns: minmax(0,1fr) auto auto; }
+.ap-proof .al-controls { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.ap-lab .al-checkbox { grid-column: 1 / -1; align-items: center; }
+.ap-lab .al-checkbox input { width: 1.15rem; height: 1.15rem; margin: 0; flex: none; }
+.ap-lab .al-button { font-size: .86rem; min-height: 38px; }
+.ap-lab .al-button:disabled { opacity: .48; cursor: default; }
+.ap-lab .al-control-label, .ap-lab .al-control label, .ap-lab .al-reset { font-size: .85rem; }
+.ap-lab .al-control-value { color: var(--ap-estimate); font-weight: 700; }
+.ap-lab .al-control input[type=range] { accent-color: var(--ap-estimate); }
+.ap-lab .al-view { gap: .65rem; }
+.ap-lab .ap-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: center; gap: 1rem; text-align: center; }
+.ap-lab .ap-map { display: block; width: 100%; max-width: 360px; height: auto; margin-inline: auto; }
+.ap-map text { font: 700 17px system-ui,sans-serif; fill: currentColor; text-anchor: middle; }
+.ap-map .ap-road { color: var(--al-muted); }
+.ap-map .ap-road line { stroke: currentColor; stroke-width: 1.8; }
+.ap-map .ap-road path { fill: currentColor; }
+.ap-map .ap-road.ap-found { color: var(--ap-active); }
+.ap-map .ap-road.ap-found line { stroke-width: 4.6; }
+.ap-map .ap-benchmark, .ap-map .ap-variable { color: var(--ap-estimate); }
+.ap-map .ap-benchmark line { stroke-width: 3; stroke-dasharray: 5 4; }
+.ap-map .ap-junction circle { fill: var(--ap-paper); stroke: var(--al-muted); stroke-width: 1.5; }
+.ap-map .ap-junction .ap-value { font-size: 15px; font-weight: 500; }
+.ap-map .ap-done circle { fill: color-mix(in srgb,var(--al-muted) 24%,var(--ap-paper)); }
+.ap-map .ap-wait circle { stroke: var(--ap-priority); stroke-width: 3; }
+.ap-map .ap-next circle { fill: var(--ap-priority); stroke: var(--ap-priority); }
+.ap-map .ap-next text:not(.ap-value) { fill: var(--ap-paper); }
+.ap-lab .ap-legend { display: flex; justify-content: center; align-items: baseline; gap: .3rem 1rem; flex-wrap: wrap; font-size: .86rem; }
+.ap-lab .ap-legend span::before { display: inline-block; content: ""; width: 1.1rem; border-top: 4px solid; vertical-align: middle; margin-right: .3rem; }
+.ap-lab .ap-legend .ap-best-key::before { border-top: 3px dashed var(--ap-estimate); }
+.ap-lab .ap-legend .ap-path-key::before { border-color: var(--ap-active); }
+.ap-lab .ap-compare { padding-top: .55rem; border-top: 1px solid var(--al-line); }
+.ap-lab .ap-strip { display: grid; align-items: center; gap: .3rem; grid-template-columns: 1.5rem minmax(0,1fr) 7em; }
+.ap-lab .ap-strip > span { text-align: end; }
+.ap-lab .ap-track { display: flex; height: .7rem; background: var(--al-line); }
+.ap-lab .ap-g, .ap-lab .ap-legend .ap-g-key::before { background: var(--ap-priority); border: 0; height: .7rem; }
+.ap-lab .ap-h, .ap-lab .ap-legend .ap-h-key::before {
+  background: repeating-linear-gradient(-45deg, transparent 0 3px, rgba(255,255,255,.4) 3px 5px), var(--ap-estimate);
+  border: 0; height: .7rem;
+}
+.ap-lab .ap-result { display: flex; justify-content: space-between; gap: .2rem .8rem; flex-wrap: wrap; border-top: 1px solid var(--al-line); padding-top: .5rem; }
+.ap-lab .ap-pick { color: var(--ap-priority); }
+.ap-lab .ap-witness { border-inline-start: 4px solid; padding: .4rem .55rem; color: var(--ap-active); background: color-mix(in srgb, currentColor 6%, transparent); font-weight: 600; }
+.ap-lab .ap-failed { color: var(--ap-estimate); }
+.content .ap-lab .ap-queue table { table-layout: fixed; font-size: .86rem; margin: .3rem 0; }
+.content .ap-lab .ap-queue :is(th,td) { text-align: center; white-space: normal; }
+.ap-lab .ap-queue:not(.ap-stopped) tbody tr:first-child td { color: var(--ap-priority); font-weight: 700; }
+.article-lab.ap-lab .al-view p, .article-lab.ap-lab .al-status { font-size: .88rem; }
+.article-lab.ap-lab .al-status { color: inherit; }
+.content .article-lab.ap-lab .al-model, .article-lab.ap-lab .al-model p { font-size: .8rem; }
+@container articlelab (max-width: 559px) {
+  .ap-lab .ap-pair { grid-template-columns: minmax(0,1fr); gap: .5rem; }
+  .ap-lab .ap-pair > div + div { border-top: 1px solid var(--al-line); padding-top: .5rem; }
+  .ap-relax .al-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ap-relax .al-control { grid-column: 1 / -1; }
+  .ap-proof .al-button { padding-inline: .1rem; }
+}

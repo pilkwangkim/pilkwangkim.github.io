@@ -206,8 +206,10 @@ def main():
     for snapshot_id in cycle_ids:
         namespace = {}
         exec(stages[snapshot_id]["code"], namespace)
-        cycle_outputs.append(namespace["cancel"](state(1, ["A"], ["B"]), "A")["confirmed"])
-    check(cycle_outputs == [["A"], ["B"], ["B"]],
+        cycle_outputs.append(namespace["cancel"](state(1, ["Ada"], ["Bo", "Cy"]), "Ada"))
+    check(cycle_outputs == [state(1, ["Ada"], ["Bo", "Cy"]), state(1, ["Bo"], ["Cy"]), state(1, ["Bo"], ["Cy"])]
+          and all(records[name]["semantics"]["outputs"] == cycle_outputs
+                  for name in ("fig-03-cycle", "fig-03-cycle-mobile")),
           "Drawn RED/GREEN/REFACTOR outputs match executed downloadable TDD snapshots")
 
     # This is the same JS module served by the article: every matrix entry comes

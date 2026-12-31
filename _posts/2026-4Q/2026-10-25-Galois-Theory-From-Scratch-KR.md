@@ -1,6 +1,6 @@
 ---
 title: "갈루아 이론: 5차방정식의 근의 공식에 대하여"
-description: "사칙연산과 제곱근과 세제곱근 같은 연산만으로 모든 5차방정식을 풀 수 있을까요? 근 사이의 관계를 보존하는 변환이 이루는 Galois group에 답이 있습니다."
+description: "사칙연산과 거듭제곱근을 구하는 연산만으로 모든 5차방정식을 풀 수 있을까요? 어떤 근끼리 자리를 바꿔도 근 사이의 관계가 유지되는지에 따라 답이 달라집니다."
 date: 2026-09-25 09:00:00 +0900
 categories: [Algebra]
 tags: [algebra, mathematics, abstract-algebra, field-theory, galois-theory, group-theory, python]
@@ -12,7 +12,7 @@ lang: ko
 translation_key: galois-theory-from-scratch
 image:
   path: /assets/img/posts/2026-10-25-galois-from-scratch/cover-galois.png
-  alt: "5차방정식의 근을 서로 바꾸는 변환 60개를 연결한 graph입니다. 옆의 식은 이 변환들이 이루는 구조 때문에 사칙연산과 radical만으로는 근의 공식을 만들 수 없는 이유를 보여 줍니다."
+  alt: "다섯 근을 배열하는 120가지 방법 중 두 근을 짝수 번 맞바꿔 얻는 60가지를 점으로 표시했습니다. 두 가지 기본 변환 중 하나로 서로 오갈 수 있는 점들을 선으로 이었습니다."
   width: 1600
   height: 900
   fit: contain
@@ -28,24 +28,26 @@ x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}.
 \tag{1}
 $$
 
-공식에 나오는 $\sqrt{b^2-4ac}$는 제곱근입니다. 이런 제곱근이나 $\sqrt[3]2$ 같은 세제곱근을 포함해, 차수가 양의 정수인 거듭제곱근을 나타내는 식을 **radical**이라고 합니다. 사칙연산과 거듭제곱근을 구하는 연산을 유한 번 조합한 식이 **radical expression**입니다. $1+\sqrt2$나 $\sqrt{2+\sqrt3}$가 그 예입니다.
+공식에 나오는 $\sqrt{b^2-4ac}$는 제곱근입니다. 이처럼 제곱근이나 $\sqrt[3]2$ 같은 세제곱근을 나타내는 식을 **radical**이라고 합니다. 일반적으로는 지수가 양의 정수인 거듭제곱근을 모두 포함합니다. 사칙연산과 거듭제곱근을 구하는 연산을 유한 번 조합한 식이 **radical expression**입니다. $1+\sqrt2$나 $\sqrt{2+\sqrt3}$가 그 예입니다.
 
 3차와 4차방정식에도 사칙연산과 radical로 근을 나타내는 공식이 있습니다. 5차에 이르면 사정이 달라집니다. 공식이 길고 복잡해지는 정도라면 계산을 더 하면 되겠지요. 하지만 **이 연산을 유한 번 적용해서는 근을 나타낼 수 없는 방정식이 실제로 존재합니다.**
 
 그렇다고 근이 없거나 컴퓨터로 근삿값을 구할 수 없다는 뜻은 아닙니다. **원하는 정확도까지 근삿값을 구하는 것**과 **정해진 연산만으로 정확한 값을 표현하는 것**은 서로 다른 문제입니다.
+
+가령 $x^5-2=0$과 $x^5-5x+1=0$을 비교해 볼까요? 첫 번째 방정식에서는 $2$의 다섯제곱근이 모두 해입니다. 그런데 두 번째 방정식은 유리수에서 출발해 사칙연산과 radical만으로는 근을 단 하나도 표현할 수 없습니다. 둘 다 서로 다른 근이 다섯 개인데, 어디서 이런 차이가 생길까요?
 
 근을 radical로 표현할 수 있는지 알아보려면 **어떤 근끼리 자리를 바꿔도 근 사이의 관계가 그대로 유지되는지** 살펴봐야 합니다. 예를 들어 $x^2-2=0$의 두 근 $\sqrt2$와 $-\sqrt2$를 맞바꿔도 각각의 제곱은 여전히 $2$입니다. 두 근의 합은 $0$, 곱은 $-2$로 그대로입니다. 이처럼 계수를 고정하고 덧셈과 곱셈의 관계를 모두 보존하는 변환을 모으면 **Galois group**을 얻습니다. 이 변환들을 거듭 합성할 때 나타나는 구조가 radical로 풀 수 있는지를 결정합니다.
 
 ## 1. 근의 공식을 구성하는 연산
 {: id="1-근의-공식이-존재한다는-것은-무슨-뜻일까" }
 
-먼저 사칙연산을 어디까지 허용할지 정해야 합니다. **Field**는 $0$과 $1$을 포함하고, 익숙한 사칙연산 규칙이 성립하며, 계산 결과도 그 안에 남는 수의 집합입니다. 단, $0$으로 나누는 연산은 제외합니다. 유리수 전체는 field입니다. 예를 들어 $1/2+1/3=5/6$을 계산해도 다시 유리수가 나옵니다. 계산을 시작할 때 사용할 field를 **base field** $F$라고 합니다. 계수가 유리수인 방정식에서는 보통 $F=\mathbb Q$, 즉 유리수 전체의 field에서 출발합니다.
+먼저 사칙연산에 어떤 수를 쓸 수 있는지 정해야 합니다. **Field**는 $0$과 $1$을 포함하고, 익숙한 사칙연산 규칙이 성립하며, 계산 결과도 그 안에 남는 수의 집합입니다. 단, $0$으로 나누는 연산은 제외합니다. 유리수 전체는 field입니다. 예를 들어 $1/2+1/3=5/6$을 계산해도 다시 유리수가 나옵니다. 계산을 시작할 때 사용할 field를 **base field** $F$라고 합니다. 계수가 유리수인 방정식에서는 보통 $F=\mathbb Q$, 즉 유리수 전체의 field에서 출발합니다.
 
 **Polynomial**, 즉 다항식은 변수의 거듭제곱에 계수를 곱한 항을 유한 개 더한 식입니다. 각 항의 지수는 음이 아닌 정수여야 합니다. 예를 들어 $3x^2-2x+1$의 계수는 $3,-2,1$입니다. 계수가 $0$이 아닌 항 중 가장 큰 지수는 $2$이므로 **degree**, 즉 차수는 $2$입니다. **$F$ 위의 radical expression**은 다음 연산을 유한 번 적용해 만듭니다.
 
 - $F$에 들어 있는 수를 사용합니다.
 - 앞서 만든 수를 서로 더하거나 빼거나 곱하거나 나눕니다. 나눌 때 분모는 $0$이 아니어야 합니다.
-- 앞서 만든 수 $a$의 $m$-th root, 즉 $b^m=a$를 만족하는 수 $b$를 하나 고릅니다. $m$은 양의 정수입니다. 예를 들어 $a=2$의 square root로 $\sqrt2$를 고를 수 있습니다.
+- 앞서 만든 수 $a$의 $m$-th root, 즉 $b^m=a$를 만족하는 수 $b$를 하나 고릅니다. $m$은 양의 정수입니다. 예를 들어 $a=2$의 제곱근으로 $\sqrt2$를 고를 수 있습니다.
 
 중간값으로 복소수를 써도 되고 radical을 여러 겹 포개도 됩니다. 다만 연산 횟수는 유한해야 합니다. 답에 해당하는 수를 임의로 상수에 넣어도 된다면 문제 자체가 달라지겠지요. 그래서 어느 base field에서 출발하는지 먼저 정합니다.
 
@@ -60,26 +62,26 @@ $$
 \tag{2}
 $$
 
-는 모두 $\mathbb Q$ 위의 radical expression입니다. $1.4405003973$ 같은 유한소수도 유리수입니다. 하지만 어떤 무리수인 근의 근삿값으로 썼다면, 그 근과 정확히 같은 수는 아닙니다. 유리수 근삿값을 계속 구해 어떤 값에 수렴시킬 수 있다고 해서, 그 값을 유한한 radical expression으로 나타낸 것은 아닙니다.
+는 모두 $\mathbb Q$ 위의 radical expression입니다. $1.4405003973$ 같은 유한소수도 유리수입니다. 하지만 무리수인 근을 이 소수로 근사하면 아무리 비슷해도 두 값은 다릅니다. 유리수 근삿값을 계속 구해 어떤 값에 수렴시킬 수 있다고 해서, 그 값을 유한한 radical expression으로 나타낸 것은 아닙니다.
 
 모든 근을 이 방식으로 나타낼 수 있는 polynomial은 **$F$ 위에서 solvable by radicals**라고 합니다. **Quintic**은 5차 polynomial입니다. **Abel-Ruffini theorem**은 모든 5차방정식에 통하는 radical 형태의 근의 공식이 없다는 정리입니다. 특정 5차방정식의 공식이나 수치 알고리즘, 수렴하는 무한급수, 다른 종류의 함수를 연산에 추가해 만든 표현까지 불가능하다는 뜻은 아닙니다. 실제로 $x^5-2=0$은 radical로 풀립니다.
 
 Radical을 구하면 기존에 없던 수가 추가될 수 있습니다. 유리수만으로 시작할 때 $\sqrt3$는 새로운 수입니다. 일단 $\sqrt3$를 추가하면 사칙연산만으로 $2+\sqrt3$이나 $1/(2+\sqrt3)=2-\sqrt3$도 만들 수 있습니다. 여기에 $\sqrt{2+\sqrt3}$를 추가하면 표현할 수 있는 수가 더 늘어날 수 있습니다. 이렇게 새 수 하나뿐 아니라, 그 수를 이용한 사칙연산으로 얻는 수까지 함께 다루는 것이 field extension입니다.
 
 <div class="galois-figure-desktop">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-01-formula.svg" alt="제곱함수와 직선 y=2가 만나는 두 점의 가로좌표가 두 square root입니다." width="960" height="470">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-01-formula.svg" alt="포물선과 직선 y=2가 만나는 두 점의 가로좌표가 바로 두 제곱근입니다." width="960" height="470">
 </div>
 <div class="galois-figure-mobile">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-01-formula-mobile.svg" alt="제곱함수와 직선 y=2가 만나는 두 점의 가로좌표가 두 square root입니다." width="480" height="510">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-01-formula-mobile.svg" alt="포물선과 직선 y=2가 만나는 두 점의 가로좌표가 바로 두 제곱근입니다." width="480" height="510">
 </div>
-*Figure 1. $-\sqrt2$와 $\sqrt2$는 제곱하면 둘 다 $2$입니다. 포물선 $y=x^2$와 직선 $y=2$의 두 교점이 square root를 구할 때의 두 선택을 보여 줍니다.*
+*Figure 1. $-\sqrt2$와 $\sqrt2$는 제곱하면 둘 다 $2$입니다. 포물선 $y=x^2$와 직선 $y=2$가 만나는 두 점의 가로좌표가 이 두 제곱근입니다.*
 
 ## 2. Vector space로 보는 field extension
 {: id="2-field-extension을-vector-space로-이해하기" }
 
 유리수 전체 $\mathbb Q$, 실수 전체 $\mathbb R$, 복소수 전체 $\mathbb C$는 모두 field입니다. 반면 정수 전체는 field가 아닙니다. $1$을 $2$로 나누면 정수가 아니기 때문입니다.
 
-어떤 field 안에 포함되어 있으면서 같은 사칙연산을 쓰는 field를 **subfield**라고 합니다. 예를 들어 $\mathbb Q$는 $\mathbb R$의 subfield입니다. **Field extension** $K/F$는 바로 이런 관계, 즉 $F\subseteq K$이고 $F$가 $K$의 subfield라는 뜻입니다. Slash는 나눗셈 기호가 아닙니다. $K$의 원소에는 $F$의 수를 scalar로 곱할 수 있습니다. 따라서 $K$는 $F$ 위의 vector space이기도 합니다.
+어떤 field 안에 포함되어 있으면서 같은 사칙연산을 쓰는 field를 **subfield**라고 합니다. 예를 들어 $\mathbb Q$는 $\mathbb R$의 subfield입니다. **Field extension** $K/F$는 바로 이런 관계, 즉 $F\subseteq K$이고 $F$가 $K$의 subfield라는 뜻입니다. 여기서 빗금은 나눗셈을 뜻하지 않습니다. $K$의 원소에는 $F$의 수를 scalar로 곱할 수 있습니다. 따라서 $K$는 $F$ 위의 vector space이기도 합니다.
 
 여기서 중요한 것은 **scalar field**, 즉 어떤 수까지 scalar로 쓸 수 있느냐는 점입니다. $\mathbb Q$ 위의 vector space에서는 vector 자체가 무리수여도 linear combination의 계수는 반드시 유리수입니다. 그래서 수 $1$과 $\sqrt2$를 두 개의 basis vector로 쓸 수 있습니다. $(-\sqrt2)\cdot1+1\cdot\sqrt2=0$이라는 식을 써도 이 둘이 dependent하다는 근거는 되지 않습니다. 첫 번째 계수 $-\sqrt2$가 유리수가 아니어서 여기서는 scalar로 쓸 수 없기 때문입니다.
 
@@ -146,15 +148,15 @@ $$
 
 이 matrix가 작용하는 vector의 좌표는 유리수입니다. Eigenvalue인 $\pm\sqrt2$를 쓰려면 scalar field를 확장해야 합니다. matrix의 성분이 유리수라고 해서 eigenvalue까지 유리수여야 하는 것은 아닙니다.
 
-$\alpha$를 $-\alpha$로 바꾸는 변환은 앞의 multiplication matrix가 나타내는 연산과 다릅니다. 이 변환은 모든 유리수를 그대로 두고 $3+2\alpha$를 $3-2\alpha$로 보냅니다. 이것이 **algebraic conjugation**이며, $\sigma(a+b\alpha)=a-b\alpha$라고 씁니다. 일반적인 **complex conjugation**은 실수 $a,b$에 대해 $a+bi$를 $a-bi$로 보냅니다. 여기서 $i$는 $i^2=-1$인 수입니다. 따라서 실수인 $3+2\alpha$와 $3-2\alpha$는 둘 다 그대로 둡니다. 여기서 쓰는 algebraic conjugation은 이 두 실수를 서로 바꾼다는 점에서 다릅니다. $(-\alpha)^2=2$이므로 부호를 바꿔도 원래의 곱셈 관계는 유지됩니다. 좌표로 쓰면 $(a,b)\mapsto(a,-b)$이며, $\alpha$를 곱하는 연산이 아닙니다.
+$\alpha$를 $-\alpha$로 바꾸는 변환은 앞의 multiplication matrix가 나타내는 연산과 다릅니다. 이 변환은 모든 유리수를 그대로 두고 $3+2\alpha$를 $3-2\alpha$로 보냅니다. 이것이 **algebraic conjugation**이며, $\sigma(a+b\alpha)=a-b\alpha$라고 씁니다. 일반적인 **complex conjugation**은 실수 $a,b$에 대해 $a+bi$를 $a-bi$로 보냅니다. 여기서 $i$는 $i^2=-1$인 수입니다. 따라서 실수인 $3+2\alpha$와 $3-2\alpha$는 둘 다 그대로 둡니다. 반면 algebraic conjugation은 이 두 실수를 맞바꿉니다. $(-\alpha)^2=2$이므로 부호를 바꿔도 원래의 곱셈 관계는 유지됩니다. 좌표로 쓰면 $(a,b)\mapsto(a,-b)$입니다. $\alpha$를 곱할 때와 달리 두 번째 좌표의 부호만 바뀝니다.
 
 <div class="galois-figure-desktop">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-02-quadratic-field.svg" alt="유리수 좌표에서 unit square와 vector에 sqrt2를 곱한 결과와 algebraic conjugation을 적용한 결과를 비교합니다." width="960" height="515">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-02-quadratic-field.svg" alt="유리수 좌표로 나타낸 단위 정사각형과 벡터가 √2를 곱할 때와 algebraic conjugation을 적용할 때 어떻게 달라지는지 비교합니다." width="960" height="515">
 </div>
 <div class="galois-figure-mobile">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-02-quadratic-field-mobile.svg" alt="유리수 좌표에서 unit square와 vector에 sqrt2를 곱한 결과와 algebraic conjugation을 적용한 결과를 비교합니다." width="480" height="920">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-02-quadratic-field-mobile.svg" alt="유리수 좌표로 나타낸 단위 정사각형과 벡터가 √2를 곱할 때와 algebraic conjugation을 적용할 때 어떻게 달라지는지 비교합니다." width="480" height="920">
 </div>
-*Figure 2. $\mathbb Q$ 위의 basis는 $(1,\alpha)$이며 $\alpha=\sqrt2$입니다. 점선 unit square와 $u=(1,1)$에 각 변환을 적용한 결과를 음영 영역과 색으로 표시한 vector로 나타냈습니다. 곱셈을 적용하면 $M_{\alpha}u=(2,1)$, algebraic conjugation을 적용하면 $\sigma u=(1,-1)$입니다. 축은 Re/Im이 아니라 각 basis vector에 곱하는 계수입니다.*
+*Figure 2. $\mathbb Q$ 위의 basis는 $(1,\alpha)$이며 $\alpha=\sqrt2$입니다. 점선으로 그린 단위 정사각형은 각 변환을 거치면 음영 영역으로 옮겨 갑니다. 색깔이 있는 화살표는 $u=(1,1)$에 각 변환을 적용한 결과입니다. 곱셈을 적용하면 $M_{\alpha}u=(2,1)$, algebraic conjugation을 적용하면 $\sigma u=(1,-1)$입니다. 축은 Re/Im이 아니라 각 basis vector에 곱하는 계수입니다.*
 
 수와 그 conjugate를 곱하면 제곱근 항이 사라집니다. 이 quadratic field에서는 그 곱을 **field norm**이라고 하며, $N(a+b\sqrt2)=a^2-2b^2$입니다. 예를 들어 $N(1+\sqrt2)=(1+\sqrt2)(1-\sqrt2)=-1$입니다. 이름에 norm이 들어 있지만 vector의 길이가 아니므로 음수가 될 수도 있습니다. (5)는 conjugate를 이 유리수로 나누어 inverse를 구하는 식입니다.
 
@@ -298,20 +300,24 @@ $$
 \tag{10}
 $$
 
-**$m$-th root of unity**는 $z^m=1$을 만족하는 수입니다. 이때 $1,\zeta_m,\ldots,\zeta_m^{m-1}$가 모두 달라서 이 방정식의 근을 빠짐없이 얻을 수 있다면, 그 수를 **primitive root of unity** $\zeta_m$라고 합니다. 위의 $\omega$가 primitive cube root of unity입니다.
+$z^m=1$을 만족하는 수를 **$m$-th root of unity**라고 합니다. 그중에서 $1,\zeta_m,\ldots,\zeta_m^{m-1}$이 모두 다르도록 $\zeta_m$을 고릅니다. 그러면 이 $m$개의 값이 $z^m=1$의 모든 근입니다. 이렇게 고른 $\zeta_m$을 **primitive $m$-th root of unity**라고 합니다. 식 (10)의 $\omega$가 바로 primitive cube root of unity입니다.
 
-예를 들어 fourth roots of unity는 $1,i,-1,-i$입니다. $i$를 거듭제곱하면 네 수가 모두 나오므로 $i$는 primitive합니다. 반면 $-1$도 $(-1)^4=1$을 만족하지만, 계속 거듭제곱해도 $1$과 $-1$만 번갈아 나오므로 primitive하지 않습니다. 근 하나에 이 root of unity들을 곱하면 radical을 구할 때의 다른 선택도 얻을 수 있습니다. $\beta^m=a$이고 $a\ne0$이면 $m$개의 근은 $\beta\zeta_m^k$, $k=0,\ldots,m-1$입니다.
+예를 들어 $z^4=1$의 근은 $1,i,-1,-i$입니다. $i$를 거듭제곱하면 네 수가 모두 나오므로 $i$는 primitive fourth root of unity입니다. 반면 $-1$도 $(-1)^4=1$을 만족하지만, 거듭제곱하면 $1$과 $-1$만 번갈아 나옵니다.
+
+이제 $x^m=a$의 근을 하나만 알아도 나머지를 모두 구할 수 있습니다. $a\ne0$이고 이미 아는 근이 $\beta$라면, 다른 근 $x$를 $\beta$로 나눈 값은 $(x/\beta)^m=1$을 만족합니다. 거꾸로 $\beta$에 $m$-th root of unity를 곱하면 그 값도 $x^m=a$의 근입니다. 이때 $\zeta_m$으로 **primitive root of unity**를 택해야 $\beta\zeta_m^k$에 $k=0,\ldots,m-1$을 넣었을 때 $m$개의 근이 빠짐없이 한 번씩 나옵니다.
 
 <details markdown="1">
 <summary>Roots of unity가 원 위에 일정한 간격으로 놓이는 이유</summary>
 
-**Complex plane**에서는 $a+bi$를 점 $(a,b)$로 나타냅니다. Fourth roots of unity인 $1,i,-1,-i$는 각각 $(1,0),(0,1),(-1,0),(0,-1)$에 놓입니다. 각 수에 $i$를 곱하면 점이 사분의 일 바퀴씩 회전하므로, 네 번 곱하면 다시 $1$로 돌아옵니다.
+**Complex plane**에서는 $a+bi$를 점 $(a,b)$로 나타냅니다. Fourth roots of unity인 $1,i,-1,-i$는 각각 $(1,0),(0,1),(-1,0),(0,-1)$에 놓입니다. 각 수에 $i$를 곱하면 점이 90도씩 회전합니다. 네 번 곱하면 각 점이 처음 위치로 돌아옵니다.
 
 일반적으로 $e^{i\theta}$는 unit circle 위의 점 $\cos\theta+i\sin\theta$를 나타냅니다. Sine과 cosine의 덧셈공식에 따라 이런 복소수끼리 곱하면 각도가 더해집니다. 따라서 $\zeta_m=e^{2\pi i/m}$를 고르면 한 바퀴의 $1/m$만큼 회전하는 수를 얻습니다. $1$에서 시작해 차례로 거듭제곱하면 같은 간격의 서로 다른 $m$개 점을 거쳐 다시 $1$로 돌아옵니다. $m=3$이면 $\omega=-1/2+i\sqrt3/2$이며, (10)의 수와 같습니다.
 
 </details>
 
-$\mathbb Q(\alpha)$의 원소는 모두 실수이므로 뒤의 두 근은 이 field에 들어 있지 않습니다. **Splitting field**는 base field와 모든 근을 포함하는 가장 작은 field입니다. 이 예의 splitting field는 다음과 같습니다.
+$\mathbb Q(\alpha)$에는 실수만 있으니 나머지 두 근을 표현할 수 없습니다. 어떤 수를 더 넣으면 될까요? $\omega$ 하나면 충분합니다. $\alpha$에 $\omega$를 한 번, 두 번 곱하면 나머지 두 근을 얻습니다. 반대로 세 근을 모두 포함하는 field라면 $\omega$도 반드시 들어 있습니다. 두 번째 근을 첫 번째 근으로 나누면 $(\omega\alpha)/\alpha=\omega$이기 때문입니다.
+
+이처럼 base field와 모든 근을 포함하는 가장 작은 field를 **splitting field**라고 합니다. 이 예에서는 다음과 같습니다.
 
 $$
 L=\mathbb Q(\alpha,\omega).
@@ -322,7 +328,7 @@ $$
 
 두 예의 차이는 **normality**에 있습니다. Base field 위의 irreducible polynomial이 extension 안에 근 하나를 가지면, 나머지 근도 모두 그 안에 있어야 한다는 조건입니다. 이 조건이 성립하는 extension을 **normal**하다고 합니다. 특정 방정식 하나만이 아니라, 이런 polynomial 모두에 대한 조건입니다. $\mathbb Q(\sqrt2)$의 무리수 원소 $a+b\sqrt2$의 minimal polynomial은 $(x-a)^2-2b^2$이며, 다른 근 $a-b\sqrt2$도 같은 field 안에 있습니다. 유리수 원소의 minimal polynomial은 1차이므로 다른 근이 빠질 일이 없습니다. 따라서 이 extension은 normal합니다. 반면 cubic 예에서는 $x^3-2$ 하나만 확인해도 조건이 깨집니다. $\mathbb Q(\sqrt[3]2)$에 근 하나는 있지만 나머지 두 근이 빠져 있기 때문입니다.
 
-같은 근이 인수로 여러 번 등장하면 **repeated root**, 즉 중근이라고 합니다. 예를 들어 $(x-1)^2$에서 $1$은 두 번 나타나는 근입니다. 각 원소의 minimal polynomial에 repeated root가 없는 extension을 **separable**하다고 합니다. Normal이면서 separable한 finite extension이 **Galois extension**입니다. $\mathbb Q$ 위에서는 separability가 자동으로 성립합니다. 예를 들어 minimal polynomial인 $x^2-2$와 $x^3-2$는 각각 서로 다른 근만 갖습니다. 이는 $\mathbb Q$가 **characteristic zero**인 field이기 때문입니다. $1$을 몇 번 더해도 $0$이 되지 않는다는 뜻입니다. 이 성질 때문에 irreducible polynomial에 repeated root가 생기지 않는 이유는 아래 derivative 계산으로 확인할 수 있습니다. 따라서 앞의 splitting field들은 Galois extension입니다. 모든 근을 모아야 하는 이유가 normality 조건에 있습니다.
+어떤 근에 해당하는 일차인수가 여러 번 나타나면 그 근을 **repeated root**, 즉 중근이라고 합니다. 예를 들어 $(x-1)^2$에서 $1$은 두 번 나타나는 근입니다. 각 원소의 minimal polynomial에 repeated root가 없는 extension을 **separable**하다고 합니다. Normal이면서 separable한 finite extension이 **Galois extension**입니다. $\mathbb Q$ 위에서는 separability가 자동으로 성립합니다. 예를 들어 minimal polynomial인 $x^2-2$와 $x^3-2$는 각각 서로 다른 근만 갖습니다. 이는 $\mathbb Q$가 **characteristic zero**인 field이기 때문입니다. $1$을 몇 번 더해도 $0$이 되지 않는다는 뜻입니다. 이 성질 때문에 irreducible polynomial에 repeated root가 생기지 않는 이유는 아래 derivative 계산으로 확인할 수 있습니다. 따라서 앞의 splitting field들은 Galois extension입니다. 모든 근을 모아야 하는 이유가 normality 조건에 있습니다.
 
 <details markdown="1">
 <summary>Normal, separable의 정확한 정의와 Q 위에서 separability가 성립하는 이유</summary>
@@ -341,6 +347,8 @@ $$
 </details>
 
 유리계수 polynomial의 splitting field는 finite Galois extension입니다. Polynomial에 중복된 인수가 있어도 서로 다른 irreducible factor만 남기면 됩니다. 이렇게 해도 splitting field는 달라지지 않습니다.
+
+세 근 중 첫 번째 근은 그대로 두고 두 번째와 세 번째 근을 맞바꿔 봅시다. 두 번째 근을 첫 번째 근으로 다시 나누면 $\omega$ 대신 $\omega^2$이 나옵니다. 이래도 괜찮을까요? $\omega$까지 그대로 둬야 한다면 안 됩니다. 어떤 근끼리 바꿀 수 있는지 따지려면, 사칙연산 규칙뿐 아니라 어떤 수를 고정할지도 정해야 합니다.
 
 ## 5. Automorphism: 근을 바꾸어도 사칙연산은 그대로
 {: id="5-automorphism은-근의-목록뿐-아니라-사칙연산을-보존한다" }
@@ -413,7 +421,7 @@ Base field의 수와 이 근들을 사칙연산으로 조합하면 $L$의 모든
 
 **Cycle notation**은 label이 한 바퀴 도는 순서를 적는 방법입니다. $(123)$은 $1\mapsto2\mapsto3\mapsto1$로 보내고, 표시하지 않은 label은 그대로 둔다는 뜻입니다. Label이 두 개인 cycle $(12)$는 두 label을 맞바꿉니다. $(12)(34)$처럼 label이 겹치지 않는 **disjoint cycle**은 서로 다른 label에 작용하므로 어느 쪽을 먼저 적용해도 같습니다.
 
-한 원소의 정수 거듭제곱들로 이루어진 group을 **cyclic group**이라고 하고, 그 원소를 **generator**라고 합니다. 음의 거듭제곱은 inverse를 반복 적용한다는 뜻입니다. 원소가 유한 개뿐인 **finite group**에서는 generator를 반복 적용하다 보면 identity로 돌아오며, 그 과정에서 group의 모든 원소를 얻습니다. Quadratic group $\lbrace e,\sigma\rbrace $는 $\sigma^2=e$이므로 cyclic합니다. Cyclic group은 group 전체를 어떻게 만드는지에 대한 말이지, 각 permutation을 하나의 cycle로 표현한다는 뜻이 아닙니다.
+한 원소의 정수 거듭제곱들로 이루어진 group을 **cyclic group**이라고 하고, 그 원소를 **generator**라고 합니다. 음의 거듭제곱은 inverse를 반복 적용한다는 뜻입니다. 원소의 개수가 유한한 group을 **finite group**이라고 합니다. 유한한 cyclic group에서는 generator를 반복해서 적용하면 identity로 돌아올 때까지 group의 모든 원소를 한 번씩 거칩니다. Quadratic group $\lbrace e,\sigma\rbrace $는 $\sigma^2=e$이므로 cyclic합니다. Cyclic group은 group 전체를 어떻게 만드는지에 대한 말이지, 각 permutation을 하나의 cycle로 표현한다는 뜻이 아닙니다.
 
 두 연산의 순서를 바꾸어도 결과가 같으면 **commute**한다고 합니다. Cycle이 겹치면 순서에 따라 결과가 달라질 수 있습니다. $(12)(23)=(123)$이지만 $(23)(12)=(132)$입니다. 첫 번째 곱에서 $1$은 $(23)$을 적용해도 그대로이고, 그다음 $(12)$를 적용하면 $2$가 됩니다. 순서를 뒤집으면 $1$이 먼저 $2$가 되고 이어서 $3$이 됩니다. 따라서 이 두 연산은 commute하지 않습니다.
 
@@ -494,12 +502,12 @@ $C_m$은 원소가 $m$개인 cyclic group이므로, $C_2$는 부호 선택 하�
 어떤 두 원소든 합성 순서를 바꾸어도 결과가 같은 group을 **abelian**이라고 합니다. 순서에 따라 결과가 달라지는 원소 쌍이 하나라도 있으면 **nonabelian**입니다. 이 group은 독립적인 두 부호 변환이 commute하므로 abelian입니다. 반면 앞 절의 겹치는 cycle 예에서 보았듯이, permutation으로 이루어진 group이라고 해서 모두 abelian인 것은 아닙니다.
 
 <div class="galois-figure-desktop">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-03-permutations.svg" alt="Real axis에서 제곱값이 같은 근의 sign flip을 표시하고, 제곱값이 다른 근을 맞바꾸려는 경우를 확대했습니다." width="960" height="480">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-03-permutations.svg" alt="실수축에서 부호를 바꾸면 제곱값이 같은 두 근이 자리를 바꿉니다. 확대도는 제곱값이 다른 근의 교환이 불가능한 이유를 보여 줍니다." width="960" height="480">
 </div>
 <div class="galois-figure-mobile">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-03-permutations-mobile.svg" alt="Real axis에서 제곱값이 같은 근의 sign flip을 표시하고, 제곱값이 다른 근을 맞바꾸려는 경우를 확대했습니다." width="480" height="800">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-03-permutations-mobile.svg" alt="실수축에서 부호를 바꾸면 제곱값이 같은 두 근이 자리를 바꿉니다. 확대도는 제곱값이 다른 근의 교환이 불가능한 이유를 보여 줍니다." width="480" height="800">
 </div>
-*Figure 3. (a)의 real axis에는 근을 실제 값에 맞춰 표시했습니다. 각 sign flip은 제곱값이 같은 두 근을 서로 바꿉니다. (b)는 가로축을 별도로 확대한 그림입니다. 제곱값이 $2$와 $3$인 근을 서로 바꾸려는 허용되지 않는 교환을 보여 줍니다.*
+*Figure 3. (a)의 실수축에 네 근을 실제 값에 맞춰 표시했습니다. 부호를 바꾸면 제곱값이 같은 두 근이 자리를 바꿉니다. (b)는 가로축을 확대해 제곱값이 각각 $2$와 $3$인 근을 보여 줍니다. 이 두 근을 맞바꾸면 제곱값이 달라지므로 허용되지 않습니다.*
 
 {% include interactive/article-lab.html id="galois-permutations" %}
 
@@ -588,33 +596,35 @@ $$
 **Order** $\lvert H\rvert$는 $H$에 속한 변환의 수이고, $[L:E]$는 vector space의 dimension입니다. 이 정리는 서로 다른 두 종류의 수가 같다는 사실을 말합니다. $H=\lbrace e,\sigma\rbrace $에는 전체 변환 $4$개 중 $2$개가 들어 있고, 그 fixed field $\mathbb Q(\sqrt3)$의 $\mathbb Q$ 위 degree는 $4/2=2$입니다. Extension $L/\mathbb Q(\sqrt3)$의 degree도 $2$이므로 tower law의 $4=2\cdot2$를 다시 확인할 수 있습니다. 이 비율 $\lvert G\rvert/\lvert H\rvert$를 subgroup의 **index**라 하고 $[G:H]$로 씁니다. 여기서는 $2$입니다. Basis vector가 아니라, 같은 수의 map으로 이루어진 묶음이 몇 개인지 세는 수입니다. [Milne, §3](https://www.jmilne.org/math/CourseNotes/FT.pdf)
 
 <div class="galois-figure-desktop">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-04-correspondence.svg" alt="Hasse diagram의 각 vertex에 field와 이를 고정하는 subgroup을 함께 표시했습니다. 두 포함 관계의 방향은 서로 반대입니다." width="960" height="590">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-04-correspondence.svg" alt="각 점은 field와 그 원소를 모두 고정하는 subgroup을 한 쌍으로 나타냅니다. 선을 따라 위로 갈수록 field가 커지고 subgroup은 작아집니다." width="960" height="590">
 </div>
 <div class="galois-figure-mobile">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-04-correspondence-mobile.svg" alt="Hasse diagram의 각 vertex에 field와 이를 고정하는 subgroup을 함께 표시했습니다. 두 포함 관계의 방향은 서로 반대입니다." width="480" height="710">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-04-correspondence-mobile.svg" alt="각 점은 field와 그 원소를 모두 고정하는 subgroup을 한 쌍으로 나타냅니다. 선을 따라 위로 갈수록 field가 커지고 subgroup은 작아집니다." width="480" height="710">
 </div>
-*Figure 4. 각 vertex에서 파란색 label은 field $E$를, 청록색 label은 이를 고정하는 subgroup $\operatorname{Gal}(L/E)$를 나타냅니다. 선 하나는 포함 관계에서 바로 이웃한 두 대상을 연결합니다. 같은 방향으로 여러 선을 따라가도 포함 관계가 성립합니다. 위로 갈수록 field가 커지고 아래로 갈수록 subgroup이 커집니다. 이렇게 포함 관계를 나타낸 그림을 Hasse diagram이라고 합니다.*
+*Figure 4. 각 점에서 파란색은 field $E$를, 청록색은 그 원소를 모두 고정하는 subgroup $\operatorname{Gal}(L/E)$를 나타냅니다. 선 하나는 포함 관계에서 바로 이웃한 두 대상을 연결합니다. 같은 방향으로 여러 선을 따라가도 포함 관계가 성립합니다. 위로 갈수록 field가 커지고 아래로 갈수록 subgroup이 커집니다. 이렇게 포함 관계를 나타낸 그림을 Hasse diagram이라고 합니다.*
 
 {% include interactive/article-lab.html id="galois-correspondence" %}
 
-Generator를 골라 어떤 subgroup이 생기고 어떤 좌표가 고정되는지 확인해 보세요. $\sigma$와 $\tau$를 고르면 $\sigma\tau$도 포함됩니다. 두 변환이 생성하는 subgroup에는 두 변환의 합성도 들어가야 하니까요.
+Generator를 골라 어떤 subgroup이 생기고 어떤 basis vector가 고정되는지 확인해 보세요. $\sigma$와 $\tau$를 고르면 $\sigma\tau$도 포함됩니다. 두 변환이 생성하는 subgroup에는 두 변환의 합성도 들어가야 하니까요.
 
 <details markdown="1">
 <summary>Galois correspondence가 일대일 대응인 이유</summary>
 
 Finite extension에 관한 두 사실로 증명할 수 있습니다.
 
-**$F$-embedding**은 사칙연산을 보존하고 $F$를 고정하되, 원래보다 큰 field로 보낼 수도 있는 map입니다. 서로 다른 두 입력을 같은 값으로 보내지 않는 **injective** map이어야 합니다. 예를 들어 $a+b\sqrt2\mapsto a-b\sqrt2$는 $\mathbb Q$를 고정하면서 $\mathbb Q(\sqrt2)$를 $\mathbb C$ 안으로 보내는 embedding입니다. 두 image가 같다고 놓고 빼면 $1,\sqrt2$의 independence에 의해 입력의 두 계수가 각각 같아야 합니다. 이 map의 image는 $\mathbb Q(\sqrt2)$일 뿐 $\mathbb C$ 전체는 아닙니다. Embedding이 도착 field를 빈틈없이 채울 필요는 없습니다.
+**$F$-embedding**은 사칙연산을 보존하고 $F$를 고정하되, 원래보다 큰 field로 보낼 수도 있는 map입니다. 서로 다른 두 입력을 같은 값으로 보내지 않는 **injective** map이어야 합니다. 예를 들어 $a+b\sqrt2\mapsto a-b\sqrt2$는 $\mathbb Q$를 고정하면서 $\mathbb Q(\sqrt2)$를 $\mathbb C$ 안으로 보내는 embedding입니다. 두 출력값이 같다고 가정하고 한쪽에서 다른 쪽을 빼면, $1,\sqrt2$가 독립이므로 두 입력의 계수가 각각 같아야 합니다. 이 map의 image는 $\mathbb Q(\sqrt2)$일 뿐 $\mathbb C$ 전체는 아닙니다. 즉, 도착하는 field의 모든 원소가 출력값으로 나올 필요는 없습니다.
 
 $\alpha=\sqrt[3]2$에 대해 $\mathbb Q(\alpha)$에서 $\mathbb C$로 가는 embedding은 세 개입니다. $\alpha$를 $\alpha$, $\alpha\omega$, $\alpha\omega^2$ 중 하나로 보낸 뒤, $\alpha$의 모든 유리식에 같은 값을 대입하면 됩니다. 원래의 실수 field를 벗어나지 않는 것은 첫 번째뿐입니다. 반면 automorphism은 주어진 field에서 자기 자신으로 가는 invertible map이어야 합니다.
 
 **Algebraic closure**는 $F$ 위에서 algebraic한 원소들로 이루어지며, 그 안의 원소를 계수로 하는 모든 nonconstant polynomial이 완전히 분해되는 field입니다. 필요한 algebraic root들을 한곳에서 다룰 수 있게 해 줍니다. $\mathbb Q$의 경우에는 복소수 중 algebraic한 수 전체가 이에 해당하며, $\sqrt2$, $i$, 앞의 cubic의 근들이 모두 들어 있습니다.
 
-첫째, degree가 $d$인 finite separable extension에는 base field를 고정하며 algebraic closure로 가는 embedding이 정확히 $d$개 있습니다. 수 하나로 생성한 extension $F(\alpha)$에서는 $\alpha$의 image가 그 minimal polynomial의 근이어야 하므로 $d$가지 선택이 있습니다. Extension을 연달아 만들면 선택의 수도 dimension처럼 곱해집니다. Separability 때문에 각 선택은 서로 다른 embedding을 주며, characteristic zero에서는 separability가 자동으로 성립합니다. Splitting field는 normal하므로 embedding이 같은 field 안으로 값을 보내며, 따라서 automorphism이 됩니다.
+첫째, degree가 $d$인 finite separable extension에서 base field를 고정한 채 algebraic closure로 보내는 embedding은 정확히 $d$개입니다. 수 하나로 생성한 extension $F(\alpha)$에서는 $\alpha$를 그 minimal polynomial의 근으로 보내야 하므로 후보가 $d$개입니다. 이 중 어느 근을 골라도 됩니다. 원래 수를 대입했을 때 값이 영이 되는 다항식은 모두 minimal polynomial의 배수이므로, 다른 근을 대입해도 같은 관계가 성립하기 때문입니다.
 
-둘째, 유한한 group $H$가 field $L$에 automorphism으로 작용하면 $[L:L^H]=\lvert H\rvert$입니다. 이 **fixed-field theorem**은 다음 linear-algebra 논증으로 이해할 수 있습니다.
+여러 단계를 거쳐 field를 확장할 때는 앞 단계의 embedding을 다음 minimal polynomial의 계수에 적용한 뒤, 새로 추가한 수를 어느 근으로 보낼지 정합니다. 따라서 선택의 수도 dimension처럼 단계마다 곱해집니다. 각 단계의 근이 서로 다른 이유는 separability 때문이며, characteristic zero에서는 이 조건이 자동으로 성립합니다. Splitting field는 normal이므로 그 원소를 어디로 보내도 같은 field 안에 남습니다. 따라서 이런 embedding은 모두 automorphism입니다.
 
-$h=\lvert H\rvert$라고 합시다. $L^H$ 위에서 independent한 원소 $x_1,\ldots,x_m$이 $m>h$개 있다고 가정하면, 다음 $h$개의 방정식은 nonzero solution $y\in L^m$을 갖습니다.
+둘째, field $L$의 automorphism으로 이루어진 유한 subgroup $H$를 택하면 $[L:L^H]=\lvert H\rvert$입니다. 여기서 세는 대상은 **서로 다른 변환**입니다. 이 **fixed-field theorem**은 연립방정식을 이용해 증명할 수 있습니다. [Milne, §3, Corollary 3.5](https://www.jmilne.org/math/CourseNotes/FT.pdf#page=37)
+
+$h=\lvert H\rvert$라고 합시다. $L^H$ 위에서 independent한 원소 $x_1,\ldots,x_m$이 있고 $m>h$라고 가정합니다. 다음 $h$개의 방정식은 영벡터가 아닌 해 $y\in L^m$을 갖습니다.
 
 $$
 \sum_{j=1}^{m}\sigma(x_j)y_j=0,
@@ -622,18 +632,24 @@ $$
 \tag{26}
 $$
 
-미지수보다 방정식이 적기 때문입니다. 그중 $0$이 아닌 좌표가 가장 적은 solution을 고릅니다. 그 좌표 하나로 전체를 나누어 해당 좌표를 $1$로 맞춥니다. 모든 계수와 미지수에 임의의 $\tau\in H$를 적용하면 방정식들의 순서만 바뀝니다. $\tau\sigma$도 $H$의 원소들을 한 번씩 거치기 때문입니다. 따라서 $\tau(y)-y$도 solution입니다. $1$로 맞춘 좌표는 $1-1=0$이 되고 원래 $0$인 좌표는 여전히 $0$이므로, 차이가 $0$이 아니라면 nonzero 좌표 수가 더 줄어듭니다. 이는 처음에 최소로 골랐다는 조건에 어긋납니다. 따라서 모든 $y_j$는 $H$가 고정해야 합니다. 그러면 (26)에서 $\sigma=e$인 행이 $x_j$ 사이의 nonzero $L^H$-linear relation을 주어 independence에 모순입니다. 따라서 dimension은 $h$ 이하입니다. 한편 degree가 $d$인 extension의 base-fixing embedding은 많아야 $d$개인데, $H$의 원소들이 이미 서로 다른 embedding $h$개이므로 dimension은 $h$ 이상이기도 합니다.
+미지수보다 방정식이 적기 때문입니다. 영벡터가 아닌 해 중에서 $0$이 아닌 좌표의 개수가 가장 적은 해를 고릅니다. 이 좌표 중 하나로 모든 좌표를 나누어, 선택한 좌표의 값을 $1$로 맞춥니다.
+
+모든 계수와 해의 각 좌표에 임의의 $\tau\in H$를 적용해도 방정식들의 순서만 바뀝니다. $\tau\sigma$가 $H$의 모든 원소를 한 번씩 거치기 때문입니다. 따라서 변환한 해와 원래 해의 차이 $\tau(y)-y$도 해입니다. 앞에서 값을 맞춘 좌표는 $1-1=0$이 되고, 원래 $0$인 좌표는 여전히 $0$입니다. 만약 이 차이가 영벡터가 아니라면 $0$이 아닌 좌표가 처음보다 더 적은 해를 찾은 셈이므로 모순입니다.
+
+따라서 각 $y_j$는 $H$의 모든 원소가 고정하는 수입니다. 그런데 (26)에서 $\sigma=e$인 행을 보면, 이 수들을 계수로 하는 $x_j$들의 $L^H$ 위 linear combination이 영입니다. 계수 중 하나는 $1$로 맞춰 두었습니다. 이는 처음에 가정한 독립성과 모순이므로 dimension은 $h$ 이하입니다. 한편 degree가 $d$인 extension에서 base field를 고정하는 embedding은 많아야 $d$개입니다. $H$에 이미 서로 다른 embedding이 $h$개 있으므로 dimension은 $h$ 이상이기도 합니다.
 
 임의의 intermediate field $E$에 대해 $L/E$도 separable splitting field이므로 $\lvert\operatorname{Gal}(L/E)\rvert=[L:E]$입니다. 이 subgroup의 fixed field는 $E$를 포함하고, 그 위로 $L$까지의 extension degree도 $[L:E]$와 같습니다. Tower law에 따라 이 fixed field는 $E$일 수밖에 없습니다. 반대로 $H\subseteq\operatorname{Gal}(L/L^H)$이고 양쪽 order가 모두 $[L:L^H]=\lvert H\rvert$이므로 두 subgroup도 같습니다.
 
-실수 field $\mathbb Q(\sqrt[3]2)$는 normality가 왜 필요한지 보여 줍니다. Degree는 $3$인데 $\mathbb Q$-automorphism은 identity 하나뿐입니다. 나머지 두 embedding의 image는 이 실수 field 밖에 있습니다.
+실수만 들어 있는 field $\mathbb Q(\sqrt[3]2)$는 normality가 왜 필요한지 보여 줍니다. Degree는 $3$인데 $\mathbb Q$-automorphism은 identity 하나뿐입니다. 나머지 두 embedding은 실수인 세제곱근을 실수가 아닌 근으로 보내므로 이 field의 automorphism이 아닙니다.
 
 </details>
 
-## 8. Cubic: nonabelian이어도 radical로 풀리는 예
+## 8. 3차방정식의 세 근은 어떻게 맞바꿀 수 있을까?
 {: id="8-cubic-서로-commute하지-않아도-radical로-풀릴-수-있다" }
 
-$L=\mathbb Q(\sqrt[3]2,\omega)$를 다시 보겠습니다. 이 extension의 degree는 $6$입니다. $\alpha=\sqrt[3]2$로 두고 세 근 $\alpha,\omega\alpha,\omega^2\alpha$에 차례로 $1,2,3$이라는 label을 붙입니다. 세 근을 어디로 보내는지 정하면 automorphism이 결정됩니다. Characteristic zero의 splitting field이므로 (25)에 따라 automorphism은 여섯 개입니다. 세 label의 permutation도 여섯 개뿐이므로 모든 permutation이 실제로 나타나고, Galois group은 $S_3$입니다.
+앞의 4차방정식에서는 두 근을 잘못 맞바꾸면 제곱값이 $2$에서 $3$으로 달라졌습니다. $x^3-2$는 어떨까요? $\alpha=\sqrt[3]2$라 두고 세 근에 $r_1=\alpha$, $r_2=\omega\alpha$, $r_3=\omega^2\alpha$라는 이름을 붙입니다. 세제곱하면 모두 $2$입니다. 그렇다고 어떤 근끼리든 바꿀 수 있다고 단정하기에는 아직 이릅니다.
+
+가능한 변환이 몇 개인지 세어 봅시다. 식 (11)의 splitting field $L=\mathbb Q(\alpha,\omega)$는 tower law에 따라 $\mathbb Q$ 위에서 degree가 $3\cdot2=6$입니다. 식 (25)에 따르면 automorphism도 여섯 개입니다. 세 근을 어디로 보내는지만 알면 이들로 만든 모든 식의 값도 정해지므로, 서로 다른 두 automorphism이 세 근을 모두 똑같이 바꿀 수는 없습니다. 그런데 세 근을 배열하는 방법도 $3!=6$가지뿐입니다. 결국 **여섯 가지 permutation이 모두 가능하고**, Galois group은 $S_3$입니다.
 
 $\rho=(123)$는 세 근을 한 칸씩 회전시킵니다.
 
@@ -653,23 +669,43 @@ $$
 $\alpha$에만 적용해 봐도 합성 순서에 따라 결과가 달라집니다. $\rho c(\alpha)=\omega\alpha$이지만 $c\rho(\alpha)=\omega^2\alpha$입니다. 첫 번째는 $c$가 실근 $\alpha$를 그대로 둔 다음 $\rho$가 회전시키는 순서입니다. 두 번째는 먼저 회전시킨 다음 $c$가 실수가 아닌 두 근을 맞바꿉니다. $\rho^3=c^2=e$는 세 번 회전하거나 두 번 반사하면 모든 근이 제자리로 돌아온다는 뜻입니다. $c\rho c^{-1}=\rho^{-1}$은 반사를 전후에 적용하면 회전 방향이 뒤집힌다는 관계로, 삼각형에서도 똑같이 성립합니다.
 
 <div class="galois-figure-desktop">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-05-cubic.svg" alt="Cubic의 세 근을 complex plane 위에 놓고 120도 회전과 conjugation에 따른 reflection을 비교합니다." width="960" height="550">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-05-cubic.svg" alt="복소평면에서 세 근을 120도 회전시키는 변환과 실수축을 기준으로 반사하는 변환을 비교합니다." width="960" height="550">
 </div>
 <div class="galois-figure-mobile">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-05-cubic-mobile.svg" alt="Cubic의 세 근을 complex plane 위에 놓고 120도 회전과 conjugation에 따른 reflection을 비교합니다." width="480" height="960">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-05-cubic-mobile.svg" alt="복소평면에서 세 근을 120도 회전시키는 변환과 실수축을 기준으로 반사하는 변환을 비교합니다." width="480" height="960">
 </div>
-*Figure 5. $x^3-2$의 세 근은 반지름이 $\alpha=\sqrt[3]2$인 원 위에 놓입니다. 이 근들에 $\rho$를 적용하면 $120^\circ$ 회전합니다. Complex conjugation $c$는 real axis를 기준으로 반사하므로 $\alpha$는 그대로 두고 실수가 아닌 두 근만 바꿉니다.*
+*Figure 5. $x^3-2$의 세 근은 반지름이 $\alpha=\sqrt[3]2$인 원 위에 놓입니다. 이 근들에 $\rho$를 적용하면 $120^\circ$ 회전합니다. Complex conjugation $c$는 실수축을 기준으로 반사하므로 $\alpha$는 그대로 두고 실수가 아닌 두 근만 바꿉니다.*
 
-그렇다고 noncommutative하다는 이유만으로 radical 공식이 불가능해지는 것은 아닙니다. 세 근 $\alpha,\omega\alpha,\omega^2\alpha$는 이미 radical로 표현되어 있습니다. 따라서 이 cubic처럼 radical로 풀리는 경우와, radical로 풀리지 않는 quintic을 구분하려면 다른 조건이 필요합니다.
+### ω까지 고정하면 어떤 변환이 남을까?
+
+세 근의 위치와 splitting field는 그대로 두고, 유리수에 더해 $\omega$도 고정해야 한다고 합시다. 주어진 permutation $\sigma$가 이 조건을 만족하는지는 나눗셈 한 번으로 확인할 수 있습니다. $\omega=r_2/r_1$이므로 변환 후의 비 $\sigma(\omega)=\sigma(r_2)/\sigma(r_1)$도 여전히 $\omega$인지 확인하면 됩니다.
+
+- $(23)$을 적용하면 두 근의 비는 $r_3/r_1=\omega^2$입니다. 유리수는 그대로지만 $\omega$를 고정하지 못하므로 이 변환은 제외합니다.
+- $(123)$을 적용해도 두 근의 비는 $r_3/r_2=\omega$로 그대로입니다. 그렇다면 $\alpha$까지 고정해야 할 때도 이 회전이 가능할까요?
+
+{% include interactive/article-lab.html id="galois-cubic" %}
+
+$\omega$를 고정하면 아무것도 바꾸지 않는 경우를 포함해 회전 세 가지만 남습니다. 여기에 $\alpha$까지 고정하면 각 근 $\omega^k\alpha$를 이루는 두 수가 모두 고정되므로 identity만 남습니다. **같은 방정식이라도 어떤 수를 그대로 둬야 하는지에 따라 가능한 변환이 달라집니다.**
+
+| 모든 원소를 고정할 field | 가능한 permutation | 개수 |
+|---|---|---:|
+| $\mathbb Q$ | $S_3$ 전체 | 6 |
+| $\mathbb Q(\omega)$ | $e,(123),(132)$ | 3 |
+| $\mathbb Q(\omega,\alpha)$ | $e$ | 1 |
+{: .article-example-table }
+
+전체 group에서는 합성 순서에 따라 결과가 달라집니다. 그런데도 세 근은 모두 radical로 표현할 수 있습니다. $\omega=(-1+\sqrt{-3})/2$를 구할 때는 제곱근 두 개 중 하나를, $\alpha=\sqrt[3]2$를 구할 때는 세제곱근 세 개 중 하나를 고릅니다. 여섯 변환도 두 단계로 구분할 수 있습니다. 먼저 $\omega$를 그대로 둘지 바꿀지 정한 뒤, $\alpha$를 어느 근으로 보낼지 고르면 됩니다.
 
 ### Cardano 공식에 square root와 cube root가 등장하는 이유
 
-일반적인 cubic에서는 근을 $x=u+v$로 놓습니다. 전개하면 $uv$가 들어 있는 항이 생기는데, 이 곱을 적절히 정하면 $u^3,v^3$에 대한 두 조건만 남고 quadratic을 얻습니다. 그 quadratic을 풀 때 square root가, $u,v$를 구할 때 cube root가 등장합니다. Group이 nonabelian이어도 radical만으로 근을 구하는 계산은 가능합니다.
+일반적인 3차방정식도 제곱근과 세제곱근을 이용해 풀 수 있습니다. 다만 이번에는 두 수의 곱이 정해져 있어서 근을 마음대로 고를 수는 없습니다. 변수 치환으로 이차항을 없앤 뒤 $x=u+v$로 놓습니다. $(u+v)^3$을 전개하면 $3uv(u+v)$라는 항이 나옵니다. $uv$를 적절히 고르면 이 항과 일차항을 상쇄할 수 있습니다. 그러면 $u^3$과 $v^3$의 합과 곱을 모두 알 수 있습니다.
+
+합이 $s$이고 곱이 $p$인 두 수는 $t^2-st+p=0$의 두 근입니다. 같은 방법으로 2차방정식을 풀어 $u^3$과 $v^3$을 구합니다. 이때 제곱근이 필요합니다. 마지막으로 정해 둔 곱 $uv$를 만족하도록 세제곱근을 골라 $u,v$를 구합니다.
 
 <details markdown="1">
 <summary>Cardano 공식의 유도와 계수를 넣어 계산하는 예</summary>
 
-$Ax^3+Bx^2+Cx+D=0$에서 $A\ne0$이라고 합시다. $A$로 나누고 $x=y-B/(3A)$를 대입하면 $y^2$ 항이 상쇄됩니다. 변수 이름을 다시 $x$로 쓰면 quadratic 항이 없는 **depressed cubic**을 얻습니다.
+$Ax^3+Bx^2+Cx+D=0$에서 $A\ne0$이라고 합시다. $A$로 나누고 $x=y-B/(3A)$를 대입하면 $y^2$ 항이 상쇄됩니다. 변수 이름을 다시 $x$로 쓰면 이차항이 없는 **depressed cubic**을 얻습니다.
 
 $$
 x^3+px+q=0.
@@ -705,11 +741,11 @@ $0$이 아닌 복소수에는 cube root가 세 개 있습니다. 여기서 **bra
 
 ## 9. Normal subgroup, quotient, commutator
 
-Group 자체는 nonabelian이어도 일부 변환을 하나로 묶으면 abelian group을 만들 수 있습니다. 이렇게 변환들을 묶어 만든 group을 **quotient group**이라고 합니다.
+$\omega$가 어떻게 바뀌는지만 보겠습니다. 여섯 변환 중 세 개는 $\omega$를 그대로 두고 나머지 세 개는 $\omega$와 $\omega^2$의 자리를 바꿉니다. 맞바꾸는 변환 두 개를 연달아 적용하면 $\omega$가 원래 값으로 돌아옵니다. 두 변환이 각각 $\alpha$를 어디로 보내는지 몰라도 알 수 있습니다. 이처럼 변환을 몇 가지로 묶고, 묶음끼리도 합성할 수 있게 만든 것이 **quotient group**입니다.
 
-앞서 본 quartic의 group $G=\lbrace e,\sigma,\tau,\sigma\tau\rbrace $를 씁니다. $\sigma$는 $\sqrt2$의 부호를 바꾸고 $\tau$는 $\sqrt3$의 부호를 바꿉니다. $H=\lbrace e,\sigma\rbrace $로 놓고, $H$의 각 원소에 왼쪽에서 $\tau$를 합성하면 $\tau H=\lbrace\tau e,\tau\sigma\rbrace=\lbrace\tau,\sigma\tau\rbrace$입니다. 두 부호 변환이 commute하기 때문에 마지막 등호가 성립합니다. 네 변환은 각각 $H$와 $\tau H$ 중 어느 한 집합에만 속합니다.
+$G=S_3$라 하고 $\omega$를 고정하는 세 회전을 $H=\lbrace e,\rho,\rho^2\rbrace$로 묶습니다. 각 회전 뒤에 complex conjugation $c$를 적용하면 $cH=\lbrace c,c\rho,c\rho^2\rbrace$를 얻습니다. 이 세 변환은 모두 $\omega$와 $\omega^2$의 자리를 바꿉니다. 합성은 오른쪽부터 읽습니다.
 
-일반적으로 $gH=\lbrace gh:h\in H\rbrace $를 **left coset**이라고 합니다. Subgroup의 모든 원소에 같은 map $g$를 왼쪽에서 합성해 만든 집합입니다. 이 연산은 $g^{-1}$로 되돌릴 수 있으므로 원소가 합쳐지거나 빠지지 않습니다. 따라서 모든 coset의 원소 수는 $\lvert H\rvert$로 같고, 서로 다른 coset은 겹치지 않습니다. **Index** $[G:H]$는 이 coset의 개수입니다. 여기서는 $2$이며, $4=2\cdot2$는 다음 식의 한 예입니다.
+이렇게 $H$의 각 원소에 같은 변환 $g$를 왼쪽에서 합성해 얻는 집합 $gH=\lbrace gh:h\in H\rbrace$를 **left coset**이라고 합니다. $g^{-1}$을 적용하면 원래대로 돌아오므로 coset마다 원소가 $\lvert H\rvert$개씩 있습니다. 두 coset이 원소 하나라도 공유하면 두 집합은 같습니다. $gh_1=kh_2$라면 $g=k(h_2h_1^{-1})$이고 $h_2h_1^{-1}\in H$이므로 $gH=kH$입니다. 서로 다른 coset의 개수를 **index** $[G:H]$라고 합니다. 이 예에서는 $6=2\cdot3$이고, 일반적으로 다음 식이 성립합니다.
 
 $$
 \lvert G\rvert=[G:H]\,\lvert H\rvert.
@@ -719,15 +755,19 @@ $$
 ### 작은 field에서 구별되지 않는 변환들
 {: id="quotient는-제한한-뒤의-작용이-같은-변환들을-묶는다" }
 
-이제 $E=\mathbb Q(\sqrt3)$에 속한 수만 보겠습니다. $H$의 두 원소는 모두 $E$에서 identity로 작용합니다. $\sigma$가 더 큰 field에서는 identity가 아니지만 $\sqrt3$의 부호는 바꾸지 않기 때문입니다. 반면 $\tau H$의 두 원소는 모두 $\sqrt3$를 $-\sqrt3$로 보냅니다. $L$ 위의 네 변환을 $E$에 제한하면 서로 다른 변환은 두 개만 남습니다.
+$E=\mathbb Q(\omega)$에 속한 수만 보면 $H$의 세 변환은 모두 identity입니다. $cH$의 세 변환은 모두 $\omega$와 $\omega^2$의 자리를 바꿉니다. $E$에서 구분할 수 없는 변환을 모은 각 coset을 하나의 **class**로 보면, 합성 규칙은 다음과 같습니다.
 
-이제 각 coset을 $E$에서 구별할 수 없는 map들을 모은 하나의 **class**로 취급합니다. $H$는 $E$를 그대로 두는 class, $\tau H$는 $\sqrt3$의 부호를 바꾸는 class입니다. 곱셈은 $H\cdot H=H$, $H\cdot\tau H=\tau H\cdot H=\tau H$, $\tau H\cdot\tau H=H$가 됩니다. 마지막 곱에서 각 class의 $\tau$를 고르면 $\tau^2=e\in H$이고, 대신 $\sigma\tau$를 골라도 결과는 여전히 $H$ 안에 있습니다.
+| 합성 | $H$ | $cH$ |
+|---|---|---|
+| $H$ | $H$ | $cH$ |
+| $cH$ | $cH$ | $H$ |
+{: .article-example-table }
 
-이 두 class가 이루는 group이 $G/H\cong C_2$입니다. $\cong$는 **isomorphic**하다는 뜻으로, 두 class에 $C_2$의 두 원소 이름을 붙이면 곱셈 규칙이 완전히 같다는 말입니다. Quotient는 변환의 절반을 지우거나 각 변환을 $H$로 나누는 연산이 아닙니다. $E$에서 같은 작용을 하는 변환들을 하나의 원소로 취급하는 것입니다.
+이 표는 원소가 두 개인 cyclic group $C_2$의 곱셈표와 같습니다. 따라서 $G/H\cong C_2$라고 씁니다. $\cong$는 두 group이 **isomorphic**하다는 뜻입니다. 원소의 이름만 바꾸면 연산 규칙이 정확히 일치한다는 말입니다. 여섯 변환 중 네 개를 버린 게 아니라, 여섯 변환이 $E$에서 하는 일을 두 가지로 구분한 겁니다.
 
-**Group homomorphism**은 한 group에서 다른 group으로 가면서 합성을 보존하는 map $\phi$, 즉 $\phi(gh)=\phi(g)\phi(h)$를 만족하는 map입니다. 여기서 $\phi(g)$는 $g$를 $E$에 **restriction**한 map입니다. 변환 규칙은 그대로 쓰되 입력을 $E$의 원소로만 한정합니다. 먼저 합성한 뒤 제한해도, 각각 제한한 뒤 합성해도 결과가 같으므로 homomorphism입니다. 직접 쓰면 $\phi(e)=\phi(\sigma)=\operatorname{id}_E$이고, $\phi(\tau)=\phi(\sigma\tau)$는 $E$에서 부호를 바꾸는 map입니다.
+변환 $g$의 입력을 $E$의 원소로 한정한 것을 **restriction** $\phi(g)$라고 합니다. 여기서는 결과도 다시 $E$에 속합니다. 두 변환을 먼저 합성한 뒤 입력을 한정하든, 각각의 입력을 한정한 뒤 합성하든 결과는 같습니다. 즉 $\phi(gh)=\phi(g)\phi(h)$입니다. 이렇게 합성을 보존하는 두 group 사이의 함수를 **group homomorphism**이라고 합니다.
 
-**Kernel**은 도착 group의 identity로 보내지는 입력들의 집합이며, 이 예에서는 정확히 $H$입니다. Linear map의 kernel과 비슷하지만 zero vector 대신 group의 identity를 씁니다. 이 restriction은 $E/F$의 automorphism 두 개를 모두 얻으므로 **surjective**합니다. 반면 서로 다른 $e,\sigma$의 image가 같으므로 **injective**하지는 않습니다. Quotient를 만들면 큰 field에서 서로 다른 map이 하나로 합쳐질 수 있지만, 작은 field에서 가능한 작용은 모두 남습니다.
+**Kernel**은 이 함수의 결과가 identity가 되는 입력을 모두 모은 집합입니다. 여기서는 $H$입니다. Linear map의 kernel과 비슷하지만 zero vector 대신 identity를 씁니다. $E/\mathbb Q$의 automorphism 두 개가 모두 나오므로 이 restriction은 **surjective**합니다. 반면 $e$와 $\rho$는 $\alpha$를 서로 다른 근으로 보내는데도 $E$에서는 둘 다 identity이므로 **injective**하지는 않습니다.
 
 ### Normality가 필요한 이유
 
@@ -735,28 +775,37 @@ Coset끼리 곱한 결과는 각 coset에서 어느 **representative**, 즉 대�
 
 $h$를 $ghg^{-1}$로 바꾸는 연산을 **group conjugation**이라고 합니다. Permutation에서는 $h$가 움직이는 label을 $g$로 바꿔 붙이는 것과 같습니다. 예를 들어 $(123)(12)(132)=(23)$이고, 일반적으로 $g(ab)g^{-1}=(g(a)\,g(b))$입니다. 앞서 나온 complex conjugation $z\mapsto\bar z$와는 구분해야 합니다. Group conjugation은 group 원소를 다른 group 원소로 바꾸는 연산이고, complex conjugation은 수에 작용하는 특정한 map입니다.
 
-$V_4$ 예에서는 모든 원소가 commute하므로 $ghg^{-1}=h$입니다. 예를 들어 $\tau\sigma\tau^{-1}=\sigma$이므로 $H$는 normal합니다. Nonabelian group에서는 항상 그렇지 않습니다. $H\triangleleft G$는 “$H$가 $G$의 normal subgroup이다”라는 표기입니다. Finite Galois extension에서는 field와 normal subgroup 사이에 다음 관계가 성립합니다.
+앞서 구한 회전의 subgroup $H$는 normal subgroup입니다. 회전끼리는 순서를 바꿔도 결과가 같고, $c$로 conjugation을 해도 $\rho$와 $\rho^{-1}$이 서로 바뀔 뿐 $H$ 전체는 그대로입니다. $G=H\cup cH$이므로 이 두 경우만 확인하면 충분합니다. 반면 세 근 중 $\alpha$만 고정하는 subgroup은 아래 예처럼 이 조건을 만족하지 않습니다. $H$가 $G$의 normal subgroup일 때 $H\triangleleft G$라고 씁니다.
+
+일반적으로 finite Galois extension $L/F$에서 $G=\operatorname{Gal}(L/F)$라고 합시다. $G$의 subgroup $H$를 고르고 그 fixed field를 $E=L^H$라 합시다. $E/F$가 Galois extension일 필요충분조건은 $H$가 $G$의 normal subgroup이라는 것입니다. 이 조건을 만족할 때만 아래의 quotient group을 만들 수 있습니다.
 
 $$
 \begin{gathered}
-E/F\text{ is Galois}\iff H\triangleleft G,\\
+E/F\text{ is Galois}\\
+\Updownarrow\\
+H\triangleleft G\\
+\Downarrow\\
 \operatorname{Gal}(E/F)\cong G/H.
 \end{gathered}
 \tag{33}
 $$
 
-여기서 $G=\operatorname{Gal}(L/F)$, $E=L^H$입니다. **Normal**이라는 같은 단어를 쓰지만 대상에 따라 정의가 다릅니다. Field extension $E/F$에서는 $F$ 위의 irreducible polynomial이 $E$에 근 하나를 가지면 모든 근이 $E$에 있다는 조건입니다. Subgroup $H$에서는 conjugation이 $H$라는 집합을 바꾸지 않는다는 조건입니다. 식 (33)은 이 두 조건을 연결합니다. $H$가 normal이면 $L$의 모든 automorphism은 $E$를 다시 $E$로 보냅니다. 이 map들을 $E$에 제한하면 $E/F$의 모든 automorphism을 얻으며, restriction의 kernel은 $H$입니다. 이 restriction으로 얻는 group이 $G/H$입니다.
+**Normal**이라는 말은 대상에 따라 뜻이 다릅니다. Field extension $E/F$에서는 $F$ 위의 irreducible polynomial이 $E$에 근을 하나라도 가지면 나머지 근도 모두 $E$에 있어야 한다는 뜻입니다. Subgroup $H$에서는 $G$의 어느 원소로 conjugation을 해도 집합 $H$가 그대로여야 한다는 뜻입니다.
+
+$H$가 normal subgroup이면 모든 $g\in G$에 대해 $g(E)=E$입니다. 여기서 $g$는 $L$의 automorphism 중 $F$의 모든 원소를 고정하는 변환입니다. $E$는 집합으로서 그대로지만, 그 안의 원소가 서로 바뀔 수는 있습니다. 예를 들어 complex conjugation을 적용하면 $\mathbb Q(\omega)$ 안에서 $\omega$와 $\omega^2$가 서로 바뀝니다.
+
+이 변환들의 정의역을 $E$로 제한하면 $F$를 고정하는 $E$의 모든 automorphism을 얻습니다. 그중 $E$의 모든 원소를 그대로 두는 원래 변환들만 모으면 정확히 $H$입니다. 따라서 restriction의 kernel이 $H$이고, 같은 결과를 주는 변환끼리 묶으면 식 (33)의 quotient group $G/H$를 얻습니다.
 
 <details markdown="1">
 <summary>S3에서 quotient를 만들 수 없는 subgroup의 예</summary>
 
-Cubic 예에서 $\rho=(123)$, $c=(23)$, $H=\lbrace e,c\rbrace $로 둡니다. 직접 합성하면 $\rho H=\lbrace (123),(12)\rbrace $이지만 $H\rho=\lbrace (123),(13)\rbrace $이므로 left coset과 right coset이 다릅니다. Label을 바꾸면 $\rho H\rho^{-1}=\lbrace e,(13)\rbrace \ne H$가 됩니다. 따라서 $H$는 normal하지 않습니다.
+Cubic 예에서 $\rho=(123)$, $c=(23)$, $J=\lbrace e,c\rbrace $로 둡니다. 직접 합성하면 $\rho J=\lbrace (123),(12)\rbrace $이지만 $J\rho=\lbrace (123),(13)\rbrace $이므로 left coset과 right coset이 다릅니다. Label을 바꾸면 $\rho J\rho^{-1}=\lbrace e,(13)\rbrace \ne J$가 됩니다. 따라서 $J$는 normal하지 않습니다.
 
-실제로 class의 곱이 하나로 정해지지 않습니다. $e,c$는 같은 class $H$의 원소인데, 각각 오른쪽에 $\rho$를 곱하면 $e\rho=(123)$, $c\rho=(13)$입니다. $(13)$은 $\rho H$ 안에 없으므로 두 결과는 서로 다른 left coset에 속합니다. 따라서 “$H$와 $\rho H$를 곱한다”는 계산이 대표 원소에 따라 달라집니다.
+실제로 class의 곱이 하나로 정해지지 않습니다. $e,c$는 같은 class $J$의 원소인데, 각각 오른쪽에 $\rho$를 곱하면 $e\rho=(123)$, $c\rho=(13)$입니다. $(13)$은 $\rho J$ 안에 없으므로 두 결과는 서로 다른 left coset에 속합니다. 따라서 “$J$와 $\rho J$를 곱한다”는 계산이 대표 원소에 따라 달라집니다.
 
 이 subgroup의 fixed field는 실수 field $\mathbb Q(\sqrt[3]2)$이며, $\mathbb Q$ 위의 Galois extension이 아닙니다. Splitting field의 automorphism 중에는 이 실수 field 밖으로 수를 보내는 것도 있습니다. 따라서 모든 automorphism을 이 field에서 자기 자신으로 가는 map으로 제한할 수는 없습니다.
 
-반면 rotation으로 이루어진 $N=\lbrace e,\rho,\rho^2\rbrace $는 normal합니다. Reflection은 $\rho$와 $\rho^{-1}$을 바꿀 뿐 집합 자체는 바꾸지 않습니다. 두 coset은 세 rotation과 세 reflection이며, $S_3/N\cong C_2$를 이룹니다. 이는 fixed field $\mathbb Q(\omega)$의 $\mathbb Q$ 위의 automorphism 두 개에 대응합니다.
+반면 rotation으로 이루어진 $H=\lbrace e,\rho,\rho^2\rbrace $는 normal합니다. Reflection은 $\rho$와 $\rho^{-1}$을 바꿀 뿐 집합 자체는 바꾸지 않습니다. 두 coset은 세 rotation과 세 reflection이며, $S_3/H\cong C_2$를 이룹니다. 이는 fixed field $\mathbb Q(\omega)$의 $\mathbb Q$ 위의 automorphism 두 개에 대응합니다.
 
 </details>
 
@@ -772,7 +821,9 @@ $$
 
 입니다. $gh=[g,h]hg$이므로 두 합성 순서의 차이를 나타내며, $gh=hg$일 때, 그리고 그때만 identity가 됩니다. 여기서는 곱셈과 inverse로 정의한 group commutator를 사용하며, matrix에서 쓰는 $gh-hg$와는 다릅니다. 예를 들어 오른쪽부터 합성하면 $[(12),(23)]=(132)$입니다. 네 변환을 차례로 적용하면 $1\mapsto3$, $2\mapsto1$, $3\mapsto2$임을 확인할 수 있습니다.
 
-모든 commutator를 포함하는 가장 작은 subgroup을 **derived subgroup** $G'$이라고 합니다. Commutator만 모으는 데서 그치지 않고, 곱과 inverse를 계속 추가해 subgroup을 만들어야 합니다. Prime 기호는 이 연산의 이름을 붙인 것이며 미분을 뜻하지 않습니다. $V_4$처럼 abelian인 group에서는 모든 commutator가 $e$이므로 $V_4'=\lbrace e\rbrace$입니다. $S_3$에서는 방금 얻은 3-cycle이 $\lbrace e,(123),(132)\rbrace $를 생성합니다. 여섯 변환으로 만드는 commutator를 모두 계산하면 이 집합에 속하므로, 이것이 $S_3'$입니다. 이 group은 order가 $3$인 cyclic group입니다.
+모든 commutator를 포함하는 가장 작은 subgroup이 **derived subgroup** $G'$입니다. Commutator만 모으는 데서 그치지 않고, 합성과 inverse로 얻을 수 있는 원소도 모두 포함합니다. 여기서 prime 기호는 미분을 뜻하지 않습니다. $V_4$처럼 abelian인 group에서는 모든 commutator가 $e$이므로 $V_4'=\lbrace e\rbrace$입니다.
+
+$S_3$에서는 방금 얻은 3-cycle을 거듭 적용하면 $\lbrace e,(123),(132)\rbrace$에 속한 세 회전을 모두 얻습니다. 그런데 왜 reflection은 나오지 않을까요? $\mathbb Q(\omega)$에서 가능한 두 변환은 서로 commute합니다. 따라서 $g,h$를 어떻게 골라도 $ghg^{-1}h^{-1}$은 $\omega$를 고정합니다. 모든 commutator가 회전이고, 그중 하나만으로 세 회전을 모두 만들 수 있으므로 $S_3'=H$입니다.
 
 Commutator를 conjugation하면 다시 commutator가 되므로 $G'$은 normal합니다.
 
@@ -795,6 +846,8 @@ $$
 
 이라는 **derived series**를 얻습니다. 위첨자 $(j)$는 원소의 거듭제곱이 아니라 연산을 반복한 횟수입니다. 매 단계에서 처음 group을 다시 쓰는 것이 아니라, 바로 앞 단계에서 얻은 group의 derived subgroup을 구합니다. 이 과정을 반복해 $\lbrace e\rbrace $에 도달하는 finite group을 **solvable**이라고 합니다. Cubic에서는 $S_3'=\lbrace e,(123),(132)\rbrace $가 cyclic이므로 abelian입니다. 이 세 원소 사이의 commutator는 모두 $e$이므로 그다음 derived subgroup은 $\lbrace e\rbrace $입니다. Order는 $6\to3\to1$로 줄어듭니다. 처음 group이 nonabelian이어도 마지막에는 identity에 도달할 수 있습니다.
 
+실습에서도 $6\to3\to1$이 나왔지만 **계산 방법은 다릅니다.** 실습에서는 어떤 수를 고정할지 직접 골랐고, derived series를 구할 때는 commutator만 계산했습니다. 두 결과가 일치한 이유는 $\omega$를 고정하는 세 회전이 바로 전체 group의 derived subgroup을 이루기 때문입니다. 만약 $\alpha$를 먼저 고정했다면 $e$와 $c$만 남았을 겁니다. 그래도 $S_3$의 derived series는 달라지지 않습니다.
+
 동치인 정의도 있습니다. 각 subgroup이 바로 앞 subgroup에서 normal하고, 연속한 두 subgroup의 quotient가 abelian인 chain이 $\lbrace e\rbrace $까지 이어지면 solvable합니다. 각 quotient는 변환들을 나누어 살펴볼 때 얻는 abelian 단계 하나에 해당합니다. Derived series가 identity에 도달하면 그 자체가 이런 chain입니다. 반대로 identity group에 도달하지 않는다면, 다른 subgroup chain을 골라도 이 조건을 만족시킬 수 없습니다.
 
 <details markdown="1">
@@ -807,7 +860,9 @@ $G=N_0\supseteq N_1\supseteq\cdots\supseteq N_r=\lbrace e\rbrace$에서 각 $N_{
 ## 10. Radical 공식이 있으면 Galois group이 solvable한 이유
 {: id="10-radical로-풀리면-galois-group이-solvable한-이유" }
 
-유한한 radical expression은 root를 하나씩 차례로 구하며 계산할 수 있습니다. 각 단계까지 얻은 수들을 담는 field를 이어 놓은 것이 **radical tower**입니다.
+3차방정식의 세 근을 구할 때 쓴 수를 순서대로 적어 봅시다. $K_0=\mathbb Q$에서 시작해 $-3$의 제곱근을 추가하면 $K_1=\mathbb Q(\sqrt{-3})=\mathbb Q(\omega)$가 됩니다. 앞에서 고른 제곱근에 대해 $2\omega+1=\sqrt{-3}$이므로 어느 쪽을 추가해도 같은 field를 얻습니다. 여기에 $2$의 세제곱근을 추가하면 $K_2=K_1(\alpha)$가 됩니다. 첫 단계에서는 $\omega$와 $\omega^2$의 자리를 바꿀지 말지 정합니다. $\omega$를 고정한 다음 단계에서는 앞서 본 세 회전만 남습니다.
+
+일반적인 radical expression도 거듭제곱근을 하나씩 구하면서 계산할 수 있습니다. 각 단계에서 사용할 수 있는 수가 이루는 field를 이렇게 순서대로 나열한 것이 **radical tower**입니다.
 
 $$
 \begin{gathered}
@@ -824,30 +879,22 @@ $$
 
 Polynomial이 radical로 풀리려면 그 splitting field가 마지막 radical field에 **포함**되어야 합니다. 두 field가 같을 필요는 없습니다. 공식의 중간 계산에 근을 표현하는 데 꼭 필요한 것보다 더 많은 수가 쓰일 수 있기 때문입니다.
 
-먼저 현재 field $K$에 모든 $m$-th root of unity, 즉 $m$제곱하면 $1$이 되는 수들이 들어 있다고 합시다. 거듭제곱으로 이 $m$개를 모두 얻을 수 있는 primitive root $\zeta_m$를 하나 고릅니다. $\beta^m=a\in K$, $a\ne0$이면 $K$를 고정하는 automorphism은 $\beta$를 $x^m-a$의 다른 근으로 보내야 합니다. 가능한 값은
+먼저 현재 field $K$에 $m$제곱하면 $1$이 되는 수가 모두 들어 있다고 합시다. 거듭제곱으로 이 $m$개를 모두 얻을 수 있는 primitive root $\zeta_m$를 하나 고릅니다. $\beta^m=a\in K$이고 $a\ne0$이면 $K$를 고정하는 automorphism을 적용한 뒤에도 $\beta$의 $m$제곱은 $a$여야 합니다. $\beta$를 그대로 둘 수도 있습니다. 따라서 후보는 다음과 같습니다.
 
 $$
 \beta,\ \zeta_m\beta,\ldots,\zeta_m^{m-1}\beta.
 \tag{38}
 $$
 
-뿐입니다. 이 근들이 모두 $K(\beta)$에 있으므로 $K(\beta)$는 $K$ 위에서 $x^m-a$의 splitting field입니다. Characteristic zero에서는 Galois extension이 됩니다. $K$를 고정하는 각 map은 $\beta\mapsto\zeta_m^k\beta$라는 선택으로 결정됩니다. 지수가 각각 $k,\ell$인 두 map을 합성하면 $\beta\mapsto\zeta_m^{k+\ell}\beta$가 됩니다. $\zeta_m$를 고정하므로 다음 map을 적용해도 이 multiplier는 바뀌지 않기 때문입니다. $\zeta_m^m=1$이어서 지수는 $m$마다 다시 돌아옵니다. 지수를 더하는 순서는 결과에 영향을 주지 않으므로 이 map들은 commute합니다. 따라서 group은 $C_m$ 전체일 수도, 그보다 작은 subgroup일 수도 있지만 어느 경우든 abelian입니다.
+이 근들이 모두 $K(\beta)$에 있으므로 $K(\beta)$는 $K$ 위에서 $x^m-a$의 splitting field입니다. Characteristic zero에서는 Galois extension이 됩니다. $K$를 고정하는 각 map은 $\beta\mapsto\zeta_m^k\beta$라는 선택으로 결정됩니다. 지수가 각각 $k,\ell$인 두 map을 합성하면 $\beta\mapsto\zeta_m^{k+\ell}\beta$가 됩니다. $\zeta_m$를 고정하므로 다음 map을 적용해도 이 multiplier는 바뀌지 않기 때문입니다. $\zeta_m^m=1$이어서 지수는 $m$마다 다시 돌아옵니다. 지수를 더하는 순서는 결과에 영향을 주지 않으므로 이 map들은 commute합니다. 따라서 group은 $C_m$ 전체일 수도, 그보다 작은 subgroup일 수도 있지만 어느 경우든 abelian입니다.
 
-Cubic에서 이를 직접 확인할 수 있습니다. $K=\mathbb Q(\omega)$ 위에서 $\beta=\sqrt[3]2$를 $\omega\beta$로 보내는 map은 세 번 적용하면 identity가 됩니다. $\omega^2\beta$를 한 번 더 보내면 $\omega^3\beta=\beta$로 돌아오기 때문입니다. 지수 $2$인 map을 두 번 적용하면 $\omega^4\beta=\omega\beta$입니다. $2+2=4$를 modulo $3$에서 $1$로 계산하는 것과 같습니다. Modulo $3$은 $3$으로 나눈 나머지만 남긴다는 뜻입니다. $\mathbb Q$ 위의 전체 group은 $S_3$였지만, $\omega$를 먼저 추가하면 남은 radical 단계의 group은 $C_3$입니다.
+앞서 실습한 3차방정식에서 $\beta=\alpha=\sqrt[3]2$, $K=\mathbb Q(\omega)$로 놓으면 남는 변환이 바로 세 회전입니다. 가령 $\rho^2\rho^2$를 적용하면 $\alpha$가 $\omega^4\alpha=\omega\alpha$로 바뀝니다. $2+2=4$를 $3$으로 나눈 나머지는 $1$입니다. 이렇게 $3$으로 나눈 나머지끼리 계산하는 것을 modulo $3$ 연산이라고 합니다. $\mathbb Q$ 위에서는 전체 group이 $S_3$였지만 $K$ 위에서는 $C_3$입니다.
 
-Root of unity가 중요한 이유도 여기에 있습니다. 원래의 실수 extension $\mathbb Q(\sqrt[3]2)/\mathbb Q$는 Galois가 아닙니다. 따라서 임의의 radical tower를 그대로 cyclic Galois extension들의 tower라고 생각하면 안 됩니다.
-
-<div class="galois-figure-desktop">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-06-radical-tower.svg" alt="Q(zeta5) 위에서 x의 다섯제곱에서 2를 뺀 식의 다섯 근을 72도씩 회전하면 cyclic orbit이 생깁니다." width="960" height="560">
-</div>
-<div class="galois-figure-mobile">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-06-radical-tower-mobile.svg" alt="Q(zeta5) 위에서 x의 다섯제곱에서 2를 뺀 식의 다섯 근을 72도씩 회전하면 cyclic orbit이 생깁니다." width="480" height="650">
-</div>
-*Figure 6. $K=\mathbb Q(\zeta_5)$, $\beta=\sqrt[5]2$일 때 $K(\beta)/K$의 degree는 $5$입니다. Automorphism $\sigma$는 $K$를 고정하고 $\beta$를 $\zeta_5\beta$로 보냅니다. 다섯 근 위에서 이 작용은 $72^\circ$ 회전으로 나타나며 $C_5$를 생성합니다.*
+그렇다면 $\alpha$부터 추가하면 안 될까요? 물론 근을 구하는 데는 문제가 없습니다. 다만 $\mathbb Q(\alpha)$에는 실수가 아닌 두 근이 없으므로 첫 단계부터 Galois extension이 아닙니다. 따라서 어떤 radical tower든 각 단계가 cyclic Galois extension이라고 가정할 수는 없습니다.
 
 Tower 전체를 다룰 때는 map을 적용하면 앞 단계의 radicand도 바뀔 수 있다는 점에 유의해야 합니다. Algebraic number의 **$F$-conjugate**는 그 수의 $F$ 위 minimal polynomial의 근을 말합니다. $F$를 고정하고 사칙연산을 보존하는 map으로 원래 수를 어디로 보낼 수 있는지 생각해도 같습니다. 이때 도착하는 field는 원래 field보다 클 수 있습니다. 예를 들어 $2+\sqrt3$의 $\mathbb Q$ 위 minimal polynomial은 $t^2-4t+1$입니다. 따라서 conjugate는 $2+\sqrt3$, $2-\sqrt3$으로 둘 다 실수입니다. 이 의미의 conjugate는 complex conjugation으로 얻는 값에 한정되지 않으며, group 원소의 conjugation과도 다른 개념입니다.
 
-Root of unity와 각 conjugate radicand에 해당하는 근들을 모두 추가하면 tower의 각 단계를 Galois extension으로 확장할 수 있습니다. 그러면 앞 단계 field의 map을 더 큰 field의 map으로 확장할 수 있습니다. 각 restriction의 kernel에는 앞 단계 field는 고정하고 새 radical 선택만 바꾸는 map들이 들어 있습니다. 새 radical마다 multiplier의 지수를 좌표 하나에 기록하면, 합성은 각 좌표를 extraction exponent $m_j$에 대한 modulo로 더하는 연산이 됩니다. 이 덧셈들은 모두 commute하므로 radical을 여러 개 함께 추가해도 kernel은 abelian입니다. 따라서 앞 단계 group에 abelian 단계를 하나씩 더해 가는 구조가 되고, 유한 번 반복한 전체 group은 solvable합니다. 이를 원래 polynomial의 splitting field에 제한해 얻는 quotient도 solvable합니다. **따라서 유한한 radical 공식이 존재하려면 Galois group이 solvable해야 합니다.** 계산 중에 complex radical을 사용해도 이 조건은 달라지지 않습니다.
+Root of unity와 각 conjugate radicand에 해당하는 근들을 모두 추가하면 tower의 각 단계를 Galois extension으로 확장할 수 있습니다. 그러면 앞 단계 field의 map을 더 큰 field의 map으로 확장할 수 있습니다. 이때 restriction의 kernel은 앞 단계의 수를 모두 고정하고 새로 구한 거듭제곱근의 선택만 바꿀 수 있는 변환들로 이루어집니다. 새 거듭제곱근마다 어떤 root of unity를 곱했는지 그 지수를 한 좌표에 기록합니다. 두 변환을 합성하려면 좌표별로 지수를 더한 뒤 $m_j$로 나눈 나머지를 구하면 됩니다. 이 덧셈들은 모두 commute하므로 radical을 여러 개 함께 추가해도 kernel은 abelian입니다. 따라서 앞 단계 group에 abelian 단계를 하나씩 더해 가는 구조가 되고, 유한 번 반복한 전체 group은 solvable합니다. 이를 원래 polynomial의 splitting field에 제한해 얻는 quotient도 solvable합니다. **따라서 유한한 radical 공식이 존재하려면 Galois group이 solvable해야 합니다.** 계산 중에 complex radical을 사용해도 이 조건은 달라지지 않습니다.
 
 <details markdown="1">
 <summary>Radical tower를 포함하는 solvable Galois extension 구성하기</summary>
@@ -856,7 +903,7 @@ Finite extension의 **normal closure**는 그 extension을 포함하는 가장 �
 
 Characteristic zero인 $F$의 algebraic closure 하나 안에서 모든 field를 생각해 보겠습니다. 계산에 필요한 algebraic root들을 함께 담는 field입니다. 모든 extraction exponent $m_j$의 배수인 $N$을 고르고 $T_0=F(\zeta_N)$로 시작합니다. 이 field의 automorphism은 $\zeta_N$를 여전히 primitive인 $\zeta_N^u$로 보냅니다. 이 map들을 합성하면 지수를 modulo $N$에서 곱하게 되며, 곱하는 순서는 상관없습니다. 따라서 첫 Galois group은 abelian입니다.
 
-그다음 단계마다 radicand의 $F$ 위의 모든 conjugate $a$에 대해 $x^{m_j}-a$의 모든 근을 추가합니다. 이렇게 얻은 $T_j$는 원래 radical tower를 포함하며, $T_j/F$는 모두 finite Galois extension입니다.
+각 단계 $j$에서는 radicand의 $F$ 위 conjugate를 모두 구합니다. 이렇게 얻은 각각의 $a$에 대해 $x^{m_j}-a$의 근을 모두 앞 단계의 field에 추가합니다. 이렇게 얻은 $T_j$는 원래 tower의 같은 단계인 $K_j$를 포함하고, $T_j/F$는 finite Galois extension입니다. 따라서 마지막 field $T_r$에는 원래 tower 전체가 들어 있습니다.
 
 $T_{j-1}$을 고정하는 map은 새로 추가한 각 nonzero radical에 root of unity를 곱합니다. 선택한 radical마다 multiplier를 좌표 하나에 기록합니다. Map을 합성하면 각 좌표끼리 곱하므로 이 group은 abelian입니다. $\operatorname{Gal}(T_{j-1}/F)$로 가는 restriction은 surjective합니다. 앞 단계 field의 automorphism마다 이를 확장한 $T_j$의 automorphism이 하나 이상 있다는 뜻입니다. 그 kernel은 방금 설명한 $\operatorname{Gal}(T_j/T_{j-1})$입니다. 앞 단계 group이 solvable이면 derived 연산을 충분히 반복한 결과는 그 group에서 identity로 보이므로 abelian kernel에 들어 있습니다. 여기서 한 번 더 반복하면 identity에 도달합니다. 이를 차례로 적용하면 $\operatorname{Gal}(T_r/F)$가 solvable함을 알 수 있습니다.
 
@@ -916,14 +963,14 @@ $$
 
 Quadratic에서 eigenvector와 radical의 관계를 확인해 보겠습니다. $E=\mathbb Q(\sqrt2)$의 automorphism $\sigma(a+b\sqrt2)=a-b\sqrt2$는 basis $(1,\sqrt2)$에 대해 matrix $\operatorname{diag}(1,-1)$로 표현됩니다. Eigenvector $\beta=\sqrt2$의 eigenvalue는 $-1$입니다. 제곱에는 이 부호 변화가 남지 않습니다. $\sigma(\beta^2)=(-\beta)^2=\beta^2$이므로 $\beta^2$는 fixed field $\mathbb Q$의 원소이고, 여기서는 $2$입니다. 이 고정된 값에서 $\beta$를 구하는 것이 square root를 한 번 구하는 계산입니다. 핵심은 eigenvector가 있다는 사실만이 아니라, 그 vector를 적절히 거듭제곱하면 group의 모든 map이 고정하는 값이 된다는 점입니다.
 
-Galois group이 cyclic인 Galois extension을 **cyclic extension**이라고 합니다. 그 degree가 소수 $p$일 때도 적절한 eigenvector를 고르면 그 $p$제곱이 fixed field의 원소가 됩니다. 필요한 root of unity가 있으면 이런 단계를 radical 하나를 추가해 만들 수 있다는 뜻입니다. Solvable group의 abelian quotient 단계들은 order가 소수인 cyclic 단계로 더 나눌 수 있습니다. 예를 들어 $S_3\supset C_3\supset\lbrace e\rbrace$의 quotient order는 $2,3$이므로 square-root 단계와 cube-root 단계에 대응합니다. Galois correspondence로 group chain의 방향을 뒤집으면 이에 대응하는 field extension들을 얻습니다. Radical 공식이 불가능함을 보이는 데는 앞 절의 정방향만으로 충분합니다. 역방향은 group이 solvable하면 실제로 공식이 존재하는 이유를 설명합니다.
+Galois group이 cyclic인 Galois extension을 **cyclic extension**이라고 합니다. Degree가 소수 $p$이고 base field에 그 차수의 primitive root of unity가 들어 있다고 합시다. 그러면 extension을 생성하면서도 $p$제곱하면 fixed field의 원소가 되는 eigenvector를 고를 수 있습니다. 즉, radical 하나만 추가해도 이 extension을 얻습니다. Solvable group의 abelian quotient 단계들은 order가 소수인 cyclic 단계로 더 나눌 수 있습니다. 예를 들어 $S_3\supset C_3\supset\lbrace e\rbrace$의 quotient order는 $2,3$이므로 square-root 단계와 cube-root 단계에 대응합니다. Galois correspondence로 group chain의 방향을 뒤집으면 이에 대응하는 field extension들을 얻습니다. Radical 공식이 불가능함을 보이는 데는 앞 절의 정방향만으로 충분합니다. 역방향은 group이 solvable하면 실제로 공식이 존재하는 이유를 설명합니다.
 
 <details markdown="1">
 <summary>Cyclic extension에서 eigenvector로 radical을 얻는 증명</summary>
 
 $E/K$가 Galois이고 그 group이 prime order $p$인 cyclic group이라고 합시다. Generator를 $\sigma$라 하고 $\zeta_p\in K$라고 가정합니다. Group의 map들은 $I,\sigma,\ldots,\sigma^{p-1}$이며 $I$는 identity operator입니다. Dimension 공식 (25)에 따라 $E$는 $K$ 위의 $p$차원 vector space입니다. $\sigma$는 $K$를 고정하므로 $K$-linear operator이기도 합니다.
 
-Polynomial에는 수 대신 operator도 대입할 수 있습니다. 예를 들어 $q(t)=t^2-1$에 $\sigma$를 대입하면 $q(\sigma)=\sigma^2-I$입니다. 이렇게 대입한 결과가 zero operator가 되는 nonzero monic polynomial 중 degree가 가장 작은 것을 **operator minimal polynomial**이라고 합니다. 앞에서 수의 minimal polynomial은 그 수의 거듭제곱 사이의 관계였다면, 여기서는 map의 거듭제곱 사이의 관계입니다. Quadratic의 map $\operatorname{diag}(1,-1)$에서는 이것이 $t^2-1$입니다. 제곱하면 $I$가 되지만, $\sigma-I$와 $\sigma+I$ 어느 것도 zero operator는 아니기 때문입니다.
+Polynomial에는 수 대신 operator도 대입할 수 있습니다. 예를 들어 $t^2-1$에 $\sigma$를 대입하면 $\sigma^2-I$입니다. 이렇게 대입한 결과가 zero operator가 되는 nonzero monic polynomial 중 차수가 가장 작은 $q(t)$를 **operator minimal polynomial**이라고 합니다. 앞에서 수의 minimal polynomial은 그 수의 거듭제곱 사이의 관계였다면, 여기서는 map의 거듭제곱 사이의 관계입니다. Quadratic의 map $\operatorname{diag}(1,-1)$에서는 이것이 $t^2-1$입니다. 제곱하면 $I$가 되지만, $\sigma-I$와 $\sigma+I$ 어느 것도 zero operator는 아니기 때문입니다.
 
 $\sigma^p=I$이므로 operator minimal polynomial은 $t^p-1$을 나눕니다. 이를 보려면 $\sigma$를 대입했을 때 $0$이 되는 polynomial을 $q$로 나누면 됩니다. 나머지에도 $\sigma$를 대입하면 $0$인데 degree는 $q$보다 작으므로, minimality에 따라 나머지 자체가 $0$이어야 합니다. 여기서는
 
@@ -932,7 +979,7 @@ t^p-1=\prod_{j=0}^{p-1}(t-\zeta_p^j).
 \tag{43}
 $$
 
-입니다. Characteristic zero에서는 일차인수가 모두 서로 다릅니다. 서로 다른 일차인수의 곱을 대입했을 때 $0$이 되는 operator는 각 eigenvalue에 해당하는 성분으로 모든 vector를 분해할 수 있습니다. 따라서 $\sigma$는 **$K$ 위에서 diagonalizable**합니다. $K$의 계수로 나타낸 eigenvector들로 basis를 잡으면 matrix가 diagonal이 된다는 뜻입니다. 아래에 따로 접어 둔 성분 분해 계산으로 이 eigenbasis가 존재함을 직접 확인할 수 있습니다. 모든 eigenvalue가 $1$이라면 그 basis에서 $\sigma=I$여야 합니다. 하지만 $\sigma$는 identity가 아니므로 eigenvalue가 $\zeta_p^j\ne1$인 nonzero eigenvector $\beta$가 존재합니다.
+입니다. Characteristic zero에서는 일차인수가 모두 서로 다릅니다. 서로 다른 일차인수의 곱을 대입했을 때 $0$이 되는 operator는 각 eigenvalue에 해당하는 성분으로 모든 vector를 분해할 수 있습니다. 따라서 $\sigma$는 **$K$ 위에서 diagonalizable**합니다. $K$의 계수로 나타낸 eigenvector들로 basis를 잡으면 matrix가 diagonal이 된다는 뜻입니다. 각 성분을 골라내는 연산으로 이 eigenbasis를 직접 구할 수도 있습니다. 모든 eigenvalue가 $1$이라면 그 basis에서 $\sigma=I$여야 합니다. 하지만 $\sigma$는 identity가 아니므로 eigenvalue가 $\zeta_p^j\ne1$인 nonzero eigenvector $\beta$가 존재합니다.
 
 $$
 \begin{gathered}
@@ -976,7 +1023,7 @@ $j=0,\ldots,p-1$에 대해 linear operator $P_j=\frac1p\sum_{k=0}^{p-1}\zeta_p^{
 
 두 label만 서로 바꾸고 나머지는 그대로 두는 permutation을 **transposition**이라고 합니다. $(12)$라면 $1$과 $2$만 바꿉니다. 모든 permutation은 이런 swap들을 합성해서 만들 수 있습니다. 예를 들어 $(123)=(12)(23)$에서 오른쪽 swap부터 적용하면 $1\to2$, $2\to3$, $3\to1$이 됩니다. Swap을 짝수 번 쓰면 **even**, 홀수 번 쓰면 **odd**라고 합니다. 같은 swap을 두 번 끼워 넣을 수 있으므로 사용 횟수 자체는 하나로 정해지지 않습니다. 하지만 짝수인지 홀수인지는 바뀌지 않습니다.
 
-이유는 determinant로 확인할 수 있습니다. 각 label에 basis vector $e_1,\ldots,e_n$을 하나씩 대응시킵니다. **Permutation matrix** $P_\pi$는 $e_i$를 $e_{\pi(i)}$로 보내는 matrix입니다. 각 column에는 같은 basis vector들이 순서만 바뀌어 들어갑니다. $(12)$에서는 $e_1,e_2$에 해당하는 두 column을 바꾸므로 determinant가 $-1$입니다. $(123)$의 처음 세 column은 $e_2,e_3,e_1$이며, 두 번 바꿔 얻을 수 있으므로 determinant는 $+1$입니다. 이 vector들이 가리키는 것은 근에 붙인 번호입니다. 근의 값이나 complex plane에서의 위치와 혼동하기 쉽습니다.
+이유는 determinant로 확인할 수 있습니다. 각 label에 basis vector $e_1,\ldots,e_n$을 하나씩 대응시킵니다. **Permutation matrix** $P_\pi$는 $e_i$를 $e_{\pi(i)}$로 보내는 matrix입니다. 각 column에는 같은 basis vector들이 순서만 바뀌어 들어갑니다. $(12)$에서는 $e_1,e_2$에 해당하는 두 column을 바꾸므로 determinant가 $-1$입니다. $(123)$의 처음 세 column은 $e_2,e_3,e_1$이며, 두 번 바꿔 얻을 수 있으므로 determinant는 $+1$입니다. 이 vector들은 근에 붙인 번호를 나타냅니다. 근의 값이나 복소평면에서의 위치를 나타내지는 않습니다.
 
 Matrix의 곱은 permutation의 합성에 대응하고, 곱의 determinant는 각각의 determinant를 곱한 값입니다. 따라서 같은 permutation을 swap $k$개의 곱으로 어떻게 쓰더라도 $\det P_\pi=(-1)^k$는 같습니다. 이 **sign**으로 even과 odd를 구분합니다. Even permutation들을 모으면 **alternating group** $A_n$이 됩니다. Identity와 even permutation들의 곱, inverse는 모두 determinant가 $+1$이기 때문입니다. 9절의 용어로는 sign map의 kernel, 즉 이 map이 $+1$로 보내는 permutation들의 집합입니다.
 
@@ -1017,9 +1064,11 @@ $$
 
 예를 들어 $(12)$는 $12\mid34$를 그대로 두고 $13\mid24$와 $14\mid23$을 바꿉니다. 네 label을 permutation하면 세 pairing도 함께 바뀌는 것입니다. 이 대응으로 homomorphism $S_4\to S_3$를 얻습니다. 세 pairing을 모두 고정하는 kernel이 바로 double-transposition subgroup $V_4$입니다.
 
-**Resolvent**는 원래 근들을 조합한 값을 근으로 갖는 보조 polynomial입니다. Quartic의 근을 $a,b,c,d$라 하면, 세 pairing에 각각 $ab+cd$, $ac+bd$, $ad+bc$를 대응시킵니다. 세 값을 더하면 $ab+ac+ad+bc+bd+cd$입니다. 이는 $(x-a)(x-b)(x-c)(x-d)$를 전개했을 때의 $x^2$ 계수와 같습니다. 두 개씩 곱한 값의 합과 세 값을 모두 곱한 값도 원래 quartic의 계수로 다시 쓸 수 있으며, 아래 계산에 그 식을 적었습니다. 합과 전체 곱에는 마이너스 부호를 붙이고, 두 개씩 곱한 값의 합은 그대로 쓰면 monic cubic의 나머지 세 계수를 얻습니다. 그 cubic의 근이 바로 세 pairing 값입니다. 네 근을 미리 알아야 resolvent를 만들 수 있는 것은 아닙니다.
+**Resolvent**는 원래 근들을 조합한 값을 근으로 갖는 보조 polynomial입니다. Quartic의 근을 $a,b,c,d$라 하면, 세 pairing에 각각 $ab+cd$, $ac+bd$, $ad+bc$를 대응시킵니다. 세 값을 더하면 $ab+ac+ad+bc+bd+cd$입니다. 이는 $(x-a)(x-b)(x-c)(x-d)$를 전개했을 때의 $x^2$ 계수와 같습니다. 두 개씩 곱한 값의 합과 세 값을 모두 곱한 값도 원래 quartic의 계수로 다시 쓸 수 있습니다. 합과 전체 곱에는 마이너스 부호를 붙이고, 두 개씩 곱한 값의 합은 그대로 쓰면 monic cubic의 나머지 세 계수를 얻습니다. 그 cubic의 근이 바로 세 pairing 값입니다. 네 근을 미리 알아야 resolvent를 만들 수 있는 것은 아닙니다.
 
-이 cubic을 풀면 세 pairing 값을 얻고, 남은 quadratic 단계들에서 각각의 근을 구합니다. 네 근 자체를 바로 구하는 대신, 근들을 두 쌍으로 묶었을 때의 값을 먼저 구하는 것입니다. Quartic 공식에 cubic을 푸는 과정이 포함되는 이유입니다. 특별한 계수에서는 pairing 값이 겹칠 수 있으므로, 언제나 서로 다르다고 가정해서는 안 됩니다.
+이 cubic을 풀어 세 pairing 값을 먼저 구한 뒤, 2차방정식을 풀어 원래 근을 하나씩 구합니다. 4차방정식의 근의 공식에 3차방정식을 푸는 과정이 들어가는 이유입니다.
+
+서로 다른 pairing에서 같은 값이 나올 수도 있을까요? 처음 두 값을 빼 보면 $(ab+cd)-(ac+bd)=(a-d)(b-c)$입니다. 나머지 두 경우도 문자의 순서만 바꾸면 같은 꼴입니다. 네 근이 모두 다르면 어느 차이도 0이 될 수 없습니다. 반대로 중근이 있으면 세 값 중 적어도 두 개가 같습니다.
 
 <details markdown="1">
 <summary>앞서 본 quartic의 resolvent 직접 계산하기</summary>
@@ -1044,7 +1093,7 @@ $a=\sqrt2$, $b=-\sqrt2$, $c=\sqrt3$, $d=-\sqrt3$로 둡니다. 세 pairing에 �
 
 왜 linear factor 하나와 quadratic factor 하나가 나올까요? 이 예에서 $\sigma$와 $\tau$는 각각 $(12)$와 $(34)$로 작용합니다. 두 변환 모두 $12\mid34$는 그대로 두고 $13\mid24$와 $14\mid23$을 맞바꿉니다. 따라서 $y_1$은 모든 변환이 고정하는 유리수이고, 서로 자리를 바꾸는 $y_2,y_3$는 유리수가 아닙니다. 이 두 근이 만드는 $t^2-24$는 $\mathbb Q$ 위에서 irreducible합니다.
 
-Galois group이 $S_4$보다 작다는 사실만으로는 이런 분해를 설명할 수 없습니다. 예를 들어 근이 서로 다른 quartic의 Galois group이 $A_4$이면, $(123)$이 세 pairing을 차례로 순환시킵니다. 세 값이 하나의 orbit을 이루므로 cubic resolvent는 $\mathbb Q$ 위에서 irreducible합니다.
+Galois group이 $S_4$보다 작다고 해서 언제나 이렇게 인수분해되는 건 아닙니다. 예를 들어 근이 서로 다른 유리계수 quartic의 Galois group이 $A_4$라고 합시다. $(123)$을 적용하면 서로 다른 세 pairing 값이 차례로 자리를 바꿉니다. 유리수라면 어느 변환을 적용해도 그대로여야 하므로, 세 값 중 유리수는 없습니다. 그런데 유리수 위에서 3차식을 인수분해할 수 있다면 1차 인수가 있어야 하고, 따라서 유리수인 근도 있어야 합니다. 이 경우에는 그런 근이 없으므로 cubic resolvent가 $\mathbb Q$ 위에서 irreducible합니다.
 
 </details>
 
@@ -1054,7 +1103,7 @@ Galois group이 $S_4$보다 작다는 사실만으로는 이런 분해를 설명
 <div class="galois-figure-mobile">
 <img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-07-derived-series-mobile.svg" alt="Derived series의 각 단계에서 group order를 log scale로 표시했습니다. S3와 S4는 1에 도달하고 S5는 60에서 더 줄어들지 않습니다." width="480" height="600">
 </div>
-*Figure 7. 정수 단계 $j$마다 현재 group의 commutator들이 생성하는 subgroup으로 바꾸고, 남은 원소 수를 점으로 표시했습니다. 세로축은 log scale이므로 같은 높이 차이는 같은 차이가 아니라 같은 비율을 나타냅니다. $S_3$와 $S_4$는 identity만 있는 order $1$에 도달하지만, $S_5$는 원소가 $60$개인 $A_5$에서 더 줄어들지 않습니다.*
+*Figure 6. 각 단계 $j$에서 derived subgroup을 구하고 원소 수를 점으로 표시했습니다. 세로축은 log scale이므로 두 점의 높이 차이가 같으면 원소 수의 비율도 같습니다. $S_3$와 $S_4$는 identity만 있는 order $1$에 도달하지만, $S_5$는 원소가 $60$개인 $A_5$에서 더 줄어들지 않습니다.*
 
 ## 13. $S_5$의 derived series가 identity에 도달하지 못하는 이유
 
@@ -1077,7 +1126,7 @@ $$
 
 $S_3$에서는 commutator들이 세 rotation으로 이루어진 abelian group을 생성했고, 그다음 단계에서 identity만 남았습니다. 반면 $S_5$에서 남은 $60$개의 symmetry로 다시 commutator를 구하면 그 group 전체가 생성됩니다. 단순히 원소 수가 $120$으로 많아서 생기는 문제가 아닙니다.
 
-구체적으로 $g=(12)(34)$, $h=(12)(35)$를 보겠습니다. 둘 다 even이지만 $[g,h]=(345)$라는 3-cycle을 만듭니다. $(345)$는 $3\to4\to5\to3$으로 보내고, 네 연산을 모두 마친 뒤에는 $1,2$를 그대로 둔다는 뜻입니다. 이 계산의 label을 even permutation으로 바꾸면 모든 3-cycle을 얻습니다. 그 3-cycle들을 합성하면 모든 even permutation을 만들 수 있습니다. 이를 $A_5$ 전체를 **생성합니다(generate)**고 합니다. 따라서 $A_5'=A_5$입니다. Identity가 아닌 commutator 하나를 찾는 것보다 강한 결론입니다. Commute하지 않을 뿐 아니라, derived 연산을 반복해도 $60$개 원소가 모두 다시 생성됩니다.
+구체적으로 $g=(12)(34)$, $h=(12)(35)$를 보겠습니다. 둘 다 even이지만 $[g,h]=(345)$라는 3-cycle을 만듭니다. $(345)$는 $3\to4\to5\to3$으로 보내고, 네 연산을 모두 마친 뒤에는 $1,2$를 그대로 둔다는 뜻입니다. 이 계산의 label을 even permutation으로 바꾸면 모든 3-cycle을 얻습니다. 이 3-cycle들을 합성하면 $A_5$의 모든 원소를 만들 수 있습니다. 이때 3-cycle들이 $A_5$를 **generate**한다고 합니다. 따라서 $A_5'=A_5$입니다. Identity가 아닌 commutator 하나를 찾는 것보다 강한 결론입니다. Commute하지 않을 뿐 아니라, derived 연산을 반복해도 $60$개 원소가 모두 다시 생성됩니다.
 
 Derived series가 identity에 도달하지 않으므로 다른 subgroup chain을 골라도 abelian quotient들만으로 identity에 이를 수 없습니다. 따라서 이 group은 solvable하지 않습니다.
 
@@ -1126,7 +1175,7 @@ $$
 <div class="galois-figure-mobile">
 <img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-08-a5-mobile.svg" alt="다섯 label이 commutator의 네 연산을 거치는 경로입니다. 중간 단계에서는 1과 2도 서로 바뀝니다." width="480" height="910">
 </div>
-*Figure 8. 다섯 label에 $h^{-1},g^{-1},h,g$를 차례로 적용한 경로입니다. PC에서는 왼쪽에서 오른쪽으로, 모바일에서는 위에서 아래로 읽습니다. 회색 $1,2$도 중간에는 움직이지만 네 연산을 모두 마치면 원래 위치로 돌아옵니다. 색칠한 세 label은 $(345)$를 이룹니다. 이 cycle과 그 conjugate들이 $A_5$ 전체를 생성하므로 $A_5'=A_5$입니다.*
+*Figure 7. 다섯 label에 $h^{-1},g^{-1},h,g$를 차례로 적용합니다. PC에서는 왼쪽에서 오른쪽으로, 모바일에서는 위에서 아래로 읽습니다. 회색으로 표시한 $1,2$는 매번 자리를 맞바꾸므로 두 번째와 네 번째 연산이 끝나면 원래 자리로 돌아옵니다. 나머지 세 label은 cycle $(345)$를 이룹니다. 이 cycle과 그 conjugate들이 $A_5$ 전체를 생성하므로 $A_5'=A_5$입니다.*
 
 ### Group 계산을 코드로 구현하기
 
@@ -1202,14 +1251,23 @@ for n, expected in [(3, [6, 3, 1]), (4, [24, 12, 4, 1]),
 
 </details>
 
+$C_5$, $S_3$, $S_4$, $A_5$, $S_5$ 중 하나를 고르세요. **다음 derived subgroup 구하기**를 누르기 전에 원소가 마지막에 하나만 남을지 예상해 보세요. 특히 $S_4$와 $S_5$의 마지막 두 단계에서 원소 수가 어떻게 달라지는지 비교해 보세요.
+
 {% include interactive/article-lab.html id="galois-derived" %}
 
-$C_5$, $S_3$, $S_4$, $A_5$, $S_5$를 차례로 선택하고, 각 계산이 identity에 도달할지 먼저 예상해 보세요. $C_5$는 abelian입니다. $S_3$와 $S_4$는 nonabelian이지만 solvable하고, $A_5$와 $S_5$는 nonsolvable합니다. 다음 subgroup은 항상 이전 group에 포함되므로, 두 단계의 order가 같으면 subgroup 자체도 같습니다. Order가 $1$에 도달하면 solvable하고, $60$에서 더 줄지 않으면 그렇지 않습니다.
+<details markdown="1">
+<summary>원소 수가 두 번 연속 같으면 왜 계산을 멈춰도 될까요?</summary>
+
+각 단계에서 구한 derived subgroup은 항상 직전의 group에 포함됩니다. 따라서 원소 수까지 같다면 두 group은 같습니다. 이후에도 같은 연산을 반복하므로 결과는 더 이상 달라지지 않습니다.
+
+$C_5$는 abelian group이라서 한 단계 만에 원소가 하나만 남습니다. $S_3$와 $S_4$는 nonabelian group이지만 몇 단계 더 거치면 역시 원소가 하나만 남으므로 둘 다 solvable합니다. 반면 $S_5$의 derived subgroup은 원소가 $60$개인 $A_5$입니다. 여기서 한 번 더 계산해도 $A_5$가 나옵니다. 따라서 $A_5$와 $S_5$는 모두 nonsolvable group입니다.
+
+</details>
 
 ## 14. Galois group이 S₅인 5차방정식
 {: id="14-galois-group이-s_5인-5차방정식-하나" }
 
-$S_5$가 nonsolvable이라는 사실만으로는 5차방정식의 근의 공식이 없다고 결론 내릴 수 없습니다. Galois group이 실제로 $S_5$인 5차방정식도 있어야 합니다. 다음 polynomial이 그 예입니다.
+$S_5$가 solvable group이 아니라는 사실만으로는 모든 5차방정식에 통하는 근의 공식이 없다고 결론 내릴 수 없습니다. 실제로 Galois group이 solvable하지 않은 5차방정식을 하나 찾으면 충분합니다. 다음 예에서는 Galois group이 $S_5$ 전체입니다.
 
 $$
 f(x)=x^5-5x+1.
@@ -1240,7 +1298,7 @@ $$
 이 변수 치환은 되돌릴 수 있습니다. $f(x)$가 두 factor의 곱으로 나뉜다면, 각 factor에 $x-1$을 대입해 $f(x-1)$도 같은 방식으로 나눌 수 있습니다. 반대 방향은 $x+1$을 대입하면 됩니다. 따라서 $f$ 역시 $\mathbb Q$ 위에서 irreducible합니다.
 
 <details markdown="1">
-<summary>Modulo 5 계산으로 Eisenstein's criterion 증명하기</summary>
+<summary>Modulo 5 계산으로 이 다항식이 irreducible한 이유 확인하기</summary>
 
 **Modulo $5$** 계산은 수를 $5$로 나눈 나머지만 남기고, 이를 $0,1,2,3,4$ 중 하나로 나타내는 계산입니다. 예를 들어 $7$은 $2$, $-1$은 $4$, $-5$는 $0$이 됩니다. 따라서 $3+4$의 결과는 $2$, $2\cdot3$의 결과는 $1$입니다. $7\equiv2\pmod5$는 두 수의 나머지가 같다는 표기입니다. 이 다섯 나머지가 이루는 finite field가 $\mathbb F_5$입니다. $1,2,3,4$의 inverse가 각각 $1,3,2,4$이므로 $0$이 아닌 값으로 나누는 것도 가능합니다.
 
@@ -1274,10 +1332,10 @@ Primitive integer polynomial 두 개를 곱한 결과도 primitive입니다. 그
 
 </details>
 
-### 14.2 실근 세 개와 nonreal conjugate pair 하나
+### 14.2 실근 세 개와 서로 켤레인 두 허근
 {: id="142-실근-세-개와-실수가-아닌-conjugate-pair-하나" }
 
-실근이 몇 개인지 알면 complex conjugation이 다섯 label에 어떻게 작용하는지도 알 수 있습니다. 근의 정확한 식은 필요하지 않고, 증가와 감소가 바뀌는 turning point만 찾으면 됩니다. Derivative는
+Complex conjugation이 근을 몇 쌍이나 맞바꾸는지 알아내려면 실근이 몇 개인지만 세면 됩니다. 방정식을 직접 풀 필요는 없습니다. 먼저 함수가 어느 구간에서 증가하고 감소하는지 확인한 다음, 두 turning point와 그래프 양 끝에서 함수값의 부호를 비교해 봅시다. Derivative는
 
 $$
 f'(x)=5(x^4-1).
@@ -1303,7 +1361,7 @@ Separability에 의해 repeated root가 없으므로, 나머지 두 근은 하�
 <div class="galois-figure-mobile">
 <img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-09-quintic-mobile.svg" alt="Quintic의 그래프와 complex plane 위의 근을 함께 표시했습니다. Conjugation은 실수가 아닌 근 한 쌍만 맞바꿉니다." width="480" height="940">
 </div>
-*Figure 9. 함수 graph에는 세 교점과 critical value $f(-1)=5$, $f(1)=-3$을, complex plane에는 다섯 근을 모두 표시했습니다. Conjugation은 세 실근을 그대로 두고 $z,\bar z$만 서로 바꾸므로 transposition 하나로 나타납니다. 실근이 정확히 세 개라는 사실은 derivative의 부호로 확인합니다.*
+*Figure 8. Derivative의 부호가 바뀌는 두 지점에서 $f(-1)=5$, $f(1)=-3$입니다. 그래프의 왼쪽 끝에서는 함수값이 음수이고 오른쪽 끝에서는 양수입니다. 따라서 함수가 증가하거나 감소하는 세 구간에서 각각 한 번씩만 $x$축을 지납니다. 복소평면에서 complex conjugation을 적용하면 세 실근은 그대로이고 $z,\bar z$만 서로 바뀝니다. 따라서 이 변환은 transposition 하나에 해당합니다.*
 
 ### 14.3 Transitivity와 transposition으로 S₅ 판정하기
 {: id="143-irreducible-polynomial의-근에는-group이-transitively-작용한다" }
@@ -1391,7 +1449,7 @@ $$
 
 </details>
 
-그렇다고 모든 5차방정식을 radical로 풀 수 없다는 뜻은 아닙니다. 예를 들어
+그렇다고 모든 5차방정식이 radical로 풀리지 않는 건 아닙니다. 처음에 비교했던 $x^5-2=0$의 근은 다음과 같습니다.
 
 $$
 \begin{gathered}
@@ -1403,7 +1461,28 @@ k=0,\ldots,4.
 \tag{61}
 $$
 
-입니다. $\zeta_5$는 primitive fifth root of unity이며, $1$의 fifth root를 구할 때 허용되는 선택 중 하나입니다. 여기서 primitive는 $1,\zeta_5,\zeta_5^2,\zeta_5^3,\zeta_5^4$가 모두 다르고, 다섯 번째 거듭제곱에서야 $1$로 돌아온다는 뜻입니다. 따라서 위의 근들은 모두 radical expression입니다. $\mathbb Q$ 위의 splitting field는 order가 $20$인 solvable Galois group을 갖습니다. 이 group은 $C_5$가 아닙니다. $\zeta_5$를 먼저 추가한 뒤에 남는 degree-five 단계가 cyclic입니다.
+$\zeta_5$는 primitive fifth root of unity입니다. $1$의 다섯제곱근 중에서 $1,\zeta_5,\zeta_5^2,\zeta_5^3,\zeta_5^4$가 모두 다르도록 고른 수입니다. 다섯 번 곱해야 처음으로 $1$로 돌아옵니다. $\zeta_5$ 자체도 허용된 연산으로 구할 수 있으므로 다섯 근 모두 radical로 표현할 수 있습니다. 그림에서는 $\zeta_5=e^{2\pi i/5}$로 잡았습니다. 단위원 위에서 양의 실수축을 출발해 반시계 방향으로 돌 때 처음 만나는 1의 다섯제곱근입니다.
+
+<div class="galois-figure-desktop">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-06-radical-tower.svg" alt="복소평면에서 x⁵−2의 한 근을 72도씩 회전시키면 다섯 근을 모두 거쳐 처음 위치로 돌아옵니다." width="960" height="560">
+</div>
+<div class="galois-figure-mobile">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-06-radical-tower-mobile.svg" alt="복소평면에서 x⁵−2의 한 근을 72도씩 회전시키면 다섯 근을 모두 거쳐 처음 위치로 돌아옵니다." width="480" height="650">
+</div>
+*Figure 9. $K=\mathbb Q(\zeta_5)$, $\beta=\sqrt[5]2$일 때 $K(\beta)/K$의 degree는 $5$입니다. Automorphism $\sigma$는 $K$를 고정하고 $\beta$를 $\zeta_5\beta$로 보냅니다. 다섯 근 위에서 이 작용은 $72^\circ$ 회전으로 나타나며 $C_5$를 생성합니다.*
+
+Figure 5에서 세 근이 $120^\circ$씩 회전했다면, Figure 9에서는 다섯 근이 $72^\circ$씩 회전합니다. 다만 이 다섯 가지 회전은 $\zeta_5$까지 고정한 경우에만 전체 group이 됩니다. 유리수만 고정하면 $\zeta_5$를 네 가지 primitive fifth root of unity 중 어디로든 보낼 수 있습니다. 어느 것을 고르든 실수인 다섯제곱근을 보낼 곳은 다섯 군데입니다. 따라서 가능한 permutation은 $4\cdot5=20$개입니다. 다섯 근을 배열하는 $5!=120$가지 중 일부입니다. 전체 group은 solvable하지만 $C_5$보다 큽니다.
+
+| $\mathbb Q$ 위에서 비교 | $x^5-2$ | $x^5-5x+1$ |
+|---|---|---|
+| 서로 다른 근 | 5개 | 5개 |
+| 가능한 permutation | 20개 | 120개 |
+| Galois group | Solvable | $S_5$, nonsolvable |
+| Radical로 표현 | 가능 | 불가능 |
+| 근삿값 계산 | 가능 | 가능 |
+{: .article-example-table }
+
+$x^5-5x+1$이 radical로 풀리지 않는 이유는 근이 다섯 개여서가 아닙니다. Commutator를 이용해 derived subgroup을 계속 구해도 $A_5$가 그대로 남기 때문입니다.
 
 <details markdown="1">
 <summary>Radical로 풀리는 이 quintic의 group order가 20인 이유</summary>
@@ -1423,9 +1502,9 @@ $\zeta_5$를 고정하는 subgroup의 order는 $20/4=5$입니다. 이 subgroup�
 
 (53)의 세 실근은 $[-3,-1]$, $[-1,1]$, $[1,3]$에 각각 들어 있습니다. 세 구간 모두 양 끝점이 유리수이고, 두 끝점에서 함수값의 부호가 다릅니다. **Bisection**은 이 부호 차이를 유지하면서 구간의 폭을 매번 절반으로 줄입니다. 함수가 연속이므로 매번 남겨 둔 구간 안에 근이 있습니다.
 
-가운데 구간에서 $f(-1)=5$, $f(1)=-3$입니다. Midpoint $0$에서는 $f(0)=1$이므로 두 끝점에서 함수값의 부호가 다른 구간 $[0,1]$을 남깁니다. 다음 midpoint $1/2$에서는 $f(1/2)=-47/32$이므로 이번에는 $[0,1/2]$을 남깁니다. 이렇게 구간의 길이를 줄이면 근의 위치를 더 정확히 알 수 있습니다. 다만 이 계산으로 근의 radical expression을 얻을 수는 없습니다.
+가운데 구간에서 $f(-1)=5$, $f(1)=-3$입니다. 중점 $0$에서는 $f(0)=1$이므로 두 끝점에서 함수값의 부호가 다른 구간 $[0,1]$을 남깁니다. 다음 중점 $1/2$에서는 $f(1/2)=-47/32$이므로 이번에는 $[0,1/2]$을 남깁니다. 이렇게 구간의 길이를 줄이면 근의 위치를 더 정확히 알 수 있습니다. 다만 이 계산으로 근의 radical expression을 얻을 수는 없습니다.
 
-여기서 “정확하다”는 말을 구분해서 쓸 필요가 있습니다. 근을 “$[0,1/2]$ 안에 있는 $x^5-5x+1$의 유일한 zero”라고 지정할 수 있고, 유리수 계산만으로 그 근을 포함하는 구간의 길이를 원하는 만큼 줄일 수도 있습니다. 둘 다 정확한 수학적 설명이지만 finite radical expression은 아닙니다. Bisection을 유한 번 실행해 얻는 값은 일반적으로 근 자체가 아니라 오차가 보장된 유리수 근삿값입니다.
+“$[0,1/2]$ 안에 있는 $x^5-5x+1$의 유일한 실근”이라고 하면 어느 근인지 정확히 지정할 수 있습니다. 또 유리수 계산만으로 그 근을 포함하는 구간의 길이를 원하는 만큼 줄일 수 있습니다. 하지만 어느 쪽도 그 근을 유한한 radical expression으로 나타낸 것은 아닙니다. Bisection을 유한 번 반복하면 일반적으로 근 자체가 아니라 오차의 상한을 아는 유리수 근삿값을 얻습니다.
 
 <details markdown="1">
 <summary>유리수로 정확히 계산하는 코드와 오차 보장</summary>
@@ -1441,9 +1520,9 @@ W_k=\frac{W}{2^k},\\
 \tag{62}
 $$
 
-입니다. 이 세 구간에서는 함수가 한 방향으로만 변하므로 근이 하나씩만 존재합니다. 아래 코드는 끝점을 자릿수가 제한된 floating-point 근삿값이 아니라 정확한 유리수로 계산합니다. 따라서 부호 판정과 구간 폭의 bound에는 roundoff, 즉 정해진 자릿수까지만 수를 저장하면서 생기는 오차가 들어가지 않습니다.
+입니다. 이 세 구간에서는 함수가 한 방향으로만 변하므로 근이 하나씩만 존재합니다. 아래 코드는 끝점을 자릿수가 제한된 floating-point 근삿값이 아니라 정확한 유리수로 계산합니다. 따라서 부호 판정과 구간의 폭으로 계산한 오차 상한에는 반올림 오차가 섞이지 않습니다.
 
-출력하는 오차 bound는 exact midpoint가 아니라 소수점 아래 12자리로 표시한 값에 대한 것입니다. 표시값과 midpoint 사이의 차이를 구간 폭의 절반에 더한 뒤, $10^{-15}$ 단위로 올림합니다.
+출력하는 오차 상한은 정확한 중점 자체가 아니라 소수점 아래 12자리로 표시한 근삿값에 적용됩니다. 표시한 값과 정확한 중점의 차이를 구간 폭의 절반에 더한 뒤, $10^{-15}$ 단위로 올림합니다.
 
 ```python
 from fractions import Fraction
@@ -1491,7 +1570,9 @@ for bracket in [(-3, -1), (-1, 1), (1, 3)]:
 
 {% include interactive/article-lab.html id="galois-quintic" %}
 
-각 단계를 실행하기 전에 midpoint에서의 부호를 보고 어느 쪽 절반이 남을지 예상한 뒤, 구간 폭을 확인해 보세요. $x^5-2$를 선택해도 같은 알고리즘이 수렴합니다. Radical로 풀리는지와 관계없이 근삿값을 구할 수 있으며, 수치 계산의 수렴 여부로 radical solvability를 판정할 수는 없습니다. Residual $\lvert f(x)\rvert$가 작다는 것은 함수값이 $0$에 가깝다는 뜻이지, 그 자체로 $x$의 오차를 보장하지는 않습니다. 여기서는 부호가 다른 두 끝점으로 근을 포함하는 구간을 유지하기 때문에 오차를 보장할 수 있습니다.
+‘가운데 실근’을 선택해 보세요. 양 끝점과 중점에서 함수값의 부호를 보고 어느 쪽을 남겨야 할지 예상한 뒤, ‘한 번 이등분’과 ‘20번 이등분’을 차례로 눌러 보세요. 위 그래프는 처음 구간을 그대로 보여 줍니다. 아래 그래프는 마지막으로 이등분하기 직전의 구간을 확대한 것입니다. 세로 점선은 이 구간을 둘로 나눈 중점 $m$을 가리킵니다. 그 아래 막대에서 빗금을 친 쪽은 버린 구간입니다. 빨간 점은 남긴 구간의 중점으로, 새로 구한 근삿값입니다.
+
+$x^5-2$를 선택해도 같은 방법으로 근삿값을 구할 수 있습니다. Bisection이 수렴하는지만 보고 radical로 풀리는지 판단할 수는 없습니다. 화면에 표시되는 residual은 현재 중점에서의 함수값으로, 부호도 함께 표시합니다. 절댓값 $\lvert f(x)\rvert$가 작다는 건 함수값이 $0$에 가깝다는 뜻이지, 그 자체로 $x$의 오차를 보장하지는 않습니다. 정확한 계산에서는 근을 포함하는 구간의 폭으로 오차의 상한을 구합니다. 브라우저에서는 반올림 오차가 있는 floating-point 연산을 쓰고, 위의 Python 코드에서는 분수를 사용해 정확히 계산합니다.
 
 <details markdown="1">
 <summary>선택 사항: SymPy로 Galois group과 근삿값 계산하기</summary>
@@ -1520,24 +1601,24 @@ Library에서 permutation의 곱을 정의하는 순서는 앞의 `compose`와 �
 ## 17. 연습문제: radical로 풀 수 있는지 판단하기
 {: id="17-연습문제-어떤-조건이-radical-표현을-가로막는가" }
 
-연습문제를 풀 때는 유한한 공식으로 값을 구하는 일과 근삿값을 계속 개선하는 일을 구분해 보세요. Linear combination을 보존한다고 곱셈까지 보존하지는 않습니다. Nonabelian이라는 사실만으로 derived series가 identity에 도달할 수 없다고 단정할 수도 없습니다. Field와 subgroup을 연결할 때는 더 많은 수를 고정할수록 허용하는 automorphism의 범위가 좁아진다는 점을 떠올리세요. 새 정리나 symbolic-algebra package는 필요하지 않습니다.
+연습문제를 풀 때는 유한한 공식으로 값을 구하는 일과 근삿값을 계속 개선하는 일을 구분해 보세요. Linear combination을 보존한다고 곱셈까지 보존하지는 않습니다. Nonabelian이라는 사실만으로 derived series가 identity에 도달할 수 없다고 단정할 수도 없습니다. Field와 subgroup을 연결할 때는 더 많은 수를 고정할수록 허용되는 automorphism의 수가 줄어들거나 그대로라는 점을 떠올리세요.
 
 <details markdown="1">
 <summary>문제 그림 한눈에 보기</summary>
 
 <div class="galois-figure-desktop">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-10-exercises.svg" alt="연습문제에 사용할 radical expression tree, 좌표 변환, 두 근의 교환, field chain, derived series의 원소 수를 모았습니다." width="960" height="1180">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-10-exercises.svg" alt="다섯 문제에 쓰이는 radical expression tree, 좌표 변환, 두 쌍의 근을 맞바꾸는 방법, field의 포함 관계, derived series에서 단계별로 남는 원소 수입니다." width="960" height="1180">
 </div>
 <div class="galois-figure-mobile">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-10-exercises-mobile.svg" alt="연습문제에 사용할 radical expression tree, 좌표 변환, 두 근의 교환, field chain, derived series의 원소 수를 모았습니다." width="480" height="1740">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-10-25-galois-from-scratch/fig-10-exercises-mobile.svg" alt="다섯 문제에 쓰이는 radical expression tree, 좌표 변환, 두 쌍의 근을 맞바꾸는 방법, field의 포함 관계, derived series에서 단계별로 남는 원소 수입니다." width="480" height="1740">
 </div>
-*Figure 10. 다섯 interactive 문제에 주어진 조건을 모았습니다. 2번의 좌표는 basis $(1,\sqrt2)$에 대한 유리수 계수이고, 3번에서는 $2,3$을 고정합니다. 4번에는 $\sigma$와 field $E$를, 마지막 panel에는 derived subgroup의 원소 수를 표시했습니다.*
+*Figure 10. 1번은 $2$와 $3$으로 $\sqrt{2+\sqrt3}$을 만드는 과정입니다. 2번의 좌표는 basis $(1,\sqrt2)$에 대한 유리수 계수입니다. 3번처럼 근을 맞바꿔도 각각의 제곱이 $2,3$으로 유지되는지 확인해 보세요. 4번에는 $\sigma$와 field $E$를, 5번에는 단계별로 구한 derived subgroup의 원소 수를 표시했습니다.*
 
 </details>
 
 {% include interactive/article-lab.html id="galois-quiz" %}
 
-다섯 문제로 radical expression과 근사 계산의 차이, linearity와 multiplicativity의 차이, 근의 permutation이 automorphism이 되는 조건, field와 subgroup 사이의 반대 포함관계, nonabelian과 nonsolvable의 차이를 확인할 수 있습니다. 보기를 고르면 맞거나 틀린 이유가 나옵니다. 이전/다음 문제로 이동해도 선택한 답은 유지되며, Reset을 누르면 모두 초기화됩니다.
+보기를 고르면 그 답이 맞거나 틀린 이유가 나옵니다. ‘이전 문제’나 ‘다음 문제’를 눌러도 선택한 답은 유지됩니다. ‘초기값으로’를 누르면 선택한 답이 모두 지워지고 힌트가 닫힙니다.
 
 ### Coding exercise: generator로 만든 group의 solvability 판정하기
 {: id="coding-exercise-generator-목록과-generated-group은-다르다" }
@@ -1550,7 +1631,7 @@ Library에서 permutation의 곱을 정의하는 순서는 앞의 `compose`와 �
 
 13절의 `group_closure`와 `derived_subgroup`을 사용하면 되며, 두 함수를 다시 구현할 필요는 없습니다. `group`은 permutation tuple들을 담은 Python set입니다. 따라서 `len(group)`은 원소 수이고, `next_group == group`은 원소 수만이 아니라 실제 집합이 같은지 비교합니다. Generator 목록이 비어 있어도 closure에는 identity가 들어갑니다. 이 경우에는 loop를 건너뛰고 `True`를 반환합니다.
 
-Starter code의 TODO 두 곳에는 다음 subgroup을 구하는 함수와, identity가 아닌 group에서 더는 줄어들지 않을 때 반환할 값을 넣으면 됩니다. 아직 완성하지 않은 연습용 코드이므로 TODO를 채우기 전에 호출하면 `NotImplementedError`가 발생합니다.
+Starter code의 TODO 두 곳에는 다음 subgroup을 구하는 함수와, identity가 아닌 group에서 더는 줄어들지 않을 때 반환할 값을 넣으면 됩니다. TODO를 채우기 전에 identity 이외의 원소를 생성하는 입력으로 함수를 호출하면 `NotImplementedError`가 발생합니다.
 
 ```python
 def generated_solvable(generators, n):
@@ -1601,7 +1682,8 @@ def test_solvability(candidate):
 
 assert test_solvability(reference_generated_solvable) == 7
 print("Reference solution: 7/7 cases")
-# After completing the starter, run: test_solvability(generated_solvable)
+# After completing the starter, uncomment the next line:
+# test_solvability(generated_solvable)
 ```
 
 Derived subgroup은 현재 group에 포함됩니다. 그보다 작은 **proper subgroup**이면 원소 수가 줄어들고, 그렇지 않으면 현재 group과 같으므로 이후에도 바뀌지 않습니다. Order는 양의 정수이므로 이 loop는 결국 order $1$에 도달하거나 identity가 아닌 fixed point에서 멈춥니다.

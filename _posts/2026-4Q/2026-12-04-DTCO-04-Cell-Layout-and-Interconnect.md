@@ -29,9 +29,9 @@ published: true
 
 A memory controller has a line called *write request*. A low voltage on this line tells the memory to write. Until now, an inverter has taken care of it: raise the data signal and the request goes low. Now we need an enable signal. During reset, even a high data signal must not trigger a write.
 
-We can replace the inverter with a two-input NAND. If enable is low, the output is high regardless of data. If enable is high, the output is the inverse of data, just as before. In ordinary static CMOS the change takes us from two transistors to four. The circuit designer wants to know: **will the replacement fit where the inverter used to be, and can it still drive the same wire in time?**
+We can replace the inverter with a two-input NAND. If enable is low, the output is high regardless of data. If enable is high, the output is the inverse of data, just as before. In ordinary static CMOS the change takes us from two transistors to four. **Can we put the NAND in the old slot and keep the wires? When we release the write request, which route should we test first?**
 
-A **standard cell** is a reusable circuit with a ready-made layout. Picture a row divided into slots called **placement sites**. A cell can occupy several adjacent sites. The heights of neighboring cells normally match, and their power rails line up. The **placer** chooses a position and orientation for each copy of a cell. Two cells with the same outline may fit in exactly the same slots.
+A **standard cell** is a reusable circuit with a ready-made layout. Picture a row divided into slots called **placement sites**. A cell can occupy several adjacent sites. The heights of neighboring cells normally match, and their power rails line up. The **placer** chooses a position and orientation for each copy of a cell. Two cells with the same outline may fit in the same slots. Check the allowed orientation and rail alignment before counting on it.
 
 Now imagine leaving the wires in place and exchanging the two cells. Does each wire still meet the right terminal, or **pin**? The **router**, which connects the pins, needs to know more than the outline.
 
@@ -95,6 +95,10 @@ Sharing diffusion at X saves space; swapping the signals on A and B changes how 
 Open the inverter LEF linked above and search for `PIN A`. Under `PORT`, `LAYER li1` selects the local interconnect layer. The four numbers following `RECT` specify the lower-left and upper-right corners. They are **not** an origin followed by width and height. On this layer the width of A is 0.650 − 0.320 = 0.330 µm. Its height is 1.315 − 1.075 = 0.240 µm. These measurements describe a patch of conductor accessible from outside the cell, not the MOSFET's channel dimensions.
 
 Try tracing `PIN Y` the same way. Its port has three rectangles. At the narrow waist of the shape fewer horizontal positions are available for a connection than at the top. Drawing a single bounding box around the three would invent access to metal that isn't there.
+
+Now find `VGND` and `VPWR` in **both** cell files. Select the `met1` rectangles, not the smaller shapes on `li1`. The ground rail extends from −0.240 to 0.240 µm in y, the supply rail from 2.480 to 2.960 µm. Their centerlines lie on the cell boundaries at 0 and 2.720 µm. With the same orientation the rails line up even though the signal pins differ.
+
+The [SKY130 HD technology LEF](https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/e678204a75ca9935bc466dc7c4488b853e5e019f/flow/platforms/sky130hd/lef/sky130_fd_sc_hd.tlef) answers two different questions. Under `SITE unithd`, a width of 0.46 µm means the cell uses $1.38/0.46=3$ sites. Under `LAYER met1`, horizontal tracks have a pitch of 0.34 µm. The height spans $2.72/0.34=8$ pitch intervals. That does not give us eight free signal wires: the supply rails already occupy part of that layer.
 
 In the experiment, the square represents a hypothetical connection footprint. To reuse a connection, the square must fit entirely inside the old input pin and, at the same coordinates, entirely inside one of the new input pins. We are testing containment, not applying the process's via rules. Keep the side at 0.08 µm and move the center from 0.350 to 0.375 and then 0.450 µm. At which position can the old connection survive the replacement?
 
@@ -270,6 +274,8 @@ Consider the wire from Y to the memory input. Suppose the direct route is 100 µ
 
 The request is **active low**: a falling edge asserts it, and a rising edge releases it. The circuit below models the rising edge on the direct route. A falling edge would discharge the line through the pull-down network, whose resistance can differ from that of the pull-up network.
 
+{% include dtco/diagram.html unit="13" panel="4" %}
+
 We call the circuit at Y the **driver** and the input at the far end the **receiver**. At a 5 fF input, a 1 V increase requires 5 fC of charge in this model. The wire and the surrounding conductors also form a capacitor. After a full 1 V rise, the driver has supplied 25 fC in all. A single 25 fF capacitor connected to Y would give exactly the right total charge. But does getting the charge right also get the arrival time right?
 
 Imagine cutting the wire halfway along. Current charging the near half never has to cross the cut. Current charging the receiver always does. Replacing the wire by a capacitor deletes the resistance at the cut **and** every other resistance between Y and the receiver.
@@ -283,6 +289,10 @@ Start at the device. The **front end of line** (FEOL) forms the transistors. The
 Suppose an on-state measurement includes a 40 Ω drain contact. Fitting the entire measured resistance into a transistor model and then adding a second 40 Ω from the layout would count the same voltage drop twice. Put the model boundary on one side of the contact and assign the resistance accordingly. Do the same for gate overlap and the electric fields that fringe from a gate toward nearby conductors.
 
 Device simulation can include selected contacts and conductors. **Parasitic extraction** (PEX) estimates resistance and capacitance from layout and material information, often using rules calibrated against an electromagnetic field solver. [OpenRCX](https://openroad.readthedocs.io/en/latest/main/openroad/rcx/README.html) uses geometry and nearby wires to estimate grounded and coupling capacitance and wire resistance. Check which shapes each model includes before joining the networks.
+
+{% include dtco/diagram.html unit="13" panel="5" %}
+
+Suppose a TCAD simulation includes the contact up to terminal T. A compact model fitted directly to that terminal includes the drop. If the model instead ends at B, remove the contact drop from the fitting target and include it in the extracted network. For a lumped contact at 100 µA, the two descriptions must each account for $100\,\mu\mathrm A\times40\,\Omega=4\,\mathrm{mV}$, once.
 
 ### Why the same resistance matters more near the driver
 
@@ -365,6 +375,17 @@ Run the direct route at 100 µm with the original 400 Ω driver and 2 Ω/µm wir
 
 At 120 µm the load is 29 fF. Before the driver change, the first bar has two segments: 11.60 ps from the driver (blue) and 4.08 ps from the wire (orange). Reducing the driver resistance lowers only the blue segment to 9.28 ps. The total is **13.36 ps**. Even with the faster driver the moment still exceeds the original 13 ps by 0.36 ps.
 
+Compare the same two NANDs at a footprint limit of 27,648 nm². Keep four columns, the receiver, voltage and ideal step fixed. Assume the stronger device reduces the pull-up resistance from 400 to 320 Ω, with all other cell parasitics unchanged. These resistances are inputs, not predictions from the sheet widths.
+
+| Release test | Six tracks | Five tracks |
+|:--|--:|--:|
+| Area (nm²) | 27,648 | 23,040 |
+| Moment with just the 5 fF receiver (ps) | 2.00 | 1.60 |
+| Accessible route (µm) | 100 | 120 |
+| Routed moment (ps) | 13.00 | 13.36 |
+
+The smaller cell wins on its own and loses after routing. The detour is a separate layout assumption. If no legal route reaches Y, reject that layout even before comparing delays.
+
 To match the original moment, the driver may contribute at most 8.92 ps. Divide by 29 fF: its resistance must be no more than about 307.6 Ω. Alternatively, leave the driver at 320 Ω and try 115 µm. We get 12.755 ps. Saving just 5 µm recovers more than the remaining deficit.
 
 Reset the experiment. The lower plot asks a different question at **each fixed length**: would it help more to reduce the driver resistance or the wire resistance by 20%? Look at 100 µm, then 600 µm. The wire itself becomes the larger opportunity because its capacitance and resistance both grow with length.
@@ -431,4 +452,62 @@ The wire contributes 23 fF and the receiver 5 fF. At the driver end the via adds
 
 </details>
 
-We have compared two routes for the rising edge that ends a write request. The falling edge that starts it uses the NAND's NMOS pair instead of the PMOS pull-up, so it needs its own driver model. A smaller moment does not guarantee an earlier crossing of a particular threshold. It also does not tell us how sharply the signal changes at that crossing. How can we predict the delay of the **next** gate without simulating every transistor in the block?
+**Test the via next to the receiver first.** Now check the criterion that actually matters to the next gate: when does the far end cross half supply? Split each wire into 32 equal resistors and place half of each section's capacitance at each end. The ranking reverses.
+
+| Release at the receiver | Moment (ps) | 50% crossing (ps) |
+|:--|--:|--:|
+| Original 100 µm | 13.000 | 9.288 |
+| 115 µm, via at driver | 13.875 | 9.970 |
+| 115 µm, via at receiver | 12.955 | 9.383 |
+
+The via near the receiver is still the better of the two new routes, but **both cross later than the original**. The area between the step and the waveform can shrink even as the halfway point moves to the right.
+
+<details markdown="1">
+<summary>Reproduce the reversal and check the section count</summary>
+
+Let $u$ be the vector of normalized voltage deficits, initially 1 at every node. With diagonal capacitance matrix $C$ and conductance matrix $G$, current balance gives $C\dot u=-Gu$. Each resistor contributes its conductance to the diagonal at each unknown end and its negative to the off-diagonal pair between unknowns. Scaling the deficits by $\sqrt{C}$ gives a symmetric matrix $C^{-1/2}GC^{-1/2}$. Its eigenvalues are the decay rates. The receiver deficit is the sum of the decaying exponentials weighted by `w`. Integrate each exponential to get the moment, or bisect the time interval to locate the half crossing.
+
+```python
+import numpy as np
+
+def line_response(length, rd, n, via=0):
+    r = np.r_[rd/1000, np.full(n, 0.002*length/n)]  # kΩ
+    c = np.full(n+1, 0.2*length/n)  # fF
+    c[[0, -1]] /= 2
+    if via:
+        r = np.append(r, via / 1000)
+        c = np.append(c, 5)
+    else:
+        c[-1] += 5
+    g = 1 / r
+    G = np.diag(g) + np.diag(np.r_[g[1:], 0])
+    G -= np.diag(g[1:], 1) + np.diag(g[1:], -1)
+    rate, q = np.linalg.eigh(G / np.sqrt(np.outer(c, c)))
+    w = q[-1] * (q.T @ np.sqrt(c)) / np.sqrt(c[-1])
+    lo, hi = 0.0, 100.0
+    assert w @ np.exp(-rate*hi) < 0.5
+    for _ in range(50):
+        t = (lo + hi) / 2
+        if w @ np.exp(-rate*t) > 0.5:
+            lo = t
+        else:
+            hi = t
+    return w @ (1/rate), t
+
+for n in (4, 16, 32):
+    for length, rd, via in [(100,400,0), (120,320,0), (115,360,0), (115,320,40)]:
+        moment, t50 = line_response(length, rd, n, via)
+        if length == 100:
+            reference = moment, t50
+        if via:
+            assert moment < reference[0] and t50 > reference[1]
+        print(n, length, rd, via, round(moment, 5), round(t50, 5))
+```
+
+A driver-side via adds to the 320 Ω driver. A receiver-side via needs a separate node before the 5 fF load. Going from 16 to 32 sections changes each crossing by less than 0.001 ps. This checks discretization within the linear model, not the transistor current.
+
+Try a **separate assumption** for assertion. Start with the line charged and switch the source to ground. In a linear circuit the remaining voltage falls like the deficit in the rising calculation. Suppose the two NMOS devices together present 500 Ω in the original cell and 400 Ω in the smaller one. With 32 sections, `line_response(100, 500, 32)` gives a 50% crossing at 11.023 ps. For the smaller cell, `line_response(115, 400, 32, 40)` gives 10.939 ps with the via near the receiver. Under this assumption the smaller cell would assert earlier but release later.
+
+</details>
+
+For the actual falling edge that **starts** the write, we still need the current through the two series NMOS devices and the input waveform. The pull-up measurement alone cannot tell us when the request arrives. For release we need the rising-output arc; for assertion we need the falling-output arc. How can we get both delays and the waveform information the next gate needs without simulating every transistor in the block?

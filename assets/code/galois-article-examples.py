@@ -179,4 +179,5 @@ def test_solvability(candidate):
 
 assert test_solvability(reference_generated_solvable) == 7
 print("Reference solution: 7/7 cases")
-# After completing the starter, run: test_solvability(generated_solvable)
+# After completing the starter, uncomment the next line:
+# test_solvability(generated_solvable)

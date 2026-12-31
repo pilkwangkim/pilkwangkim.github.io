@@ -116,7 +116,7 @@ const factories = {};
 vm.runInNewContext(fs.readFileSync(path.join(base, 'assets/js/article-labs-cleancode.js'), 'utf8'), { window: { ArticleLabs: { register: (id, factory) => { factories[id] = factory; } } } });
 async function domContracts() {
   let domCases = 0;
-  assert.deepEqual(Object.keys(factories), ['cleancode-state', 'cleancode-tdd', 'cleancode-refactor', 'cleancode-tests', 'cleancode-quiz']);
+  assert.deepEqual(Object.keys(factories), ['cleancode-state', 'cleancode-tdd', 'cleancode-refactor', 'cleancode-order', 'cleancode-tests', 'cleancode-quiz']);
   for (const [id, factory] of Object.entries(factories)) for (const ko of [false, true]) {
     const controls = [], buttons = []; let paint, reset = () => {}, sharing;
     const ctx = {
@@ -136,6 +136,7 @@ async function domContracts() {
     const invalids = [{}, { unknown: 'invalid' }, null];
     if (id === 'cleancode-state') invalids.push({ capacity: 0, participant: 'A', history: [] }, { capacity: 1, participant: 'A', history: [{ operation: 'drop', participant_id: 'B' }] }, { capacity: 1, participant: 'A', history: [{ operation: 'register', participant_id: 'Z' }] });
     if (id === 'cleancode-tests') invalids.push({ tests: ['fifo', 'fifo'] }, { tests: ['missing'] });
+    if (id === 'cleancode-order') invalids.push({ queue: 'DD', policy: 'fifo' }, { queue: 'C', policy: 'other' });
     if (id === 'cleancode-quiz') invalids.push({ index: 10, answers: Array(5).fill(null) }, { index: 0, answers: ['invalid', null, null, null, null] }, { index: 0, answers: Array(5) });
     for (const invalid of invalids) { let rejected; try { rejected = sharing.write(invalid) === false; } catch (_) { rejected = true; } assert(rejected); assert.equal(JSON.stringify(sharing.read()), checkpoint, id + ': failed restore changed state'); }
     if (id === 'cleancode-state') {
@@ -144,16 +145,60 @@ async function domContracts() {
       assert.equal(sharing.read().capacity, 1); assert.equal(controls[0].disabled, true); assert.match(ctx.view.textContent, /B/);
       for (let i = 0; i < 35; i++) buttons[0].callback(); assert.equal(sharing.read().history.length, 30);
       controls[0].value = '2'; reset(); paint(); assert.equal(controls[0].disabled, false); assert.equal(sharing.read().history.length, 0);
+      const feedback = () => ctx.view.find(node => node.attrs.class === 'cc-feedback')[0].textContent;
+      const action = (participant_id, operation = 'register') => ({ participant_id, operation });
+      for (const capacity of [1, 2, 3, 4]) {
+        const history = [action('A'), action('A', 'cancel')];
+        sharing.write({ capacity, participant: 'D', history });
+        assert(feedback().includes(ko ? `빈자리는 ${capacity}개` : `${capacity} ${capacity === 1 ? 'seat is' : 'seats are'} now free`));
+      }
+      sharing.write({ capacity: 2, participant: 'D', history: [action('A'), action('B'), action('D'), action('C'), action('A', 'cancel')] });
+      assert.match(feedback(), ko ? /A의 신청.*D에게/ : /A cancelled.*D was first/);
     }
     if (id === 'cleancode-tdd') {
-      for (const record of runs.snapshots) { controls[0].value = record.id; paint(); assert(ctx.view.textContent.includes(record.failure_reason[ko ? 'ko' : 'en'])); assert(ctx.view.textContent.includes(record.output_excerpt)); }
+      controls[0].value = runs.snapshots[8].id; paint();
+      assert.equal(sharing.read().snapshot, 'cancel-red');
+      buttons[1].callback(); assert.equal(sharing.read().snapshot, 'cancel-green');
+      buttons[1].callback(); assert.equal(sharing.read().snapshot, 'copy-refactor');
+      assert.equal(buttons[1].disabled, true);
+      for (const record of runs.snapshots) {
+        controls[0].value = record.id; paint();
+        assert(ctx.view.textContent.includes(record.failure_reason[ko ? 'ko' : 'en']));
+        assert(ctx.view.textContent.includes(record.output_excerpt));
+        assert(ctx.metrics.textContent.includes({ red: 'Red', green: 'Green', refactor: 'Refactor' }[record.stage]));
+      }
       assert.match(ctx.view.textContent, ko ? /저장된 Python 실행 기록/ : /Saved Python execution record/);
     }
     if (id === 'cleancode-refactor') { controls[0].value = 'at-capacity'; controls[1].value = 'faulty'; paint(); assert.match(ctx.metrics.textContent, ko ? /반례/ : /Counterexample/); }
+    if (id === 'cleancode-order') {
+      assert.match(ctx.view.textContent, /PASS/);
+      const rows = () => ctx.view.find(node => node.attrs.class === 'cc-queue-row');
+      const mismatches = () => rows()[2].find(node => node.attrs.class?.includes('cc-diff')).map(node => node.textContent);
+      buttons[0].callback(); assert.equal(controls[1].value, 'DC'); assert.match(ctx.view.textContent, /FAIL/);
+      assert.deepEqual(mismatches(), ['C', 'D']);
+      buttons[1].callback(); assert.equal(controls[1].value, 'CED'); assert.match(ctx.view.textContent, /FAIL/);
+      assert.deepEqual(mismatches(), ['D', 'E']);
+      for (const queue of ['', 'C', 'DC', 'CD', 'CED', 'ZFDE']) {
+        for (const policy of ['fifo', 'lifo', 'sorted', 'vacant']) {
+          const result = lab.orderTrial(queue, policy);
+          assert.deepEqual(result.expected, lab.cancel(result.before, 'A'));
+          const pass = policy === 'fifo' || !queue || (policy === 'lifo' && queue.length === 1) ||
+            (policy === 'sorted' && [...queue].sort().join('') === queue);
+          assert.equal(result.passed, pass);
+          controls[0].value = policy; controls[1].value = queue; paint();
+          assert.match(ctx.view.textContent, pass ? /PASS/ : /FAIL/);
+        }
+      }
+    }
     if (id === 'cleancode-tests') { controls.forEach(node => { node.checked = true; }); paint(); assert.match(ctx.metrics.textContent, /4 \/ 4/); assert.equal(ctx.view.find(node => node.tagName === 'details').length, 4); }
     if (id === 'cleancode-quiz') {
       for (let i = 0; i < 5; i++) {
         const choices = ctx.view.find(node => node.tagName === 'button'); assert.equal(choices.length, 3);
+        for (const [j, option] of lab.quizQuestions[i].options.entries()) {
+          ctx.view.find(node => node.tagName === 'button')[j].listeners.click[0]();
+          assert(ctx.view.textContent.includes(option.feedback[ko ? 1 : 0]));
+          if (ko) assert.doesNotMatch(ctx.view.textContent, /기대값/);
+        }
         const correctIndex = lab.quizQuestions[i].options.findIndex(option => option.correct);
         choices[correctIndex].listeners.click[0]();
         const selected = ctx.view.find(node => node.tagName === 'button')[correctIndex];

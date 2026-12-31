@@ -447,11 +447,18 @@ I_H&=1000\left(0.55\cdot0.4-\frac{0.4^2}{2}\right)\\
 \end{aligned}
 $$
 
-If a current varied linearly **in time** between these two readings during the delay, the trapezoid under it would have their arithmetic mean as its average height. Neither premise follows from the MOS equations. The probes need not be the endpoints, the net current also includes the PMOS, and the trace is curved. In the limiting case of a very fast rising input, the gate spends almost the entire measured interval near full supply. Equal weighting then gives the low-gate reading far too much influence.
+The net current includes the opposing PMOS current, and the trace is curved. With a very fast rising input, the gate spends almost the entire measured interval near full supply. Equal weighting then gives the low-gate reading far too much influence.
 
 </details>
 
-Suppose we use the two-point average as a constant current to discharge $5\,\mathrm{fF}$ from the supply to half supply. We get $25.89\,\mathrm{ps}$, compared with a simulated propagation delay of $18.40\,\mathrm{ps}$. This shortcut assumes both a fixed amount of charge and a fixed average current. The two-point metric can help compare related devices once calibrated against delays; it does not by itself justify either assumption.
+Why take the mean at all? If the net current ran **linearly in time** from the first reading to the second, the area under it would be a trapezoid with that mean height. Compare the two calculations for the same $5\,\mathrm{fF}$ load and $20\,\mathrm{ps}$ ramp:
+
+| Current used | Charge (fC) | Average (µA) | Delay (ps) |
+|:--|--:|--:|--:|
+| Two DC probes | 2.000 | 77.25 | 25.89 |
+| Net current between crossings | 1.986 | ≈108 | 18.40 |
+
+Divide charge by current and multiply by $1000$ to get ps in these units. The charge estimates differ by less than $1\%$. Most of the discrepancy here comes from the **current**. Stretch the ramp. The top of the red rectangle moves past the purple line even though the DC readings stay fixed. A two-point metric needs calibration against delays over the input range of interest.
 
 {% include dtco/experiment.html lab="03" %}
 
@@ -493,10 +500,21 @@ Cload out 0 5f
 .tran 0.05p 550p 0 0.05p
 .measure tran tphl trig v(in) val=0.4 rise=1 targ v(out) val=0.4 fall=1
 .measure tran tplh trig v(in) val=0.4 fall=1 targ v(out) val=0.4 rise=1
+.measure tran sf trig v(out) val=0.64 fall=1 targ v(out) val=0.16 fall=1
 .end
 ```
 
-The input starts to rise at 50 ps, so its midpoint is at 60 ps. With ngspice 47, both measured delays round to 18.396 ps. Change both 20p durations and the 5f value for the other entries. The interactive plots integrate the same channel laws directly, using the estimated current at the midpoint of each time step.
+The last measurement times the output fall from $80\%$ to $20\%$ of the supply. Here are the ngspice 47 readings in seconds:
+
+```text
+tphl = 1.83958e-11  targ=7.83958e-11  trig=6.00000e-11
+tplh = 1.83958e-11  targ=3.48396e-10  trig=3.30000e-10
+sf   = 1.87235e-11  targ=8.92604e-11  trig=7.05368e-11
+```
+
+Multiply by $10^{12}$ for ps. The input starts at 50 ps and crosses halfway at 60 ps. The output crosses halfway at 78.3958 ps. Their difference is 18.3958 ps, whereas the **output slew** is 18.7235 ps. The input slew is only 12 ps. All three measurements describe the same transition.
+
+For a reproduction check, require all three intervals to agree within $0.01$ ps of these readings. Try changing only the stop time from `550p` to `70p`. The input reaches halfway but the output has not. ngspice reports `out of interval`: the delay is missing, not 0 ps. Restore `550p` and change just the two `20p` durations or just the `5f` load to reproduce the other entries. The interactive plots integrate the same channel laws directly, using the estimated current at the midpoint of each time step.
 
 </details>
 
@@ -733,7 +751,7 @@ Q_{\rm out}&=(C_i+1.75\,\mathrm{fF})(0.4\,\mathrm V)\\
 \end{aligned}
 $$
 
-Here $\Delta V_Y$ means the rise **by the time X reaches half supply**, not the eventual swing. A and B can stop their timers at different instants. Predict the order if Y starts after both crossings, then move the ramp earlier. The unit on the lower graph is a femtosecond: $1000\,\mathrm{fs}=1\,\mathrm{ps}$.
+Here $\Delta V_Y$ means the rise **by the time X reaches half supply**, not the eventual swing. Start Y at $12\,\mathrm{ps}$. X crosses at $11.000\,\mathrm{ps}$ for A and $11.091\,\mathrm{ps}$ for B. Both readings of $\Delta V_Y$ are 0 V because Y has not moved yet. Now move the ramp earlier. The unit on the lower graph is a femtosecond: $1000\,\mathrm{fs}=1\,\mathrm{ps}$.
 
 The lower trace shows B's time minus A's. When it falls below zero, B wins. Look for the change in slope of X while Y rises: with the same current available, discharging X takes longer because the driver must also remove the extra charge induced by Y.
 

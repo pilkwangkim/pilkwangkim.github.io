@@ -1,0 +1,15 @@
+astar-mud:
+  bundle: astar-workshop
+  stylesheet: /assets/css/astar-workshop.css
+  title: {en: "Pick a route across the field", ko: "진흙을 밟고 갈까요, 돌아갈까요?"}
+  note: {en: "Four directions. Entry costs start at 1, including the last step onto G. Only the three muddy squares change price. Either dry detour costs 6. The bars share a fixed scale.", ko: "상하좌우로만 이동합니다. G를 포함해 잔디로 들어갈 때마다 비용이 1씩 듭니다. 가운데 진흙 세 칸의 비용만 바뀝니다. 위아래 어느 쪽으로 돌아가든 비용은 6입니다. 두 막대의 눈금은 같습니다."}
+astar-ties:
+  bundle: astar-workshop
+  stylesheet: /assets/css/astar-workshop.css
+  title: {en: "Same estimates, two ways to break a tie", ko: "같은 점수라면 어느 칸부터 살펴볼까요?"}
+  note: {en: "Unit steps on a 15 × 15 open grid. Both runs use Manhattan distance. Neighbors are generated east, south, west, north. A tie on both f and h is settled by insertion order. Step counts valid pops; the final goal pop is not an expansion.", ko: "장애물이 없는 15 × 15 지도입니다. 한 칸 이동하는 비용은 1이고 두 경우 모두 Manhattan distance를 씁니다. 이웃은 동쪽, 남쪽, 서쪽, 북쪽 순서로 확인합니다. f와 h가 모두 같으면 먼저 넣은 후보를 고릅니다. 한 단계에 유효한 항목 하나를 꺼냅니다. 마지막에 G를 꺼내는 단계는 expansion에 포함하지 않습니다."}
+astar-break:
+  bundle: astar-workshop
+  stylesheet: /assets/css/astar-workshop.css
+  title: {en: "Can you break your own rule?", ko: "내가 만든 식이 틀리는 경우를 찾아보세요"}
+  note: {en: "Two routes on a directed graph. The first edge to A costs 1. The estimate at A is at most its actual remaining cost. At S the estimate is the cheaper of the two totals, and at G it is 0. The eight-test grader's parser and search run here with strict improvement and a valid goal pop. Ties prefer smaller h, then insertion order.", ko: "방향이 정해진 두 경로입니다. S에서 A까지는 1, A의 추정값은 실제 남은 비용 이하입니다. S에는 두 경로 중 더 싼 비용을, G에는 0을 씁니다. 위 코드 테스트와 같은 방식으로 식을 계산합니다. 비용이 줄 때만 갱신하고 유효한 G를 꺼내면 종료합니다. 동점이면 h가 작은 후보, 그다음에는 먼저 넣은 후보를 고릅니다."}

@@ -127,8 +127,8 @@ module.exports=(g,a)=>{
   add('02',levels,'Output guarantees lie inside the receiver input ranges.','출력 전압의 허용 범위가 다음 gate에서 받아들일 수 있는 입력 범위 안에 들어갑니다.',
     'The two strips share a 0 to 0.8 V scale. Both margins are positive. The arrows show how far a low can rise or a high can fall before reaching its input limit.','두 줄 모두 왼쪽 끝이 0 V, 오른쪽 끝이 0.8 V입니다. Low일 때는 전압이 얼마나 더 올라가도 되는지, high일 때는 얼마나 더 내려가도 되는지 화살표로 표시했습니다.');
   add('03',()=>a['03'].render({r:20,c:5},false).charts[1],
-    'Shaded net current and equal-area rectangle between the two midpoint crossings.','두 신호가 각각 기준 전압을 지나는 시각 사이에서 전류 곡선 아래의 면적과 점선 직사각형의 넓이가 같습니다.',
-    '20 ps input ramp, 5 fF load. The unshaded current after the output midpoint still discharges the load but does not enter this delay.','입력은 20 ps 동안 올라가고 load는 5 fF입니다. 출력이 절반을 지난 뒤에도 전류는 흐르지만 그 구간은 delay에 포함하지 않습니다.');
+    'Between crossings the equal-area rectangle rises above the horizontal line for the two DC probes.','두 신호가 기준 전압을 지나는 시각 사이에서 색칠한 부분과 면적이 같은 직사각형을 그리면 윗변이 두 DC 전류의 평균선보다 높습니다.',
+    '20 ps ramp, 5 fF load. The red rectangle counts only charge removed between crossings. Its height is the time average. The purple line averages two fixed bias readings.','입력 상승 시간은 20 ps, load는 5 fF입니다. 빨간 직사각형의 넓이는 두 신호가 기준 전압을 지나는 시각 사이에 빠져나간 전하량이고, 높이는 그동안의 평균 전류입니다. 보라색 선은 미리 정한 두 전압 조건에서 잰 전류의 평균입니다.');
   add('03',()=>plot({x:[0,84],y:[10,35],xticks:[2,20,40,60,80],yticks:[10,15,20,25,30,35],xlabel:'Full input ramp (ps)',ylabel:'Delay at 5 fF (ps)',
     series:[{name:'Two DC probes',points:[[0,25.89],[84,25.89]],color:red,dash:'6 4'},{name:'ngspice',points:[[2,13.51],[20,18.40],[80,34.10]],color:blue,dots:true}]}),
     'At constant load a two-point estimate crosses the simulated delays.','Load가 같아도 입력이 빨리 올라갈 때는 delay를 실제보다 길게, 천천히 올라갈 때는 짧게 예측합니다.',

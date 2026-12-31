@@ -1,6 +1,6 @@
 ---
 title: "Sorting Algorithms: Principles, Implementations, and Time Complexity Analysis"
-description: "Comparisons, partitions, heaps, and digit passes organize data in different ways. Their invariants and operation counts explain correctness, stability, and best- and worst-case performance."
+description: "Why can binary search make insertion sort do more comparisons? Count comparisons and writes on the same eight records, then try to sort three hidden keys with just two questions."
 date: 2026-10-17 09:00:00 +0900
 categories: ["Data Structure & Algorithm"]
 tags: [search-algorithms, algorithms, data-structures, python, sorting]
@@ -21,11 +21,11 @@ image:
 
 [Read in Korean]({{ site.baseurl }}/posts/Sorting-From-Scratch-KR/) / [Executable Python notebook]({{ site.baseurl }}/assets/notebooks/sorting-from-scratch-en.ipynb) / [Python reference implementations]({{ site.baseurl }}/assets/code/sorting-reference.py)
 
-Take eight numbers: `[7, 2, 5, 2, 9, 1, 8, 3]`. Their sorted order is easy to recognize. What is less obvious is how much work a computer must do to find it.
+Start with `[4, 1, 3, 2]` and compare neighbors from left to right. Swap `4` with `1`, then with `3`. The array now reads `[1, 3, 4, 2]`. The first three numbers are in order, but `2` still has to pass both `4` and `3`.
 
-One approach repeatedly swaps neighboring numbers that are out of order. Another divides the array and merges already ordered pieces. A third chooses a pivot and separates smaller values from larger ones. If the values are small integers, a frequency array can place them without asking which of two values is smaller at all.
+Now imagine the first thousand numbers are in order and the next number belongs near the front. You could find its place with about ten yes/no questions by repeatedly checking the middle of the remaining range. **What happens to the thousand numbers already in the array?** Finding the gap and making room are two different jobs.
 
-These are not successive versions of the same algorithm. They exploit different information. The reason one takes quadratic time and another takes linearithmic or linear time is the amount of unresolved ordering each operation removes, and the assumptions that make that operation possible.
+The distinction matters even with eight numbers. On one input, switching to binary search cuts the number of comparisons from 28 to 17 without saving a single array write. On another, it increases the count from 7 to 13. What changed in the input, and what did the algorithm actually save?
 
 ## 1. Sorting correctness and stability <span class="sorting-section-anchor" id="1-what-does-a-sorting-algorithm-promise"></span>
 
@@ -40,7 +40,7 @@ k(B_i)\le k(B_{i+1}),\\
 \tag{1}
 $$
 
-The function $k$ extracts a **key**. For numbers, the key can be the number itself. For a student record, it could be a score; the rest of the record must move with that score. The first condition is the **permutation condition**: no record is lost, duplicated, or invented. Returning a newly generated list of consecutive numbers is not sorting, even if the result happens to be increasing.
+A **record** is one item to move. The function $k$ extracts its **key**, the value we sort by. For a number, the key can be the number itself. For a student, it might be a test score. Even when two students have the same score, neither name may disappear. This is the **permutation condition**: keep every input record exactly as many times as it appeared. For example, `[1, 2, 3, 4]` is increasing, but it is not a valid answer for `[4, 1, 1, 2]`.
 
 Use a deterministic, side-effect-free `key` function: a record must keep the same comparison key throughout the sort. The educational implementations can call `key` repeatedly. Python's built-in sort instead evaluates it once per input record; that API distinction matters when computing a key is expensive.
 
@@ -70,9 +70,11 @@ is stable; `[1a, 2b, 2a]` is sorted by number but not stable. The letters are la
 
 **In-place** concerns storage, not stability. An algorithm can overwrite the input yet still use a temporary buffer of size $n$. Here, “constant auxiliary space” means $O(1)$ extra record slots, excluding the given input and a fixed number of indices. Recursion stacks count as extra space.
 
+Select **insertion**, enter `4, 1, 3, 2`, and choose **Apply array**. Use **Step** to see where the next number waits while larger ones move. Now select **bubble** with the same input. Do the two methods make the same number of writes?
+
 {% include interactive/article-lab.html id="sorting-playground" %}
 
-Choose an algorithm and an input pattern, then step through the operations. Compare a random array with sorted, reversed, nearly sorted, and duplicate-heavy arrays. The counters distinguish **key comparisons** from **record-slot writes**. Swapping two different slots counts as two writes; writing into a merge buffer also counts. The playground skips swaps of a slot with itself. Index tests, histogram arithmetic, drawing, and saved animation snapshots are outside those counters. The figures show algorithmic work, not wall-clock speed.
+Count **key comparisons** and **record-slot writes** separately. A swap between two different slots writes twice. Putting a saved item back into the same slot writes once. Copying into an auxiliary array also counts. Index checks and the work of drawing the animation do not. The speed slider changes playback, not the work the algorithm performs.
 
 ## 2. Cost models and asymptotic bounds <span class="sorting-section-anchor" id="2-what-big-o-doesand-does-notsay"></span>
 
@@ -85,12 +87,12 @@ An input has more properties than its length. A useful complexity statement must
 | $K$ | Size of an allowed integer-key range. |
 | $b$ | Radix: number of possible values of one digit. |
 | $d$ | Number of digit passes. |
-| $r$ | Number of already sorted runs. |
+| $r$ | Number of runs, contiguous stretches that are already in order. |
 {: .sorting-compact-table }
 
 Under the **unit-cost comparison model**, comparing two keys, reading or writing one record reference, and doing bounded-size index arithmetic each cost $O(1)$. This is a model, not a claim that these operations take identical CPU time. Comparing two long strings can inspect many characters. Comparing enormous integers is not constant-time in their bit length.
 
-For a deterministic algorithm, let $T(A)$ denote the work on input $A$. Then
+Suppose we always process the same input the same way. Such an algorithm is **deterministic**. For an input $A$, call its work $T(A)$. Compare only inputs of the same length: the cheapest gives the best case, and the most expensive gives the worst case.
 
 $$
 \begin{aligned}
@@ -145,14 +147,14 @@ A deliberately inefficient strategy is to shuffle the array until it is sorted. 
 
 For `[3, 1, 2]`, the six candidates are `[1,2,3]`, `[1,3,2]`, `[2,1,3]`, `[2,3,1]`, `[3,1,2]`, and `[3,2,1]`. Only the first is sorted. A fresh random guess can revisit any failed candidate; it does not cross that candidate off a list.
 
-With $n$ distinct records, there are $n!$ possible permutations and exactly one ascending permutation. Suppose every shuffle is uniform and independent. One shuffle succeeds with probability
+When all $n$ **keys** are distinct, the first position can hold any of $n$ records, the next any of the remaining $n-1$, and so on. Multiplying gives $n!$ permutations. Only one is in ascending order. If every shuffle is uniform and independent, its success probability is
 
 $$
 p=\frac{1}{n!}.
 \tag{5}
 $$
 
-For an initially unsorted input, let $X$ count shuffles up to and including the successful one. Then $X$ has a geometric distribution:
+Start from an unsorted input and count shuffles up to and including the first success. Call that count $X$. To need more than $m$ shuffles, the first $m$ must all fail. Each fails with probability $1-p$, independently. This is the **geometric distribution**:
 
 $$
 \begin{aligned}
@@ -162,9 +164,13 @@ $$
 \tag{6}
 $$
 
+Why is the mean $1/p$? Spend one shuffle. On failure, which has probability $1-p$, the expected number still needed is exactly what it was at the start. Thus $\mathbb E[X]=1+(1-p)\mathbb E[X]$. Solving gives Equation (6).
+
 One Fisher-Yates shuffle takes $\Theta(n)$ work. A sortedness scan takes at most $O(n)$; even if an unsuccessful scan stops early, the shuffle already costs linear work. The expected total is therefore $\Theta(n\,n!)$ for initially unsorted distinct-key inputs. If the initial array is already sorted, the first scan finishes in $\Theta(n)$ without shuffling.
 
-The worst case is **unbounded**, not “$n!$ shuffles.” For every finite $m$, $(1-p)^m>0$: there is still a positive chance of failing that many times. Ideal independent shuffling terminates with probability one, but no finite number of shuffles guarantees success. With duplicate values, several labeled permutations may satisfy the key ordering, so the success probability changes.
+The worst case is **unbounded**, not “$n!$ shuffles.” For every finite $m$, $(1-p)^m>0$ on these unsorted inputs. Ideal independent shuffling eventually succeeds with probability one, but there is no finite deadline by which success is guaranteed.
+
+**What if only the labels differ?** Shuffle `[2a, 1, 2b]`. Both `[1, 2a, 2b]` and `[1, 2b, 2a]` are sorted by key. Two of six permutations now work, so the chance is $2/6=1/3$. Requiring stability would rule out the second answer.
 
 The following bounded demonstration stops instead of hanging:
 
@@ -193,7 +199,7 @@ The seed makes the experiment reproducible. A finite pseudorandom trace illustra
 
 {% include interactive/article-lab.html id="sorting-random" %}
 
-Try increasing $n$ by one. The expected number of guesses multiplies by $n+1$, not by a fixed constant. The demonstration is capped at 2,000 attempts; reaching that cap means “not found within this budget,” not “no sorted order exists.”
+Increase $n$ by one. The expected number of shuffles grows by a factor of $n+1$. The activity stops at the first success or after 2,000 shuffles, whichever comes first. The final shuffle can still succeed: try six keys with seed `6625` and select **Finish**.
 
 ### 4.2 Permutation sort: exhaustive enumeration <span class="sorting-section-anchor" id="42-enumerate-every-permutation-instead"></span>
 
@@ -333,6 +339,8 @@ sorted  | unprocessed
 
 “Remove” is logical here: `item = a[i]` saves the record in a temporary variable; Python does not shorten the list. During the first insertion, shifting `4` right makes the raw array `[4, 4, 3, 2]`, while `item` still holds `1`. Treat index `0` as the current **hole**: its old contents no longer count as a live record. Writing `item` into that hole gives `[1, 4, 3, 2]`. The temporary duplicate is not a lost `1` or an extra record in the final answer; the current records are represented by the array excluding the hole, plus the held item.
 
+Now save `3` and shift `4` again. The raw array reads `[1, 4, 4, 2]`, but the live records are `[1, _, 4, 2]` plus the saved `3`. The next comparison is **1 against 3**, not 1 against 4. Since `1` stays on the left, `3` goes into the gap.
+
 ```python
 def insertion_sort(a, key=lambda x: x):
     """Stably sort a in place and return the same list."""
@@ -399,7 +407,9 @@ No independence between different pairs is needed for this expectation. This yie
 
 {% include interactive/article-lab.html id="sorting-inversions" %}
 
-Swap neighbors manually and compare the inversion count with the independent insertion trace. The trace counts final placements as well as shifts: for a nonempty length-$n$ input, its total record writes are $I+(n-1)$. Subtract the $n-1$ final placements to recover the shift count $I$. The number of inversions predicts shifts more accurately than the number of elements that “look misplaced.”
+Choose **Duplicate keys** and swap indices 1 and 2. Now swap 0 and 1. The labels `2a` and `2b` change places, but the inversion count stays the same on that second swap. Why? An inversion needs a strictly larger key on the left; the letters only tell the records apart.
+
+Run the insertion trace on the current array to the end. For a nonempty input of length $n$, the trace counts $I+(n-1)$ writes. Subtract the $n-1$ writes that place the saved record at the end of each insertion. The remaining writes are shifts. Their count equals the inversion count $I$ of the array you gave the trace.
 
 ## 8. Binary insertion sort: search versus relocation <span class="sorting-section-anchor" id="8-binary-insertion-fewer-comparisons-not-fewer-shifts"></span>
 
@@ -454,9 +464,26 @@ $$
 \tag{12}
 $$
 
-For the code above, total time is $\Theta(n\log n+I)$. Even sorted input performs the binary searches, giving $\Theta(n\log n)$ time, unlike ordinary insertion sort's linear best case. An additional “already follows the prefix” check could restore that best case, but it is not present here.
+For the code above, total time is $\Theta(n\log n+I)$. Even when the next key is greater than the entire prefix, this code completes a binary search. A separate check against the last key could restore the linear best case; this implementation has no such check.
 
-This is an important distinction: **a faster search for a destination does not make relocation free**. Binary insertion can be worthwhile when comparisons are expensive and moving references is cheap. It is not a general $O(n\log n)$ array sort.
+**Which search makes fewer comparisons?** To insert `8` into `[1, 2, 3, 4, 5, 6, 7]`, ordinary insertion sort scans from right to left. This **linear search** stops after comparing `8` with `7`. **Binary search** compares `8` with `4`, `6`, then `7`. Neither method shifts a record. Both write the saved `8` back to its original slot once.
+
+That was just the last insertion. The table counts all seven insertions needed to sort eight keys. Each shift writes one slot, and each insertion ends with one write of the saved record.
+
+| Input | Search | Key comparisons | Shifts | Writes |
+| --- | --- | ---: | ---: | ---: |
+| 1 to 8 | Linear | 7 | 0 | 7 |
+| 1 to 8 | Binary | 13 | 0 | 7 |
+| 8 to 1 | Linear | 28 | 28 | 35 |
+| 8 to 1 | Binary | 17 | 28 | 35 |
+{: .article-example-table }
+
+On reversed input, each new key goes to the front. Binary search saves 11 comparisons, but **both versions shift records 28 times and write the saved key into the first slot 7 times**. That is why replacing the search alone does not give an $O(n\log n)$ array sort. It can still help if comparing keys is expensive and moving references is cheap.
+
+<details markdown="1">
+<summary>Where do 13 and 17 come from? Trace the search separately from the moves.</summary>
+
+For prefix lengths 1 through 7, adding a new maximum costs `1, 1, 2, 2, 2, 2, 3` binary comparisons. Adding a new minimum costs `1, 2, 2, 3, 3, 3, 3`. The two sides need not be symmetric: with an even number of records, `mid` picks the right of the two middle records.
 
 Take the sorted prefix `[2, 4, 6, 8, 10, 12, 14, 16]` of length 8. Trace the keys at `mid` separately from the records shifted by the loop above.
 
@@ -469,6 +496,10 @@ Take the sorted prefix `[2, 4, 6, 8, 10, 12, 14, 16]` of length 8. Trace the key
 
 Inserting 9 and inserting 17 take the same number of comparisons. Only the former has to move the four records from 10 through 16.
 
+</details>
+
+Can we avoid shifting the same records over and over? Instead of adding one record to a sorted array, try reading **two** sorted arrays and writing a fresh output from left to right.
+
 ## 9. Merge sort: divide, sort, and stable merge <span class="sorting-section-anchor" id="9-merge-sort-linear-work-at-each-of-logarithmically-many-levels"></span>
 
 Two sorted lists can be merged without repeatedly searching either one. Their smallest remaining records are at their fronts. Compare those two, output the smaller, and advance only the side that supplied it.
@@ -476,6 +507,15 @@ Two sorted lists can be merged without repeatedly searching either one. Their sm
 For `[1, 4, 8]` and `[2, 3, 9]`, the successive choices are `1, 2, 3, 4, 8`, then the remaining `9`. Each record is copied once into the output. At most $p+q-1$ key comparisons merge nonempty lists of lengths $p$ and $q$.
 
 Why is looking only at the fronts enough? Suppose those fronts are `4` and `2`. Every remaining record in the first list is at least `4`; every remaining record in the second is at least `2`. Therefore `2` is a smallest remaining record overall. No search through the tails could find a smaller one. Sorted inputs let one comparison settle the next output position permanently.
+
+In Section 1, select **Merge example** to jump to step **19/24** of the sort on `3, 4, 1, 2`. The two sorted runs `[3, 4]` and `[1, 2]` have already been copied into a temporary array, the **buffer**. In the final merge, `1` won the comparison with `3` and replaced it in the first slot. The main array now reads `[1, 4, 1, 2]`. Where did `3` go?
+
+<div class="sorting-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-03-merge-buffer.svg" alt="The first two writes replace 3 and 4 with 1 and 2. The buffer still holds 3 and 4 for the last two slots." width="1536" height="656"></div>
+<div class="sorting-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-03-merge-buffer-mobile.svg" alt="Three stages: copy 1, compare the saved 3 against 2, then copy 3 and 4 from the buffer." width="768" height="1392"></div>
+
+*Figure 3a. Each arrow connects a buffer slot to the array slot it fills. Dashed slots are no longer read. After the first write, the buffer still holds `3`. The next comparison is between `3` and `2`, the first unused keys in the two runs.*
+
+Choose **Step** once. The second write gives `[1, 2, 1, 2]`. The right run is now empty. Copy `3, 4` from the left run without another comparison. The Python version below keeps two lists and appends to a new output instead of writing back. Both versions read from the unconsumed parts of the two runs.
 
 The recursive calls create those sorted inputs; splitting alone does not sort anything. For four records, the complete dependency is:
 
@@ -526,7 +566,7 @@ The recursive proof follows by induction on length. Lists of length zero or one 
 
 For $n=2^m$, splitting in half reaches single records after $m=\log_2n$ levels. A level contains many subproblems, but their lengths add up to $n$.
 
-For eight records, the merge sizes are four pairs, then two groups of four, then one group of eight. These are three rounds, each handling eight records in total. Doubling the input to sixteen adds one round; it does not double the number of rounds. That repeated halving is the source of the logarithm. In general, the work per level is:
+Eight records form four pairs, then two groups of four, then one group of eight. Each of the three levels fills eight output slots, for 24 output writes altogether. Doubling the input to sixteen adds just one level. That is where the logarithm comes from. Reading the levels in reverse, from the final merge down to the pairs, gives:
 
 $$
 \begin{aligned}
@@ -551,10 +591,10 @@ For lengths that are not powers of two, the halves differ by at most one; the de
 
 The equation for $T(n)$ is a **recurrence**: it expresses the cost of one call using the costs of its smaller calls. The `2` counts those calls, not two complete sorts of the original array. The added linear term pays for the splitting and merging done by the current call. Counting the recursion tree by levels is one way to solve that recurrence without a separate theorem.
 
-<div class="sorting-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-03-merge-levels.svg" alt="A merge tree with equal total record volume at each level." width="1536" height="1360"></div>
-<div class="sorting-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-03-merge-levels-mobile.svg" alt="Merge levels stacked vertically, each processing n records." width="768" height="1776"></div>
+<div class="sorting-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-03-merge-levels.svg" alt="Eight one-element runs merge into four pairs, two sorted groups of four, then one run of eight." width="1536" height="992"></div>
+<div class="sorting-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-03-merge-levels-mobile.svg" alt="The number of sorted runs halves while the length of each run doubles at every merge level." width="768" height="1184"></div>
 
-*Figure 3. Each merge level handles eight records in total. The brackets identify the two input runs of each merge. For general input size $n$, balanced splitting produces $O(\log n)$ levels with $O(n)$ work per level.*
+*Figure 3b. Each box contains a sorted run. The blue and orange runs under each bracket feed the next merge. At level 2, the left half is exactly the merge from Figure 3a. Each level fills eight output slots. The browser counts eight more writes per level into the buffer, for 48 writes in the entire sort.*
 
 The Python slices also copy records. They add $\Theta(n)$ work per level, not an extra multiplicative logarithm: the full recurrence already has a linear term at each level. This implementation takes $\Theta(n\log n)$ time even on sorted input, since it still splits, copies, and merges.
 
@@ -564,7 +604,7 @@ A **run** is a contiguous sequence that is already sorted. The activity starts w
 
 {% include interactive/article-lab.html id="sorting-merge" %}
 
-Step through a merge with equal-key labels. Changing the tie decision may leave the numbers sorted while reversing equal records. The sortedness condition alone cannot detect that loss of stability.
+Take `2b` from the right before `2a` from the left. Can you still finish in ascending order? Yes: take `2a` next. Can you preserve the original order of equal keys? No: nothing you append can put `2a` before the `2b` already in the output. The two indicators tell you what is still possible without undoing a pick. Try **Undo pick**, take `2a` first and compare the result.
 
 ## 10. Quicksort: random pivots and three-way partitioning <span class="sorting-section-anchor" id="10-quicksort-partition-first-recurse-afterward"></span>
 
@@ -645,11 +685,13 @@ Every iteration shortens the unknown interval by one, so a partition of $m$ reco
 <div class="sorting-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-04-partition.svg" alt="Three-way partition boundaries show smaller, equal, unknown, and greater regions." width="1536" height="1296"></div>
 <div class="sorting-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-04-partition-mobile.svg" alt="Three-way partition grouping and invariant boundaries for the smaller, equal, unknown, and greater regions, arranged vertically." width="768" height="1648"></div>
 
-*Figure 4. (a) A valid three-way grouping around pivot 4; each outer group still needs sorting. (b) The Dutch-flag specialization for keys 0/1/2 and pivot 1. The unknown interval runs from `mid` through `high`, inclusive. The region of finished 2s starts at `high+1`. Here `low`, `mid` and `high` correspond to `lt`, `i` and `gt` in Equation (15).*
+*Figure 4. (a) This example uses pivot 4 rather than 3. The left group `[2, 1, 3]` still needs sorting. The right group contains only `5`. (b) The Dutch-flag specialization for keys 0/1/2 and pivot 1. The unknown interval runs from `mid` through `high`, inclusive. The region of finished 2s starts at `high+1`. Here `low`, `mid` and `high` correspond to `lt`, `i` and `gt` in Equation (15).*
 
 ### 10.2 Partition balance and expected time <span class="sorting-section-anchor" id="102-balanced-unbalanced-and-random-pivots"></span>
 
-If partitions repeatedly split distinct keys into comparable-sized pieces, the recursion has $\Theta(\log n)$ levels with $\Theta(n)$ work per level: $\Theta(n\log n)$ time.
+Suppose all keys are distinct and each pivot divides its range roughly in half. The first partition examines $n$ records. The two that follow examine a total of $n-1$, because the pivot is already in place. At any depth the ranges do not overlap, so the total work there is at most $O(n)$. After $\Theta(\log n)$ such splits along a branch, the remaining ranges have at most one record. This gives an $O(n\log n)$ upper bound.
+
+Why is it also a lower bound here? If every split leaves a fixed positive fraction on each side for sufficiently large ranges, even the shortest branches need $\Theta(\log n)$ levels to finish. For the first half of those levels, almost all records still take part in partitioning. That is $\Theta(n)$ work per level for $\Theta(\log n)$ levels, or $\Theta(n\log n)$ in total.
 
 If the pivot is repeatedly the smallest remaining key, one side is empty and the other has size $n-1$:
 
@@ -678,17 +720,17 @@ $$
 \tag{17}
 $$
 
-where $H_n=\sum_{j=1}^n1/j=\Theta(\log n)$. This exact formula uses the standard distinct-key quicksort model with one comparison per pivot-record classification. It does not mean every possible pair is compared. The shown three-way Python code may make two key comparisons for a classification; its constant differs, but the expected order of growth does not.
+where $H_n=\sum_{j=1}^n1/j=\Theta(\log n)$. This exact formula uses the standard distinct-key quicksort model with one comparison between the pivot and each other record in its partition. It does not mean every possible pair is compared. The shown three-way Python code also examines the pivot itself and may make two key comparisons per record; its constant differs, but the expected order of growth does not.
 
 For example, consider the records of sorted ranks `2` and `5`. The relevant interval contains ranks `2, 3, 4, 5`. If rank `3` or `4` becomes a pivot first, it separates the two records, which will never meet in a later recursive call. If rank `2` or `5` is first, it is compared with the other endpoint. Two of the four equally likely first pivots permit that comparison, giving probability $2/4$. The sum above adds these probabilities over pairs: an expected count can be computed without listing every possible recursion tree.
 
-The logarithm in $H_n$ can be seen without calculus. Group the terms into blocks with indices 2-3, 4-7, 8-15, and so on. Each complete block contains a power-of-two number of terms and sums to between $1/2$ and $1$. There are $\Theta(\log n)$ such blocks; a final incomplete block adds at most one. Thus the whole harmonic sum has logarithmic growth.
+To see why $H_n$ grows like $\log n$, group the denominators into blocks: 2-3, 4-7, 8-15, and so on. In the block 4-7, all four terms lie between $1/8$ and $1/4$, so the block contributes between $1/2$ and $1$. The same argument works for any block from $m$ to $2m-1$: there are $m$ terms between $1/(2m)$ and $1/m$. Doubling $n$ adds about one block. There are $\Theta(\log n)$ full blocks and the unfinished last block contributes at most one.
 
 With all keys equal, three-way partitioning handles the entire input in one linear pass and makes no nonempty recursive calls. Its best case over inputs allowing duplicates is therefore $\Theta(n)$, not $\Theta(n\log n)$. With distinct keys, balanced partitions give the latter best-case order.
 
 The code mutates the input but needs a recursion stack: expected $O(\log n)$ depth for distinct keys, $O(n)$ in the worst case. Large pathological inputs can exceed Python's recursion limit before completing. A production implementation can recurse on the smaller side and iterate over the larger one to bound stack depth. Distant swaps make this version unstable.
 
-The next activity fixes the pivot at `1` and the keys at `0`, `1`, and `2`, so the four regions can be inspected without recursive calls. Follow what arrives at the scan position after a `2` is swapped to the right. The final coding test uses this same invariant.
+The Dutch national flag problem uses the same four regions, with pivot `1` and only three possible keys: `0`, `1`, and `2`. When a `2` moves to the right, check what takes its place. Do you already know which region that record belongs to? The coding exercise in Section 20 uses this same invariant.
 
 {% include interactive/article-lab.html id="sorting-partition" %}
 
@@ -698,7 +740,7 @@ The general sorting playground in section 1 deliberately uses the **first record
 
 A heap is not a fully sorted array. In a **max-heap**, every parent is at least as large as either child. This guarantees that the root is a maximum, while leaving many other pairs unordered.
 
-In a zero-based array, index $i$ has children $2i+1$ and $2i+2$. The layout is a complete binary tree: all levels are full except possibly the last, which is filled from the left. Its height is $\Theta(\log n)$.
+In a zero-based array, index $i$ has children at $2i+1$ and $2i+2$ whenever those indices lie within the heap. The layout is a complete binary tree: all levels are full except possibly the last, which is filled from the left. Its height is $\Theta(\log n)$.
 
 For `[3, 1, 6, 5, 2, 4, 7]`, the root is index `0` with value `3`; its children are indices `1, 2` with values `1, 6`. Index `1` owns children `3, 4` with values `5, 2`; index `2` owns children `5, 6` with values `4, 7`. The array itself stores the tree - no node objects or links are needed.
 
@@ -777,31 +819,30 @@ For this early-stopping sift implementation, all equal keys give linear total ti
 <div class="sorting-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-07-heap-network.svg" alt="A binary heap relates tree height to an array layout; a separate comparison network shows fixed parallel stages." width="1536" height="2000"></div>
 <div class="sorting-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-07-heap-network-mobile.svg" alt="A heap and a fixed comparison network, stacked with their different meanings of depth." width="768" height="1936"></div>
 
-*Figure 5. (a) A max-heap and its level-order array representation; each parent is at least as large as its children. (b) A four-wire bitonic network with six comparators in three stages. Comparator arrows point toward the smaller output; comparators in the same stage use disjoint wires.*
+*Figure 5. (a) A different max-heap, rooted at 9. Read the tree one level at a time from left to right to recover the array. Every parent key is at least as large as its children's keys. (b) A four-wire bitonic network with six comparators in three stages. Comparator arrows point toward the smaller output; comparators in the same stage use disjoint wires.*
 
 ## 12. The comparison-sorting lower bound <span class="sorting-section-anchor" id="12-why-comparison-sorting-cannot-always-beat-n-log-n"></span>
 
-Suppose all $n$ keys are distinct and the algorithm learns their order only through comparisons. A comparison has two possible outcomes, so its choices can be drawn as a binary decision tree. A leaf specifies the final ordering selected by the algorithm.
+Merge sort and heapsort do very different things, yet both need on the order of $n\log n$ comparisons in the worst case. Could a better choice of comparisons beat them?
 
-With three input records named `a`, `b`, and `c`, the possible output orders are `abc`, `acb`, `bac`, `bca`, `cab`, and `cba`. The letters identify records, not known numerical ranks. One valid comparison strategy is:
+Imagine three cards named `a`, `b`, and `c`, each with a **different** number hidden on the back. You may ask which of two cards has the smaller number, but you may not read the numbers. The six possible orders are `abc`, `acb`, `bac`, `bca`, `cab`, and `cba`. Here `acb` means `a < c < b`.
 
-```text
-a < b?
-  yes: b < c?
-         yes -> abc
-         no: a < c?
-               yes -> acb
-               no  -> cab
-  no:  a < c?
-         yes -> bac
-         no: b < c?
-               yes -> bca
-               no  -> cba
-```
+Ask `a < b?` first. If the answer is yes, cross out every order with `b` before `a`. Of the three left, how many could you rule out by asking `a < c?` What if you ask `b < c?` instead? Select **Undo** to change your second question without changing the hidden order.
 
-For `a = 9`, `b = 2`, `c = 5`, the answers are no, no, yes. They establish `b < c < a`, so the leaf outputs the records as `bca`, or `[2, 5, 9]`. Other inputs can finish after two questions, but some need three. Two yes/no questions can distinguish at most four outcomes, fewer than the six required; a clever rearrangement of the questions cannot avoid a third question somewhere.
+{% include interactive/article-lab.html id="sorting-decisions" %}
 
-There are $n!$ possible relative input orders. A correct algorithm must distinguish them: if two different orders reached the same leaf, the same output permutation would be used for both, and at least one would be wrong. A binary tree of height $h$ has at most $2^h$ leaves, hence
+**Two questions can be enough for one input.** If `a < b` and `b < c`, transitivity settles `a < c` without another comparison. But if you know only `a < b` and `a < c`, then both `abc` and `acb` still fit. You know the minimum but not the order of the other two.
+
+Draw both possible answers to each question as branches. The resulting **binary decision tree** describes a strategy, not just one run. A point with no further question is a **leaf**: the algorithm must have chosen an output by then. The height is the largest number of comparisons on any path from the root to a leaf.
+
+<div class="sorting-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-05-lower-bound.svg" alt="A comparison decision tree must distinguish all six orders of three distinct keys." width="1536" height="1280"></div>
+<div class="sorting-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-05-lower-bound-mobile.svg" alt="The six possible orders of three keys require enough comparison-tree leaves." width="768" height="1824"></div>
+
+*Figure 6. With `a = 9`, `b = 2`, `c = 5`, follow no, no, yes. The leaf is `b < c < a`, or `[2, 5, 9]`. The two shorter paths end after just two comparisons.*
+
+**Two questions cannot distinguish all six orders.** Even if the second question depends on the first answer, there are at most four answer sequences: yes/yes, yes/no, no/yes, no/no. Six possible orders need six different leaves. At least one path must therefore use a third comparison.
+
+For $n$ distinct keys, the same argument needs $n!$ leaves. If two different orders reached the same leaf, the algorithm would rearrange the records in exactly the same way for both and get at least one wrong. Each additional question can at most double the number of leaves. A tree of height $h$ therefore gives
 
 $$
 \begin{gathered}
@@ -830,18 +871,24 @@ $$
 
 The odd case differs only by rounding. Together these prove $\log_2(n!)=\Theta(n\log n)$, giving an $\Omega(n\log n)$ **worst-case comparison lower bound**. Merge sort and heapsort achieve that order, so the bound is tight. The comparison model and its limits are covered in [MIT's sorting lecture](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/resources/lecture-7-counting-sort-radix-sort-lower-bounds-for-sorting/).
 
-<div class="sorting-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-05-lower-bound.svg" alt="A comparison decision tree must distinguish all six orders of three distinct keys." width="1536" height="1280"></div>
-<div class="sorting-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-05-lower-bound-mobile.svg" alt="The six possible orders of three keys require enough comparison-tree leaves." width="768" height="1824"></div>
+The lower bound applies to the longest path. It does not require every path to be that long. An already sorted array can be recognized in linear time. But what if a coin flip chooses the pivot?
 
-*Figure 6. A comparison supplies at most one bit of binary decision information. Distinguishing $n!$ possible orders needs enough decisions, even with a clever choice of comparisons.*
+<details markdown="1">
+<summary>Why randomizing comparisons cannot beat this bound on every input</summary>
 
-This does not say that every individual input requires $n\log n$ work. An algorithm may verify an already ordered input in linear time. It does not cover algorithms that inspect integer digits or use keys as array addresses. Under a uniform distribution of distinct relative orders, a corresponding average-depth argument also gives an $\Omega(n\log n)$ expected comparison bound. Randomization does not remove that general comparison-model barrier.
+Fix all the random choices of a sort that always gives the right answer. That leaves a deterministic tree. Let $k=\lfloor\log_2(n!)\rfloor-1$. At most $2^k$ leaves can occur at depths up to $k$: extending each shorter path down to that level would only increase the count. So at least half of the $n!$ possible orders need more than $k$ comparisons. Under a uniform distribution of orders, even the average is $\Omega(n\log n)$.
+
+This holds for every fixed set of random choices. Averaging over those choices cannot bring the overall mean below the bound. At least one input must therefore cost that much in expectation.
+
+</details>
+
+What if you can **turn the cards over**? If every number is 0, 1, or 2, you can place a card in a pile with the same number without comparing it with another card. This changes the rules of the problem.
 
 ## 13. Counting sort: histograms, prefix sums, and stable scatter <span class="sorting-section-anchor" id="13-counting-sort-trade-comparisons-for-a-bounded-key-range"></span>
 
-If keys are integers in $\{0,\ldots,K-1\}$, the key can directly index an array. A histogram counts each key. Prefix sums then identify where records with that key belong.
+Suppose every key is an integer in $\lbrace 0,\ldots,K-1\rbrace$. The key itself can index an array of $K$ counters. Incrementing the matching counter for each record builds a **histogram**.
 
-For keys `[2, 0, 2, 1, 0]`, the counts are `[2, 1, 2]`. The starting offsets are `[0, 2, 3]`: two zeros occupy positions 0-1, one one occupies position 2, and two twos occupy positions 3-4.
+For `[2, 1, 2, 0, 1]`, the counts are `[1, 2, 2]`. The single zero takes slot 0, the two ones take slots 1 and 2, and the two twos take slots 3 and 4. The first slot for each key is therefore `[0, 1, 3]`.
 
 The counts answer **how many** records each key has. The offsets answer **where their reserved space begins**. These are different questions. To find the first slot for key `2`, add the counts for keys `0` and `1`, because all those records must precede every `2`. Do not add the count for `2` itself: that would give the end of its reserved interval, not the beginning.
 
@@ -933,14 +980,16 @@ For `x = 237`, `place = 10`, and `base = 10`, integer division gives `237 // 10 
 # Requires the stable counting_sort from Section 13.
 def radix_sort_nonnegative(a, base=10):
     """Return a sorted copy of nonnegative integers, one digit per pass."""
-    if base < 2:
-        raise ValueError("base must be at least 2")
-    if any(not isinstance(x, int) or x < 0 for x in a):
-        raise ValueError("expected nonnegative integers")
+    if not isinstance(base, int) or base < 2:
+        raise ValueError("base must be an integer of at least 2")
+    # Read the input once, even if it is a single-use iterator.
     out = list(a)
+    if any(not isinstance(x, int) or x < 0 for x in out):
+        raise ValueError("expected nonnegative integers")
     if not out:
         return out
-    maximum = max(out)
+    # Zero has one digit, so even [0, 0] gets a units pass.
+    maximum = max(1, max(out))
     place = 1
     while place <= maximum:
         out = counting_sort(
@@ -952,6 +1001,7 @@ def radix_sort_nonnegative(a, base=10):
 assert radix_sort_nonnegative([170, 45, 75, 90, 802, 24, 2, 66]) == [
     2, 24, 45, 66, 75, 90, 170, 802
 ]
+assert radix_sort_nonnegative(iter([13, 2, 1])) == [1, 2, 13]
 ```
 
 ### 14.1 Stability and the induction over digits <span class="sorting-section-anchor" id="141-why-must-each-pass-be-stable"></span>
@@ -970,14 +1020,14 @@ After the units pass, the whole numbers are **not** sorted: `21` still precedes 
 
 After the first pass, records are ordered by their lowest digit. Suppose that after $j$ passes they are ordered by their lowest $j$ digits. The next pass groups them by digit $j$. Different digit-$j$ values now have the correct higher priority. Within equal digit-$j$ groups, stability preserves the lower-$j$-digit order already established. Thus the records are ordered by their lowest $j+1$ digits. Induction proves the final numeric order.
 
-For example, `[12, 11]` becomes `[11, 12]` after the units pass. Both have tens digit `1`. An unstable tens pass could reverse them to `[12, 11]` and destroy the previous work. Stability is part of the proof, not an optional cosmetic feature.
+For example, `[12, 11]` becomes `[11, 12]` after the units pass. Both have tens digit `1`. An unstable tens pass could reverse them to `[12, 11]` and destroy the previous work. When the current digits tie, the pass must preserve the order established by lower digits.
 
 <div class="sorting-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-06-counting-radix.svg" alt="Counting-sort prefix offsets place equal keys into adjacent slots, and stable digit passes build radix order." width="1536" height="1680"></div>
 <div class="sorting-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-sorting-from-scratch/fig-06-counting-radix-mobile.svg" alt="A stable counting scatter and successive LSD digit passes arranged vertically." width="768" height="1872"></div>
 
-*Figure 7. (a) Counts and exclusive prefix sums reserve an output interval for each whole key. (b) Stable ones- and tens-digit passes preserve the order established by lower digits. The labels follow the same records throughout.*
+*Figure 7. (a) Counts and exclusive prefix sums reserve an output interval for each key. (b) The tens pass moves `12a` and `13a` ahead of both `21` records. Within the tens-`1` group, `12a` still comes before `13a` because of the units pass. The two equal keys `21a` and `21b` also keep their original order.*
 
-With $d$ passes and radix $b$, the time is $\Theta(n+d(n+b))$, including the initial scan and copy. Peak auxiliary storage is $\Theta(n+b)$ when at least one pass is performed. For positive maximum $M$, $d=\lfloor\log_bM\rfloor+1$; the all-zero case performs zero digit passes and uses $\Theta(n)$ time and extra space. The common simplified time bound is
+The initial scan and copy cost $\Theta(n)$. Each of the $d$ digit passes examines $n$ records and uses a table with $b$ entries, so the total time is $\Theta(n+d(n+b))$. For a positive maximum $M$, $d=\lfloor\log_b M\rfloor+1$. An empty input returns immediately. For a nonempty input of zeros, both the code and the activity process the units digit once. Peak auxiliary storage for nonempty input is $\Theta(n+b)$. Since there is at least one pass, we often write the time bound as
 
 $$
 \begin{gathered}
@@ -993,7 +1043,9 @@ For signed integers in a known range, subtracting a common minimum makes all key
 
 {% include interactive/article-lab.html id="sorting-distribution" %}
 
-Compare one whole-key counting pass with stable LSD passes in base 2 and base 10. Follow labeled equal digits through the scatter. A lower comparison count does not imply no work: histogram updates, prefix sums, and record writes still have a cost.
+For Figure 7(a), select **Stable counting buckets** and enter `2, 1, 2, 0, 1`. For (b), choose **Stable LSD radix** and **Base 10**, then enter `21, 13, 21, 12`. Select **Apply keys** after each edit. Figure 7 labels every record. The activity adds letters only where keys repeat. Follow the two records with value `21`. Do they ever exchange places? The animation uses a queue for each bucket: append records in input order and read them back in bucket order. The Python implementation uses counts and offsets to place them directly. Both preserve ties, but their writes need not match.
+
+Select **Finish**. With **Base 10**, the last pass puts `12, 13` in bucket 1 and the two `21` records in bucket 2. Change only the base to **Base 2** and finish again. The last pass now checks the 16s bit, so the same groups land in buckets 0 and 1. Each pass writes four records to buckets and four back to the array. Two decimal passes cost 16 writes; five binary passes cost 40. Counting uses the whole key, so the base selector is disabled for that method.
 
 ## 15. Bucket sort: interval partitioning and input distributions <span class="sorting-section-anchor" id="15-bucket-sort-linear-expectation-needs-a-distribution"></span>
 
@@ -1071,7 +1123,7 @@ The three distribution methods use different information. **Counting** reserves 
 
 ### 16.1 Python sorting: runs, Timsort, and Powersort <span class="sorting-section-anchor" id="161-python-sorting-stability-and-existing-runs"></span>
 
-For ordinary Python code, use `sorted(records, key=...)` or `records.sort(key=...)`. The former returns a new list; the latter modifies the list and returns `None`. The key function is evaluated once per input record, and Python guarantees stable sorting. These are documented API properties, not properties of the short educational functions above. [Python Sorting HOWTO](https://docs.python.org/3/howto/sorting.html).
+For ordinary Python code, use `sorted(records, key=...)` or `records.sort(key=...)`. The former returns a new list; the latter modifies the list and returns `None`. The key function is evaluated once per input record, and Python guarantees stable sorting. Some earlier examples are stable too, but may call the key function many times for the same record. [Python Sorting HOWTO](https://docs.python.org/3/howto/sorting.html).
 
 ```python
 students = [
@@ -1091,7 +1143,7 @@ For a small run-based example, consider `[1, 4, 7, 2, 3, 8, 6, 5]`. There are tw
 
 A descending-run reversal needs a stability policy. Reversing `[3a, 3b, 2a]` directly produces `[2a, 3b, 3a]`, reversing the equal `3` records. A simple stable design reverses only **strictly** descending runs. CPython 3.14 can also handle equal-key sections within descending runs by reversing those sections before reversing the whole run, restoring their original order. The simple rule and that optimized policy solve the same stability problem in different ways. [CPython's run handling](https://github.com/python/cpython/blob/3.14/Objects/listsort.txt).
 
-Python documentation calls its algorithm Timsort. CPython 3.14 is a stable adaptive, run-based merge sort with a **Powersort** merge strategy, rather than the original Timsort merge policy unchanged. The design also includes techniques such as galloping during merges. Worst-case auxiliary storage is $O(n)$ even though `list.sort()` changes the original list. [CPython 3.14 sorting design](https://github.com/python/cpython/blob/3.14/Objects/listsort.txt).
+Python documentation calls its algorithm Timsort. CPython 3.14 implements a stable, adaptive, run-based merge sort with a **Powersort** merge strategy, rather than the original Timsort merge policy unchanged. The design also includes techniques such as galloping during merges. Worst-case auxiliary storage is $O(n)$ even though `list.sort()` changes the original list. [CPython 3.14 sorting design](https://github.com/python/cpython/blob/3.14/Objects/listsort.txt).
 
 For nonempty input, the number $r$ of initial runs gives another way to think about adaptivity. If $r$ equal-sized runs are merged in a balanced tree, at most $\lceil\log_2r\rceil$ merge levels suffice, with $O(n)$ work per level, plus the initial scan. That idealized merge plan takes $\Theta(n+n\log r)$ time. Unequal run lengths require a suitable merge policy; simply counting runs does not specify which merges are efficient.
 
@@ -1153,7 +1205,7 @@ assert bitonic_four([3, 1, 4, 2]) == [1, 2, 3, 4]
 assert bitonic_four([2, 1, 2, 1]) == [1, 1, 2, 2]
 ```
 
-This Python loop executes all six comparators sequentially. Hardware with enough independent comparison units can execute the two disjoint comparators in each stage together, reducing six comparator operations to three dependent stages. Both counts describe the same network, but they measure different resources.
+This Python loop executes all six comparators sequentially. Hardware with enough independent comparison units can execute the two disjoint comparators in each stage together, so the six comparator operations need only three successive stages. Both counts describe the same network, but they measure different resources.
 
 For $n=2^q$, the standard bitonic network's number of dependent stages is
 
@@ -1226,6 +1278,23 @@ The simple halving sequence in the code is an easy implementation, not a promise
 
 For a conservative upper bound, a gap-$g$ pass sorts $g$ subsequences of roughly $n/g$ records each. Quadratic insertion work inside them sums to $O(n+n^2/g)$. Across halving gaps, the reciprocals sum to a constant: reading the gaps backward, they grow by at least a factor of two. This gives a total upper bound of $O(n\log n+n^2)=O(n^2)$; it does not establish an $O(n\log n)$ bound. Better gap sequences require their own analysis; long-distance movement is an opportunity, not a complexity proof by itself.
 
+<details markdown="1">
+<summary>Can the last pass alone take quadratic time?</summary>
+
+Start with `[5, 1, 6, 2, 7, 3, 8, 4]`. Here is the array after each gap:
+
+```text
+gap 4: [5, 1, 6, 2, 7, 3, 8, 4]
+gap 2: [5, 1, 6, 2, 7, 3, 8, 4]
+gap 1: [1, 2, 3, 4, 5, 6, 7, 8]
+```
+
+The even indices already hold `5, 6, 7, 8` in order, and the odd indices hold `1, 2, 3, 4` in order. An even gap never mixes the two. At gap 1, inserting `1` shifts one larger record, inserting `2` shifts two, and so on: ten shifts in all.
+
+Let $n=2m$ be a power of two. Interleave the upper and lower halves in increasing order: $m+1,1,m+2,2,\ldots,2m,m$. Every gap before 1 is even. At gap 1, inserting each $j$ from the lower half shifts exactly $j$ larger records. The sum $1+2+\cdots+m=m(m+1)/2$ grows as $\Theta(n^2)$. Together with the upper bound, this proves a quadratic worst case for this gap sequence.
+
+</details>
+
 ### 17.3 Stooge sort: overlapping recursion <span class="sorting-section-anchor" id="stooge-sort-recursion-can-make-things-worse"></span>
 
 Stooge sort compares the endpoints, then recursively sorts the first two thirds, the last two thirds, and the first two thirds again. Its correctness relies on overlapping subproblems, but that overlap is expensive:
@@ -1257,6 +1326,29 @@ This is not a general linear-time replacement for comparison sorting. It changes
 
 ## 18. Performance comparison and algorithm selection <span class="sorting-section-anchor" id="18-compare-the-implementations-not-just-their-names"></span>
 
+Does the algorithm that makes fewer comparisons also make fewer writes? Start with **Insertion vs Binary insertion** and **Sorted**. Predict the two counts for each algorithm before you select **Finish**. Change only the input to **Reverse**, run both again and check the totals against Section 8.
+
+{% include interactive/article-lab.html id="sorting-race" %}
+
+Start both algorithms with the same array of eight numbers. For each of the other five pairs, change only the input order or key distribution:
+
+- **Bubble vs Insertion:** On **Reverse**, both remove 28 inversions. Bubble writes twice per swap, for 56 writes. Insertion makes 28 shifts and writes the saved record seven times, for 35 writes. On **Sorted**, which method avoids writing altogether?
+- **Merge vs Quick (3-way):** Compare **Sorted** and **Reverse**. Merge writes 48 times on both. What changes in the recursion depth of quicksort? Check the next pivot: on ascending input, swapping larger records to the right leaves `3`, not `2`, at the start of the next range. On descending input the next pivot is again the largest remaining key. The peak depths are 4 and 7, respectively.
+- **Quick (2-way) vs Quick (3-way):** Select **All equal**. The two-way version sends only smaller keys to the left. It fixes just one pivot per call. The three-way version finishes in one partition. Switch to **Sorted** to see how distinct keys change that comparison.
+- **Heap vs Merge:** Both compare keys, but only one uses a buffer. Check **Extra slots**.
+- **Merge vs Counting:** Counting uses each key as a bucket index without comparing keys. Why does it still make 16 writes? Each record goes into a bucket and then back into the array.
+
+<details markdown="1">
+<summary>How to read the counters and compare the browser with Python</summary>
+
+**Step** advances each unfinished algorithm by one recorded event. A comparison, a copy and a swap need not take the same amount of time. Compare the final counts, not the playback time. Both browser quicksorts use the first key in each subarray as the pivot. The Python implementation samples a pivot instead.
+
+Three-way quicksort first tests whether a key is smaller than the pivot. If not, it also tests whether it is larger. With eight equal keys, this browser implementation inspects the seven nonpivot records once each but makes 14 key tests. The Python loop starts at `i = lo`, so it examines all eight records, including the pivot, for 16 key tests.
+
+Extra slots count record storage in temporary arrays or queues, excluding scalar variables, indices and the display itself. Merge reuses an eight-slot buffer. Counting stores eight records in queues indexed by keys 0 through 8; the nine bucket headers are additional overhead. Depth counts the peak number of active recursive subarrays containing at least two records. Nonrecursive algorithms have depth zero. These counters measure different resources, not total bytes.
+
+</details>
+
 The following table describes the specific implementations above under unit-cost keys. “Random distinct” means a uniformly random permutation of distinct keys. Bounds for integer methods include their extra parameters. Auxiliary space includes returned output and recursion stacks but excludes the given input.
 
 | Method | Best time | Random distinct / expectation | Worst time | Extra space | Stable? |
@@ -1283,7 +1375,8 @@ Stability, memory, worst-case requirements, and the cost of a comparison can mat
 
 The five questions test different parts of a sorting argument: the output contract, a lower bound on work, the regions left after partitioning, a key-range assumption, and a loop invariant. Each question supplies its input diagram and assumptions. Check the relevant condition before choosing an answer; a numerically sorted array, for example, need not be stable or satisfy a one-pass classification contract.
 
-Selecting an option shows why that particular choice succeeds or fails. A hint points to the condition to inspect without supplying the answer. Previous/Next preserves selections; Reset clears them. The diagrams below use the same inputs for working on paper.
+Select an answer to see why that particular choice succeeds or fails. **Hint** points to the condition to check. Moving between questions keeps your answers; resetting the activity clears them. Figure 8 collects all five inputs for working on paper.
+{: .sorting-browser-only }
 
 {% include interactive/article-lab.html id="sorting-quiz" %}
 
@@ -1315,13 +1408,18 @@ $$
 \tag{31}
 $$
 
-The code has three decisions to complete: whether the unknown interval includes its endpoints, whether the scan advances after placing a zero, and whether it advances after moving a two to the end.
+Each iteration should classify **exactly one** record. When `mid == high`, is there anything left to inspect? After swapping a zero to the left or a two to the right, where did the new record at `mid` come from? Decide whether you already know its color.
 
 {% include interactive/article-lab.html id="sorting-code" %}
 
-The browser evaluates those bounded decisions against eight cases; it does not execute arbitrary Python. Each result expands to show the input, actual and expected output, final pointers, iteration count, and record writes. A FAIL may mean that the last record was never classified even though the numbers happen to be sorted. LIMIT means the iteration safety budget was reached; INVARIANT identifies invalid pointer relationships.
+With the starter settings, select **Run eight tests** and expand **all-twos**. Its input is `[2, 2, 2, 2]`.
+{: .sorting-browser-only }
 
-The [Python starter]({{ site.baseurl }}/assets/code/sorting-code-test.py) is runnable with counters and safety checks already connected. Some of its three marked decisions are deliberately wrong; review TODOs 1-3, fix the incorrect choices, and rerun the tests. The same starter, fixtures and a separate reference solution are in the notebook. Three of the eight cases pass with the initial choices, so a few successful examples are not enough: all eight must pass, and the invariant must explain why the rules work for every legal input.
+With `[2, 2, 2, 2]`, the output is sorted even **before** the loop runs. After the first swap the starter moves both ends of the unknown interval. Its length goes from 4 to 2 to 0 in just two iterations. Crossing the pointers is not evidence that all four records were inspected. The correct lengths are `4 → 3 → 2 → 1 → 0`.
+
+The eight tests check both the **output** and the **procedure**: the classified regions must have the right colors and the unknown interval must lose exactly one slot per iteration. With the original starter, only the empty input passes all checks. A safety limit prevents an incorrect update from looping forever.
+
+Review TODOs 1-3 in the [Python starter]({{ site.baseurl }}/assets/code/sorting-code-test.py) or the notebook. After editing the notebook, run the cell that defines `sort_colors` before rerunning its tests. Passing all eight examples is useful evidence, but why will the same rules work for every input?
 
 <details markdown="1">
 <summary>Reference solution and termination proof</summary>
@@ -1350,7 +1448,7 @@ assert sort_colors([]) == []
 assert sort_colors([2, 2, 0]) == [0, 2, 2]
 ```
 
-When a zero is swapped with `a[low]`, that incoming record is a known one if `low < mid`, or the same zero if the indices coincide. Advancing both pointers is therefore safe. When a two is swapped with `a[high]`, the incoming record came from the unknown interval and might be zero, one, or two; advancing `mid` would skip its classification.
+When you swap a zero with `a[low]`, you get a known one if `low < mid`, or the same zero if the indices coincide. In both cases, advance `low` and `mid`. When you swap a two with `a[high]`, decrease only `high`. If `mid < high` before the swap, the incoming value still needs classification. If `mid == high`, the two was the last unknown record. Decreasing `high` alone empties the interval.
 
 Define the number of unknown records as
 

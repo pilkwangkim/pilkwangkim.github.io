@@ -102,12 +102,14 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
       dots:[{x:.4,y:.8,color:red,r:7},{x:.8,y:.4,color:red,r:7},{x:0,y:.8,color:orange},{x:.4,y:.4,color:violet,r:6},
         {x:gate(cross),y:.4,color:blue,ring:true,r:11}]});
     const avg=1000*load*(atInput-.4)/(cross-ramp/2);
-    const area=plot({x:[0,120],y:[0,160],xticks:[0,20,40,60,80,100,120],yticks:[0,40,80,120,160],
+    const dcMean=(ids(.4-.25,.8)+ids(.8-.25,.4))/2;
+    const area=plot({x:[0,120],y:[0,160],xticks:[0,20,40,60,80,100,120],yticks:[0,40,80,120,160],height:370,
       xlabel:'Time from ramp start (ps)',ylabel:'Net discharge current (µA)',
       series:[{points:[...is.filter(([t])=>t>=ramp/2&&t<cross),[cross,ids(.8*Math.min(cross/ramp,1)-.25,.4)-ids(.55-.8*Math.min(cross/ramp,1),.4)]],shade:'#ffd5a3',width:0},
       {name:'NMOS − PMOS',points:is,color:blue},
-      {name:'Time average',points:[[ramp/2,0],[ramp/2,avg],[cross,avg],[cross,0]],color:red,dash:'6 4'}]});
-    return {waveform,bias,cross,area,avg};
+      {name:'Time average',points:[[ramp/2,0],[ramp/2,avg],[cross,avg],[cross,0]],color:red,dash:'6 4'},
+      {name:'DC mean: '+dcMean.toFixed(2)+' µA',points:[[0,dcMean],[120,dcMean]],color:violet,width:2.6,dash:'13 4 2 4'}]});
+    return {waveform,bias,cross,area,avg,dcMean};
   }
   function charge(){
     const supply=(x,c)=>line(x,122,x,215,ink,2.5)+circle(x,242,27,paper,ink,2.4)
@@ -234,9 +236,9 @@ module.exports = ({svg,plot,line,arrow,rect,circle,path,text,curve,poly,logic,pa
       lead:['Pin a fast edge, then slow the input down. Does the output reach half supply at the same gate voltage?','빠른 입력 조건을 저장한 뒤 입력을 천천히 올려 보세요. 출력이 절반으로 떨어질 때의 gate 전압이 어떻게 바뀌나요?'],
       controls:[['r','Full input ramp','입력 상승 시간',2,80,2,20,'ps'],['c','Load','Load',2,10,.5,5,'fF']],
       render:({r,c},ko)=>{
-        const {waveform,bias,cross,area,avg}=transient(r,c);
-        return {charts:[waveform,area,bias],readout:'tPHL = '+(cross-r/2).toFixed(2)+' ps, VGS @ Vout = 0.4 V: '+(.8*Math.min(1,cross/r)).toFixed(3)+' V, Iavg = '+avg.toFixed(1)+' µA',
-          note:ko?'가운데 그래프에서 색칠한 면적이 빠져나간 전하량입니다. 마지막 그래프에서 파란 원 아래의 눈금을 읽으면 출력이 0.4 V가 된 순간의 gate 전압을 알 수 있습니다. 적분 간격은 0.02 ps입니다.':'Shading marks the charge removed between crossings. Read the gate voltage directly below the blue ring when the output falls to 0.4 V. Integration step: 0.02 ps.'};
+        const {waveform,bias,cross,area,avg,dcMean}=transient(r,c);
+        return {charts:[waveform,area,bias],readout:'tPHL = '+(cross-r/2).toFixed(2)+' ps, VGS @ Vout = 0.4 V: '+(.8*Math.min(1,cross/r)).toFixed(3)+' V, Iavg = '+avg.toFixed(1)+' µA, Ieff = '+dcMean.toFixed(2)+' µA',
+          note:ko?'가운데 그래프에서 색칠한 면적이 빠져나간 전하량입니다. 빨간 직사각형의 높이와 보라색 수평선을 비교해 보세요. 마지막 그래프의 파란 원은 출력이 0.4 V가 된 순간의 동작점입니다. 적분 간격은 0.02 ps입니다.':'The shading measures charge removed. Compare the red rectangle’s height with the purple DC mean. The blue ring marks the operating point when the output falls to 0.4 V. Integration step: 0.02 ps.'};
       }
     },
     '04':{

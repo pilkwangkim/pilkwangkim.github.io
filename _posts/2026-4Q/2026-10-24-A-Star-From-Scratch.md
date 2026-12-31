@@ -1,18 +1,18 @@
 ---
 title: "The A* Algorithm: Finding Optimal Paths with Heuristics"
-description: "A* adds the cost of reaching each candidate to the estimated cost of reaching the goal, then explores the smallest total first."
+description: "Four steps through mud or six on grass? Build a heuristic, follow the priority queue, and see why A* can skip work without missing a cheaper route."
 date: 2026-10-24 09:00:00 +0900
 categories: ["Data Structure & Algorithm"]
 tags: [search-algorithms, a-star, algorithms, breadth-first-search, depth-first-search, dijkstra, heuristics, pathfinding, python]
 math: true
-interactive_labs: [pathfinding, search-unweighted, search-dijkstra, search-astar]
+interactive_labs: [pathfinding, search-unweighted, search-dijkstra, search-astar, astar-proof, astar-workshop]
 pin: false
 topic: search-algorithms
 lang: en
 translation_key: a-star-from-scratch
 image:
   path: /assets/img/posts/2026-10-24-astar-from-scratch/cover-astar.png
-  alt: "A* chooses a low-cost route across a weighted grid using f = g + h."
+  alt: "Dijkstra and A* find routes of cost 16 on the same map. The shaded cells show how much of it each search examines."
   width: 1960
   height: 1120
   fit: contain
@@ -21,17 +21,17 @@ image:
 
 [Read in Korean]({{ site.baseurl }}/posts/A-Star-From-Scratch-KR/) / [Executable Python notebook]({{ site.baseurl }}/assets/notebooks/astar-from-scratch-en.ipynb)
 
-Walking straight toward a destination can be more expensive than taking a detour. Suppose a character spends one unit of effort to enter grass and five to enter mud. Crossing a strip of mud may take fewer steps than walking around it, yet cost more overall. The objective is the **sum of movement costs**, not the number of steps or how close the next tile looks.
+A courier stands on S, four squares west of G. The road straight ahead crosses three squares of mud. There is dry grass on either side. **Would you go straight or walk around?**
 
-A\* combines the cost of reaching each candidate with an estimate of the cost still needed to reach the goal. It neither follows apparent closeness alone nor relies only on the cost accumulated so far.
+Move one square up, down, left, or right. You pay for the square you **enter**: 1 for grass, including G, and initially 5 for mud. Standing on S costs nothing. Pick a route, then change the price of crossing one muddy square.
 
-A\* (pronounced “A star”) organizes that decision around two numbers:
+{% include interactive/article-lab.html id="astar-mud" %}
 
-$$
-f(n)=g(n)+h(n).
-$$
+The direct route takes four steps but costs `5 + 5 + 5 + 1 = 16`. One step up, four across and one down costs just 6. A longer walk can be cheaper. But if the ground dries out and mud costs 1, taking the detour wastes two steps.
 
-Here $g(n)$ is the cost of a discovered route to state $n$, and $h(n)$ estimates the remaining cost. This estimate is the **heuristic**. Their sum $f(n)$ sets the priority: the candidate with the smallest priority is processed first. A useful heuristic can direct the search away from unpromising alternatives. With a valid lower bound and the right cost updates and stopping rule, that guidance need not sacrifice the optimal route. The route itself is still evaluated by adding the original movement costs; the heuristic changes the search order, not the objective.
+Let $c$ be the cost of entering mud. The routes tie when $3c+1=6$, so the detour wins for $c>5/3$. The slider moves in tenths: compare 1.6 and 1.7 to see the two routes trade places. Could a third route beat both? Here every other walk needs at least six steps: any step off the straight line needs a step back, and moving west adds another step east. With every step costing at least 1, such a walk cannot beat 6. **We ruled out a whole family of routes without tracing them.**
+
+On a map a thousand squares across, we cannot expect to spot the right detour by eye. But we can still ask the same question about an unfinished route: even if the rest of the trip goes as well as possible, could it beat the best complete route we have found? That question is the starting point for A\* (pronounced “A star”).
 
 ## 1. What exactly is being searched?
 
@@ -65,14 +65,16 @@ C^{\ast}&=\min_{P:s\leadsto t}C(P).
 \tag{2}
 $$
 
-The number of edges is $k$; the cost is $C(P)$. They agree only when every edge costs one. If no route exists, we write $C^{\ast}=\infty$ and return no path. If $s=t$, the empty sequence of moves costs zero.
+The number of edges is $k$; the cost is $C(P)$. If every edge costs one, they always agree. A particular path can also happen to have equal totals, for example two edges costing 0 and 2. If no route exists, we write $C^{\ast}=\infty$ and return no path. If $s=t$, the empty sequence of moves costs zero.
+
+A grid gives every square its own vertex. To see the entire search queue at once, switch to a tiny **one-way road network** with just five stops. The labels now count minutes, not tiles. It has the same dilemma as the muddy field: the route with fewer moves can cost more.
 
 Unless a section says otherwise, graphs are finite, edge costs are finite and nonnegative, and neither the graph nor its costs change during a search. These conditions allow zero-cost edges but exclude negative edges. Negative costs require different algorithms and can make a shortest path undefined when a reachable negative cycle can lead to the goal.
 
 <div class="astar-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-01-search-problem.svg" alt="States and directed weighted edges define a graph; a path cost is the sum of its edge costs." width="1512" height="560"></div>
-<div class="astar-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-01-search-problem-mobile.svg" alt="A state graph with a highlighted path and its summed edge costs." width="700" height="980"></div>
+<div class="astar-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-01-search-problem-mobile.svg" alt="Road times transferred to arrows in a five-stop graph." width="700" height="980"></div>
 
-*Figure 1. The graph determines what moves are possible and what they cost. The search algorithm decides which candidate to examine next; it does not redefine the objective.*
+*Figure 1. Each junction becomes a vertex, each one-way road an arrow. The bends disappear, but the times stay: S → A → G takes 11 minutes, S → B → C → G takes 5.*
 
 ### 1.2 An adjacency list is enough
 
@@ -168,7 +170,11 @@ With adjacency lists and constant-time dictionary operations on average, this gr
 
 The vertical bars count the members of a set: states for V and edges for E. **Big-O notation** describes how a resource requirement grows with input size, ignoring constant factors and lower-order terms. Linear in states plus edges does not mean a particular number of seconds; it means that the required work is bounded by a constant times that combined size once the input is large enough. Auxiliary memory excludes the already stored input graph.
 
+<details markdown="1">
+<summary>Optional DFS puzzles: carve a maze and place queens</summary>
+
 ### 2.1 Carve a maze: watch DFS build a tree
+{: id="21-carve-a-maze-watch-dfs-build-a-tree" }
 
 A maze can be a *product* of DFS rather than an input to it. Start with every room enclosed by walls. From the room at the top of the stack, choose an unvisited neighboring room, remove their shared wall, and push the new room. If every neighbor has already been visited, pop the stack and backtrack. A seed fixes the choices, so the same seed produces the same maze.
 
@@ -183,6 +189,7 @@ Maze generation and route search are different tasks. In generation, the algorit
 In this lab the generator keeps the current room on the stack while it chooses just one new room. Its stack therefore really is the active route through the partly carved maze: popping returns to the previous room. Compare that with the earlier `dfs` function, which pops a candidate and pushes all of its unseen neighbors at once. The different stack displays reflect different implementations, not a conflict about LIFO.
 
 ### 2.2 N-Queens: reject a branch before it becomes a full board
+{: id="22-n-queens-reject-a-branch-before-it-becomes-a-full-board" }
 
 Place one queen in each column of a chessboard, with no shared row or diagonal. A search state is not one square; it is a **partial placement**, such as `[1, 3]`, meaning rows 1 and 3 in columns 0 and 1. A successor adds one queen in the next column.
 
@@ -226,6 +233,8 @@ assert len(list(queen_solutions(4))) == 2
 `enumerate(partial)` supplies each earlier queen's column and row; `all(...)` requires every pair check to pass. `(row,)` is a one-element tuple, appended without changing the existing placement. `yield` emits one solution, and `yield from` passes on solutions from a recursive call. The function is a generator: `list(...)` collects its solutions before `len(...)` counts them.
 
 Why is row 2 forbidden after `(1, 3)`? It shares a diagonal with the queen in column 1, row 3. A global “visited square” set would not represent this problem: whether a square is safe depends on the whole partial placement.
+
+</details>
 
 </details>
 
@@ -292,7 +301,7 @@ Here the **branching factor** is the number of successors per search-tree node i
 <div class="astar-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-02-dfs-bfs.svg" alt="DFS follows a deep branch with a stack; BFS processes distance layers with a queue." width="1512" height="658"></div>
 <div class="astar-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-02-dfs-bfs-mobile.svg" alt="DFS and BFS pop orders on the same seven-state tree." width="700" height="1120"></div>
 
-*Figure 2. Red badges show the order in which candidates are removed, with a left-to-right neighbor preference. Arrows are graph edges, not successive steps of the exploration. This seven-state tree is a separate example from the five-state graph in the code.*
+*Figure 2. On this seven-state tree, stop after removing S and A. DFS takes C from the top of its stack; BFS takes B from the front of its queue. The numbers show removal order, not a route a traveler could follow.*
 
 {% include interactive/article-lab.html id="astar-traversal" %}
 
@@ -305,7 +314,11 @@ Yes, for this ordinary unweighted BFS. The first discovery gives the shortest de
 
 </details>
 
+<details markdown="1">
+<summary>Optional BFS puzzles: change one letter or measure four liters</summary>
+
 ### 3.2 Word ladder: a graph with no map coordinates
+{: id="32-word-ladder-a-graph-with-no-map-coordinates" }
 
 Change `COLD` into `WARM`, changing one letter at a time and using only words in the displayed dictionary. A word is a state; an edge joins words that differ at exactly one position. Each change costs one. The dictionary is the exact allowed state set, not a request to guess which words a real-world dictionary might accept.
 
@@ -335,6 +348,7 @@ This small dictionary is sufficient for the example route. The browser lists its
 </details>
 
 ### 3.3 Water jugs: search over quantities instead of places
+{: id="33-water-jugs-search-over-quantities-instead-of-places" }
 
 Two jugs hold at most 3 and 5 liters. Starting with both empty, obtain exactly 4 liters in either jug. Each action fills one jug, empties one jug, or pours one jug into the other until the source is empty or the destination is full. An action that changes nothing is omitted. All remaining actions cost one.
 
@@ -365,6 +379,8 @@ This successor rule enforces both capacity and conservation during a pour. Filli
 The default puzzle needs six actions: fill the 5-liter jug, pour into the 3-liter jug, empty the 3-liter jug, pour the remaining two liters into it, fill the 5-liter jug again, then pour one liter into the 3-liter jug. The final amounts are `(3, 4)`.
 
 For capacities 2 and 4 with an odd target, no sequence of these actions can work: all reachable quantities remain multiples of 2. The lab can exhaust its finite frontier and show failure rather than continue trying forever. This is a statement about the allowed full-fill/full-empty/full-pour actions; permitting arbitrary partial pours would define a different problem.
+
+</details>
 
 </details>
 
@@ -536,7 +552,11 @@ Python's `heapq` has no direct decrease-key operation. If a state's cost improve
 
 The array backing a heap is **not** a fully sorted list. Only the minimum is guaranteed at its root. A displayed frontier sorted for readability is therefore a view of the queue, not its internal array layout.
 
+<details markdown="1">
+<summary>Try Dijkstra on a road network: delivery times and emergency dispatch</summary>
+
 ### 6.3 Plan a delivery: fewer roads, more minutes
+{: id="63-plan-a-delivery-fewer-roads-more-minutes" }
 
 Eight stops are joined by roads whose labels give travel times in minutes. The direct A-H road takes 18 minutes. The upper A-B-C-H route takes 12. The lower A-D-E-F-G-H route takes 10, despite using more roads. Coordinates only arrange the drawing; they do not determine travel time.
 
@@ -549,6 +569,7 @@ During the solver trace, distinguish “H has a number next to it” from “H h
 The route you click and the solver's search are separate: the former is one proposed delivery, while the frontier may represent several competing deliveries at once. Read the road labels as individual costs and the node labels as accumulated costs from A. Their units are both minutes, but they answer different questions. After changing traffic or a closure, restart the search because its old tentative costs described the previous road network.
 
 ### 6.4 Dispatch from two stations: one search, several starting points
+{: id="64-dispatch-from-two-stations-one-search-several-starting-points" }
 
 An emergency at E may be served from A or H. We need the quickest arrival from *either* station, not a route that visits both. Initialize each station with cost zero in the same priority queue. Ordinary relaxation then propagates the cheapest arrival label, along with the station that supplied it. Write $\mathcal S$ for the station set, and $d(s,v)$ for the minimum travel time from $s$ to $v$:
 
@@ -586,9 +607,14 @@ The zero-cost virtual edges encode the initial condition; they are not physical 
 
 </details>
 
-## 7. A heuristic: a lower-cost problem hiding inside the real one
+</details>
 
-A heuristic $h(n)$ estimates the minimum cost still needed to get from $n$ to the goal. It is not learned automatically by A\*. Someone must derive, calculate, or supply it.
+## 7. How do we estimate the cost of a route we haven't found?
+{: id="7-a-heuristic-a-lower-cost-problem-hiding-inside-the-real-one" }
+
+Put the courier back on the grass. From the square just above S we still have to move four squares east and one south. We need **at least five more steps**, no matter what lies in between. At a minimum of one unit per step, that means at least five more units of effort. We did not have to find a path to say that.
+
+An estimate of the remaining cost from state $n$ is called a **heuristic**, written $h(n)$. An estimate we can prove never exceeds the minimum remaining cost is a **lower bound**. It need not be attainable: a fence might force two extra steps.
 
 Dijkstra can compare the prices of routes already found, but those prices say nothing about which candidate is nearer the destination. A heuristic supplies that missing goal information. It answers a different question from `best_g`: not “how cheaply have I reached this state?” but “how much more might reaching the goal require?” For a fixed goal, the heuristic can be a small function of the state. The search calls that function when needed; it does not have to solve a new shortest-path problem at each call.
 
@@ -611,6 +637,10 @@ This is a **relaxed problem**: remove constraints without making retained moves 
 
 For example, take a state at column 2, row 1 and a goal at column 6, row 4. With four-direction movement, at least four horizontal and three vertical moves are necessary. If every move costs at least 2, the relaxed answer is 14. A wall might make the cheapest legal route cost 18, but it cannot reduce the cost below 14. Computing 14 needs only the coordinates and the minimum step price; discovering the actual cost 18 requires searching around the wall. This gap is precisely what makes a useful heuristic cheaper to compute than the answer it helps find.
 
+**Try designing one for the five stops.** Suppose the road from A to G takes 9 minutes in traffic, but only 1 with no delays. Keep the actual graph for travel. Make a second copy for estimates, changing only that 9 to 1. No trip can get more expensive in the copy, so its shortest times are safe estimates for the real trip.
+
+Read the arrows backward from G, keeping their original direction of travel in mind. G needs 0 minutes. From C there is just the last minute to G; from B add the minute to C. From A the copy says 1. From S choose the cheaper of two totals: via A, `2 + 1 = 3`; via B, `3 + 1 + 1 = 5`. That gives all five estimates without guessing.
+
 ### 7.1 Greedy best-first search uses only the estimate
 
 **Greedy best-first search** orders candidates by
@@ -622,7 +652,7 @@ $$
 
 It can move rapidly toward the destination, but ignores how much it has already spent. A state that looks close may have been reached through a very expensive corridor.
 
-For the running graph, choose the fixed heuristic values
+Keep those estimates fixed while we search the **real** roads:
 
 $$
 \begin{aligned}
@@ -632,21 +662,22 @@ h(G)&=0.
 \end{aligned}
 $$
 
-These values are lower bounds on remaining cost and even satisfy consistency, defined below. Greedy nevertheless chooses A before B, then G before B, and returns cost 11. A good heuristic does not make an algorithm that ignores $g$ cost-optimal.
+Every estimate is a lower bound. Does that make it safe to ignore $g$?
 
-| Candidate after expanding S | $g$ | $h$ | Dijkstra: $g$ | Greedy: $h$ | A\*: $g+h$ |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| A | 2 | 1 | 2 | 1 | 3 |
-| B | 3 | 2 | 3 | 2 | 5 |
+After S, both A and B are waiting. A looks closer, so greedy tries A. We have now found a complete route, but it costs 11. Here is the **next** decision.
 
-Both Dijkstra and A\* also expand A before B here. The crucial difference is what happens **after** G is discovered from A. Greedy gives G priority zero; A\* gives it priority 11 and keeps searching lower-priority alternatives first.
+| Candidate | Paid $g$ | Left $h$ | Total $g+h$ |
+| --- | ---: | ---: | ---: |
+| B | 3 | 2 | 5 |
+| G via A | 11 | 0 | 11 |
+{: .astar-worked-table }
 
-“Ignoring the cost already spent” refers to each candidate's own route, not to one traveler physically walking around the graph. Search retains competing routes at the same time. After examining A, it can still select the route ending at B without paying to walk back from A. Greedy sees only that G has no distance left to travel; it does not compare the cost-11 route to G with the unfinished cost-3 route to B.
+Greedy takes G because nothing remains. Dijkstra takes B because 3 is less than 11. What if we compared a **whole trip** with a whole trip? For G we already know the bill: 11. For B, even counting the two minutes we expect to need, the trip might cost only 5. Examining B does not mean traveling from A back to B. Both routes start at S.
 
 <div class="astar-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-04-priority-functions.svg" alt="Dijkstra ranks by accumulated cost, greedy by estimated remaining cost, and A* by their sum." width="1512" height="1036"></div>
 <div class="astar-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-04-priority-functions-mobile.svg" alt="The priorities g, h, and g plus h produce different frontier choices." width="700" height="1680"></div>
 
-*Figure 4. A separate illustrative frontier with three candidates, not the two-candidate frontier in the table above. Dijkstra picks A; greedy and A\* pick C. B and C tie at $g+h=5$, and the smaller-$h$ tie-break favors C. A heuristic changes the ordering, not the objective or the relaxation step.*
+*Figure 4. Same frontier after expanding A. Greedy picks G. Dijkstra and A\* both pick B, for different reasons: the cost so far is 3 and the estimate for the whole trip is 5.*
 
 ## 8. A\*: combine what is known with what remains
 
@@ -657,7 +688,7 @@ f(n)=g(n)+h(n).
 \tag{10}
 $$
 
-$g(n)$ is the actual cost of a specific discovered prefix. $h(n)$ estimates the best possible suffix. Their sum estimates the cost of a complete route through that prefix. It need not equal the cost of any feasible complete path: the heuristic may ignore obstacles.
+$g(n)$ is the cost of the route we have found from the start to $n$, called the **prefix**. The remaining stretch from $n$ to the goal is the **suffix**. We use $h(n)$ to estimate what the cheapest possible suffix would cost. Their sum estimates the cost of a complete route through that prefix. It need not equal the cost of any feasible complete path: the heuristic may ignore obstacles.
 
 Setting $h\equiv0$ makes A\* use the same primary priority as Dijkstra. With identical tie handling, the two algorithms have the same behavior. A\* is therefore not a completely separate search mechanism; it is a goal-informed priority rule built on relaxation.
 
@@ -676,6 +707,14 @@ The running graph gives a complete small trace. In the table, each triple lists 
 
 A\* still tries A first; the heuristic need not predict the correct branch immediately. What matters is that the expensive goal candidate does not end the search while cheaper-priority unfinished candidates remain. Expanding C replaces G's recorded prefix with the cost-5 route. A heap implementation may retain the obsolete cost-11 entry internally, but that entry no longer represents the best recorded route.
 
+Now change **only the estimate** for A → G. Call its value in the easier graph $r$. Then $h(A)=r$ and $h(S)=\min(2+r,5)$. We still pay 9 if we actually travel from A to G. Each slider position starts a fresh search.
+
+{% include interactive/article-lab.html id="astar-relax" %}
+
+At $r=1$, A looks better: $2+1<3+2$. At $r=4$, B wins: $2+4>3+2$. B leads to C and then G for 5 before A even gets a turn. At $r=3$ the totals tie; we prefer the smaller remaining estimate, so B wins again. The answer never changed. What changed was how much work it took to find it.
+
+Why solve a second problem at all? On five stops we save little. On a large grid the easy problem can have a formula: two coordinate differences replace a search through thousands of streets. Computing the estimate is worthwhile only if it saves enough other work.
+
 ### 8.1 Admissibility: do not overestimate the remaining optimum
 
 Write $h^{\ast}(n)$ for the true cheapest remaining cost from $n$ to $t$. A nonnegative heuristic is **admissible** if
@@ -688,9 +727,9 @@ h(t)=0.
 \tag{11}
 $$
 
-For a state from which the goal is unreachable, $h^{\ast}(n)=\infty$, so a finite heuristic does not violate this condition. For a reachable state, overestimating may cause A\* to postpone the only cheap route until after it accepts an expensive goal.
+For a state from which the goal is unreachable, $h^{\ast}(n)=\infty$, so a finite heuristic does not violate this condition. When the goal is reachable from that state, overestimating may cause A\* to postpone the only cheap route until after it accepts an expensive goal.
 
-Do not confuse this with the recorded $g(n)$. Since $g(n)$ is the cost of an actual route, it normally satisfies $g(n)\ge g^{\ast}(n)$. The two terms bound different unknowns in opposite directions.
+Do not confuse this with the recorded $g(n)$. Since $g(n)$ is the cost of an actual route, it always satisfies $g(n)\ge g^{\ast}(n)$. The two terms bound different unknowns in opposite directions.
 
 Here $g^{\ast}(n)$ means the true cheapest cost **from the start to the state**, while $h^{\ast}(n)$ means the true cheapest cost **from the state to the goal**. The stars indicate unknown optimal values, not extra quantities that A\* must already have computed. `best_g` stores the best prefix found so far; the supplied heuristic estimates the suffix.
 
@@ -698,13 +737,19 @@ Consequently, admissibility does not make every current $f(n)$ a lower bound on 
 
 ### 8.2 Why admissible A\* returns an optimal path
 
-Assume a finite graph, nonnegative finite edge costs, an admissible fixed heuristic, and **reopening whenever a cheaper route is found**. Stop when a valid goal entry is removed from the priority queue.
+Pause just after expanding A. Suppose we stopped at the first sight of G. We would pay 11. Instead, follow the cheaper route **one waiting candidate at a time**: B, then C, then G. Each has priority 5 when it is next in line. The dashed line shows us the optimal route until the search finds it. The queue has no access to that answer.
 
-If an optimal route has not yet been completed, there is a frontier entry $n$ on an optimal route whose recorded prefix cost is already optimal. This frontier entry exists because expanding its optimal predecessor relaxes the next edge; reopening allows that argument to remain true even when a state was expanded earlier through a worse prefix.
+{% include interactive/article-lab.html id="astar-proof" %}
 
-To see why such an entry cannot disappear, fix one optimal route and follow it from the start. Initially its start entry has the correct cost zero. Whenever a state on this route is expanded with its optimal prefix cost, relaxation offers the next state the optimal cost too. That next state is either waiting in the frontier, or has already been expanded at that cost and has passed the same opportunity onward. Before the optimal goal has been removed, some part of this progression must still be waiting. Every prefix of an optimal route is itself optimal: replacing a prefix by a cheaper one would give a cheaper complete route. Reopening is what keeps this progression available if an intermediate state was processed earlier at a worse cost.
+Now set $h(B)=9$. B's score rises to $3+9=12$, above the 11 already waiting at G. The algorithm accepts the expensive route before it ever checks B. It did not miscalculate the road costs. We gave it an estimate that ruled out a promising alternative too early.
 
-For this entry,
+**Why can't this happen with a valid lower bound?** Fix any optimal route in a finite graph with nonnegative, finite costs. Assume the goal is reachable, the estimates are fixed and admissible, and we put a state back in the queue whenever its cost improves, even if we already expanded it. Processing a state again after such an improvement is called **reopening**.
+
+1. **Every prefix of that route is cheapest.** If the trip to B could cost less, we could replace just that part and keep the rest. The whole trip would get cheaper, contradicting optimality. This is why the state must tell us which continuations are legal.
+2. **Find the first state on that route not yet expanded at its cheapest cost.** Call it $n$. If it is the start, its cost is already 0. Otherwise its predecessor was expanded at its cheapest cost. At that moment relaxation offered $n$ its cheapest cost too.
+3. **That entry is still waiting.** It cannot be replaced by a cheaper entry. If it had been expanded at that cost, we would have chosen a later state in step 2. If $n$ was expanded earlier at a worse cost, reopening puts it back. We consider the queue just before each valid pop, up to and including the goal pop.
+
+In our example B, then C, then G played this role. On any optimal route the two parts together cost $C^{\ast}$, the minimum cost from start to goal. For this particular entry the cost so far is exact, and the estimate of what remains is no larger than the true cost:
 
 $$
 \begin{aligned}
@@ -717,9 +762,9 @@ $$
 
 If A\* tried to remove a goal with cost $C>C^{\ast}$, its priority would be $C+h(t)=C$. But the frontier still contains an entry with priority at most $C^{\ast}$, which must be selected first. This contradiction proves that the returned goal cost is $C^{\ast}$.
 
-Two implementation details carry the proof. The goal estimate is zero, so a goal's priority equals its actual recorded route cost. Also, “removed” means the smallest **valid** queue entry, not the moment an edge first discovers the goal. Discovery leaves cheaper-priority alternatives in the frontier, exactly as the cost-11 goal did in the trace above.
+Two implementation details carry the proof. The goal estimate is zero, so a goal's priority equals its actual recorded route cost. Also, “removed” means the smallest **valid** queue entry, not the moment an edge first discovers the goal. When we first discover the goal, there may still be a better candidate waiting, just as B was waiting when we found the 11-minute route.
 
-The proof does not say that *every* expanded state had its optimal prefix cost. That stronger property needs consistency. Nor does it say A\* explores only the final path; a lower bound can be optimistic about routes that later become dead ends.
+The proof does not say that *every* expanded state had its optimal prefix cost. A sufficient condition for that stronger guarantee is consistency. Nor does it say A\* explores only the final path; a lower bound can be optimistic about routes that later become dead ends.
 
 <details markdown="1">
 <summary>Why finite graphs and strict updates matter</summary>
@@ -742,7 +787,7 @@ $$
 
 The estimate at $u$ must not exceed the cost of taking one legal step plus the estimate after that step. This resembles the triangle inequality. Applying it repeatedly along any route to the goal proves $h(u)\le C(u\leadsto t)$; taking the minimum gives admissibility.
 
-The two conditions test different comparisons. Admissibility compares one estimate with the entire true remaining journey, which may be expensive to compute. Consistency compares estimates at neighboring states using one known edge cost. For example, if an edge costs 1 and the next state's estimate is 0, consistency permits an estimate of at most 1 before that edge. A value of 4 would violate consistency even if the actual remaining journey still costs 4 or more. An estimate can be safe relative to the destination yet change too abruptly across one edge.
+The two conditions test different comparisons. Admissibility compares one estimate with the entire true remaining journey, which may be expensive to compute. We can prove the inequality without computing that cost, as we did by removing walls. Consistency compares estimates at neighboring states using one known edge cost. For example, if an edge costs 1 and the next state's estimate is 0, consistency permits an estimate of at most 1 before that edge. A value of 4 would violate consistency even if the actual remaining journey still costs 4 or more. An estimate can be safe relative to the destination yet change too abruptly across one edge.
 
 On a particular discovered route, $g(v)=g(u)+c(u,v)$, so
 
@@ -778,7 +823,7 @@ h(B)&=4,\quad h(G)=0.
 \end{aligned}
 $$
 
-Every value is admissible: the true remaining costs are 5, 3, 4, and 0. But the edge $B\to A$ violates consistency because $4>1+0$.
+Every value is admissible: the true remaining costs are 5, 3, 4, and 0. Two edges violate consistency: $S\to A$ gives $5>3+0$, and $B\to A$ gives $4>1+0$. The second violation matters when B offers a cheaper route to A.
 
 After expanding S, A has $(g,f)=(3,3)$ and B has $(1,5)$. A is expanded first and generates G with cost 6. B is then expanded and finds a cheaper route to A, with $g(A)=2$. If A is permanently closed, that improvement cannot propagate through A to G and the algorithm returns 6. Reopen A and its new priority 2 leads to the correct goal cost 5.
 
@@ -789,7 +834,7 @@ Reopening therefore requires more than changing A's displayed number. Set A's be
 <div class="astar-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-06-reopening.svg" alt="An admissible inconsistent heuristic requires reopening A after B finds a cheaper prefix." width="1512" height="826"></div>
 <div class="astar-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-06-reopening-mobile.svg" alt="Trace of A being expanded at cost 3 and reopened at cost 2, improving the goal from 6 to 5." width="700" height="1344"></div>
 
-*Figure 5. Admissibility alone does not justify a permanent closed set. The next implementation permits every strict cost improvement to reenter the queue.*
+*Figure 5. B replaces S as the parent of A. G still points to A, but only expanding A again passes the saving on to G: 6 becomes 5.*
 
 **When to stop** and **whether to reopen a state** are independent choices here.
 
@@ -846,17 +891,21 @@ The function accepts a fixed `heuristic(node)` and a nonnegative `weight`. Ordin
 ```python
 import math
 
-def astar(graph, start, goal, heuristic, weight=1.0):
-    if not math.isfinite(weight) or weight < 0:
-        raise ValueError("weight must be finite and nonnegative")
-
+def astar(graph, start, goal, heuristic, weight=1):
     # Cache a state-only heuristic: changing estimates during search would
     # invalidate this implementation's stored priorities and its proof.
     h_cache = {}
+    def finite(x):
+        # math.isfinite coerces very large Python integers to float.
+        return isinstance(x, int) or math.isfinite(x)
+
+    if not finite(weight) or weight < 0:
+        raise ValueError("weight must be finite and nonnegative")
+
     def h(node):
         if node not in h_cache:
-            value = float(heuristic(node))
-            if not math.isfinite(value) or value < 0:
+            value = heuristic(node)
+            if not finite(value) or value < 0:
                 raise ValueError("heuristic must be finite and nonnegative")
             h_cache[node] = value
         return h_cache[node]
@@ -864,10 +913,10 @@ def astar(graph, start, goal, heuristic, weight=1.0):
     if h(goal) != 0:
         raise ValueError("the goal heuristic must be zero")
     serial = count()
-    best_g = {start: 0.0}
+    best_g = {start: 0}
     parent = {start: None}
     # Tuple fields: priority, h tie-breaker, unique serial, g snapshot, state.
-    heap = [(weight * h(start), h(start), next(serial), 0.0, start)]
+    heap = [(weight * h(start), h(start), next(serial), 0, start)]
     expansion_order = []  # Includes repeated expansions after reopening.
 
     while heap:
@@ -879,10 +928,10 @@ def astar(graph, start, goal, heuristic, weight=1.0):
 
         expansion_order.append(u)
         for v, edge_cost in graph.get(u, []):
-            if not math.isfinite(edge_cost) or edge_cost < 0:
+            if not finite(edge_cost) or edge_cost < 0:
                 raise ValueError("edge costs must be finite and nonnegative")
             candidate = g_entry + edge_cost
-            if not math.isfinite(candidate):
+            if not finite(candidate):
                 raise OverflowError("path cost overflow")
             if candidate < best_g.get(v, math.inf):
                 best_g[v] = candidate
@@ -919,6 +968,33 @@ The second heap field prefers smaller $h$ among equal priorities. Under ordinary
 The stale check uses equality of the stored floating-point snapshot with the very value copied into `best_g`. It does not recompute a sum and compare two independent arithmetic expressions. Adding a large tolerance to the strict relaxation test can silently discard a genuinely better route. Integer costs avoid many numerical issues; with floating costs, test near ties explicitly.
 
 The function checks that heuristic values are finite and nonnegative, and that the goal's value is zero. It cannot establish admissibility from those checks; the lower-bound argument remains the caller's responsibility. It also validates only edges it encounters, not an entire implicit graph in advance.
+
+Run the experiment from Section 7 with the same graph each time. Only the lookup table changes.
+
+```python
+def relaxed_times(r):
+    # Only the estimate uses the cheaper A -> G.
+    assert 1 <= r <= 9
+    return {"G": 0, "C": 1, "B": 2, "A": r, "S": min(2 + r, 5)}
+
+for r in (1, 2, 3, 4, 9):
+    p, total, order = astar(graph, "S", "G", relaxed_times(r).__getitem__)
+    assert total == 5 and order == (["S", "A", "B", "C"] if r < 3 else ["S", "B", "C"])
+    print(r, order, total)
+```
+
+<details markdown="1">
+<summary>Why start with the integer 0 rather than 0.0?</summary>
+
+With integer edge costs, estimates and weight, Python can compare integer totals exactly. In binary64 floating point, adding one to `2**53` rounds back to the same number. In this test that would erase B's one-unit advantage. Diagonal moves and fractional weights still use floating point.
+
+```python
+big = 2**53
+large = {"S": [("A", big), ("B", big)], "A": [("G", 1)], "B": [("G", 0)]}
+assert astar(large, "S", "G", lambda _: 0)[:2] == (["S", "B", "G"], big)
+```
+
+</details>
 
 ## 11. Grid heuristics must match the movement rules
 
@@ -1066,7 +1142,11 @@ Compare BFS, Dijkstra, greedy, and A\* on the same map. First keep four-directio
 
 Switch to eight directions and inspect the heuristic selection. The lab restricts the available lower bounds to those compatible with its movement costs. Use the edit mode and click a cell, or focus the map and use the arrow keys and the indicated keyboard action. Editing the map starts a new search rather than changing the graph underneath an old frontier.
 
+<details markdown="1">
+<summary>Optional: try the same algorithm on a sliding puzzle</summary>
+
 ### 11.4 Sliding tiles: A\* on a graph you cannot draw all at once
+{: id="114-sliding-tiles-a-on-a-graph-you-cannot-draw-all-at-once" }
 
 Move a numbered tile into the adjacent blank until the board reads 1 through 8, with the blank last. A state is all nine entries in row-major order; an edge swaps the blank with one neighboring tile. Every swap costs one. The board's nine visible squares are **not** the nine graph states - the whole arrangement is one state.
 
@@ -1113,6 +1193,8 @@ In the one-move-away board, counting both tile 8 and the blank would give 2 alth
 
 </details>
 
+</details>
+
 ## 12. What A\* saves - and what it cannot promise
 {: id="12-what-a-savesand-what-it-cannot-promise"}
 
@@ -1127,6 +1209,22 @@ The optimal prefix cost in this inequality is a theoretical value, not necessari
 Increasing a lower bound can shrink the region strictly below this boundary. If two admissible heuristics satisfy $h_2(n)\ge h_1(n)$ for every state, $h_2$ **dominates** $h_1$. But “larger heuristic means fewer operations on every run” is too strong: equal-priority plateaus, reopening, heuristic evaluation cost, and tie-breaking still matter.
 
 Even an exact $h=h^{\ast}$ need not produce one expansion per path step. Many states can lie on equally good routes and have $f=C^{\ast}$. Favoring smaller $h$ on ties often helps reach a goal through that plateau; it does not improve the optimal cost.
+
+**What if the estimate is perfect?** Put S at the top left of a 15 × 15 empty grid and G at the bottom right. A horizontal or vertical move costs one. From the origin to a square $(x,y)$ the shortest trip takes $x+y$ steps. The remaining trip needs $14-x$ steps east and $14-y$ south. There are no obstacles, so these bounds are exact.
+
+$$
+\begin{aligned}
+g^\ast(x,y)&=x+y,\\
+h^\ast(x,y)&=(14-x)+(14-y),\\
+g^\ast(x,y)+h^\ast(x,y)&=28.
+\end{aligned}
+$$
+
+Every square lies on some shortest path. The estimate tells us the price perfectly, but does not say *which* of those paths to take. Watch what happens at queue removal 29.
+
+{% include interactive/article-lab.html id="astar-ties" %}
+
+Both runs use A\*. The FIFO tie-break finishes one distance layer before moving to the next. G is alone in the last layer, so the other 224 squares are expanded first. Favoring smaller $h$ instead keeps picking a neighbor one step closer to G. After 28 expansions, the next pop is G. Both routes cost 28. The factor of eight compares expansions on this map, not elapsed time.
 
 ### 12.2 Complexity depends on the implementation and the state space
 
@@ -1161,14 +1259,15 @@ In practice, A\* can use much more memory than DFS: it retains a frontier and be
 <div class="astar-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-07-search-comparison.svg" alt="BFS, Dijkstra, greedy search, and A* are compared on identical terrain with separate path-cost and expansion measurements." width="1512" height="1316"></div>
 <div class="astar-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-07-search-comparison-mobile.svg" alt="Four search algorithms show different exploration regions and route costs on one fixed map." width="700" height="2632"></div>
 
-*Figure 7. The fixed map, terrain costs, neighbor order, and tie policy are shared by the plotted searches. Cost and search effort are distinct outputs. These are counts for this map, not a universal speed ranking.*
+*Figure 7. The fixed map, terrain costs, neighbor order, and tie policy are shared by the plotted searches. We count expansions separately from path cost. Popping G does not count as an expansion because we never examine its neighbors. These are counts for this map, not a universal speed ranking.*
 
-| Search on Figure 7's map | Returned cost | Moves in returned path | Expansions, excluding the goal |
+| Search | Cost | Moves | Expansions |
 | --- | ---: | ---: | ---: |
 | BFS | 38 | 10 | 44 |
 | Dijkstra | 16 | 16 | 55 |
 | Greedy | 38 | 10 | 10 |
 | A\* | 16 | 16 | 23 |
+{: .astar-worked-table }
 
 Read across a row before comparing algorithms. BFS's ten moves are cheap in **step count**, not in terrain cost: seven mud entries and three ordinary entries cost `7 × 5 + 3 = 38`. Dijkstra and A\* instead return sixteen unit-cost entries. Their answer quality is the same here; the difference is the 55 versus 23 expansions needed to find it. Greedy's ten expansions look attractive only until its returned cost of 38 is considered.
 
@@ -1203,7 +1302,7 @@ Neighbors are generated east, south, west, north. Heap searches break equal prim
 
 ### 12.3 A practical comparison
 
-| Method | Next candidate | Minimum-cost guarantee in the stated finite graph model | Typical reason to choose it |
+| Method | Next | Optimal when | Useful for |
 | --- | --- | --- | --- |
 | Graph DFS | Newest candidate | No | Reachability, structural traversal, low implementation overhead |
 | Graph BFS | Oldest candidate | Equal-cost edges | Fewest moves in an unweighted problem |
@@ -1211,6 +1310,7 @@ Neighbors are generated east, south, west, north. Heap searches break equal prim
 | Dijkstra / UCS | Smallest $g$ | Nonnegative costs | No useful heuristic; distances to many goals |
 | Greedy best-first | Smallest $h$ | No | Fast candidate route when quality can be checked separately |
 | A\* with reopening | Smallest $g+h$ | Admissible $h$ | One goal and a useful remaining-cost lower bound |
+{: .astar-choices }
 
 All of these finite graph searches can report failure if implemented with the appropriate duplicate handling. Greedy's lack of optimality should not be confused with inevitable nontermination on a finite graph. The common warning that greedy can be incomplete concerns unrestricted infinite spaces or implementations that mishandle cycles.
 
@@ -1273,15 +1373,29 @@ The second inequality uses $g^{\ast}(n)\ge0$. When a valid goal is removed, its 
 
 *Figure 8. Each weight starts a fresh search on the same map. The dashed line in (a) marks the optimum $C^{\ast}=16$. The upper bound $wC^{\ast}$ is omitted. At $w=3$ the measured cost of 32 is below the bound of 48, and at $w=5$ the cost of 38 is below the bound of 80.*
 
+Look at the two searches below the bars. From $w=1$ to $w=2$, effort **increases** from 23 to 34 expansions with no change in cost. The extra emphasis on proximity to G now draws the search into five mud squares instead of one. At $w=3$ the search accepts a different route after only 18 expansions, but the cost doubles to 32. A larger weight is neither a speed control nor a promise of fewer expansions.
+
+<details markdown="1">
+<summary>Reproduce both plots with the map from Figure 7</summary>
+
+Run the grid code in Section 11 and the Figure 7 example first. Each row gives weight, returned cost and expansions.
+
+```python
+for w in (1, 1.25, 1.5, 2, 3, 5):
+    p, total, order = astar(comparison_grid, cs, ct, ch, weight=w)
+    assert path_cost(comparison_grid, p) == total <= w * cc
+    print(w, total, len(order))
+```
+
+</details>
+
 ### 13.1 Write a priority rule and test it
 
 {% include interactive/article-lab.html id="astar-priority-lab" %}
 
-Enter `g + h`, run the test maps, then compare `g`, `h`, and `g + 2*h`. The editor accepts a restricted arithmetic expression in `g` and `h`; it is not an arbitrary JavaScript or Python runtime. This keeps a typo from executing unrelated code or an infinite loop. The downloadable notebook supports ordinary Python experiments.
+Replay the default `g + 2*h` alongside ordinary A\*. Both return the optimum on all four maps. Now try `g + 3*h`. Only Figure 7 exposes the extra cost. The editor accepts arithmetic in `g` and `h`, not arbitrary programs.
 
-A passing collection of test maps does not prove admissibility or a worst-case bound. The tests answer “what happened on these inputs?” The inequalities above answer “what must happen on every input satisfying the assumptions?” Both kinds of evidence are useful, but they are not interchangeable.
-
-Try to explain each result before looking at the reference cost. Which expression ignores the price already paid? Which sacrifices exact optimality? Why might two expressions return the same route even though their guarantees differ?
+Could the first rule fail too? Go back to the four stops in Section 9.1. Once A has been expanded, G costs 6. B's priority is now $1+2\times4=9$. G wins before B can improve A. We got four correct answers and still found a counterexample without drawing a new graph.
 
 ## 14. Building and checking stronger heuristics
 
@@ -1323,6 +1437,8 @@ Computing exact goal distances before one A\* query may cost as much as solving 
 <details markdown="1">
 <summary>Landmark lower bounds on undirected graphs</summary>
 
+Imagine two stops with a wall between them. They are three columns and four rows apart, so straight-line distance gives 5 and Manhattan gives 7 on a unit, four-direction grid. Suppose a station L is 2 steps from the first stop but 13 from the second along the actual streets. If the stops were fewer than 11 steps apart, we could travel from L via the first stop in fewer than 13. That contradicts the recorded distance. The landmark has captured a detour that coordinates miss.
+
 For a landmark $L$ in an undirected nonnegative-cost graph, the triangle inequality gives
 
 $$
@@ -1340,6 +1456,8 @@ Take the maximum across several landmarks to strengthen the bound. Distances to 
 </details>
 
 ## 15. Modeling errors that no priority rule can repair
+
+A robot can enter junction X from the west for 3 or from the south for 4. The exit is north, one step away. A quarter turn costs 2. Arriving from the west looks cheaper, yet finishing that trip costs `3 + 2 + 1 = 6`. From the south the robot is already facing north: `4 + 1 = 5`. A single `best_g[X]` loses the winner. Keep separate records for `(X, east)` and `(X, north)`, where the second component is the direction of travel.
 
 **An incomplete state.** If two arrivals at a tile have different fuel, keys, orientation, or arrival times and those affect the future, position alone is not a valid state. A smaller $g$ at the same coordinate may not dominate a more expensive arrival with more remaining fuel. Include the relevant variables in the state or use a suitable multi-label method.
 
@@ -1382,6 +1500,15 @@ The endpoint position and orientation after each primitive define a state in the
 </details>
 
 ### Road routing and large static graphs
+
+<details markdown="1">
+<summary>Would it help to start from both ends?</summary>
+
+In a branching network with three choices at each step, a search to depth 8 can have a last layer of 6,561 paths. Two searches to depth 4 have 81 each in this idealized picture. This counts paths in tree-like neighborhoods, not a guaranteed speedup on a street grid. On a directed graph the backward search follows reversed edges with their original costs.
+
+With unequal costs, a first connection is only a candidate. On our five-stop network the forward search can reach A for 2 while the reverse search reaches A for 9. That connects S to G for 11, not 5. Bidirectional Dijkstra keeps the cheapest connection seen and uses both queues to decide when no cheaper one is possible. See [MIT 6.006: Speeding Up Dijkstra](https://courses.csail.mit.edu/6.006/fall09/lecture_notes/lecture17.pdf).
+
+</details>
 
 Straight-line distance divided by a genuine maximum speed is a possible travel-time lower bound, but preprocessing can be much more powerful for repeated queries. Landmark methods such as ALT strengthen A\*; hierarchical methods and contraction-based routing can also exploit road-network structure. A\* is one component of route planning, not an accurate description of every production map service.
 
@@ -1452,6 +1579,26 @@ The browser runs the fixed scaffold with only the two bounded Python-style expre
 
 [Download the Python challenge and tests]({{ site.baseurl }}/assets/code/astar-code-test.py) to edit the entire function locally. The [executable notebook]({{ site.baseurl }}/assets/notebooks/astar-from-scratch-en.ipynb) includes the same five illustrated problems, the starter, all eight test inputs, and a separate reference solution. Try the test before revealing the reference; then change one decision at a time and identify the first counterexample.
 
+### 17.3 Eight passes. Can you still make it fail?
+
+Enter `g + 1.1*h`, `candidate < old_g` and the valid-pop rule above. All eight tests pass. Keep those last two choices fixed. In the triangle below, can you make the direct route **more expensive** but still get the solver to accept it? The solid line is its answer. Try your own priority from the test, too.
+
+{% include interactive/article-lab.html id="astar-break" %}
+
+<details markdown="1">
+<summary>A counterexample with exact estimates</summary>
+
+Leave A → G at 20 and its estimate at 20. Lower the direct cost from 24 to 22. The detour costs 21, but A scores $1+1.1\times20=23$. G scores 22, so the direct route wins. The estimate itself was exact. Multiplying it by 1.1 broke the lower-bound argument. Switch back to `g + h` to recover 21.
+
+```python
+trap = {"S": [("G", 22), ("A", 1)], "A": [("G", 20)], "G": []}
+exact = {"S": 21, "A": 20, "G": 0}
+assert astar(trap, "S", "G", exact.__getitem__, weight=1.1)[1] == 22
+assert astar(trap, "S", "G", exact.__getitem__)[1] == 21
+```
+
+</details>
+
 ## 18. The useful mental model
 
 DFS asks which branch was added most recently. BFS asks which candidate has waited longest. Dijkstra asks which discovered prefix is cheapest. Greedy asks which state appears closest to the goal. A\* asks which discovered prefix has the lowest **cost already paid plus a lower bound on what remains**.
@@ -1459,6 +1606,8 @@ DFS asks which branch was added most recently. BFS asks which candidate has wait
 Its strengths follow from that last question: a flexible graph model, exact optimality under explicit conditions, and an opportunity to avoid large irrelevant regions when the heuristic is informative. Its weaknesses follow from the same mechanism: storing many alternatives consumes memory; weak estimates save little work; invalid estimates or state models invalidate the guarantees.
 
 The equation $f=g+h$ is short. A correct implementation also needs the right edge costs, a valid state identity, strict relaxation, stale-entry handling, the correct stopping time, and reopening when consistency is not guaranteed. Together, those pieces explain why A\* works rather than merely how to type it.
+
+The courier did not need to explore every walk to rule out a cheaper detour. A\* keeps applying that idea to unfinished routes. But what if the first courier takes the only passage available to a second one? [From A\* to Chip Routing]({{ site.baseurl }}/posts/From-A-Star-to-Chip-Routing/) starts with two wires competing for the same space. Even a perfectly solved first route can leave the second wire stranded.
 
 ## References and deeper reading
 

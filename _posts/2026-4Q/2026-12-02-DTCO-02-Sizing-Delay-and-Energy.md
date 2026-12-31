@@ -290,7 +290,7 @@ An unloaded ring has no *intentional extra* load at each stage. It still drives 
 
 {% include dtco/diagram.html unit="06" panel="4" %}
 
-If the next gate is an identical copy, its input alone gives **FO1**, short for fan-out of one. Even then the total capacitance being switched is more than one gate input. This distinction matters when comparing two rings with the same effective drive current but different wiring or output capacitances.
+If the next gate is an identical copy, its input alone gives **FO1**, short for fan-out of one. An unloaded ring can also be FO1: *unloaded* means no deliberate extra load. Even then the total capacitance being switched is more than one gate input. This distinction matters when comparing two rings with the same effective drive current but different wiring or output capacitances.
 
 A ring with replica loads tests a different question. Add three identical receiver inputs at each node and the main chain input plus the replicas now present four gate inputs. The ring generates its own slew. A separate [FO4 inverter benchmark](https://pages.hmc.edu/harris/research/FO4.pdf) can instead control the driving and receiving stages explicitly. Neither guarantees that a path containing stacked NAND devices and long wires tracks the measured speedup.
 
@@ -382,6 +382,54 @@ With ngspice 47, the ten periods took $1.49534$ ns at $5$ fF per stage and $2.99
 The period doubles to within rounding. The Level 1 models above omit the parameters for gate-oxide, overlap and junction capacitance, so ngspice sets all three contributions to zero. Only the explicit capacitor at each output stores charge. Let $\mathbf V$ collect the stage voltages and for output $i$ denote the net inward current by $I_i$. Each output obeys $C\,dV_i/dt=I_i(\mathbf V)$. Doubling $C$ at every stage leaves the currents at a given set of voltages unchanged, so it takes twice as long to trace the same voltage trajectory. A fabricated ring also has device and wire capacitance. Doubling only the added load need not double its period.
 
 Divide the first interval by ten, then by the six transitions per period: $149.534/6\approx24.92$ ps per transition. To compare this number with a single inverter driven by a pulse generator, check the load **and** the input waveform: in the ring each inverter receives the preceding inverter's output.
+
+### Which transistor got stronger?
+
+Put a separate inverter next to the 3-stage ring. Give **every** output the same lumped load: four assumed receiver inputs of $1.25$ fF each. This represents FO4 by capacitance alone. In the ring one input stands for the next stage and three for replicas. The model has an intrinsic input capacitance of 0, so the explicit load counts all four. Drive the separate inverter with a $20$ ps ramp in each direction.
+
+At $27$ °C start with $0.8$ V, an added wire capacitance of 0 and NMOS and PMOS current coefficients of $200$ and $100$ µA/V². Change just one setting per row. The first two times are the separate inverter's **output** delays. The last is the ring period, measured over ten cycles with ngspice 47.
+
+| Change from baseline | Fall (ps) | Rise (ps) | Period (ps) |
+|:--|--:|--:|--:|
+| None | 18.3958 | 18.3958 | 149.534 |
+| `rail=0.7` | 22.6428 | 22.6428 | 197.845 |
+| `wire=5f` | 31.3532 | 31.3532 | 299.067 |
+| `kn=250u` | 15.8026 | 18.3993 | 134.139 |
+| `kp=125u` | 18.3993 | 15.8026 | 134.139 |
+
+The last two changes produce the **same period**. Yet the first helps a falling output and the second a rising output. Even the other edge changes slightly because the transistors briefly conduct together. Increasing the NMOS coefficient by $25\%$ cuts the isolated falling delay by about $14.1\%$, while the ring frequency rises by $149.534/134.139-1\approx11.5\%$. Neither percentage is the $8.7\%$ frequency gain of the 5-stage example with assigned delays.
+
+<details markdown="1">
+<summary>Run the two tests together and check the voltage thresholds</summary>
+
+```spice
+DTCO: four input loads on each output
+.temp 27
+.param rail=0.8 wire=0 kn=200u kp=100u
+Vdd vdd 0 {rail}
+.model NM nmos level=1 vto=0.25 kp={kn} lambda=0.05
+.model PM pmos level=1 vto=-0.25 kp={kp} lambda=0.05
+.subckt inv in out vdd
+Mn out in 0 0 NM W=1u L=0.2u
+Mp out in vdd vdd PM W=2u L=0.2u
+Cload out 0 {4*1.25f+wire}
+.ends inv
+Vin in 0 PULSE(0 {rail} 50p 20p 20p 250p 600p)
+Xtest in y vdd inv
+X1 c a vdd inv
+X2 a b vdd inv
+X3 b c vdd inv
+.ic v(y)={rail} v(a)={rail} v(b)=0 v(c)={rail}
+.tran 0.05p 6n 0 0.05p uic
+.measure tran tphl trig v(in) val={rail/2} rise=1 targ v(y) val={rail/2} fall=1
+.measure tran tplh trig v(in) val={rail/2} fall=1 targ v(y) val={rail/2} rise=1
+.measure tran ten trig v(a) val={rail/2} rise=5 targ v(a) val={rail/2} rise=15
+.end
+```
+
+Save as `sweep.cir` and run `ngspice -b sweep.cir`. Edit the `.param` line for each trial, restoring all other defaults. `kn` sets NMOS KP and `kp` sets PMOS KP. `rail` sets the supply, pulse amplitude and initial highs. Both timers follow half of that voltage, so the threshold at $0.7$ V drops to $0.35$ V. Multiply `ten` in seconds by $10^{12}/10$ for a single period in ps. Halving both `0.05p` entries changed the reported inverter delays and periods by less than $0.001$ ps.
+
+</details>
 
 **Bench question.** The counter reports $10$ GHz for two five-stage rings. Can one have a falling delay twice that of the other? Which additional measurement would help?
 

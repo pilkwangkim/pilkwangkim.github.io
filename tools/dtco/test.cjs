@@ -100,6 +100,11 @@ for(const [i,r] of [2,20,80].entries())for(const [j,c] of [2,5,10].entries()){
   const sim=Number(render('03',{r,c}).readout.match(/= ([.\d]+)/)[1]);
   assert.equal(sim,Number(ref[i][j].toFixed(2)), '03: match the published table at '+r+' ps / '+c+' fF');
 }
+for(const [r,i] of [[2,'148.0'],[20,'108.0'],[80,'57.1']]){
+  const trace=render('03',{r,c:5});
+  assert(trace.readout.endsWith('Iavg = '+i+' µA, Ieff = 77.25 µA'));
+  assert(trace.charts[1].includes('DC mean: 77.25 µA'));
+}
 for(const [d,peak] of [[0,80],[20,60]]){
   const output=render('04',{d,k:.5,s:-.8}).readout;
   assert(output.includes('1.60 fC')&&output.includes(peak+'.0 µA'));
@@ -158,9 +163,18 @@ for(let a=0;a<=30;a++)for(let u=40;u<=85;u++){
   assert(svg.includes('>'+Math.max(0,19-capacity)+' blocked<'));
 }
 assert.match(render('20',{c:5,r:1}).readout,/X1 = X2 : 32.578/);
-const status=r=>[...render('20',{c:14,r}).charts[0].matchAll(/>(Pass|Late)</g)].map(m=>m[1]);
+const status=r=>[...render('20',{c:14,r}).charts[1].matchAll(/>(Pass|Late)</g)].map(m=>m[1]);
 assert.deepEqual(status(1),['Late','Late','Late','Late']);
 assert.deepEqual(status(.6),['Late','Pass','Pass','Late']);
+// Paired X2/X3 estimates: the single-pole ranking survives, acceptance need not.
+for(const [c,expected] of [[14,[.332,.077,.424,.153]],[14.1,[.193,-.061,.332,.060]],[14.2,[.054,-.200,.239,-.032]]]){
+  const panel=render('20',{c,r:.6}).charts[0];
+  const zero=+panel.match(/<text x="([\d.]+)"[^>]*>0<\/text>/)[1];
+  const readings=[...panel.matchAll(/>([+−]\d+\.\d{3})<\/text>/g)].map(m=>+m[1].replace('−','-'));
+  assert.deepEqual(readings,expected);
+  const positions=[...panel.matchAll(/<circle cx="([\d.]+)" cy="[\d.]+" r="8"/g)].map(m=>+m[1]);
+  assert.deepEqual(positions.map(x=>Math.sign(x-zero)),expected.map(Math.sign));
+}
 assert.match(render('22',{g:9,v:.8}).readout,/220.0 mV.*280.0 mV/);
 // With g_d fixed at 0.90 mS, g_eq = g_d/(1 + g_d/g_a).
 // The initial current and time to 50 mV must change in opposite directions.
@@ -177,6 +191,18 @@ for(const [b,mv,sign] of [[10,50,'≥'],[12,48,'<']]){
 const last=render('23',{n:8,w:2});
 assert.match(last.readout,/63\.201 ps,\s+x = 25/);
 assert(!last.charts.some(s=>s.includes('Next query')));
+// 23b: a forecast changes only the expected gain, never the observed set.
+for(let k=1;k<12;k++){
+  const views=[0,1,2,3].map(result=>render('23b',{k,result}));
+  assert(views[0].readout.includes(k===8?'Tie':(k>8?'A (':'B (')));
+  views.forEach(({charts,note},i)=>{
+    assert.equal(charts[0],views[0].charts[0]);
+    assert.equal(charts[1],render('23b',{k:6,result:i}).charts[1]);
+    assert.equal(charts[1].includes('A over limit'),i===2);
+    assert.equal(charts[1].includes('#ffe3c3'),i===1||i===3);
+    if(i)assert(note.includes('gain: '+[0,30,0,20][i]+' mW'));
+  });
+}
 // 18: the two fixed-layout rows must depict identical wire widths.
 const fixedRoutes = [...models['18'].diagrams[1].draw().matchAll(/<polyline [^>]*stroke-width="([^"]+)"/g)];
 assert.equal(fixedRoutes.length,4);

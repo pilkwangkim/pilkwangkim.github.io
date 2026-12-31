@@ -17,7 +17,6 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.colors import ListedColormap
 from matplotlib.path import Path as PlotPath
 from matplotlib.patches import Circle, FancyArrowPatch, Rectangle
 import numpy as np
@@ -164,48 +163,114 @@ def small_graph(ax, highlight=()):
         node(ax, xy, name, face="#e6f3ed" if name in ("S", "G") else "white")
 
 
+def frames(mobile, height, mobile_height, n=2):
+    """Use physical points for text, arrow clearances and panel geometry."""
+    cols, rows = (1, n) if mobile else (2, n // 2)
+    width = 5 if mobile else 10.8
+    f = plt.figure(figsize=(width, mobile_height if mobile else height))
+    w, h = width*72/cols, f.get_figheight()*72/rows
+    axes = []
+    for j in range(n):
+        ax = f.add_axes([(j % cols)/cols, 1-(1+j//cols)/rows, 1/cols, 1/rows])
+        bare(ax, (0, w), (h, 0))
+        axes.append(ax)
+    return f, axes, w, h
+
+
+def label(ax, x, y, s, size=16, color=INK, bold=False, align="center", **kwargs):
+    return ax.text(x, y, s, va="center", ha=align, color=color, fontsize=size,
+                   weight="bold" if bold else "normal", zorder=6, **kwargs)
+
+
+def vertex(ax, point, name, fill="white", color=BLUE, radius=16):
+    ax.add_patch(Circle(point, radius, fc=fill, ec=color, lw=1.9, zorder=4))
+    label(ax, *point, name, 17, color, True)
+
+
+def link(ax, p, q, cost=None, color=MUTED, width=1.8, gap=18, offset=(0, 0)):
+    ax.add_patch(FancyArrowPatch(p, q, arrowstyle="-|>", mutation_scale=15,
+                                 shrinkA=gap, shrinkB=gap, lw=width, color=color, zorder=3))
+    if cost is not None:
+        label(ax, (p[0]+q[0])/2+offset[0], (p[1]+q[1])/2+offset[1],
+              str(cost), 17, color, True, bbox=dict(facecolor="white", ec="none", pad=1.3))
+
+
+def five_positions(w, h):
+    return {"S": (32, h/2), "A": (w*.4, 62), "B": (w*.3, h-64),
+            "C": (w*.66, h-64), "G": (w-32, h/2)}
+
+
 def fig01(mobile):
-    f, axes = panels(mobile, height=3.5 if mobile else 4.0)
-    small_graph(axes[0], (("S", "B"), ("B", "C"), ("C", "G")))
-    axes[0].set_title("(a) A directed, weighted graph")
-    a = axes[1]
-    bare(a, (0, 1), (0, 1))
-    a.set_title("(b) A path is a sequence of states")
-    a.text(.5, .78, r"$P=(S,B,C,G)$", ha="center", fontsize=25 if not mobile else 22)
-    a.text(.5, .48, r"$C(P)=3+1+1=5$", ha="center", fontsize=25 if not mobile else 22, color=GREEN)
-    a.text(.5, .14, "Nodes = states\nArrows = allowed moves\nEdge labels = move costs", ha="center", va="center", linespacing=1.6)
+    f, axes, w, h = frames(mobile, 4, 7)
+    pos = five_positions(w, h)
+    ax = axes[0]
+    label(ax, w/2, 21, "One-way roads", 20, INK, True)
+    # A road can bend without creating an intersection. Arrows indicate
+    # direction, and the labels give travel times rather than lengths.
+    mid = h/2
+    bends = {("S", "A"): [(32, 62)],
+             ("A", "G"): [(w-32, 62)],
+             ("S", "B"): [(32, h-64)],
+             ("B", "C"): [],
+             ("C", "G"): [(w-32, h-64)]}
+    for a, b, c in SMALL_EDGES:
+        points = [pos[a], *bends[(a, b)], pos[b]]
+        ax.plot(*zip(*points), color="#dae3eb", lw=19, solid_joinstyle="round")
+        # The arrows sit on the horizontal section of each road.
+        x1, x2 = pos[a][0], pos[b][0]
+        y = 62 if "A" in (a, b) else h-64
+        t = (x1+x2)/2
+        link(ax, (t-13, y), (t+13, y), color=BLUE, width=2.4, gap=0)
+        label(ax, t, y+(26 if y<mid else -26), str(c), 17, BLUE, True)
+    for n, p in pos.items():
+        vertex(ax, p, n, "#e6f3ed" if n in "SG" else "white")
+    label(ax, w/2, h-19, "Travel time in minutes", 16, MUTED)
+    ax = axes[1]
+    label(ax, w/2, 21, "Same stops, same costs", 20, INK, True)
+    for a, b, cost in SMALL_EDGES:
+        link(ax, pos[a], pos[b], cost, GREEN if "A" not in (a, b) else MUTED,
+             3 if "A" not in (a, b) else 1.8)
+    for n, p in pos.items():
+        vertex(ax, p, n, "#e6f3ed" if n in "SG" else "white")
+    label(ax, w/2, h-19, "S → B → C → G: 3 + 1 + 1 = 5 min", 16, GREEN, True)
     return f
 
 
-def tree(ax, method):
-    pos = {"S": (2, 2.8), "A": (.7, 1.5), "B": (3.3, 1.5),
-           "C": (0, .2), "D": (1.4, .2), "E": (2.6, .2), "G": (4, .2)}
-    edges = [("S", "A"), ("S", "B"), ("A", "C"), ("A", "D"), ("B", "E"), ("B", "G")]
-    order = ["S", "A", "C", "D", "B", "E", "G"] if method == "DFS" else ["S", "A", "B", "C", "D", "E", "G"]
-    bare(ax, (-.5, 4.5), (-1.45, 3.5))
-    ax.set_aspect("equal", adjustable="box")
-    for a, b in edges:
-        edge(ax, pos[a], pos[b])
-    for name, xy in pos.items():
-        node(ax, xy, name)
-        # An upper-right label lies directly on the incoming arrow for A, C
-        # and E. Keep every pop-order badge level with its node instead.
-        # G's badge sits to the left so it stays inside the existing canvas.
-        badge = ax.text(xy[0]+(-.43 if name == "G" else .43), xy[1],
-                        str(order.index(name)+1), color=RED, ha="center", va="center",
-                        weight="bold", zorder=6,
-                        bbox={"boxstyle": "round,pad=.12", "facecolor": "#fff1f0",
-                              "edgecolor": "none"})
-        badge.set_gid("pop-order-badge")
-    ax.text(2, -.5, "Red badges: pop order", ha="center", color=MUTED)
-    ax.text(2, -.99, "Stack: last in, first out" if method == "DFS" else "Queue: first in, first out", ha="center", color=BLUE)
-    ax.set_title(f"{method}: " + ("finish one branch first" if method == "DFS" else "visit each depth in turn"))
-
-
 def fig02(mobile):
-    f, axes = panels(mobile, height=4.0 if mobile else 4.7)
-    tree(axes[0], "DFS")
-    tree(axes[1], "BFS")
+    f, axes, w, h = frames(mobile, 4.7, 8)
+    pos = {"S": (.50*w, .21*h), "A": (.20*w, .39*h), "B": (.74*w, .39*h),
+           "C": (.08*w, .58*h), "D": (.33*w, .58*h),
+           "E": (.58*w, .58*h), "G": (.84*w, .58*h)}
+    children = {"S": "AB", "A": "CD", "B": "EG"}
+    for ax, method in zip(axes, ("DFS", "BFS")):
+        stack = method == "DFS"
+        label(ax, w/2, 21, "DFS: stack" if stack else "BFS: queue", 20, INK, True)
+        frontier, order = ["S"], []
+        while frontier:
+            u = frontier.pop(-1 if stack else 0)
+            order.append(u)
+            kids = children.get(u, "")
+            frontier.extend(reversed(kids) if stack else kids)
+            if u == "A":
+                snapshot = frontier[:]
+        for a, kids in children.items():
+            for b in kids:
+                link(ax, pos[a], pos[b], gap=17)
+        for name, (x, y) in pos.items():
+            vertex(ax, (x, y), name, "#e6f3ed" if name == order[2] else "white",
+                   GREEN if name == order[2] else BLUE, 15)
+            dx = -29 if name == "A" else 29
+            badge = label(ax, x+dx, y, str(order.index(name)+1), 16, RED, True)
+            badge.set_gid(f"pop-order-badge-{method}-{name}")
+        label(ax, w/2, h*.726, "After expanding S and A", 16, MUTED)
+        for i, n in enumerate(snapshot):
+            x, y = w/2 + (i-1)*48, h*.867
+            active = n == order[2]
+            ax.add_patch(Rectangle((x-22, y-19), 44, 38, lw=1.4, ec=GREEN if active else "#cbd6de",
+                                   fc=GREEN if active else "#f6f8fb"))
+            label(ax, x, y, n, 18, "white" if active else INK, True)
+        label(ax, w/2+(113 if stack else -113), h*.867,
+              "← next" if stack else "next →", 16, GREEN, True)
     return f
 
 
@@ -222,20 +287,48 @@ def fig03(mobile):
 
 
 def fig04(mobile):
-    f, axes = panels(mobile, n=4, height=3.0 if mobile else 3.7)
-    rows = [("Dijkstra", r"$p=g$", [2, 3, 4], "A"),
-            ("Greedy best-first", r"$p=h$", [7, 2, 1], "C"),
-            ("A*", r"$p=g+h$", [9, 5, 5], "C"),
-            ("Same frontier", r"$g: 2,3,4$", [7, 2, 1], "")]
-    for ax, (name, formula, vals, winner) in zip(axes, rows):
-        bare(ax, (-.6, 2.6), (-.6, 1.35))
-        ax.set_title(name + ("  " + formula if winner else ""))
-        for j, (n, v) in enumerate(zip("ABC", vals)):
-            node(ax, (j, .55), n, face="#e6f3ed" if n == winner else "white", radius=.24)
-            ax.text(j, -.03, str(v), ha="center", color=GREEN if n == winner else INK,
-                    fontsize=25 if not mobile else 22)
-        ax.text(1, -.48, f"Next: {winner}" + (" (tie: smaller h)" if name == "A*" else "") if winner else
-                r"$g=(2,3,4),\quad h=(7,2,1)$", ha="center", fontsize=14 if mobile else 18)
+    f, axes, w, h = frames(mobile, 7.4, 12, 4)
+    ax = axes[0]
+    label(ax, w/2, 21, "After expanding S and A", 20, INK, True)
+    pos = five_positions(w, h)
+    for a, b, c in SMALL_EDGES:
+        seen = a in "SA"
+        link(ax, pos[a], pos[b], c, BLUE if seen else "#8493a1", 2.5 if seen else 1.7)
+    for n, p in pos.items():
+        vertex(ax, p, n, "#e6f3ed" if n in "BG" else "#e3eaf0" if n in "SA" else "white",
+               GREEN if n in "BG" else BLUE if n in "SA" else MUTED)
+    label(ax, w/2, h-22, "(g, h):   B (3, 2)     G (11, 0)", 16, GREEN, True)
+    # The horizontal length always encodes priority on the same 0–11 scale.
+    # Separate segments show which costs the algorithm considers.
+    costs = {(a, b): c for a, b, c in SMALL_EDGES}
+    g = (costs["S", "B"], costs["S", "A"] + costs["A", "G"])
+    h_est = (costs["B", "C"] + costs["C", "G"], 0)
+    assert g == (3, 11) and h_est == (2, 0)
+    for ax, (name, past, future) in zip(axes[1:], [
+            ("Dijkstra: g", True, False),
+            ("Greedy: h", False, True),
+            ("A*: g + h", True, True)]):
+        label(ax, w/2, 21, name, 20, INK, True)
+        x0, unit = 63, (w-121)/11
+        active = []
+        for i, n in enumerate("BG"):
+            y = h*(.34+i*.26)
+            g_used = g[i] if past else 0
+            h_used = h_est[i] if future else 0
+            score = g_used+h_used
+            active.append(score)
+            vertex(ax, (32, y), n, "#e6f3ed", GREEN)
+            ax.add_patch(Rectangle((x0, y-11), unit*11, 22, fc="#f0f4f6", ec="none"))
+            if g_used:
+                ax.add_patch(Rectangle((x0, y-11), unit*g_used, 22, fc=BLUE, ec="none"))
+            if h_used:
+                ax.add_patch(Rectangle((x0+unit*g_used, y-11), unit*h_used, 22,
+                                       fc="#eead53", ec="none"))
+            if not score:
+                ax.plot([x0, x0], [y-11, y+11], color=GOLD, lw=2.4)
+            label(ax, x0+unit*11+27, y, str(score), 18, INK, True)
+        winner = "BG"[active.index(min(active))]
+        label(ax, w/2, h-.15*h, f"Next: {winner}   ({min(active)} < {max(active)})", 17, GREEN, True)
     return f
 
 
@@ -276,102 +369,127 @@ def fig05(mobile):
 
 
 def fig06(mobile):
-    f, axes = panels(mobile, height=4.8 if mobile else 5.9)
-    ax = axes[0]
-    pos = {"S": (0, 1), "A": (2, 1.8), "B": (2, .2), "G": (4, 1)}
-    bare(ax, (-.5, 4.5), (-.5, 2.6))
-    ax.set_aspect("equal", adjustable="box")
-    for a, b, c in [("S", "A", 3), ("S", "B", 1), ("B", "A", 1), ("A", "G", 3), ("B", "G", 100)]:
-        edge(ax, pos[a], pos[b], str(c), GREEN if (a, b) in [("S", "B"), ("B", "A"), ("A", "G")] else MUTED)
-    h = {"S": 5, "A": 0, "B": 4, "G": 0}
-    for n, p in pos.items():
-        node(ax, p, n)
-        # Put A's heuristic above its node, away from the vertical B -> A edge.
-        hy = p[1] + .55 if n == "A" else p[1] - .43
-        ax.text(p[0], hy, f"h={h[n]}", ha="center", fontsize=14 if mobile else 18)
-    ax.set_title("(a) Admissible, but inconsistent")
-    ax.text(2, -.75, r"$h(B)=4>1+h(A)=1$", ha="center", color=RED, fontsize=20 if not mobile else 17)
-    ax.set_ylim(-1, 2.6)
-    ax = axes[1]
-    bare(ax, (0, 1), (0, 1))
-    ax.set_title("(b) A better route must reopen A")
-    lines = [("Pop S", "A: g=3, f=3\nB: g=1, f=5"),
-             ("Pop A", "G: g=6, f=6"),
-             ("Pop B", "A improves: g=2, f=2"),
-             ("Reopen A", "G improves: g=5, f=5")]
-    for j, (label, val) in enumerate(lines):
-        y = .91-j*.235
-        ax.text(.03, y, label, va="top", color=GREEN if j == 3 else BLUE, weight="bold")
-        ax.text(.98, y, val, va="top", ha="right", fontsize=14 if mobile else 18)
+    f, axes, w, h = frames(mobile, 5.9, 9.6)
+    est = {"S": 5, "A": 0, "B": 4, "G": 0}
+    pos = {"S": (39, h*.394), "A": (w*.5, h*.235),
+           "B": (w*.5, h*.565), "G": (w-39, h*.394)}
+    edges = [("S", "A", 3), ("S", "B", 1), ("B", "A", 1), ("A", "G", 3), ("B", "G", 100)]
+    for j, ax in enumerate(axes):
+        label(ax, w/2, 22, "After expanding A" if not j else "After expanding A again", 19, INK, True)
+        route = "SBAG" if j else "SAG"
+        for a, b, c in edges:
+            active = a+b in route
+            link(ax, pos[a], pos[b], c, GREEN if active else MUTED, 3 if active else 1.6,
+                 offset=(17, 0) if a+b == "BA" else (0, 0))
+        for n, (x, y) in pos.items():
+            vertex(ax, (x, y), n, "#e6f3ed" if n in route else "white",
+                   GREEN if n in route else MUTED)
+            label(ax, x, y+(-31 if n=="A" else 33), f"h={est[n]}", 16, MUTED)
+        target = "B" if j else "S"
+        label(ax, w/2, h*.747, f"parent(A) = {target}      g(A) = {2 if j else 3}", 17, INK, True)
+        label(ax, w/2, h*.837, f"{' → '.join(route)}: cost {5 if j else 6}", 17, GREEN, True)
+        # Both incoming edges violate consistency, independently of which
+        # one supplies the current path to A.
+        a = target
+        c = next(c for u,v,c in edges if u==a and v=="A")
+        assert est[a] > c+est["A"]
+        label(ax, w/2, h*.936, f"{a} → A:   {est[a]} > {c} + 0", 17, RED, True)
     return f
 
 
-def draw_grid(ax, result=None, title=None, small=False, terrain_numbers=True):
-    data = np.array([[0 if c == "#" else 2 if c == "5" else 1 for c in row] for row in MAP])
-    ax.imshow(data, cmap=ListedColormap(["#273b4c", "#f3f6f8", "#f6d9a1"]), vmin=0, vmax=2, interpolation="nearest")
-    if result:
-        for x, y in set(map(tuple, result["expanded_nodes"])):
-            ax.add_patch(Rectangle((x-.46, y-.46), .92, .92, fc="#6e9fc1", alpha=.42, ec="none"))
-        ax.plot(*zip(*result["path"]), color=GREEN, lw=3.3, zorder=5)
+MUD = "#ffcf73"
+EXPANDED = "#a2caeb"
+WALL = "#263f53"
+
+
+def draw_grid(ax, result, x0, y0, pitch, annotate=False):
+    """Keep terrain, expansion footprint and returned route independent."""
+    expanded = set(result["expanded_nodes"])
+    def center(p):
+        return (x0 + (p[0]+.5)*pitch, y0+(p[1]+.5)*pitch)
+    # A continuous wall background survives thin browser antialiasing seams.
+    ax.add_patch(Rectangle((x0, y0), len(MAP[0])*pitch, len(MAP)*pitch, lw=0, fc=WALL))
     for y, row in enumerate(MAP):
-        for x, c in enumerate(row):
-            if c == "5" and terrain_numbers:
-                # The horizontal BFS/greedy route crosses the cell center.
-                # Keep the entry-cost label above it, not struck through by it.
-                label = ax.text(x, y-.27, c, ha="center", va="center", color="#7e4708",
-                                fontsize=plt.rcParams["font.size"]*.83, zorder=3)
-                label.set_gid("terrain-cost-label")
+        for x, terrain in enumerate(row):
+            if terrain == "#":
+                continue
+            left, top = x0+x*pitch, y0+y*pitch
+            seen = (x, y) in expanded
+            fill = MUD if terrain == "5" else EXPANDED if seen else "#f6f8fa"
+            ax.add_patch(Rectangle((left, top), pitch, pitch, fc=fill, ec="#cfdae5", lw=.6))
+            if terrain == "5":
+                if seen:
+                    # Preserve the label even when the path crosses this cell.
+                    ax.add_patch(Rectangle((left+.025*pitch, top+.73*pitch),
+                                           pitch*.95, pitch*.24, lw=0, fc=BLUE))
+                if annotate:
+                    number = label(ax, left+pitch*.5, top+pitch*.24, "5", pitch*.425,
+                                   "#713d00", True)
+                    number.set_gid(f"terrain-cost-label-{result['method']}-{x}-{y}")
+    points = [center(p) for p in result["path"]]
+    for lw, color in ((.22, "white"), (.145, GREEN)):
+        ax.plot(*zip(*points), color=color, lw=lw*pitch, zorder=5)
     for p, name in ((START, "S"), (GOAL, "G")):
-        ax.text(*p, name, ha="center", va="center", color="white", weight="bold", zorder=6,
-                fontsize=plt.rcParams["font.size"]*.9 if small else 17,
-                bbox={"boxstyle": "circle,pad=.15", "fc": BLUE, "ec": "white", "lw": 1})
-    ax.set(xticks=[], yticks=[])
-    for s in ax.spines.values():
-        s.set_visible(False)
-    if title:
-        ax.set_title(title)
+        xy = center(p)
+        ax.add_patch(Circle(xy, pitch*.47, fc=INK, ec="white", lw=.75, zorder=6))
+        label(ax, *xy, name, pitch*.61, "white", True)
 
 
 def fig07(mobile):
-    f, axes = panels(mobile, n=4, height=4.7)
+    f, axes, w, h = frames(mobile, 9.4, 18.8, 4)
     for ax, method in zip(axes, ("bfs", "dijkstra", "greedy", "astar")):
         r = search(method)
-        label = {"bfs": "BFS", "dijkstra": "Dijkstra", "greedy": "Greedy", "astar": "A*"}[method]
-        draw_grid(ax, r, f"{label}: cost {r['cost']}, {r['expanded']} expansions", small=True)
-        ax.text(.5, -.07, f"{r['steps']} moves, green: path, blue: expanded", transform=ax.transAxes,
-                ha="center", fontsize=13 if mobile else 14, color=MUTED)
+        method_name = {"bfs": "BFS", "dijkstra": "Dijkstra", "greedy": "Greedy", "astar": "A*"}[method]
+        label(ax, w/2, 20, f"{method_name}: cost {r['cost']}", 20, INK, True)
+        pitch = min((h-86)/len(MAP), (w-22)/len(MAP[0]))
+        draw_grid(ax, r, (w-pitch*len(MAP[0]))/2, (h-pitch*len(MAP))/2-2, pitch, True)
+        label(ax, w/2, h-24, f"{r['steps']} moves    /    {r['expanded']} expansions", 17, BLUE, True)
     return f
 
 
 def fig08(mobile):
-    f, axes = panels(mobile, height=4.8)
+    f, axes, w, h = frames(mobile, 4.8, 9.6)
     weights = [1, 1.25, 1.5, 2, 3, 5]
-    results = [search("astar", w) for w in weights]
-    for ax, metric, label, color in zip(axes, ("cost", "expanded"), ("Returned path cost", "Expansions"), (GREEN, BLUE)):
-        positions = np.arange(len(weights))
-        ax.bar(positions, [r[metric] for r in results], color=color, width=.68)
-        ax.set_xticks(positions, [f"{w:g}" for w in weights])
-        for x, r in zip(positions, results):
-            ax.annotate(str(r[metric]), (x, r[metric]), xytext=(0, 7), textcoords="offset points", ha="center", fontsize=12 if mobile else 17)
-        ax.set(xlabel=r"Weight $w$ in $g+wh$", ylabel=label)
-        ax.margins(y=.25, x=.06)
-        ax.grid(alpha=.2)
-    axes[0].axhline(results[0]["cost"], ls="--", lw=1, color=MUTED)
-    axes[0].set_title("(a) Solution quality")
-    axes[1].set_title("(b) Search work")
+    results = [search("astar", weight) for weight in weights]
+    scale = (w-127)/40
+    for ax, metric, title, color in zip(axes, ("cost", "expanded"),
+                                        ("(a) Route cost", "(b) Expansions"), (GREEN, BLUE)):
+        label(ax, w/2, 18, title, 19, INK, True)
+        # Each row is a separate run, not a uniformly spaced weight value.
+        for i, result in enumerate(results):
+            y, left = 50+i*25, 78
+            value = result[metric]
+            label(ax, left-12, y, f"w={result['weight']:g}", 15, MUTED, align="right")
+            ax.add_patch(Rectangle((left, y-8), scale*40, 16, fc="#f3f6f9", ec="none"))
+            ax.add_patch(Rectangle((left, y-8), scale*value, 16, fc=color, ec="none"))
+            label(ax, left+scale*value+7, y, str(value), 16, color, True, "left")
+        if metric == "cost":
+            at = left+scale*results[0]["cost"]
+            ax.plot([at, at], [36, 189], color=INK, lw=1.6, ls=(0, (3, 2)))
+    for ax, r in zip(axes, results[3:5]):
+        ax.plot([16, w-16], [196, 196], color="#cbd6df", lw=1)
+        pitch = (h-215)/len(MAP)
+        draw_grid(ax, r, w-17-pitch*len(MAP[0]), 205, pitch)
+        x = (w-17-pitch*len(MAP[0]))/2
+        label(ax, x, 231, f"w = {r['weight']}", 19, INK, True)
+        label(ax, x, 266, f"Cost {r['cost']}", 16, GREEN, True)
+        label(ax, x, 296, f"{r['expanded']} expansions", 15, BLUE, True)
     return f
 
 
 def cover():
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 21, "mathtext.fontset": "stix", "svg.fonttype": "path"})
-    f = plt.figure(figsize=(14, 8), facecolor="#f8fafc")
-    gs = f.add_gridspec(1, 2, width_ratios=[1, 1.45], left=.04, right=.98, bottom=.10, top=.90, wspace=.04)
-    ax = f.add_subplot(gs[0]); bare(ax, (0, 1), (0, 1))
-    ax.text(.04, .77, "A*", fontsize=110, weight="bold", color=BLUE)
-    ax.text(.04, .53, r"$f=g+h$", fontsize=53, color=GREEN)
-    ax.text(.04, .29, "Cost so far\n+ estimated rest", fontsize=32, linespacing=1.5)
-    ax = f.add_subplot(gs[1])
-    draw_grid(ax, search("astar"), terrain_numbers=False)
+    f = plt.figure(figsize=(14, 8))
+    ax = f.add_axes([0, 0, 1, 1])
+    w, h = 14*72, 8*72
+    bare(ax, (0, w), (h, 0))
+    label(ax, w/2, 56, "A* vs Dijkstra", 64, INK, True)
+    pitch = 35
+    a, d = search("astar"), search("dijkstra")
+    assert a["path"] == d["path"] and a["cost"] == d["cost"]
+    for cx, r, title in [(w*.25, a, "A*"), (w*.75, d, "Dijkstra")]:
+        label(ax, cx, 143, f"{title}: {r['expanded']} expanded", 35, BLUE, True)
+        draw_grid(ax, r, cx-len(MAP[0])*pitch/2, 183, pitch)
+    label(ax, w/2, 540, f"Same route, same cost: {a['cost']}", 39, GREEN, True)
     return f
 
 
@@ -415,7 +533,7 @@ def verify_layout(f, stem):
     for ax in f.axes:
         arrows = [p for p in ax.patches if isinstance(p, FancyArrowPatch)]
         for t in ax.texts:
-            if t.get_gid() == "pop-order-badge":
+            if (t.get_gid() or "").startswith("pop-order-badge-"):
                 box = t.get_window_extent(renderer).expanded(1.15, 1.15)
                 # to_polygons removes the unused (0, 0) CLOSEPOLY vertex;
                 # testing that dummy vertex creates spurious intersections.
@@ -423,7 +541,7 @@ def verify_layout(f, stem):
                        for p in arrows
                        for poly in p.get_path().transformed(p.get_transform()).to_polygons(closed_only=False)):
                     failures.append(f"pop badge {t.get_text()!r} intersects an arrow")
-            if t.get_gid() == "terrain-cost-label":
+            if (t.get_gid() or "").startswith("terrain-cost-label-"):
                 box = t.get_window_extent(renderer).expanded(1.05, 1.05)
                 if any(line.get_path().transformed(line.get_transform()).intersects_bbox(box, filled=False)
                        for line in ax.lines):

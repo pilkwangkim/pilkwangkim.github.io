@@ -103,7 +103,7 @@
       this.map = map; this.options = { algorithm: 'astar', movement: 4, heuristic: 'manhattan', weight: 1, ...options };
       const o = this.options;
       if (!['dfs', 'bfs', 'dijkstra', 'greedy', 'astar', 'custom'].includes(o.algorithm)) throw new Error('Unknown algorithm');
-      if (![4, 8].includes(o.movement) || !Number.isFinite(o.weight) || o.weight < 0 || o.weight > 3) throw new Error('Invalid movement or weight');
+      if (![4, 8].includes(o.movement) || !Number.isFinite(o.weight) || o.weight < 0 || o.weight > 5) throw new Error('Invalid movement or weight');
       if (!map.edges) validateMap(map);
       if (o.movement === 8 && o.heuristic === 'manhattan' && !o.hValues) throw new Error('Manhattan is not admissible for this eight-direction cost model');
       this.n = map.edges ? map.edges.length : map.cells.length;
@@ -178,7 +178,7 @@
   const runSearch = (map, options) => new Search(map, options).run();
   function priorityTests(expression) {
     const priority = parsePriority(expression);
-    return ['weighted', 'detour', 'open'].map(name => {
+    return ['weighted', 'detour', 'open', 'comparison'].map(name => {
       const map = makePreset(name), reference = runSearch(map, { algorithm: 'dijkstra' });
       const result = runSearch(map, { algorithm: 'custom', priority });
       return { name, result, reference, optimal: sameCost(result.cost, reference.cost) };
@@ -263,6 +263,7 @@
   const api = { Heap, Search, makePreset, validateMap, neighbors, heuristic, parsePriority, priorityTests, runSearch, sameCost, parseRelaxation, materializeCodeCase, runCodeCase, judgeCodeCases };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window === 'undefined' || !window.ArticleLabs) return;
+  window.AStarLessonCore = api;
   const register = window.ArticleLabs.register;
   const presetOptions = [
     { value: 'branch', en: 'Branch maze (unit cost)', ko: 'Branch maze (단위 비용)' },
@@ -278,7 +279,7 @@
     const algorithm = ctx.control('Algorithm', 'Algorithm', { type: 'select', value: traversal ? 'dfs' : 'astar', options: (traversal ? ['dfs', 'bfs'] : ['bfs', 'dijkstra', 'greedy', 'astar']).map(value => ({ value, en: { dfs: 'DFS - stack', bfs: 'BFS - queue', dijkstra: 'Dijkstra - g', greedy: 'Greedy - h', astar: 'A* - g + w h' }[value] })) });
     const movement = traversal ? null : ctx.control('Allowed moves', '이동 방향', { type: 'select', value: '4', options: [{ value: '4', en: '4 directions', ko: '4방향' }, { value: '8', en: '8 directions; no corner cutting', ko: '8방향 (corner cutting 금지)' }] });
     const hChoice = traversal ? null : ctx.control('Heuristic h', 'Heuristic h', { type: 'select', value: 'manhattan', options: ['manhattan', 'euclidean', 'octile', 'zero'].map(value => ({ value, en: value === 'zero' ? 'Zero (h = 0)' : value[0].toUpperCase() + value.slice(1) })) });
-    const weight = traversal ? null : ctx.control('Heuristic multiplier w', 'Heuristic 계수 w', { type: 'range', min: 0, max: 3, step: .25, value: 1 });
+    const weight = traversal ? null : ctx.control('Heuristic multiplier w', 'Heuristic 계수 w', { type: 'range', min: 0, max: 5, step: .25, value: 1 });
     const edit = ctx.control('Click / Enter action', '클릭 / Enter 동작', { type: 'select', value: 'inspect', options: [
       { value: 'inspect', en: 'Inspect cell', ko: 'Cell 살펴보기' }, { value: 'wall', en: 'Toggle wall', ko: '벽 켜기 / 끄기' }, ...(traversal ? [] : [{ value: 'terrain', en: 'Toggle terrain 1 ↔ 5', ko: 'Terrain 1 ↔ 5' }]), { value: 'start', en: 'Move start S', ko: 'Start S 옮기기' }, { value: 'goal', en: 'Move goal G', ko: 'Goal G 옮기기' }
     ] });
@@ -286,10 +287,10 @@
     const expanded = ctx.metric('Expanded / reopened', 'Expanded / reopened'), frontierMetric = ctx.metric('Frontier / peak', 'Frontier / 최댓값'), cost = ctx.metric('Route cost / optimal', '경로 비용 / 최적 비용');
     const detail = ctx.el('p', { class: 'pf-detail' });
     const board = ctx.el('div', { class: 'pf-board', role: 'grid', 'aria-label': ctx.text('Editable pathfinding grid', '수정 가능한 pathfinding grid') });
-    const boardScroll = ctx.el('div', { class: 'pf-grid-scroll', role: 'region', tabindex: '0', 'aria-label': ctx.text('Pathfinding map; scroll sideways on narrow screens', 'Pathfinding map (좁은 화면에서는 좌우로 스크롤)') }, board);
-    const legend = ctx.el('div', { class: 'pf-legend' }, [['frontier', 'F (frontier)'], ['expanded', '· (expanded)'], ['current', '@ (current)'], ['path', 'P (path)'], ['wall', '# (wall)'], ['terrain', '5 (terrain)']].map(([type, label]) => ctx.el('span', { class: `pf-key pf-${type}` }, label)));
+    const boardScroll = ctx.el('div', { class: 'pf-grid-scroll' }, board);
+    const legend = ctx.el('div', { class: 'pf-legend' }, [['frontier', 'F (frontier)'], ['expanded', '· (expanded)'], ['current', '@ (current)'], ['path', 'P (path)'], ['wall', '# (wall)'], ...(traversal ? [] : [['terrain', ctx.text('Gold stripe: mud ×5', '금색 띠: 진흙 ×5')]])].map(([type, label]) => ctx.el('span', { class: `pf-key pf-${type}` }, label)));
     const frontierView = ctx.el('div', { class: 'pf-frontier-view' });
-    const instruction = ctx.el('p', { class: 'pf-instruction' }, ctx.text('Arrow keys move keyboard focus; Enter or Space applies the selected action. On narrow screens, scroll the map sideways. Any map or search-setting change restarts the search. S/G may share a cell.', '방향키로 cell을 선택하고 Enter나 Space로 위 동작을 적용하세요. 좁은 화면에서는 map을 좌우로 스크롤할 수 있습니다. Map이나 탐색 조건을 바꾸면 처음부터 다시 탐색합니다. S와 G를 같은 cell에 둘 수도 있습니다.'));
+    const instruction = ctx.el('p', { class: 'pf-instruction' }, ctx.text('Use the arrow keys to move, then Enter or Space to inspect or edit a cell. Editing restarts the search. S and G can share a cell.', '방향키로 칸을 고르고 Enter나 Space를 눌러 확인하거나 수정하세요. 지도를 수정하면 다시 탐색합니다. S와 G를 같은 칸에 놓아도 됩니다.'));
     ctx.view.append(boardScroll, legend, detail, frontierView, instruction);
     const fmt = x => Number.isFinite(x) ? ctx.format(x, 3) : '∞';
     function stop() { if (timer !== null) window.clearInterval(timer); timer = null; if (runButton) runButton.textContent = ctx.text('Run', '실행'); }
@@ -343,10 +344,14 @@
       cells.forEach((cell, u) => {
         let kind = map.cells[u] === 0 ? 'wall' : route.has(u) ? 'path' : search.current === u ? 'current' : search.frontier.has(u) ? 'frontier' : search.closed.has(u) ? 'expanded' : map.cells[u] === 5 ? 'terrain' : 'open';
         const marker = u === map.start && u === map.goal ? 'S/G' : u === map.start ? 'S' : u === map.goal ? 'G' : kind === 'wall' ? '#' : kind === 'current' ? '@' : kind === 'path' ? 'P' : kind === 'frontier' ? 'F' : kind === 'expanded' ? '·' : map.cells[u] === 5 ? '5' : '';
-        cell.className = `pf-cell pf-${kind}${u === selected ? ' pf-selected' : ''}`; cell.textContent = marker;
+        cell.className = `pf-cell pf-${kind}${map.cells[u] === 5 ? ' pf-mud' : ''}${u === selected ? ' pf-selected' : ''}`; cell.textContent = marker;
         cell.setAttribute('aria-label', `${coordinate(u)}, ${kind}, terrain ${map.cells[u]}, g ${fmt(search.g[u])}${u === map.start ? ', start' : ''}${u === map.goal ? ', goal' : ''}`);
         cell.setAttribute('aria-selected', String(u === selected));
       });
+      if (!traversal) {
+        weight.disabled = algorithm.value !== 'astar' || hChoice.value === 'zero';
+        hChoice.disabled = algorithm.value === 'bfs';
+      }
       const reference = runSearch(map, { algorithm: 'dijkstra', movement: moves, heuristic: moves === 8 ? 'octile' : 'manhattan' });
       expanded.textContent = `${search.expanded} / ${search.reopened}`; frontierMetric.textContent = `${search.frontier.size} / ${search.maxFrontier}`;
       cost.textContent = `${search.found ? fmt(search.cost) : '-'} / ${fmt(reference.cost)}`;
@@ -369,7 +374,7 @@
     ctx.stateLink(traversal ? 'astar-traversal' : 'astar-weighted', {
       read: () => ({ preset: preset.value, algorithm: algorithm.value, movement: traversal ? 4 : Number(movement.value), heuristic: traversal ? 'manhattan' : hChoice.value, weight: traversal ? 1 : Number(weight.value), map, selected, steps: search.selectedOrder.length + (search.done && !search.found ? 1 : 0) }),
       write: state => {
-        if (!state || !presetOptions.some(x => x.value === state.preset) || !(traversal ? ['dfs', 'bfs'] : ['bfs', 'dijkstra', 'greedy', 'astar']).includes(state.algorithm) || ![4, 8].includes(state.movement) || !['zero', 'manhattan', 'euclidean', 'octile'].includes(state.heuristic) || !Number.isFinite(state.weight) || state.weight < 0 || state.weight > 3 || state.weight * 4 !== Math.round(state.weight * 4)) return false;
+        if (!state || !presetOptions.some(x => x.value === state.preset) || !(traversal ? ['dfs', 'bfs'] : ['bfs', 'dijkstra', 'greedy', 'astar']).includes(state.algorithm) || ![4, 8].includes(state.movement) || !['zero', 'manhattan', 'euclidean', 'octile'].includes(state.heuristic) || !Number.isFinite(state.weight) || state.weight < 0 || state.weight > 5 || state.weight * 4 !== Math.round(state.weight * 4)) return false;
         validateMap(state.map); if (state.map.width !== 13 || state.map.height !== 9 || traversal && (state.movement !== 4 || state.map.cells.some(x => x === 5) || !['branch', 'open', 'blocked'].includes(state.preset))) return false;
         const steps = state.steps === undefined ? 0 : state.steps, savedSelected = state.selected === undefined ? state.map.start : state.selected;
         if (!Number.isInteger(steps) || steps < 0 || steps > 10000 || !Number.isInteger(savedSelected) || savedSelected < 0 || savedSelected >= state.map.cells.length) return false;
@@ -383,30 +388,159 @@
   }
   register('astar-traversal', ctx => mapLab(ctx, true));
   register('astar-weighted', ctx => mapLab(ctx, false));
+  // Keep terrain, expansions and the eventual path on separate layers.
+  function raceMap(ctx, search, label) {
+    const { map, expanded, done, cost, current } = search;
+    const summary = ctx.text(`Cost ${done ? cost : '?'} / ${expanded} expanded`, `비용 ${done ? cost : '?'} / ${expanded}회 확장`);
+    const svg = ctx.svg('svg', { viewBox: '0 0 260 180', role: 'img', 'aria-label': label + ': ' + summary });
+    const x = u => (u % map.width) * 20 + 10, y = u => Math.floor(u / map.width) * 20 + 10;
+    const seen = new Set(search.expandedOrder);
+    map.cells.forEach((terrain, u) => {
+      const fill = !terrain ? '#37465b' : seen.has(u) ? '#b1d4ed' : '#f8fafc';
+      svg.append(ctx.svg('rect', { x: x(u) - 10, y: y(u) - 10, width: 20, height: 20, fill, stroke: '#8fa4b7', 'stroke-width': 0.7 }));
+      if (terrain === 5) svg.append(ctx.svg('rect', { x: x(u) - 9, y: y(u) + 4, width: 18, height: 5, fill: '#bf7200' }));
+      if (!done && search.frontier.has(u)) svg.append(ctx.svg('circle', { cx: x(u), cy: y(u), r: 3, fill: '#176d99' }));
+    });
+    if (done) {
+      const points = search.path.map(u => x(u) + ',' + y(u)).join(' ');
+      svg.append(ctx.svg('polyline', { points, fill: 'none', stroke: '#982956', 'stroke-width': 4, 'stroke-linejoin': 'round' }));
+    } else if (current !== null) {
+      svg.append(ctx.svg('rect', { x: x(current) - 9, y: y(current) - 9, width: 18, height: 18, fill: 'none', stroke: '#982956', 'stroke-width': 3 }));
+    }
+    for (const u of [map.start, map.goal]) {
+      svg.append(ctx.svg('circle', { cx: x(u), cy: y(u), r: 9, fill: '#fff' }));
+      svg.append(ctx.svg('text', { x: x(u), y: y(u) + 6, 'font-size': 17, 'font-weight': 700, fill: '#152537', 'text-anchor': 'middle' }, u === map.start ? 'S' : 'G'));
+    }
+    return ctx.el('div', { class: 'pf-run' }, [ctx.el('strong', {}, label), svg, ctx.el('span', {}, summary)]);
+  }
+
+  // Samples are separate runs, not a continuous prediction between weights.
+  function expansionChart(ctx, samples, selected) {
+    const title = ctx.text('Final expansions by weight w', 'w에 따른 전체 expansion 횟수');
+    const svg = ctx.svg('svg', { viewBox: '0 0 340 116', role: 'img', 'aria-label': title + ': ' + samples.map((v, i) => `${i / 4}: ${v}`).join(', ') });
+    for (const tick of [0, 20, 40, 60]) {
+      const y = 92 - tick * 1.35;
+      svg.append(ctx.svg('line', { x1: 28, x2: 337, y1: y, y2: y, stroke: 'var(--al-muted)', opacity: 0.35 }),
+        ctx.svg('text', { x: 23, y: y + 5, fill: 'currentColor', 'text-anchor': 'end', 'font-size': 14 }, tick));
+    }
+    samples.forEach((count, i) => {
+      const x = 36 + i * 14.6;
+      const bar = ctx.svg('rect', { x: x - 5.7, y: 92 - count * 1.35, width: 11.4, height: count * 1.35, fill: i / 4 === selected ? '#c1446a' : 'var(--al-blue)', opacity: selected === null || i / 4 === selected ? 1 : 0.65 });
+      bar.append(ctx.svg('title', {}, `w=${i / 4}: ${count}`));
+      svg.append(bar);
+      if (i % 4 === 0) svg.append(ctx.svg('text', { x, y: 110, fill: 'currentColor', 'font-size': 14, 'text-anchor': 'middle' }, i / 4));
+      if (i / 4 === selected) svg.append(ctx.svg('path', { d: `M${x - 5},${84 - count * 1.35}h10l-5,6Z`, fill: 'currentColor' }));
+    });
+    return ctx.el('div', { class: 'pf-chart' }, [ctx.el('strong', {}, title), svg]);
+  }
+
   register('astar-priority-lab', ctx => {
-    ctx.root.classList.add('pf-lab', 'al-workshop');
-    const formula = ctx.el('input', { type: 'text', value: 'g + h', maxlength: '80', spellcheck: 'false', class: 'pf-expression', 'aria-label': ctx.text('Priority expression', 'Priority 수식') });
-    const label = ctx.el('label', { class: 'pf-expression-label' }, [ctx.text('Priority expression (g, h, + − * /)', 'Priority 수식 (g, h, + − * /)'), formula]); ctx.ui.append(label);
-    const preset = ctx.control('Expression preset', '수식 예제', { type: 'select', value: 'g + h', options: ['g', 'h', 'g + h', 'g + 2*h', 'g + 0.5*h'].map(value => ({ value, en: value })) });
-    const result = ctx.metric('Optimal on these test maps', '예제에서 최적 비용 일치'), output = ctx.el('div', { class: 'pf-test-output' }); ctx.view.append(output);
-    let chosen = preset.value;
+    ctx.root.classList.add('pf-lab', 'al-workshop', 'pf-race');
+    const map = makePreset('comparison');
+    const standard = runSearch(map, { weight: 1 });
+    const samples = Array.from({ length: 21 }, (_, i) => runSearch(map, { weight: i / 4 }).expanded);
+    const expression = w => w === 0 ? 'g' : w === 1 ? 'g + h' : `g + ${w}*h`;
+    const formula = ctx.el('input', { type: 'text', value: expression(2), maxlength: '80', spellcheck: 'false', class: 'pf-expression', 'aria-label': ctx.text('Priority expression', 'Priority 수식') });
+    ctx.ui.append(ctx.el('label', { class: 'pf-expression-label' }, [ctx.text('Priority expression', 'Priority 수식'), formula]));
+    const choices = ['g', 'h', 'g + h', 'g + 0.5*h', 'g + 2*h', 'g + 3*h', 'g + 5*h'];
+    const preset = ctx.control('Preset', '수식 예제', { type: 'select', value: expression(2), options: [
+      ...choices.map(value => ({ value, en: value })), { value: 'other', en: 'Custom', ko: '직접 입력' }
+    ] });
+    const slider = ctx.control('Set w in g + w*h', 'g + w*h의 w 선택', { type: 'range', min: 0, max: 5, step: .25, value: 2 });
+    const pair = ctx.el('div', { class: 'pf-pair' });
+    const legend = ctx.el('p', { class: 'pf-race-key' }, ctx.text('Figure 7. Blue cells: expanded. Dots: frontier. Gold stripes: mud ×5. Red: last pop or final route.', '파란 칸은 이미 확장한 곳이고 점은 frontier입니다. 금색 띠는 진흙(×5)입니다. 빨간색은 현재 위치가 아니라 이번 단계에서 꺼낸 후보를 가리킵니다. 탐색이 끝나면 최종 경로를 빨간 선으로 표시합니다.'));
+    const explanation = ctx.el('p', { class: 'pf-race-note' });
+    const output = ctx.el('div', { class: 'pf-test-output' });
+    ctx.view.append(pair, legend, explanation, output);
+    let chosen = preset.value, lastWeight = 2, current = '', frame = 0, end = 0, timer = null, result = null;
+    function stop() {
+      if (timer !== null) window.clearInterval(timer);
+      timer = null;
+      replay.textContent = ctx.text('Replay', '다시 재생');
+    }
+    function paint() {
+      const progress = (finished) => {
+        if (frame >= finished.selectedOrder.length) return finished;
+        const search = new Search(map, finished.options);
+        for (let i = 0; i < frame; i++) search.step();
+        return search;
+      };
+      pair.replaceChildren(raceMap(ctx, progress(standard), 'A* (w = 1)'), raceMap(ctx, progress(result), formula.value));
+      step.textContent = frame === end ? ctx.text('First step', '첫 단계') : ctx.text('Next step', '다음 단계');
+      finish.disabled = frame === end;
+    }
+    const step = ctx.button('First step', '첫 단계', () => {
+      if (!result) return;
+      stop(); frame = frame === end ? 1 : frame + 1; paint();
+    });
+    const replay = ctx.button('Replay', '다시 재생', () => {
+      if (!result) return;
+      if (timer !== null) { stop(); return; }
+      if (frame === end) frame = 0;
+      if (typeof window.setInterval !== 'function') { frame = end; paint(); return; }
+      paint();
+      replay.textContent = ctx.text('Pause', '일시정지');
+      timer = window.setInterval(() => {
+        if (!ctx.root.isConnected) { stop(); return; }
+        frame++; paint(); if (frame >= end) stop();
+      }, 230);
+    });
+    const finish = ctx.button('Finish', '끝까지 계산', () => { if (!result) return; stop(); frame = end; paint(); });
+
     function render() {
-      if (preset.value !== chosen) { chosen = preset.value; formula.value = chosen; }
+      if (preset.value !== chosen && preset.value !== 'other') formula.value = preset.value;
+      if (Number(slider.value) !== lastWeight) formula.value = expression(Number(slider.value));
+      if (preset.value === 'other' && chosen !== 'other' && current === formula.value) formula.focus();
+      chosen = preset.value;
+      if (current === formula.value && result) return;
+      stop();
+      current = formula.value;
+      const compact = current.replace(/\s/g, '');
+      chosen = choices.find(value => value.replace(/\s/g, '') === compact) || 'other';
+      preset.value = chosen;
+      // Only claim a bound for the recognized family. Do not infer it from a few sample values.
+      const match = /^g\+((?:\d+(?:\.\d*)?|\.\d+)\*)?h$/.exec(compact);
+      const w = compact === 'g' ? 0 : !match ? null : match[1] ? Number(match[1].slice(0, -1)) : 1;
+      const onSlider = w !== null && w <= 5 && Number.isInteger(w * 4);
+      if (onSlider) slider.value = String(w);
+      ctx.root.setAttribute('data-custom-weight', String(!onSlider));
+      lastWeight = Number(slider.value);
       try {
-        const rows = priorityTests(formula.value); result.textContent = `${rows.filter(x => x.optimal).length} / ${rows.length}`;
-        output.replaceChildren(ctx.table([ctx.text('Test map', '예제 map'), ctx.text('Your cost', '수식 비용'), 'Dijkstra', ctx.text('Expanded', 'Expanded'), ctx.text('Match', '일치')], rows.map(x => [x.name, ctx.format(x.result.cost, 3), ctx.format(x.reference.cost, 3), x.result.expanded, x.optimal ? '✓' : '✗'])));
-        ctx.status.textContent = ctx.text('Only the arithmetic expression runs. A green result on three maps is a test outcome, not a proof that this formula is optimal on every graph.', '입력한 산술식만 실행합니다. 예제 세 개에서 비용이 일치해도 모든 graph에서 최적이라는 증명은 아닙니다.');
+        const rows = priorityTests(current), comparison = rows.find(row => row.name === 'comparison');
+        result = comparison.result;
+        frame = end = Math.max(standard.selectedOrder.length, result.selectedOrder.length);
+        for (const button of [step, replay, finish]) button.disabled = false;
+        paint();
+        const optimum = comparison.reference.cost;
+        const bound = w === null ? ctx.text('No bound inferred for this expression.', '직접 입력한 이 수식에는 비용 상한을 표시하지 않습니다.')
+          : w <= 1 ? ctx.text(`For w = ${w}, the optimal cost is guaranteed.`, `w = ${w}이면 최적 비용을 보장합니다.`)
+            : ctx.text(`Upper bound w × ${optimum} = ${w * optimum}.`, `비용 상한은 w × ${optimum} = ${w * optimum}입니다.`);
+        explanation.textContent = ctx.text(`Figure 7: final cost ${result.cost}, optimum ${optimum}. ${bound} Expansions: ${standard.expanded} → ${result.expanded}.`, `Figure 7에서 반환 비용은 ${result.cost}, 최적 비용은 ${optimum}입니다. ${bound} 일반 A*는 ${standard.expanded}회, 입력한 수식은 ${result.expanded}회 확장했습니다.`);
+        const names = { weighted: ctx.text('Mud road', '진흙길'), detour: ctx.text('Detour', '우회로'), open: ctx.text('Open', '빈 지도'), comparison: 'Fig. 7' };
+        output.replaceChildren(expansionChart(ctx, samples, w),
+          ctx.el('strong', {}, ctx.text(`Optimal cost on ${rows.filter(x => x.optimal).length} / 4 maps`, `최적 비용과 일치한 지도: ${rows.filter(x => x.optimal).length} / 4`)),
+          ctx.table([ctx.text('Map', '지도'), ctx.text('Cost', '비용'), 'Dijkstra', ctx.text('Expanded', '확장 수')], rows.map(x => [names[x.name], x.result.cost, x.reference.cost, x.result.expanded])));
+        ctx.status.textContent = ctx.text('Each pair of maps uses the same four moves and Manhattan h. Matching all four test costs is not a proof.', '두 지도 모두 상하좌우로만 움직이며 Manhattan distance를 h로 씁니다. 네 지도에서 모두 최적 비용을 얻어도 다른 지도에서도 항상 그렇다는 뜻은 아닙니다.');
         formula.setAttribute('aria-invalid', 'false');
       } catch (error) {
-        result.textContent = '-'; output.replaceChildren(); formula.setAttribute('aria-invalid', 'true');
+        result = null; frame = end = 0;
+        for (const button of [step, replay, finish]) button.disabled = true;
+        pair.replaceChildren(); explanation.textContent = ''; output.replaceChildren(); formula.setAttribute('aria-invalid', 'true');
         ctx.status.textContent = ctx.text(`Expression rejected: ${error.message}`, `수식을 실행할 수 없습니다: ${error.message}`);
       }
     }
-    ctx.button('Run test maps', '예제 실행', render);
-    ctx.onReset(() => { chosen = 'g + h'; formula.value = 'g + h'; }); ctx.onChange(render);
-    ctx.checkpointState({
-      read: () => ({ formula: formula.value, preset: preset.value }),
-      write: s => { if (!s || typeof s.formula !== 'string' || s.formula.length > 80 || !['g', 'h', 'g + h', 'g + 2*h', 'g + 0.5*h'].includes(s.preset)) return false; preset.value = chosen = s.preset; formula.value = s.formula; render(); return true; }
+    ctx.onReset(() => { stop(); chosen = expression(2); formula.value = chosen; lastWeight = 2; current = ''; });
+    ctx.onChange(render);
+    ctx.stateLink('astar-priority-lab', {
+      read: () => ({ formula: formula.value, preset: preset.value, weight: lastWeight, frame }),
+      write: s => {
+        if (!s || typeof s.formula !== 'string' || s.formula.length > 80 || ![...choices, 'other'].includes(s.preset)
+          || !Number.isInteger(s.frame) || s.frame < 0 || s.frame > 10000 || !Number.isFinite(s.weight) || !Number.isInteger(s.weight * 4) || s.weight < 0 || s.weight > 5) return false;
+        stop(); slider.value = String(s.weight); lastWeight = s.weight; preset.value = chosen = s.preset;
+        formula.value = s.formula; current = ''; render();
+        if (result) { frame = Math.min(s.frame, end); paint(); }
+        return true;
+      }
     });
   });
   const exercisePath = '/assets/data/astar-exercises.json';
@@ -525,10 +659,19 @@
       costCount.textContent = rows ? `${rows.filter(row => row.costPassed).length} / ${rows.length}` : '-';
       if (!rows) { ctx.status.textContent = ctx.text('Fill the three blanks, then run. The browser executes only these restricted Python-syntax fragments, not arbitrary Python. Edit and run the full function in the downloadable notebook.', '세 빈칸을 채운 뒤 테스트를 실행해 보세요. 브라우저에서는 제한된 Python 문법의 수식, 비교식, 선택한 종료 조건만 실행합니다. 전체 함수를 직접 수정하고 실행하려면 내려받은 notebook을 사용하세요.'); return; }
       const cost = value => value === null ? 'None' : String(value);
-      output.append(ctx.table([ctx.text('Test', '테스트'), ctx.text('Expected', '정답 비용'), ctx.text('Returned', '반환값'), ctx.text('Expanded / budget', 'Expanded / 상한'), ctx.text('Result', '결과')], rows.map(row => [translated(ctx, row.test.name), cost(row.test.expected), row.limited ? ctx.text('Limit reached', '실행 상한 도달') : row.error ? ctx.text('Invalid fragment', '입력 오류') : cost(row.cost), `${row.expanded} / ${row.test.maxExpanded === undefined ? '-' : row.test.maxExpanded}`, row.passed ? '✓ PASS' : !row.costPassed ? ctx.text('✗ Cost / termination', '✗ 비용과 종료 조건') : ctx.text('✗ Cost correct; budget exceeded', '✗ 비용은 정답, 탐색 상한 초과')])));
+      const headings = [ctx.text('Test', '테스트'), ctx.text('Expected', '정답 비용'), ctx.text('Returned', '반환값'), ctx.text('Expanded / budget', 'Expanded / 상한'), ctx.text('Result', '결과')];
+      const results = ctx.table(headings, rows.map(row => [
+        translated(ctx, row.test.name), cost(row.test.expected),
+        row.limited ? ctx.text('Limit reached', '실행 상한 도달') : row.error ? ctx.text('Invalid fragment', '입력 오류') : cost(row.cost),
+        `${row.expanded} / ${row.test.maxExpanded === undefined ? '-' : row.test.maxExpanded}`,
+        row.passed ? '✓ PASS' : !row.costPassed ? ctx.text('✗ Cost / termination', '✗ 비용과 종료 조건') : ctx.text('✗ Cost correct; budget exceeded', '✗ 비용은 정답, 탐색 상한 초과')
+      ]));
+      // Reuse the translated table headings for narrow-screen result cards.
+      for (const cell of results.querySelectorAll?.('tbody td') || []) cell.dataset.col = headings[cell.cellIndex];
+      output.append(results);
       for (const row of rows.filter(row => !row.passed)) output.append(ctx.el('p', { class: 'pf-code-failure' }, [ctx.el('strong', {}, `${translated(ctx, row.test.name)}: `), translated(ctx, row.test.purpose), row.error ? ` (${row.error})` : row.limited ? ctx.text(' The 5000-pop limit stopped this run; this is not a no-route result.', ' Pop 5000회 상한으로 중단했습니다. 경로가 없다는 결과와는 다릅니다.') : '']));
       output.append(ctx.el('p', { class: 'pf-code-counter-note' }, ctx.text('Expanded counts states whose successors were generated or examined; expanding the same state again counts again, but an accepted goal is excluded. Ties prefer lower h, then insertion order. The 40-expansion budget belongs only to this open 15×15 grid; it is not a universal A* speed guarantee. All runs stop after 5000 raw heap pops.', 'Expanded는 successor를 생성하거나 검사한 state 수입니다. 같은 state를 재확장하면 다시 세고, 정답으로 받아들인 goal은 제외합니다. 동점이면 h가 작은 쪽, 그다음 먼저 넣은 쪽을 고릅니다. 40회 상한은 이 15×15 빈 grid에만 적용한 테스트 조건이며 A*의 일반적인 성능 보장은 아닙니다. 모든 실행에는 raw heap pop 5000회 상한이 있습니다.')));
-      ctx.status.textContent = rows.every(row => row.passed) ? ctx.text('All eight tests passed. The cost checks and the one map-specific heuristic budget are satisfied; finite tests do not prove correctness on every graph.', '테스트 여덟 개를 모두 통과했습니다. 비용 검사와 해당 grid의 탐색 상한을 만족했습니다. 이 결과만으로 모든 graph에서의 정확성이 증명되는 것은 아닙니다.') : ctx.text('Read the cost and effort columns separately. Dijkstra can return every optimal cost and still miss the heuristic-use budget on the open grid.', '비용과 탐색 횟수를 나누어 확인해 보세요. Dijkstra는 모든 비용을 정확하게 구해도, 빈 grid에서 heuristic 활용을 확인하는 탐색 상한은 넘길 수 있습니다.');
+      ctx.status.textContent = rows.every(row => row.passed) ? ctx.text('All eight passed, including both expansion limits. Try g + 1.1*h. Can you find a graph where it fails even if these tests pass?', '두 가지 expansion 상한을 포함해 테스트 여덟 개를 모두 통과했습니다. g + 1.1*h로도 통과한다면 이 식이 오답을 내는 graph를 직접 찾아볼까요?') : ctx.text('Read the cost and effort columns separately. Dijkstra can return every optimal cost and still miss the heuristic-use budget on the open grid.', '비용과 탐색 횟수를 나누어 확인해 보세요. Dijkstra는 모든 비용을 정확하게 구해도, 빈 grid에서 heuristic 활용을 확인하는 탐색 상한은 넘길 수 있습니다.');
     }
     function run() {
       lastDraft = draft();

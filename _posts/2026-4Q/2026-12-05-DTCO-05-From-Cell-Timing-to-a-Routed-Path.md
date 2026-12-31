@@ -48,9 +48,13 @@ Place a cursor at the instant A reaches 0.4 V: 60 ps. Put a second cursor where 
 
 Now put **both** cursors on A. The duration from 20% to 80% of supply is the input **slew** here: $0.6\times20=12$ ps. On Y measure from 80% down to 20%. The output slew is 18.724 ps. Only the propagation delay gets added to A's arrival time. Slew describes the shape of the transition already in progress. The two measurements overlap in time: when Y passes the midpoint, its fall is already under way. The fall does not start at that midpoint.
 
+This is the 20 ps ramp from Part 1 with a 50 ps wait before it starts. Look up **12 ps and 5 fF** to recover the same falling delay of 18.3958 ps and the output slew of 18.7235 ps. The first 20 ps describes the entire input ramp. The 12 ps describes just its middle.
+
 Which experiment should we run on a NAND? When the other input B stays high, rising A can discharge Y. With B held low, Y stays high no matter what A does. There is no delay to measure in the second case. A **timing arc** identifies a possible transition from an input to an output. A library can specify conditions on that arc. The two NAND inputs may have separate delays because they can leave different initial charge on the internal node.
 
 Read the waveform experiment backwards. We wanted a **falling output**, so for an inverter we had to apply a rising input. Now ask for the rising output at the same slew and load. We must begin with Y low and let A fall. The PMOS supplies charge instead of the NMOS removing it. There is no general reason for these times to agree. That is why the words “rise” and “fall” on a delay table need a specific reference: for this combinational arc they name the **output** event.
+
+For the active-low write request in Part 4, hold enable high. Choose the NAND's `cell_fall` arc to time assertion and `cell_rise` to time release. Check the pin assignment too: a data wire moved from A to B now selects B's arc.
 
 ### Why vary slew and load independently?
 
@@ -137,6 +141,24 @@ assert isclose(d, 22.3482) and isclose(s, 22.51105)
 
 </details>
 
+<details markdown="1">
+<summary>Which results go into the table? Check the raw measurements first</summary>
+
+Run the deck above unchanged in ngspice 47. Keep the circuit, the 20 ps ramp and the 0.4 V timing threshold fixed. Change only `Cload` from 5 to 7 fF in the second run. Here are the raw times in seconds.
+
+| Time (s) | 5 fF | 7 fF |
+|:--|--:|--:|
+| Input at 0.4 V | 6.00000e-11 | 6.00000e-11 |
+| Output at 0.4 V | 7.83958e-11 | 8.35777e-11 |
+| `tphl` | 1.83958e-11 | 2.35777e-11 |
+| `tf` | 1.87235e-11 | 2.62129e-11 |
+
+In each column, subtract the input crossing time from the output crossing time to recover `tphl`. Multiply by $10^{12}$ for ps. For a falling-delay limit of 20 ps, 18.3958 ps passes and 23.5777 ps fails. **Keep both values.** Both are valid measurements.
+
+Now restore 5 fF and change only the stop time from 550 to 70 ps. The output has not crossed yet. Both measurements fail with `out of interval`. Leave the entries missing, extend the run and check the crossing direction before accepting a value. With 550 ps restored, halving both step settings to 0.025 ps leaves both displayed durations unchanged. Next, change the full ramp to 25 ps and the load to 6 fF to test the interpolation between entries.
+
+</details>
+
 ### How to read an actual library entry
 
 Open the [SKY130 inverter data](https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_sc_hd/main/cells/inv/sky130_fd_sc_hd__inv_1__tt_025C_1v80.lib.json) and find `cell_fall,del_1_7_7`. The first two axis entries at the corner of this table are 0.01 and 0.0005. What do they mean?
@@ -148,11 +170,44 @@ Return to the inverter data and locate `pin,Y`, then its `timing` group. The `re
 Suppose A reaches its reference voltage at 100 ps. Under these lookup conditions Y crosses its reference at 114.3656 ps. On an ideal wire the next cell sees a falling input with **that arrival time and a slew of 7.8064 ps**. Do not add the slew again. It describes how the signal travels through a voltage interval around the crossing; it is not a second trip through the gate.
 
 <details markdown="1">
-<summary>What gets lost in two numbers? Waveforms and energy</summary>
+<summary>Same total load, different current: what do NLDM and CCS see?</summary>
 
-Two inputs can cross 20%, 50% and 80% at the same times yet spend different amounts of time near a transistor threshold. A distributed RC load need not behave like a single capacitor either. **Composite Current Source** (CCS) models provide richer time-dependent current information for calculating the interaction of driver and network. That typically requires more library data and work per evaluation. Whether it improves a given prediction should be checked against transient simulation. See [Synopsys on CCS](https://news.synopsys.com/home?item=122791).
+Use a 1 V step behind 400 Ω with a 200 Ω wire. Put 20 fF at the driver pin and 5 fF at the receiver. Then swap the capacitors. The total stays at 25 fF. At 5 ps the driver supplies 1.497 mA in the first case and 1.264 mA in the second. The far end has reached 0.336 V and 0.279 V respectively. Moving charge storage past the wire resistance changes both waveforms.
 
-For a power arc, integrate the supply power over the event using current **delivered to** the cell. Separate the steady leakage contribution and handle the external switching energy consistently with the library's accounting convention. Otherwise the same load can be charged in both the internal-power and net-switching reports. Measure steady leakage in the relevant static logic states separately. The public inverter data show distinct internal-power and leakage entries.
+```python
+import numpy as np
+
+# kΩ, fF, ps, V. Node order: driver pin, receiver.
+G = np.array([[7.5, -5.0], [-5.0, 5.0]])
+for c in np.array([[20, 5], [5, 20]]):
+    rate, q = np.linalg.eigh(G / np.sqrt(np.outer(c, c)))
+    v = 1 - q @ ((q.T @ np.sqrt(c))*np.exp(-5*rate)) / np.sqrt(c)
+    print(c, (1-v[0])/0.4, "mA", v[1], "V")
+```
+
+This solves the same linear RC equations as in Part 4. A lookup using only total capacitance and a fixed input slew cannot distinguish the two networks. An NLDM timing engine can still use the wire RC to estimate an **effective capacitance** at the driver and propagate the edge to each receiver. See [OpenSTA's delay calculator](https://github.com/The-OpenROAD-Project/OpenSTA#delay-calculation).
+
+**Composite Current Source** (CCS) models supply time-dependent driver current data for solving the interaction with the network. They typically need more data and computation. Compare predicted pin crossings and slews against transistor transients on both networks to test the gain in accuracy. The two RC calculations alone do not measure that gain. See [Synopsys on CCS](https://news.synopsys.com/home?item=122791).
+
+</details>
+
+<details markdown="1">
+<summary>How can a falling-output entry in a power table be negative?</summary>
+
+Start with the 5 fF, 20 ps full-ramp deck above. Add these lines before `.end` for this setting only. The first integral covers Y falling, the second Y rising. Both windows start in a settled state and end before the next input change. For a model with appreciable leakage, measure each steady state separately and subtract its baseline over the corresponding interval, switching baselines at the input midpoint. Here we neglect leakage.
+
+```text
+.measure tran qf INTEG i(Vdd) FROM=40p TO=270p
+.measure tran qr INTEG i(Vdd) FROM=310p TO=540p
+.measure tran ef PARAM='-0.8*qf - 1.6e-15'
+.measure tran er PARAM='-0.8*qr - 1.6e-15'
+```
+
+In ngspice 47 the signed integrals are −2.31574e-18 and −4.00231e-15 C. Multiply each by −0.8 V because current delivered by the supply has negative sign. The supply delivers about 0.00185 fJ during the fall and 3.20185 fJ during the rise. Part 2 gives the same total per cycle: 3.20370 fJ.
+
+Allocate half the external load's $CV^2$ per transition to net switching, or 1.6 fJ each way. That leaves **−1.59815 fJ** and **+1.60185 fJ** for the two internal entries. The negative residual is an accounting result: the supply did not deliver half a cycle's load energy on the fall. Repeat the integration for each valid arc, slew, load and PVT, moving the windows as needed. To estimate power, multiply event energies by the corresponding event rates and add net switching and state-weighted leakage once.
+
+In the public SKY130 file at TT, 25 °C and 1.8 V, follow `pin,Y` → `internal_power`, with `related_pin` A. At 10 ps and 0.5 fF the first values of `fall_power,power_outputs_1` and `rise_power,power_outputs_1` are −0.0020153 and +0.0077341. [OpenSTA derives the energy unit](https://github.com/The-OpenROAD-Project/OpenSTA/blob/6e95d93a44f7c46bb572933f5e2f8a624135820b/liberty/LibertyReader.cc#L701-L706) from voltage squared times capacitance: here 1 V squared times 1 pF gives 1 pJ. Thus the pair contributes $-2.0153+7.7341=5.7188$ fJ internally. The common file sets `switching_power_split_model` to true. The separate `leakage_power` entries for A high and low use nW.
 
 </details>
 
@@ -167,7 +222,15 @@ The second input **falls** with a slew of about 18.724 ps under the same thresho
 
 </details>
 
-Now take the 15 ps, 6 fF query. If A crosses at 60 ps, Y crosses at 82.3482 ps, with 22.5111 ps of output slew. Suppose the wire model predicts that the next input crosses 4 ps later, with 26 ps slew. The next lookup starts at **86.3482 ps** and uses **26 ps** on its input axis. We have counted the cell delay once and the pin-to-pin wire delay once. Neither slew was added to the arrival time.
+Here is the **separate** 15 ps, 6 fF query as a pin report. Start A at 60 ps. Assume the wire adds 4 ps to the crossing time and delivers a 26 ps slew.
+
+| Pin | Increment (ps) | Arrival (ps) | Slew (ps) |
+|:--|--:|--:|--:|
+| Inverter A ↑ | input | 60 | 15 |
+| Inverter Y ↓ | 22.3482 | 82.3482 | 22.5111 |
+| Next input ↓ | 4 | **86.3482** | **26** |
+
+Read down the arrival column and across the last row. The next cell starts from **86.3482 ps** and uses **26 ps** on its input axis. Neither slew is a delay to add.
 
 Repeating this procedure gives the time when a result reaches its destination. Our 300 ps question still needs a precise starting event and a deadline. It also needs a lower limit: a new result can disturb the old one if it arrives too soon.
 
@@ -263,6 +326,8 @@ The flip-flop library supplies setup and hold constraints, often indexed by data
 
 A PVT corner sets the background operating condition. **On-chip variation** (OCV) also lets paths differ within a chip. A simple approach scales early and late delays separately. Advanced OCV can vary the factors with path depth or distance. Parametric OCV uses statistical variation information; [Liberty Variation Format](https://news.synopsys.com/2014-09-30-Synopsys-Announces-New-Additions-to-Liberty-to-Significantly-Speed-up-Timing-Closure) can convey such data. One fixed skew and two allowances cannot reproduce a full variation-aware clock analysis.
 
+Trace a single change through the Level 1 model. As in Part 3, raise NMOS KP from 200 to 250 µA/V². At 12 ps and 5 fF, rerunning the same arc in ngspice 47 changes the falling delay from 18.3958 to 15.8026 ps and the output slew from 18.7235 to 14.9970 ps. If only this delay changed on the late path, setup slack would move from −20 to −17.4068 ps. In the full analysis, propagate the new slew as well. The KP change is a stress test, not a probability distribution. To predict variation, characterize the same arcs across process samples, preserving correlations between devices, and propagate the resulting statistics or corners through timing.
+
 </details>
 
 ### Could a different clock schedule fix both failures?
@@ -333,6 +398,8 @@ A **floorplan** sets the boundary of the **core**, the region reserved for the c
 
 [Global routing](https://openroad.readthedocs.io/en/latest/main/openroad/grt/README.html) allocates approximate corridors through regions of finite capacity. [Detailed routing](https://openroad.readthedocs.io/en/latest/main/openroad/drt/README.html) chooses actual tracks, vias and pin connections. A region can have spare capacity in aggregate yet have no legal way to reach one particular pin.
 
+Try moving U2 one site toward the register. Suppose the input span grows from 2 to 3 sites while the output span drops from 5 to 4. The sum stays at 7. If the new site is occupied, reject the move. If the input must now cross a channel with no free track, estimate the detour before favoring the shorter output. For a legal candidate, update loads and timing with the actual clock tree. Keep the move only if it helps the limiting check without creating a hold or routing problem.
+
 ### Why a smaller library can still need the same block area
 
 Suppose a new cell library reduces total placed-cell area by 10%. If the team reduces the size of the entire block as well, some of the short wires may indeed get shorter. But how many wires will still fit side by side?
@@ -382,11 +449,15 @@ Go back to the connection from U1/Y to U2/A. The netlist names its endpoints but
 
 Computing these parasitic elements from layout geometry and process data is **extraction**. A **SPEF** file describes the resulting electrical network for each extracted net. The timing tool can now calculate how the waveform at U1/Y changes on the way to U2/A. The full cell layouts and top-level geometry are combined into a layout file, commonly **GDSII**.
 
+At each pin ask: **which model already includes this element?** If the Liberty arc was characterized with the drain contact inside the cell, do not add it to the external net. Likewise, check whether the receiving pin capacitance comes from the library or was included in the extracted values. Count it once.
+
 Two checks answer different questions. **Design rule checking** (DRC) checks geometries such as wire widths and spacing against rules. **Layout versus schematic** (LVS) compares connectivity and devices extracted from the layout against the intended circuit. Two well-spaced wires attached to the wrong pins can pass a spacing check and fail LVS. Neither check establishes that the clock period is feasible.
 
 {% include dtco/diagram.html unit="16" panel="3" %}
 
 Read one path report from top to bottom. Some reports show both the **increment** at each pin and the **cumulative arrival time**. The increment from a NAND input to U1/Y is a cell delay. The next increment, from U1/Y to U2/A, is a wire delay. If only cumulative times are available, subtract the two arrivals **on that same path**. Do not add the cumulative times together.
+
+For example, suppose U1/A rises at 60 ps while U1/B stays high. A 30 ps NAND increment puts U1/Y at 90 ps. If U2/A falls at 94 ps, the net increment is 4 ps. The next arc starts at U2/A and ends with U2/Y rising.
 
 Which increment grew? A larger load can slow U1 itself, not just the wire. If the routed wire detours around a memory, inspect the placement and route. If the wire is short but U1 drives many more inputs than expected, inspect the netlist and loads. If the report has no parasitic data for this net at all, check whether the names in the timing database and SPEF match. Those three diagnoses call for different changes.
 
@@ -412,7 +483,7 @@ Suppose a second configuration keeps the fraction at 0.2 but changes the period 
 <details markdown="1">
 <summary>Run the design and identify the files behind a report</summary>
 
-Start at the root of a configured ORFS checkout with its tools available.
+Start at the root of a configured ORFS checkout with its tools available. To test the 8.0 ns case, verify the revision and constraints above.
 
 ```bash
 git rev-parse HEAD
@@ -423,12 +494,15 @@ make gui_final DESIGN_CONFIG=./designs/sky130hd/ibex/config.mk
 
 Run the following commands in the GUI's Tcl console.
 
-The first command reports design area. The middle two summarize timing. Worst slack tells you how far the tightest check is from its limit; TNS also reflects violations at other endpoints. Check which timing analysis the report covers before concluding that both setup and hold pass. The last command estimates power using the available switching activity.
+After the area report, compare worst slack for max and min delay separately. Inspect the path increments in [the same fields used by ORFS](https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/e678204a75ca9935bc466dc7c4488b853e5e019f/flow/scripts/report_metrics.tcl). The power report depends on the activity available in this session.
 
 ```tcl
 report_design_area
-report_worst_slack
+report_worst_slack -max
+report_worst_slack -min
 report_tns
+report_checks -path_delay max -fields {slew cap input net fanout} -digits 4
+report_checks -path_delay min -fields {slew cap input net fanout} -digits 4
 report_power
 ```
 
@@ -445,12 +519,60 @@ Separate leakage, cell internal power and net switching power. A **VCD** records
 
 </details>
 
+### A routed design with no routing errors can still miss timing
+
+Open the [archived Ibex results](https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/759a184520a7efa5720a27066436fd9ec8d458e2/flow/designs/sky130hd/ibex/metadata-base-ok.json) for SKY130 HD, variant `base`. This is an upstream run dated 2025-02-14 with OpenROAD `v2.0-19022-g05f3fd926`. The recorded clock and the [archived SDC](https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/759a184520a7efa5720a27066436fd9ec8d458e2/flow/designs/sky130hd/ibex/constraint.sdc) agree on **10.0 ns**, not the 8.0 ns above. The archive revision identifies the file; the run did not record a usable scripts commit.
+
+| Report field | Recorded result |
+|:--|--:|
+| Final instance area | 184,431 µm² |
+| Core / die area | 300,280 / 304,549 µm² |
+| Worst setup slack / setup TNS | −1.29703 / −251.904 ns |
+| Setup / hold violations | 931 / 0 |
+| Final detailed-route DRC errors | 0 |
+| Estimated total power | 121.607 mW |
+
+Divide instance area by core area to recover about 61.42% utilization. The final router error count says nothing about setup: **the slowest check missed by about 1.30 ns**. Zero hold violations does not tell us the smallest positive margin. Nor can we recover peak congestion from the final DRC count.
+
+<details markdown="1">
+<summary>Verify the fields, units and scope of the archived power estimate</summary>
+
+Search for `finish__design__instance__area`, `finish__timing__setup__ws` and `detailedroute__route__drc_errors`. Use the final key, not a count suffixed with an iteration. For congestion, request the global routing report from that run.
+
+The [archived platform settings](https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/759a184520a7efa5720a27066436fd9ec8d458e2/flow/platforms/sky130hd/config.mk) select TT, 25 °C, 1.8 V and OpenRCX rules. With those rules the [final report script](https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/759a184520a7efa5720a27066436fd9ec8d458e2/flow/scripts/final_report.tcl) extracts and reads back `6_final.spef`. These are configuration details. The summary does not establish per-net annotation coverage, activity source or workload.
+
+Why not multiply `finish__power__total` by the platform's `1nW`? [OpenROAD's metric writer](https://github.com/The-OpenROAD-Project/OpenROAD/blob/05f3fd926b4c5c1d69672c5922a3fd04cbc99d1a/src/Metrics.tcl#L143-L164) stores the direct results of `design_power`, which [OpenSTA reports in watts](https://github.com/The-OpenROAD-Project/OpenSTA/blob/6e95d93a44f7c46bb572933f5e2f8a624135820b/power/Power.tcl#L83-L94). Internal 0.0546336 W, switching 0.0669734 W and leakage 7.62946e-08 W sum to 0.121607 W at the recorded precision. The estimate alone cannot establish energy per instruction.
+
+</details>
+
+<details markdown="1">
+<summary>Read a complete path in a separate public timing report</summary>
+
+The Ibex summary does not list pin-by-pin arrivals. The [ORFS setup repair tutorial](https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/blob/e678204a75ca9935bc466dc7c4488b853e5e019f/docs/tutorials/FlowTutorial.md#L1330-L1395) prints a max path for **Nangate45**, slow corner, ideal clock and placement-estimated RC on metal3. Its startpoint is `r1`, its endpoint `r2`. Read the last few pins before repair, in ns:
+
+| Pin | Increment | Arrival |
+|:--|--:|--:|
+| `r1/Q` | 0.835 | 0.835 |
+| Intermediate gates and nets through `u5/A` | 0.559 | 1.394 |
+| `u5/Z` | 0.367 | 1.761 |
+| `r2/D` | 0.048 | 1.809 |
+
+The middle row is a difference of displayed arrivals. The final buffer costs 0.367 ns and the last net 0.048 ns. The clock period is 0.300 ns; subtract the library setup time of 0.155 ns to get a required time of 0.145 ns. Slack is $0.145-1.809=-1.664$ ns. The tutorial's later passing report also changes the period. Its slack change cannot be attributed to buffer changes alone.
+
+</details>
+
 **Would you run synthesis again after a technology change?**
 
 <details markdown="1">
 <summary>Ask which comparison you want</summary>
 
-Keeping a compatible mapped netlist, placement and routing fixed helps isolate the effect of a new electrical model. The old layout must still be legal. Repeating synthesis, placement and routing under matched constraints instead asks what the new library lets the tools build. Report both when possible. A different netlist can change the number of crossings in the very cut that had limited the outline.
+Hold the function, workload, timing constraints and area limit fixed. Distinguish three comparisons:
+
+1. **Fixed routes.** Verify that sites, rails, pins and rules still match. If only external wire resistance changes, update the parasitics and propagate timing and power again. An unchanged cell at the same PVT can reuse its tables, but the lookup points may move.
+2. **Fixed mapped netlist, new placement and routing.** Keep instances and connections fixed, disabling insertion and resizing. Specify whether the clock tree is part of that netlist. Rebuild the physical layout and extract it. This tests whether moving the same cells helps.
+3. **New synthesis and layout.** Let mapping change too. Different cells can change the number of crossings that set the core size.
+
+A change inside the cell, such as a lower contact resistance, requires updating the device model or internal extraction once and recharacterizing the affected arcs in all three comparisons. If the pins move, a fixed-route comparison may no longer exist.
 
 </details>
 

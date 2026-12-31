@@ -30,6 +30,7 @@ LABS = {
     "galois-quadratic": ("Exact arithmetic in Q(√2)", "Q(√2)에서 정확히 계산하기"),
     "galois-permutations": ("Allowed root permutations", "가능한 근의 permutation 확인하기"),
     "galois-correspondence": ("Subgroups and fixed fields", "Subgroup과 fixed field 찾기"),
+    "galois-cubic": ("Permute the three roots of x³ − 2", "x³ − 2의 세 근을 맞바꿔 보기"),
     "galois-derived": ("Derived-series workbench", "Derived series 직접 계산하기"),
     "galois-quintic": ("Numerical roots and radical formulas", "근삿값과 radical 공식 비교하기"),
     "galois-quiz": ("Five illustrated questions", "그림과 함께 푸는 다섯 문제"),
@@ -102,15 +103,17 @@ def read_article(lang):
 def article_cells(lang, article, questions):
     is_ko = lang == "ko"
     note = (
-        "예제 code cell을 위에서부터 차례로 실행하세요. 그림 10개는 notebook에 포함돼 있습니다. "
-        "핵심 계산에는 Python standard library만 사용합니다. 별도로 표시한 symbolic 계산에는 SymPy가 필요합니다. "
-        "각 절의 링크를 열면 블로그에서 직접 실습할 수 있습니다. Coding exercise의 starter는 직접 완성한 뒤 "
-        "테스트 호출의 주석을 해제하고 실행해 보세요. Reference solution은 이름이 달라 Run All을 실행해도 starter가 바뀌지 않습니다."
+        "예제 코드 셀을 위에서부터 차례로 실행해 보세요. 그림 10개는 notebook에 포함되어 있습니다. "
+        "핵심 계산에는 Python 표준 라이브러리만 사용합니다. 별도로 표시한 기호 계산에는 SymPy가 필요합니다. "
+        "각 실습의 링크를 열면 블로그에서 직접 조작할 수 있습니다. 코딩 문제는 starter 코드를 완성하고 "
+        "예시 답안 셀까지 실행한 뒤, 새 코드 셀에서 `test_solvability(generated_solvable)`을 실행하세요. "
+        "일곱 테스트를 모두 통과하면 `7`이 나옵니다. 예시 답안은 함수 이름이 달라 Run All을 실행해도 작성한 함수가 그대로 남습니다."
         if is_ko else
         "Run the example code cells in order. All ten figures are embedded. Core calculations use "
         "Python's standard library; the separately labelled symbolic check requires SymPy. "
-        "Each browser activity has a link beside its explanation. Complete the coding starter, "
-        "then uncomment its test call. The reference solution uses a different name, so Run All "
+        "Each browser activity has a link beside its explanation. Complete the coding starter "
+        "and run through the reference solution cell. Run `test_solvability(generated_solvable)` "
+        "in a new code cell. It returns `7` if all seven tests pass. The reference solution uses a different name, so Run All "
         "does not overwrite the editable starter."
     )
     text = f"# {article['title']}\n\n{note}\n\n" + article["body"]
@@ -156,7 +159,7 @@ def article_cells(lang, article, questions):
         return link
 
     text = re.sub(r'{% include interactive/article-lab\.html id="([^"]+)" %}', lab, text)
-    assert sorted(labs_seen) == sorted(LABS), "Each of the six activities must occur once"
+    assert sorted(labs_seen) == sorted(LABS), "Each activity must occur once"
     # Optional proofs remain full notebook text, without blog-only HTML wrappers.
     text = re.sub(r'<details(?: markdown="1")?>\s*<summary>(.*?)</summary>',
                   r"\n#### \1\n", text, flags=re.S).replace("</details>", "")

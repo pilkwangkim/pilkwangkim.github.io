@@ -21,7 +21,9 @@ image:
 
 [Python + pytest project ZIP]({{ site.baseurl }}/assets/code/clean-code-tdd-workshop.zip) / [Core implementation]({{ site.baseurl }}/assets/code/clean-code-tdd/workshop.py) / [Recorded test runs]({{ site.baseurl }}/assets/data/cleancode/tdd-runs.json)
 
-A program can produce the right answer today and still be difficult to change tomorrow. Suppose a workshop has two seats. A and B are confirmed; C and D are waiting. A cancels. The next state should confirm B and C, with D still waiting. Where is that rule in the code? What else might a change to it affect? How can we check?
+A workshop has two seats. A and B are confirmed; C and D are waiting in that order. A cancels. B keeps the seat and C gets the opening. D waits. A test checks both lists and passes. So what happens if D signed up before C?
+
+Two programs agree on the first example. One respects arrival order. The other quietly sorts the waiting list by ID before choosing a person. Finding the line that makes that choice is a design problem. Finding an input that exposes it is a testing problem.
 
 **Clean code** is used here as a practical goal: code whose behavior, responsibilities, and reasons for change are understandable. **Test-driven development**, or **TDD**, is a development workflow: choose a small behavior, write an executable test, make it pass, and consider improving the structure while retaining the tested behavior. These are related ideas, not synonyms. [Kent Beck, *Canon TDD*](https://newsletter.kentbeck.com/p/canon-tdd), [Martin Fowler, *Test Driven Development*](https://martinfowler.com/bliki/TestDrivenDevelopment.html).
 
@@ -58,7 +60,7 @@ state = {
 }
 ```
 
-`capacity` is a positive integer. `confirmed` and `waiting` are ordered lists of participant IDs. An ID is an exact, nonempty string; `"A"` and `"a"` are different IDs. We do not trim spaces or implement a user-account naming policy.
+`capacity` is a positive integer. `confirmed` and `waiting` are ordered lists of participant IDs. Each ID must be a nonempty string. We compare IDs exactly, including case and spaces: `"A"` and `"a"` are different IDs. We do not enforce account naming rules.
 
 The rules are:
 
@@ -87,20 +89,20 @@ An **invariant** is a condition that must hold before and after every valid oper
 <img src="{{ site.baseurl }}/assets/img/posts/2026-11-04-clean-code-tdd/fig-01-state.svg" alt="Cancellation removes A, keeps B, promotes C from the head of the waiting queue, and leaves D waiting." width="960" height="670">
 </div>
 <div class="cleancode-figure-mobile">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-11-04-clean-code-tdd/fig-01-state-mobile.svg" alt="Cancellation and FIFO promotion, arranged vertically for mobile." width="480" height="1000">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-11-04-clean-code-tdd/fig-01-state-mobile.svg" alt="After A cancels, C joins B on the confirmed list and D remains on the waiting list." width="480" height="1000">
 </div>
 *Figure 1. Capacity is two. Removing A compacts B toward the front; C leaves the head of the waiting list and is appended after B. D remains waiting. Numbers denote list indices, not physical seat numbers.*
 
 {% include interactive/article-lab.html id="cleancode-state" %}
 
-Register A, B, C, and D, then cancel A. Predict both lists before inspecting the result. Next cancel someone waiting, and try registering an existing ID. The unchanged cases are part of the contract, not missing features.
+Set the capacity to two and register A, B, C, and D in that order. Predict both lists, then select A and click **Cancel**. What happens if D cancels next? Try registering B again. B is already confirmed, so neither list should change.
 
 <details markdown="1">
 <summary>Input validation and the limits of this model</summary>
 
 The downloadable implementation checks the exact state shape, integer capacity, list contents, uniqueness, and occupancy invariants. `True` and `False` are Python's `bool` values for truth and falsehood. Python treats them like 1 and 0 in many integer operations, but this contract rejects them as capacities. Invalid state or ID input raises `ValueError`, an exception reporting an unacceptable value. A whitespace-only string is nonempty and therefore allowed by this deliberately small ID policy.
 
-Capacity remains fixed until the final exercise. One running program handles requests one at a time. File persistence does not add concurrent booking safety, authentication, or crash-safe writes. Those would require additional requirements and tests; nothing in the small state model establishes them.
+Capacity stays fixed within a run until the final exercise. One program handles requests one at a time. Saving a file does not by itself prevent two simultaneous bookings for the same seat or protect a write from a crash. Concurrency, authentication, and crash recovery each need their own rules and tests.
 
 </details>
 
@@ -151,7 +153,7 @@ The expected state comes from the workshop rule, not a second call to `cancel`. 
 <div class="cleancode-figure-mobile">
 <img src="{{ site.baseurl }}/assets/img/posts/2026-11-04-clean-code-tdd/fig-02-test-mobile.svg" alt="The same cancellation input leads to independent FIFO expected values and a deliberately faulty result, with the mismatched IDs highlighted." width="480" height="1060">
 </div>
-*Figure 2. The expected value is fixed independently by the FIFO rule. A deliberately faulty implementation promotes D instead of C. Both results confirm two people, but their identities and order differ, so the assertion fails.*
+*Figure 2. The expected value is fixed independently by the FIFO rule. A deliberately faulty implementation promotes D instead of C. Both results confirm two people, but the second ID differs, so the assertion fails.*
 
 ## 4. Run a real test with pytest
 
@@ -168,7 +170,7 @@ On macOS and Linux, create the environment with `python3` and activate it with t
 
 Running `python -m pytest` uses the selected Python interpreter to run pytest. The workshop project pins pytest 8.4.2.
 
-These commands run the completed reference implementation, so a successful installation should produce a passing run. The step-by-step TDD records in section 5 instead show incomplete implementations and the failures that guide their next change.
+These commands run the completed reference implementation, so a successful installation should produce a passing run. The unfinished practice files for sections 6 and 15 run only when selected explicitly.
 
 Save the preceding test as `tests/test_walkthrough.py` to run it separately with `python -m pytest -q tests/test_walkthrough.py`. Names such as `test_*.py` and `test_*` are part of pytest's discovery conventions. A leading `F` means failure; `.` means pass. The progress marker `[100%]` means that execution finished, not that all tests passed. [pytest, *Get Started*](https://docs.pytest.org/en/stable/getting-started.html).
 
@@ -180,7 +182,10 @@ A failure report compares actual and expected values and points to the assertion
 ```text
 clean-code-tdd/
     workshop.py
+    practice.py
+    test_practice.py
     storage.py
+    tdd_snapshots.py
     exercise.py
     exercise_solution.py
     tests/
@@ -190,7 +195,7 @@ clean-code-tdd/
     README.md
 ```
 
-The separate `exercise_tests` directory targets unfinished student code. Run it explicitly when starting section 15.
+`tdd_snapshots.py` contains the versions used for the recorded runs in section 5. `test_practice.py` checks your `practice.py` in section 6. The `exercise_tests` directory checks your `exercise.py` in section 15.
 
 Use `python -m pytest -q tests/test_walkthrough.py -x` to stop after that file's first failure. Use `python -m pytest --version` to inspect the installed runner. Keep your working file and the reference solution separate, so reading or running the solution cannot silently overwrite your attempt.
 
@@ -209,27 +214,40 @@ Start with a list of scenarios, not a large pile of speculative test code: first
 **Green means that the current tests pass.** It does not mean that every scenario on the list is implemented. Nor is changing expected values to agree with a bug a legitimate way of completing the cycle.
 
 <div class="cleancode-figure-desktop">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-11-04-clean-code-tdd/fig-03-cycle.svg" alt="A concrete failing assertion, a behavior change that makes tests pass, and a structure-only change checked against the same tests." width="960" height="730">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-11-04-clean-code-tdd/fig-03-cycle.svg" alt="Three independent runs cancel Ada with Bo and Cy waiting. Red keeps Ada. Green and Refactor seat Bo and leave Cy waiting." width="960" height="730">
 </div>
 <div class="cleancode-figure-mobile">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-11-04-clean-code-tdd/fig-03-cycle-mobile.svg" alt="Concrete Red Green Refactor development stages in mobile layout." width="480" height="960">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-11-04-clean-code-tdd/fig-03-cycle-mobile.svg" alt="Each version starts with Ada confirmed and Bo before Cy. Only Green and Refactor give Bo the seat." width="480" height="960">
 </div>
-*Figure 3. With capacity one, A confirmed and B waiting, cancelling A should return confirmed `[B]`. The output progresses `[A] → [B] → [B]`; counts describe the full saved test runs. The gray return selects the next behavior.*
+*Figure 3. Start each run with Ada in the only seat (square) and Bo ahead of Cy (circles). The Red version handles cancellations from the queue only, so Ada incorrectly stays. Green seats Bo. Refactor moves the copy logic into a helper and seats Bo too. Counts refer to the entire five-test suite.*
 
 {% include interactive/article-lab.html id="cleancode-tdd" %}
 
-The stepper contains saved executions of actual Python snapshots. Each Red checkpoint adds one test; the next Green checkpoint implements that behavior. Waiting-list cancellation is added before confirmed cancellation with FIFO promotion. The final Refactor checkpoint reruns the same five tests as the preceding Green checkpoint.
+The first record starts with registration. To follow Figure 3, select record 9 of 11 and click **Next record** twice. Compare the **TDD stage** with the pytest result.
+
+- **Record 9 (Red)**: Cancelling Bo on the waiting list already works, but the new test for cancelling Ada, a confirmed participant, fails.
+- **Record 10 (Green)**: The implementation now gives Bo the seat when Ada cancels. All five tests pass.
+- **Record 11 (Refactor)**: The repeated copy logic moves into a helper. The same five tests pass, and Bo still gets the seat.
 
 These five tests compare only returned values. They would all pass even if `copy_state` returned its input without copying either list. In the completed project, `test_operations_preserve_input_and_return_independent_lists` in `tests/test_workshop.py` separately checks that operations preserve the input and return independent lists.
 
-Compare the new test, implementation, and reported failure. The recorded snapshots assume valid inputs; the complete `workshop.py` file adds the contract's input validation. The page reads those records rather than running Python or pytest in your browser. The [downloadable records]({{ site.baseurl }}/assets/data/cleancode/tdd-runs.json) retain the command, version, outcome, and code used.
+The recorded snapshots assume valid inputs; the complete `workshop.py` file adds the contract's input validation. The page reads those records rather than running Python or pytest in your browser. The [downloadable records]({{ site.baseurl }}/assets/data/cleancode/tdd-runs.json) retain the command, version, outcome, and code used.
 
 ## 6. Build registration without jumping to the final design
+
+In the unzipped project, start a separate exercise with the [starter test]({{ site.baseurl }}/assets/code/clean-code-tdd/test_practice.py). This time we check duplicates before testing a full workshop. The order of the steps can change without changing the rules.
+
+```bash
+python -m pytest -q test_practice.py
+```
+
+This command selects a file outside the default `tests/` directory. Its `register` comes from [practice.py]({{ site.baseurl }}/assets/code/clean-code-tdd/practice.py), not the finished `workshop.py`. The starter makes a copy and returns it unchanged. Look for an empty list where the test expects `["A"]`. That difference is our first Red.
 
 The first behavior is small: an unregistered participant can take an available seat. `new_workshop(2)` creates a new state with capacity two and empty `confirmed` and `waiting` lists. The test asks registration to add A to `confirmed` and leave `waiting` empty.
 
 ```python
-from workshop import new_workshop, register
+from workshop import new_workshop
+from practice import register
 
 
 def test_first_registration():
@@ -241,12 +259,11 @@ def test_first_registration():
     }
 ```
 
-A first implementation might append to `confirmed` for every call. It can satisfy this test and still be wrong for duplicates and full workshops. The next test should cover new behavior, such as a duplicate registration or a full workshop. The three tests below appear together for reference. Add one at a time, check that it fails for the expected reason, and make it pass before adding the next.
+Add `updated["confirmed"].append(participant_id)` immediately before `return updated` in `practice.py`. Run the same command again. One test passes. But what if A signs up twice?
+
+Append just the first function below to `test_practice.py`. Run it, check that the duplicate really caused the failure, then change the implementation. Repeat for the other two cases, keeping earlier tests. If a new test passes immediately, ask whether the existing rule already covers it. Do not break working code to manufacture a Red.
 
 ```python
-from workshop import new_workshop, register
-
-
 def test_duplicate_registration_changes_nothing():
     once = register(new_workshop(2), "A")
     twice = register(once, "A")
@@ -287,7 +304,7 @@ These tests do not force a particular internal arrangement. The interface can re
 <details markdown="1">
 <summary>The registration policy, with input validation kept explicit</summary>
 
-The following worked version calls the package’s `validate_state` to check the state, validates the participant ID inline, and then handles duplicates and placement. The complete package also documents its error contract.
+The example below shows one way to handle duplicates and placement. It also calls `validate_state` and checks the participant ID. Your tests import `register` from `practice.py`, so keep that function name when you adapt `register_worked`.
 
 ```python
 from workshop import validate_state
@@ -368,6 +385,69 @@ Beck gives a useful warning about extracting common code too soon:
 
 [*Canon TDD*](https://newsletter.kentbeck.com/p/canon-tdd). Two similar expressions can implement different policies that will change independently. Conversely, repeating the same workshop policy in several functions gives a future change several places to become inconsistent. The reason for sharing matters more than visual similarity.
 
+### Would a shorter function be easier to change?
+
+Suppose a seat has just opened. The next line is `confirmed.append(waiting.pop(0))`. In Python, `pop(0)` removes and returns the first item; `append` puts it at the end of the other list. Where would you look to check that the oldest request wins?
+
+<details markdown="1">
+<summary>Compare three ways to fill the same seat and run one test on all three</summary>
+
+These are internal steps, called after removing the cancelled ID from a **copy**. They edit the two working lists directly. An empty waiting list leaves the seat free.
+
+Put the three code blocks below in one new file, `tests/test_designs.py`, in order. The test in block C calls all three versions. Run it from the project directory with `python -m pytest -q tests/test_designs.py`.
+
+**A. Keep the decision in one place.** The index is visible. For a single use, the two lines may be all we need.
+
+```python
+def fill_inline(confirmed, waiting):
+    if waiting:
+        confirmed.append(waiting.pop(0))
+```
+
+**B. Extract every operation.** Reading `take` and `put` now requires two trips to other functions just to find out which end of each list they use.
+
+```python
+def take(items):
+    return items.pop(0)
+
+
+def put(items, item):
+    items.append(item)
+
+
+def fill_fragmented(confirmed, waiting):
+    if waiting:
+        put(confirmed, take(waiting))
+```
+
+**C. Name the choice the workshop cares about.** The caller requests the next person; the helper decides how to select them. If two features must always follow this policy, a shared name gives the next change one home.
+
+```python
+def take_next_in_line(waiting):
+    return waiting.pop(0)
+
+
+def fill_by_policy(confirmed, waiting):
+    if waiting:
+        confirmed.append(take_next_in_line(waiting))
+
+
+def test_one_seat_three_designs():
+    for fill in (fill_inline, fill_fragmented, fill_by_policy):
+        confirmed, waiting = ["B"], ["D", "C"]
+        fill(confirmed, waiting)
+        assert confirmed == ["B", "D"]
+        assert waiting == ["C"]
+```
+
+D arrived before C, even though C comes first alphabetically. The loop recreates both lists on each pass. Otherwise the first version would consume D before the others got a turn. The test checks who got the seat and who is still waiting. It never requires a call to `take_next_in_line`, so it works before and after extraction.
+
+</details>
+
+A useful check on a design is to imagine a different requirement. A shipment of printed badges also takes the first name from a list today. Tomorrow the printer may group badges by department. Why should this change who gets a seat? Sharing the selection function just because both rules currently use `pop(0)` would tie two independent decisions together.
+
+A helper can be easy to test in isolation yet make the caller harder to read. If moving one line between helpers breaks a dozen tests, check what those tests assert: a promised result, or the path the old code happened to take?
+
 ## 9. Refactoring keeps the agreed behavior
 
 Fowler's definition includes the phrase:
@@ -380,7 +460,7 @@ For our API, observable behavior includes the result, list order, documented err
 
 A practical sequence is: make the tests pass; change one structural detail; rerun them; inspect the diff, meaning the lines changed between versions. A **private helper** is an internal supporting function, not one of the documented entry points callers rely on. Python commonly marks such names with a leading underscore; this convention does not prevent access. If a test depends on that helper's old name, it may resist a legitimate refactoring. If the public rule changes, update the specification and its tests consciously; call that a feature change or bug fix, not merely refactoring.
 
-The repeated preparation is a concrete responsibility: check the state, then make independent copies of its two lists. The project names that operation `copy_state`:
+The recorded Refactor in section 5 copied the two lists but assumed valid input. The finished `workshop.py` checks the state first. Both `register` and `cancel` need that check and the independent copies, so the project puts both steps in `copy_state`:
 
 ```python
 from workshop import validate_state
@@ -399,10 +479,10 @@ def copy_state(state):
 Both `register` and `cancel` call this helper before applying their own rules. The participant-ID check and the decision about who is confirmed remain in `register` and `cancel`. Extracting the helper changes where shared preparation lives, not which participant gets the seat. [Fowler, *Extract Function*](https://refactoring.com/catalog/extractFunction.html).
 
 <div class="cleancode-figure-desktop">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-11-04-clean-code-tdd/fig-04-refactor.svg" alt="Two internal arrangements retain the same workshop input and result while separating named responsibilities." width="960" height="810">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-11-04-clean-code-tdd/fig-04-refactor.svg" alt="Both register and cancel delegate state validation and list copying to copy_state. Each keeps its own rules." width="960" height="810">
 </div>
 <div class="cleancode-figure-mobile">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-11-04-clean-code-tdd/fig-04-refactor-mobile.svg" alt="Same public contract and reorganized internals, mobile layout." width="480" height="1300">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-11-04-clean-code-tdd/fig-04-refactor-mobile.svg" alt="Both register and cancel now call copy_state for validation and copying. Each keeps its own participation rules." width="480" height="1300">
 </div>
 *Figure 4. Repeated state validation and the copying of both lists move into the shared `copy_state` helper. Participant-ID validation and registration/cancellation policies stay in their respective functions. Connections identify extracted code and helper calls.*
 
@@ -410,7 +490,9 @@ A different refactoring reduces nested conditions. A **guard clause** returns ea
 
 {% include interactive/article-lab.html id="cleancode-refactor" %}
 
-Keep the full-capacity input selected. Both the nested and guard-clause versions keep A confirmed and put B on the waiting list. Select the wrong-boundary version: it confirms B too, because the changed comparison does not recognize an exactly full workshop. A different result is a counterexample; agreement on the supplied inputs is a finite check, not a proof for every permitted input.
+Keep **At capacity, B must wait** selected. Both the nested and guard-clause versions keep A confirmed and put B on the waiting list. Section 6 asks whether a seat is free (`<`). The JavaScript here asks the opposite question: is the workshop full (`>=`)? Select **Faulty (wrong boundary)**. Replacing `>=` with `>` misses the equality case, so B is confirmed too.
+
+One counterexample shows that the two implementations differ. Agreement on the four examples does not prove that they agree for every permitted input.
 
 ## 10. Test code should reveal its setup
 
@@ -459,6 +541,8 @@ def test_invalid_capacity_is_rejected(capacity):
 
 ## 11. Keep decisions separate from file operations
 
+Suppose the registration desk closes for lunch. A and B are confirmed, and D signed up before C. After the program restarts, D must still be ahead of C. Did registration put them in the right order? Did saving and reloading preserve that order? Two separate tests help us tell where a mistake occurred.
+
 Reading or writing a file is **I/O**, input/output. It reaches outside the function's ordinary arguments and returned value. It can fail because a path is missing or permissions deny access. The registration rule does not need to know a filename to decide whether C waits.
 
 Our core operations compute a result from the supplied state without changing it or performing I/O. That makes them examples of **pure functions** on the accepted inputs: the same input values determine the same result, without externally visible side effects. A **side effect** is an observable change outside a returned value, such as modifying a caller's list, printing, or writing a file. Purity is useful here; it is not a prerequisite for all TDD.
@@ -468,31 +552,33 @@ The storage file, `storage.py`, is a **module**: a Python file holding related d
 We can also replace file access with small functions written for a test. Such a replacement is a **test double**. A **stub** supplies a prepared answer, while a **spy** records what it receives. Figure 5 contrasts these replacements with an actual file write and read. [Fowler, *Test Double*](https://martinfowler.com/bliki/TestDouble.html).
 
 <div class="cleancode-figure-desktop">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-11-04-clean-code-tdd/fig-05-boundaries.svg" alt="Workshop decisions use state values; file loading and saving remain outside, with a real temporary file used by integration tests." width="960" height="850">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-11-04-clean-code-tdd/fig-05-boundaries.svg" alt="Three paths: apply register or cancel to a state, save and reload JSON, or pass a state from a stub through register to a spy." width="960" height="850">
 </div>
 <div class="cleancode-figure-mobile">
-<img src="{{ site.baseurl }}/assets/img/posts/2026-11-04-clean-code-tdd/fig-05-boundaries-mobile.svg" alt="Policy and real file I/O boundaries, mobile layout." width="480" height="1250">
+<img src="{{ site.baseurl }}/assets/img/posts/2026-11-04-clean-code-tdd/fig-05-boundaries-mobile.svg" alt="Three paths: apply register or cancel to a state, save and reload JSON, or pass a state from a stub through register to a spy." width="480" height="1250">
 </div>
-*Figure 5. Distinguish the pure rule calculation, a real JSON-file round trip, and a test that replaces file access. In the third route, a stub returns a known state and a spy records the value passed for saving. Both are test doubles; neither performs real file I/O here.*
+*Figure 5. The first test checks registration or cancellation without a file. The second saves a state to a JSON file, loads it back, and compares it with the original. The third replaces file access: a stub supplies a known state and a spy records the state passed to `save`.*
 
 A **unit test** focuses on a small chosen unit of behavior; ours can call the workshop API without files. An **integration test** checks cooperating pieces together. These names describe the scope of the check, not a requirement that a unit be exactly one function or that integration involve a remote service. [Fowler, *Unit Test*](https://martinfowler.com/bliki/UnitTest.html), [*Integration Test*](https://martinfowler.com/bliki/IntegrationTest.html).
 
-The following integration test checks the real encoder, file write, file read, decoder, and validation:
+To test storage on its own, start with the expected lists instead of calling `register`. Pass a copy to `save_workshop` so even a change to its input cannot change the expected answer. If the writer or reader sorts the queue by ID, `["D", "C"]` becomes `["C", "D"]` and the assertion fails.
 
 ```python
+from copy import deepcopy
 from storage import load_workshop, save_workshop
-from workshop import new_workshop, register
 
 
 def test_workshop_survives_a_json_round_trip(tmp_path):
     path = tmp_path / "workshop.json"
-    expected = register(new_workshop(2), "A")
+    expected = {"capacity": 2, "confirmed": ["A", "B"], "waiting": ["D", "C"]}
 
-    save_workshop(path, expected)
+    save_workshop(path, deepcopy(expected))
     actual = load_workshop(path)
 
     assert actual == expected
 ```
+
+Run this test in the download with `python -m pytest -q tests/test_storage.py::test_workshop_survives_a_json_round_trip` to check encoding, writing, reading, decoding, and validation together. `deepcopy` copies the dictionary and the lists inside it.
 
 `tmp_path` is a built-in fixture supplying a temporary directory unique to this test. In `tmp_path / "workshop.json"`, `/` joins the directory path and filename; with these path objects it is not numeric division. No real participant file is overwritten. A successful round trip is useful, but can miss matching bugs in reader and writer; the project also checks file contents and malformed input separately. [pytest, temporary directories](https://docs.pytest.org/en/stable/how-to/tmp_path.html).
 
@@ -518,6 +604,8 @@ The caller supplies `load` and `save` as functions, not filenames. Inside this f
 Put the test below in the same file as `register_with_storage` above. The downloaded project does not include that function.
 
 ```python
+from copy import deepcopy
+
 from workshop import new_workshop
 
 
@@ -528,14 +616,15 @@ def test_registration_can_be_checked_without_a_file():
         return new_workshop(1)
 
     def record_save(state):
-        saved.append(state)
+        saved.append(deepcopy(state))
 
+    expected = {"capacity": 1, "confirmed": ["A"], "waiting": []}
     actual = register_with_storage("A", load_known_state, record_save)
-    assert actual["confirmed"] == ["A"]
-    assert saved == [actual]
+    assert saved == [expected]
+    assert actual == expected
 ```
 
-The inner functions are ordinary Python functions. `record_save` can access the enclosing test's `saved` list and record what it receives. The test checks that the resulting state is handed to the storage boundary.
+Why copy the state? If `record_save` simply appended `state`, a later change to its waiting list would also change the spy's record. `deepcopy` captures both lists as they were when `save` was called. The first assertion checks that `save` received the expected state exactly once. The second checks the return value against the same independently written expectation.
 
 Here `load_known_state` is the stub and `record_save` is the spy. A **fake** goes further by providing a simplified working implementation, such as in-memory storage. A **mock** usually adds predeclared expectations about which calls it should receive. Terminology varies by library; the role matters more than the label. [Fowler, *Test Double*](https://martinfowler.com/bliki/TestDouble.html).
 
@@ -545,20 +634,43 @@ This test double does not prove that JSON encoding, disk permissions, or persist
 
 ## 13. What passing tests can miss
 
-An assertion-free test can run a broken function and still pass:
+With the virtual environment from section 4 active, unzip the project again in a **separate directory**. In your terminal, change to the new folder containing `workshop.py`. Open that file and insert `updated["waiting"].sort()` immediately above the line with `pop(0)`, at the same indentation. Now a later arrival can jump the queue. Yet all **52 original cases in `tests/test_workshop.py`** passed with this bug. The test with two people waiting used IDs that were already in alphabetical order.
+
+With only one person waiting, FIFO and sorting always pick the same person. Two are enough to tell the policies apart. Keep A and B confirmed. Which order of C and D will expose the sort?
+
+{% include interactive/article-lab.html id="cleancode-order" %}
+
+Reverse `CD` to `DC`. The seat belongs to D, but sorting gives it to C. Now try `CED`. C gets the seat either way. Only the **remaining list** exposes the mistake: FIFO leaves `ED`, sorting leaves `DE`. Switching to last-in-first-out or leaving the seat empty exposes different mistakes. Can you find the shortest failing input for each?
+
+The download now includes this **regression test**, a check that a known bug does not return:
 
 ```python
-def broken_total():
-    return 99
+from workshop import cancel
 
 
-def test_executes_but_checks_nothing():
-    broken_total()
+def test_cancel_respects_arrival_order():
+    before = {
+        "capacity": 2,
+        "confirmed": ["A", "B"],
+        "waiting": ["D", "C"],
+    }
+    after = cancel(before, "A")
+    assert after["confirmed"] == ["B", "D"]
+    assert after["waiting"] == ["C"]
 ```
 
-There is no assertion about the required total. **Code coverage** reports which code a run executed, with variants such as line and branch coverage. Line coverage checks executed lines; branch coverage checks alternatives such as the outcomes of a condition. Neither tells us whether assertions express the right requirements or distinguish relevant wrong answers. Fowler recommends coverage as a way to find untested areas, not as a numerical guarantee of test quality. [*Test Coverage*](https://martinfowler.com/bliki/TestCoverage.html).
+Run these commands from the project copy. The first uses pytest's `-k` filter to omit just the new case. The second includes it.
 
-We can ask a sharper question in this workshop: does our test set notice a specific mistake? Deliberately change the capacity comparison, remove duplicate checking, promote from the wrong end, or mutate the input. Each small faulty implementation is a **mutant**. Checking whether tests detect such changes is the idea behind **mutation testing**. The activity below evaluates a small explicitly listed collection of faults; it is not an exhaustive mutation system. For an actual Python mutation tool and its operating limits, see the [mutmut project on GitHub](https://github.com/boxed/mutmut).
+```bash
+python -m pytest -q tests/test_workshop.py -k "not test_cancel_respects_arrival_order"
+python -m pytest -q tests/test_workshop.py
+```
+
+With the extra sort: 52 pass in the first run, 52 pass and 1 fails in the second. Remove the sort and all 53 pass. The extra test matters because its input separates the two policies, not because the total rose by one.
+
+**Code coverage** tells us which lines ran or which outcomes of a branch were taken. Even a test that checks the returned lists can run the faulty line without detecting it. Coverage can reveal untested code, but it cannot tell us which missing example would distinguish the implementations. [Fowler, *Test Coverage*](https://martinfowler.com/bliki/TestCoverage.html).
+
+A version with one deliberate fault is a **mutant**. Running tests against such variants to see which mistakes they expose is called **mutation testing**. The next experiment uses four different faults, one at a time. The sort above is not among them. For a Python tool that generates mutations, see [mutmut on GitHub](https://github.com/boxed/mutmut).
 
 <div class="cleancode-test-matrix-wrapper" role="region" aria-labelledby="cleancode-matrix-title" tabindex="0">
 <table id="cleancode-test-matrix">
@@ -607,7 +719,7 @@ We can ask a sharper question in this workshop: does our test set notice a speci
 </div>
 <p class="cleancode-matrix-legend"><strong>● Detected:</strong> the test fails on that faulty implementation. <strong>-</strong> this test does not expose that bug.</p>
 
-*Table 1. Each cell comes from running the same test-fault combinations as the activity.*
+*Table 1. Of the six tests in the activity, these four detect at least one of the listed faults. Registering with a free seat and cancelling a waiting participant both pass on all four faulty implementations.*
 
 {% include interactive/article-lab.html id="cleancode-tests" %}
 
@@ -618,9 +730,21 @@ Start with only a free-seat case. Which faults survive? Add duplicate, exact-cap
 
 A **property** is a statement expected to hold over a class of inputs. For instance, registering the same ID twice should have the same value result as registering it once. The term **idempotent** names that particular property. Neither this nor an attendance bound replaces the explicit FIFO example.
 
-One useful small exhaustive check enumerates valid states over a few IDs and checks invariants after every operation. It establishes those results for that finite input set.
+Leaving a seat empty takes just one waiting person to expose. Last-in-first-out requires two. Both faults disappear when nobody is waiting.
 
-Try cancelling A in two separate runs, first with C then D on the waiting list, then with D before C. Capacity and the remaining queue length should agree across runs, but the new attendee must be C in the first and D in the second. An implementation that sorts IDs before choosing the first person would pass only the first test.
+For a small exhaustive check, limit the starting IDs to A, B and C and the capacity to 1, 2 or 3. List every valid ordering of the confirmed and waiting IDs. From each state, try registering and cancelling each of those IDs and one unknown ID. Check the invariants after each operation. The result applies only to those states and operations.
+
+An even weaker test calls the function but checks no result at all:
+
+```python
+from workshop import cancel
+
+
+def test_executes_but_checks_nothing():
+    cancel({"capacity": 1, "confirmed": ["A"], "waiting": ["B"]}, "A")
+```
+
+An unexpected exception still fails this test. Returning the wrong list does not.
 
 </details>
 
@@ -661,20 +785,26 @@ Implement `increase_capacity(state, new_capacity)` in `exercise.py`. This is a n
 
 With capacity two, confirmed `["A", "B"]`, and waiting `["C", "D"]`, increasing to three gives confirmed `["A", "B", "C"]` and waiting `["D"]`. Increasing to five promotes both waiting IDs and leaves one seat free.
 
-Write down the cases before implementation: same capacity, one new seat, several new seats, fewer waiting people than seats, no waiting people, invalid input, and input preservation. Choose one, write a test, inspect its failure, then implement enough to pass it and the earlier tests.
+List the cases before you start: same capacity, one new seat, several new seats, fewer waiting people than seats, no waiting people, invalid input, and input preservation. Choose one and write a test, or start with the supplied test for unchanged capacity. The `-k` filter selects just that test:
+
+```bash
+python -m pytest -q exercise_tests -k same_capacity
+```
+
+The starter raises `NotImplementedError`. Implement just enough to pass the selected test, then add another case and rerun the earlier ones. To check all 18 supplied cases, run:
 
 ```bash
 python -m pytest -q exercise_tests
 ```
 
-The starter deliberately raises `NotImplementedError`. The reference implementation is a separate file, `exercise_solution.py`; importing it does not replace your function. The project README explains the reference check and the published cases. There is no hidden requirement to use a particular helper name or algorithm.
+Expect failures for rules you have not implemented yet. The reference implementation is a separate file, `exercise_solution.py`; importing it does not replace your function. The project README explains the reference check and the published cases. There is no hidden requirement to use a particular helper name or algorithm.
 
 <details markdown="1">
 <summary>Hints before opening the reference solution</summary>
 
 First compute how many places are free in the new capacity. Take at most that many IDs from the front of the old waiting list, append them to a copy of the confirmed list, and retain the rest as the new waiting list. Python slices make these two queue segments explicit.
 
-Checking only the number promoted can miss a reversed prefix. Checking only the returned state can miss a mutated input. The tests should make both errors visible. After the suite passes, decide whether naming the promoted segment makes the implementation easier to read.
+Suppose Ed and Ada are confirmed and the queue is `["Di", "Bo", "Cy", "Al"]`. Increasing capacity from two to four must give `["Ed", "Ada", "Di", "Bo"]` and leave `["Cy", "Al"]` waiting. Why include Al? With only Cy left, reversing the remaining list would go unnoticed. Check both lists in order, and check that the input is unchanged.
 
 [Reference implementation]({{ site.baseurl }}/assets/code/clean-code-tdd/exercise_solution.py) / [Student starter]({{ site.baseurl }}/assets/code/clean-code-tdd/exercise.py)
 
@@ -694,11 +824,11 @@ The useful discipline is specific: state the next behavior, choose an example th
 
 ### Concepts and original wording
 
-- [Kent Beck, *Canon TDD*](https://newsletter.kentbeck.com/p/canon-tdd) - test lists, one next runnable test, implementation changes, and restraint in abstraction. The short quotation in section 8 is verbatim.
+- [Kent Beck, *Canon TDD*](https://newsletter.kentbeck.com/p/canon-tdd) - test lists, one next runnable test, implementation changes, and restraint in abstraction.
 - [Martin Fowler, *Test Driven Development*](https://martinfowler.com/bliki/TestDrivenDevelopment.html) - Red-Green-Refactor and interface-first thinking.
-- [Martin Fowler, *Refactoring*](https://refactoring.com/) - behavior-preserving structural changes; the quoted phrase in section 9 is verbatim.
-- [Refactoring catalog: Extract Function](https://refactoring.com/catalog/extractFunction.html) and [Guard Clauses](https://refactoring.com/catalog/replaceNestedConditionalWithGuardClauses.html) - concrete transformations, not mandatory style scores.
-- [Tim Peters, PEP 20](https://peps.python.org/pep-0020/) and [PEP 8](https://peps.python.org/pep-0008/) - Python design preferences, naming, and comments. The opening two-word quotation is verbatim.
+- [Martin Fowler, *Refactoring*](https://refactoring.com/) - behavior-preserving structural changes.
+- [Refactoring catalog: Extract Function](https://refactoring.com/catalog/extractFunction.html) and [Guard Clauses](https://refactoring.com/catalog/replaceNestedConditionalWithGuardClauses.html) - extracting helpers and simplifying nested conditions.
+- [Tim Peters, PEP 20](https://peps.python.org/pep-0020/) and [PEP 8](https://peps.python.org/pep-0008/) - Python design preferences, naming, and comments.
 - [Google Engineering Practices, code-review guidance](https://google.github.io/eng-practices/review/reviewer/looking-for.html) - complexity, functionality, and avoiding speculative generality.
 - [Martin Fowler, *Test Coverage*](https://martinfowler.com/bliki/TestCoverage.html) and [*Test Double*](https://martinfowler.com/bliki/TestDouble.html) - interpreting coverage and distinguishing replacement collaborators.
 - [Martin Fowler, *Unit Test*](https://martinfowler.com/bliki/UnitTest.html) and [*Integration Test*](https://martinfowler.com/bliki/IntegrationTest.html) - small behavior checks and checks of cooperating pieces; neither term dictates one universal test boundary.

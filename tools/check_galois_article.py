@@ -17,7 +17,7 @@ STEM = "2026-10-25-Galois-Theory-From-Scratch"
 POSTS = ROOT / "_posts/2026-4Q"
 ASSETS = ROOT / "assets/img/posts/2026-10-25-galois-from-scratch"
 LABS = [f"galois-{s}" for s in
-        ("quadratic", "permutations", "correspondence", "derived", "quintic", "quiz")]
+        ("quadratic", "permutations", "correspondence", "cubic", "derived", "quintic", "quiz")]
 
 def parts(source):
     body = source.split("---", 2)[2]
@@ -67,7 +67,7 @@ def main():
     en, ko = map(parts, sources)
     for key in ("code", "display", "figures", "labs", "tags"):
         assert en[key] == ko[key], f"Bilingual {key} mismatch"
-    assert en["labs"] == LABS and len(set(en["labs"])) == 6
+    assert en["labs"] == LABS and len(set(en["labs"])) == 7
     assert len(en["code"]) == 6
     assert len(en["figures"]) == 20
     assert en["tags"] == list(map(str, range(1, 63))), "Equation tags must be sequential"
@@ -84,6 +84,7 @@ def main():
         assert f"lang: {['en','ko'][index]}" in source
         assert len(re.findall(r"(?m)^## \d+\.", source)) == 18
         captions = re.findall(r"(?m)^[*_]Figure \d+\..*$", source)
+        assert [int(row.split()[1][:-1]) for row in captions] == list(range(1,11))
         assert len(captions) == 10 and all(c.startswith("*Figure") and c.endswith("*")
                                          for c in captions), \
             "Use asterisk caption emphasis so TeX subscripts cannot close it"

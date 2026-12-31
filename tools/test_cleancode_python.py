@@ -167,7 +167,8 @@ def verify_recordings():
     print("TDD sequence: each Red adds one test, each Green preserves it, and Refactor preserves the same suite")
 
 
-def run_suite(directory, arguments, solution=False, expected_exit=0):
+def run_suite(directory, arguments, solution=False, expected_exit=0,
+              expected_error="NotImplementedError"):
     environment = {**os.environ, "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PYTHONDONTWRITEBYTECODE": "1"}
     environment.pop("WORKSHOP_EXERCISE_SOLUTION", None)
     if solution:
@@ -179,8 +180,59 @@ def run_suite(directory, arguments, solution=False, expected_exit=0):
     assert "ERROR collecting" not in output and "ModuleNotFoundError" not in output, output
     summary = next(line for line in reversed(output.splitlines()) if re.search(r"\d+ (passed|failed)", line))
     if expected_exit:
-        assert "NotImplementedError" in output, output
+        assert expected_error in output, output
     print(f"ZIP {'solution' if solution else 'starter' if expected_exit else 'default'}: exit={process.returncode}; {summary}")
+    return output
+
+
+def check_practice_and_regression(project):
+    """Exercise both Red steps in the extracted ZIP, never in the original."""
+    target = ["test_practice.py", "-q", "--tb=short"]
+    run_suite(project, target, expected_exit=1, expected_error="AssertionError")
+    practice = project / "practice.py"
+    practice.write_text(practice.read_text().replace(
+        "    return updated", '    updated["confirmed"].append(participant_id)\n    return updated'))
+    assert "1 passed" in run_suite(project, target)
+    target = ["tests/test_workshop.py", "-q", "--tb=short"]
+    assert "53 passed" in run_suite(project, target)
+    module = project / "workshop.py"
+    marker = '            updated["confirmed"].append(updated["waiting"].pop(0))'
+    src = module.read_text()
+    assert src.count(marker) == 1
+    module.write_text(src.replace(marker, '            updated["waiting"].sort()\n' + marker))
+    name = "test_cancel_respects_arrival_order"
+    assert "52 passed" in run_suite(project, target + ["-k", f"not {name}"])
+    failed = run_suite(project, target, expected_exit=1, expected_error="AssertionError")
+    assert f"::{name}" in failed and "1 failed, 52 passed" in failed, failed
+
+
+def check_storage_order(project):
+    """A sort while reading or writing must break the article's round trip."""
+    target = ["tests/test_storage.py::test_workshop_survives_a_json_round_trip", "-q"]
+    assert "1 passed" in run_suite(project, target)
+    module = project / "storage.py"
+    original = module.read_text()
+    for marker in ("    return state", '    with Path(path).open("w"'):
+        assert original.count(marker) == 1
+        module.write_text(original.replace(marker, '    state["waiting"].sort()\n' + marker))
+        output = run_suite(project, target, expected_exit=1, expected_error="AssertionError")
+        assert "1 failed" in output
+    module.write_text(original)
+
+
+def check_remaining_order(project):
+    """A correct promotion is not enough if the remaining queue is reordered."""
+    module = project / "exercise_solution.py"
+    original = module.read_text()
+    marker = "    return updated"
+    assert original.count(marker) == 1
+    for method in ("reverse", "sort"):
+        module.write_text(original.replace(marker, f'    updated["waiting"].{method}()\n' + marker))
+        result = run_suite(project, ["exercise_tests", "-q", "--tb=short"], solution=True,
+                           expected_exit=1, expected_error="AssertionError")
+        assert "::test_larger_capacity_promotes_in_fifo_order" in result
+        assert "1 failed, 17 passed" in result
+    module.write_text(original)
 
 
 def verify_download():
@@ -193,8 +245,14 @@ def verify_download():
             archive.extractall(directory)
             project = Path(directory) / "clean-code-tdd"
             run_suite(project, ["-q"])
-            run_suite(project, ["exercise_tests", "-q", "--tb=short"], expected_exit=1)
-            run_suite(project, ["exercise_tests", "-q"], solution=True)
+            selected = ["-q", "exercise_tests", "-k", "same_capacity"]
+            assert "1 failed, 17 deselected" in run_suite(project, selected, expected_exit=1)
+            assert "1 passed, 17 deselected" in run_suite(project, selected, solution=True)
+            assert "18 failed" in run_suite(project, ["exercise_tests", "-q", "--tb=short"], expected_exit=1)
+            assert "18 passed" in run_suite(project, ["exercise_tests", "-q"], solution=True)
+            check_remaining_order(project)
+            check_storage_order(project)
+            check_practice_and_regression(project)
     print(f"ZIP: {len(expected)} files match source byte-for-byte")
 
 
