@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="448" viewBox="0 0 560 448" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="448" fill="#fff"/>
+<title>Yield with zero to three spare rows or a spare row and column</title>
+<text x="16" y="27" fill="#162e43" text-anchor="start" font-size="22" font-weight="600">Array yield</text>
+<text x="543" y="27" fill="#465e71" text-anchor="end" font-size="20" font-weight="600">1 Mibit, p = 1 ppm</text>
+<line x1="118" y1="72" x2="118" y2="289" stroke="#cddbe6" stroke-width="1.5"/>
+<text x="118" y="62" fill="#465e71" text-anchor="middle" font-size="19" font-weight="600">0%</text>
+<line x1="197.25" y1="72" x2="197.25" y2="289" stroke="#cddbe6" stroke-width="1.5"/>
+<text x="197.25" y="62" fill="#465e71" text-anchor="middle" font-size="19" font-weight="600">25%</text>
+<line x1="276.5" y1="72" x2="276.5" y2="289" stroke="#cddbe6" stroke-width="1.5"/>
+<text x="276.5" y="62" fill="#465e71" text-anchor="middle" font-size="19" font-weight="600">50%</text>
+<line x1="355.75" y1="72" x2="355.75" y2="289" stroke="#cddbe6" stroke-width="1.5"/>
+<text x="355.75" y="62" fill="#465e71" text-anchor="middle" font-size="19" font-weight="600">75%</text>
+<line x1="435" y1="72" x2="435" y2="289" stroke="#cddbe6" stroke-width="1.5"/>
+<text x="435" y="62" fill="#465e71" text-anchor="middle" font-size="19" font-weight="600">100%</text>
+<text x="103" y="97" fill="#162e43" text-anchor="end" font-size="21" font-weight="600">None</text>
+<rect x="118" y="77" width="111.088" height="26" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<text x="541" y="97" fill="#155997" text-anchor="end" font-size="22" font-weight="600">35.04%</text>
+<text x="103" y="142" fill="#162e43" text-anchor="end" font-size="21" font-weight="600">1R</text>
+<rect x="118" y="122" width="227.633" height="26" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<text x="541" y="142" fill="#155997" text-anchor="end" font-size="22" font-weight="600">71.81%</text>
+<text x="103" y="187" fill="#162e43" text-anchor="end" font-size="21" font-weight="600">2R</text>
+<rect x="118" y="167" width="288.707" height="26" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<text x="541" y="187" fill="#155997" text-anchor="end" font-size="22" font-weight="600">91.07%</text>
+<text x="103" y="232" fill="#162e43" text-anchor="end" font-size="21" font-weight="600">3R</text>
+<rect x="118" y="212" width="310.023" height="26" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<text x="541" y="232" fill="#155997" text-anchor="end" font-size="22" font-weight="600">97.80%</text>
+<text x="103" y="277" fill="#b34e13" text-anchor="end" font-size="21" font-weight="600">1R + 1C</text>
+<rect x="118" y="257" width="288.769" height="26" rx="0" fill="#b34e13" stroke="none" stroke-width="1.6"/>
+<text x="541" y="277" fill="#b34e13" text-anchor="end" font-size="22" font-weight="600">91.09%</text>
+<line x1="20" y1="309" x2="540" y2="309" stroke="#cddbe6" stroke-width="2"/>
+<text x="280" y="340" fill="#162e43" text-anchor="middle" font-size="21" font-weight="600">Two spares: expanded scale</text>
+<text x="227.781" y="375" fill="#155997" text-anchor="middle" font-size="21" font-weight="600">2R</text>
+<text x="422.504" y="375" fill="#b34e13" text-anchor="middle" font-size="21" font-weight="600">1R + 1C</text>
+<line x1="82" y1="396" x2="478" y2="396" stroke="#465e71" stroke-width="2"/>
+<line x1="82" y1="389" x2="82" y2="404" stroke="#465e71" stroke-width="2"/>
+<text x="82" y="433" fill="#465e71" text-anchor="middle" font-size="20" font-weight="600">91.06%</text>
+<line x1="280" y1="389" x2="280" y2="404" stroke="#465e71" stroke-width="2"/>
+<text x="280" y="433" fill="#465e71" text-anchor="middle" font-size="20" font-weight="600">91.08%</text>
+<line x1="478" y1="389" x2="478" y2="404" stroke="#465e71" stroke-width="2"/>
+<text x="478" y="433" fill="#465e71" text-anchor="middle" font-size="20" font-weight="600">91.10%</text>
+<circle cx="227.781" cy="396" r="8" fill="#155997" stroke="none" stroke-width="1.5"/>
+<rect x="414.504" y="388" width="16" height="16" rx="0" fill="#b34e13" stroke="none" stroke-width="1.6"/>
+</svg>

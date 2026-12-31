@@ -31,16 +31,16 @@ end
 puts "PASS stable registry JSON fixture, key-order independence and content sensitivity for #{registries.length} bundles"
 
 Dir.mktmpdir do |root|
-  names = %w[example example-plus]
+  assets = { styles: %w[example example-plus], scripts: %w[example extra example-plus] }
   Dir.mkdir(File.join(root, 'assets'))
-  %w[css js].each do |ext|
+  { 'css' => assets[:styles], 'js' => assets[:scripts] }.each do |ext, names|
     Dir.mkdir(File.join(root, 'assets', ext))
     names.each { |name| File.write(File.join(root, 'assets', ext, "#{name}.#{ext}"), name) }
   end
-  read_assets = -> { ArticleLabAssets.standalone_assets(root, names) }
+  read_assets = -> { ArticleLabAssets.standalone_assets(root, **assets) }
   original = read_assets.call
   raise 'Unexpected standalone styles' unless original['styles'] == %w[/assets/css/example.css /assets/css/example-plus.css]
-  raise 'Unexpected standalone scripts' unless original['scripts'] == %w[/assets/js/example.js /assets/js/example-plus.js]
+  raise 'Unexpected standalone scripts' unless original['scripts'] == %w[/assets/js/example.js /assets/js/extra.js /assets/js/example-plus.js]
   raise 'Unstable standalone version' unless original == read_assets.call
 
   (original['styles'] + original['scripts']).each do |url|

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="362" viewBox="0 0 560 362" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="362" fill="#fff"/>
+<title>Binomial probabilities before repair</title>
+<defs>
+<pattern id="mix" width="12" height="12" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="12" height="12" rx="0" fill="#dcecfb" stroke="none" stroke-width="1.6"/>
+<path d="M-3 3L3 -3 M0 12L12 0 M9 15L15 9" fill="none" stroke-linejoin="round" stroke="#ffead3" stroke-width="7"/>
+</pattern>
+</defs>
+<text x="19" y="31" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">Share of arrays</text>
+<text x="542" y="31" fill="#465e71" text-anchor="end" font-size="20" font-weight="700">1 Mibit</text>
+<line x1="65" y1="278" x2="543" y2="278" stroke="#465e71" stroke-width="1.5"/>
+<text x="54" y="285" fill="#465e71" text-anchor="end" font-size="20" font-weight="500">0%</text>
+<line x1="65" y1="227.5" x2="543" y2="227.5" stroke="#cddbe6" stroke-width="1.5"/>
+<text x="54" y="234.5" fill="#465e71" text-anchor="end" font-size="20" font-weight="500">10%</text>
+<line x1="65" y1="177" x2="543" y2="177" stroke="#cddbe6" stroke-width="1.5"/>
+<text x="54" y="184" fill="#465e71" text-anchor="end" font-size="20" font-weight="500">20%</text>
+<line x1="65" y1="126.5" x2="543" y2="126.5" stroke="#cddbe6" stroke-width="1.5"/>
+<text x="54" y="133.5" fill="#465e71" text-anchor="end" font-size="20" font-weight="500">30%</text>
+<line x1="65" y1="76" x2="543" y2="76" stroke="#cddbe6" stroke-width="1.5"/>
+<text x="54" y="83" fill="#465e71" text-anchor="end" font-size="20" font-weight="500">40%</text>
+<rect x="74" y="101.03" width="98" height="176.97" rx="0" fill="#13695f" stroke="none" stroke-width="1.6"/>
+<text x="123" y="130.03" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">35.04%</text>
+<text x="123" y="307" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">0</text>
+<rect x="194" y="92.433" width="98" height="185.567" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<text x="243" y="121.433" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">36.75%</text>
+<text x="243" y="307" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">1</text>
+<rect x="314" y="180.709" width="98" height="97.291" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<text x="363" y="209.709" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">19.27%</text>
+<text x="363" y="307" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">2</text>
+<rect x="434" y="232.828" width="98" height="45.172" rx="0" fill="#155997" stroke="none" stroke-width="1.6"/>
+<text x="483" y="261.828" fill="#fff" text-anchor="middle" font-size="22" font-weight="700">8.94%</text>
+<text x="483" y="307" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">3+</text>
+<text x="303" y="344" fill="#162e43" text-anchor="middle" font-size="21" font-weight="500">Failed bit positions per array</text>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="423" viewBox="0 0 560 423" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="423" fill="#fff"/>
+<title>Each graph has a matching of size two and a two-vertex cover, with different line budgets.</title>
+<defs>
+<pattern id="mix" width="12" height="12" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="12" height="12" rx="0" fill="#dcecfb" stroke="none" stroke-width="1.6"/>
+<path d="M-3 3L3 -3 M0 12L12 0 M9 15L15 9" fill="none" stroke-linejoin="round" stroke="#ffead3" stroke-width="7"/>
+</pattern>
+</defs>
+<text x="145" y="32" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Map A</text>
+<line x1="62" y1="102" x2="228" y2="261" stroke="#465e71" stroke-width="3" stroke-dasharray="12 6"/>
+<line x1="62" y1="102" x2="228" y2="102" stroke="#13695f" stroke-width="8"/>
+<line x1="62" y1="102" x2="228" y2="181.5" stroke="#465e71" stroke-width="3" stroke-dasharray="12 6"/>
+<line x1="62" y1="261" x2="228" y2="261" stroke="#13695f" stroke-width="8"/>
+<circle cx="62" cy="102" r="27" fill="#155997" stroke="#155997" stroke-width="2.5"/>
+<text x="62" y="109" fill="#fff" text-anchor="middle" font-size="21" font-weight="700">R1</text>
+<circle cx="62" cy="261" r="27" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<text x="62" y="268" fill="#162e43" text-anchor="middle" font-size="21" font-weight="700">R2</text>
+<rect x="202" y="76" width="52" height="52" rx="1.5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<text x="228" y="109" fill="#162e43" text-anchor="middle" font-size="21" font-weight="700">C5</text>
+<rect x="202" y="155.5" width="52" height="52" rx="1.5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<text x="228" y="188.5" fill="#162e43" text-anchor="middle" font-size="21" font-weight="700">C6</text>
+<rect x="202" y="235" width="52" height="52" rx="1.5" fill="#b34e13" stroke="#b34e13" stroke-width="2.5"/>
+<text x="228" y="268" fill="#fff" text-anchor="middle" font-size="21" font-weight="700">C1</text>
+<text x="145" y="344" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">R1 + C1</text>
+<text x="415" y="32" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Map B</text>
+<line x1="332" y1="102" x2="498" y2="261" stroke="#465e71" stroke-width="3" stroke-dasharray="12 6"/>
+<line x1="332" y1="102" x2="498" y2="102" stroke="#13695f" stroke-width="8"/>
+<line x1="332" y1="261" x2="498" y2="102" stroke="#fff" stroke-width="20"/>
+<line x1="332" y1="261" x2="498" y2="102" stroke="#465e71" stroke-width="3" stroke-dasharray="12 6"/>
+<line x1="332" y1="261" x2="498" y2="261" stroke="#13695f" stroke-width="8"/>
+<circle cx="332" cy="102" r="27" fill="#155997" stroke="#155997" stroke-width="2.5"/>
+<text x="332" y="109" fill="#fff" text-anchor="middle" font-size="21" font-weight="700">R1</text>
+<circle cx="332" cy="261" r="27" fill="#155997" stroke="#155997" stroke-width="2.5"/>
+<text x="332" y="268" fill="#fff" text-anchor="middle" font-size="21" font-weight="700">R2</text>
+<rect x="472" y="76" width="52" height="52" rx="1.5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<text x="498" y="109" fill="#162e43" text-anchor="middle" font-size="21" font-weight="700">C5</text>
+<rect x="472" y="235" width="52" height="52" rx="1.5" fill="#fff" stroke="#465e71" stroke-width="2.5"/>
+<text x="498" y="268" fill="#162e43" text-anchor="middle" font-size="21" font-weight="700">C1</text>
+<text x="415" y="344" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">R1 + R2</text>
+<line x1="280" y1="46" x2="280" y2="355" stroke="#cddbe6" stroke-width="1.5"/>
+<line x1="33" y1="393" x2="87" y2="393" stroke="#13695f" stroke-width="8"/>
+<text x="101" y="400" fill="#465e71" text-anchor="start" font-size="21" font-weight="500">Matching edges</text>
+<circle cx="314" cy="393" r="11" fill="#155997" stroke="none" stroke-width="1.5"/>
+<rect x="333" y="382" width="22" height="22" rx="0" fill="#b34e13" stroke="none" stroke-width="1.6"/>
+<text x="369" y="400" fill="#465e71" text-anchor="start" font-size="21" font-weight="500">Cover vertices</text>
+</svg>

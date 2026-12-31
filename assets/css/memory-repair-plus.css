@@ -1,0 +1,176 @@
+/* The memory-repair base supplies theme variables, input and panel styles. */
+.mrp .mr-controls output {
+  float:right; margin-left:.35rem; color:var(--mr-blue); font-weight:650;
+}
+.mrp:is([data-mr="5"], [data-mr="6"]) .mr-controls {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.mrp:is([data-mr="7"], [data-mr="8"]) .mr-controls {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.mrp .mrp-message {
+  grid-column:1 / -1;
+  display:flex; align-items:center; gap:.35rem;
+  font-size:.84rem; font-weight:580;
+}
+.mrp .mrp-message span { min-width:0; margin-right:.3rem }
+.mrp .mrp-message button {
+  flex:1 1 0; max-width:3.2rem; font-size:1rem; font-weight:650;
+}
+.mrp .mrp-results {
+  margin:.7rem auto 0; width:min(100%,550px);
+}
+.mrp[data-mr="7"] .mrp-results, .mrp[data-mr="8"] .mrp-results { width:min(100%,640px) }
+.mrp .mrp-note { margin-bottom:.65rem; font-size:.84rem; color:var(--mr-muted) }
+.mrp .mrp-strip {
+  display:grid; grid-template-columns:clamp(45px,12cqi,70px) repeat(8,minmax(0,1fr));
+  gap:2px; margin-bottom:3px; align-items:center;
+  line-height:1; text-align:center;
+}
+.mrp .mrp-strip b {
+  font-size:clamp(.76rem,3.1cqi,.87rem); text-align:left; line-height:1.15; font-weight:620;
+}
+.mrp .mrp-strip span {
+  display:grid; place-items:center; min-height:clamp(30px,8cqi,42px);
+  background:var(--mr-pale); border:1px solid var(--mr-rule); border-radius:3px;
+  font-size:clamp(.85rem,3.65cqi,1rem); font-weight:650;
+}
+.mrp .mrp-axis span, .mrp .mrp-axis b, .mrp .mrp-role span {
+  min-height:1.25rem; font-size:clamp(.73rem,3cqi,.83rem); font-weight:550;
+  color:var(--mr-muted); border:0; background:none;
+}
+.mrp .mrp-strip .mrp-data { color:var(--mr-blue); background:var(--mr-tint) }
+.mrp .mrp-strip .mrp-b { color:var(--mr-orange) }
+.mrp .mrp-strip .mrp-block {
+  color:var(--mr-muted);
+  background:repeating-linear-gradient(125deg,var(--mr-pale) 0 5px,var(--mr-rule) 5px 6px);
+}
+.mrp .mrp-strip .mrp-bad, .mrp .mrp-strip .mrp-hit {
+  border:2px solid var(--mr-warn); color:var(--mr-warn); background:var(--mr-paper);
+}
+.mrp .mrp-strip .mrp-hit {
+  background:linear-gradient(135deg,var(--mr-warn) 0 16%,var(--mr-paper) 16%);
+}
+.mrp .mrp-strip .mrp-fixed {
+  border:2px solid var(--mr-good); color:var(--mr-good); background:var(--mr-paper); border-radius:40%;
+}
+.mrp .mrp-strip .mrp-stuck { border-bottom:4px solid var(--mr-orange) }
+.mrp .mrp-key {
+  display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between;
+  font-size:.84rem; gap:.3rem .7rem; margin:.85rem 0 .3rem;
+}
+.mrp .mrp-key span { display:inline-flex; align-items:center; gap:.45rem; font-weight:560 }
+.mrp .mrp-key span::before { display:block; content:''; width:.88rem; height:.25rem; background:currentColor }
+.mrp .mrp-key .mrp-fault { color:var(--mr-orange) }
+.mrp .mrp-key .mrp-spare { color:var(--mr-good) }
+.mrp .mrp-key .mrp-flip { color:var(--mr-warn) }
+.mrp .mrp-key .mrp-flip::before { width:.7rem; height:.7rem; background:none; border:2px solid currentColor }
+.mrp .mrp-path {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  color:var(--mr-muted); font-size:.78rem; font-weight:670; margin:.25rem 0;
+}
+.mrp .mrp-path::before, .mrp .mrp-path::after { content:''; flex:1; border-top:2px dashed var(--mr-rule) }
+.mrp .mrp-check { color:var(--mr-blue) }
+.mrp .mrp-check::before, .mrp .mrp-check::after { border-top:2px solid currentColor }
+.mrp .mrp-count, .mrp .mrp-sum {
+  font-size:clamp(.78rem,3.4cqi,.87rem); line-height:1.4; margin:.35rem 0;
+}
+.mrp .mrp-count { color:var(--mr-muted) }
+.mrp .mrp-parity span {
+  min-height:clamp(22px,6cqi,28px);
+  font-size:clamp(.8rem,3.4cqi,.9rem); border:0;
+}
+.mrp .mrp-parity .mrp-skip { background:none }
+.mrp .mrp-parity .mrp-one { color:var(--mr-blue); background:var(--mr-tint) }
+.mrp .mrp-parity .mrp-zero { color:var(--mr-muted); font-weight:450 }
+.mrp .mrp-parity b { white-space:nowrap }
+.mrp .mrp-odd b, .mrp .mrp-odd .mrp-one { color:var(--mr-warn) }
+.mrp .mrp-odd .mrp-one { background:color-mix(in srgb,var(--mr-warn) 11%,var(--mr-paper)) }
+.mrp .mrp-sum {
+  display:flex; flex-wrap:wrap; gap:.15rem .42rem; justify-content:space-between;
+  padding-bottom:.35rem; border-bottom:1px solid var(--mr-rule);
+}
+.mrp .mrp-sum > * { white-space:nowrap }
+.mrp[data-mr="6"] .mrp-strip { grid-template-columns:1.5rem repeat(8,minmax(0,1fr)) }
+.mrp[data-mr="6"] .mrp-strip:not(.mrp-axis) span { font-size:clamp(.75rem,3.65cqi,.93rem) }
+.mrp[data-mr="6"] .mr-stats { grid-template-columns:1fr 1fr }
+.mrp[data-mr="6"] .mr-stats b { font-size:.9rem }
+.mrp .mrp-legend {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  font-size:.85rem; gap:.25rem; margin-bottom:.8rem;
+}
+.mrp .mrp-legend span {
+  background:var(--mr-pale); padding:.3rem .4rem; border:1px solid transparent;
+}
+.mrp .mrp-legend .mrp-active { border-color:currentColor; background:var(--mr-paper) }
+.mrp .mrp-legend i { display:inline-block; vertical-align:middle; width:1.3rem; border-top:3px solid currentColor; margin-right:.33rem }
+.mrp .mrp-legend b { display:block; font-size:.98rem }
+.mrp .mrp-legend .mrp-y0 i { border-top-style:dotted }
+.mrp .mrp-legend .mrp-y2 i { border-top-style:dashed }
+.mrp .mrp-y0 { color:var(--mr-muted) }
+.mrp .mrp-y1 { color:var(--mr-blue) }
+.mrp .mrp-y2 { color:var(--mr-warn) }
+.mrp .mrp-y3 { color:var(--mr-orange) }
+.mrp .mrp-y4 { color:var(--mr-good) }
+.mrp .mrp-plot { display:block; width:100%; margin-inline:auto }
+.mrp .mrp-plot text { fill:var(--mr-ink); font:13px system-ui,sans-serif }
+.mrp .mrp-plot .mrp-guide { fill:none; stroke:var(--mr-rule); stroke-width:1 }
+.mrp .mrp-plot .mrp-cursor { stroke:var(--mr-muted); stroke-dasharray:3 3; stroke-width:1.5 }
+.mrp .mrp-plot .mrp-line { stroke:currentColor; fill:none; stroke-width:2; opacity:.82 }
+.mrp .mrp-plot .mrp-active { stroke-width:3.4; opacity:1 }
+.mrp .mrp-plot .mrp-y0 path { stroke-dasharray:2 4 }
+.mrp .mrp-plot .mrp-y2 path { stroke-dasharray:8 5 }
+.mrp .mrp-plot circle { stroke:var(--mr-paper); stroke-width:1.5; fill:currentColor }
+.mrp .mrp-banks {
+  display:grid; gap:.15rem .8rem; grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.mrp .mrp-banks .mrp-strip { grid-template-columns:3rem repeat(8,minmax(0,1fr)) }
+.mrp .mrp-banks .mrp-strip b { font-size:.76rem }
+.mrp .mrp-banks .mrp-strip:not(.mrp-axis) span { min-height:30px; font-size:1.12rem }
+.mrp .mrp-used b { color:var(--mr-blue) }
+.mrp .mrp-used span { background:var(--mr-tint); border-color:var(--mr-blue); border-style:dashed }
+.mrp .mrp-strip .mrp-covered { border-style:solid; color:var(--mr-blue) }
+.mrp .mrp-pool {
+  display:flex; align-items:center; gap:.8rem; margin:.55rem 0;
+  font-size:.84rem; font-weight:620; color:var(--mr-blue);
+}
+.mrp .mrp-pool span {
+  padding:.25rem; flex:1; text-align:center; background:var(--mr-tint); border-top:2px solid;
+}
+.mrp .mrp-bar-label, .mrp .mrp-scale {
+  display:flex; justify-content:space-between; gap:.3rem;
+}
+.mrp .mrp-title { font-weight:650; margin-bottom:.35rem }
+.mrp .mrp-bar {
+  display:flex; height:1rem; background:var(--mr-pale); margin:.18rem 0 .48rem;
+}
+.mrp .mrp-bar .mrp-base { background:var(--mr-muted) }
+.mrp .mrp-bar .mrp-common { background:var(--mr-blue) }
+.mrp .mrp-bar .mrp-gain {
+  background:repeating-linear-gradient(135deg,var(--mr-orange) 0 4px,var(--mr-paper) 4px 6px);
+  border-block:1px solid var(--mr-orange);
+}
+.mrp .mrp-scale {
+  margin-top:-.25rem; color:var(--mr-muted); font-size:.8rem;
+}
+.mrp[data-mr="9"] .mr-stats {
+  grid-template-columns:1fr 1fr 1.3fr; text-align:center;
+  background:var(--mr-pale); padding:.35rem; margin-bottom:.65rem;
+}
+.mrp[data-mr="9"] .mr-stats b { color:var(--mr-orange) }
+@container memory (max-width:570px) {
+  .mrp .mrp-banks { grid-template-columns:1fr }
+  .mrp:is([data-mr="5"], [data-mr="6"]) .mr-controls {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .mrp:is([data-mr="5"], [data-mr="6"]) .mr-controls label:last-child { grid-column:1 / -1 }
+}
+@container memory (max-width:380px) {
+  .mrp.mr-lab[data-mr] .mr-controls { grid-template-columns:1fr }
+}
+@container memory (max-width:460px) {
+  .mrp .mrp-legend { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .mrp .mrp-legend b { font-size:.9rem }
+  .mrp .mr-stats { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.3rem }
+  .mrp .mr-stats b { font-size:.88rem }
+}

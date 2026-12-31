@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="377" viewBox="0 0 560 377" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="377" fill="#fff"/>
+<title>D5 reads and writes C5 or the spare, while neighboring lanes keep their columns</title>
+<defs>
+<pattern id="mix" width="12" height="12" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="12" height="12" rx="0" fill="#dcecfb" stroke="none" stroke-width="1.6"/>
+<path d="M-3 3L3 -3 M0 12L12 0 M9 15L15 9" fill="none" stroke-linejoin="round" stroke="#ffead3" stroke-width="7"/>
+</pattern>
+</defs>
+<text x="145" y="30" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">No repair</text>
+<text x="65.5" y="72" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">C4</text>
+<rect x="39" y="84" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="39" y="113" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="39" y="142" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="39" y="171" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<line x1="65.5" y1="200" x2="65.5" y2="320.125" stroke="#465e71" stroke-width="2.5"/>
+<polygon points="65.5,328 60.775,317.5 70.225,317.5" fill="#465e71"/>
+<line x1="65.5" y1="328" x2="65.5" y2="207.875" stroke="#465e71" stroke-width="2.5"/>
+<polygon points="65.5,200 70.225,210.5 60.775,210.5" fill="#465e71"/>
+<text x="65.5" y="353" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">D4</text>
+<text x="118.5" y="72" fill="#b34e13" text-anchor="middle" font-size="21" font-weight="700">C5</text>
+<rect x="92" y="84" width="53" height="29" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="92" y="113" width="53" height="29" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="92" y="142" width="53" height="29" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="92" y="171" width="53" height="29" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.5"/>
+<path d="M109.5 118.5l18 18m0 -18l-18 18" fill="none" stroke-linejoin="round" stroke="#ad2949" stroke-width="4"/>
+<line x1="118.5" y1="200" x2="118.5" y2="234" stroke="#b34e13" stroke-width="4"/>
+<text x="171.5" y="72" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">SC</text>
+<rect x="145" y="84" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="145" y="113" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="145" y="142" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="145" y="171" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<line x1="171.5" y1="200" x2="171.5" y2="234" stroke="#95a9b9" stroke-width="2"/>
+<text x="224.5" y="72" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">C6</text>
+<rect x="198" y="84" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="198" y="113" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="198" y="142" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="198" y="171" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<line x1="224.5" y1="200" x2="224.5" y2="320.125" stroke="#465e71" stroke-width="2.5"/>
+<polygon points="224.5,328 219.775,317.5 229.225,317.5" fill="#465e71"/>
+<line x1="224.5" y1="328" x2="224.5" y2="207.875" stroke="#465e71" stroke-width="2.5"/>
+<polygon points="224.5,200 229.225,210.5 219.775,210.5" fill="#465e71"/>
+<text x="224.5" y="353" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">D6</text>
+<rect x="92" y="84" width="53" height="116" rx="0" fill="none" stroke="#b34e13" stroke-width="3"/>
+<path d="M105 234h80l-14 46h-52Z" fill="#f2f6fa" stroke-linejoin="round" stroke="#162e43" stroke-width="2"/>
+<polyline points="118.5,234 145,280" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="4"/>
+<line x1="145" y1="280" x2="145" y2="319.375" stroke="#b34e13" stroke-width="3.5"/>
+<polygon points="145,328 139.825,316.5 150.175,316.5" fill="#b34e13"/>
+<line x1="145" y1="328" x2="145" y2="288.625" stroke="#b34e13" stroke-width="3.5"/>
+<polygon points="145,280 150.175,291.5 139.825,291.5" fill="#b34e13"/>
+<text x="145" y="353" fill="#b34e13" text-anchor="middle" font-size="22" font-weight="700">D5</text>
+<text x="415" y="30" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">C5 replaced</text>
+<text x="335.5" y="72" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">C4</text>
+<rect x="309" y="84" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="309" y="113" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="309" y="142" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="309" y="171" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<line x1="335.5" y1="200" x2="335.5" y2="320.125" stroke="#465e71" stroke-width="2.5"/>
+<polygon points="335.5,328 330.775,317.5 340.225,317.5" fill="#465e71"/>
+<line x1="335.5" y1="328" x2="335.5" y2="207.875" stroke="#465e71" stroke-width="2.5"/>
+<polygon points="335.5,200 340.225,210.5 330.775,210.5" fill="#465e71"/>
+<text x="335.5" y="353" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">D4</text>
+<text x="388.5" y="72" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">C5</text>
+<rect x="362" y="84" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="362" y="113" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="362" y="142" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="362" y="171" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<path d="M379.5 118.5l18 18m0 -18l-18 18" fill="none" stroke-linejoin="round" stroke="#ad2949" stroke-width="4"/>
+<line x1="388.5" y1="200" x2="388.5" y2="234" stroke="#95a9b9" stroke-width="2"/>
+<text x="441.5" y="72" fill="#b34e13" text-anchor="middle" font-size="21" font-weight="700">SC</text>
+<rect x="415" y="84" width="53" height="29" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="415" y="113" width="53" height="29" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="415" y="142" width="53" height="29" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="415" y="171" width="53" height="29" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.5"/>
+<line x1="441.5" y1="200" x2="441.5" y2="234" stroke="#b34e13" stroke-width="4"/>
+<text x="494.5" y="72" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">C6</text>
+<rect x="468" y="84" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="468" y="113" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="468" y="142" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<rect x="468" y="171" width="53" height="29" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.5"/>
+<line x1="494.5" y1="200" x2="494.5" y2="320.125" stroke="#465e71" stroke-width="2.5"/>
+<polygon points="494.5,328 489.775,317.5 499.225,317.5" fill="#465e71"/>
+<line x1="494.5" y1="328" x2="494.5" y2="207.875" stroke="#465e71" stroke-width="2.5"/>
+<polygon points="494.5,200 499.225,210.5 489.775,210.5" fill="#465e71"/>
+<text x="494.5" y="353" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">D6</text>
+<rect x="415" y="84" width="53" height="116" rx="0" fill="none" stroke="#b34e13" stroke-width="3"/>
+<path d="M375 234h80l-14 46h-52Z" fill="#f2f6fa" stroke-linejoin="round" stroke="#162e43" stroke-width="2"/>
+<polyline points="441.5,234 415,280" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="4"/>
+<line x1="415" y1="280" x2="415" y2="319.375" stroke="#b34e13" stroke-width="3.5"/>
+<polygon points="415,328 409.825,316.5 420.175,316.5" fill="#b34e13"/>
+<line x1="415" y1="328" x2="415" y2="288.625" stroke="#b34e13" stroke-width="3.5"/>
+<polygon points="415,280 420.175,291.5 409.825,291.5" fill="#b34e13"/>
+<text x="415" y="353" fill="#b34e13" text-anchor="middle" font-size="22" font-weight="700">D5</text>
+<line x1="280" y1="49" x2="280" y2="362" stroke="#cddbe6" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="628" viewBox="0 0 560 628" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="628" fill="#fff"/>
+<title>With one spare column, only map A has a row choice that works</title>
+<text x="57" y="32" fill="#465e71" text-anchor="middle" font-size="22" font-weight="700">take</text>
+<text x="221" y="32" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Map A</text>
+<text x="444" y="32" fill="#162e43" text-anchor="middle" font-size="22" font-weight="700">Map B</text>
+<line x1="12" y1="47" x2="548" y2="47" stroke="#cddbe6" stroke-width="2"/>
+<line x1="333" y1="52" x2="333" y2="623" stroke="#cddbe6" stroke-width="1.8"/>
+<text x="57" y="144" fill="#465e71" text-anchor="middle" font-size="21" font-weight="700">None</text>
+<text x="157" y="121" fill="#465e71" text-anchor="end" font-size="20" font-weight="700">R1</text>
+<text x="189.5" y="80" fill="#b34e13" text-anchor="middle" font-size="20" font-weight="700">C1</text>
+<rect x="167" y="91" width="45" height="45" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.4"/>
+<circle cx="189.5" cy="113.5" r="16" fill="#ad2949" stroke="none" stroke-width="1.5"/>
+<path d="M181.5 105.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#fff" stroke-width="3.5"/>
+<text x="234.5" y="80" fill="#b34e13" text-anchor="middle" font-size="20" font-weight="700">C5</text>
+<rect x="212" y="91" width="45" height="45" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.4"/>
+<circle cx="234.5" cy="113.5" r="16" fill="#ad2949" stroke="none" stroke-width="1.5"/>
+<path d="M226.5 105.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#fff" stroke-width="3.5"/>
+<text x="279.5" y="80" fill="#b34e13" text-anchor="middle" font-size="20" font-weight="700">C6</text>
+<rect x="257" y="91" width="45" height="45" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.4"/>
+<circle cx="279.5" cy="113.5" r="16" fill="#ad2949" stroke="none" stroke-width="1.5"/>
+<path d="M271.5 105.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#fff" stroke-width="3.5"/>
+<text x="157" y="166" fill="#465e71" text-anchor="end" font-size="20" font-weight="700">R2</text>
+<rect x="167" y="136" width="45" height="45" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.4"/>
+<circle cx="189.5" cy="158.5" r="16" fill="#ad2949" stroke="none" stroke-width="1.5"/>
+<path d="M181.5 150.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#fff" stroke-width="3.5"/>
+<rect x="212" y="136" width="45" height="45" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.4"/>
+<rect x="257" y="136" width="45" height="45" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="221" y="213" fill="#162e43" text-anchor="middle" font-size="20" font-weight="700">Need C1, C5, C6</text>
+<text x="57" y="337" fill="#155997" text-anchor="middle" font-size="21" font-weight="700">R1</text>
+<text x="157" y="314" fill="#155997" text-anchor="end" font-size="20" font-weight="700">R1</text>
+<text x="189.5" y="273" fill="#b34e13" text-anchor="middle" font-size="20" font-weight="700">C1</text>
+<rect x="167" y="284" width="45" height="45" rx="0" fill="#dcecfb" stroke="#cddbe6" stroke-width="1.4"/>
+<path d="M181.5 298.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="3.5"/>
+<text x="234.5" y="273" fill="#465e71" text-anchor="middle" font-size="20" font-weight="700">C5</text>
+<rect x="212" y="284" width="45" height="45" rx="0" fill="#dcecfb" stroke="#cddbe6" stroke-width="1.4"/>
+<path d="M226.5 298.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="3.5"/>
+<text x="279.5" y="273" fill="#465e71" text-anchor="middle" font-size="20" font-weight="700">C6</text>
+<rect x="257" y="284" width="45" height="45" rx="0" fill="#dcecfb" stroke="#cddbe6" stroke-width="1.4"/>
+<path d="M271.5 298.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="3.5"/>
+<text x="157" y="359" fill="#465e71" text-anchor="end" font-size="20" font-weight="700">R2</text>
+<rect x="167" y="329" width="45" height="45" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.4"/>
+<circle cx="189.5" cy="351.5" r="16" fill="#ad2949" stroke="none" stroke-width="1.5"/>
+<path d="M181.5 343.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#fff" stroke-width="3.5"/>
+<rect x="212" y="329" width="45" height="45" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.4"/>
+<rect x="257" y="329" width="45" height="45" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.4"/>
+<rect x="167" y="284" width="135" height="45" rx="0" fill="none" stroke="#155997" stroke-width="2.5"/>
+<text x="221" y="406" fill="#13695f" text-anchor="middle" font-size="20" font-weight="700">Need C1</text>
+<text x="221" y="520" fill="#13695f" text-anchor="middle" font-size="22" font-weight="700">Stop: R1 + C1</text>
+<text x="221" y="553" fill="#13695f" text-anchor="middle" font-size="21" font-weight="700">fits the budget</text>
+<text x="380" y="121" fill="#465e71" text-anchor="end" font-size="20" font-weight="700">R1</text>
+<text x="412.5" y="80" fill="#b34e13" text-anchor="middle" font-size="20" font-weight="700">C1</text>
+<rect x="390" y="91" width="45" height="45" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.4"/>
+<circle cx="412.5" cy="113.5" r="16" fill="#ad2949" stroke="none" stroke-width="1.5"/>
+<path d="M404.5 105.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#fff" stroke-width="3.5"/>
+<text x="457.5" y="80" fill="#b34e13" text-anchor="middle" font-size="20" font-weight="700">C5</text>
+<rect x="435" y="91" width="45" height="45" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.4"/>
+<circle cx="457.5" cy="113.5" r="16" fill="#ad2949" stroke="none" stroke-width="1.5"/>
+<path d="M449.5 105.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#fff" stroke-width="3.5"/>
+<text x="502.5" y="80" fill="#465e71" text-anchor="middle" font-size="20" font-weight="700">C6</text>
+<rect x="480" y="91" width="45" height="45" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="380" y="166" fill="#465e71" text-anchor="end" font-size="20" font-weight="700">R2</text>
+<rect x="390" y="136" width="45" height="45" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.4"/>
+<circle cx="412.5" cy="158.5" r="16" fill="#ad2949" stroke="none" stroke-width="1.5"/>
+<path d="M404.5 150.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#fff" stroke-width="3.5"/>
+<rect x="435" y="136" width="45" height="45" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.4"/>
+<circle cx="457.5" cy="158.5" r="16" fill="#ad2949" stroke="none" stroke-width="1.5"/>
+<path d="M449.5 150.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#fff" stroke-width="3.5"/>
+<rect x="480" y="136" width="45" height="45" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="444" y="213" fill="#162e43" text-anchor="middle" font-size="20" font-weight="700">Need C1, C5</text>
+<line x1="12" y1="242" x2="548" y2="242" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="380" y="314" fill="#155997" text-anchor="end" font-size="20" font-weight="700">R1</text>
+<text x="412.5" y="273" fill="#b34e13" text-anchor="middle" font-size="20" font-weight="700">C1</text>
+<rect x="390" y="284" width="45" height="45" rx="0" fill="#dcecfb" stroke="#cddbe6" stroke-width="1.4"/>
+<path d="M404.5 298.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="3.5"/>
+<text x="457.5" y="273" fill="#b34e13" text-anchor="middle" font-size="20" font-weight="700">C5</text>
+<rect x="435" y="284" width="45" height="45" rx="0" fill="#dcecfb" stroke="#cddbe6" stroke-width="1.4"/>
+<path d="M449.5 298.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="3.5"/>
+<text x="502.5" y="273" fill="#465e71" text-anchor="middle" font-size="20" font-weight="700">C6</text>
+<rect x="480" y="284" width="45" height="45" rx="0" fill="#dcecfb" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="380" y="359" fill="#465e71" text-anchor="end" font-size="20" font-weight="700">R2</text>
+<rect x="390" y="329" width="45" height="45" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.4"/>
+<circle cx="412.5" cy="351.5" r="16" fill="#ad2949" stroke="none" stroke-width="1.5"/>
+<path d="M404.5 343.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#fff" stroke-width="3.5"/>
+<rect x="435" y="329" width="45" height="45" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.4"/>
+<circle cx="457.5" cy="351.5" r="16" fill="#ad2949" stroke="none" stroke-width="1.5"/>
+<path d="M449.5 343.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#fff" stroke-width="3.5"/>
+<rect x="480" y="329" width="45" height="45" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.4"/>
+<rect x="390" y="284" width="135" height="45" rx="0" fill="none" stroke="#155997" stroke-width="2.5"/>
+<text x="444" y="406" fill="#162e43" text-anchor="middle" font-size="20" font-weight="700">Need C1, C5</text>
+<text x="57" y="530" fill="#155997" text-anchor="middle" font-size="21" font-weight="700">R2</text>
+<line x1="12" y1="435" x2="548" y2="435" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="380" y="507" fill="#465e71" text-anchor="end" font-size="20" font-weight="700">R1</text>
+<text x="412.5" y="466" fill="#b34e13" text-anchor="middle" font-size="20" font-weight="700">C1</text>
+<rect x="390" y="477" width="45" height="45" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.4"/>
+<circle cx="412.5" cy="499.5" r="16" fill="#ad2949" stroke="none" stroke-width="1.5"/>
+<path d="M404.5 491.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#fff" stroke-width="3.5"/>
+<text x="457.5" y="466" fill="#b34e13" text-anchor="middle" font-size="20" font-weight="700">C5</text>
+<rect x="435" y="477" width="45" height="45" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.4"/>
+<circle cx="457.5" cy="499.5" r="16" fill="#ad2949" stroke="none" stroke-width="1.5"/>
+<path d="M449.5 491.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#fff" stroke-width="3.5"/>
+<text x="502.5" y="466" fill="#465e71" text-anchor="middle" font-size="20" font-weight="700">C6</text>
+<rect x="480" y="477" width="45" height="45" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="380" y="552" fill="#155997" text-anchor="end" font-size="20" font-weight="700">R2</text>
+<rect x="390" y="522" width="45" height="45" rx="0" fill="#dcecfb" stroke="#cddbe6" stroke-width="1.4"/>
+<path d="M404.5 536.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="3.5"/>
+<rect x="435" y="522" width="45" height="45" rx="0" fill="#dcecfb" stroke="#cddbe6" stroke-width="1.4"/>
+<path d="M449.5 536.5l16 16m0 -16l-16 16" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="3.5"/>
+<rect x="480" y="522" width="45" height="45" rx="0" fill="#dcecfb" stroke="#cddbe6" stroke-width="1.4"/>
+<rect x="390" y="522" width="135" height="45" rx="0" fill="none" stroke="#155997" stroke-width="2.5"/>
+<text x="444" y="599" fill="#162e43" text-anchor="middle" font-size="20" font-weight="700">Need C1, C5</text>
+</svg>

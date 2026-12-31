@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="354" viewBox="0 0 560 354" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="354" fill="#fff"/>
+<title>Cross-coupled CMOS inverters and two NMOS access gates during a read</title>
+<defs>
+<pattern id="mix" width="12" height="12" patternUnits="userSpaceOnUse">
+<rect x="0" y="0" width="12" height="12" rx="0" fill="#dcecfb" stroke="none" stroke-width="1.6"/>
+<path d="M-3 3L3 -3 M0 12L12 0 M9 15L15 9" fill="none" stroke-linejoin="round" stroke="#ffead3" stroke-width="7"/>
+</pattern>
+</defs>
+<text x="18" y="28" fill="#b34e13" text-anchor="start" font-size="22" font-weight="700">Read: WL = 1</text>
+<line x1="31" y1="54" x2="529" y2="54" stroke="#b34e13" stroke-width="4"/>
+<line x1="123" y1="54" x2="123" y2="174" stroke="#b34e13" stroke-width="3"/>
+<circle cx="123" cy="54" r="5" fill="#b34e13" stroke="none" stroke-width="1.5"/>
+<line x1="99" y1="174" x2="147" y2="174" stroke="#162e43" stroke-width="4"/>
+<line x1="99" y1="183" x2="147" y2="183" stroke="#162e43" stroke-width="5"/>
+<line x1="45" y1="107" x2="45" y2="301" stroke="#b34e13" stroke-width="3.6"/>
+<circle cx="45" cy="211" r="5" fill="#b34e13" stroke="none" stroke-width="1.5"/>
+<polyline points="45,211 100,211 100,183" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="3"/>
+<polyline points="146,183 146,211 195,211" fill="none" stroke-linejoin="round" stroke="#b34e13" stroke-width="3"/>
+<line x1="195" y1="132" x2="195" y2="290" stroke="#b34e13" stroke-width="3.3"/>
+<circle cx="195" cy="211" r="5" fill="#b34e13" stroke="none" stroke-width="1.5"/>
+<text x="45" y="94" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">BL</text>
+<text x="182" y="120" fill="#b34e13" text-anchor="middle" font-size="22" font-weight="700">Q = 1</text>
+<text x="45" y="333" fill="#b34e13" text-anchor="middle" font-size="21" font-weight="700">High</text>
+<line x1="437" y1="54" x2="437" y2="174" stroke="#b34e13" stroke-width="3"/>
+<circle cx="437" cy="54" r="5" fill="#b34e13" stroke="none" stroke-width="1.5"/>
+<line x1="413" y1="174" x2="461" y2="174" stroke="#162e43" stroke-width="4"/>
+<line x1="413" y1="183" x2="461" y2="183" stroke="#162e43" stroke-width="5"/>
+<line x1="515" y1="107" x2="515" y2="301" stroke="#155997" stroke-width="3.6"/>
+<circle cx="515" cy="211" r="5" fill="#155997" stroke="none" stroke-width="1.5"/>
+<polyline points="515,211 460,211 460,183" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="3"/>
+<polyline points="414,183 414,211 365,211" fill="none" stroke-linejoin="round" stroke="#155997" stroke-width="3"/>
+<line x1="365" y1="132" x2="365" y2="290" stroke="#155997" stroke-width="3.3"/>
+<circle cx="365" cy="211" r="5" fill="#155997" stroke="none" stroke-width="1.5"/>
+<text x="515" y="94" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">BL</text>
+<text x="378" y="120" fill="#155997" text-anchor="middle" font-size="22" font-weight="700">Q = 0</text>
+<line x1="500" y1="73" x2="530" y2="73" stroke="#162e43" stroke-width="2"/>
+<line x1="352" y1="100" x2="370" y2="100" stroke="#155997" stroke-width="2"/>
+<text x="515" y="333" fill="#155997" text-anchor="middle" font-size="21" font-weight="700">Falls</text>
+<line x1="195" y1="132" x2="248" y2="132" stroke="#b34e13" stroke-width="3.3"/>
+<path d="M248 97L302 132L248 167Z" fill="#fff" stroke-linejoin="round" stroke="#162e43" stroke-width="3"/>
+<circle cx="311" cy="132" r="9" fill="#fff" stroke="#162e43" stroke-width="3"/>
+<line x1="320" y1="132" x2="365" y2="132" stroke="#155997" stroke-width="3.3"/>
+<line x1="365" y1="290" x2="312" y2="290" stroke="#155997" stroke-width="3.3"/>
+<path d="M312 255L258 290L312 325Z" fill="#fff" stroke-linejoin="round" stroke="#162e43" stroke-width="3"/>
+<circle cx="249" cy="290" r="9" fill="#fff" stroke="#162e43" stroke-width="3"/>
+<line x1="240" y1="290" x2="195" y2="290" stroke="#b34e13" stroke-width="3.3"/>
+<line x1="486" y1="241" x2="486" y2="290.75" stroke="#155997" stroke-width="3"/>
+<polygon points="486,299 481.05,288 490.95,288" fill="#155997"/>
+</svg>

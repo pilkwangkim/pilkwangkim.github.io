@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="440" viewBox="0 0 560 440" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="440" fill="#fff"/>
+<title>SECDED corrects both readouts. A fresh write restores only the healthy cell.</title>
+<text x="18" y="31" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">Stored bit</text>
+<text x="541" y="31" fill="#465e71" text-anchor="end" font-size="21" font-weight="700">Expected: 0</text>
+<line x1="108" y1="52" x2="507.125" y2="52" stroke="#465e71" stroke-width="2.5"/>
+<polygon points="515,52 504.5,56.725 504.5,47.275" fill="#465e71"/>
+<text x="151" y="85" fill="#162e43" text-anchor="middle" font-size="20" font-weight="700">Write 0</text>
+<text x="282" y="85" fill="#162e43" text-anchor="middle" font-size="20" font-weight="700">Read</text>
+<text x="460" y="85" fill="#162e43" text-anchor="middle" font-size="20" font-weight="700">Rewrite 0</text>
+<text x="15" y="150" fill="#162e43" text-anchor="start" font-size="20" font-weight="700">Stuck</text>
+<text x="15" y="175" fill="#162e43" text-anchor="start" font-size="20" font-weight="700">at 1</text>
+<circle cx="151" cy="154" r="22" fill="#feedf2" stroke="#ad2949" stroke-width="2.6"/>
+<text x="151" y="162" fill="#ad2949" text-anchor="middle" font-size="24" font-weight="700">1</text>
+<line x1="176" y1="154" x2="250.05" y2="154" stroke="#465e71" stroke-width="2.6"/>
+<polygon points="258,154 247.4,158.77 247.4,149.23" fill="#465e71"/>
+<circle cx="282" cy="154" r="22" fill="#feedf2" stroke="#ad2949" stroke-width="2.6"/>
+<text x="282" y="162" fill="#ad2949" text-anchor="middle" font-size="24" font-weight="700">1</text>
+<line x1="307" y1="154" x2="428.05" y2="154" stroke="#465e71" stroke-width="2.6"/>
+<polygon points="436,154 425.4,158.77 425.4,149.23" fill="#465e71"/>
+<circle cx="460" cy="154" r="22" fill="#feedf2" stroke="#ad2949" stroke-width="2.6"/>
+<text x="460" y="162" fill="#ad2949" text-anchor="middle" font-size="24" font-weight="700">1</text>
+<line x1="282" y1="178" x2="282" y2="200.975" stroke="#465e71" stroke-width="2.7"/>
+<polygon points="282,209 277.185,198.3 286.815,198.3" fill="#465e71"/>
+<rect x="232" y="210" width="100" height="40" rx="3" fill="#f2f6fa" stroke="#162e43" stroke-width="2"/>
+<text x="282" y="237" fill="#162e43" text-anchor="middle" font-size="20" font-weight="700">ECC</text>
+<line x1="332" y1="230" x2="389.05" y2="230" stroke="#13695f" stroke-width="2.6"/>
+<polygon points="397,230 386.4,234.77 386.4,225.23" fill="#13695f"/>
+<text x="406" y="237" fill="#13695f" text-anchor="start" font-size="20" font-weight="700">Output 0</text>
+<text x="15" y="316" fill="#162e43" text-anchor="start" font-size="20" font-weight="700">Healthy</text>
+<text x="15" y="341" fill="#162e43" text-anchor="start" font-size="20" font-weight="700">cell</text>
+<circle cx="151" cy="320" r="22" fill="#dcecfb" stroke="#155997" stroke-width="2.6"/>
+<text x="151" y="328" fill="#155997" text-anchor="middle" font-size="24" font-weight="700">0</text>
+<line x1="176" y1="320" x2="250.05" y2="320" stroke="#465e71" stroke-width="2.6"/>
+<polygon points="258,320 247.4,324.77 247.4,315.23" fill="#465e71"/>
+<circle cx="282" cy="320" r="22" fill="#feedf2" stroke="#ad2949" stroke-width="2.6"/>
+<text x="282" y="328" fill="#ad2949" text-anchor="middle" font-size="24" font-weight="700">1</text>
+<line x1="307" y1="320" x2="428.05" y2="320" stroke="#465e71" stroke-width="2.6"/>
+<polygon points="436,320 425.4,324.77 425.4,315.23" fill="#465e71"/>
+<circle cx="460" cy="320" r="22" fill="#dcecfb" stroke="#155997" stroke-width="2.6"/>
+<text x="460" y="328" fill="#155997" text-anchor="middle" font-size="24" font-weight="700">0</text>
+<line x1="282" y1="344" x2="282" y2="366.975" stroke="#465e71" stroke-width="2.7"/>
+<polygon points="282,375 277.185,364.3 286.815,364.3" fill="#465e71"/>
+<rect x="232" y="376" width="100" height="40" rx="3" fill="#f2f6fa" stroke="#162e43" stroke-width="2"/>
+<text x="282" y="403" fill="#162e43" text-anchor="middle" font-size="20" font-weight="700">ECC</text>
+<line x1="332" y1="396" x2="389.05" y2="396" stroke="#13695f" stroke-width="2.6"/>
+<polygon points="397,396 386.4,400.77 386.4,391.23" fill="#13695f"/>
+<text x="406" y="403" fill="#13695f" text-anchor="start" font-size="20" font-weight="700">Output 0</text>
+<line x1="16" y1="272" x2="544" y2="272" stroke="#cddbe6" stroke-width="1.5"/>
+<text x="216" y="299" fill="#ad2949" text-anchor="middle" font-size="19" font-weight="700">Upset</text>
+<line x1="216" y1="303" x2="216" y2="314.645" stroke="#ad2949" stroke-width="2.4"/>
+<polygon points="216,320 212.787,312.86 219.213,312.86" fill="#ad2949"/>
+</svg>

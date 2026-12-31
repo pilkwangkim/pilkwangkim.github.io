@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="529" viewBox="0 0 560 529" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="529" fill="#fff"/>
+<title>R1 and C1 are already remapped. With a second spare row for R2 only bit 3 needs correction.</title>
+<text x="18" y="31" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">Write 01100110, then flip bit 3</text>
+<text x="18" y="65" fill="#465e71" text-anchor="start" font-size="21" font-weight="700">R1 and C1 already use spares in both cases</text>
+<text x="18" y="111" fill="#b34e13" text-anchor="start" font-size="22" font-weight="700">Original R2, C5 stuck at 1</text>
+<text x="148.5" y="147" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">1</text>
+<text x="201.5" y="147" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">2</text>
+<text x="254.5" y="147" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">3</text>
+<text x="307.5" y="147" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">4</text>
+<text x="360.5" y="147" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">5</text>
+<text x="413.5" y="147" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">6</text>
+<text x="466.5" y="147" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">7</text>
+<text x="519.5" y="147" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">8</text>
+<text x="18" y="187" fill="#465e71" text-anchor="start" font-size="20" font-weight="700">Read</text>
+<rect x="123.7" y="159" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="148.5" y="188" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">0</text>
+<rect x="176.7" y="159" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="201.5" y="188" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">1</text>
+<rect x="229.7" y="159" width="49.6" height="42" rx="2" fill="#feedf2" stroke="#ad2949" stroke-width="2.6"/>
+<text x="254.5" y="188" fill="#ad2949" text-anchor="middle" font-size="23" font-weight="700">0</text>
+<rect x="282.7" y="159" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="307.5" y="188" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">0</text>
+<rect x="335.7" y="159" width="49.6" height="42" rx="2" fill="#feedf2" stroke="#ad2949" stroke-width="2.6"/>
+<text x="360.5" y="188" fill="#ad2949" text-anchor="middle" font-size="23" font-weight="700">1</text>
+<rect x="388.7" y="159" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="413.5" y="188" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">1</text>
+<rect x="441.7" y="159" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="466.5" y="188" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">1</text>
+<rect x="494.7" y="159" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="519.5" y="188" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">0</text>
+<text x="18" y="239" fill="#465e71" text-anchor="start" font-size="20" font-weight="700">Syndrome 6</text>
+<text x="187" y="239" fill="#465e71" text-anchor="start" font-size="20" font-weight="700">Even parity</text>
+<line x1="312" y1="232" x2="336.125" y2="232" stroke="#465e71" stroke-width="2.5"/>
+<polygon points="344,232 333.5,236.725 333.5,227.275" fill="#465e71"/>
+<text x="538" y="239" fill="#ad2949" text-anchor="end" font-size="22" font-weight="700">Detect only</text>
+<text x="18" y="314" fill="#155997" text-anchor="start" font-size="22" font-weight="700">Rewrite R2 on a second spare row</text>
+<text x="148.5" y="350" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">1</text>
+<text x="201.5" y="350" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">2</text>
+<text x="254.5" y="350" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">3</text>
+<text x="307.5" y="350" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">4</text>
+<text x="360.5" y="350" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">5</text>
+<text x="413.5" y="350" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">6</text>
+<text x="466.5" y="350" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">7</text>
+<text x="519.5" y="350" fill="#465e71" text-anchor="middle" font-size="20" font-weight="500">8</text>
+<text x="18" y="390" fill="#465e71" text-anchor="start" font-size="20" font-weight="700">Read</text>
+<rect x="123.7" y="362" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="148.5" y="391" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">0</text>
+<rect x="176.7" y="362" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="201.5" y="391" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">1</text>
+<rect x="229.7" y="362" width="49.6" height="42" rx="2" fill="#feedf2" stroke="#ad2949" stroke-width="2.6"/>
+<text x="254.5" y="391" fill="#ad2949" text-anchor="middle" font-size="23" font-weight="700">0</text>
+<rect x="282.7" y="362" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="307.5" y="391" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">0</text>
+<rect x="335.7" y="362" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="360.5" y="391" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">0</text>
+<rect x="388.7" y="362" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="413.5" y="391" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">1</text>
+<rect x="441.7" y="362" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="466.5" y="391" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">1</text>
+<rect x="494.7" y="362" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="519.5" y="391" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">0</text>
+<text x="18" y="442" fill="#465e71" text-anchor="start" font-size="20" font-weight="700">Syndrome 3</text>
+<text x="187" y="442" fill="#465e71" text-anchor="start" font-size="20" font-weight="700">Odd parity</text>
+<line x1="312" y1="435" x2="336.125" y2="435" stroke="#465e71" stroke-width="2.5"/>
+<polygon points="344,435 333.5,439.725 333.5,430.275" fill="#465e71"/>
+<text x="538" y="442" fill="#13695f" text-anchor="end" font-size="22" font-weight="700">Correct bit 3</text>
+<text x="18" y="495" fill="#465e71" text-anchor="start" font-size="20" font-weight="700">Output</text>
+<rect x="123.7" y="467" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="148.5" y="496" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">0</text>
+<rect x="176.7" y="467" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="201.5" y="496" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">1</text>
+<rect x="229.7" y="467" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<circle cx="254.5" cy="488" r="17.64" fill="#fff" stroke="#13695f" stroke-width="2.5"/>
+<text x="254.5" y="496" fill="#13695f" text-anchor="middle" font-size="23" font-weight="700">1</text>
+<rect x="282.7" y="467" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="307.5" y="496" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">0</text>
+<rect x="335.7" y="467" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="360.5" y="496" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">0</text>
+<rect x="388.7" y="467" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="413.5" y="496" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">1</text>
+<rect x="441.7" y="467" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="466.5" y="496" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">1</text>
+<rect x="494.7" y="467" width="49.6" height="42" rx="2" fill="#f2f6fa" stroke="#cddbe6" stroke-width="1.4"/>
+<text x="519.5" y="496" fill="#162e43" text-anchor="middle" font-size="23" font-weight="700">0</text>
+<line x1="18" y1="272" x2="542" y2="272" stroke="#cddbe6" stroke-width="1.5"/>
+</svg>

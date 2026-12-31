@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="521" viewBox="0 0 560 521" font-family="Arial, Helvetica, sans-serif">
+<rect width="560" height="521" fill="#fff"/>
+<title>Two ways to bypass R1 C1, neither within the spare budget</title>
+<text x="19" y="31" fill="#162e43" text-anchor="start" font-size="22" font-weight="700">Map B</text>
+<text x="541" y="31" fill="#465e71" text-anchor="end" font-size="21" font-weight="700">1 row + 1 column</text>
+<text x="229" y="108" fill="#465e71" text-anchor="end" font-size="21" font-weight="500">R1</text>
+<text x="269" y="62" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">C1</text>
+<rect x="240" y="72" width="58" height="58" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.6"/>
+<circle cx="269" cy="101" r="22" fill="#feedf2" stroke="#ad2949" stroke-width="3"/>
+<path d="M258 90l22 22m0 -22l-22 22" fill="none" stroke-linejoin="round" stroke="#162e43" stroke-width="4.5"/>
+<text x="327" y="62" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">C5</text>
+<rect x="298" y="72" width="58" height="58" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.6"/>
+<path d="M316 90l22 22m0 -22l-22 22" fill="none" stroke-linejoin="round" stroke="#162e43" stroke-width="4.5"/>
+<text x="229" y="166" fill="#465e71" text-anchor="end" font-size="21" font-weight="500">R2</text>
+<rect x="240" y="130" width="58" height="58" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.6"/>
+<path d="M258 148l22 22m0 -22l-22 22" fill="none" stroke-linejoin="round" stroke="#162e43" stroke-width="4.5"/>
+<rect x="298" y="130" width="58" height="58" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.6"/>
+<path d="M316 148l22 22m0 -22l-22 22" fill="none" stroke-linejoin="round" stroke="#162e43" stroke-width="4.5"/>
+<text x="154" y="95" fill="#ad2949" text-anchor="end" font-size="21" font-weight="700">R1, C1</text>
+<line x1="161" y1="87" x2="241.125" y2="87" stroke="#ad2949" stroke-width="2.5"/>
+<polygon points="249,87 238.5,91.725 238.5,82.275" fill="#ad2949"/>
+<line x1="244" y1="199" x2="151.66" y2="235.936" stroke="#155997" stroke-width="3"/>
+<polygon points="144,239 152.375,230.319 156.052,239.511" fill="#155997"/>
+<text x="144" y="266" fill="#155997" text-anchor="middle" font-size="22" font-weight="700">Replace R1</text>
+<text x="91" y="352" fill="#155997" text-anchor="end" font-size="21" font-weight="700">R1</text>
+<text x="131" y="306" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">C1</text>
+<rect x="102" y="316" width="58" height="58" rx="0" fill="#dcecfb" stroke="#cddbe6" stroke-width="1.6"/>
+<path d="M120 334l22 22m0 -22l-22 22" fill="none" stroke-linejoin="round" stroke="#162e43" stroke-width="4.5"/>
+<text x="189" y="306" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">C5</text>
+<rect x="160" y="316" width="58" height="58" rx="0" fill="#dcecfb" stroke="#cddbe6" stroke-width="1.6"/>
+<path d="M178 334l22 22m0 -22l-22 22" fill="none" stroke-linejoin="round" stroke="#162e43" stroke-width="4.5"/>
+<text x="91" y="410" fill="#465e71" text-anchor="end" font-size="21" font-weight="500">R2</text>
+<rect x="102" y="374" width="58" height="58" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.6"/>
+<circle cx="131" cy="403" r="21" fill="#ad2949" stroke="none" stroke-width="1.5"/>
+<path d="M120 392l22 22m0 -22l-22 22" fill="none" stroke-linejoin="round" stroke="#fff" stroke-width="4.5"/>
+<rect x="160" y="374" width="58" height="58" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.6"/>
+<circle cx="189" cy="403" r="21" fill="#ad2949" stroke="none" stroke-width="1.5"/>
+<path d="M178 392l22 22m0 -22l-22 22" fill="none" stroke-linejoin="round" stroke="#fff" stroke-width="4.5"/>
+<rect x="102" y="316" width="116" height="58" rx="0" fill="none" stroke="#155997" stroke-width="3"/>
+<text x="144" y="467" fill="#162e43" text-anchor="middle" font-size="21" font-weight="700">Need C1 and C5</text>
+<text x="144" y="499" fill="#ad2949" text-anchor="middle" font-size="21" font-weight="700">Only 1 column left</text>
+<line x1="318" y1="199" x2="408.362" y2="235.882" stroke="#b34e13" stroke-width="3"/>
+<polygon points="416,239 403.945,239.426 407.686,230.26" fill="#b34e13"/>
+<text x="416" y="266" fill="#b34e13" text-anchor="middle" font-size="22" font-weight="700">Replace C1</text>
+<text x="363" y="352" fill="#465e71" text-anchor="end" font-size="21" font-weight="500">R1</text>
+<text x="403" y="306" fill="#b34e13" text-anchor="middle" font-size="21" font-weight="700">C1</text>
+<rect x="374" y="316" width="58" height="58" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.6"/>
+<path d="M392 334l22 22m0 -22l-22 22" fill="none" stroke-linejoin="round" stroke="#162e43" stroke-width="4.5"/>
+<text x="461" y="306" fill="#465e71" text-anchor="middle" font-size="21" font-weight="500">C5</text>
+<rect x="432" y="316" width="58" height="58" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.6"/>
+<circle cx="461" cy="345" r="21" fill="#ad2949" stroke="none" stroke-width="1.5"/>
+<path d="M450 334l22 22m0 -22l-22 22" fill="none" stroke-linejoin="round" stroke="#fff" stroke-width="4.5"/>
+<text x="363" y="410" fill="#465e71" text-anchor="end" font-size="21" font-weight="500">R2</text>
+<rect x="374" y="374" width="58" height="58" rx="0" fill="#ffead3" stroke="#cddbe6" stroke-width="1.6"/>
+<path d="M392 392l22 22m0 -22l-22 22" fill="none" stroke-linejoin="round" stroke="#162e43" stroke-width="4.5"/>
+<rect x="432" y="374" width="58" height="58" rx="0" fill="#fff" stroke="#cddbe6" stroke-width="1.6"/>
+<circle cx="461" cy="403" r="21" fill="#ad2949" stroke="none" stroke-width="1.5"/>
+<path d="M450 392l22 22m0 -22l-22 22" fill="none" stroke-linejoin="round" stroke="#fff" stroke-width="4.5"/>
+<rect x="374" y="316" width="58" height="116" rx="0" fill="none" stroke="#b34e13" stroke-width="3"/>
+<text x="416" y="467" fill="#162e43" text-anchor="middle" font-size="21" font-weight="700">Need R1 and R2</text>
+<text x="416" y="499" fill="#ad2949" text-anchor="middle" font-size="21" font-weight="700">Only 1 row left</text>
+<line x1="280" y1="251" x2="280" y2="501" stroke="#cddbe6" stroke-width="1.6"/>
+</svg>

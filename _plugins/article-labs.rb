@@ -7,12 +7,19 @@ module ArticleLabAssets
   # These articles use their own controls and rendering code. File order is
   # also the order in which the browser loads the scripts.
   STANDALONE = {
-    'chip-routing' => %w[chip-routing]
+    'chip-routing' => {
+      styles: %w[chip-routing],
+      scripts: %w[chip-routing]
+    },
+    'memory-repair' => {
+      styles: %w[memory-repair memory-repair-plus memory-repair-puzzle],
+      scripts: %w[memory-repair memory-repair-sram memory-repair-plus memory-repair-puzzle]
+    }
   }.freeze
 
-  def self.standalone_assets(source, names)
-    styles = names.map { |name| "/assets/css/#{name}.css" }
-    scripts = names.map { |name| "/assets/js/#{name}.js" }
+  def self.standalone_assets(source, styles:, scripts:)
+    styles = styles.map { |name| "/assets/css/#{name}.css" }
+    scripts = scripts.map { |name| "/assets/js/#{name}.js" }
     digest = Digest::SHA256.new
     (styles + scripts).each do |url|
       digest << url << "\0" << File.binread(File.join(source, url)) << "\0"
@@ -34,8 +41,8 @@ module ArticleLabAssets
 end
 
 Jekyll::Hooks.register :site, :post_read do |site|
-  site.data['standalone_labs'] = ArticleLabAssets::STANDALONE.transform_values do |names|
-    ArticleLabAssets.standalone_assets(site.source, names)
+  site.data['standalone_labs'] = ArticleLabAssets::STANDALONE.transform_values do |assets|
+    ArticleLabAssets.standalone_assets(site.source, **assets)
   end
   registry = {}
   bundles = {}
