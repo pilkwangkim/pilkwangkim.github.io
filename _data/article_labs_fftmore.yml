@@ -1,0 +1,27 @@
+fft-reconstruct:
+  bundle: fftmore
+  stylesheet: /assets/css/article-labs-fftmore.css
+  title:
+    en: "Which motor do you want to keep?"
+    ko: "어느 모터의 진동만 남겨 볼까요?"
+  note:
+    en: "The two cosines have amplitudes 1 and 0.5. The upper plot shows the input magnitudes for all 32 bins. The inverse transform uses the complex values of the selected pairs, not their magnitudes. Lines connect consecutive samples at 32 Hz."
+    ko: "3 Hz와 7 Hz 진동의 진폭은 각각 1과 0.5입니다. 위쪽 그래프에는 32개 bin의 크기만 표시합니다. 복원할 때는 선택한 주파수마다 bin 두 개를 한 쌍으로 남기고 원래의 복소수 값을 그대로 씁니다. 아래쪽 그래프에서 이웃한 두 점의 시간차는 1/32초입니다."
+fft-network:
+  bundle: fftmore
+  stylesheet: /assets/css/article-labs-fftmore.css
+  title:
+    en: "How much more work does another bin take?"
+    ko: "Bin 하나를 더 구하려면 몇 번 더 계산해야 할까요?"
+  note:
+    en: "Start with [1, 2, 3, 0, 0, 0, 0, 0]. Each highlighted node after the inputs counts as one complex addition or subtraction, even when an operand is zero. Rotations are not counted. Lines show dependencies, not multipliers. The Python FFT computes all eight outputs."
+    ko: "입력은 [1, 2, 3, 0, 0, 0, 0, 0]입니다. 입력을 제외하고 색을 칠한 점마다 복소수 덧셈이나 뺄셈을 한 번씩 셉니다. 0을 더하거나 빼는 경우도 포함하고 회전에 필요한 곱셈은 세지 않습니다. 선은 앞 단계에서 어떤 값을 가져오는지 나타냅니다. 본문의 Python 코드는 출력 8개를 모두 구합니다."
+fft-window:
+  bundle: fftmore
+  stylesheet: /assets/css/article-labs-fftmore.css
+  title:
+    en: "Slide the window across the recording"
+    ko: "분석 구간을 옮기면 어느 진동이 보일까요?"
+  note:
+    en: "At 32 Hz, each column uses L samples weighted by a periodic Hann window. Columns are 4 samples apart, centred on the weight maximum. Only complete windows are drawn. The colour and bar scales show |DFT| divided by the sum of the weights (L/2), doubled except at DC and Nyquist."
+    ko: "1초에 32번 측정한 값에서 L개씩 골라 periodic Hann window를 곱합니다. 4개씩 이동하며 가중치가 가장 큰 시각에 한 열씩 그립니다. 양 끝에서 L개를 다 채우지 못한 구간은 비워 둡니다. 색과 막대 높이는 DFT의 크기를 가중치의 합(L/2)으로 나눈 뒤 DC와 Nyquist를 제외하고 2배 한 값입니다."

@@ -1,3 +1,21 @@
+compression-block:
+  bundle: compression
+  stylesheet: /assets/css/article-labs-compression.css
+  title:
+    en: "Does a longer block always save bits per symbol?"
+    ko: "더 많이 묶을수록 기호당 길이도 짧아질까요?"
+  note:
+    en: "Each of m symbols is equally likely and independent of the others. Assign a fixed-length binary index to each of the mⁿ blocks. It takes ⌈n log₂ m⌉ bits, excluding the shared alphabet and block size. In the lower plot, equal horizontal steps multiply n by the same factor. The curve joins integer samples."
+    ko: "기호 m개가 같은 확률로 나오고 각 기호는 서로 독립입니다. 기호 n개를 묶었을 때 가능한 mⁿ가지 조합에 길이가 같은 이진수로 번호를 붙입니다. 번호 하나에 ⌈n log₂ m⌉ bit가 필요합니다. 어떤 기호를 쓰고 몇 개씩 묶을지는 양쪽이 미리 정했습니다. 아래 그래프의 가로축에서는 같은 거리만큼 오른쪽으로 갈 때마다 n이 같은 비율로 늘어납니다. 실선은 정수 n에서 구한 값을 이은 선입니다."
+compression-context:
+  bundle: compression
+  stylesheet: /assets/css/article-labs-compression.css
+  title:
+    en: "Which earlier letter helps predict this one?"
+    ko: "바로 앞 글자와 두 칸 전 글자 중 어느 쪽이 더 좋은 단서일까요?"
+  note:
+    en: "All three models are agreed in advance. The first gives A and B equal probability. The other two predict a different letter from one or two positions back with probability 90%, using 50% if there is no such position. Each step adds −log₂ p bits for the observed letter. The lengths exclude model descriptions, message length and rounding."
+    ko: "양쪽에서 세 규칙을 미리 정했습니다. 첫 번째는 A와 B가 나올 확률을 항상 반반으로 봅니다. 나머지 두 규칙은 각각 한 칸 전, 두 칸 전과 다른 기호가 나올 확률을 90%로 봅니다. 참고할 기호가 아직 없으면 반반으로 잡습니다. 실제로 나온 기호에 준 확률이 p라면 그 자리에서 −log₂ p bit를 더합니다. 규칙과 기호 수를 알리는 데 드는 비용이나 올림으로 늘어나는 길이는 제외했습니다."
 compression-cost:
   bundle: compression
   stylesheet: /assets/css/article-labs-compression.css

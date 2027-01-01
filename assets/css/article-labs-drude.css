@@ -1,4 +1,10 @@
 .article-lab.drude-lab .drude-explanation { margin: .9rem 0; line-height: 1.65; font-size: .93rem; }
+.drude-count-pair { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; text-align: center; font-variant-numeric: tabular-nums; font-size: .9rem; }
+.drude-count-pair strong { grid-column: 1 / -1; font-weight: 600; }
+.drude-count-pair span { border-top: .18rem solid var(--al-blue); padding: .35rem 0; }
+.drude-count-pair span:last-child { border-color: var(--al-gold); }
+#lab-drude-charge .al-chart-wrap:first-child .al-chart-legend { min-height: 1.5em; }
+#lab-drude-occupation .al-control-label:has(.al-control-value) { grid-template-columns: minmax(0, 1fr) 7ch; }
 .article-lab.drude-lab .drude-choices { display: grid; gap: .6rem; margin: 1rem 0; }
 .article-lab.drude-lab .drude-choice { text-align: left; white-space: normal; height: auto; min-height: 2.75rem; padding: .7rem .85rem; line-height: 1.5; border: 1px solid var(--al-line); background: var(--card-bg,var(--main-bg,#fff)); color: inherit; border-radius: .35rem; cursor: pointer; }
 .article-lab.drude-lab .drude-choice.drude-chosen { border-color: var(--al-blue); box-shadow: inset 3px 0 var(--al-blue); }
@@ -12,6 +18,7 @@
 @container articlelab (max-width: 419.98px) {
   /* Keep the third slider above the presets, not in the same tall grid row. */
   :is(#lab-drude-impurity, #lab-drude-phonon) .al-controls > .al-control + .al-control + .al-control { grid-column: 1 / -1; }
+  #lab-drude-charge .al-controls > button:last-child { grid-column: 1 / -1; }
 }
 /* Scientific readouts retain their slots as mantissas/exponents change. */
 #lab-drude-gaussian .al-metrics dt { min-height: 2.8em; }

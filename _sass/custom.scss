@@ -367,6 +367,41 @@ article > header .responsive-cover,
   }
 }
 
+.transport-guide {
+  margin-top: 2.3rem;
+  word-break: keep-all;
+  h2 { text-wrap: balance; }
+  .transport-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 1.3rem;
+    align-items: center;
+    padding-block: 1rem;
+    border-top: 1px solid var(--main-border-color);
+    strong { display: block; margin-bottom: .25rem; }
+    @media (max-width: 639px) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: .5rem;
+    }
+  }
+}
+
+/* A separate line for the equation number leaves the full width for the math. */
+@media (max-width: 540px) {
+  .content:has(:is(.msbte-figure,.negf-figure-mobile)) mjx-math > mjx-mtable[width="full"][side="right"] { min-width: 0 !important; }
+  .content:has(:is(.msbte-figure,.negf-figure-mobile)) mjx-math > mjx-mtable[width="full"][side="right"] > mjx-table { margin: 0 !important; }
+  .content:has(:is(.msbte-figure,.negf-figure-mobile)) mjx-math > mjx-mtable[width="full"][side="right"] > mjx-labels { display: block; position: static; width: 100% !important; min-width: 0; height: auto; margin-top: .35em; }
+  .content:has(:is(.msbte-figure,.negf-figure-mobile)) mjx-labels > mjx-itable { position: static; width: 100%; }
+  .content:has(:is(.msbte-figure,.negf-figure-mobile)) mjx-labels mjx-mtr { height: auto !important; }
+  .content:has(:is(.msbte-figure,.negf-figure-mobile)) mjx-labels mjx-tstrut { height: 0 !important; vertical-align: 0 !important; }
+}
+
+@media (max-width: 380px) {
+  .content:has(:is(.msbte-figure,.negf-figure-mobile)) mjx-container[display='true'] {
+    font-size: clamp(1rem, 5.15vw, 1.15rem) !important;
+  }
+}
+
 /* Keep wide equations scrollable in every article, including older posts. */
 .content mjx-container[display='true'] {
   max-width: 100%;

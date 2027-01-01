@@ -230,16 +230,19 @@ Physical sliders never rescale chart axes. Band energy, velocity and inverse
 mass use separate fixed physical axes against k in nm^-1, with moving first-zone
 boundaries. Bloch form is shown as a repeated periodic profile times a complex
 phase, without assigning an eigenenergy to that prescribed profile. Occupation
-bars move on a physical velocity axis. Packet position and time use fixed nm/ps
+bars move on a physical velocity axis. The default δ = 0.001 reproduces Figure 10,
+including the expected counts over 1,000 preparations. Packet position and time use fixed nm/ps
 references. Gaussian potential, Fourier amplitude and its square have separate
 unit-bearing plots; full-height q probes remain visible at tiny amplitudes.
 Its numeric readouts use fixed-width scientific notation and reserved metric
 slots. Gaussian width defaults to 2 nm so the two strength constraints differ.
 
-Step current has a fixed ps time window and explicitly user-selected fixed
-current views, with analytic boundary clipping and a visible time probe. AC uses
+The step-current lab compares the chosen wire with a 0.2 m₀, 100 fs reference at
+the same field and density. It shows both 0 to 3 ps and the first 400 fs on fixed
+axes with analytic clipping to the selected current range. The same-DC preset
+doubles both mass and relaxation time and compares both wires at 100 fs. AC uses
 fixed material references and THz/ps axes. Angular relaxation, impurity rates,
-phonon final energies, temperature-dependent energy weights and physical charge
+allowed phonon wavevectors, temperature-dependent energy weights and physical charge
 profiles all expose slider changes in curves or selected points. Log10 axes are
 fixed and explicitly labeled where values span orders of magnitude; divergent
 averages are omitted rather than clipped to finite values. Fixed-axis invariance
@@ -357,12 +360,12 @@ treating agreement with a copied formula as sufficient validation.
 ## Microscopic figures and controls
 
 The paired articles now derive the angle condition for absorption and emission
-in the exact parabolic, normal-process model. The acoustic lab overlays analytic
-allowed wavevector segments on the dashed candidate energies. Its new preset
-has positive candidate final energy and high occupation but forbids emission by
-momentum conservation. The regression test checks the window against pointwise
+in the exact parabolic, normal-process model. The acoustic lab separates the two
+allowed q intervals onto parallel tracks. At q = 0.2 nm⁻¹ a 2 meV electron has
+enough energy to emit, yet no allowed emission angle. A 3 meV electron at
+the same q can emit. The regression test checks the windows against pointwise
 kinematics. Temperature changes the occupation plot without shifting the
-kinematic boundary.
+kinematic boundaries.
 
 Figure 15 and the short-range lab replace a redundant reciprocal-rate plot with
 the transport mean free path: the speed and scattering rate rise together at
@@ -377,7 +380,9 @@ follows [NIST DLMF §8.7](https://dlmf.nist.gov/8.7#E1) and is tested against
 closed forms and the gamma recurrence.
 
 The charge-mode activity now distinguishes the pressureless model's damping
-threshold from the independent physical condition for discarding pressure. All
-numbered equations, executable Python snippets, figure names, section IDs and
-article metadata remain unchanged; the paired notebooks embed the updated
-figure and text.
+threshold from the independent physical condition for discarding pressure. The
+first plot shows A(t)/A₀ and marks the first zero crossing when present. The
+four physical plots keep their axes fixed as the initial density changes.
+The paired notebooks include the same current comparison and the sum over
+occupations that leads to the conductivity integral. The quiz labels the cosine
+as normalized band curvature (equivalently, normalized inverse effective mass).

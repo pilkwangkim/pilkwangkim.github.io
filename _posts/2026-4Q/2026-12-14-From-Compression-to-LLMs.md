@@ -1,6 +1,6 @@
 ---
-title: "What Is Information? What Does Compression Reduce? - Compression Algorithms & Shannon Entropy"
-description: "If we can recover every character, what gets smaller when we compress a file? Information measures how much uncertainty an observation resolves. Lossless compression gives predictable events shorter codes, so the same message takes fewer bits. Shannon entropy, the average information per symbol, sets a lower bound on the average code length. With an LLM’s predictions, the ideal average number of bits per token is the cross-entropy the model learns to minimize."
+title: "What Does Compression Actually Reduce? - From Shannon Entropy to LLMs"
+description: "Three copies of a train announcement compressed to 31 bytes. Changing the platform number on the last line took the file to 33 bytes. If 8 and 9 take up exactly the same space, why did the file grow?"
 date: 2026-12-14 09:00:00 +0900
 categories: [Information Theory]
 tags: [search-algorithms, information-theory, arithmetic-coding, compression, cross-entropy, entropy, language-models, python]
@@ -275,7 +275,7 @@ Write 1 beside the affected departure and 0 beside every other one and we need 1
 ![Out of 100 departures only number 37 changes platforms. Its seven-bit index is 0100101.](/assets/img/posts/2026-12-14-compression/fig-23.svg){: width="920" height="506" }
 _Figure 9. Count from zero at the top left, ten departures to a row. Knowing there is exactly one change, the receiver can reconstruct the full grid from the seven digits on the right._
 
-That’s seven whole bits for the day, or **0.07 bits per departure**. We divided up the bill for the day. The key agreement was “exactly one”. If two trains could change platforms, a single row number wouldn’t tell us enough to reconstruct the record.
+That’s seven whole bits for the day, or **0.07 bits per departure**. Both ends know that exactly one train changes platforms. If two could change, identifying one train would tell the board nothing about which other train to mark.
 
 Both lines give any particular departure a 1% chance of changing. On this line, though, there are only 100 possible day-long records. Their entropy is $\log_2 100\approx 6.64$ bits per day. Our seven digits are a little longer than that. We could get below the earlier 8.08 bits because the promise of exactly one change reduced the number of timetables we had to distinguish.
 
@@ -294,6 +294,27 @@ With 16 bits we can distinguish every block. We’ve sent ten reports at once, s
 
 ![The average lengths per report are 1.667, 1.600 and 1.590 bits for blocks of one, ten and a hundred.](/assets/img/posts/2026-12-14-compression/fig-d04.svg){: width="920" height="518" }
 _Figure 9a. The bars in the middle column show only the excess above entropy. Sending ten reports in sixteen bits adds about 0.015 bits per report._
+
+</details>
+
+### Can one more train make the average go up?
+
+Take three equally likely outcomes per train, independent from one departure to the next. This time **every block of the same size gets the same number of bits**. For $n$ trains there are $3^n$ possible blocks. A $b$-bit label can distinguish $2^b$ blocks. We need the smallest integer $b$ for which $2^b\ge 3^n$.
+
+{% include interactive/article-lab.html id="compression-block" %}
+
+Try five trains, then six. There are 243 possible reports for five trains, just under 256, so eight bits suffice. Six trains give 729 reports, too many for nine bits. The average jumps from $8/5=1.6$ to $10/6\approx1.667$ bits. With four outcomes instead, every block fills the available labels exactly. Why?
+
+<details markdown="1">
+<summary>What approaches entropy as the block grows?</summary>
+
+For $m$ equally likely outcomes the entropy per train is $\log_2 m$. The block needs $b=\lceil n\log_2 m\rceil$ bits. Rounding up adds less than one bit to the **whole block**, so
+
+$$
+0\le b/n-\log_2 m < 1/n.
+$$
+
+The upper limit on the excess falls, though the excess itself can jump. If $m=4$, two bits per train always suffice. With three outcomes, a single fixed-length label takes two bits; the shorter average of $5/3$ in Figure 9a uses **variable-length** labels.
 
 </details>
 
@@ -414,7 +435,9 @@ If we knew the true probabilities, could a cleverer code beat 1.75 bits per trai
 ![The per-symbol upper bound H + 1/n approaches the entropy H as the block size n grows.](/assets/img/posts/2026-12-14-compression/fig-33.svg){: width="920" height="508" }
 _Figure 13. The dashed line bounds the average length per symbol when we round up once per block. For these four probabilities the code already reaches the horizontal line at 1.75 bits per report._
 
-Think of the width of the tree. A one-bit word takes up half of it. Give two symbols words that short and there is no room left for anyone else. This limits how far we can shorten the code. Conversely, rounding up once for a whole block spreads the unused space over many symbols. Together these observations explain both the limit and how to approach it.
+In a binary prefix tree, giving one symbol the code 0 rules out every longer code that starts with 0. Give another symbol the code 1 and there’s nowhere to put a third. Short codes are scarce.
+
+Why code a whole block at once? Suppose the ideal length of a block is 6.3 bits. Rounding up to 7 costs 0.7 extra bits for the **entire block**. Whatever the length, rounding up adds less than one bit. For a block of $n$ symbols, that’s less than $1/n$ extra bits per symbol.
 
 The lower bound concerns **an average over messages drawn under the same conditions**. A receiver who has memorised a particular file might need only a short instruction to retrieve it. To compare that result with sending an unfamiliar document, we would first have to agree on what is already available to the receiver.
 
@@ -462,7 +485,7 @@ $$
 H(P)\le \frac{L_n}{n}< H(P)+\frac1n
 $$
 
-for the average length per symbol. A larger block spreads the rounding cost over more symbols.
+for the average length per symbol. The upper bound on the rounding cost falls as $1/n$, just as in the block experiment. Here the labels within a block size need not all have the same length.
 
 </details>
 
@@ -598,6 +621,13 @@ $$
 
 The probabilities give a cost of 6.703 bits. The cell’s address takes seven bits. We went through four choices without rounding up once. We picked a cell only at the end.
 
+Now select **AABC** in the [interval experiment](#lab-compression-interval). The letters have changed order, but their probabilities still multiply to 0.0096. Should seven bits still suffice?
+
+- `ABAC` leaves $[0.1936,0.2032)$. The cell from $25/128$ to $26/128$ fits.
+- `AABC` leaves $[0.0976,0.1072)$. The grid line $13/128$ cuts it in two. Neither side contains a whole seven-bit cell. The eight-bit cell starting at $25/256$ fits, giving `00011001`.
+
+**Width determines the ideal length. Position matters for the whole cell.** In Section 3 we could arrange the prefix codewords ourselves, paying less than one extra bit per block. Here we have already placed each message on the ruler. To get a cell fully inside its interval, we may need one more bit. That is where the two-bit bound below comes from.
+
 In our first experiment we priced A at $-\log_2 0.9\approx0.152$ bits when we gave it a 90% probability. To send one A we keep 90% of the ruler. Even after ten As in a row we still have $0.9^{10}\approx0.349$ left. The whole cell $[0,1/4)$ represented by `00` fits inside it, so those two bits carry all ten symbols. We settle up for the fractional bits just once, at the end.
 
 ![After ten As, 34.9 percent of the original interval remains. The first quarter marked 00 lies inside it.](/assets/img/posts/2026-12-14-compression/fig-43.svg){: width="920" height="588" }
@@ -665,6 +695,12 @@ With even odds throughout, both records would cost three bits. Now the third tra
 ![Splitting the 0.45 probability of AB in a ratio of nine to one gives 0.405 for ABA and 0.045 for ABB.](/assets/img/posts/2026-12-14-compression/fig-branch.svg){: width="920" height="516" }
 _Figure 23. The 90% and 10% shares apply within AB. Multiply each share by 0.45 to recover the width of its interval on the original ruler._
 
+Try the two logs again, but let each rule be wrong occasionally. Both ends know the same three alternatives in advance. The first assigns equal odds at every step. The second bets 90% on the opposite of the previous letter. The third bets 90% on the opposite of the letter **two places back**. Until the required letter exists, the odds are even. Each curve assumes that both ends have already agreed on that rule; no rule is fitted to the log.
+
+{% include interactive/article-lab.html id="compression-context" %}
+
+In `AABB`, the third letter is B. Both references are A, so both bets succeed. At the fourth letter the references disagree. The previous B suggests A, but the A two places back suggests B. Compare the costs of this one decision: $-\log_2 0.1\approx3.32$ versus $-\log_2 0.9\approx0.15$ bits. Flip one letter in the middle of a longer log. It changes the current bill and becomes evidence for a later prediction. More history only helps if the rule uses the right clue.
+
 ### 5.2 What is a clue worth?
 
 Suppose one coin toss chooses the first symbol and then the service alternates forever. Pick a position in advance and A and B are equally likely. Yet a million symbols take just the one bit that identifies the first. Charging a bit at every position would count the outcome of the same coin toss a million times.
@@ -676,7 +712,7 @@ _Figure 24. A fair toss chooses the first letter and the sequence then alternate
 
 Remember the line in Section 2 with exactly one platform change a day? The first departure has a 1% chance of a change. If the first 99 trains have all left from their usual platforms, the probability for the last train is 100%. If the change has already happened, it’s 0%. Either way, by the last departure the earlier reports have told us everything we need to know.
 
-Imagine filling the timetable one line at a time. Before the first departure we have no clues. By the second, both ends know the first report. By the third, both know the first two. **A symbol we have already sent becomes evidence for compressing the next one.** The evidence travels only once, so we add up just what is still new at each step.
+Now imagine the station office sending those reports one by one. By the time it encodes the second report, the board has already decoded the first. Both know whether the platform change is still to come. **They can use that shared history to predict the next report without sending the history again.** Each step adds only the uncertainty that remains.
 
 Longer contexts also create more cases to remember. Even with just A and B, a table indexed by the ten preceding letters needs $2^{10}=1{,}024$ rows. Even if 300 observations gave us 300 distinct histories, at least 724 rows would still be empty. An approach that writes down every possible history and counts its occurrences runs into trouble especially quickly with sentences.
 
@@ -718,7 +754,9 @@ P_{Y\mid x}\Vert P_Y\right).
 \end{aligned}
 $$
 
-The second line follows by expanding the two entropies and collecting terms with the same $x$. Each KL divergence measures the extra cost of using the overall table when we could have used the table for that particular context. We average that cost over the contexts. KL divergence is nonnegative, so when we know the true probabilities, using context can only help or leave us even on average. Things get trickier when we have to **estimate** those probabilities from a handful of examples per context. See A followed by B three times, rule out every other possibility, and the fourth A could give you a nasty surprise.
+Expand both entropies and group terms with the same $x$ to get the second line. Each KL divergence measures how much extra ideal code length we pay, on average in that context, for using the overall table instead. Since KL divergence is nonnegative, knowing the true conditional probabilities cannot increase the **average ideal code length**. That’s not a guarantee about the size of every file. In Section 4 even intervals of equal width could take different numbers of bits to specify.
+
+What if we have to **estimate** the probabilities? Suppose A has appeared three times, always followed by B. Assign zero probability to a second A and there will be no interval for it if the next pair is AA.
 
 </details>
 
@@ -771,7 +809,9 @@ Keeping the odds at fifty-fifty would have cost 3 bits. Updating the tally bring
 ![Three As raise the forecast for another A from one half to four fifths. The observed fourth letter B has probability one fifth.](/assets/img/posts/2026-12-14-compression/fig-d11.svg){: width="920" height="522" }
 _Figure 25c. Only the history on the left determines the widths in the middle. The symbol sent on the right first affects the following row._
 
-The receiver can make a tally mark as soon as it decodes each signal. If both ends do the same arithmetic, we never have to send the completed notebook. The order matters. **Predict first, send the actual outcome, then learn from it.** If we wait until we’ve seen that first A to give it a high probability, how is the receiver supposed to read it?
+The receiver can update the counts as soon as it decodes each signal. If both ends do the same arithmetic, we never have to send the counts. The order matters: **predict, encode and decode the actual symbol, then update**.
+
+Suppose the sender counts the first A *before* encoding it. The sender now assigns A the first $2/3$ of the ruler, but the receiver still gives it only the first $1/2$. Both would read 0.25 as A. At 0.6 the sender means A and the receiver reads B. They can disagree on the very first symbol.
 
 We can use this idea of **prequential coding** with a large model too. Send the first batch of data using a code both sides already know. Both sides train on that batch, use the resulting model to send the next one, then add the newly decoded data to the training set and train again. [Blier and Ollivier](https://arxiv.org/abs/1802.07044) used this approach to study how concisely neural networks can describe data. Two learners might end up equally good at prediction. If one spots a pattern after ten examples and the other needs ten thousand, the bill for sending the examples in between could be very different.
 
@@ -869,7 +909,7 @@ Even if K917 is a new service, a passenger can connect “Train K917” with “
 
 ## 6. A job for a language model
 
-In Korean, the endings attached to the numbers can tell us which platform the train is leaving **from** and which it is moving **to**. Earlier mentions of the same train might matter too. Writing a rule for every combination of such clues would be a formidable job. Let’s give the job of making probability tables to a **large language model (LLM)** trained on how passages of text continue.
+In the Korean notice `8번에서 9번으로` (“from platform 8 to platform 9”), the ending after the first number marks the **old** departure platform and the ending after the second marks the **new** one. Earlier mentions of the same train might matter too. Instead of writing a rule for every combination of clues, we can ask a **large language model (LLM)** trained on how text continues to supply the probabilities.
 
 ### 6.1 Why the answer “8” isn’t enough
 
@@ -965,7 +1005,7 @@ _Figure 31a. In this example at the third input, the last A has the largest raw 
 
 </details>
 
-In each row we can now read off the width the model left for the actual next symbol. Those four numbers are enough to score the model for training.
+The four targets in Figure 31 are A, B, A and C. To score the model, we need the probability it assigned to each target at that particular step. These are probabilities of the **next symbol**, not the attention weights that tell the model which earlier positions to use.
 
 ## 7. Training a compressor without writing a compressed file
 
@@ -1237,7 +1277,7 @@ Our plain repeat flag cost two bits for the second and third lines together. The
 
 {% include interactive/article-lab.html id="surprisal-tokens" %}
 
-Select **한국어** under **Announcement**, then press **First platform 8**. That takes you to the eighth token in the Korean text. Compare the cost of that one digit the first time around, after the model has read one complete announcement and after it’s read two. The bars show the cost of the digit. The totals cover the whole line. In the highlighted token, `␠` marks a space and `↵` a line break.
+With **한국어** selected, press **First number**. Each line has a **pair** of bars. They price 8 and 9 given exactly the same preceding text at that position. The totals count only the digit in the selected message. Keep 8 for now. By the third line, how much does the first 8 cost? In the highlighted token, `␠` marks a space and `↵` a line break.
 
 ### 8.2 Why the two 9s have different prices
 
@@ -1271,7 +1311,7 @@ _Figure 38a. Each step to the right halves the probability and adds one bit. A p
 
 </details>
 
-The platform number comes up twice in each announcement. If we change both 8s in the third copy to 9s, will the file grow by $2\times12.263$ bits? As soon as the receiver recovers the first 9, the context changes. The 9 in the first sentence may be an excellent clue to the 9 in the second. In the table we’ve only looked up the price of 9 at a single position, keeping the prefix exactly the same. For the file totals we kept every 8 in place.
+The platform number comes up twice in each announcement. If we change both 8s in the third copy to 9s, will the ideal code length increase by $2\times12.263$ bits? As soon as the receiver recovers the first 9, the context changes. The 9 in the first sentence may be an excellent clue to the 9 in the second. In the table we’ve only looked up the price of 9 at a single position, keeping the prefix exactly the same. The original totals above still refer to the unchanged announcements.
 
 So I left the first two copies alone, changed both 8s in the third to 9s, and sent the file again.
 
@@ -1284,6 +1324,8 @@ _Figure 39. The tallest bar marks the first 9. The second 9 costs so little that
 
 Changing the platform also nudged the combined cost of the other 32 tokens from 1.233 to 2.301 bits. The entire third announcement went from 1.235 to 14.761 bits. Changing both digits cost a total of **13.53 extra bits**. The first digit changed the price of the second. Here are the [code that encoded and decoded both files](/assets/data/compression/change.py) and [the two measurements, token by token](/assets/data/compression/change.json).
 
+In the [token experiment](#lab-surprisal-tokens), choose **Change both to 9** for line 3. Compare **First number** with **Second number**. By the second occurrence, the receiver has decoded the first 9 and can use it too. The cumulative cost rises sharply at the first 9 and barely moves at the second. The model weights have not changed. The text available to both sides has.
+
 On the first display, replacing the third line instead of repeating it added 912 bits. Here the model **put the correction to work as soon as it saw the first 9**. We could still use all the familiar parts of the announcement.
 
 ### 8.3 What arrived at the board in 31 and 33 bytes
@@ -1293,6 +1335,18 @@ The model’s probabilities gave a cost of 215.353 bits for the Korean file with
 Just as we did for `ABAC`, we picked a whole binary cell inside the final interval. Its address took 214 bits. Two zero bits at the end brought that up to 27 whole bytes. A four-byte header tells the receiver how many tokens to read and how many bits belong to the address. The total is **31 bytes**.
 
 Changing the third line stretched the address to 227 bits. Five zeros complete the last of 29 bytes, and the same size header brings us to **33 bytes**. That’s how an extra 13.53 ideal bits translated into two extra bytes on disk.
+
+| Korean file | 8, 8, 8 | 8, 8, 9 |
+|:---|---:|---:|
+| Model (bits) | 215.353 | 228.880 |
+| Integer grid (bits) | 213.274 | 226.800 |
+| Address (bits) | 214 | 227 |
+| Padding (bits) | 2 | 5 |
+| Header (bits) | 32 | 32 |
+| File (bytes) | **31** | **33** |
+{: .compression-table }
+
+The first two rows estimate the cost of the same text using two probability tables. Only the address, padding and header go on the wire. The extra $13+3=16$ bits account for both extra bytes.
 
 ![The two packets have four-byte headers followed by 27 or 29 bytes of address and padding.](/assets/img/posts/2026-12-14-compression/fig-83.svg){: width="920" height="582" }
 _Figure 40. Each cell holds one byte. From left to right, each packet contains a header, an address and zero padding. The address grew by 13 bits and the padding by three._
@@ -1352,7 +1406,7 @@ Take the first English token, `Train`. Its original cost was 28.714 bits. On a r
 
 For every byte in the original Korean file, the model’s ideal cost is $215.353/342\approx0.630$ bits. With the header and padding, we actually sent $31\times8/342\approx0.725$ bits per original byte. The first number tells us how well the model predicted the text. The second tells us what to put on the station’s bill.
 
-How close are these files to the [coin tosses in Section 3.4](#34-compressed-bits)? We know where to expect zeros at the end, and we wrote lengths into the header. I took the [two recorded packets](/assets/data/compression/change.json), stripped off the header and padding, and kept **only the binary addresses**.
+Return to the two Korean files: one announces platform 8 three times; the other switches to 9 in the third announcement. How close are their compressed bits to the [coin tosses in Section 3.4](#34-compressed-bits)? We know where to expect zeros at the end, and we wrote lengths into the header. I took the [two recorded packets](/assets/data/compression/change.json), stripped off the header and padding, and kept **only the binary addresses**.
 {: id="shared-address" }
 
 The 214-bit address contains 108 zeros and 106 ones. The 227-bit address has 115 zeros and 112 ones. Both look evenly balanced. Then I laid the addresses side by side. **Their first 210 bits agree exactly.**
@@ -1393,7 +1447,7 @@ That puts us 1,315 slots inside the interval for 9. The board reads 9. Nobody se
 
 The model drew the same ruler for both boards, with 8 the clear favourite. **The bits from the station office located the point on that ruler.** The first difference at bit 211 does not make that bit a platform number. The board needs the context it has already decoded to interpret the address.
 
-The two boards now feed different digits to their models. One has seen 8 and the other 9. **From the very next token their probability tables can differ.** This is where the first 9 starts to change the prediction of the second. The [decoder replay](/assets/data/compression/replay.py) records both the model’s favourite ID and the ID selected by the decoder. Here are the [measured boundaries and positions for the two packets](/assets/data/compression/replay.json).
+The two boards now feed different digits to their models. One has seen 8 and the other 9. **In this experiment, the model assigned different probabilities to the very next token.** This is where the first 9 starts to change the prediction of the second. The [decoder replay](/assets/data/compression/replay.py) records both the model’s favourite ID and the ID selected by the decoder. Here are the [measured boundaries and positions for the two packets](/assets/data/compression/replay.json).
 
 The table alone can’t tell us whether it’s cheaper to install a language model than to use `zlib`. A `zlib` stream needs a decompressor. The 31-byte file needs a model, a tokenizer and numerical rules that give both ends identical intervals. If a new station has none of them, it has to pay that cost before it can read the first announcement.
 
@@ -1417,7 +1471,7 @@ _Figure 43a. The rising line adds 79 bytes saved per file. It crosses the assume
 
 </details>
 
-You can inspect the [code](/assets/data/compression/measure.py), the [token costs and packets](/assets/data/compression/trace.json) and the [instructions for reproducing the run](/assets/data/compression/README.txt). The chart above reads the recorded costs, so your browser never needs to download the model.
+The experiment in Section 8.1 reads two sets of measurements: [the repeated announcements](/assets/data/compression/trace.json) and [the run with a platform change](/assets/data/compression/change.json). No model download is needed in the browser. To reproduce the measurements, see the [baseline code](/assets/data/compression/measure.py), the [platform change experiment](/assets/data/compression/change.py) and the [setup instructions](/assets/data/compression/README.txt).
 
 <details markdown="1">
 <summary>Numerical precision and conditions for reproducing the packets</summary>
@@ -1480,7 +1534,7 @@ A station announcer could easily fit the news into one sentence. Set **Current p
 
 Train K742’s departure platform has changed from 8 to 9. Train K742’s current departure platform is □.
 
-Now the model gives **72.30% to 8 and 16.13% to 9**. When we changed the wording to say that the train had moved from 9 to 8, the model again favoured the old platform, this time 9. In both directions the wrong digit was about 2.16 bits cheaper to send.
+Now the model gives **72.30% to 8 and 16.13% to 9**. Reverse the change, from platform 9 to platform 8, and the model again favours the old number, this time 9. In both directions the wrong digit has an ideal code length about 2.16 bits shorter than the right one.
 
 | Change | Old first | Current first | One sentence |
 |:---|---:|---:|---:|
@@ -1488,7 +1542,7 @@ Now the model gives **72.30% to 8 and 16.13% to 9**. When we changed the wording
 | 9 → 8 | +1.80 | +0.72 | −2.16 |
 {: .compression-table }
 
-Each entry is **the cost of the old number minus the cost of the current number**, in bits. A positive value means the current number got the wider interval. A negative value means the old one did. A rule that always picks the most recent platform number can’t account for what happened when we swapped the two sentences. The one-sentence results also show how easily the model can lose track of which number is current.
+Each entry is **the ideal code length of the old digit minus that of the current digit**, in bits. A positive value means the current number got the wider interval. A negative value means the old one did. A rule that always picks the most recent platform number can’t account for what happened when we swapped the two sentences. In both versions phrased as a change “from ... to ...”, the model favoured the old number. Several clues changed along with the sentence count.
 
 Both rows give −2.16 bits because in each one-sentence example the old digit’s logit exceeded the current digit’s by exactly 1.5 nats. All six logit gaps measured in bfloat16 were multiples of 0.125 nats (about 0.18 bits). Agreement to two decimal places here gives little reason to expect a symmetric response to other changes.
 
@@ -1501,7 +1555,7 @@ These two tests need different answer keys. For compression we open the two pack
 
 ### 9.3 The two digits that matter to the passenger
 
-After “the platform has changed from 8 to 9”, writing 8 would save about 2.16 bits under this model. We could hardly send passengers to platform 8 for the sake of that saving.
+That 2.16-bit difference is for a single blank after a one-sentence notice, not a difference in file sizes. The model finds 8 more predictable than 9. A passenger following that prediction would be waiting at the wrong platform.
 
 Suppose most of each announcement is a familiar greeting, while a platform change comes along once in ten thousand announcements. A small improvement on the greeting could pay for a spectacular mistake on the crucial number and still bring down the average loss. That average is small consolation to someone who missed the train.
 
@@ -1510,9 +1564,9 @@ If everybody already knows the train leaves from platform 9, the news may carry 
 ![After the change, passengers for K742 must walk from platform 8 to platform 9.](/assets/img/posts/2026-12-14-compression/fig-93.svg){: width="920" height="590" }
 _Figure 48. One changed digit sends the passenger across the station. How predictable that digit was tells us little about how much it matters._
 
-Back to the passenger waiting for the third announcement. Open the 31-byte file and you can board the train right where you put down your bag. Open the 33-byte file and you need to pick it up and walk to platform 9. Even a model that gave that first 9 just two chances in ten thousand could help deliver it. The sender knew what had happened, and enough bits reached the board to correct the prediction.
+What happened to the passenger who put down a bag at platform 8? In the 31-byte file the third announcement still says 8. In the 33-byte file it says 9. The model gave the first 9 only about two chances in ten thousand. Yet the board displayed it correctly: the station office sent a binary address inside the tiny interval the model had reserved for 9.
 
-Better predictions take the repetition out of the transmission. The news still has to get from the station office to the board. For that passenger, the news was that a sentence heard twice already had just changed.
+A good prediction lets us spend fewer bits on a familiar sentence. But only the station office knew that the platform had changed. **Lossless compression reduces the number of bits we need to send, not what the passenger gets to learn.**
 
 ## References
 

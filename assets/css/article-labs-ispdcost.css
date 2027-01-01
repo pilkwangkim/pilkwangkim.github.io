@@ -1,0 +1,115 @@
+/* Labels stay in HTML so the 50 endpoint marks can share a scale at phone width. */
+.ispd-cost {
+  --ic-blue: #236798;
+  --ic-loss: #b83832;
+  --ic-gold: #bd771d;
+  --ic-route: #79609d;
+  --ic-track: #dae2e8;
+  --ic-surface: var(--card-bg, var(--main-bg, white));
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+html[data-bs-theme="dark"] .ispd-cost {
+  --ic-blue: #84c7f1;
+  --ic-loss: #ffa294;
+  --ic-gold: #edb455;
+  --ic-route: #cab2f6;
+  --ic-track: #3a444e;
+}
+.ispd-cost :is(.al-control-label, .al-button, .al-reset, .al-model summary, .al-model p) {
+  font-size: .8rem;
+}
+.ispd-cost .al-control-value { color: inherit; font-weight: 700; }
+.ispd-cost .al-button { min-height: 2.2rem; padding: .25rem; }
+.ispd-cost .al-button[aria-pressed="true"] {
+  border-color: var(--ic-blue);
+  background-color: color-mix(in srgb, var(--ic-blue) 9%, transparent);
+  color: var(--ic-blue);
+  font-weight: 700;
+}
+.ispd-cost .al-metrics dt { font-size: .76rem; }
+.ispd-cost .al-metrics dd { font-size: .9rem; }
+.ispd-cost .al-view { gap: .65rem; }
+.ispd-cost .al-status {
+  border-inline-start: 3px solid var(--ic-blue);
+  color: inherit;
+  font-size: .85rem;
+  padding: .12rem .7rem;
+  margin: .8rem 0 .3rem;
+}
+.ispd-cost svg { display: block; min-width: 0; overflow: visible; }
+.ic-blue { fill: var(--ic-blue); }
+.ic-track { fill: var(--ic-track); }
+.ic-loss { fill: var(--ic-loss); }
+.ic-gold { fill: var(--ic-gold); }
+.ic-route { fill: var(--ic-route); }
+.ic-dot { fill: currentColor; }
+.ic-threshold, .ic-zero { stroke: currentColor; stroke-width: 2; }
+.ic-threshold { stroke-dasharray: 4 3; }
+.ic-underlay { stroke: var(--ic-surface); stroke-width: 4; }
+.ic-spare { stroke: currentColor; stroke-width: 2; stroke-dasharray: 2 2; }
+
+.ic-heading, .ic-key, .ic-ticks, .ic-totals {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .2rem .6rem;
+}
+.ic-heading { font-size: .88rem; font-weight: 600; }
+.ic-heading strong { white-space: nowrap; }
+.ic-panel { border-top: 1px solid var(--al-line); padding-top: .55rem; }
+.ic-key, .ic-totals { font-size: .8rem; }
+.ic-key { justify-content: flex-start; gap: .25rem .8rem; }
+.ic-key span { display: inline-flex; align-items: center; gap: .3rem; }
+.ic-key span::before { content: ""; width: .72rem; height: .58rem; flex: none; }
+.ic-key .ic-remaining::before { background: var(--ic-blue); }
+.ic-key .ic-excess::before { background: var(--ic-loss); }
+.ic-key .ic-relief::before { background: var(--ic-track); }
+.ic-key .ic-amber::before { background: var(--ic-gold); }
+.ic-key .ic-routing::before { background: var(--ic-route); }
+.ic-key .ic-limit::before { width: 2px; height: .8rem; background: currentColor; }
+.ic-explain { font-size: .8rem; }
+.ic-scale { margin-bottom: .5rem; }
+.ic-ticks { gap: 0; flex-wrap: nowrap; color: var(--al-muted); font-size: .76rem; }
+.ic-ticks span { width: 0; display: flex; justify-content: center; white-space: nowrap; }
+.ic-ticks span:first-child { justify-content: flex-start; }
+.ic-ticks span:last-child { justify-content: flex-end; }
+
+.ic-hold { display: grid; grid-template-columns: 1.7rem minmax(0,1fr); }
+.ic-vertical { position: relative; color: var(--al-muted); font-size: .74rem; }
+.ic-vertical span { position: absolute; right: .4rem; transform: translateY(-50%); }
+.ic-endpoints { text-align: center; font-size: .77rem; grid-column: 2; }
+.ic-index { position: relative; height: 1.14rem; color: var(--al-muted); }
+.ic-index span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.ic-index span:last-child { transform: translateX(-80%); }
+.ic-row {
+  display: grid;
+  grid-template-columns: 1.3rem 2rem minmax(0,1fr) 2.1rem;
+  align-items: center;
+  gap: .55rem;
+  text-align: right;
+}
+.ic-row > :last-child { text-align: left; }
+.ic-worst { font-weight: 700; color: var(--ic-loss); }
+.ic-totals { color: var(--ic-blue); font-weight: 600; margin-top: .22rem; }
+.ic-equation { margin-top: .22rem; font-size: .8rem; font-variant-numeric: tabular-nums; }
+
+@container articlelab (min-width:520px) {
+  .ispd-cost .al-controls { gap: .4rem; }
+  .ispd-cost .al-metrics > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .12rem .25rem; align-items: baseline; }
+}
+@container articlelab (max-width:519.98px) {
+  .ispd-cost .al-controls { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .35rem .6rem; }
+  .ispd-cost[data-article-lab="ispd-edit-rank"] .al-controls {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    column-gap: .32rem;
+  }
+  .ispd-cost[data-article-lab="ispd-edit-rank"] [data-ispd-preset] { padding-inline: .1rem; }
+  .ispd-cost .al-control:first-of-type:nth-last-of-type(2),
+  .ispd-cost .al-button[data-ispd-preset="route"] { grid-column: 1 / -1; }
+  .ispd-cost .al-control { display: flex; flex-direction: column; justify-content: space-between; }
+  .ispd-cost .al-metrics dt { font-size: .73rem; }
+  .ispd-cost .al-metrics dd { font-size: .83rem; }
+  .ispd-cost[data-article-lab="ispd-runtime"] .al-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

@@ -72,7 +72,7 @@
           <g data-negf-chart><text x="320" y="110" text-anchor="middle" class="negf-placeholder">{% if negf_ko %}계산 중…{% else %}Calculating…{% endif %}</text></g>
         </svg>
         <div class="negf-resonances" data-negf-resonances aria-label="{% if negf_ko %}Resonance 에너지 (eV){% else %}Resonance energies (eV){% endif %}" role="group"></div>
-        <p class="negf-chart-hint">{% if negf_ko %}그래프나 resonance 에너지 버튼을 눌러 T(E)를 확인하세요.{% else %}Select the curve or a resonance energy to inspect transmission.{% endif %}</p>
+        <p class="negf-chart-hint" data-negf-precision-note>{% if negf_ko %}그래프를 눌러 입사 에너지를 바꿔 보세요. Slider는 100 µeV씩 움직이지만, 위 버튼을 누르면 눈금 사이에 있는 peak의 중심 에너지(eV)도 정확히 선택할 수 있습니다.{% else %}Tap the graph to move the probe. The slider moves in 100 µeV steps, but each button selects the calculated peak energy (eV), even between steps.{% endif %}</p>
       </figure>
       <figure class="negf-plot" data-negf-width-panel>
         <figcaption class="negf-plot-heading">
@@ -88,7 +88,27 @@
           <span><i class="negf-key negf-key-current"></i>{% if negf_ko %}현재 설정{% else %}Current{% endif %}</span>
           <span><i class="negf-key negf-key-reference"></i>{% if negf_ko %}초기 설정{% else %}Default{% endif %}</span>
         </div>
-        <p class="negf-chart-hint" data-negf-width-note>{% if negf_ko %}폭만 비교하도록 각 peak 중심을 0에 맞췄습니다. 실제 peak 에너지는 위 transmission 그래프에서 확인하세요.{% else %}Centers are aligned only to compare widths. The full transmission plot above retains their actual energies.{% endif %}</p>
+        <div class="negf-fine" data-negf-fine hidden>
+          <p class="negf-chart-hint">{% if negf_ko %}폭을 비교할 수 있도록 두 곡선 모두 첫 peak의 중심을 ΔE = 0에 맞췄습니다.{% else %}Each curve has its own first peak at ΔE = 0 so you can compare widths directly.{% endif %}</p>
+          <div class="negf-control">
+            <div class="negf-control-label">
+              <label for="negf-detuning">{% if negf_ko %}첫 peak에서 ΔE만큼 이동{% else %}Offset from first peak{% endif %}</label>
+              <output for="negf-detuning" data-negf-offset-value></output>
+            </div>
+            <input id="negf-detuning" data-negf-offset disabled type="range" min="-500" max="500" step="0.1" value="0" aria-describedby="negf-fine-note">
+          </div>
+          <div class="negf-fine-actions">
+            <button class="negf-scenario" data-negf-minus disabled type="button">−0.1 µeV</button>
+            <button class="negf-scenario" data-negf-center disabled type="button">ΔE = 0</button>
+            <button class="negf-scenario" data-negf-plus disabled type="button">+0.1 µeV</button>
+          </div>
+          <div class="negf-fine-readout" aria-live="polite">
+            <span data-negf-fine-energy></span>
+            <strong data-negf-fine-transmission></strong>
+          </div>
+          <p class="negf-chart-hint" id="negf-fine-note" data-negf-fine-note></p>
+        </div>
+        <p class="negf-chart-hint" data-negf-width-note>{% if negf_ko %}폭을 비교하기 위해 각 peak의 중심을 0에 맞췄습니다.{% else %}The centers are aligned to compare widths.{% endif %}</p>
       </figure>
     </div>
   </div>

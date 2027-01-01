@@ -103,6 +103,7 @@ function mount(id, ko = false) {
   const ctx = { root: new Element(), ui: new Element(), view: new Element(), metrics: new Element(), status: new Element(), ko,
     text: (en, korean) => ko ? korean : en, format: (v, digits = 4) => String(Number(v.toFixed(digits))),
     el: (tag, attrs, children) => new Element(tag, attrs, children),
+    button: (en, korean, fn) => { const b = new Element('button', {}, ctx.text(en, korean)); b.addEventListener('click', fn); ctx.ui.append(b); return b; },
     metric: () => { const output = new Element('output'); metrics.push(output); return output; },
     control: (_en, _ko, config) => { const el = new Element(config.type === 'select' ? 'select' : 'input'); el.config = config; el.value = config.value; el.checked = config.type === 'checkbox' && Boolean(config.value); fields.push(el); defaults.push({ value: el.value, checked: el.checked }); return el; },
     plot: spec => {
@@ -130,15 +131,36 @@ for (const id of factories.keys()) for (const ko of [false, true]) {
     for (const value of values) { if (config.type === 'checkbox') field.checked = value; else field.value = value; lab.render(); assert.ok(lab.ctx.view.children.length); lifecycle++; }
     lab.reset(); assert.equal(lab.snapshot(), initial); lifecycle++;
   }
+  if (id === 'drude-step') {
+    for (const [index, button] of lab.ctx.ui.allButtons().entries()) {
+      button.click(); roundTrip(lab, id, ko);
+      const [full, zoom] = lab.ctx.view.children.slice(0, 2).map(c => c.attrs.spec);
+      close(full.markers[0].x, .1); close(zoom.markers[0].x, .1);
+      close(Number(lab.metrics[3].textContent), index ? 5.544 : 8.906, 1e-4);
+      if (index) assert.match(lab.ctx.status.textContent, /39\.3%.*63\.2%/);
+      close(zoom.series[1].points[75][1], 8.90639005 / 10, 1e-7);
+      if (index) { close(zoom.markers[1].y, 8.90639005 / 10, 1e-7); assert.ok(zoom.markers[1].y > zoom.markers[0].y); }
+    }
+    assert.equal(lab.ctx.ui.allButtons().length, 2);
+    // Only the dashed reference exceeds the view. Neither curve should
+    // acquire a fictitious plateau at the clipping boundary.
+    lab.state.write({ n: 10, mass: 2, tau: 10, field: -2000, time: 2, view: 3 });
+    assert.ok(lab.ctx.status.textContent.includes(ko ? '범위 밖' : 'outside'));
+    lab.state.write({ n: 10, mass: 2, tau: 10, field: 0, time: 2, view: 3 });
+    assert.doesNotMatch(lab.ctx.status.textContent, /%|NaN|Infinity/);
+  }
   if (id === 'drude-step') for (const n of [.1, 10]) for (const mass of [.1, 2]) for (const tau of [10, 500]) for (const field of [-2000, 0, 2000]) for (const time of [0, 6]) for (const view of [3, 30, 300]) {
     assert.equal(lab.state.write({ n, mass, tau, field, time, view }), true); check(Number(lab.metrics[0].textContent) > 0 && Number(lab.metrics[1].textContent) > 0); roundTrip(lab, id, ko);
     const spec = lab.ctx.view.children[0].attrs.spec, scale = 1e6;
     const expected = m.stepResponse({ density: n * 1e23, massRatio: mass, tauFs: tau, field, s: time });
     assert.deepEqual(JSON.parse(JSON.stringify(spec.x)), [0, 3]); assert.deepEqual(JSON.parse(JSON.stringify(spec.y)), [-view, view]);
     const outside = Math.abs(expected.steadyCurrentDensity) > view * scale;
-    assert.equal(spec.series.length, outside ? 2 : 3);
+    assert.equal(spec.series.length, 3);
     assert.deepEqual(JSON.parse(JSON.stringify(spec.series.at(-1).points)),[[time*tau/1000,-view],[time*tau/1000,view]]);
-    if (!outside) close(spec.series[1].points[0][1] * scale, expected.steadyCurrentDensity, 1e-7);
+    for (const [ps, value] of spec.series[1].points) {
+      const baseline = m.stepResponse({ density: n * 1e23, massRatio: .2, tauFs: 100, field, s: ps * 10 });
+      close(value * scale, baseline.currentDensity, 1e-7);
+    }
     const markerOutside = Math.abs(expected.currentDensity) > view * scale;
     close(spec.markers[0].y * scale, markerOutside ? Math.sign(expected.currentDensity) * view * scale : expected.currentDensity, 1e-7);
     if (markerOutside) assert.ok(spec.markers[0].label.length > 0);
@@ -175,11 +197,26 @@ for (const id of factories.keys()) for (const ko of [false, true]) {
     if (mode === 'isotropic') assert.equal(lab.metrics[0].textContent, '1'); if (mode === 'reverse') assert.equal(lab.metrics[0].textContent, '0.5');
     roundTrip(lab, id, ko); lifecycle++;
   }
+  if (id === 'drude-charge') {
+    for (const [i, b] of lab.ctx.ui.allButtons().entries()) {
+      b.click(); assert.equal(lab.state.read().omega, [.2, .5, 1.2][i]); roundTrip(lab, id, ko);
+    }
+    assert.equal(lab.ctx.ui.allButtons().length, 3);
+  }
   if (id === 'drude-charge') for (const omega of [.1, .45, .5, .55, 1, 3]) for (const time of [0, .1, 2, 12]) {
     assert.equal(lab.state.write({ omega, time }), true); roundTrip(lab, id, ko);
     assert.equal(lab.metrics[3].textContent, omega > .5 ? Math.sqrt(omega ** 2 - .25).toFixed(4) : '-');
     assert.equal(lab.metrics[4].textContent, (.009473765728943724 / omega).toFixed(4));
-    const charts=lab.ctx.view.children.slice(0,4).map(e=>e.attrs.spec), u=m.chargeUnits(omega), p=m.chargeMode(time,omega);
+    const charts=lab.ctx.view.children.slice(1,5).map(e=>e.attrs.spec), u=m.chargeUnits(omega), p=m.chargeMode(time,omega);
+    const normalized = lab.ctx.view.children[0].attrs.spec;
+    close(normalized.markers[0].x,time/10); close(normalized.markers[0].y,p.a);
+    normalized.series[0].points.forEach(([ps,a]) => close(a,m.chargeMode(ps*10,omega).a));
+    assert.equal(normalized.series.length, omega > .5 ? 3 : 2);
+    if (omega > .5) {
+      const crossing = normalized.series[2].points[0][0];
+      close(m.chargeMode(crossing * 10, omega).a, 0, 1e-9);
+      assert.ok(m.chargeMode(crossing * 10 - .001, omega).a > 0 && m.chargeMode(crossing * 10 + .001, omega).a < 0);
+    }
     assert.deepEqual(JSON.parse(JSON.stringify(charts.map(c=>[c.x,c.y]))),[[[0,1.2],[-3.5,3.5]],[[0,10],[-3.5,3.5]],[[0,10],[-1,1]],[[0,10],[-3,3]]]);
     close(charts[0].markers[0].x,time/10); close(charts[0].markers[0].y,u.initialAmplitude/1e20*p.a);
     charts[1].series[0].points.forEach(([x,y])=>close(y,u.initialAmplitude/1e20*p.a*Math.cos(2*Math.PI*x/10)));
@@ -189,6 +226,12 @@ for (const id of factories.keys()) for (const ko of [false, true]) {
   if (id === 'drude-quiz') {
     for (let question = 0; question < 5; question++) for (let selected = -1; selected < 3; selected++) {
       assert.equal(lab.state.write({ question, selected }), true); assert.equal(lab.ctx.view.allButtons().length, 3); roundTrip(lab, id, ko);
+      if (question === 1 || question === 4) {
+        const spec = lab.ctx.view.children[0].attrs.spec;
+        assert.ok(spec.yLabel.includes('ε″(k)/ε″(0)'));
+        assert.equal(spec.series[1].label, 'ε″(k)/ε″(0)');
+        spec.series[1].points.forEach(([x, y]) => close(y, Math.cos(Math.PI * x)));
+      }
       if (selected >= 0) { lab.ctx.view.allButtons()[selected].click(); assert.equal(lab.state.read().selected, selected); lifecycle++; }
     }
     lab.state.write({ question: 0, selected: 1 }); lab.fields[0].value = '1'; lab.render(); assert.equal(lab.state.read().selected, -1); lifecycle++;

@@ -5,6 +5,7 @@ categories: [Physics, Quantum Transport]
 tags: [quantum-transport, physics, green-functions, kaggle, landauer, negf, open-quantum-systems, python, resonant-tunneling, self-energy, tight-binding]
 math: true
 interactive: negf-barrier
+interactive_labs: [negf, negfndr]
 pin: false
 topic: quantum-transport
 lang: ko
@@ -22,7 +23,9 @@ image:
 - 소스 notebook: [negf_from_scratch.ipynb](https://github.com/pilkwangkim/Physics/blob/master/negf_from_scratch.ipynb)
 - 영문판: [From Closed to Open Quantum Transport with NEGF: A Derivation from Scratch]({{ site.baseurl }}/posts/From-Closed-to-Open-Quantum-Transport-with-NEGF/)
 
-고립된 device의 Hamiltonian을 대각화하면 허용된 에너지와 각 에너지에 해당하는 eigenstate를 구할 수 있습니다. 그런데 contact를 연결하면 어떤 state가 얼마나 채워질까요? Device를 벗어난 wave는 어디로 갈까요? 고립된 계의 해만으로는 두 질문에 답할 수 없습니다. 양쪽에 reservoir를 연결하면 electron이 계속 들어옵니다. Device를 통과한 electron은 계산 영역 끝의 인위적인 경계에 부딪혀 되돌아오지 않고 빠져나갑니다.
+양 끝이 막힌 짧은 wire에서는 standing wave가 생깁니다. 이번에는 양 끝에 **lead**라고 부르는 긴 도선을 연결합니다. 왼쪽에서 들어온 electron은 도중에 barrier를 만나면 반사될 수도 있고, barrier를 통과해 오른쪽으로 빠져나갈 수도 있습니다. 왼쪽에서 들어온 electron 중 몇 퍼센트가 오른쪽까지 도달할까요? 오른쪽에서도 electron이 들어온다면 양쪽의 기여를 모두 합쳤을 때 전류는 얼마나 흐를까요?
+
+첫 번째 질문에 답하려면 electron이 wire를 어떻게 통과하는지 알아야 합니다. 두 번째 질문에는 양쪽에서 어떤 에너지의 electron이 얼마나 들어오는지도 알아야 합니다. 이 분포를 정하는 곳이 양 끝에 연결된 reservoir입니다. 고립된 wire의 Hamiltonian을 대각화하는 것만으로는 두 질문에 답할 수 없습니다.
 
 > Lead가 무한히 길어도 임의의 absorbing boundary condition을 가정하지 않고, 유한한 행렬만으로 이 문제를 정확히 풀 수 있을까요?
 
@@ -51,11 +54,11 @@ image:
   <img src="{{ site.baseurl }}/assets/img/posts/2026-07-22-negf-from-scratch/fig-00-negf-workflow-mobile.svg" alt="NEGF 계산 흐름도의 세로 배치. Device와 lead 정보를 결합해 spectrum과 transmission을 계산하고, 각 reservoir의 occupation을 반영해 density와 current를 구합니다." width="1000" height="3856">
 </div>
 
-*계산 흐름도.* Device Hamiltonian과 lead self-energy로 spectrum과 transmission을 계산합니다. Reservoir의 chemical potential과 온도로 각 state의 occupation을 정합니다. Contact별 $A_\alpha$에 $f_\alpha$를 곱해 더하면 $G^n$을 얻고, 여기서 density와 bond current를 구합니다. $T(E)$에 $f_L-f_R$를 곱해 적분하면 Landauer current를 얻습니다. $\alpha=L,R$이며 그림의 식들은 coherent contact continuum에서 $\eta\to0^+$ 극한을 취한 관계입니다.
+*계산 흐름도.* Device Hamiltonian과 lead self-energy로 spectrum과 transmission을 계산합니다. 각 reservoir의 chemical potential과 온도는 그쪽에서 입사하는 state의 occupation을 정합니다. Contact별 $A_\alpha$에 $f_\alpha$를 곱해 더하면 $G^n$을 얻고, 여기서 density와 bond current를 구합니다. $T(E)$에 $f_L-f_R$를 곱해 적분하면 Landauer current를 얻습니다. $\alpha=L,R$이며 그림의 식들은 coherent contact continuum에서 $\eta\to0^+$ 극한을 취한 관계입니다.
 
 Lead와 reservoir는 역할이 다릅니다.
 
-1. **Lead**는 phase coherence가 유지되는 semi-infinite quantum system입니다. Lead Hamiltonian으로 propagating mode를 구하고, retarded solution에는 outgoing-wave boundary condition을 적용합니다.
+1. **Lead**는 device 끝에서 한쪽으로 무한히 이어지는 도선입니다. 어떤 wave가 전파될 수 있는지는 lead Hamiltonian에 따라 달라집니다. Device에 source를 두면 그곳에서 멀어지는 방향으로 진행하거나 감쇠하는 해를 선택합니다. 이것이 retarded boundary condition입니다.
 2. **Reservoir**는 thermal equilibrium을 유지하는 큰 electron 집단입니다. Chemical potential보다 에너지가 낮은 state는 대체로 차 있고, 높은 state는 대체로 비어 있습니다. 온도가 높아질수록 두 영역 사이에서 occupation이 완만하게 변합니다. Device를 떠난 electron은 충분히 멀리 떨어진 reservoir에서 equilibrium에 도달하고, device로 들어오는 electron의 분포는 일정하게 유지된다고 가정합니다.
 3. 실제 **contact**는 두 기능을 함께 맡습니다. NEGF에서는 retarded self-energy로 electron이 lead를 따라 전파하고 device를 빠져나가는 효과를 반영합니다. Reservoir에서 들어오는 state의 occupation은 Fermi function으로 따로 지정합니다.
 
@@ -78,7 +81,7 @@ $E+i\eta$의 작은 양수 $\eta$는 retarded response에 필요한 outgoing bou
 - $T(E)$: incident flux 가운데 반대편 lead까지 전달되는 비율
 - $I$: transmission에 양쪽 reservoir의 occupation 차이를 곱하고 에너지에 대해 적분해 구하는 net current
 
-대소문자도 구분해야 합니다. $\Gamma_\alpha$는 device subspace에 작용하는 행렬입니다. 이 single-channel model에서는 0이 아닌 원소가 끝점에 하나뿐이며, 그 값을 $\gamma_\alpha$로 씁니다. $T(E)$는 언제나 transmission을 뜻합니다. Reservoir의 온도는 $T_\alpha$, 그에 해당하는 에너지 척도는 $k_BT_\alpha$로 적습니다.
+$\Gamma_\alpha$는 device에 작용하는 행렬이고, $\gamma_\alpha$는 lead와 맞닿은 끝점의 diagonal element입니다. 이 single-channel model에서는 나머지 원소가 모두 0입니다. Lead의 band 밖에서는 $\gamma_\alpha$도 0이 됩니다. $T(E)$는 transmission, $T_\alpha$는 reservoir의 온도, $k_BT_\alpha$는 그 온도에 해당하는 에너지 척도입니다.
 
 ---
 
@@ -99,30 +102,34 @@ $x_j=ja$에 grid point를 놓고 2차 미분을 central finite difference로 바
 $$
 \left.\frac{d^2\psi}{dx^2}\right\rvert_{x_j}
 \approx
-\frac{\psi_{j+1}-2\psi_j+\psi_{j-1}}{a^2}
+\frac{\psi(x_{j+1})-2\psi(x_j)+\psi(x_{j-1})}{a^2}.
 $$
 
-이제 양의 kinetic energy 척도
+이웃 site 사이의 coupling 크기를 정하는 에너지 척도는 다음과 같습니다.
 
 $$
 t_0\equiv\frac{\hbar^2}{2m^*a^2}
 $$
 
-를 정의하면 각 grid point에서
+$U_j=U(x_j)$로 쓰고, 각 grid point의 wavefunction에 같은 정규화 상수를 곱한 값을 $\psi_j$로 두면 다음 식을 얻습니다.
 
 $$
--t_0\psi_{j-1}+(2t_0+U_j)\psi_j-t_0\psi_{j+1}=E\psi_j
+\begin{aligned}
+&-t_0\psi_{j-1}+(2t_0+U_j)\psi_j\\[2pt]
+&\quad -t_0\psi_{j+1}=E\psi_j.
+\end{aligned}
 \tag{1}
 $$
 
-를 얻습니다. 식의 형태는 nearest-neighbor tight-binding model과 같습니다. 다만 여기서 $t_0$는 경험적으로 정한 hopping parameter가 아닙니다. Continuum kinetic-energy operator를 finite difference로 근사하면서 이웃 site 사이의 coupling으로 나타난 값입니다.
+식 (1)은 nearest-neighbor tight-binding model과 같은 형태입니다. 여기서 $t_0$는 경험적으로 정한 hopping parameter가 아닙니다. Continuum의 kinetic energy를 finite difference로 근사하면 이웃 site 사이의 coupling이 자연스럽게 $-t_0$로 정해집니다.
 
 Site basis에서 Hamiltonian의 matrix element는 다음과 같습니다.
 
 $$
-H_{jj}=2t_0+U_j,
-\qquad
+\begin{gathered}
+H_{jj}=2t_0+U_j,\\[2pt]
 H_{j,j+1}=H_{j+1,j}=-t_0
+\end{gathered}
 $$
 
 Site state가 orthonormal basis를 이룬다고 가정합니다. 즉 $\langle i\vert j\rangle=\delta_{ij}$이며, $\delta_{ij}$는 $i=j$이면 1, 다르면 0입니다. 이 basis에서 $U_j=U(x_j)$이고 $\psi_j=\langle j\vert\psi\rangle$입니다. 공간 적분으로 정규화한 continuum wavefunction과의 관계는 다음과 같습니다.
@@ -135,7 +142,7 @@ $$
 \end{gathered}
 $$
 
-상수 $\sqrt a$는 식 (1)의 양변에서 상쇄되지만 density를 해석할 때에는 중요합니다. Site occupation은 grid cell 하나에 들어 있는 electron 수입니다. 단위 길이당 electron 수를 구하려면 cell의 길이도 알아야 하지요.
+상수 $\sqrt a$는 식 (1)의 양변에서 상쇄됩니다. 하지만 확률을 구하려고 절댓값을 제곱하면 길이 $a$가 곱해집니다. 따라서 site 하나의 occupation은 길이가 $a$인 구간에 들어 있는 평균 electron 수입니다. 단위 길이당 electron 수를 구하려면 이 값을 $a$로 나눕니다.
 
 여기서 $U_j$와 $H_{jj}$를 구분해야 합니다. Potential energy는 $U_j$이고, Hamiltonian의 diagonal element에는 kinetic-energy operator를 이산화하면서 생기는 $2t_0$도 들어갑니다.
 
@@ -161,7 +168,7 @@ def device_hamiltonian(N, t0, U):
     return H
 ```
 
-배열의 dtype을 complex로 지정해도 이 closed-system Hamiltonian은 여전히 Hermitian입니다. 나중에 complex self-energy를 더할 때 dtype을 바꾸지 않아도 되도록 complex array로 만든 것뿐입니다.
+배열의 dtype을 complex로 지정해도 이 closed-system Hamiltonian은 여전히 Hermitian입니다. 나중에 complex self-energy를 더할 때도 같은 dtype을 쓸 수 있습니다.
 
 Grid 간격 $a$를 바꾸면 finite-difference Hamiltonian도 달라집니다. $t_0\propto a^{-2}$이므로 $a$에 따라 lattice bandwidth와 $U/t_0$ 같은 dimensionless ratio가 바뀝니다. 여기서 $a$는 continuum model을 근사하기 위한 grid 간격이며, 실제 material의 lattice constant와는 구분해야 합니다.
 
@@ -178,8 +185,10 @@ $$
 를 넣으면 다음 dispersion relation을 얻습니다.
 
 $$
-E(k)=2t_0-t_0e^{ika}-t_0e^{-ika}
-=2t_0(1-\cos ka)
+\begin{aligned}
+E(k)&=2t_0-t_0e^{ika}-t_0e^{-ika}\\[2pt]
+&=2t_0(1-\cos ka).
+\end{aligned}
 \tag{2}
 $$
 
@@ -218,13 +227,14 @@ $$
 \psi_0=\psi_{N+1}=0
 $$
 
-라는 hard-wall boundary condition을 적용합니다. 즉 wavefunction은 양쪽 경계에서 0입니다. 이때 허용되는 mode와 energy level은 다음과 같습니다.
+라는 hard-wall boundary condition을 적용합니다. 왼쪽 벽에서 wavefunction이 0이 되려면 반대 방향으로 진행하는 두 wave가 그 자리에서 서로 상쇄되어야 합니다. 두 wave를 이렇게 겹치면 $\sin(kja)$에 비례하는 standing wave가 생깁니다. 오른쪽 벽에서도 0이 되려면 두 벽 사이의 거리 $(N+1)a$가 반파장의 정수배여야 합니다. 이 조건을 만족하는 mode를 정규화하면 다음과 같습니다.
 
 $$
-k_na=\frac{n\pi}{N+1},
-\qquad
+\begin{gathered}
+k_na=\frac{n\pi}{N+1},\\[2pt]
 \psi_n(j)=\sqrt{\frac{2}{N+1}}
 \sin\!\left(\frac{n\pi j}{N+1}\right)
+\end{gathered}
 $$
 
 $$
@@ -242,6 +252,10 @@ $$
 
 *그림 2.* 각 eigenfunction을 해당 eigenenergy 높이로 옮겨 그렸습니다. 곡선이 기준 에너지에서 위아래로 벗어나는 정도는 eigenfunction의 부호와 크기를 보여 줍니다. Energy uncertainty나 probability density를 나타내지는 않습니다. 두 hard-wall boundary 사이의 실제 potential은 $U_j=0$입니다.
 
+Mode 번호를 2로 두고 site 수를 늘려 보세요. 두 벽 사이가 멀어져도 그 사이에 들어가는 반파장의 개수는 같습니다. 그래서 파장은 길어지고 에너지는 낮아집니다. 이번에는 site 수를 9로 고정하고 mode 1과 2를 번갈아 선택해 보세요. 5번 site에서 두 번째 mode의 amplitude는 0입니다. 그렇다면 이 위치에서는 두 번째 energy level이 사라진 걸까요?
+
+{% include interactive/article-lab.html id="negf-chain" %}
+
 이 계산으로 Hamiltonian 구현은 검증할 수 있습니다. 그러나 reservoir와 open boundary가 없으므로 아직 transport 문제라고 할 수는 없습니다.
 
 - 왼쪽 reservoir가 공급할 right-moving incident state의 occupation을 정하지 않았습니다.
@@ -251,7 +265,7 @@ $$
 
 이 Hamiltonian은 실수이고 time-reversal symmetry를 가지므로 hard-wall eigenstate도 실수로 선택할 수 있습니다. 이 eigenstate에서는 이웃 site 사이의 probability current가 0입니다. Chain을 길게 만들어도 boundary condition은 바뀌지 않습니다. 끝에서 반사된 wave가 돌아오는 데 더 오래 걸리고 standing-wave level spacing도 줄어들지만, 그렇다고 reservoir와 electron을 주고받는 open system이 되지는 않습니다.
 
-따라서 행렬의 크기만 늘려서는 transport를 계산할 수 없습니다. **Boundary condition**을 바꿔야 합니다.
+두 reservoir 사이에 일정하게 흐르는 전류를 계산하려면 행렬의 크기보다 먼저 **boundary condition**을 바꿔야 합니다. 또 한쪽 끝에서 특정 에너지로 들어온 wave가 다른 site에서 어떤 amplitude를 갖는지 계산할 방법도 필요합니다.
 
 ---
 
@@ -267,15 +281,16 @@ $$
 $\lvert s\rangle$는 응답을 정의하기 위해 도입한 수학적 source입니다. Reservoir가 실제로 state를 채우는 과정을 뜻하지는 않습니다. 이 방정식의 해는 retarded Green's function을 사용해
 
 $$
-\lvert\psi\rangle=G^R(E)\lvert s\rangle,
-\qquad
+\begin{gathered}
+\lvert\psi\rangle=G^R(E)\lvert s\rangle,\\[2pt]
 G^R(E)=\big[(E+i\eta)I-H\big]^{-1}
+\end{gathered}
 \tag{3}
 $$
 
 로 쓸 수 있습니다. $G^R_{ab}$는 $b$에 단위 크기의 source를 가했을 때 $a$에서 얻는 amplitude입니다. 역행렬을 취하기 전 operator의 단위가 에너지이므로 $G^R$의 단위는 $\mathrm{eV}^{-1}$입니다.
 
-closed-system Hamiltonian의 eigenstate를 쓰면 다음 spectral representation을 얻습니다.
+닫힌계의 Hamiltonian을 eigenstate basis로 나타내면 식 (3)에서 역행렬을 구할 대상은 diagonal matrix가 됩니다. 대각 원소는 $E-E_n+i\eta$입니다. 각 원소의 역수를 취한 뒤 원래 basis로 돌아오면 다음 spectral representation을 얻습니다.
 
 $$
 G^R(E)=\sum_n\frac{\lvert n\rangle\langle n\rvert}{E-E_n+i\eta}
@@ -315,7 +330,11 @@ $$
 P_n=\lvert n\rangle\langle n\rvert
 $$
 
-$P_n$에는 mode $n$의 site별 amplitude 정보가 들어 있습니다. 식 (4)에서 해당 mode의 분모가 작아지면 그 mode가 응답에 크게 기여합니다. 따라서 Green's function으로 eigenvalue뿐 아니라, 원하는 probe energy에서 각 site가 source에 어떻게 응답하는지도 계산할 수 있습니다.
+Site $b$에 source를 두고 site $a$에서 응답을 구하면 식 (4)의 분자는 $\psi_n(a)\psi_n^*(b)$입니다. 두 곳 중 한 곳에서라도 이 mode의 amplitude가 0이면 분모가 아무리 작아져도 이 mode는 응답에 기여하지 않습니다.
+
+Site가 9개인 chain에서 두 번째 mode는 중앙에 node가 있습니다. 중앙의 LDOS에는 두 번째 mode의 기여가 전혀 없습니다. 같은 에너지에서 다른 peak의 꼬리 부분이 보일 수는 있습니다. 왼쪽으로 한 칸 옮겨 보세요. Eigenvalue는 그대로인데 두 번째 peak가 나타납니다. 이번에는 $\eta$를 키워 보세요. Peak가 넓어져도 해당 mode의 기여를 모든 에너지에 대해 적분한 값은 그대로입니다.
+
+{% include interactive/article-lab.html id="negf-ldos" %}
 
 닫힌계의 level과 lead의 propagating state가 결합하면 대체로 폭이 있는 resonance가 생깁니다. 이 폭은 수치적으로 넣은 것이 아니라 contact로 빠져나가는 효과에서 생깁니다. Device와 lead를 모두 포함한 Hamiltonian은 여전히 Hermitian입니다. Decay를 설명할 때 쓰는 complex energy는 전체 Hamiltonian의 complex eigenvalue가 아니라 device 영역의 응답을 기술하는 값입니다.
 
@@ -354,36 +373,21 @@ Source를 가한 시점부터 그 이후의 시간만 적분하며, $e^{-\eta t/
 
 ## 4. Lead를 소거해도 그 영향은 self-energy로 남는다
 
-Device와 lead의 amplitude를 각각 한 묶음의 미지수로 둡니다. 각 부분에 작용하는 계수 행렬을 $a_D,a_L$, coupling 행렬을 $\tau$, device에 가한 source를 $s_D$로 쓰면 다음 두 식을 얻습니다.
+Device와 한쪽 lead를 합쳐 하나의 양자계로 생각합니다. 우리가 구하려는 값은 유한한 device $D$ 안의 amplitude입니다. Lead $L$ 안의 모든 site에서 amplitude를 일일이 구해야 할까요? 연립방정식을 풀 때처럼 lead에 대한 식을 먼저 풀어 device의 식에 대입하면 됩니다. 두 영역에 따라 basis를 나누면 Hamiltonian과 state를 다음과 같이 쓸 수 있습니다.
 
 $$
-a_D\psi_D-\tau\psi_L=s_D,
-\qquad
--\tau^\dagger\psi_D+a_L\psi_L=0.
-$$
-
-둘째 식에서 $\psi_L=a_L^{-1}\tau^\dagger\psi_D$를 구해 첫째 식에 대입하면
-
-$$
-\big(a_D-\tau a_L^{-1}\tau^\dagger\big)\psi_D=s_D
-$$
-
-라는 effective equation을 얻습니다. 이제 $\psi_L$을 미지수로 따로 구할 필요는 없지만, lead의 영향은 $\tau a_L^{-1}\tau^\dagger$ 항에 남아 있습니다. Block matrix에서도 같은 방식으로 한쪽 변수를 소거할 수 있습니다. 이때 남는 행렬을 Schur complement라고 합니다.
-
-single-particle basis를 유한한 device subspace $D$와 lead subspace $L$로 나눕니다.
-
-$$
+\begin{gathered}
 H_{\mathrm{tot}}=
 \begin{pmatrix}
 H_D & \tau\\
 \tau^\dagger & H_L
-\end{pmatrix},
-\qquad
+\end{pmatrix},\\[2pt]
 \lvert\psi\rangle=
 \begin{pmatrix}
 \lvert\psi_D\rangle\\
 \lvert\psi_L\rangle
 \end{pmatrix}.
+\end{gathered}
 \tag{5}
 $$
 
@@ -393,29 +397,30 @@ Coupling 행렬과 isolated-lead Green's function은 다음과 같이 정의합�
 - $\tau^\dagger=H_{LD}$는 device의 amplitude에 곱해지는 coupling 행렬이며, 그 결과인 $\tau^\dagger\psi_D$가 lead 방정식에 들어갑니다.
 - $g_L^R=[(E+i\eta)I_L-H_L]^{-1}$는 device에 연결하기 전 **isolated lead**의 Green's function입니다.
 
-이 $g_L^R$는 device가 연결된 전체 Green's function의 $G_{LL}^R$ block과 구분해야 합니다. $G_{LL}^R$에는 device를 거쳐 lead로 돌아오는 과정도 포함됩니다. Self-energy는 device space에 작용하므로 행렬 크기가 $N_D\times N_D$여야 합니다.
+Device를 연결한 뒤의 $G_{LL}^R$에는 device를 거쳐 lead로 돌아오는 과정도 포함됩니다. 따라서 연결하기 전의 $g_L^R$ 대신 $G_{LL}^R$를 쓰면 같은 coupling을 중복해서 반영하게 됩니다. Device와 lead의 orbital 수를 각각 $N_D$, $N_L$이라고 합시다. Lead가 아무리 길어도 $\tau g_L^R\tau^\dagger$는 device에만 작용하는 행렬입니다.
 
 $$
+\begin{gathered}
 (N_D\!\times\!N_L)\,
 (N_L\!\times\!N_L)\,
-(N_L\!\times\!N_D)
-\longrightarrow N_D\!\times\!N_D
+(N_L\!\times\!N_D)\\[2pt]
+\longrightarrow  N_D\!\times\!N_D
+\end{gathered}
 $$
 
-단위도 $(\mathrm{eV})(\mathrm{eV}^{-1})(\mathrm{eV})=\mathrm{eV}$로 맞습니다. 따라서 $\Sigma_L^R$는 device space에서 정의되며 $H_D$와 마찬가지로 에너지 단위를 갖는 행렬입니다.
+단위도 $(\mathrm{eV})(\mathrm{eV}^{-1})(\mathrm{eV})=\mathrm{eV}$로 맞습니다. 따라서 이 행렬은 $H_D$와 크기도 같고 단위도 같습니다.
 
-Device에만 수학적 source를 두면 block equation은
+각 영역의 identity matrix를 $I_D,I_L$로 쓰고 $a_D=(E+i\eta)I_D-H_D$, $a_L=(E+i\eta)I_L-H_L$로 둡니다. Device에만 source $s_D$를 둔 채 식 (5)를 3절의 source 방정식에 대입합니다. Hamiltonian을 빼는 식이므로 coupling 앞에는 마이너스 부호가 붙습니다.
 
 $$
-\begin{aligned}
-\big[(E+i\eta)I_D-H_D\big]\psi_D-\tau\psi_L&=s_D,\\
--\tau^\dagger\psi_D+
-\big[(E+i\eta)I_L-H_L\big]\psi_L&=0.
-\end{aligned}
+\begin{gathered}
+a_D\psi_D-\tau\psi_L=s_D,\\[2pt]
+-\tau^\dagger\psi_D+a_L\psi_L=0.
+\end{gathered}
 \tag{6}
 $$
 
-입니다. 앞에서 쓴 계수 행렬은 $a_D=(E+i\eta)I_D-H_D$, $a_L=(E+i\eta)I_L-H_L$입니다. $I_D,I_L$는 각 subspace의 identity matrix입니다. $\eta$를 양수로 두면 $E$가 isolated Hermitian lead의 spectrum 안에 있더라도 resolvent를 계산할 수 있습니다.
+둘째 줄의 우변이 0인 이유는 lead에 별도의 source를 두지 않았기 때문입니다. Lead의 amplitude가 0이라는 뜻은 아닙니다. $\eta$가 양수이면 $E$가 lead band 안에 있어도 $a_L$의 역행렬이 존재합니다. 이 역행렬이 바로 $g_L^R$입니다.
 
 둘째 줄을 $\psi_L$에 대해 풀면 다음 식을 얻습니다.
 
@@ -427,9 +432,9 @@ $$
 이를 첫째 줄에 대입하면
 
 $$
-\left[(E+i\eta)I_D-H_D-
-\underbrace{\tau g_L^R\tau^\dagger}_{\Sigma_L^R(E)}
-\right]\psi_D=s_D
+\begin{gathered}
+\big[a_D-\underbrace{\tau g_L^R\tau^\dagger}_{\Sigma_L^R(E)}\big]\psi_D=s_D.
+\end{gathered}
 \tag{8}
 $$
 
@@ -451,7 +456,7 @@ $$
 
 *그림 3.* (a)에서는 device와 lead의 amplitude를 모두 미지수로 포함합니다. (b)에서는 lead의 amplitude를 소거하고 그 영향을 $\Sigma_L^R$로 나타냅니다. (c)에서 surface site 하나를 떼어 내면 원래와 같은 semi-infinite chain이 남습니다. 이 구조가 반복되므로 surface Green's function의 recursion relation을 세울 수 있습니다.
 
-식 (8)의 대괄호 안을 역행렬로 바꾸면 전체 resolvent의 **device block**을 정확히 얻습니다. 주어진 single-particle Hamiltonian을 device와 lead로 나눴을 때, lead를 소거하는 과정에는 근사가 없습니다. 다만 이렇게 얻은 작은 행렬이 전체 Hamiltonian과 같은 것은 아닙니다. Lead의 응답 때문에 에너지에 따라 달라지고, outgoing wave로 확률이 빠져나갈 수 있으면 실수 에너지에서도 non-Hermitian이 될 수 있습니다.
+식 (8)에서 대괄호 안의 행렬을 lead block에 대한 **Schur complement**라고 합니다. 이 행렬의 역행렬이 전체 Green's function의 device block과 정확히 일치합니다. 이때 device의 effective Hamiltonian은 $H_D+\Sigma_L^R(E)$입니다. 전체 Hamiltonian은 여전히 Hermitian이지만, device만 보면 lead로 확률이 빠져나갈 수 있으므로 이 effective Hamiltonian은 non-Hermitian일 수 있습니다.
 
 같은 결과를 device와 lead 사이를 여러 번 왕복하는 과정으로도 해석할 수 있습니다. Lead를 연결하기 전 device의 resolvent를
 
@@ -465,19 +470,19 @@ $$
 \Sigma^R\equiv\Sigma_L^R+\Sigma_R^R
 $$
 
-로 묶습니다. Dyson equation은
+로 묶습니다. 두 lead가 device를 거치지 않고 직접 연결되지는 않는다고 가정합니다. 이때 device 방정식은 $[(g_D^R)^{-1}-\Sigma^R]G^R=I_D$입니다. 양변에 왼쪽에서 $g_D^R$를 곱해 정리하면 다음 Dyson equation을 얻습니다.
 
 $$
 G^R=g_D^R+g_D^R\Sigma^RG^R
 $$
 
-입니다. 이를 formal series로 전개하면 다음과 같습니다.
+우변에 있는 $G^R$에 같은 식을 반복해서 대입하면 다음과 같이 전개할 수 있습니다.
 
 $$
-G^R
-=g_D^R
-+g_D^R\Sigma^Rg_D^R
-+g_D^R\Sigma^Rg_D^R\Sigma^Rg_D^R+\cdots
+\begin{aligned}
+G^R&=g_D^R+g_D^R\Sigma^Rg_D^R\\[2pt]
+&\quad+g_D^R\Sigma^Rg_D^R\Sigma^Rg_D^R+\cdots.
+\end{aligned}
 $$
 
 $\Sigma^R$가 한 번 더 들어갈 때마다 device에서 lead로 나갔다 돌아오는 과정이 한 번 추가됩니다. Lead amplitude를 미지수에서 제외해도 이 모든 과정은 계산에 포함됩니다.
@@ -485,10 +490,11 @@ $\Sigma^R$가 한 번 더 들어갈 때마다 device에서 lead로 나갔다 돌
 양쪽 lead를 모두 소거하고 나면 실제로 역행렬을 구할 대상은 다음 device 크기의 행렬뿐입니다.
 
 $$
-G^R(E)=
-\left[
-(E+i0^+)I_D-H_D-\Sigma_L^R(E)-\Sigma_R^R(E)
-\right]^{-1}
+\begin{aligned}
+\mathcal A(E)&=(E+i0^+)I_D-H_D\\[2pt]
+&\quad-\Sigma_L^R(E)-\Sigma_R^R(E),\\[2pt]
+G^R(E)&=\mathcal A(E)^{-1}.
+\end{aligned}
 \tag{10}
 $$
 
@@ -550,15 +556,17 @@ $$
 
 하나뿐입니다. Lead 안쪽의 degrees of freedom은 모두 이 surface-to-surface matrix element에 반영되어 있습니다.
 
-이제 lead를 site energy가 $\varepsilon$이고 nearest-neighbor hopping이 $-t_0$인 균일한 semi-infinite chain으로 둡니다. 지금 쓰는 finite-difference Hamiltonian에서는 $\varepsilon=2t_0+U_{\mathrm{lead}}$입니다. 따라서 $U_{\mathrm{lead}}=0$인 깨끗한 lead의 band는 1절에서 구한 것처럼 $[0,4t_0]$입니다.
+이제 lead를 site energy가 $\varepsilon$이고 nearest-neighbor hopping이 $-t_0$인 균일한 semi-infinite chain으로 둡니다. 지금 쓰는 finite-difference Hamiltonian에서는 $\varepsilon=2t_0+U_{\mathrm{lead}}$입니다. 따라서 $U_{\mathrm{lead}}=0$인 균일한 lead의 band는 1절에서 구한 것처럼 $[0,4t_0]$입니다.
 
 Lead를 surface site $\ell_0$와 $\ell_1$에서 시작하는 나머지 chain으로 나눕니다. 나머지 부분은 site 번호만 하나 옮겨졌을 뿐 원래 lead와 완전히 같은 semi-infinite chain입니다. 그러므로 $\ell_1$에서 본 surface Green's function 역시 $g_s^R$입니다.
 
 $\ell_1$부터 이어지는 부분을 정확히 소거하면 $\ell_0$에는 $t_0^2g_s^R$라는 self-energy가 생깁니다. 따라서 $g_s^R$는 다음 self-consistency equation을 만족합니다.
 
 $$
-g_s^R(E)=
-\frac{1}{E+i0^+-\varepsilon-t_0^2g_s^R(E)}
+\begin{gathered}
+b=E+i0^+-\varepsilon,\\[2pt]
+g_s^R(E)=\frac{1}{b-t_0^2g_s^R(E)}.
+\end{gathered}
 \tag{11}
 $$
 
@@ -583,14 +591,14 @@ $$
 그 두 root는 다음과 같습니다.
 
 $$
-g_\pm(E)=
-\frac{E+i0^+-\varepsilon
-\ \pm\ \sqrt{(E+i0^+-\varepsilon)^2-4t_0^2}}
-{2t_0^2}
+\begin{gathered}
+b=E+i0^+-\varepsilon,\\[2pt]
+g_\pm(E)=\frac{b\pm\sqrt{b^2-4t_0^2}}{2t_0^2}.
+\end{gathered}
 \tag{12}
 $$
 
-Quadratic equation에는 두 root가 있지만, retarded boundary condition을 만족하는 root는 하나뿐입니다. $g_s^R$로 선택할 branch는 다음 세 조건을 모두 만족해야 합니다.
+두 해 중 retarded boundary condition을 만족하는 해를 $g_s^R$로 선택합니다. 수치 계산에서 제곱근 앞의 부호를 한쪽으로 고정하면 에너지에 따라 다른 branch로 넘어갈 수 있습니다. 우리가 구하려는 해의 특징은 다음과 같습니다.
 
 1. Complex-energy plane의 upper half-plane에서 analytic이어야 합니다. 이 영역에서 real axis로 접근한 극한에서는 $\operatorname{Im}g_s^R\le0$이어야 합니다.
 2. $\lvert E\rvert\to\infty$에서는 resolvent의 일반적인 점근형인 $g_s^R\sim1/E$로 가야 합니다.
@@ -603,14 +611,14 @@ E=\varepsilon-2t_0\cos ka,
 \qquad 0<ka<\pi
 $$
 
-로 쓰면, 지금의 hopping 부호 규약에서 retarded surface Green's function은 다음과 같습니다.
+로 두면 $b=-2t_0\cos ka+i0^+$입니다. 따라서 식 (12)의 두 해는 $(-\cos ka\pm i\sin ka)/t_0$로 수렴합니다. 여기서는 $\sin ka>0$이므로 허수부가 음수인 해를 고르면 다음과 같습니다.
 
 $$
 g_s^R(E)=-\frac{e^{ika}}{t_0}
 \tag{13}
 $$
 
-각 lead의 site 번호 $n=0,1,\ldots$는 device와 맞닿은 곳을 0으로 두고, device에서 **멀어질수록 증가하도록** 정의합니다. 이 좌표계에서 식 (13)은 양쪽 lead 모두에서 device를 떠나는 outgoing wave를 나타냅니다. Device와 두 lead를 하나의 좌표계로 나타내면 오른쪽 lead에서는 $+k$, 왼쪽 lead에서는 $-k$인 wave입니다.
+이 복소수가 wave의 진행 방향과 어떻게 연결될까요? 양쪽 lead 모두 device와 맞닿은 site를 0번으로 두고, device에서 멀어질수록 번호 $n=0,1,\ldots$가 커지도록 정합니다. Source가 device에만 있으면 $n+1$번부터 이어지는 chain은 $n$번 site와의 coupling을 통해서만 영향을 받습니다. 따라서 $\psi_{n+1}=g_s^R(-t_0)\psi_n$입니다. 식 (13)을 대입하면 바깥쪽으로 한 칸 갈 때마다 phase가 $ka$만큼 증가합니다. 오른쪽을 양의 방향으로 잡은 공통 좌표계에서 보면 오른쪽 lead에서는 $+k$, 왼쪽 lead에서는 $-k$인 outgoing wave입니다.
 
 $q=-t_0g_s^R$로 놓으면 $\eta\to0^+$에서 $q=e^{ika}$입니다. 에너지를 band의 아래쪽 끝에서 위쪽 끝까지 높이면 $q$의 값은 복소평면의 단위원 위쪽 반원을 따라 변합니다. Band edge에서는 두 root가 만나므로 실수축에서 연속이라는 조건만으로는 branch가 정해지지 않습니다. 조건 1에 따라 $\operatorname{Im}E>0$인 영역을 거쳐 band 밖까지 해석적으로 연장하면 $\lvert q\rvert<1$이 되어 해가 lead 안쪽으로 갈수록 감쇠합니다. 다른 root에 해당하는 값은 $q^{-1}$이므로, 그 root로 만든 해는 band 밖에서 lead 안쪽으로 갈수록 커집니다.
 
@@ -637,9 +645,12 @@ def lead_self_energy_scalar(E, t0, eps_lead, eta=1e-9):
 Contact hopping도 $\tau=-t_0$로 맞추면 surface self-energy를 real shift와 broadening으로 나누어 쓸 수 있습니다.
 
 $$
-\sigma^R=t_0^2g_s^R=-t_0e^{ika}
-=\underbrace{-t_0\cos ka}_{\lambda(E)}
--\frac{i}{2}\underbrace{2t_0\sin ka}_{\gamma(E)}
+\begin{aligned}
+\sigma^R&=t_0^2 g_s^R=-t_0e^{ika}\\[2pt]
+&=\lambda(E)-i\gamma(E)/2,\\[2pt]
+\lambda(E)&=-t_0\cos ka,\\[2pt]
+\gamma(E)&=2t_0\sin ka.
+\end{aligned}
 \tag{14}
 $$
 
@@ -658,14 +669,15 @@ $$
 \tag{15}
 $$
 
-$\succeq0$는 positive semidefinite를 뜻합니다. 즉 임의의 device vector $u$에 대해 $u^\dagger\Gamma_\alpha u\ge0$여야 합니다. 이상적인 passive lead는 device의 amplitude를 밖으로 전달할 수 있지만 증폭시키지는 않습니다. $\Gamma_\alpha$의 단위는 에너지이므로 그 자체가 escape rate는 아닙니다. 특정 mode의 linewidth를 구한 뒤 $\hbar$로 나누면 escape rate를 얻습니다.
+$\succeq0$는 positive semidefinite를 뜻합니다. 즉 임의의 device vector $u$에 대해 $u^\dagger\Gamma_\alpha u\ge0$여야 합니다. 이상적인 passive lead는 device의 amplitude를 밖으로 전달할 수 있지만 증폭시키지는 않습니다. $\Gamma_\alpha$의 단위는 에너지이므로 그 자체가 escape rate는 아닙니다. 다른 peak와 잘 분리된 resonance에서 확률이 시간에 따라 지수적으로 감소한다면, 그 resonance의 linewidth를 $\hbar$로 나눠 decay rate를 구할 수 있습니다. Contact의 broadening matrix 원소 하나가 곧 그 linewidth인 것은 아닙니다.
 
 여기서 $\Sigma_\alpha^A=\Sigma_\alpha^{R\dagger}$입니다. 행렬의 “허수부”는 원소별로 scalar imaginary part를 취하는 대신 다음과 같이 정의합니다. 이 정의로 얻은 행렬 자체는 Hermitian입니다.
 
 $$
-\operatorname{Im}_{H}X=\frac{X-X^\dagger}{2i},
-\qquad
+\begin{gathered}
+\operatorname{Im}_{H}X=\frac{X-X^\dagger}{2i},\\[2pt]
 \Gamma_\alpha=-2\operatorname{Im}_{H}\Sigma_\alpha^R
+\end{gathered}
 $$
 
 일반적인 complex matrix에서는 두 연산이 서로 다릅니다. 다만 이 글처럼 contact마다 scalar $\sigma^R$ 하나만 있는 경우에는 같은 값을 얻습니다.
@@ -702,7 +714,7 @@ v(k)=\frac{1}{\hbar}\frac{dE}{dk}
 =\frac{2t_0a}{\hbar}\sin ka
 $$
 
-입니다. 이를 이용하면 $\gamma=2t_0\sin ka=\hbar\lvert v\rvert/a$를 얻습니다. $\sin ka$가 band edge에서 0이 되므로 surface coupling과 group velocity도 함께 0으로 갑니다.
+입니다. 이를 이용하면 $\gamma=2t_0\sin ka=\hbar\lvert v\rvert/a$를 얻습니다. $\sin ka$가 band edge에서 0이 되므로 contact broadening과 group velocity도 함께 0으로 갑니다.
 
 <div class="negf-figure-desktop">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-07-22-negf-from-scratch/fig-04-surface-green-function.svg" alt="닫힌 chain과 열린 chain의 spectral response, contact self-energy의 실수부와 허수부, 복소평면에서의 retarded surface root" width="2160" height="3900">
@@ -716,6 +728,20 @@ $$
 Band 밖에서 broadening이 0이 되어도 contact의 영향까지 모두 없어지는 것은 아닙니다. 이 에너지에서는 electron이 propagating wave로 lead를 따라 빠져나갈 수 없습니다. 그래도 real self-energy와 evanescent response를 통한 contact의 영향은 남을 수 있습니다.
 
 또한 양쪽 lead continuum과 완전히 분리된 bound state가 있다면, 그 state의 occupation은 두 contact의 Fermi function만으로 정해지지 않습니다.
+
+**Lead를 연결하면 peak의 폭만 달라질까요?** 에너지가 $\varepsilon_0=1.25t_0$인 orbital 하나에 lead 하나를 연결합니다. 접촉부의 hopping을 $\tau$라고 쓰면 그 크기는 앞에서 쓴 $\lvert t_c\rvert$입니다. Device에 orbital이 하나뿐이므로 행렬의 역행렬 대신 수의 역수를 구하면 됩니다.
+
+$$
+\begin{aligned}
+\Sigma^R&=|\tau|^2 g_s^R,\\
+G^R&=(E-\varepsilon_0-\Sigma^R)^{-1},\\
+\rho&=-\operatorname{Im}G^R/\pi .
+\end{aligned}
+$$
+
+세로 점선은 원래 orbital의 에너지입니다. 이 에너지에서 surface Green's function의 실수부는 음수입니다. Coupling을 키우면 peak가 넓어질 뿐 아니라 에너지가 낮은 쪽으로 이동합니다. 3절에서 그래프를 그리려고 넣었던 폭과 달리, 여기서는 $\eta$를 0으로 보내도 폭이 남습니다. 아직 lead가 하나뿐이라 두 단자 사이의 transmission을 측정할 수는 없습니다.
+
+{% include interactive/article-lab.html id="negf-contact" %}
 
 ---
 
@@ -739,9 +765,10 @@ $$
 으로 나타냅니다. Contact와 결합한 continuum에서 $\eta\to0^+$ limit을 취하면 이를
 
 $$
-A=A_L+A_R,
-\qquad
+\begin{gathered}
+A=A_L+A_R,\\[2pt]
 A_\alpha=G^R\Gamma_\alpha G^A
+\end{gathered}
 \tag{17}
 $$
 
@@ -754,7 +781,7 @@ i(G^R-G^A)
 =G^R\big(\Gamma_L+\Gamma_R+2\eta I\big)G^A
 $$
 
-입니다. $2\eta I$는 역행렬을 안정적으로 계산하기 위해 넣은 조절항이며, 세 번째 contact를 뜻하지 않습니다. 또한 $\Gamma_L=\Gamma_R=0$인 bound state가 있다면 두 reservoir의 정보만으로는 그 occupation을 정할 수 없습니다.
+입니다. $2\eta I$는 세 번째 contact가 아닙니다. 보통의 scattering state에서는 $\eta\to0^+$ 극한에서 이 항의 기여가 사라집니다. 단, bound state의 에너지에서는 양옆의 Green's function이 발산할 수 있습니다. 3절에서 본 것처럼 peak의 폭이 0으로 가도 **적분한 면적**은 남을 수 있습니다. 두 contact와 모두 분리된 bound state의 occupation은 따로 정해야 합니다.
 
 이 spectral decomposition은 다음 inverse-matrix identity에서 직접 나옵니다.
 
@@ -791,7 +818,7 @@ $$
 
 를 얻습니다. 따라서 $T$는 contact coupling을 반영한 propagation amplitude의 절댓값 제곱을 channel에 대해 더한 값입니다. 이 계산은 $T\ge0$를 보이지만, probability의 상한까지 보이는 것은 아닙니다. 상한을 정하려면 flux conservation과 incident mode의 flux normalization이 추가로 필요합니다. Incoming channel이 여러 개이면 전체 $T$는 각 channel의 transmission probability를 더한 값이므로 1보다 클 수 있습니다. 여기서 다루는 single-channel $T$는 1을 넘을 수 없습니다.
 
-식 (18)에서 $G^R$는 device 안에서 amplitude가 전달되는 응답을 나타내고, $G^A$는 그 Hermitian conjugate입니다. 양쪽 contact의 broadening을 함께 곱하면 lead의 incident/outgoing flux에 맞춘 transmission을 얻습니다. Trace는 가능한 입사 channel의 기여를 모두 더합니다.
+$X$에서 입사 방향을 확인하려면 오른쪽부터 읽으면 됩니다. $\Gamma_R^{1/2}$는 오른쪽에서 들어오는 amplitude에, $\Gamma_L^{1/2}$는 왼쪽으로 나가는 amplitude에 각각 contact의 특성을 반영합니다. 그 사이의 $G^R$가 device 안에서의 전파를 나타냅니다. 지금의 chain에서는 방향을 반대로 바꿔도 transmission이 같습니다.
 
 현재의 single-channel chain에서는
 
@@ -808,7 +835,7 @@ T(E)=\gamma_L\gamma_R\lvert G^R_{1N}\rvert^2
 \tag{19}
 $$
 
-로 간단해집니다. $G^R_{1N}$은 device의 두 끝점 사이에서 amplitude가 어떻게 전달되는지 나타냅니다. 여기에 $\gamma_L$과 $\gamma_R$을 곱해 양쪽 lead의 flux normalization을 반영합니다. $G^R$의 단위는 $\mathrm{eV}^{-1}$, $\gamma$의 단위는 eV이므로 $T$에는 단위가 없습니다.
+로 간단해집니다. $G^R_{1N}$은 $N$번 site에 source를 두었을 때 1번 site에서의 응답입니다. 왼쪽에서 입사할 때는 반대로 $G^R_{N1}$을 씁니다. 이 model에서는 hopping이 실수이고 contact 항이 대각선에만 들어갑니다. 그래서 $G^R$는 복소 행렬이지만 전치해도 같은 symmetric matrix이고, 두 원소의 값이 같습니다. $G^R$의 단위는 $\mathrm{eV}^{-1}$, $\gamma$의 단위는 eV이므로 $T$에는 단위가 없습니다.
 
 <details markdown="1">
 <summary>Single channel에서 transmission이 1을 넘지 않는 이유</summary>
@@ -861,7 +888,7 @@ def transmission(Gamma_L, GR, Gamma_R):
 
 ### 6.2 potential profile과 Hamiltonian을 함께 읽는 법
 
-입력으로 준 potential profile과 Green's function을 구할 때 사용하는 Hamiltonian을 비교합니다. Notebook에서는 barrier가 없는 device와, 높이 $V_b=0.60\ \mathrm{eV}$인 barrier를 6개 site에 걸쳐 놓은 device를 계산합니다.
+Wire 중간에 barrier를 넣으면 계산에서 무엇이 달라질까요? Barrier가 없는 wire와 6개 site에 걸쳐 높이 $V_b=0.60\ \mathrm{eV}$인 barrier를 놓은 wire를 비교합니다. 그림 5에 표시한 행렬은 $H_D$입니다. 코드에서 역행렬을 구하는 대상은 $H_D$ 자체가 아니라 양쪽 contact의 self-energy까지 포함한 식 (10)의 행렬입니다.
 
 <div class="negf-figure-desktop">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-07-22-negf-from-scratch/fig-05-potential-and-hamiltonian.svg" alt="Single barrier의 potential energy 분포와 그에 대응하는 tridiagonal Hamiltonian" width="2160" height="1500">
@@ -894,7 +921,7 @@ $$
 
 가 됩니다. 유한 barrier 안의 정확한 해에는 감쇠하는 성분과 증가하는 성분이 모두 들어가며, 두 성분의 비율은 양쪽 경계에서 wavefunction을 맞추어 정합니다. 두 성분이 섞이므로 로그 축에서 기울기가 일정할 필요는 없습니다. 그래도 오른쪽에 outgoing wave만 있는 이 single barrier에서는 **왼쪽 입사 partial LDOS가 장벽 안에서 단조 감소합니다.**
 
-왜 그런지 출구에서 입구 쪽으로 한 칸씩 거슬러 가면 알 수 있습니다. 장벽의 마지막 site와 그 바로 오른쪽 site에서는 outgoing wave의 진폭 크기가 같습니다. 장벽 안의 차분식에 삼각부등식을 적용하면
+Barrier의 출구에서 입구 쪽으로 한 칸씩 거슬러 가면 이유를 알 수 있습니다. Barrier 바로 오른쪽의 첫 site에서 왼쪽과 오른쪽으로의 hopping은 같습니다. 오른쪽에는 outgoing wave만 있습니다. 이 site에서 식 (1)을 풀어 barrier의 마지막 site 값을 구하면, 오른쪽의 plane wave를 왼쪽으로 한 칸 연장한 값과 일치합니다. 따라서 두 site에서 amplitude의 절댓값은 같습니다. 이제 barrier 안에서 식 (1)에 삼각부등식을 적용하면 다음 관계를 얻습니다.
 
 $$
 \lvert\psi_{j-1}\rvert \ge
@@ -918,15 +945,15 @@ Barrier가 없는 matched wire에서 transmission이 1이 나오는지 확인하
 
 ### 6.3 barrier 안의 tunneling state와 flux
 
-왼쪽 contact가 device의 site 하나에만 연결된 현재 model에서는 그 contact의 broadening matrix가 rank one입니다. 이 contact에서 device로 입사한 state의 amplitude를
+Barrier를 통과하는 동안 wave의 amplitude가 줄어든다면, 전자가 흐르는 양도 줄어들까요? 왼쪽에서 입사한 scattering state 하나를 생각합니다. 여기서 아래첨자 $L$은 4절에서 소거한 lead 영역이 아니라 **어느 쪽에서 입사했는지**를 나타냅니다. 이 state의 device 안에서의 amplitude를 다음과 같이 씁니다.
 
 $$
-\lvert\psi_L(E)\rangle
-=G^R(E)\sqrt{\gamma_L(E)}\lvert1\rangle
+\lvert\psi_L\rangle
+=G^R\sqrt{\gamma_L}\lvert1\rangle
 \tag{20}
 $$
 
-로 정의합니다. Device 안에 있을 확률을 1로 맞추는 대신 입사 flux를 1로 맞춥니다. Matched contact에서 propagating wave가 존재하는 band 내부의 에너지를 택하고 $\eta\to0^+$로 둡니다. 왼쪽 lead에서 device로부터 멀어지는 방향으로 site 번호 $n$을 붙이면 incident wave는 $a_{\rm in}e^{-ikna}$입니다. 입사 spectral flux의 크기는 $\gamma_L\lvert a_{\rm in}\rvert^2$이므로 $\lvert a_{\rm in}\rvert=1/\sqrt{\gamma_L}$로 두면 됩니다. 경계에서 wavefunction을 맞추면 이 입사 성분이 $\gamma_L\lvert a_{\rm in}\rvert=\sqrt{\gamma_L}$ 크기의 source로 들어갑니다. Source 전체에 붙는 phase는 아래의 물리량에 영향을 주지 않습니다.
+Device 안에 있을 확률을 1로 맞추는 대신 입사 spectral flux를 1로 맞춥니다. Matched contact에서 propagating wave가 존재하는 band 내부의 에너지를 택하고 $\eta\to0^+$로 둡니다. 왼쪽 lead에서 device로부터 멀어지는 방향으로 site 번호 $n$을 붙이면 incident wave는 $a_{\rm in}e^{-ikna}$입니다. 입사 spectral flux의 크기는 $\gamma_L\lvert a_{\rm in}\rvert^2$이므로 $\lvert a_{\rm in}\rvert=1/\sqrt{\gamma_L}$로 두면 됩니다. 경계에서 wavefunction을 맞추면 이 입사 성분이 $\gamma_L\lvert a_{\rm in}\rvert=\sqrt{\gamma_L}$ 크기의 source로 들어갑니다. Source 전체에 붙는 phase는 아래의 물리량에 영향을 주지 않습니다.
 
 이렇게 구한 amplitude의 단위는 $\mathrm{eV}^{-1/2}$이며, partial spectral function은 다음처럼 쓸 수 있습니다.
 
@@ -943,11 +970,14 @@ $$
 는 왼쪽 contact에서 입사한 state의 spin 하나당 partial LDOS입니다. 같은 state에 대해 $j\to j+1$ 방향으로 bond를 지나는 spectral flux를 다음과 같이 정의합니다.
 
 $$
-\mathcal J_{j\to j+1}^{(L)}(E)
-=-2\operatorname{Im}
-\left[H_{j,j+1}\psi_{L,j+1}\psi_{L,j}^*\right]
+\begin{gathered}
+\mathcal J_{j\to j+1}^{(L)}(E)\\[2pt]
+=-2\operatorname{Im}\!\left[H_{j,j+1}\psi_{L,j+1}\psi_{L,j}^*\right].
+\end{gathered}
 \tag{21}
 $$
+
+내부 site에서 식 (1)의 양변에 $\psi_{L,j}^*$를 곱하고 허수부만 취해 봅시다. 그 site 자체의 에너지와 관련된 항은 실수라서 사라지고, 양옆 site에서 오는 두 항의 허수부는 서로 상쇄됩니다. 식 (21)로 읽으면 왼쪽 bond로 들어오는 flux와 오른쪽 bond로 나가는 flux가 같다는 뜻입니다.
 
 $\eta\to0^+$인 coherent steady state에서는 이 값이 모든 내부 bond에서 같습니다. 오른쪽 contact에서는 $\gamma_R\lvert\psi_{L,N}\rvert^2=\gamma_L\gamma_R\lvert G^R_{N1}\rvert^2$이며, reciprocity가 성립하는 현재 model에서는 $T$와 같습니다. 즉 real-space wave로 계산한 flux와 식 (19)의 transmission이 일치합니다.
 
@@ -973,17 +1003,27 @@ $$
 
 Equilibrium에서는 오른쪽에서 입사한 state가 반대 방향으로 같은 크기의 flux를 만들므로 두 기여가 상쇄됩니다. 전류가 흐르려면 두 방향에서 입사하는 state의 occupation이 달라야 합니다.
 
+**Barrier를 하나 더 놓으면 어떻게 될까요?** 두 barrier 사이의 well에서 wave가 여러 차례 반사될 수 있습니다. 특정 에너지에서는 오른쪽으로 빠져나온 wave들의 phase가 일치해 서로 보강하므로 transmission에 peak가 나타납니다. Barrier를 높여 보고, 이번에는 well을 넓혀 보세요. 두 경우 모두 첫 peak의 위치와 폭이 어떻게 달라지는지 비교해 보세요. 아래 확대 그래프는 폭을 비교할 수 있도록 peak 중심을 맞춰 놓았습니다. 실제 에너지는 위의 전체 spectrum에서 확인할 수 있습니다.
+
+{% include interactive/negf-barrier.html %}
+
+초기 설정에서 첫 peak는 약 0.0161265 eV에 있고, 높이가 절반이 되는 두 지점 사이의 폭(FWHM)은 약 61.3 µeV입니다. 입사 에너지 slider를 한 칸 움직이면 100 µeV나 바뀝니다. 그래서 0.0161 eV에 맞추면 $T\approx0.57$이지만, peak 버튼으로 반올림 전 에너지를 선택하면 $T\approx1$이 됩니다. 확대 그래프에서 ΔE 버튼을 눌러 peak 중심에서 0.1 µeV씩 벗어날 때 transmission이 어떻게 달라지는지 확인해 보세요. 이렇게 계산한 값은 특정 에너지에서의 투과 확률입니다. 전류를 구하려면 양쪽에서 어떤 에너지의 electron이 얼마나 들어오는지도 알아야 합니다.
+
 ---
 
 ## 7. nonequilibrium에서는 spectrum과 occupation을 따로 계산한다
 
-$G^R$, $A_L$, $A_R$, $T$는 어떤 state가 존재하고 electron이 어떻게 전파하는지를 나타내며, Hamiltonian과 contact로 정해집니다. Hamiltonian과 contact를 그대로 둔 채 reservoir의 occupation만 바꾸면 이 네 양은 변하지 않습니다.
+$T$가 1에 가깝다면 그 에너지로 입사한 전자는 거의 모두 반대편으로 넘어갑니다. 그렇다면 전류도 클까요? 왼쪽에서 오른쪽으로 넘어가는 전자 수와 반대로 넘어가는 전자 수가 같으면 순전류는 0입니다. 전류를 구하려면 어느 쪽에서 어떤 에너지의 전자가 얼마나 들어오는지도 알아야 합니다.
 
-Electron에는 Pauli principle이 적용되므로, spin까지 지정한 single-particle state 하나에는 electron이 최대 하나만 들어갈 수 있습니다. Reservoir $\alpha$에서 energy $E$의 incident state가 채워져 있을 확률은 **Fermi function**
+Hamiltonian과 두 contact의 retarded self-energy를 그대로 두면 reservoir의 occupation을 바꿔도 $G^R$, $A_L$, $A_R$, $T$는 달라지지 않습니다. 달라지는 건 각 에너지에서 입사하는 state가 실제로 얼마나 채워져 있느냐입니다.
+
+Pauli principle에 따르면 spin까지 지정한 single-particle state 하나에는 전자가 한 개까지만 들어갈 수 있습니다. Reservoir $\alpha$에서 에너지가 $E$인 입사 state에 전자가 있을 확률은 **Fermi function**
 
 $$
-f_\alpha(E)=
-\frac{1}{1+\exp[(E-\mu_\alpha)/(k_BT_\alpha)]}
+\begin{gathered}
+x_\alpha=\frac{E-\mu_\alpha}{k_BT_\alpha},\\[2pt]
+f_\alpha(E)=\frac{1}{1+e^{x_\alpha}}.
+\end{gathered}
 \tag{22}
 $$
 
@@ -991,7 +1031,7 @@ $$
 
 Equilibrium에서는 $f_L=f_R=f$이므로 양쪽 contact continuum이 같은 분포로 채워집니다. Nonequilibrium에서는 일반적으로 device 전체를 하나의 Fermi function으로 나타낼 수 없습니다.
 
-두 reservoir에서 들어오는 state 사이에는 고정된 상대 phase가 없습니다. 따라서 amplitude를 더한 뒤 제곱하는 대신, 각 **outer product**에 occupation을 곱해 더해야 합니다. 식 (20)의 left-incident state와 같은 방식으로 정의한 right-incident state에 대해
+두 reservoir에서 나오는 wave는 서로 독립입니다. 두 amplitude를 더한 뒤 절댓값을 제곱하면 두 wave의 상대 phase에 따라 달라지는 항이 생깁니다. 그런데 이 상대 phase는 매번 달라서 평균을 내면 그 항은 사라집니다. 그래서 각 state 벡터에 자신의 conjugate transpose를 곱한 **outer product**를 구하고, 여기에 각각의 occupation을 곱해 더합니다. 식 (20)에서 구한 왼쪽 입사 state와 같은 방법으로 구한 오른쪽 입사 state를 쓰면
 
 $$
 G^n
@@ -999,11 +1039,11 @@ G^n
 +f_R\lvert\psi_R\rangle\langle\psi_R\rvert
 $$
 
-가 됩니다. 각 incident wave는 device에서 반사된 성분과 여전히 coherent interference를 일으킵니다. 평균을 취하면 서로 독립적인 incident source 사이의 cross term만 사라집니다. 두 wave를 Green's function으로 표현하면 in-scattering self-energy를 얻습니다.
+가 됩니다. 반면 왼쪽에서 들어온 wave와 그 일부가 반사되어 돌아온 wave는 같은 source에서 나왔습니다. 두 성분 사이의 phase 차이는 평균을 내도 사라지지 않으므로 여전히 간섭이 일어납니다. 양쪽에서 들어온 wave를 각각 Green's function으로 표현하면 다음과 같은 in-scattering self-energy를 얻습니다.
 
 $$
-\Sigma^{\mathrm{in}}(E)
-=\Gamma_L(E)f_L(E)+\Gamma_R(E)f_R(E)
+\Sigma^{\mathrm{in}}
+=\Gamma_Lf_L+\Gamma_Rf_R
 \tag{23}
 $$
 
@@ -1137,13 +1177,13 @@ $$
 
 입니다. 즉 $n_j=2C_{jj}$는 grid cell 하나에 들어 있는 평균 electron 수입니다. 이 1차원 model에서 $n_j/a$는 단위 길이당 electron 수인 line density이며, 3차원 volume density로 바꾸려면 transverse geometry가 필요합니다.
 
-Site 번호가 증가하는 방향의 electron flow를 양의 전류로 정합니다. Nearest-neighbor bond의 전류는
+Site 번호가 커지는 쪽으로 전자가 이동할 때 전류를 양수로 표시하겠습니다. 음전하가 움직이므로 conventional current의 부호는 이와 반대입니다. 이웃한 두 site를 잇는 bond에서 전류는
 
 $$
-I_{j\to j+1}
-=-\frac{2e}{h}\int dE\,
-2\operatorname{Im}
-\left[H_{j,j+1}G^n_{j+1,j}(E)\right]
+\begin{gathered}
+\mathcal J_j(E)=-2\operatorname{Im}[H_{j,j+1}G^n_{j+1,j}(E)],\\[2pt]
+I_{j\to j+1}=\frac{2e}{h}\int\mathcal J_j(E)\,dE.
+\end{gathered}
 \tag{26}
 $$
 
@@ -1173,41 +1213,76 @@ Spin 하나를 지정했을 때 $c_j^\dagger$는 site $j$에 electron을 하나 
 
 $\eta\to0^+$인 coherent steady state에서는 device 안의 어느 site에도 입자가 계속 쌓이지 않습니다. 따라서 continuity equation의 시간 변화 항은 0이고, 에너지에 대해 적분한 전류는 모든 내부 bond에서 같아야 합니다.
 
-다만 수치적으로 유한한 $\eta$를 쓰면 device 전체에 아주 약한 absorber를 둔 것과 같은 효과가 생깁니다. 이 때문에 뒤의 검증에서 보이는 정도의 작은 위치별 편차는 남을 수 있습니다. 편차가 그보다 크다면 energy grid의 해상도, index와 부호, 빠뜨린 source 또는 sink 항, 수치 오차를 차례로 확인해야 합니다.
+수치 계산에서 $\eta$를 유한하게 두면 device 전체에 약한 absorber가 있는 것처럼 전류가 조금씩 달라질 수 있습니다. Bond마다 전류가 다르면 먼저 $\eta$를 줄여 보세요. 그다음 hopping의 방향과 index, 빠뜨린 source나 sink, 수치 오차를 확인합니다. 지금처럼 에너지 교환이 없는 coherent transport에서는 $\eta\to0^+$일 때 **에너지마다** 전류가 보존됩니다. 모든 bond에 같은 성긴 grid를 쓰면 전류값이 틀려도 서로 일치할 수 있습니다.
 
-식 (26)에는 서로 다른 이유로 생긴 2가 두 번 나옵니다. $2e/h$의 2는 spin degeneracy에서 옵니다. integrand 안의 2는 continuity equation에서 hopping 항과 Hermitian conjugate 항을 합칠 때 생깁니다. 두 값을 모두 spin 계수로 해석하면 전류를 실제보다 두 배 크게 계산하게 됩니다.
+식 (26)에 2가 두 번 나옵니다. $2e/h$의 2는 spin이 두 가지라서 붙습니다. 반면 $\mathcal J_j$의 2는 continuity equation에서 hopping 항과 그 Hermitian conjugate를 합칠 때 생깁니다. 한 가지 spin에 대해서만 전류를 구하려면 $2e/h$를 $e/h$로 바꾸고 $\mathcal J_j$는 그대로 두면 됩니다.
 
 ### 7.1 $G^n$에서 Landauer 식을 얻는 과정
 
-왼쪽 terminal을 지나는 순전류는 왼쪽 contact가 device에 주입하는 양에서 device가 같은 contact로 내보내는 양을 뺀 값입니다. 이를 식으로 쓰면
+Bond 하나를 고르고 electron이 오른쪽으로 지나갈 때를 양의 방향으로 둡니다. 식 (21)에서 왼쪽에서 입사한 경우의 spectral flux를 구했습니다. 오른쪽에서 입사하면 방향은 반대지만, 여기서는 reciprocity가 성립하므로 투과 확률은 같습니다. 두 reservoir에서 들어오는 wave는 서로 독립입니다. 그래서 식 (24)에서 두 correlation matrix에 각각 $f_L$과 $f_R$를 곱해 더했습니다. 식 (26)의 bond current는 $G^n$에 대해 선형이므로 flux도 같은 방식으로 더할 수 있습니다.
 
 $$
-I_L=\frac{2e}{h}\int dE\,
-\operatorname{Tr}
-\left[\Sigma_L^{\mathrm{in}}(A_L+A_R)-\Gamma_LG^n\right]
+\begin{aligned}
+\mathcal J_L(E)&=+T(E),\\
+\mathcal J_R(E)&=-T(E),\\
+\mathcal J_{\rm net}(E)
+&= f_L\mathcal J_L+f_R\mathcal J_R\\
+&= T(E)[f_L(E)-f_R(E)] .
+\end{aligned}
 $$
 
-입니다. trace 안의 첫 항은 왼쪽 contact가 주입하는 occupied spectrum이고, 둘째 항은 이미 채워진 device spectrum 가운데 왼쪽 contact로 빠져나가는 부분입니다. 여기에 $\Sigma_L^{\mathrm{in}}=\Gamma_Lf_L$과 $G^n=A_Lf_L+A_Rf_R$를 대입하면 $A_Lf_L$에 해당하는 두 항이 정확히 상쇄되어
+이제 식 (26)과 같은 부호로 두 spin의 기여를 더하고 에너지에 대해 적분하면 Landauer 식을 얻습니다.
 
 $$
-I=\frac{2e}{h}\int dE\,
-T(E)[f_L(E)-f_R(E)]
+\begin{gathered}
+\Delta f(E)=f_L(E)-f_R(E),\\[2pt]
+I=\frac{2e}{h}\int T(E)\,\Delta f(E)\,dE.
+\end{gathered}
 \tag{27}
 $$
 
-만 남습니다. 이것이 Landauer current입니다. $T(E)$만으로는 전류를 정할 수 없습니다. 양쪽에서 입사하는 state의 occupation 차이 $f_L-f_R$를 곱하고 에너지에 대해 적분해야 합니다.
+평형에서는 transmission이 1이어도 양쪽에서 들어오는 양이 같아 순전류는 0입니다. Hamiltonian은 그대로 두고 두 reservoir의 조건만 맞바꾸면 전류의 방향이 바뀝니다.
+
+<details markdown="1">
+<summary>왼쪽 contact에서 계산해도 결과가 같을까요?</summary>
+
+왼쪽 contact에서 device로 들어오는 양에서 같은 contact로 되돌아가는 양을 뺍니다. 두 단자 사이에서 coherent transport가 일어날 때 [terminal current 식](https://arxiv.org/html/2008.01275v2)은 다음과 같습니다.
+
+$$
+\begin{aligned}
+S_{\rm in}&=\Sigma_L^{\rm in}(A_L+A_R),\\
+S_{\rm out}&=\Gamma_L G^n,\\
+I_L&=\frac{2e}{h}\int dE\,\mathrm{Tr}
+  [S_{\rm in}-S_{\rm out}] .
+\end{aligned}
+$$
+
+여기에 $\Sigma_L^{\rm in}=\Gamma_L f_L$과 식 (24)를 대입하면 $A_L f_L$이 들어간 두 항이 상쇄됩니다. 남은 항에서 $A_R=G^R\Gamma_R G^A$를 대입하면 6절의 Caroli 식이 나옵니다.
+
+$$
+\begin{aligned}
+\operatorname{Tr}[S_{\rm in}-S_{\rm out}]
+&=(f_L-f_R)\operatorname{Tr}[\Gamma_L A_R]\\
+&=(f_L-f_R)T(E).
+\end{aligned}
+$$
+
+</details>
 
 Notebook의 energy grid에는 eV를 쓰지만 $h$는 joule·second 단위입니다. 따라서 실제 수치 계산의 prefactor에는
 
 $$
-\frac{2e}{h}J_{\mathrm{per\,eV}},
-\qquad
+\begin{gathered}
+\frac{2e}{h}J_{\mathrm{per\,eV}},\\[2pt]
 J_{\mathrm{per\,eV}}=1.602176634\times10^{-19}\ \mathrm{J/eV}
+\end{gathered}
 $$
 
 가 들어갑니다. 여기서 $e>0$는 elementary charge의 크기입니다. Notebook에서는 $f_L>f_R$일 때 왼쪽에서 오른쪽으로 향하는 **electron 흐름**을 양의 $I$로 정했습니다. Electron의 전하가 $-e$이므로 conventional current는 electron이 이동하는 방향과 반대입니다.
 
-계수 $1/h$는 lead의 incident mode 수를 세어서도 얻을 수 있습니다. 길이 $L$인 긴 1차원 영역에서 wavefunction을 정규화하면, 허용되는 right-moving wavevector의 간격은 $2\pi/L$입니다. 채워진 mode 하나가 단면을 통과하는 rate는 $v/L$이므로, DOS에 이 rate를 곱하면
+계수 $1/h$는 어디서 나왔을까요? 이상적인 lead에서 길이 $L$인 구간을 잡고, state 수를 셀 때만 periodic boundary condition을 적용합니다. 실제 device의 양 끝을 이어 붙인다는 뜻은 아닙니다. 이때 허용되는 wavevector의 간격은 $2\pi/L$입니다. 한 가지 spin에 대해 오른쪽으로 진행하는 branch만 세면, 폭이 $dk$인 구간에 $(L/2\pi)\,dk$개의 state가 있습니다.
+
+정규화한 plane wave 하나의 단위 길이당 확률은 어디서나 $1/L$입니다. 따라서 이 state에 전자가 있으면 한 단면을 지나는 particle flux는 $v/L$입니다. 단위 에너지당 state 수에 이 값을 곱하면
 
 $$
 \frac{L}{2\pi}\frac{dk}{dE}\frac{v}{L}
@@ -1234,9 +1309,10 @@ $$
 를 얻습니다. $E_F$가 band 내부에 있는 matched wire에서는 $T(E_F)=1$이므로
 
 $$
-\mathcal G_0=\frac{2e^2}{h}=77.4809\ \mu\mathrm{S},
-\qquad
+\begin{gathered}
+\mathcal G_0=\frac{2e^2}{h}=77.4809\ \mu\mathrm{S},\\[2pt]
 R_0=12.9064\ \mathrm{k}\Omega
+\end{gathered}
 $$
 
 입니다. $R_0$는 $\mathcal G_0$의 역수이며 contact까지 포함한 two-terminal resistance입니다. Electron이 반사 없이 통과하는 device 내부에 dissipative collision이 있다는 뜻은 아닙니다. Conductance quantum은 occupation 차이와 mode flux에서 나옵니다. 계산한 transmission을 임의의 상수로 나누어 맞춘 값이 아닙니다.
@@ -1255,10 +1331,6 @@ $$
 </div>
 
 *그림 8.* 그림의 선은 potential energy $U_j$이며 $H_{jj}$ 자체가 아닙니다. Hamiltonian의 diagonal element는 $2t_0+U_j$입니다. 양쪽 끝의 contact self-energy가 open boundary condition을 구현하므로 device 안에 임의의 complex potential을 더할 필요가 없습니다.
-
-{% include interactive/negf-barrier.html %}
-
-전체 transmission spectrum과 첫 peak를 확대한 그래프를 비교해 보세요. Barrier를 높이면 peak 높이는 거의 1로 유지되더라도 폭은 줄어들 수 있습니다. Well을 넓히면 peak 위치도 바뀌지요. 확대 그래프에서는 폭을 비교하기 위해 각 곡선의 peak를 원점에 맞췄습니다. Peak가 얼마나 이동했는지는 전체 spectrum에서 확인하세요. 이 계산기는 아래 예제의 reservoir occupation을 고정한 채 device의 Hamiltonian을 바꿉니다.
 
 ### 8.1 닫힌 well의 bound level이 resonance가 되는 과정
 
@@ -1311,7 +1383,7 @@ T(E_r)=
 {(\Gamma_{L,r}+\Gamma_{R,r})^2}
 $$
 
-입니다. 좌우 coupling이 같으면 $T(E_r)=1$이 될 수 있습니다. 예를 들어 $E_r\approx0.141\ \mathrm{eV}$에서 barrier 하나만 남기면 같은 에너지의 transmission이 약 0.07로 떨어집니다. Well 안에서 여러 번 반사된 amplitude가 constructive interference를 일으키기 때문입니다. Fabry-Pérot cavity에서 빛이 여러 번 반사되며 resonance를 만드는 원리와 같습니다.
+입니다. 좌우 coupling이 같으면 $T(E_r)=1$이 될 수 있습니다. $E_r\approx0.141\ \mathrm{eV}$에서 barrier가 하나뿐이라면 transmission은 약 0.07에 불과합니다. 그런데 같은 barrier를 하나 더 두면 오히려 거의 모든 전자가 통과할 수 있습니다. Resonance에서는 well 안에서 여러 번 반사된 뒤 오른쪽으로 빠져나오는 wave들이 같은 phase로 겹치기 때문입니다. Fabry-Pérot cavity에서 빛이 여러 번 반사되며 resonance를 만드는 원리와 같습니다.
 
 Electron이 이 mode에 남아 있을 확률이 감소하는 시간 척도를 lifetime이라고 합니다. 같은 근사에서 lifetime은
 
@@ -1364,9 +1436,10 @@ $$
 두 partial spectral function을 well 영역 $W$에 투영하면
 
 $$
-\rho_{W,L}(E)=\frac{1}{2\pi}\sum_{j\in W}[A_L(E)]_{jj},
-\qquad
+\begin{gathered}
+\rho_{W,L}(E)=\frac{1}{2\pi}\sum_{j\in W}[A_L(E)]_{jj},\\[2pt]
 \rho_{W,R}(E)=\frac{1}{2\pi}\sum_{j\in W}[A_R(E)]_{jj}
+\end{gathered}
 $$
 
 를 얻습니다. $\rho_{W,L}$과 $\rho_{W,R}$은 각각 왼쪽과 오른쪽 contact에서 입사한 state가 well 안에 갖는 **available spectral weight**입니다. 각 항에 해당 reservoir의 Fermi function을 곱하면 실제 occupied spectrum은 다음과 같습니다.
@@ -1393,6 +1466,12 @@ $$
 
 *그림 10.* (a)에는 가장 낮은 에너지의 좁은 resonance까지 확인할 수 있도록 세밀하게 계산한 transmission spectrum과 주요 occupation window를 표시했습니다. (b)의 LDOS에서는 well 안에 주로 분포하는 quasi-bound mode를 확인할 수 있습니다. (c)는 에너지에 대해 적분한 site occupation을 두 contact의 기여로 나눈 결과입니다. (d)에서 전류를 정하는 양은 transmission peak의 높이가 아니라 $dI/dE$를 적분한 **면적**입니다. (c)와 (d)는 아래의 resonance-local grid와 같은 적분 설정으로 다시 계산했습니다.
 
+그림 8의 구조는 그대로 두고 두 chemical potential만 바꿔 보세요. Slider의 기준점은 세 번째 peak의 에너지 $E_3$입니다. **같은 chemical potential**을 누르면 transmission peak는 남아 있지만 두 Fermi 곡선이 겹치면서 전류는 모든 에너지에서 0이 됩니다.
+
+**예제 A**를 눌러 처음 상태로 돌아간 뒤 **두 contact 교환**을 눌러 보세요. 두 contact의 chemical potential만 맞바꾸므로 transmission은 그대로입니다. 두 Fermi 곡선은 서로 자리를 바꾸고, 전류 그래프는 0을 기준으로 위아래가 뒤집힙니다. **세 번째 peak 아래**를 누르면 양쪽 chemical potential이 모두 세 번째 peak보다 낮아져 이 peak가 전류에 기여하는 양이 크게 줄어듭니다.
+
+{% include interactive/article-lab.html id="negf-window" %}
+
 이 면적을 정확히 적분하려면 좁은 resonance 부근에 energy point를 충분히 촘촘하게 배치해야 합니다. Uniform grid에서는 linewidth보다 점 사이의 간격이 크면 peak 자체를 건너뛸 수 있습니다. 1차원 band edge처럼 적분값은 유한하지만 함수가 급격히 변하는 구간도 충분히 세분화해야 합니다.
 
 <details markdown="1">
@@ -1405,9 +1484,11 @@ $$
 간격이 일정하지 않은 grid $E_0<\cdots<E_{M-1}$에서 trapezoidal rule을 $\int dE\,F(E)\simeq\sum_iw_iF(E_i)$로 쓰면 각 점의 weight는
 
 $$
-w_0=\frac{E_1-E_0}{2},\qquad
-w_i=\frac{E_{i+1}-E_{i-1}}{2},\qquad
+\begin{gathered}
+w_0=\frac{E_1-E_0}{2},\\[2pt]
+w_i=\frac{E_{i+1}-E_{i-1}}{2},\\[2pt]
 w_{M-1}=\frac{E_{M-1}-E_{M-2}}{2}
+\end{gathered}
 $$
 
 로 정해집니다. 점 사이의 간격이 다르므로 각 함수값을 단순히 더해서는 안 됩니다. 코드에서 $w_i$를 곱하면 각 점이 대표하는 에너지 구간의 폭이 적분에 반영됩니다.
@@ -1465,10 +1546,7 @@ $$
 
 수치적으로 넣은 $\eta$의 영향도 따로 확인할 수 있습니다. 같은 refined grid에서 $\eta\to0^+$ 극한을 취하면 well occupation은 electron 약 $4.87211$개, current는 약 $263.0914\ \mathrm{nA}$로 수렴합니다. 두 방식으로 구한 bond current와 Landauer current는 수치 정밀도 안에서 일치합니다. 유한한 $\eta$에서 남았던 작은 차이는 앞서 설명한 수치적 absorption 때문입니다.
 
-```text
-f_L과 f_R을 바꾸면 occupation과 전류가 바뀐다.
-H_D와 lead self-energy가 고정되어 있다면 G^R 자체는 바뀌지 않는다.
-```
+예제 A에서는 $H_D$와 두 lead의 retarded self-energy를 고정했기 때문에 $G^R$도 그대로였습니다. Transmission이 정해진 상태에서 순전류에 영향을 주는 것은 $f_L$과 $f_R$의 차이였습니다. 그런데 전압을 걸었을 때 resonance 자체가 움직이면 전류는 어떻게 달라질까요?
 
 ---
 
@@ -1489,9 +1567,12 @@ $$
 Operating point는 다음과 같이 정했습니다.
 
 $$
-E_F=E_1(0)-0.015\ \mathrm{eV}=0.0354\ \mathrm{eV},
-\qquad
-k_BT=0.003\ \mathrm{eV}\quad(T\approx35\ \mathrm{K})
+\begin{aligned}
+E_F&=E_1(0)-0.015\ \mathrm{eV}\\[2pt]
+&=0.0354\ \mathrm{eV},\\[2pt]
+k_BT&=0.003\ \mathrm{eV}\\[2pt]
+T&\approx35\ \mathrm{K}.
+\end{aligned}
 $$
 
 가장 낮은 resonance는 처음에 emitter Fermi level보다 $15\ \mathrm{meV}$ 높습니다. Bias에 따라 resonance가 이동하면서 전류에 기여할 수 있는 에너지 구간에 들어왔다가 다시 벗어날 수 있습니다.
@@ -1540,8 +1621,10 @@ $$
 $T(E,V)$ map을 만들려면 여러 energy와 bias에서 Green's function을 반복해서 계산해야 합니다. dense matrix의 역행렬을 매번 구하면 계산량이 $O(N^3)$입니다. 하지만
 
 $$
-\mathcal A(E,V)
-=(E+i0^+)I-H_D(V)-\Sigma_L^R-\Sigma_R^R
+\begin{aligned}
+\mathcal A(E,V)&=(E+i0^+)I-H_D(V)\\[2pt]
+&\quad-\Sigma_L^R-\Sigma_R^R.
+\end{aligned}
 $$
 
 는 tridiagonal matrix이고, 끝점 contact의 transmission에는 $G^R_{1N}$ 하나만 필요합니다.
@@ -1590,12 +1673,16 @@ $E=0.09\ \mathrm{eV}$에서 이 방법과 전체 dense matrix를 사용해 구�
 각 bias의 current는 Landauer 식
 
 $$
-I(V)=\frac{2e}{h}\int dE\,
-T(E,V)\big[f_L(E)-f_R(E)\big]
+\begin{gathered}
+\Delta f=f_L(E)-f_R(E),\\[2pt]
+I(V)=\frac{2e}{h}\int T(E,V)\,\Delta f\,dE.
+\end{gathered}
 \tag{31}
 $$
 
-으로 계산합니다. 이 예제에서는 $V$를 높일 때 $f_L$과 온도는 그대로 두고 $\mu_R$만 낮춥니다. $T$가 고정되어 있다면 전류는 늘거나 일정해질 뿐, 줄어들 수는 없습니다. 각 에너지에서 $f_R$이 작아지고 $T\ge0$이기 때문입니다. Bias에 따라 Hamiltonian이 바뀌는 경우에는 전류의 기울기에 두 항이 생깁니다.
+으로 계산합니다. 전압을 올릴 때 달라지는 것부터 구분해 보겠습니다. 우선 $T$를 고정한 채 두 reservoir의 occupation만 바꾼다고 가정합니다. $V$를 높여도 $f_L$과 온도는 그대로이고 $\mu_R$은 낮아집니다. 따라서 어느 에너지에서든 $f_R$은 줄거나 그대로입니다. $T\ge0$이므로 이 효과만으로는 전류가 줄어들 수 없습니다.
+
+실제로는 전압을 올리면 device 안의 potential과 collector의 band도 달라집니다. 두 효과를 따로 보려면 적분 안의 곱을 전압에 대해 미분하면 됩니다.
 
 $$
 \begin{aligned}
@@ -1608,16 +1695,20 @@ $$
 그림 12(b)의 점선은 각 bias의 transmission을 사용해 구한 occupation 항 $S_{\rm occ}$입니다. 다른 device의 전류를 미분한 곡선이 아닙니다. Occupation 항은 음수가 되지 않습니다. Transmission 변화로 전류가 줄어드는 효과가 이 증가분을 넘을 때에만 전체 기울기가 음수가 됩니다. 상수 prefactor를 빼면 전류 적분에 들어가는 양은
 
 $$
-\text{current integrand}
-=T(E,V)[f_L(E)-f_R(E)]
+\begin{gathered}
+\text{current integrand}\\[2pt]
+=T(E,V)\,[f_L(E)-f_R(E)].
+\end{gathered}
 $$
 
 입니다. Current는 이 함수의 특정 에너지에서의 값이 아니라 에너지에 대해 적분한 면적으로 정해집니다. Lead $\alpha$의 propagating band bottom을 $E_{c,\alpha}=\varepsilon_\alpha-2t_0$로 씁니다. On-site matrix element $\varepsilon_\alpha$와 달리, 이 값은 해당 lead에 propagating mode가 존재할 수 있는 최저 에너지입니다. Zero temperature이고 $\mu_L\ge\mu_R$인 $\eta\to0^+$ 극한에서, 전류에 기여하려면 에너지가 다음 세 구간에 모두 속해야 합니다.
 
 $$
-[\mu_R,\mu_L]
-\cap[E_{c,L},E_{c,L}+4t_0]
-\cap[E_{c,R},E_{c,R}+4t_0]
+\begin{gathered}
+[\mu_R,\mu_L]\\[2pt]
+\cap [E_{c,L},E_{c,L}+4t_0]\\[2pt]
+\cap [E_{c,R},E_{c,R}+4t_0]
+\end{gathered}
 $$
 
 첫 번째는 두 reservoir 사이의 occupation window이고, 나머지 두 구간은 각 contact의 propagating band입니다. Zero temperature에서는 이 교집합 밖의 에너지에서 current integrand가 0입니다. Peak 중심이 교집합 밖에 있더라도 tail 일부가 교집합 안에 있으면 그 부분은 전류에 기여할 수 있습니다. 온도가 0보다 높으면 occupation은 window의 경계에서 완만하게 바뀌지만, 양쪽 lead에 propagating state가 있어야 한다는 조건은 그대로입니다.
@@ -1652,18 +1743,22 @@ $$
 아래에 명시한 energy, voltage grid에서 첫 번째 peak와 그 뒤 valley의 값은
 
 $$
-I_{\mathrm{peak}}=57.3122\ \mathrm{nA},
-\qquad
-I_{\mathrm{valley}}=0.6519\ \mathrm{nA},
-\qquad
+\begin{gathered}
+I_{\mathrm{peak}}=57.3122\ \mathrm{nA},\\[2pt]
+I_{\mathrm{valley}}=0.6519\ \mathrm{nA},\\[2pt]
 \mathrm{PVCR}
 =\frac{I_{\mathrm{peak}}}{I_{\mathrm{valley}}}
 =87.92
+\end{gathered}
 $$
 
 입니다. 이 값은 아래의 촘촘한 integration grid에서 직접 계산했습니다. 반면 heatmap은 resonance ridge가 이동하는 모습을 보여 주기 위해 비교적 성긴 grid로 그렸습니다. 이 전류도 격자 간격에 따라 달라집니다. 두께와 폭을 물리 단위로 유지하고 $a=0.25\ \mathrm{nm}$에서 같은 방식으로 $E_F$를 다시 정하면 첫 peak 전류는 약 $50.3\ \mathrm{nA}$입니다.
 
 정량적인 current를 구할 때에는 energy 간격을 $dE=0.05\ \mathrm{meV}$로 줄이고, 첫 peak와 valley 부근에서는 bias 간격도 $1\ \mathrm{mV}$로 줄입니다. 각 bias point마다 device potential, collector band reference, collector chemical potential을 새로 계산합니다. 앞에서 정의한 `lead_self_energy_scalar`와 `transmission_fast`를 사용합니다. 첫 공명 에너지는 원래 notebook과 같은 3,000개 지점에서 찾습니다.
+
+**전압을 올리면서 첫 번째 resonance를 따라가 보세요.** 0 mV에서는 두 Fermi function이 같습니다. 85 mV에서는 첫 resonance를 통해 전류가 많이 흐릅니다. 100 mV가 되면 이 grid에서 얻은 peak의 위치는 emitter band edge보다 불과 0.35 meV 위입니다. 전류는 26.0412 nA로 줄었습니다. 149 mV까지 올린 뒤, 85 mV의 점선과 비교해 보세요. 전류를 결정하는 건 peak의 높이가 아니라 전류 spectrum 아래의 면적입니다. 이후에 전류가 다시 늘어나는 건 다른 resonance가 기여하기 때문입니다.
+
+{% include interactive/article-lab.html id="negf-ndr" %}
 
 ```python
 import numpy as np
@@ -1743,7 +1838,15 @@ NEGF 코드에서 부호나 index를 잘못 써도 실행 중에 오류가 나�
 - **fast solver:** $O(N)$ endpoint calculation이 dense-matrix trace와 일치합니다.
 - **NDR integration:** peak와 valley의 $dI/dE$ 면적을 적분하면 표시한 current가 그대로 나옵니다.
 
-검증마다 찾아낼 수 있는 오류가 다릅니다. Matched-wire test가 실패하면 contact matching과 self-energy의 부호부터 확인합니다. Schur test가 실패하면 block 순서와 Hermitian conjugate를 점검합니다. Bond마다 current가 다르면 $G^n$의 index, bond 방향, energy resolution, spin factor의 중복 여부를 살펴봐야 합니다. 어느 한 검증만 통과했다고 해서 나머지 오류까지 없다고 볼 수는 없습니다.
+**99개 bond를 모두 확인했는데도 전류값이 틀릴 수 있을까요?** 예제 A에서 유한한 흡수항을 넣지 않고 retarded Green's function의 실수축 극한을 씁니다. 모든 bond에 같은 grid를 적용하고 $10^{-10}$ eV부터 $\mu_L+18k_BT$까지 적분합니다. 균일한 간격으로 100개 점을 찍으면 **322.33 nA**, 각 peak 부근에서 간격을 더 촘촘하게 잡으면 **263.09 nA**가 나옵니다. 두 경우 모두 bond 사이의 상대 편차는 $10^{-12}$보다 작습니다.
+
+{% include interactive/article-lab.html id="negf-mesh" %}
+
+점이 100개일 때는 한 점이 세 번째 peak의 꼭대기 가까이에 놓입니다. 200개로 늘리면 이번에는 전류가 기준값보다 **작게** 나옵니다. 적분 결과가 수렴했는지 확인하려면 점 사이의 간격과 적분 상한을 따로 바꿔 봐야 합니다.
+
+- **Bond마다 전류가 다르면** $G^n$의 index와 bond 방향, $\eta$의 크기, 빠뜨린 source나 sink가 있는지 확인합니다.
+- **모든 전류가 일정한 배수만큼 다르면** 에너지 단위와 spin을 몇 번 셌는지 확인하고, conductance를 이미 아는 예제로 검증합니다.
+- **Spectrum부터 다르면** 균일한 wire에서 contact matching과 부호를 확인하고, Schur complement로 구한 값과 전체 행렬을 직접 풀어 얻은 값을 비교합니다.
 
 ---
 

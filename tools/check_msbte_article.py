@@ -127,7 +127,7 @@ def main():
         k: v for k, v in pair[1].items() if k != "inline_math"
     }, "English/Korean display math, code, labs, images, or references diverged"
     data = pair[0]
-    assert data["labs"] == [f"msbte-{name}" for name in ("basics", "confinement", "injection", "scattering", "quiz")]
+    assert data["labs"] == [f"msbte-{name}" for name in ("basics", "confinement", "inflow", "scattering", "injection", "quiz")]
     assert len(data["images"]) == 7 and len(data["images"]) == len(data["mobile"])
     assert [re.search(r"fig-(\d+)-", path)[1] for path in data["images"]] == ["06", "01", "07", "05", "02", "03", "04"]
     assert {key for key, _ in data["references"]} >= {"bulk", "limit", "kinetics", "modespace", "folding"}

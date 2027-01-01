@@ -1,4 +1,4 @@
-/* Match the two coding labs and two prediction labs to the printed diagrams. */
+/* Match the coding and prediction labs to the printed diagrams. */
 .article-lab:is(.cp-lab, .st-lab) {
   --al-blue: #233e54;
   --al-gold: #895638;
@@ -78,10 +78,10 @@ html[data-bs-theme='dark'] .article-lab:is(.cp-lab, .st-lab) {
   background: var(--cp-light);
   box-shadow: inset 2px 0 var(--al-muted);
 }
-.cp-cost .al-axis-heading, .cp-cost .al-axis-caption { font-size: .74rem; }
+.cp-cost .al-axis-heading, .cp-cost .al-axis-caption, .cp-cost .al-chart-legend { font-size: .76rem; }
 .cp-cost .al-chart text { font-size: 21px; }
 .cp-cost .al-chart circle { r: 6; stroke: var(--lab-paper); stroke-width: 1.5; }
-.content .article-lab.cp-cost table.cp-table {
+.content .article-lab.cp-lab table.cp-table {
   display: table;
   width: 100%;
   min-width: 0;
@@ -89,7 +89,7 @@ html[data-bs-theme='dark'] .article-lab:is(.cp-lab, .st-lab) {
   border-collapse: collapse;
   font-size: .78rem;
 }
-.content .cp-cost table.cp-table :is(th, td) {
+.content .cp-lab table.cp-table :is(th, td) {
   padding: .22rem .16rem;
   vertical-align: middle;
   border: none;
@@ -97,9 +97,73 @@ html[data-bs-theme='dark'] .article-lab:is(.cp-lab, .st-lab) {
   white-space: normal;
   text-align: right;
 }
-.content .cp-cost table.cp-table :is(th, td):first-child { text-align: left; }
-.content .cp-cost table.cp-table td { white-space: nowrap; }
-.content .cp-cost table.cp-table tbody td:last-child { background: var(--cp-light); font-weight: 650; }
+.content .cp-lab table.cp-table :is(th, td):first-child { text-align: left; }
+.content .cp-lab table.cp-table td { white-space: nowrap; }
+.content .cp-lab table.cp-table tbody td:last-child { background: var(--cp-light); font-weight: 650; }
+.content .cp-cost table.cp-table tbody td:last-child {
+  background: linear-gradient(to right, color-mix(in srgb, var(--al-blue) 19%, transparent) var(--cp-share), var(--cp-light) var(--cp-share));
+}
+.cp-lab .cp-subhead {
+  text-align: left;
+  font-weight: 600;
+  color: var(--al-blue);
+  margin-top: .3rem;
+}
+.cp-lab .cp-axis {
+  font-size: .78rem;
+  text-align: center;
+  color: var(--text-muted-color);
+}
+.cp-lab .cp-graph {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.cp-lab .cp-graph text { font: 500 16px system-ui, sans-serif; }
+.cp-block .cp-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem .9rem;
+  font-size: .76rem;
+  justify-content: center;
+  color: var(--text-muted-color);
+}
+.cp-block .cp-key span::before {
+  content: "";
+  display: inline-block;
+  width: 1rem;
+  margin-right: .28rem;
+  background: var(--al-blue);
+  height: .45rem;
+}
+.cp-block .cp-key span + span::before, .cp-block .cp-meter i + i {
+  background: repeating-linear-gradient(130deg, var(--al-gold) 0 3px, var(--lab-paper) 3px 4px);
+}
+.cp-block .cp-key.cp-bound span::before { height: 0; border-top: 2px solid var(--al-blue); vertical-align: middle; }
+.cp-block .cp-key.cp-bound span + span::before { border-top: 2px dashed var(--al-gold); }
+.cp-block .cp-rate {
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0,1fr) 3.3rem;
+  align-items: center;
+  gap: .38rem;
+  font-size: .8rem;
+}
+.cp-block .cp-rate span:last-child { text-align: right; }
+.cp-block .cp-rate[data-selected=true] { font-weight: 700; color: var(--al-blue); }
+.cp-block .cp-meter { display: flex; height: .8rem; background: var(--cp-light); }
+.cp-block .cp-meter i { background: var(--al-blue); }
+.cp-context .al-control { grid-column: 1 / -1; }
+.cp-context .al-control input[type=text] { font-family: ui-monospace, monospace; }
+.cp-context .cp-choice { display: flex; flex-wrap: wrap; gap: .15rem 1rem; justify-content: center; }
+.cp-context .cp-table tbody th i {
+  display: inline-block;
+  width: 1rem;
+  vertical-align: middle;
+  margin-right: .3rem;
+  border-top: 2px dashed var(--al-muted);
+}
+.cp-context .cp-table tbody tr:nth-child(2) th i { border-top: 2px solid var(--al-blue); }
+.cp-context .cp-table tbody tr:nth-child(3) th i { border-top: 2px dashed var(--al-gold); }
 
 .cp-interval .al-controls > button:nth-of-type(3) { grid-column: 1 / -1; }
 .cp-interval .cp-prefix, .cp-interval .cp-progress {
@@ -183,14 +247,15 @@ html[data-bs-theme='dark'] .article-lab:is(.cp-lab, .st-lab) {
   .cp-cost .al-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cp-interval .al-metrics { grid-template-columns: .6fr 1fr 1fr; }
   .cp-lab .al-metrics > div { display: flex; flex-direction: column; justify-content: space-between; }
-  .cp-interval .al-controls > button:nth-of-type(3), .cp-interval .al-share { grid-column: auto; }
-  .cp-interval .al-share:has(input:not([hidden])) { grid-column: 1 / -1; }
+  .cp-interval .al-controls > button:nth-of-type(3) { grid-column: 1; grid-row: 4; }
+  .cp-interval .al-share { grid-column: 2; grid-row: 4; }
+  .cp-interval .al-share:has(input:not([hidden])) { grid-column: 1 / -1; grid-row: 5; }
 }
 @container articlelab (max-width: 370px) {
   .cp-cost .al-chart text { font-size: 24px; }
   .cp-cost .al-chart { max-width: calc(100% - .55rem); margin-inline: auto; }
-  .content .article-lab.cp-cost table.cp-table { font-size: .7rem; }
-  .content .cp-cost table.cp-table :is(th, td) { padding: .24rem .1rem; }
+  .content .article-lab.cp-lab table.cp-table { font-size: .72rem; }
+  .content .cp-lab table.cp-table :is(th, td) { padding: .24rem .1rem; }
   .cp-cost .al-controls { gap: .3rem; }
   .cp-lab .al-control-label, .cp-lab .al-metrics dt { font-size: .7rem; }
 }
@@ -249,7 +314,7 @@ article:lang(ko) .content p > a.img-link[href*="2026-12-14-compression/fig-"] + 
   }
 }
 
-/* The two questions and the English subtitle share one heading in both editions. */
+/* Keep both editions legible at narrow widths. */
 article > header h1[data-toc-skip],
 article > header .post-desc {
   word-break: keep-all;
@@ -265,3 +330,7 @@ article > header h1[data-toc-skip] {
     line-height: 1.38;
   }
 }
+@media (max-width:767.98px), (pointer:coarse) {
+  body:has(.cp-lab) #back-to-top { display:none !important; }
+}
+.article-lab.cp-lab .al-header .anchor, .article-lab.st-lab .al-header .anchor { display:none; }

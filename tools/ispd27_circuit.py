@@ -19,6 +19,58 @@ def _buffer(f, x, y, tag, color=TEAL, fill=MINT):
     f.text(x + 16, y - 31, tag, 18, color, "middle", 650)
 
 
+def contest_overview():
+    """Compare two independent edits to the same inverter and data net."""
+    f = Fig("contest-overview", 494, "ISPD 2027  /  EXAMPLE",
+            "Change the data path, keep the clock", numbered=False)
+    f.rect(16, 86, 508, 392)
+    f.line(353, 101, 353, 462, GRID, 1)
+    # The original D edge stays registered across all three traces. Shifts
+    # illustrate possible outcomes, not an assumed delay law for either edit.
+    for i, (edit, shift, effect) in enumerate([
+        ("Original circuit", 0, "D rises"),
+        ("Add a buffer", 37, "Later"),
+        ("Use a stronger inverter", -37, "Earlier"),
+    ]):
+        y = 151 + 128 * i
+        if i:
+            f.line(29, y - 68, 511, y - 68, GRID, 1)
+        f.text(32, y - 37, edit, 19, INK, weight=660)
+        # Both CK pins share a fixed tree. Only the active data pins are shown.
+        for x, pin in ((51, "Q"), (275, "D")):
+            f.rect(x, y - 17, 55, 55, WHITE, INK, 3, 1.8)
+            f.path(f"M{x} {y + 12}l9 8-9 8", BLUE, 1.8)
+            f.text(x + (40 if pin == "Q" else 15), y + 6, pin, 18, INK, "middle", 650)
+            f.text(x + 29, y + 26, "CK", 17, BLUE, "middle", 600)
+        f.path(f"M128 {y + 46}H33V{y + 20} M186 {y + 46}H257V{y + 20}", BLUE, 2.1)
+        for x in (33, 257):
+            f.arrow(x, y + 20, x + 18, y + 20, BLUE, 2.1)
+        f.text(157, y + 52, "CLK", 17, BLUE, "middle", 650)
+        # Inverter: input at x=136. The inversion bubble is tangent to its tip.
+        w, h = (53, 24) if i == 2 else (36, 20)
+        c = TEAL if i == 2 else INK
+        f.line(106, y, 136, y, INK, 2.3)
+        f.path(f"M110 {y - 22}h11v11h11", MUTED, 1.8)
+        f.path(f"M136 {y - h}l{w} {h}-{w} {h}Z", c, 2, MINT if i == 2 else PALE)
+        f.circle(142 + w, y, 6, WHITE, c, 2)
+        f.text(178, y + 28, "X2" if i == 2 else "X1", 17, c, "middle", 660)
+        if i == 1:
+            f.line(148 + w, y, 208, y, INK, 2.3)
+            f.path(f"M208 {y - 19}l34 19-34 19Z", TEAL, 2.2, MINT)
+        f.arrow(242 if i == 1 else 148 + w, y, 275, y, TEAL if i else INK, 2.3)
+        # The falling edge at Q becomes a rising edge at D in all three cases.
+        c = TEAL if i else MUTED
+        f.text(438, y - 37, effect, 18, c, "middle", 650)
+        f.line(438, y - 21, 438, y + 32, MUTED, 1.5, "3 5")
+        f.path(f"M369 {y + 22}H{438 + shift}V{y - 10}H506", c, 3)
+        if shift:
+            f.arrow(438, y + 37, 438 + shift, y + 37, c, 2)
+        else:
+            f.text(371, y + 45, "Time", 16, MUTED)
+            f.arrow(417, y + 40, 506, y + 40, MUTED, 1.6)
+    f.save()
+
+
 def placement():
     f = Fig("placement", 414, "PHYSICAL DESIGN", "One netlist, one physical layout")
     f.rect(16, 86, 508, 312)
@@ -73,21 +125,15 @@ def net_path():
     f.save()
 
 
-def _clock_pair(f, *, intro):
-    """One clock tree, shown with a direct data net or the full logic path."""
+def _clock_pair(f):
+    """One clock tree with a direct data net in the two-register example."""
     f.rect(16, 88, 508, 233)
-    for x, name in [(75, "Left" if intro else "Launch"), (408, "Right" if intro else "Capture")]:
+    for x, name in [(75, "Left"), (408, "Right")]:
         _reg(f, x, 152, name, True)
-    if intro:
-        f.text(31, 158, "1", 19, TEAL, weight=660)
-        f.arrow(47, 152, 75, 152, TEAL, 2.8)
-        f.arrow(153, 152, 408, 152, TEAL, 3)
-        f.text(280, 139, "Data", 19, TEAL, "middle", 650)
-    else:
-        f.path("M153 152H208", TEAL, 3)
-        f.rect(208, 130, 135, 44, MINT, TEAL, 4, 1.8)
-        f.text(275, 158, "Logic + RC", 18, TEAL, "middle", 615)
-        f.arrow(343, 152, 408, 152, TEAL, 3)
+    f.text(31, 158, "1", 19, TEAL, weight=660)
+    f.arrow(47, 152, 75, 152, TEAL, 2.8)
+    f.arrow(153, 152, 408, 152, TEAL, 3)
+    f.text(280, 139, "Data", 19, TEAL, "middle", 650)
     # A blue triangle is a clock buffer. Both routes share the trunk up to the dot.
     f.path("M235 296V240H48V177", BLUE, 2.6)
     f.arrow(48, 177, 75, 177, BLUE, 2.6)
@@ -99,13 +145,13 @@ def _clock_pair(f, *, intro):
     f.circle(235, 296, 5, WHITE, BLUE, 2)
     f.text(253, 302, "Clock source", 18, BLUE, weight=620)
     f.path("M140 301h14v-16h18v16h18v-16h16", BLUE, 2)
-    f.text(139, 218, "100 ps" if intro else "L = 100 ps", 19, BLUE, "middle", 670)
-    f.text(305, 218, "140 ps" if intro else "C = 140 ps", 19, BLUE, "middle", 670)
+    f.text(139, 218, "100 ps", 19, BLUE, "middle", 670)
+    f.text(305, 218, "140 ps", 19, BLUE, "middle", 670)
 
 
 def clock_routes():
     f = Fig("clock-routes", 509, "CLOCK SKEW", "One clock edge takes two routes")
-    _clock_pair(f, intro=True)
+    _clock_pair(f)
     f.rect(16, 337, 508, 156)
     # The bars, unlike the schematic, encode delay to scale.
     for name, y, branch in [("Left CK", 357, 50), ("Right CK", 407, 90)]:
@@ -121,10 +167,35 @@ def clock_routes():
 
 
 def clock():
-    f = Fig("clock", 392, "PROPAGATED CLOCKS", "Two registers, one clock source")
-    _clock_pair(f, intro=False)
-    f.text(31, 361, "Clock skew", 19, MUTED)
-    f.text(506, 361, "s = C − L = +40 ps", 21, INK, "end", 660)
+    f = Fig("clock", 472, "PROPAGATED CLOCKS", "Two paths share the last wire")
+    f.rect(16, 86, 508, 268)
+    for x, y, pin, time in ((51, 148, "L1", 100), (51, 275, "L2", 100), (427, 211, "R", 140)):
+        _reg(f, x, y, pin, True)
+        f.arrow(x - 22, y + 25, x, y + 25, BLUE, 2.5)
+        f.text(x + 39, y + 67, f"{time} ps", 18, BLUE, "middle", 650)
+    # Separate pins on a two-input AND; each path is sensitized with
+    # the other input held high. No junction between the two drivers.
+    f.text(187, 136, "Short", 18, TEAL, "middle", 630)
+    f.path("M129 148H202V196H254", TEAL, 2.8)
+    f.text(189, 240, "Long", 18, AMBER, "middle", 630)
+    f.line(129, 275, 151, 275, AMBER, 2.8)
+    f.rect(151, 255, 76, 40, PALE, AMBER, 3, 1.8)
+    f.text(189, 281, "Logic", 17, AMBER, "middle", 620)
+    f.path("M227 275H240V226H254", AMBER, 2.8)
+    f.path("M254 179H282A32 32 0 0 1 282 243H254Z", INK, 2.2, PALE)
+    f.text(280, 218, "&", 21, INK, "middle", 680)
+    # The unbroken net is the original connection; the dashed symbol
+    # identifies where the proposed buffer would split it.
+    f.arrow(314, 211, 427, 211, INK, 2.7)
+    f.path("M349 188L391 211L349 234Z", TEAL, 2.4, dash="5 4")
+    f.text(363, 145, "Optional", 17, TEAL, "middle", 600)
+    f.text(363, 167, "buffer", 17, TEAL, "middle", 600)
+    f.line(365, 177, 365, 190, TEAL, 1.5)
+    f.text(505, 322, "Skew = 140 − 100 = +40 ps", 18, BLUE, "end", 630)
+    f.text(28, 386, "Launch CK to R/D, before buffering", 19, INK, weight=650)
+    f.text(28, 413, "Both delays include clock-to-Q.", 17, MUTED)
+    for x, pin, delay, color in ((28, "L1", 65, TEAL), (279, "L2", 770, AMBER)):
+        f.text(x, 448, f"{pin} → R: {delay} ps", 21, color, weight=660)
     f.save()
 
 
@@ -198,5 +269,5 @@ def path_ledger():
 
 
 def draw():
-    for render in (placement, net_path, clock_routes, clock, branch, path_ledger):
+    for render in (contest_overview, placement, net_path, clock_routes, clock, branch, path_ledger):
         render()

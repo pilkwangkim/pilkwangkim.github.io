@@ -18,7 +18,7 @@
     const cosine = Math.cos(kPerNM * xNM), sine = Math.sin(kPerNM * xNM);
     return { u, re: u * cosine, im: u * sine, density: u * u, cosine, sine, kPerNM };
   }
-  function validOccupationState(s) { return complete(s, ['delta', 'speed']) && grid(s.delta, -.5, .5, .01) && grid(s.speed, .1, 2, .1); }
+  function validOccupationState(s) { return complete(s, ['delta', 'speed']) && grid(s.delta, -.5, .5, .001) && grid(s.speed, .1, 2, .1); }
   function blochModel(s = { mode: 1, hopping: 1 }) {
     if (!validBlochState(s)) throw new Error('Invalid Bloch settings.');
     const ka = s.mode * Math.PI / 2, energyEV = 2 * s.hopping * (1 - Math.cos(ka));
@@ -32,7 +32,7 @@
     return { ka, energyEV: clean(energyEV), coefficients, probabilities, norm: probabilities.reduce((a, b) => a + b, 0),
       residualEV: Math.max(...hc.map((c, j) => Math.hypot(c.re - energyEV * coefficients[j].re, c.im - energyEV * coefficients[j].im))) };
   }
-  function occupationModel(s = { delta: .1, speed: 1 }) {
+  function occupationModel(s = { delta: .001, speed: 1 }) {
     if (!validOccupationState(s)) throw new Error('Invalid occupation settings.');
     const fPlus = .5 - s.delta, fMinus = .5 + s.delta, velocity = s.speed * 1e5;
     // Each group has g available single-spin states per volume. n=g because
@@ -87,7 +87,7 @@
   });
   labs.register('drude-occupation', ctx => {
     setup(ctx);
-    const delta = control(ctx, 'Redistribution δ (f± = 1/2 ∓ δ)', 'Occupation 변화 δ (f± = 1/2 ∓ δ)', -.5, .5, .01, .1);
+    const delta = control(ctx, 'Redistribution δ (f± = 1/2 ∓ δ)', 'Occupation 변화 δ (f± = 1/2 ∓ δ)', -.5, .5, .001, .001);
     const speed = control(ctx, 'Speed v / vref (vref = 10⁵ m/s)', '속력 v / vref (vref = 10⁵ m/s)', .1, 2, .1, 1);
     const total = ctx.metric('Total density n / g', '전체 밀도 n / g'), current = ctx.metric('J / (e g vref)', 'J / (e g vref)'), drift = ctx.metric('Mean electron velocity / vref', '전자 평균 속도 / vref'), siCurrent = ctx.metric('J (10⁹ A/m²)', 'J (10⁹ A/m²)');
     const read = () => ({ delta: Number(delta.value), speed: Number(speed.value) });
@@ -102,10 +102,22 @@
         series: [line([[-.22, .5], [.22, .5]], 'muted', ctx.text('Equilibrium f0 = 1/2', 'Equilibrium f0 = 1/2'), true)] }),
       ctx.plot({ x: [-.5, .5], y: [-3.3, 3.3], xTicks: [-.25, 0, .25, .5], yTicks: [-3, 0, 3], title: ctx.text('Conventional current reverses the electron-velocity sign', 'Conventional current는 전자의 평균 속도와 반대 방향입니다'),
         xLabel: 'δ = f− − 1/2 = 1/2 − f+', yLabel: 'J (10⁹ A/m²)', series: [line(points, 'blue', 'J(δ)'), line([[-.5, 0], [.5, 0]], 'muted', 'J = 0', true)],
-        markers: [{ x: s.delta, y: p.currentDensity / 1e9, color: 'blue', label: `δ=${ctx.format(s.delta, 2)}, J=${ctx.format(p.currentDensity / 1e9, 3)}×10⁹ A/m²` }] }),
-      note(ctx, 'Each velocity group represents g=10²³ available single-spin states per m³. Its occupied density is g f. We prescribe f+=1/2−δ and f−=1/2+δ, keeping n=g(f++f−)=g fixed. Electron current is J=−eg[(+v)f++(−v)f−]=2egvδ. Occupation is not a one-electron probability distribution over these two groups. No electric field, scattering rate or conductivity is inferred from the chosen δ.', '속도가 각각 +v, −v인 두 group에 single-spin state가 단위 부피당 g=10²³ m⁻³개씩 있다고 가정합니다. 실제로 전자가 차지한 밀도는 각각 g f입니다. f+=1/2−δ, f−=1/2+δ로 바꾸므로 전체 밀도 n=g(f++f−)=g는 일정합니다. 전자의 전하가 −e이므로 J=−eg[(+v)f++(−v)f−]=2egvδ입니다. 여기서 f는 전자 하나가 두 group 중 어디에 있을 확률을 뜻하지 않습니다. δ는 직접 지정한 값이며, 이 값만으로 전기장이나 scattering rate, conductivity를 계산하지는 않습니다.'));
-      ctx.status.textContent = ctx.text(`f−=${ctx.format(p.fMinus, 2)}, f+=${ctx.format(p.fPlus, 2)}; their sum stays 1. For δ>0, more electrons occupy −v, so the electron mean velocity is negative and conventional current is positive.`, `f−=${ctx.format(p.fMinus, 2)}, f+=${ctx.format(p.fPlus, 2)}이며 합은 항상 1입니다. δ>0이면 −v 쪽 전자가 늘어납니다. 따라서 전자의 평균 속도는 음수이고 conventional current는 양수입니다.`);
+        markers: [{ x: s.delta, y: p.currentDensity / 1e9, color: 'blue', label: `δ=${ctx.format(s.delta, 3)}, J=${ctx.format(p.currentDensity / 1e9, 3)}×10⁹ A/m²` }] }),
+      ctx.el('div', { class: 'drude-count-pair' }, [
+        ctx.el('strong', {}, ctx.text('Expected counts in 1,000 trials', '1,000번 관측할 때의 기댓값')),
+        ctx.el('span', {}, `← −v: ${Math.round(1000 * p.fMinus)}`),
+        ctx.el('span', {}, `+v →: ${Math.round(1000 * p.fPlus)}`)
+      ]),
+      note(ctx, 'Each direction has g = 10²³ single-spin states per m³. The occupied density is g f. Since f+ + f− = 1 here, the total density stays at g. The current is J = −egv(f+ − f−) = 2egvδ. A change in speed alters the current but not the counts.',
+        '각 방향에 single-spin state가 단위 부피당 g = 10²³ m⁻³개씩 있습니다. Electron이 차지한 state의 밀도는 각각 g f입니다. 여기서는 f+ + f− = 1이므로 전체 밀도는 항상 g이고 전류는 J = −egv(f+ − f−) = 2egvδ입니다. 속력만 바꾸면 전류는 달라져도 관측 횟수의 기댓값은 그대로입니다.'));
+      const occupations = `f− = ${p.fMinus.toFixed(3)}, f+ = ${p.fPlus.toFixed(3)}. `;
+      ctx.status.textContent = occupations + (s.delta > 0
+        ? ctx.text('More electrons move left. Conventional current flows right.', '왼쪽으로 가는 electron이 더 많으므로 전류는 오른쪽으로 흐릅니다.')
+        : s.delta < 0
+          ? ctx.text('More electrons move right. Conventional current flows left.', '오른쪽으로 가는 electron이 더 많으므로 전류는 왼쪽으로 흐릅니다.')
+          : ctx.text('The two currents cancel.', '두 전류가 상쇄됩니다.'));
     }
+    ctx.button('Figure 10: δ = 0.001', '그림 10: δ = 0.001', () => { delta.value = .001; speed.value = 1; render(); });
     ctx.button('Equilibrium: no current', 'Equilibrium: 전류가 없는 경우', () => { delta.value = 0; render(); });
     ctx.button('More −v states occupied: J > 0', '−v 쪽 occupation 증가: J > 0', () => { delta.value = .1; render(); });
     ctx.button('More +v states occupied: J < 0', '+v 쪽 occupation 증가: J < 0', () => { delta.value = -.1; render(); });

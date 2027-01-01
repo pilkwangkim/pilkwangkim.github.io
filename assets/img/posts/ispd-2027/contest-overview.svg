@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="494" viewBox="0 0 540 494" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Change the data path, keep the clock</title>
+<rect x="0.6" y="0.6" width="538.8" height="492.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<text x="23" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">ISPD 2027  /  EXAMPLE</text>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Change the data path, keep the clock</text>
+<rect x="16" y="86" width="508" height="392" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<path d="M353 101L353 462" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="32" y="114" text-anchor="start" fill="#142e45" font-size="19" font-weight="660">Original circuit</text>
+<rect x="51" y="134" width="55" height="55" rx="3" fill="#fff" stroke="#142e45" stroke-width="1.8"/>
+<path d="M51 163l9 8-9 8" stroke="#275bb2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="91" y="157" text-anchor="middle" fill="#142e45" font-size="18" font-weight="650">Q</text>
+<text x="80" y="177" text-anchor="middle" fill="#275bb2" font-size="17" font-weight="600">CK</text>
+<rect x="275" y="134" width="55" height="55" rx="3" fill="#fff" stroke="#142e45" stroke-width="1.8"/>
+<path d="M275 163l9 8-9 8" stroke="#275bb2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="290" y="157" text-anchor="middle" fill="#142e45" font-size="18" font-weight="650">D</text>
+<text x="304" y="177" text-anchor="middle" fill="#275bb2" font-size="17" font-weight="600">CK</text>
+<path d="M128 197H33V171 M186 197H257V171" stroke="#275bb2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M33 171L43.4 171.0" stroke="#275bb2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M51 171L42.4 174.956L42.4 167.044Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<path d="M257 171L267.4 171.0" stroke="#275bb2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M275 171L266.4 174.956L266.4 167.044Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<text x="157" y="203" text-anchor="middle" fill="#275bb2" font-size="17" font-weight="650">CLK</text>
+<path d="M106 151L136 151" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M110 129h11v11h11" stroke="#52677b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M136 131l36 20-36 20Z" stroke="#142e45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#f5f8fa"/>
+<circle cx="178" cy="151" r="6" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<text x="178" y="179" text-anchor="middle" fill="#142e45" font-size="17" font-weight="660">X1</text>
+<path d="M184 151L267.2 151.0" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M275 151L266.2 155.048L266.2 146.952Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#142e45"/>
+<text x="438" y="114" text-anchor="middle" fill="#52677b" font-size="18" font-weight="650">D rises</text>
+<path d="M438 130L438 183" stroke="#52677b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="3 5"/>
+<path d="M369 173H438V141H506" stroke="#52677b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="371" y="196" text-anchor="start" fill="#52677b" font-size="16" font-weight="500">Time</text>
+<path d="M417 191L498.9 191.0" stroke="#52677b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M506 191L497.9 194.726L497.9 187.274Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#52677b"/>
+<path d="M29 211L511 211" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="32" y="242" text-anchor="start" fill="#142e45" font-size="19" font-weight="660">Add a buffer</text>
+<rect x="51" y="262" width="55" height="55" rx="3" fill="#fff" stroke="#142e45" stroke-width="1.8"/>
+<path d="M51 291l9 8-9 8" stroke="#275bb2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="91" y="285" text-anchor="middle" fill="#142e45" font-size="18" font-weight="650">Q</text>
+<text x="80" y="305" text-anchor="middle" fill="#275bb2" font-size="17" font-weight="600">CK</text>
+<rect x="275" y="262" width="55" height="55" rx="3" fill="#fff" stroke="#142e45" stroke-width="1.8"/>
+<path d="M275 291l9 8-9 8" stroke="#275bb2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="290" y="285" text-anchor="middle" fill="#142e45" font-size="18" font-weight="650">D</text>
+<text x="304" y="305" text-anchor="middle" fill="#275bb2" font-size="17" font-weight="600">CK</text>
+<path d="M128 325H33V299 M186 325H257V299" stroke="#275bb2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M33 299L43.4 299.0" stroke="#275bb2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M51 299L42.4 302.956L42.4 295.044Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<path d="M257 299L267.4 299.0" stroke="#275bb2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M275 299L266.4 302.956L266.4 295.044Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<text x="157" y="331" text-anchor="middle" fill="#275bb2" font-size="17" font-weight="650">CLK</text>
+<path d="M106 279L136 279" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M110 257h11v11h11" stroke="#52677b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M136 259l36 20-36 20Z" stroke="#142e45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#f5f8fa"/>
+<circle cx="178" cy="279" r="6" fill="#fff" stroke="#142e45" stroke-width="2"/>
+<text x="178" y="307" text-anchor="middle" fill="#142e45" font-size="17" font-weight="660">X1</text>
+<path d="M184 279L208 279" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M208 260l34 19-34 19Z" stroke="#007964" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="#e2f4ee"/>
+<path d="M242 279L267.2 279.0" stroke="#007964" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M275 279L266.2 283.048L266.2 274.952Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<text x="438" y="242" text-anchor="middle" fill="#007964" font-size="18" font-weight="650">Later</text>
+<path d="M438 258L438 311" stroke="#52677b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="3 5"/>
+<path d="M369 301H475V269H506" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M438 316L467.5 316.0" stroke="#007964" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M475 316L466.5 319.91L466.5 312.09Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<path d="M29 339L511 339" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="32" y="370" text-anchor="start" fill="#142e45" font-size="19" font-weight="660">Use a stronger inverter</text>
+<rect x="51" y="390" width="55" height="55" rx="3" fill="#fff" stroke="#142e45" stroke-width="1.8"/>
+<path d="M51 419l9 8-9 8" stroke="#275bb2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="91" y="413" text-anchor="middle" fill="#142e45" font-size="18" font-weight="650">Q</text>
+<text x="80" y="433" text-anchor="middle" fill="#275bb2" font-size="17" font-weight="600">CK</text>
+<rect x="275" y="390" width="55" height="55" rx="3" fill="#fff" stroke="#142e45" stroke-width="1.8"/>
+<path d="M275 419l9 8-9 8" stroke="#275bb2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="290" y="413" text-anchor="middle" fill="#142e45" font-size="18" font-weight="650">D</text>
+<text x="304" y="433" text-anchor="middle" fill="#275bb2" font-size="17" font-weight="600">CK</text>
+<path d="M128 453H33V427 M186 453H257V427" stroke="#275bb2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M33 427L43.4 427.0" stroke="#275bb2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M51 427L42.4 430.956L42.4 423.044Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<path d="M257 427L267.4 427.0" stroke="#275bb2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M275 427L266.4 430.956L266.4 423.044Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<text x="157" y="459" text-anchor="middle" fill="#275bb2" font-size="17" font-weight="650">CLK</text>
+<path d="M106 407L136 407" stroke="#142e45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M110 385h11v11h11" stroke="#52677b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M136 383l53 24-53 24Z" stroke="#007964" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#e2f4ee"/>
+<circle cx="195" cy="407" r="6" fill="#fff" stroke="#007964" stroke-width="2"/>
+<text x="178" y="435" text-anchor="middle" fill="#007964" font-size="17" font-weight="660">X2</text>
+<path d="M201 407L267.2 407.0" stroke="#007964" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M275 407L266.2 411.048L266.2 402.952Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<text x="438" y="370" text-anchor="middle" fill="#007964" font-size="18" font-weight="650">Earlier</text>
+<path d="M438 386L438 439" stroke="#52677b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="3 5"/>
+<path d="M369 429H401V397H506" stroke="#007964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M438 444L408.5 444.0" stroke="#007964" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M401 444L409.5 440.09L409.5 447.91Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+</svg>

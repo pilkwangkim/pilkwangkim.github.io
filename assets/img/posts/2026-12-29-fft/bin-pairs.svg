@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="423" viewBox="0 0 680 423" role="img">
+<title>One bin, three relationships on the same grid of 32 bins.</title>
+<rect width="100%" height="100%" fill="#f7f9fa"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="25" y="42" font-size="26" fill="#152f47" text-anchor="start" font-weight="700">Motor frequencies</text>
+<text x="647" y="42" font-size="25" fill="#435f75" text-anchor="end" font-weight="500">3 Hz + 7 Hz</text>
+<path d="M55 87H613" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M55 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<text x="55" y="122" font-size="23" fill="#435f75" text-anchor="middle" font-weight="400">0</text>
+<path d="M73 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M91 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<circle cx="109" cy="87" r="9" fill="#155886"/>
+<text x="109" y="122" font-size="23" fill="#155886" text-anchor="middle" font-weight="700">3</text>
+<path d="M127 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M145 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M163 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M181 76l11 11-11 11-11-11Z" fill="#b34516"/>
+<text x="181" y="122" font-size="23" fill="#b34516" text-anchor="middle" font-weight="700">7</text>
+<path d="M199 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M217 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M235 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M253 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M271 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M289 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M307 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M325 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M343 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M361 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M379 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M397 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M415 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M433 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M451 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M469 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M487 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M505 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M523 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M541 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M559 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M577 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M595 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M613 81v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<text x="613" y="122" font-size="23" fill="#435f75" text-anchor="middle" font-weight="400">31</text>
+<text x="25" y="182" font-size="26" fill="#152f47" text-anchor="start" font-weight="700">Conjugate pair</text>
+<text x="647" y="182" font-size="25" fill="#435f75" text-anchor="end" font-weight="500">32 − 3 = 29</text>
+<path d="M55 227H613" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M55 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<text x="55" y="262" font-size="23" fill="#435f75" text-anchor="middle" font-weight="400">0</text>
+<path d="M73 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M91 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<circle cx="109" cy="227" r="9" fill="#155886"/>
+<text x="109" y="262" font-size="23" fill="#155886" text-anchor="middle" font-weight="700">3</text>
+<path d="M127 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M145 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M163 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M181 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M199 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M217 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M235 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M253 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M271 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M289 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M307 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M325 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M343 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M361 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M379 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M397 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M415 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M433 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M451 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M469 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M487 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M505 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M523 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M541 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M559 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M577 216l11 11-11 11-11-11Z" fill="#b34516"/>
+<text x="577" y="262" font-size="23" fill="#b34516" text-anchor="middle" font-weight="700">29</text>
+<path d="M595 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M613 221v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<text x="613" y="262" font-size="23" fill="#435f75" text-anchor="middle" font-weight="400">31</text>
+<text x="25" y="322" font-size="26" fill="#152f47" text-anchor="start" font-weight="700">Final butterfly</text>
+<text x="647" y="322" font-size="25" fill="#435f75" text-anchor="end" font-weight="500">3 + 16 = 19</text>
+<path d="M55 367H613" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M55 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<text x="55" y="402" font-size="23" fill="#435f75" text-anchor="middle" font-weight="400">0</text>
+<path d="M73 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M91 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<circle cx="109" cy="367" r="9" fill="#155886"/>
+<text x="109" y="402" font-size="23" fill="#155886" text-anchor="middle" font-weight="700">3</text>
+<path d="M127 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M145 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M163 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M181 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M199 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M217 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M235 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M253 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M271 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M289 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M307 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M325 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M343 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M361 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M379 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M397 356l11 11-11 11-11-11Z" fill="#b34516"/>
+<text x="397" y="402" font-size="23" fill="#b34516" text-anchor="middle" font-weight="700">19</text>
+<path d="M415 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M433 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M451 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M469 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M487 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M505 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M523 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M541 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M559 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M577 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M595 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<path d="M613 361v12" fill="none" stroke="#b6c8d4" stroke-width="2"/>
+<text x="613" y="402" font-size="23" fill="#435f75" text-anchor="middle" font-weight="400">31</text>
+</g></svg>

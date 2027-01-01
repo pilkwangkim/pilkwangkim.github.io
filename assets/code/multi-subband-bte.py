@@ -463,12 +463,16 @@ def demo() -> None:
         result = solve_shell(100, build_kappa(1, 0.01), 0.8, 0.2, cells)
         print("cells=%3d: face flux=%.9f, variation=%.3g" % (
             cells, np.mean(result.face_flux), np.ptp(result.face_flux)))
-    params = dict(edges_ev=edges, mu_left_ev=0.16, mu_right_ev=0.12, temperature_k=300)
+    # The three-mode example in Sections 8 and 15. The notebook uses midpoint
+    # integration, while this solver integrates the same grid solution analytically.
+    params = dict(edges_ev=edges, mu_left_ev=0.150, mu_right_ev=0.100, temperature_k=300)
     ballistic = ballistic_current_a(**params)
     scattered = integrate_current(**params, length_nm=100,
-                                  beta_nm_inv=[0.01, 0.015, 0.02], gamma_nm_inv=0.004)
-    print("Ballistic current along +x (A):", ballistic)
-    print("Elastic-model current along +x (A):", scattered["current_a"])
+                                  beta_nm_inv=0.02, gamma_nm_inv=0.01, cells=24)
+    print("Three modes, mu_L=150 meV, mu_R=100 meV, T=300 K")
+    for name, charge_a in (("Ballistic", ballistic),
+                           ("Elastic (24 cells)", scattered["current_a"])):
+        print(f"{name}: I_e={-1e6 * charge_a:.5f} uA, I_charge={1e6 * charge_a:.5f} uA")
 
 
 if __name__ == "__main__":

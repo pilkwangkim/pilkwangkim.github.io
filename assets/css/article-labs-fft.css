@@ -20,6 +20,10 @@ html[data-bs-theme='dark'] .article-lab.fft-lab {
 .fft-lab .al-controls { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem; }
 .fft-lab .al-control { grid-column:1/-1; }
 .fft-lab .al-button { padding:.25rem .1rem; font-size:.72rem; }
+.fft-lab .al-button.fft-example[aria-pressed] { grid-column:1/-1; text-wrap:balance; }
+.fft-lab .al-metrics [hidden] { display:none; }
+.fft-lab[data-article-lab='fft-reuse'] .al-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.fft-lab[data-article-lab='fft-record'] .al-metrics { min-height:9.5rem; align-content:start; }
 .fft-lab .al-button[aria-pressed=true] {
   color:var(--al-blue);
   border-color:currentColor;
@@ -82,6 +86,11 @@ html[data-bs-theme='dark'] .article-lab.fft-lab {
   .fft-lab .al-controls { grid-template-columns:repeat(6,minmax(0,1fr)); gap:.3rem .65rem; }
   .fft-lab .al-control { grid-column:span 3; }
   .fft-lab .al-button[aria-pressed] { grid-column:span 2; }
+  .fft-lab[data-article-lab='fft-reuse'] .al-controls { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .fft-lab[data-article-lab='fft-reuse'] .al-button[aria-pressed] { grid-column:span 3; }
+  .fft-lab[data-article-lab='fft-wheel'] .al-button:not(.al-share-button) { grid-column:span 2; }
+  .fft-lab[data-article-lab='fft-record'] .al-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); min-height:3.2rem; }
+  .fft-lab[data-article-lab='fft-wheel'] .al-metrics > div:last-child { grid-column:1/-1; }
   .fft-lab[data-article-lab='fft-record'] .al-control:first-of-type { grid-column:1/-1; }
   .fft-lab[data-article-lab='fft-four'] .al-control { grid-column:1/-1; }
   .fft-lab[data-article-lab='fft-reuse'] .al-control:nth-of-type(3) { grid-column:1/-1; }
@@ -90,7 +99,8 @@ html[data-bs-theme='dark'] .article-lab.fft-lab {
   .fft-lab .al-body { gap:.35rem; }
 }
 @media (max-width:767.98px), (pointer:coarse) {
-  .article-lab.fft-lab .al-status { padding-inline-end: 2rem; }
+  body:has(.fft-lab) #back-to-top { display:none !important; }
+  .article-lab.fft-lab .al-button { min-height:42px; }
 }
 @container articlelab (max-width:350px) {
   .fft-lab .fft-canvas text { font-size:17px; }

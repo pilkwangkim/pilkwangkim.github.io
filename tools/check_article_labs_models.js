@@ -13,6 +13,7 @@ class StubEvent {
 class StubNode {
   constructor(tag = 'div', attrs = {}, children = []) {
     this.tagName = tag.toUpperCase(); this.attributes = {}; this.dataset = {}; this.listeners = {}; this.children = [];
+    this.style = { setProperty(key, value) { this[key] = String(value); } };
     this.parentNode = null; this._text = ''; this._value = ''; this.checked = false; this.disabled = false;
     this.classList = {
       add: (...names) => this.setAttribute('class', [...new Set((this.className || '').split(/\s+/).filter(Boolean).concat(names))].join(' ')),
@@ -96,6 +97,15 @@ async function main() {
   const factories = new Map(), presets = new Map();
   const registry = { register(id, fn) { assert(!factories.has(id), 'Duplicate factory ' + id); factories.set(id, fn); } };
   const sandbox = { window: { ArticleLabs: registry }, ArticleLabs: registry, console, Math, Number, Array, String, Map, Set, Infinity, Event: StubEvent };
+  // Exercise playback controls without scheduling work outside the test case.
+  const intervals = new Map();
+  let nextInterval = 1;
+  sandbox.setInterval = fn => {
+    const id = nextInterval++;
+    intervals.set(id, fn);
+    return id;
+  };
+  sandbox.clearInterval = id => intervals.delete(id);
   const context = vm.createContext(sandbox);
   for (const file of fs.readdirSync(path.join(base, 'assets/js')).filter(f => /^article-labs-.+\.js$/.test(f))) {
     vm.runInContext(fs.readFileSync(path.join(base, 'assets/js', file), 'utf8'), context, { filename: file });
@@ -110,6 +120,7 @@ async function main() {
   for (const [id, factory] of factories) for (const preset of presets.get(id) || ['']) for (const ko of [false, true]) {
     const controls = [], buttons = [], customFields = [], defaults = []; let render = () => {}, resetState = () => {}, sharedState;
     const root = new StubNode('section', { id: 'lab-' + id, 'data-article-lab': id, 'data-language': ko ? 'ko' : 'en', 'data-preset': preset });
+    root.isConnected = true;
     const makeElement = (tag, attrs, children) => {
       const node = new StubNode(tag, attrs, children);
       if (['INPUT', 'TEXTAREA'].includes(node.tagName)) customFields.push(node);
@@ -215,7 +226,15 @@ async function main() {
       if (node.type === 'checkbox') { node.checked = !checked; change(); }
       node.value = original; node.checked = checked; change();
     }
-    for (const handler of buttons) handler();
+    for (const handler of buttons) {
+      handler();
+      // Only the playback tick needs page visibility. Other factories use
+      // the absence of document to skip cross-page navigation in this stub.
+      for (const tick of [...intervals.values()]) {
+        sandbox.document = { hidden: false };
+        try { tick(); } finally { delete sandbox.document; }
+      }
+    }
     // Custom view buttons (gate selection and plot selection) participate too.
     for (const node of ctx.view.querySelectorAll('button')) {
       if (node.closest('[data-article-lab]') === root) node.dispatchEvent(new StubEvent('click', { bubbles: true }));
@@ -234,6 +253,7 @@ async function main() {
     }
     defaults.forEach(({ node, value, checked }) => { node.value = value; node.checked = checked; });
     resetState(); render();
+    assert.equal(intervals.size, 0, id + ': playback still active after reset');
     assert.equal(root.querySelectorAll('.al-metrics').length, 1, id + ': reset lost or duplicated metric container');
     cases++;
   }

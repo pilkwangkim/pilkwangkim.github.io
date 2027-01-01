@@ -24,7 +24,9 @@ image:
 
 [Read in Korean]({{ site.baseurl }}/posts/Multi-Subband-Boltzmann-Transport-From-Scratch-KR/) / [Python reference]({{ site.baseurl }}/assets/code/multi-subband-bte.py) / [Executable notebook]({{ site.baseurl }}/assets/notebooks/multi-subband-bte-en.ipynb)
 
-Knowing an electron's allowed energies does not tell us the electric current. We must also know which states are occupied, how their occupants move, and how collisions redistribute them. The **Boltzmann transport equation (BTE)** balances these changes.
+Connect a wire to two contacts. Keep the wire's potential fixed. At first, just as many electrons cross a given section each second to the right as to the left. Now increase the supply of right-moving electrons from the left contact, leaving the right contact alone. **The allowed energies in the wire have not changed, but a net current can now flow.**
+
+An energy spectrum tells us which states exist. What it does not tell us is the **occupation** of each state. Electrons entering or leaving a region change the local occupations. A collision can also reverse an electron's direction, changing which state it occupies without changing the number of electrons in the region. The **Boltzmann transport equation (BTE)** accounts for both effects.
 
 In a narrow wire, motion across the wire is quantized. The transverse quantum states supply a discrete mode label, while motion along the wire can often still be described by a position and a wavevector. Applying Boltzmann kinetics to those states gives the **multi-subband Boltzmann transport equation (MS-BTE)**. It is a confined-system formulation within the Boltzmann framework, not a separate theory that replaces BTE. [Noei et al., Sec. 2][noei]
 
@@ -39,16 +41,16 @@ Position and momentum together form **phase space**; here the momentum variable 
 If a packet moves with velocity $v$ and experiences force $F$, then $\dot x=v$ and $\hbar\dot k=F$. The simplest one-dimensional BTE is
 
 $$
-\underbrace{\partial_t f}_{\text{local change}}
-+\underbrace{v\partial_x f}_{\text{motion in position}}
-+\underbrace{\frac{F}{\hbar}\partial_k f}_{\text{motion in momentum}}
-=\underbrace{C[f]}_{\text{collisions}}.
+\partial_t f + v\partial_x f
++\frac{F}{\hbar}\partial_k f=C[f].
 \tag{1}
 $$
 
-Each term has units of inverse time. A collision term is a rate of change of occupation, not a force and not necessarily a loss of particles. For example, take **elastic** (energy-conserving) exchange between two equally weighted states, with the same unblocked coefficient $r$ in both directions, **reciprocal** exchange. The first state's net change is $r(f_2-f_1)$. The individual gain and loss include Pauli blocking; their cancellation in this net expression, and unequal state-counting weights, will be treated explicitly when constructing the collision model.
+Read the left side in order. First measure change in time with $x,k$ held fixed. Then account for the packet moving through different positions at speed and direction $v$, and for the force changing its wavevector at rate $F/\hbar$. The right side is the change due to collisions. Every term has units of inverse time.
 
-The left side is a derivative **along a trajectory**, written using derivatives at fixed $x,k$. With no collisions, an occupation profile is carried along trajectories. At a fixed location, however, the occupation may change as different parts of that profile pass by. A **stationary** solution sets $\partial_t f=0$; it need not have zero velocity or zero current.
+For a simple collision, take two equal-energy states with equal counting weights. An electron can switch states without changing energy (**elastic exchange**). Suppose the transition-rate coefficient before checking whether the destination is empty is $r$ in either direction (**reciprocal exchange**). The first state then gains occupation at net rate $r(f_2-f_1)$. This can be negative, but the second state gains exactly what the first loses. Section 9 derives this result including the requirement that the destination be empty.
+
+The left side is the derivative of $f$ **along a trajectory**. The chain rule splits it into the explicit time dependence and the changes due to motion in position and wavevector. Without collisions, the occupation stays constant along the trajectory. At a fixed location, however, it may change as different parts of the profile pass by. A **stationary** solution has $\partial_t f=0$ at every fixed $x,k$; electrons can still move and carry a steady current.
 
 <details markdown="1">
 <summary>Derivation: why motion produces two derivative terms</summary>
@@ -56,7 +58,10 @@ The left side is a derivative **along a trajectory**, written using derivatives 
 During collisionless motion, occupation stays constant along the electron's trajectory. Over a short interval $dt$, the first-order displacement is $(\dot x\,dt,\dot k\,dt)$, so
 
 $$
-f(x+\dot x\,dt,k+\dot k\,dt,t+dt)=f(x,k,t)+\mathcal O(dt^2).
+\begin{aligned}
+&f(x+\dot x\,dt,k+\dot k\,dt,t+dt)\\
+&\quad=f(x,k,t)+\mathcal O(dt^2).
+\end{aligned}
 \tag{2}
 $$
 
@@ -75,9 +80,11 @@ The editable snippets require Python 3.9+ and NumPy; install NumPy with `python3
 Set $F=0$ and $C=0$, and examine a slice at one fixed $k$, hence one fixed velocity. If the initial profile is $g(x)$, then
 
 $$
-f(x,k,t)=g(x-vt),\qquad
-\partial_t f=-v g'(x-vt),\quad
-v\partial_x f=v g'(x-vt).
+\begin{aligned}
+f(x,k,t)&=g(x-vt),\\
+\partial_t f&=-v g'(x-vt),\\
+v\partial_x f&=v g'(x-vt).
+\end{aligned}
 \tag{3}
 $$
 
@@ -85,13 +92,13 @@ The two derivatives cancel. This example concerns an **occupation profile**, not
 
 ### Directional relaxation: occupations change without a spatial gradient
 
-Now take a different problem: two spatially uniform, equal-energy states with equal speed magnitudes and opposite directions. There is no force, and spatial derivatives vanish. A reciprocal elastic, unblocked reversal-rate coefficient $r$ gives
+Now take two states with the same energy and speed but opposite directions of motion. The occupations are uniform in space and there is no force, so both transport terms vanish. Suppose an elastic collision can reverse the direction with the same rate coefficient $r$ either way, before accounting for the availability of the final state. Then
 
 $$
 \begin{aligned}
-\frac{df_+}{dt}&=r(f_--f_+),&
+\frac{df_+}{dt}&=r(f_--f_+),\\
 \frac{df_-}{dt}&=r(f_+-f_-),\\
-\frac{d(f_++f_-)}{dt}&=0,&
+\frac{d(f_++f_-)}{dt}&=0,\\
 \frac{d(f_+-f_-)}{dt}&=-2r(f_+-f_-).
 \end{aligned}
 \tag{4}
@@ -132,7 +139,7 @@ print("At 1.25 ps:", np.round(relaxing_pair(1.25), 4))
 <source media="(max-width: 560px)" srcset="{% include media-url.html src='/assets/img/posts/2026-11-06-multi-subband-bte/fig-06-bte-streaming-mobile.svg' %}" width="600" height="1330">
 <img src="/assets/img/posts/2026-11-06-multi-subband-bte/fig-06-bte-streaming.svg" alt="Two independent BTE limits: translation of a fixed-velocity occupation profile, and homogeneous directional relaxation with a conserved sum." width="1200" height="725">
 </picture>
-<figcaption markdown="span">Figure 1. Free flight translates an occupation profile; reciprocal scattering relaxes a directional imbalance. The left problem has no collisions. The right problem has no spatial gradients. Their separate exact solutions test different parts of a BTE implementation.</figcaption>
+<figcaption markdown="span">Figure 1. In (a) a peak travels 20 nm every picosecond without changing height. In (b) nothing varies with position: collisions reduce the gap between the two occupations while keeping their mean at 0.5. The panels are independent solutions.</figcaption>
 </figure>
 
 {% include interactive/article-lab.html id="msbte-basics" %}
@@ -144,20 +151,19 @@ In free-flight mode, change the time and follow the peak. In relaxation mode, co
 For a three-dimensional bulk model, the distribution is $f_b(\mathbf r,\mathbf k,t)$: three position coordinates, three wavevector coordinates, time, and a discrete band label $b$. A **band** labels a distinct branch of the material's allowed energy-momentum relation. These are six phase-space variables, plus time, for a **one-particle distribution**, not the $3N$ positions of every electron. For one band, the corresponding equation has the structure
 
 $$
-\partial_t f_b+
-\mathbf v_b\cdot\nabla_{\mathbf r}f_b+
-\frac{\mathbf F_b}{\hbar}\cdot\nabla_{\mathbf k}f_b
-=C_b[\lbrace f_{b'}\rbrace].
+\begin{aligned}
+&\partial_t f_b+\mathbf v_b\cdot\nabla_{\mathbf r}f_b\\
+&\quad+\frac{\mathbf F_b}{\hbar}\cdot\nabla_{\mathbf k}f_b=C_b[\lbrace f_{b'}\rbrace].
+\end{aligned}
 \tag{6}
 $$
 
 The braces indicate that scattering can couple distributions in different bands and at different momenta. **BTE names a kinetic framework, not one prescribed bulk basis or one numerical algorithm.** Deterministic solvers compute distribution values or expansion coefficients directly. Monte Carlo solvers estimate them from sampled trajectories and scattering events. Both can solve Boltzmann models. [Rupp, Grasser, and Jüngel][bulk]
 
-The storage problem is already visible before assembling a solver. A direct Cartesian grid needs
+How many occupations must we store for **one band at one instant** on a full Cartesian grid? Count the choices along each of the six axes and multiply:
 
 $$
-N_{\rm full}=N_xN_yN_zN_{k_x}N_{k_y}N_{k_z}
-\quad\hbox{occupation values per band and time slice}.
+N_{\rm full}=N_xN_yN_zN_{k_x}N_{k_y}N_{k_z}.
 \tag{7}
 $$
 
@@ -183,7 +189,7 @@ Take a rectangular wire connected to two large electron reservoirs. The transpor
 
 Use an illustrative **effective mass** $m^*=0.19m_0$ in all directions; $m_0$ is the free-electron mass. There are two spin states with the **same energies and occupations**, with no spin splitting, spin-selective injection, or spin flips. This permits a spin factor of two. The model has one isotropic parabolic conduction-band minimum.
 
-[Unstrained bulk silicon](https://www.iue.tuwien.ac.at/phd/ungersboeck/node28.html) has six equivalent valleys. Each has a transverse effective mass of about $0.19m_0$ and a longitudinal mass of about $0.92m_0$. The subband edges and currents calculated below therefore do not directly predict those of a silicon wire.
+[Unstrained bulk silicon](https://www.iue.tuwien.ac.at/phd/ungersboeck/node28.html) has six equivalent valleys. The effective mass is about $0.19m_0$ perpendicular to a valley’s axis and $0.92m_0$ along it. These directions refer to the valley, not necessarily to the wire. The subband edges and currents calculated below therefore do not directly predict those of a silicon wire.
 
 Within an **effective-mass model**, the rapidly varying atomic potential is accounted for through a smooth energy-momentum relation and the parameter $m^{\ast}$. The wavefunction below describes the slowly varying **envelope**, not its additional atomic-scale oscillations inside a crystal. The same $m^{\ast}$ in each direction is the isotropic approximation. For a uniform wire with hard walls at $y=0,W$ and $z=0,H$, the effective Hamiltonian inside the wire is
 
@@ -193,13 +199,12 @@ $$
 \tag{8}
 $$
 
-$U_0$ is a common potential-energy offset. A hard wall means the wavefunction vanishes at the boundary; the model replaces the surrounding material by an infinite barrier. Write a state as a transverse standing wave times a longitudinal plane wave:
+$U_0$ is a common potential-energy offset. A hard wall means the wavefunction vanishes at the boundary; the model replaces the surrounding material by an infinite barrier. Write the state $\Psi_{n,k}(x,y,z)$ as a transverse standing wave times a longitudinal plane wave:
 
 $$
 \begin{aligned}
-\Psi_{n,k}(x,y,z)&=\phi_n(y,z)\frac{e^{ikx}}{\sqrt{\mathcal L}},\\
-\phi_{n_y,n_z}(y,z)&=\frac{2}{\sqrt{WH}}
-\sin\!\frac{n_y\pi y}{W}\sin\!\frac{n_z\pi z}{H},\\
+\Psi_{n,k}&=\phi_n(y,z)\frac{e^{ikx}}{\sqrt{\mathcal L}},\\
+\phi_n&=\frac{2}{\sqrt{WH}}\sin\!\frac{n_y\pi y}{W}\sin\!\frac{n_z\pi z}{H},\\
 n_y,n_z&=1,2,\ldots .
 \end{aligned}
 \tag{9}
@@ -220,7 +225,7 @@ $$
 
 The **subband edge** $\epsilon_n$ is the minimum energy in that subband, attained at $k=0$. Each transverse level therefore generates a whole parabola, not one isolated total energy. At a given total energy $E>\epsilon_n$, there are two longitudinal states: one with $k>0$ and one with $k<0$.
 
-Separation of variables is exact for this uniform effective Hamiltonian: applying the transverse kinetic-energy operator to $\phi_n$ gives $\epsilon_n-U_0$, while applying the longitudinal part to $e^{ikx}$ gives $\hbar^2k^2/(2m^*)$. Adding them gives Eq. (10). No assumption about how many electrons occupy the states has been made yet.
+Separation of variables is exact for this uniform effective Hamiltonian. The transverse kinetic-energy operator acting on $\phi_n$ has eigenvalue $\epsilon_n-U_0$. The longitudinal kinetic-energy operator acting on $e^{ikx}$ has eigenvalue $\hbar^2k^2/(2m^*)$. Adding these two energies and the offset $U_0$ gives Eq. (10). We now know which states exist, but not how many electrons occupy them.
 
 <details markdown="1">
 <summary>What does effective mass retain from the crystal?</summary>
@@ -228,11 +233,11 @@ Separation of variables is exact for this uniform effective Hamiltonian: applyin
 A crystal has ranges of allowed electron energies called **bands**. The conduction band supplies the states used for electron transport in this model. Its energy as a function of crystal wavevector is a **dispersion relation**. Near a smooth minimum $k_0$, a one-dimensional Taylor expansion gives
 
 $$
-\begin{aligned}
-E_{\rm crystal}(k_0+\delta k)&\simeq E_c+
-\frac12 E_{\rm crystal}''(k_0)(\delta k)^2,\\
-\frac{1}{m^*}&=\frac{E_{\rm crystal}''(k_0)}{\hbar^2}.
-\end{aligned}
+\begin{gathered}
+E_{\rm crystal}(k_0+\delta k)-E_c\\
+\simeq\frac12 E_{\rm crystal}''(k_0)(\delta k)^2,\\[3pt]
+\frac{1}{m^*}=\frac{E_{\rm crystal}''(k_0)}{\hbar^2}.
+\end{gathered}
 $$
 
 $E_c$ is the energy at the minimum, and $\delta k$ is the displacement from it. The first derivative vanishes at a minimum. Fitting this curvature therefore produces a free-particle-like kinetic energy with a different mass parameter. A parabolic approximation is useful near that minimum; it need not describe the entire band. [Purdue NEMO: dispersion relations][dispersion]
@@ -285,10 +290,10 @@ Constructing a confined-system BTE starts by choosing states from the quantum Ha
 
 ### A complete basis change retains the quantum state
 
-An orthonormal basis lets us describe a vector by coefficients rather than Cartesian components. The same idea works for the transverse wavefunction. At each $x$, let $\phi_n(x;y,z)$ form a **complete** orthonormal basis of the transverse problem. A wavefunction can be expanded as
+The same vector can have different components in two orthonormal bases. The same idea works for the transverse wavefunction. At each $x$, let $\phi_n(x;y,z)$ form a **complete** orthonormal basis of the transverse problem. A wavefunction $\Psi(x,y,z,t)$ can be expanded as
 
 $$
-\Psi(x,y,z,t)=\sum_{n=1}^{\infty}\chi_n(x,t)\phi_n(x;y,z).
+\Psi=\sum_{n=1}^{\infty}\chi_n(x,t)\phi_n(x;y,z).
 \tag{11}
 $$
 
@@ -301,9 +306,11 @@ Symmetry can simplify the transverse eigenproblem, but an asymmetric or irregula
 For a three-state, **one-electron** example, write the normalized amplitude vector $c$. Its **density matrix** is $\rho=cc^\dagger$: the diagonal entries are occupation probabilities in the chosen basis, and off-diagonal entries retain relative-phase information between different states. The dagger denotes complex-conjugate transpose. A basis change described by a unitary matrix $U$, with $U^\dagger U=I$, gives
 
 $$
-M=U^\dagger\rho U,\qquad
-\operatorname{Tr}M=\operatorname{Tr}\rho=1,\qquad
-\operatorname{Tr}M^2=\operatorname{Tr}\rho^2=1.
+\begin{aligned}
+M&=U^\dagger\rho U,\\
+\operatorname{Tr}M&=\operatorname{Tr}\rho=1,\\
+\operatorname{Tr}M^2&=\operatorname{Tr}\rho^2=1.
+\end{aligned}
 \tag{12}
 $$
 
@@ -355,10 +362,11 @@ for name, matrix in (("rho", rho), ("M", M), ("D", D), ("R", R)):
 For a mode-resolved kinetic model, let $f_n(x,k,t)$ denote the local occupation per spin in subband $n$. A **population closure** supplies assumptions that let these occupations evolve without separately evolving the omitted amplitudes or correlations. The model also requires a **longitudinal semiclassical approximation**: quantum amplitudes along $x$ are replaced by a local phase-space description. Simply dropping transverse off-diagonal matrix entries does not accomplish this step. With subband energy $E_n(x,k)$, the scalar MS-BTE has the form
 
 $$
-\partial_t f_n
-+\frac{\partial_k E_n}{\hbar}\partial_x f_n
--\frac{\partial_x E_n}{\hbar}\partial_k f_n
+\begin{aligned}
+&\partial_t f_n+\frac{\partial_k E_n}{\hbar}\partial_x f_n\\
+&\quad-\frac{\partial_x E_n}{\hbar}\partial_k f_n
 =C_n[\lbrace f_m\rbrace].
+\end{aligned}
 \tag{13}
 $$
 
@@ -369,13 +377,13 @@ The practical reduction has several ingredients: quantum transverse states suppl
 <details markdown="1">
 <summary>Where did the longitudinal quantum amplitudes go?</summary>
 
-In an $x$-independent transverse basis, a quantum one-particle density matrix has elements $\rho_{nm}(x_1,x_2,t)$. For a device, its trace counts electrons per spin; it need not be one like the single-electron toy above. Two position arguments retain coherence between different locations, in addition to coherence between modes $n,m$. Introduce the midpoint $x=(x_1+x_2)/2$ and the relative coordinate $\xi=x_1-x_2$, then take the Fourier transform over $\xi$.
+In an $x$-independent transverse basis, a quantum one-particle density matrix has elements $\rho_{nm}(x_1,x_2,t)$. For a device, its trace counts electrons per spin; it need not be one like the single-electron toy above. Two position arguments retain coherence between different locations, in addition to coherence between modes $n,m$. Introduce the midpoint $x=(x_1+x_2)/2$ and the relative coordinate $\xi=x_1-x_2$, then take the Fourier transform over $\xi$ to obtain $F_{nm}(x,k,t)$.
 
 $$
 \begin{aligned}
-F_{nm}(x,k,t)&=\int d\xi\,e^{-ik\xi}
-\rho_{nm}\!\left(x+\frac{\xi}{2},x-\frac{\xi}{2},t\right),\\
-\int\frac{dk}{2\pi}F_{nm}(x,k,t)&=\rho_{nm}(x,x,t).
+x_\pm&=x\pm\xi/2,\\
+F_{nm}&=\int d\xi\,e^{-ik\xi}\rho_{nm}(x_+,x_-,t),\\
+\int\frac{dk}{2\pi}F_{nm}&=\rho_{nm}(x,x,t).
 \end{aligned}
 \tag{14}
 $$
@@ -408,7 +416,7 @@ E_n(x,k)&=\epsilon_n(x)+\frac{\hbar^2 k^2}{2m^*},\\
 \tag{15}
 $$
 
-$k$ is a wavevector, while the longitudinal crystal momentum in this approximation is $\hbar k$. The group velocity is the slope of the dispersion divided by $\hbar$. A rising subband edge exerts a force toward smaller $x$.
+Here $k$ is measured from the band minimum, so $\hbar k$ is the change in longitudinal crystal momentum from that minimum. The slope of the dispersion divided by $\hbar$ gives the group velocity. If the subband edge rises with increasing $x$, the force points toward smaller $x$.
 
 If the electrostatic potential is $\varphi(x)$, an electron has potential energy $-e\varphi$. When $\epsilon_n$ already contains this term, $-\partial_x\epsilon_n$ already contains the electric force. Adding a separate $-e\mathcal E$ term would count that force twice. With $\mathcal E=-\partial_x\varphi$, the signs agree: $-\partial_x(-e\varphi)=-e\mathcal E$.
 
@@ -438,7 +446,7 @@ $$
 
 At each $x$, solve a transverse eigenproblem $\widehat H_\perp(x)\phi_n(x;y,z)=\epsilon_n(x)\phi_n(x;y,z)$. Expanding the full wavefunction in this local basis introduces terms containing $\partial_x\phi_n$ and $\partial_x^2\phi_n$. They can couple different modes coherently.
 
-Keeping only separate subband populations assumes those omitted coherent couplings are negligible for the situation of interest. Smooth variation and sufficiently separated modes help, but a slowly drawn geometry alone is not a universal error bound: small mode gaps and near crossings need special care. An abrupt constriction can cause quantum reflection and coherent mode conversion that the simple population model does not calculate.
+Keeping only separate subband populations assumes those omitted coherent couplings are negligible for the situation of interest. Smooth variation and sufficiently separated modes help, but a smooth profile alone cannot guarantee accuracy: small mode gaps and near crossings need special care. An abrupt constriction can cause quantum reflection and coherent mode conversion that the simple population model does not calculate.
 
 In the uniform example, the transverse basis is independent of $x$, so these derivative couplings vanish. Longitudinal phase interference is still not tracked by an occupation-only BTE.
 
@@ -460,7 +468,7 @@ For one electron of fixed spin in one transverse mode, consider the longitudinal
 - A coherent superposition $\psi=(\psi_++\psi_-)/\sqrt2$ retains a fixed relative phase.
 - A statistical mixture chooses $\psi_+$ or $\psi_-$ with probability $1/2$, rather than adding their amplitudes in each preparation.
 
-Both assign population $1/2$ to each momentum state and have zero net current, but their longitudinal position probabilities differ:
+Both assign population $1/2$ to each momentum state and have zero net current, but their longitudinal position probability densities differ:
 
 $$
 \begin{aligned}
@@ -475,13 +483,13 @@ The cosine is a cross term between amplitudes. A population-only description doe
 
 To count states, temporarily impose periodic boundaries on a long normalization length $\mathcal L$. The condition $e^{ik\mathcal L}=1$ gives $k_j=2\pi j/\mathcal L$, hence spacing $\Delta k=2\pi/\mathcal L$. A $k$ interval $dk$ therefore contains approximately $\mathcal L\,dk/(2\pi)$ states per spin in the large-box limit.
 
-This periodic box is only a **state-counting device**, not the physical contact boundary condition. Dividing by length removes $\mathcal L$; the actual open wire will receive the incoming distributions specified in Eq. (21). Including spin degeneracy $g_s=2$ gives
+This periodic box is only a **state-counting device**, not the physical contact boundary condition. Dividing by length removes $\mathcal L$; the actual open wire will receive the incoming distributions specified in Eq. (21). Evaluate all occupations at the same $x,t$ and sum over $k$ and spin. Including spin degeneracy $g_s=2$ gives
 
 $$
 \begin{aligned}
-N_n(x,t)&=\frac{g_s}{2\pi}\int_{-\infty}^{\infty} f_n(x,k,t)\,dk,\\
-N(x,t)&=\sum_n N_n(x,t),\\
-\Phi(x,t)&=\frac{g_s}{2\pi}\sum_n\int_{-\infty}^{\infty}v_n(k)f_n(x,k,t)\,dk.
+N_n&=\frac{g_s}{2\pi}\int_{-\infty}^{\infty} f_n\,dk,\\
+N&=\sum_n N_n,\\
+\Phi&=\frac{g_s}{2\pi}\sum_n\int_{-\infty}^{\infty} v_n f_n\,dk.
 \end{aligned}
 \tag{17}
 $$
@@ -489,8 +497,10 @@ $$
 $N_n$ and $N$ are **line densities**, measured in electrons per metre. $\Phi$ is the signed electron number flux, measured in electrons per second. Positive $\Phi$ means electrons move on balance from left to right. The signed conventional charge current in that same coordinate direction is
 
 $$
-I_{\rm charge}=-e\Phi,
-\qquad I_e=e\Phi=-I_{\rm charge}.
+\begin{aligned}
+I_{\rm charge}&=-e\Phi,\\
+I_e&=e\Phi=-I_{\rm charge}.
+\end{aligned}
 \tag{18}
 $$
 
@@ -512,12 +522,12 @@ Consider two populations moving at the same speed $v$ in opposite directions. Le
 All entries are in $\mu\mathrm m^{-1}$. From the first row to the second, one unit of line density reverses direction. Removing one left-moving contribution and adding one right-moving contribution changes the difference by two units.
 
 <details markdown="1">
-<summary>How does line density become a three-dimensional charge density?</summary>
+<summary>How do we get the three-dimensional electron number density from a line density?</summary>
 
-The transverse mode determines where each subband's electrons are distributed across the wire:
+The transverse mode determines where each subband's electrons are distributed across the wire. The electron number density $n_{3D}(x,y,z,t)$ is
 
 $$
-n_{3D}(x,y,z,t)=\sum_n N_n(x,t)\lvert\phi_n(x;y,z)\rvert^2.
+n_{3D}=\sum_n N_n(x,t)\lvert\phi_n(x;y,z)\rvert^2.
 \tag{19}
 $$
 
@@ -533,7 +543,10 @@ A **reservoir** is a large contact assumed to maintain thermal equilibrium even 
 For independent fermionic states, the equilibrium occupation is the **Fermi-Dirac distribution**:
 
 $$
-f_{\rm FD}(E;\mu,T)=\frac{1}{1+\exp[(E-\mu)/(k_BT)]}.
+\begin{aligned}
+u&=\frac{E-\mu}{k_BT},\\
+f_{\rm FD}(E;\mu,T)&=\frac{1}{1+\exp(u)}.
+\end{aligned}
 \tag{20}
 $$
 
@@ -543,12 +556,12 @@ Thermal equilibrium is physical input in addition to the single-particle Hamilto
 
 Only the difference $E-\mu$ matters. Shifting all energies, including both contact chemical potentials, by the same constant changes no occupation. Keeping two reservoirs in equilibrium separately does not put the wire in one common equilibrium: different contact values can maintain a directional imbalance inside it.
 
-At $x=0$, right-moving electrons enter from the left reservoir. At $x=L$, left-moving electrons enter from the right reservoir. Hence
+At $x=0$, right-moving electrons enter from the left reservoir. At $x=L$, left-moving electrons enter from the right reservoir. Write $f_L(E)=f_{\rm FD}(E;\mu_L,T_L)$ and $f_R(E)=f_{\rm FD}(E;\mu_R,T_R)$. The boundary conditions are
 
 $$
 \begin{aligned}
-f_n(0,k>0)&=f_{\rm FD}(E_n(0,k);\mu_L,T_L),\\
-f_n(L,k<0)&=f_{\rm FD}(E_n(L,k);\mu_R,T_R).
+f_n(0,k>0)&=f_L(E_n(0,k)),\\
+f_n(L,k<0)&=f_R(E_n(L,k)).
 \end{aligned}
 \tag{21}
 $$
@@ -566,7 +579,7 @@ f_R(E_n(k)),&k<0.
 \tag{22}
 $$
 
-Here $f_L$ and $f_R$ abbreviate the two reservoir distributions. A finite current needs no internal longitudinal field in this fixed, flat-channel model: unequal reservoir occupations supply unequal incoming fluxes. The voltage drop and electrostatics of a real device require more information than this prescribed channel.
+A finite current needs no internal longitudinal field in this fixed, flat-channel model: unequal reservoir occupations supply unequal incoming fluxes. The voltage drop and electrostatics of a real device require more information than this prescribed channel.
 
 ```python
 def fermi(E_eV, mu_eV, temperature_K):
@@ -586,14 +599,16 @@ assert np.isclose(fermi(0.150, 0.150, 300), 0.5)
 <source media="(max-width: 560px)" srcset="{% include media-url.html src='/assets/img/posts/2026-11-06-multi-subband-bte/fig-02-contacts-mobile.svg' %}" width="600" height="895">
 <img src="/assets/img/posts/2026-11-06-multi-subband-bte/fig-02-contacts.svg" alt="Only right-moving injection at the left contact and left-moving injection at the right contact are prescribed; outgoing distributions are solved." width="1200" height="570">
 </picture>
-<figcaption markdown="span">Figure 4. Solid arrows mark prescribed inflow; dashed arrows mark outgoing occupations to be solved. Scattering inside the wire changes what leaves each contact, so the outgoing occupations cannot also be fixed independently.</figcaption>
+<figcaption markdown="span">Figure 4. Solid arrows mark prescribed inflow; dashed arrows mark outgoing occupations to be solved. Scattering inside the wire can change the occupations of electrons leaving the wire, so the outgoing occupations cannot also be fixed independently.</figcaption>
 </figure>
 
-{% include interactive/article-lab.html id="msbte-injection" %}
+Return to the $10\times8\,\mathrm{nm}^2$ wire. At $130\,\mathrm{meV}$ there is enough energy for modes 1 and 2, but not mode 3. With $\mu_L=150\,\mathrm{meV}$, $\mu_R=100\,\mathrm{meV}$ and both contacts at $300\,\mathrm K$, Eq. (20) gives $f_L\simeq0.6843$ and $f_R\simeq0.2386$. In **either** mode, the right-moving state is more likely to be occupied. The two probabilities need not add to one: they refer to two different states.
 
-Choose **Populate higher modes**, then change the retained count from 2 to 4 to 8. The middle plot shows the calculated electron-flow current per energy, $dI_e/dE$, rather than another view of the same occupations. Each subband contributes only above its edge; removing that contribution changes the spectral steps and their signed area. The dashed curve keeps all eight comparison modes at the same contact settings. The last plot shows the corresponding cumulative currents on a fixed μA axis. All reported currents use the analytic integral in Eq. (41), not a finite integral over the displayed window. Eight modes are a comparison cutoff; convergence to the full wire still requires testing more modes.
+{% include interactive/article-lab.html id="msbte-inflow" %}
 
-Choose **Equal reservoirs**: the current spectrum vanishes, but the occupations in the first plot remain nonzero. Restore the higher-mode preset and choose **Reverse the contacts**: both the spectrum and integrated current change sign. Reset returns to the original low-energy contacts, where the high-mode contribution really is small. The chemical-potential sliders extend to 300 meV so that mode truncation can also be tested where omitting modes makes a visible physical difference.
+Choose **Equal reservoirs**, keeping the probe at 130 meV. Right and left movers both remain present but contribute equally and oppositely. Now reset and **Reverse the contacts**. Which curve supplies the electrons moving to the right? It is still the left reservoir's curve, now the lower of the two.
+
+These values describe incoming occupations at **one energy**, not a current in amperes. Even at that energy the two modes have different speeds. Does the faster one carry more current? We first need to count how many states each mode has in the same energy interval.
 
 <span id="5-the-boltzmann-equation-follows-occupation-along-a-trajectory"></span>
 
@@ -603,9 +618,7 @@ Choose **Equal reservoirs**: the current spectrum vanishes, but the occupations 
 With one common $\mu,T$, take $f_n^{\rm eq}(x,k)=f_{\rm FD}(E_n(x,k);\mu,T)$. Let $f'_{\rm FD}$ denote the energy derivative. The two streaming terms cancel:
 
 $$
-v_n f'_{\rm FD}\partial_x\epsilon_n
--\frac{\partial_x\epsilon_n}{\hbar}
-f'_{\rm FD}\partial_kE_n=0.
+f'_{\rm FD}\partial_x\epsilon_n\left(v_n-\frac{\partial_k E_n}{\hbar}\right)=0.
 \tag{23}
 $$
 
@@ -618,13 +631,14 @@ Thus a spatially changing equilibrium occupation is not by itself a current sour
 
 A collision changes an electron's state. It need not remove the electron from the wire. An **intra-subband** collision keeps $n$ unchanged; an **inter-subband** collision changes it. Either may change the direction of motion.
 
-To write an unambiguous counting equation, first use discrete, box-normalized states $a=(n,k_j)$ for one spin. The position and time labels are suppressed in this local collision calculation. Let $W_{a\to b}$ be the **unblocked transition-rate coefficient** to a particular final state $b$. Over a sufficiently short $dt$, the transition probability before checking final-state occupation is approximately $W_{a\to b}dt$. A rate has units $\mathrm{s}^{-1}$ and need not be less than one. Then
+To write an unambiguous counting equation, first use discrete, box-normalized states $a=(n,k_j)$ for one spin. The position and time labels are suppressed in this local collision calculation. Let $W_{a\to b}$ be the **unblocked transition-rate coefficient** to a particular final state $b$. Over a sufficiently short $dt$, the transition probability before checking final-state occupation is approximately $W_{a\to b}dt$. A rate has units $\mathrm{s}^{-1}$ and need not be less than one. Denote the mean number of transitions per unit time from $a$ to $b$ by $G_{a\to b}$. The change at $a$ is total gain minus total loss:
 
 $$
-C_a[f]=\sum_b\left[
-W_{b\to a}f_b(1-f_a)
--W_{a\to b}f_a(1-f_b)
-\right].
+\begin{aligned}
+G_{b\to a}&=W_{b\to a}f_b(1-f_a),\\
+G_{a\to b}&=W_{a\to b}f_a(1-f_b),\\
+C_a[f]&=\sum_b(G_{b\to a}-G_{a\to b}).
+\end{aligned}
 \tag{24}
 $$
 
@@ -635,8 +649,11 @@ For example, take $f_a=0.8$, $f_b=0.2$, and reciprocal rates $W_{a\to b}=W_{b\to
 Where do the rates come from? For a weak, static perturbation $V$ and a continuum of available final states, **Fermi's golden rule** gives the elastic transition-rate kernel
 
 $$
-W_{a\to b}=\frac{2\pi}{\hbar}
-\lvert\langle b\vert V\vert a\rangle\rvert^2\delta(E_b-E_a).
+\begin{aligned}
+V_{ba}&=\langle b\vert V\vert a\rangle,\\
+W_{a\to b}&=\frac{2\pi}{\hbar}
+\lvert V_{ba}\rvert^2\delta(E_b-E_a).
+\end{aligned}
 \tag{25}
 $$
 
@@ -648,8 +665,10 @@ The delta function enforces energy conservation when integrated over final state
 In the uniform wire, the transverse part of a perturbation matrix element is
 
 $$
-V_{mn}(x)=\int dy\,dz\,
-\phi_m^*(y,z)V(x,y,z)\phi_n(y,z).
+\begin{aligned}
+V_{mn}(x)&=\int dy\,dz\,\phi_m^*(y,z)\\
+&\quad{}\times V(x,y,z)\phi_n(y,z).
+\end{aligned}
 $$
 
 If the perturbation is constant across the cross-section, $V(x,y,z)=V(x)$, orthonormality gives $V_{mn}(x)=V(x)\delta_{mn}$. Here $\delta_{mn}$ equals 1 for the same mode and 0 for different modes. Such a perturbation cannot mix different transverse modes in this separable model. A perturbation with transverse structure can have nonzero off-diagonal matrix elements. Energy conservation identifies possible final energies; overlap and the perturbation determine whether the transition actually has a nonzero rate.
@@ -675,7 +694,10 @@ It is the **occupation-weighted traffic**, not necessarily the bare rates, that 
 For elastic reciprocal scattering, $E_a=E_b$ and the microscopic forward/reverse rates agree. Then
 
 $$
-f_b(1-f_a)-f_a(1-f_b)=f_b-f_a.
+\begin{aligned}
+&f_b(1-f_a)-f_a(1-f_b)\\
+&\quad=f_b-f_a.
+\end{aligned}
 \tag{27}
 $$
 
@@ -702,7 +724,7 @@ $$
 
 Here the mass is constant, and the distribution vanishes at large $\lvert k\rvert$, so the force term integrates to zero. Eq. (29) is the **continuity equation**: a segment accumulates electrons only if more enter than leave. At stationarity, $\partial_x\Phi=0$. A computed current that steadily disappears along a source-free wire is a numerical or model-consistency failure, not ordinary scattering.
 
-The cancellations can be checked separately: $\int\partial_kf_n\,dk=f_n(+\infty)-f_n(-\infty)=0$, and the sum of collision contributions is Eq. (28). Since $v_n(k)$ is independent of $x$ for the constant-mass dispersion, the remaining spatial integral is $\partial_x\Phi$. Stationarity constrains the **net** flux: the two directional flux magnitudes can vary with position while their difference stays fixed. Backscattering redistributes carriers between directions.
+The cancellations can be checked separately: $\int\partial_kf_n\,dk=f_n(+\infty)-f_n(-\infty)=0$, and the sum of collision contributions is Eq. (28). Since $v_n(k)$ is independent of $x$ for the constant-mass dispersion, the integral of the spatial streaming term over all states is $\partial_x\Phi$. Stationarity constrains the **net** flux: the two directional flux magnitudes can vary with position while their difference stays fixed. Backscattering redistributes carriers between directions.
 
 <details markdown="1">
 <summary>Why a naive relaxation-time term can fail this test</summary>
@@ -715,7 +737,7 @@ Purely elastic scattering redistributes direction and subband at fixed total ene
 
 </details>
 
-## 11. Elastic inter-subband scattering changes longitudinal kinetic energy
+## 11. Elastic scattering conserves total energy, not necessarily longitudinal kinetic energy
 {: id="8-elastic-inter-subband-scattering-changes-longitudinal-kinetic-energy" }
 
 For a fixed total energy $E$, an open subband has
@@ -743,31 +765,35 @@ Take $E=130\,\mathrm{meV}$ in the $10\times8\,\mathrm{nm}^2$ wire. The first two
 
 ### The one-dimensional density of states
 
-At fixed $x$, write $f_{n,s}(x,E)=f_n(x,k_{n,s}(E))$. This changes the label used for the same occupation; it does not introduce a new distribution normalized over energy. For either direction, $\lvert dE/dk\rvert=\hbar v_n$, hence $\lvert dk/dE\rvert=1/(\hbar v_n)$. The occupied state count in a narrow energy interval is therefore
+At fixed $x$, write $f_{n,s}(x,E)=f_n(x,k_{n,s}(E))$. This changes the label used for the same occupation; it does not introduce a new distribution normalized over energy. For either direction, $\lvert dE/dk\rvert=\hbar v_n$, hence $\lvert dk/dE\rvert=1/(\hbar v_n)$. The mean number of electrons per unit length in a narrow energy interval is therefore
 
 $$
-dN_{n,s}=\frac{g_s}{2\pi}f_{n,s}\left\lvert\frac{dk}{dE}\right\rvert dE
-=\frac{g_s}{h v_n}f_{n,s}\,dE.
+\begin{aligned}
+dN_{n,s}&=\frac{g_s}{2\pi}f_{n,s}\left\lvert\frac{dk}{dE}\right\rvert dE\\
+&=\frac{g_s}{h v_n}f_{n,s}\,dE.
+\end{aligned}
 $$
 
 This defines the **density of states**, the number of available states per energy interval, here also per unit wire length. It gives
 
 $$
 \begin{aligned}
-w_{n,s}(E)&=\frac{g_s}{h v_n(E)},\\
-N_n(x)&=\int_{\epsilon_n}^{\infty}
-\frac{g_s}{h v_n(E)}[f_{n,+}(x,E)+f_{n,-}(x,E)]\,dE,\\
-\Phi(x)&=\frac{g_s}{h}\sum_n\int_{\epsilon_n}^{\infty}
-[f_{n,+}(x,E)-f_{n,-}(x,E)]\,dE.
+w_{n,s}&=\frac{g_s}{h v_n},\\
+N_n&=\int_{\epsilon_n}^{\infty} w_{n,+}(f_{n,+}+f_{n,-})\,dE,\\
+\Phi_n&=\frac{g_s}{h}\int_{\epsilon_n}^{\infty}
+(f_{n,+}-f_{n,-})\,dE,\\
+\Phi&=\sum_n\Phi_n .
 \end{aligned}
 \tag{31}
 $$
 
-$h=2\pi\hbar$. The weight $w_{n,s}$ is the number of states per length and per energy for one direction, including spin. Energies in these integrals are in joules when SI values of $h$ and velocity are used.
+$h=2\pi\hbar$. All occupations here are evaluated at $x,E$; $\Phi_n$ denotes the flux from mode $n$. The weight $w_{n,s}$ is the number of states per length and per energy for one direction, including spin. Energies in these integrals are in joules when SI values of $h$ and velocity are used.
 
 The density weight diverges as $1/\sqrt{E-\epsilon_n}$ near an edge. The divergence is integrable, but evaluating it exactly at the threshold is a bad **quadrature** rule, a numerical integration rule that replaces an integral by a weighted sum of sampled values. By contrast, speed cancels from the flux: $v_n w_{n,s}=g_s/h$. Slow states contribute more density per energy interval but less velocity per electron. Threshold singularities are a known difficulty of energy-space nanowire BTE discretizations. [Noei et al.][noei]
 
 At $130\,\mathrm{meV}$ in the example wire, the two speeds are about $3.83\times10^5$ and $1.92\times10^5\,\mathrm{m/s}$. Treating the DOS as constant across a narrow $1\,\mathrm{meV}$ window near that energy gives approximately 1.26 and 2.52 available states per micrometre **per direction**, including spin. The slower mode has about twice the density weight. Multiplying each weight by its speed removes that difference in the flux formula.
+
+This answers the question from Section 8. With the same incoming occupations in both modes and no reflection, **the two modes carry the same current per unit energy** here. Mode 2 contributes roughly twice the line density, but its electrons move at about half the speed. This does not imply equal currents after integrating over energy: mode 1 starts contributing at a lower energy.
 
 ## 12. A small coupled collision model that conserves particles
 {: id="9-a-small-coupled-collision-model-that-conserves-particles" }
@@ -789,8 +815,11 @@ The second line is the stationary BTE $s_av_a\partial_xf_a=C_a$ after division b
 Why choose symmetry in $\kappa$ rather than equal branch-to-branch rates? Because equal energy intervals contain different numbers of states when speeds differ. Multiplying $C_a$ by its density weight gives
 
 $$
+\begin{aligned}
 \sum_a w_a C_a
-=\frac{g_s}{h}\sum_{a,b}\kappa_{ab}(f_b-f_a)=0.
+&=\frac{g_s}{h}\sum_{a,b}\kappa_{ab}(f_b-f_a)\\
+&=0.
+\end{aligned}
 \tag{33}
 $$
 
@@ -841,15 +870,17 @@ In this test, speeds use a consistent arbitrary length/time unit; only the weigh
 <details markdown="1">
 <summary>Why do Pauli factors cancel in this unequal-speed branch model?</summary>
 
-The unblocked transition-rate coefficient from branch $a$ to branch $b$ is $r_{a\to b}=v_a\kappa_{ab}$. The number of occupied states in branch $a$ per energy interval is $w_af_a$. The net transfer count from $a$ to $b$ is therefore proportional to
+The unblocked transition-rate coefficient from branch $a$ to branch $b$ is $r_{a\to b}=v_a\kappa_{ab}$. The occupied state density per unit length and energy in branch $a$ is $w_af_a$. The net rate of transfer from $a$ to $b$ per unit length and energy is
 
 $$
-w_ar_{a\to b}f_a(1-f_b)
--w_br_{b\to a}f_b(1-f_a).
+\begin{aligned}
+&w_ar_{a\to b}f_a(1-f_b)\\
+&\quad-w_br_{b\to a}f_b(1-f_a).
+\end{aligned}
 \tag{34}
 $$
 
-Symmetry gives $w_ar_{a\to b}=w_br_{b\to a}=g_s\kappa_{ab}/h$. Dividing the gain-minus-loss count for branch $a$ by $w_a$ yields Eq. (32), including the exact elastic cancellation from Eq. (27). Equal occupations are the equilibrium condition; equal branch particle densities would generally be wrong when $v_a\ne v_b$.
+Symmetry gives $w_ar_{a\to b}=w_br_{b\to a}=g_s\kappa_{ab}/h$. Eq. (34) counts loss minus gain for branch $a$. Reversing that sign and dividing by $w_a$ yields Eq. (32), including the exact elastic cancellation from Eq. (27). Equal occupations are the equilibrium condition; equal branch particle densities would generally be wrong when $v_a\ne v_b$.
 
 </details>
 
@@ -879,7 +910,7 @@ f_-(x)&=f_R+\beta(L-x)\Delta.
 \tag{36}
 $$
 
-The denominator is not guessed. The boundary values imply $f_L-f_R=\Delta+\beta L\Delta$: the contact occupation difference must supply both the directional imbalance and its scattering-induced spatial change.
+To see where the denominator comes from, evaluate the difference at the left contact. The left movers there have occupation $f_R+\beta L\Delta$, not simply $f_R$. Subtract that value from $f_L$ and rearrange: $f_L-f_R=\Delta+\beta L\Delta$. The local imbalance $\Delta$ is smaller in magnitude than the imposed inflow difference when backscattering is present and the inflows differ.
 
 At $\beta=0$, $f_+=f_L$ and $f_-=f_R$ everywhere. For $\beta L\gg1$ and unequal inflows, the two occupations become close but retain a small current-producing difference. The coefficient multiplying the ballistic difference $f_L-f_R$ is the transmission factor
 
@@ -912,13 +943,13 @@ Thus $v\tau_m=1/(2\beta)$, while the length in Eq. (37) is $1/\beta$. Different 
 ## 14. A conservative finite-volume solver
 {: id="11-a-conservative-finite-volume-solver" }
 
-With two open subbands there are four unknown functions, coupled by scattering. A small **finite-volume** method replaces the wire by $N_x$ cells of width $\Delta x=L/N_x$. Each cell stores an occupation for each branch.
+When two subbands can carry electrons, we need four occupation profiles, one for each mode and direction. Scattering couples their equations. In the **finite-volume method**, we divide the wire into $N_x$ cells of width $\Delta x=L/N_x$. Each cell stores one occupation per branch. The boundaries through which particles enter or leave a cell are its **faces**.
 
 For a right mover, the upstream value comes from the cell on its left. For a left mover, it comes from the cell on its right. This **upwind** choice follows the physical direction of information flow. For branch $a$ in cell $i$,
 
 $$
-\frac{f_{i,a}-f_{\mathrm{up},a}}{\Delta x}
-=\sum_b\kappa_{ab}(f_{i,b}-f_{i,a}).
+f_{i,a}-f_{\rm up,a}=
+\Delta x\sum_b\kappa_{ab}(f_{i,b}-f_{i,a}).
 \tag{38}
 $$
 
@@ -926,7 +957,7 @@ For $s_a=-1$, the sign of the velocity and the reversed spatial difference cance
 
 The following teaching implementation assembles one dense linear system. It is short enough to inspect; the downloadable reference uses block elimination so that the spatial solve scales linearly with cell count at fixed number of branches.
 
-Moving every unknown term in Eq. (38) to the left gives a diagonal coefficient $1/\Delta x+\sum_b\kappa_{ab}$, off-diagonal collision coefficients $-\kappa_{ab}$ in the same cell, and an upstream coefficient $-1/\Delta x$. A known reservoir inflow moves to the right-hand side. In the code, `laplacian` is the matrix `diag(K.sum(axis=1)) - K` that assembles collision loss minus gain.
+Dividing Eq. (38) by $\Delta x$ and moving every unknown term to the left gives a diagonal coefficient $1/\Delta x+\sum_b\kappa_{ab}$, off-diagonal collision coefficients $-\kappa_{ab}$ in the same cell, and an upstream coefficient $-1/\Delta x$. A known reservoir inflow moves to the right-hand side. In the code, `laplacian` is the matrix `diag(K.sum(axis=1)) - K` that assembles collision loss minus gain.
 
 ```python
 def solve_shell_demo(length_nm, K, f_left, f_right, cells=24):
@@ -966,14 +997,15 @@ assert np.ptp(q_faces) < 1e-11
 
 Summing Eq. (38) over branches cancels the collision terms and gives equal net flux through the left and right faces of every cell. This is an exact discrete conservation law. The same-cell quantity $\sum_{n,s}s f_{i,n,s}$ is only an approximation to a face flux; it need not be constant at finite grid spacing.
 
-### Conservation is exact; the continuum solution is not
+### Why a conserved flux can still have the wrong value
 
 First-order upwinding introduces discretization error, often called **numerical diffusion** because it smears spatial variation. For one subband, the scheme above gives the exact discrete contact transmission
 
 $$
-\mathcal T_{N_x}=
-\frac{1+\beta\Delta x}{1+\beta L+\beta\Delta x}
-\longrightarrow\frac{1}{1+\beta L}.
+\begin{aligned}
+\mathcal T_{N_x}&=\frac{1+\beta\Delta x}{1+\beta L+\beta\Delta x},\\
+\lim_{N_x\to\infty}\mathcal T_{N_x}&=\frac{1}{1+\beta L}.
+\end{aligned}
 \tag{39}
 $$
 
@@ -982,7 +1014,7 @@ It conserves face flux for every grid, but reaches the continuum answer only as 
 <details markdown="1">
 <summary>One cell by hand, then the finite-grid transmission</summary>
 
-For one subband, one cell of length $100\,\mathrm{nm}$, $\beta=0.02\,\mathrm{nm}^{-1}$, and incoming occupations 0.9 and 0.2, Eq. (38) becomes
+For one subband, one cell of length $100\,\mathrm{nm}$, $\beta=0.02\,\mathrm{nm}^{-1}$, and incoming occupations 0.9 and 0.2, dividing Eq. (38) by $\Delta x$ gives
 
 $$
 \begin{pmatrix}0.03&-0.02\\-0.02&0.03\end{pmatrix}
@@ -992,7 +1024,7 @@ $$
 
 Matrix coefficients and the right-hand side use $\mathrm{nm}^{-1}$. The solution is $f_+=0.62$, $f_-=0.48$. The left face has $q_L=0.9-0.48=0.42$; the right has $q_R=0.62-0.2=0.42$. However, subtracting the two values **inside** the cell gives only 0.14. A face sees populations arriving from opposite sides, so using the same-cell difference would compute the wrong discrete current.
 
-For $N_x$ equal cells indexed from 1, subtracting the two branch equations at adjacent cells shows that $d=f_{i,+}-f_{i,-}$ is constant. The discrete boundary equations and face reconstruction give
+For $N_x$ equal cells indexed from 1, let $d_i=f_{i,+}-f_{i,-}$. At an interior face, Eq. (38) for the left mover on its left gives $q=(1+\beta\Delta x)d_i$. The right mover on its right gives the same $q$ with $d_{i+1}$ in place of $d_i$. Thus the difference is constant, $d_i=d$. The right-moving occupation changes by $-\beta\Delta x\,d$ in each cell. After all the steps, $f_L-f_R=\beta Ld+q$, so
 
 $$
 \begin{aligned}
@@ -1024,25 +1056,32 @@ assert errors[2] < errors[1] < errors[0]
 
 Keep the total energy below the second edge, then raise it above the edge: the second pair of branches appears only when propagating states exist. The energy-shell panel shows the selected total energy and its intersections with the subband parabolas. Within an interval with the same available branches, changing energy at fixed incoming occupations leaves the occupation profiles unchanged in this particular constant-coefficient model: the speed cancels in Eq. (32). The intersections move because the longitudinal kinetic energies and speeds do change. With thermal reservoirs, the inflows $f_L(E)$ and $f_R(E)$ vary with energy, so the profiles can change even when the same branches remain open.
 
-Compare zero coupling, only intra-subband reversal, and added inter-subband coupling. The flux axis remains fixed; individual mode fluxes may exchange particles while their sum stays constant. The points on the occupation curve are cell-centre samples, not individual electrons. Increasing the cell count changes their spacing and reduces spatial discretization error. Controls that require a second propagating mode are disabled below its threshold, with their settings retained for when it becomes available again. A common shift in all directional occupations need not change the net flux.
+Compare zero scattering, reversal within a subband only, and scattering between subbands. The points on the occupation curves mark cell-centre values, not individual electrons. The flux axis stays fixed. Scattering can change the flux in each mode while their sum stays constant along the wire. Below the second threshold, controls that require two modes are disabled; they retain their settings. Adding the same offset to every inflow shifts all occupations by that amount without changing the net flux.
 
 With identical coefficients and ordinary equilibrium reservoirs, symmetry makes the two modes' occupation profiles coincide in this particular model. To see redistribution directly, enable the **prescribed nonthermal mode-selective injector**. Its second-mode inflow is set independently; the default lowers it from 0.9 to 0.3, but the control also permits it to exceed the first-mode inflow. This is neither an equilibrium reservoir nor a calculation of a physical passive filter. Turning on inter-subband coupling then allows individual mode fluxes to change along the wire while their sum remains fixed.
 
-Two preset experiments make the comparisons explicit:
+Try three experiments. In each one the length is $100\,\mathrm{nm}$ and both modes can propagate at $130\,\mathrm{meV}$.
 
-- **Mode redistribution** injects occupations 0.9 and 0.1 from the left and 0.5 into both modes from the right. The modes carry opposing fluxes whose sum is zero. Vary the inter-subband coefficient and compare each mode with its gray, zero-inter-subband-coupling reference at the same injection and intraband coefficient. A zero total current does not mean nothing is being redistributed.
-- **Compare grid convergence** starts with 12 cells and stronger scattering. Increase to 24 and 36 cells. The gray continuum occupation and total-flux references stay fixed while the finite-volume solution approaches them. Conservation at every face and convergence to the continuum are different tests.
+- **Mode redistribution.** From the left, inject 0.9 into mode 1 and 0.1 into mode 2. From the right, inject 0.5 into each mode. The two mode fluxes oppose each other. Compare their colored curves with the gray curves for the same injection and $\beta$, but $\gamma=0$. The sum stays zero while the individual fluxes change.
+- **Compare grid convergence.** With $\beta=\gamma=0.04\,\mathrm{nm}^{-1}$, select 12, 24 and 36 cells in turn. The total flux stays flat along the wire at each resolution, but the height of that line changes. In the fourth plot, the red line marks the selected grid. The transmission error relative to the continuum falls from **40.00% to 20.69% to 13.95%**. The solver conserves particles even on the coarsest grid, yet that grid gives the least accurate transmission.
+- **Unequal inflows.** Keep the strong scattering but inject 0.9 and 0.3 from the left, 0.2 into both modes from the right. Now each mode has a different profile. Can we still check the total flux by hand?
 
-The lab also reports a **transmission grid error** when an analytic benchmark applies. For two equally injected modes with identical coefficients, each mode has an effective reversal coefficient $\alpha=\beta+\gamma/2$: half of the inter-mode coupling connects to the opposite direction, while coupling to the identical same-direction occupation cancels. Replace $\beta$ by $\alpha$ in Eq. (39) to compare the finite-grid and continuum transmission. At $\beta=\gamma=0.04\,\mathrm{nm}^{-1}$, $L=100\,\mathrm{nm}$, and 12 cells, the grid gives 0.20 rather than $1/7$, a 40% overestimate despite conserving face flux. Increase the cell count to reduce it. This benchmark does not apply to unequal mode-selective inflows; the lab marks that case separately rather than reporting a misleading error.
+**Yes, if the coefficients have the symmetry used here.** Add the two right-moving equations in Eq. (32). Exchange between right movers cancels. Each mode can reverse direction within the same mode at coefficient $\beta$ or enter the other mode moving backward at coefficient $\gamma/2$. The **sum** therefore follows Eq. (35) with $\alpha=\beta+\gamma/2$ in place of $\beta$. The same argument works for left movers and for the discrete equations (38).
+
+In the last experiment the difference of incoming sums is $D=(0.9+0.3)-(0.2+0.2)=0.8$. Multiply $D$ by the transmission from Eq. (37) or Eq. (39) using $\alpha=0.06\,\mathrm{nm}^{-1}$. The continuum gives $q=0.8/7\simeq0.114286$. With 12 cells, $q=0.8\times0.20=0.16$, **40% too high**. This check applies to the total, not to each mode separately.
+
+The lab compares the **transmission coefficients** even when $D=0$. In that case both total fluxes are zero, so their relative error would be undefined. Different reversal coefficients in the two modes would generally prevent this reduction.
 
 ## 15. Integrating energy gives a current - and a ballistic benchmark
 {: id="12-integrating-energy-gives-a-currentand-a-ballistic-benchmark" }
 
-For the uniform ballistic wire, insert Eq. (22) into Eq. (31):
+For the uniform ballistic wire, Eq. (22) specifies the two directions and Eq. (31) converts their difference to flux. Let $J_n$ be the integral of that occupation difference above the edge of mode $n$. It has units of energy. Multiplying each $J_n$ by $g_se/h$ gives that mode's electron-flow current:
 
 $$
-I_e=\frac{g_se}{h}\sum_n\int_{\epsilon_n}^{\infty}
-[f_L(E)-f_R(E)]\,dE.
+\begin{aligned}
+I_e&=\frac{g_se}{h}\sum_n J_n,\\
+J_n&=\int_{\epsilon_n}^{\infty}[f_L(E)-f_R(E)]\,dE.
+\end{aligned}
 \tag{40}
 $$
 
@@ -1052,10 +1091,9 @@ At a common positive temperature, the integral is analytic:
 
 $$
 \begin{aligned}
-I_e&=\frac{g_se k_BT}{h}\sum_n\left[
-\ell\!\left(\frac{\mu_L-\epsilon_n}{k_BT}\right)
--\ell\!\left(\frac{\mu_R-\epsilon_n}{k_BT}\right)\right],\\
-\ell(z)&=\ln(1+e^z).
+z_{j,n}&=\frac{\mu_j-\epsilon_n}{k_BT},\quad j=L,R,\\
+\ell(z)&=\ln(1+e^z),\\
+J_n&=k_BT\big[\ell(z_{L,n})-\ell(z_{R,n})\big].
 \end{aligned}
 \tag{41}
 $$
@@ -1082,11 +1120,17 @@ assert np.isclose(ballistic_current_A(edges, .150, .100),
 
 The two factors of $e$ have different jobs: one converts electron flux to amperes; the other converts an eV energy integral to joules. Omitting either changes the result by an enormous factor.
 
+At the contact settings from Section 8, the first three modes contribute **3.63910, 2.44465 and 1.31498 μA** respectively. Summing before rounding gives $I_e\simeq7.39872\,\mu\mathrm A$, or $I_{\rm charge}\simeq-7.39872\,\mu\mathrm A$. The third mode contributes nothing at 130 meV, yet contributes over a microampere after integration. Its edge is at 143.5 meV and the reservoirs still inject electrons above it.
+
+{% include interactive/article-lab.html id="msbte-injection" %}
+
+**Three-mode example** restores these contacts and the same three modes as the code. To make the effect of omitting modes more visible, choose **Populate higher modes** and switch from 2 to 4 to 8. Every new step in the spectrum begins at a subband edge. Its signed area contributes to the cumulative current. The dashed spectrum includes all eight comparison modes at the same contacts. Eight is a comparison cutoff, not a guarantee of convergence. Current readouts use Eq. (41) up to infinite energy, including the tail outside the visible plot.
+
 As $T\to0$, a fully open spin-degenerate channel contributes $I_e=(2e/h)(\mu_L-\mu_R)$ when both chemical potentials exceed its edge. Defining the energy-equivalent bias by $\mu_L-\mu_R=eV$, its small-signal conductance is $2e^2/h\simeq77.48\,\mu\mathrm S$. [NIST conductance quantum][nist]
 
-For scattering, solve each energy shell and integrate its conserved $q(E)$ instead of replacing every shell by the same fitted transmission. Elasticity makes the shells independent; phonon emission and absorption would couple different energies and invalidate this independent-shell solver.
+An **energy shell** is the set of propagating branches at one total energy. For elastic scattering, solve the transport equation on each shell and integrate the conserved $q(E)$. Phonon emission and absorption would couple different energies, so we could no longer solve the shells independently.
 
-An **energy shell** here means all open branches at one common total energy. A narrow energy bin of width $\Delta E$ contributes approximately $\Delta I_e=(g_se/h)q(E)\Delta E$. With spin two, $q=0.2$ across a $1\,\mathrm{meV}$ bin gives about $15.50\,\mathrm{nA}$. This is the direct conversion from the solver's dimensionless face flux to amperes.
+A narrow energy bin of width $\Delta E$ contributes approximately $\Delta I_e=(g_se/h)q(E)\Delta E$. With two spin states, $q=0.2$ across a $1\,\mathrm{meV}$ bin gives about $15.50\,\mathrm{nA}$. This is the direct conversion from the solver's dimensionless face flux to amperes.
 
 <details markdown="1">
 <summary>Runnable example: integrate the scattering solution, not just the ballistic formula</summary>
@@ -1127,6 +1171,8 @@ assert 0 < scattered_grid < ballistic_grid
 The finite-bin error can be checked by increasing `bins`; spatial error is checked separately through `cells`. At low temperature, the Fermi step has width of order $k_BT$, so an energy grid must resolve that width as well as the subband thresholds. A coarse grid that works at room temperature may fail at 1 K.
 
 For the default three-mode elastic example above, the midpoint integral gives $I_e\approx2.18745\,\mu\mathrm A$. Integrating the *same 24-cell solution* analytically in energy gives $2.18773\,\mu\mathrm A$, so the midpoint error is only about $-0.013\%$. The spatially continuous solution of this particular symmetric model instead gives $2.02991\,\mu\mathrm A$: the 24-cell spatial grid overestimates it by about 7.8%. A small flux-conservation residual or energy-integration error therefore does not establish spatial convergence.
+
+Run the downloaded Python reference with the same settings. Its demo prints both signs of each current. Compare its analytic **24-cell** value to the notebook's midpoint result, not to the limit of infinitely many cells.
 
 The reference module exploits the same constant-coefficient structure to integrate each interval **analytically** by default: $\int_a^b(f_L-f_R)\,dE=A_{\mu_L}(a)-A_{\mu_L}(b)-A_{\mu_R}(a)+A_{\mu_R}(b)$. Its optional `integration="gauss"` mode additionally subdivides near each chemical potential on thermal-energy scales. If a physical model has energy-dependent scattering, $q_{\rm unit}$ must also be recomputed as energy changes; the constant-interval shortcut no longer applies. The reference's `current_a` is signed conventional charge current, so its electron-flow current is `-result["current_a"]`.
 
@@ -1174,14 +1220,16 @@ So far the wire geometry and subband edges were prescribed. In a transistor, the
 Let $N_D^+$ be the number density of a fixed positive background, such as ionized donor atoms that have released electrons. If each background particle carries charge $+e$ and electrons provide the only other charge, Poisson's equation is
 
 $$
-\nabla\cdot(\varepsilon\nabla\varphi)
-=-\rho=e(n_{3D}-N_D^+).
+\begin{aligned}
+\nabla\cdot(\varepsilon\nabla\varphi)&=-\rho\\
+&=e(n_{3D}-N_D^+).
+\end{aligned}
 \tag{42}
 $$
 
 $\varepsilon$ is the background permittivity, $\rho=e(N_D^+-n_{3D})$ is charge density, and $\varphi$ is electric potential. The background response includes bound-charge polarization; the mobile electrons are counted explicitly in $n_{3D}$ and must not be included again in the background permittivity. Poisson's equation relates the spatial variation of the potential to the charge that produces it. The positive sign of the electron term on the right comes from the minus sign in Poisson's equation, not a positive electron charge.
 
-For a trial $\varphi$, the transverse Hamiltonian includes the conduction-band confinement profile and $-e\varphi$. Solving it at each longitudinal slice produces $\epsilon_n(x)$ and $\phi_n(x;y,z)$. The MS-BTE then supplies $N_n(x)$, and Eq. (19) reconstructs the charge density used by Poisson's equation. Repeat until the potential, density, and terminal current meet tolerances. Mixing successive potential updates is one way to stabilize a simple iteration.
+For a trial $\varphi$, the transverse Hamiltonian includes the conduction-band confinement profile and $-e\varphi$. Solving it at each longitudinal slice produces $\epsilon_n(x)$ and $\phi_n(x;y,z)$. The MS-BTE then supplies $N_n(x)$, and Eq. (19) converts these line densities to the electron number density $n_{3D}$. Multiply by $-e$ and add the donor charge density to obtain the source charge for Poisson's equation. Repeat until the potential, density, and terminal current meet tolerances. Mixing successive potential updates is one way to stabilize a simple iteration.
 
 A simple mixing update replaces a trial potential by a weighted average of the old potential and the newly solved one. Electrostatic boundary data at gates and contacts are also required: Poisson's equation without boundary conditions does not select a unique device potential. The transverse wavefunctions must be normalized at every slice so that the line densities reconstruct the correct volume charge.
 
@@ -1248,14 +1296,14 @@ MS-BTE is therefore useful when confinement needs quantum states, many collision
 
 </details>
 
-### 1. Add a phonon before changing subbands
+### 1. Can phonon absorption change the subband?
 
-Use the wire in Figure 5. An electron has total energy $100\,\mathrm{meV}$ in subband 1. Can a static elastic perturbation move it into subband 2, whose edge is about $110\,\mathrm{meV}$? If it absorbs a $20\,\mathrm{meV}$ phonon first, what becomes possible?
+Use the wire in Figure 5. An electron has total energy $100\,\mathrm{meV}$ in subband 1. Can a static elastic perturbation move it into subband 2, whose edge is about $110\,\mathrm{meV}$? Could it instead enter subband 2 by absorbing a $20\,\mathrm{meV}$ phonon in the same transition?
 
 <details markdown="1">
 <summary>Answer</summary>
 
-At $100\,\mathrm{meV}$, subband 2 has no propagating final state because its required longitudinal kinetic energy would be negative. Absorbing a $20\,\mathrm{meV}$ phonon raises the electron's total energy to $120\,\mathrm{meV}$; a final state in subband 2 is then energetically allowed with about $10\,\mathrm{meV}$ of longitudinal kinetic energy. Energetically allowed does not mean guaranteed: the transition matrix element and phonon population still determine the rate.
+At $100\,\mathrm{meV}$, subband 2 has no propagating final state because its required longitudinal kinetic energy would be negative. Absorbing a $20\,\mathrm{meV}$ phonon raises the electron's total energy to $120\,\mathrm{meV}$; a final state in subband 2 is then energetically allowed with about $10\,\mathrm{meV}$ of longitudinal kinetic energy. Energetically allowed does not mean guaranteed: the rate also depends on the matrix element, the phonon population and the availability of a final state.
 
 </details>
 
@@ -1337,7 +1385,7 @@ This test checks the collision operator, not the complete device solver. Contact
 
 </details>
 
-The connection is now complete: BTE balances motion and collisions; confinement supplies transverse quantum modes; a longitudinal kinetic approximation and population closure lead to MS-BTE; a converged finite mode set makes it tractable. Contact inflow and state counting then turn the solved occupations into density and current. Each step has its own assumptions and checks.
+In this wire, changing the contacts changes the current without changing the subband energies. Even the slower mode carries as much current per unit energy as the faster one when both have the same directional occupations: it has more states in that interval. Scattering changes those occupations, while particle conservation keeps their combined flux uniform in steady state. To trust the result we need both a physical justification for ignoring coherence and numerical checks that adding modes or refining the grid no longer changes the current appreciably.
 
 ## References
 

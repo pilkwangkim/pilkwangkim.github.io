@@ -65,8 +65,10 @@ function harness(lang, withCore = true) {
   add('height', 'input', { min: '0', max: '0.65', value: '0.4' });
   add('width', 'input', { min: '6', max: '30', value: '16' });
   add('energy', 'input', { min: '0.001', max: '0.6', value: '0.1413' });
-  for (const name of ['reset', 'scenario-high', 'scenario-wide']) add(name, 'button');
+  add('offset', 'input', { min: '-500', max: '500', value: '0' });
+  for (const name of ['reset', 'scenario-high', 'scenario-wide', 'minus', 'plus', 'center']) add(name, 'button');
   for (const name of ['status', 'resonances', 'height-value', 'width-value', 'energy-value',
+    'precision-note', 'fine', 'offset-value', 'fine-energy', 'fine-transmission', 'fine-note',
     'probe-energy', 'probe-transmission', 'first-resonance', 'first-width', 'width-note']) add(name);
   for (const name of ['potential', 'transmission', 'linewidth']) {
     const svg = add(name, 'svg');
@@ -120,6 +122,8 @@ function graph(h) {
     referenceTransmission: attr('.negf-reference-transmission', 'd'),
     linewidth: attr('.negf-linewidth-current', 'd'),
     referenceLinewidth: attr('.negf-linewidth-reference', 'd'),
+    zoomX: attr('.negf-zoom-dot', 'cx'),
+    zoomY: attr('.negf-zoom-dot', 'cy'),
     probeX: attr('.negf-probe-dot', 'cx'),
     probeY: attr('.negf-probe-dot', 'cy'),
     columnHeight: attr('.negf-probe-column', 'height'),
@@ -141,7 +145,8 @@ function check(name, fn) { fn(); checks += 1; console.log('PASS ' + name); }
 for (const lang of ['en', 'ko']) {
   check(`${lang}: all original and scenario controls enable; default plots agree with physics`, () => {
     const h = harness(lang);
-    for (const name of ['height', 'width', 'energy', 'reset', 'scenario-high', 'scenario-wide']) assert.equal(h.names.get(name).disabled, false);
+    for (const name of ['height', 'width', 'energy', 'reset', 'scenario-high', 'scenario-wide',
+      'offset', 'minus', 'plus', 'center']) assert.equal(h.names.get(name).disabled, false);
     const g = graph(h);
     assert.equal(g.potential, g.referencePotential);
     assert.equal(g.transmission, g.referenceTransmission);
@@ -182,16 +187,88 @@ for (const lang of ['en', 'ko']) {
     const h = harness(lang);
     const buttons = h.names.get('resonances').children;
     assert.equal(buttons.length, 6);
+    assert.equal(buttons[0].textContent, '0.016126494');
+    assert.equal(h.names.get('fine-energy').textContent, '0.016126494 eV');
+    assert.ok(h.names.get('fine-note').textContent.includes(lang === 'ko' ? '범위 밖' : 'outside'));
+    h.input('energy', .0161);
+    assert.equal(h.names.get('probe-transmission').textContent, '0.57118');
+    assert.equal(h.names.get('fine-transmission').textContent, 'T = 0.57118');
+    assert.ok(Math.abs(Number(h.names.get('offset').value) + 26.494083) < 1e-6);
+    const coarse = graph(h);
     buttons[0].dispatch('click');
+    assert.equal(h.names.get('probe-energy').textContent, '0.016126494 eV');
+    assert.equal(h.names.get('offset-value').textContent, '0 µeV');
+    assert.notEqual(graph(h).zoomX, coarse.zoomX);
+    assert.notEqual(graph(h).zoomY, coarse.zoomY);
     assert.equal(buttons[0].getAttribute('aria-pressed'), 'true');
     assert.equal(buttons[1].getAttribute('aria-pressed'), 'false');
     assert.ok(Math.abs(Number(h.names.get('probe-transmission').textContent) - 1) < 1e-9);
     assert.ok(Math.abs(Number(graph(h).probeY) - 40) < 1e-8);
   });
+  check(`${lang}: fine probe tracks the true peak without moving either spectrum, including after preview reload`, () => {
+    const h = harness(lang);
+    const first = core.spectrum(core.profile()).peaks[0];
+    h.click('center');
+    const peak = graph(h);
+    h.input('offset', -30);
+    const selected = graph(h);
+    assert.ok(Number(selected.zoomX) < Number(peak.zoomX));
+    assert.equal(selected.zoomY, selected.probeY);
+    assert.equal(selected.transmission, peak.transmission);
+    assert.equal(selected.linewidth, peak.linewidth);
+    assert.equal(h.names.get('fine-energy').textContent, '0.016096494 eV');
+    assert.equal(h.names.get('fine-transmission').textContent,
+      'T = ' + core.transmission(first.energyEV - 30e-6, core.profile()).toFixed(5));
+    const capture = { detail: {} };
+    h.root.dispatch('article-preview:capture', capture);
+    assert.ok(Math.abs(capture.detail.state.energy - (first.energyEV - 30e-6)) < 1e-14);
+    h.click('scenario-high');
+    h.root.dispatch('article-preview:restore', { detail: { state: capture.detail.state } });
+    h.flush();
+    assert.deepEqual(graph(h), selected);
+    for (const edge of [-500, 500]) {
+      h.input('offset', edge);
+      assert.equal(h.names.get(edge < 0 ? 'minus' : 'plus').disabled, true);
+      assert.ok(Math.abs(Number(graph(h).zoomX) - (edge < 0 ? 68 : 620)) < 1e-7);
+    }
+    h.click('center');
+    assert.deepEqual(graph(h), peak);
+  });
+  check(`${lang}: narrowest first peak responds to 0.1 µeV steps`, () => {
+    const h = harness(lang);
+    h.input('height', 0.65);
+    h.input('width', 30);
+    assert.ok(h.names.get('width-note').textContent.includes('0.1 µeV'));
+    assert.ok(h.names.get('width-note').textContent.includes('100 µeV'));
+    h.click('center');
+    const peak = graph(h);
+    h.click('plus');
+    assert.equal(h.names.get('offset-value').textContent, '0.1 µeV');
+    assert.ok(Number(graph(h).zoomY) - Number(peak.zoomY) > 2);
+    assert.equal(graph(h).zoomY, graph(h).probeY);
+    h.click('minus');
+    assert.equal(h.names.get('probe-transmission').textContent, '1.00000');
+  });
+  check(`${lang}: broad and unresolved peaks distinguish missing crossings from off-screen ones`, () => {
+    const h = harness(lang);
+    h.input('height', 0.01);
+    assert.ok(h.names.get('width-note').textContent.includes(lang === 'ko' ? '표시하지 않습니다' : 'No isolated FWHM'));
+    assert.equal(h.names.get('fine').hidden, false);
+    h.input('height', 0.10);
+    assert.ok(h.names.get('width-note').textContent.includes(lang === 'ko' ? '두 지점 모두' : 'Both'));
+    assert.equal(h.root.querySelectorAll('.negf-half-crossing').length, 0);
+    h.input('height', 0.12);
+    assert.ok(h.names.get('width-note').textContent.includes(lang === 'ko' ? '하나만' : 'Only one'));
+    assert.equal(h.root.querySelectorAll('.negf-half-crossing').length, 1);
+  });
   check(`${lang}: no-barrier case, scenario buttons and Reset restore all graphical state`, () => {
     const h = harness(lang), before = graph(h);
     h.input('height', 0);
     assert.equal(h.names.get('resonances').hidden, true);
+    assert.equal(h.names.get('precision-note').hidden, true);
+    assert.equal(h.names.get('fine').hidden, true);
+    for (const name of ['offset', 'minus', 'plus', 'center']) assert.equal(h.names.get(name).disabled, true);
+    assert.equal(h.root.querySelectorAll('.negf-zoom-dot').length, 0);
     assert.equal(h.root.querySelectorAll('.negf-half-crossing').length, 0);
     assert.equal(one(h.root, '.negf-linewidth-current').getAttribute('d'), 'M68,40H620');
     assert.equal(h.names.get('probe-transmission').textContent, '1.00000');

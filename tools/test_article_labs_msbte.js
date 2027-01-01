@@ -185,7 +185,7 @@ class Element {
 }
 const factories = new Map();
 vm.runInNewContext(fs.readFileSync(require.resolve('../assets/js/article-labs-msbte.js'), 'utf8'), { window: { ArticleLabs: { register: (id, fn) => factories.set(id, fn) } } });
-assert.deepEqual([...factories.keys()], ['msbte-basics', 'msbte-confinement', 'msbte-injection', 'msbte-scattering', 'msbte-quiz']);
+assert.deepEqual([...factories.keys()], ['msbte-basics', 'msbte-confinement', 'msbte-inflow', 'msbte-injection', 'msbte-scattering', 'msbte-quiz']);
 function mount(id, ko) {
   const fields = [], defaults = [], buttons = [], metrics = []; let state, render, customReset;
   const ctx = { root: new Element(), ui: new Element(), view: new Element(), metrics: new Element(), status: new Element(), ko,
@@ -199,8 +199,9 @@ function mount(id, ko) {
       const domains = {
         'msbte-basics': [[[-100, 140], [0, 1]], [[0, 4], [0, 1]]],
         'msbte-confinement': [[[-.5, .5], [0, 320]], [[0, 20], [0, .36]], [[0, 8], [0, .36]]],
+        'msbte-inflow': [[[0, 260], [0, 1]]],
         'msbte-injection': [[[-1.3, 1.3], [0, 1]], [[20, 480], [-.65, .65]], [[.5, 8.5], [-70, 70]]],
-        'msbte-scattering': [[[0, 100], [0, 1]], [[0, 100], [-2.1, 2.1]], [[-.8, .8], [0, 280]]]
+        'msbte-scattering': [[[0, 100], [0, 1]], [[0, 100], [-2.1, 2.1]], [[-.8, .8], [0, 280]], [[10, 38], [0, 42]]]
       };
       if (domains[id]) assert.ok(domains[id].some(([x, y]) => JSON.stringify(x) === JSON.stringify(spec.x) && JSON.stringify(y) === JSON.stringify(spec.y)), 'A physical control rescaled its axes');
       assert.ok(spec.x[0] < spec.x[1] && spec.y[0] < spec.y[1]);
@@ -251,7 +252,23 @@ for (const id of factories.keys()) for (const ko of [false, true]) {
     const zArea = z.slice(1).reduce((sum, p, i) => sum + (p[0] - z[i][0]) * (p[1] + z[i][1]) / 2, 0);
     assert.ok(Math.abs(zArea - 1) < 1e-12); lifecycle++;
   }
-  if (id === 'msbte-injection') for (const muL of [50, 300]) for (const muR of [50, 300]) for (const temperature of [50, 500]) for (const count of [2, 4, 8]) { assert.equal(lab.state.write({ muL, muR, temperature, count }), true); lifecycle++; }
+  if (id === 'msbte-inflow') {
+    assert.deepEqual(lab.metrics.map(m => m.textContent), ['0.6843', '0.2386', '0.4457']);
+    lab.buttons[1]();
+    assert.equal(lab.metrics[2].textContent, '-0.4457');
+    lab.buttons[0]();
+    assert.equal(lab.metrics[2].textContent, '0.0000');
+    lab.reset();
+    for (const energy of [60, 110, 115, 140]) {
+      assert.equal(lab.state.write({ energy, muL: 150, muR: 100 }), true);
+      const [l, r] = lab.ctx.view.children[0].attrs.spec.markers;
+      assert.equal(l.x, energy); assert.equal(r.x, energy);
+      close(l.y, m.fermi(energy, 150, 300));
+      close(r.y, m.fermi(energy, 100, 300));
+      lifecycle++;
+    }
+  }
+  if (id === 'msbte-injection') for (const muL of [50, 300]) for (const muR of [50, 300]) for (const temperature of [50, 500]) for (const count of [2, 3, 4, 8]) { assert.equal(lab.state.write({ muL, muR, temperature, count }), true); lifecycle++; }
   if (id === 'msbte-injection') {
     lab.state.write({ muL: 50, muR: 180, temperature: 50, count: 8 });
     assert.ok(Number(lab.metrics[0].textContent) < 0 && Number(lab.metrics[1].textContent) > 0); lifecycle++;
@@ -264,11 +281,19 @@ for (const id of factories.keys()) for (const ko of [false, true]) {
   if (id === 'msbte-scattering') {
     const symmetric = { energy: 130, beta: .04, gamma: .04, fL: .9, fR: .2, cells: 12, filter: false, fL2: .3 };
     lab.state.write(symmetric); assert.equal(lab.metrics[3].textContent, '40.00');
+    const errorPlot = () => lab.ctx.view.children[3].attrs.spec;
+    for (const [cells, error] of errorPlot().series[0].points) close(error, 3600 / (7 * cells + 6));
+    assert.equal(errorPlot().markers.find(m => m.color === 'red').x, 12);
     assert.ok(lab.ctx.status.textContent.includes('T_FV=0.200000') && lab.ctx.status.textContent.includes('T_cont=0.142857')); lifecycle++;
     lab.state.write({ ...symmetric, cells: 36 }); assert.equal(lab.metrics[3].textContent, '13.95'); lifecycle++;
+    assert.equal(errorPlot().markers.find(m => m.color === 'red').x, 36);
     lab.state.write({ ...symmetric, fL: .2, fR: .2 }); assert.equal(lab.metrics[3].textContent, '40.00'); assert.equal(lab.metrics[0].textContent, '0.000000'); lifecycle++;
     lab.state.write({ ...symmetric, beta: .005, gamma: .003, cells: 24 }); assert.equal(lab.metrics[3].textContent, '1.05'); lifecycle++;
-    lab.state.write({ ...symmetric, filter: true }); assert.equal(lab.metrics[3].textContent, '-'); lifecycle++;
+    lab.state.write({ ...symmetric, filter: true });
+    assert.equal(lab.metrics[3].textContent, '40.00');
+    assert.equal(lab.metrics[0].textContent, '0.160000');
+    close(lab.ctx.view.children[1].attrs.spec.series.at(-1).points[0][1], .8 / 7);
+    lifecycle++;
     lab.state.write({ ...symmetric, filter: true, fL2: .9 }); assert.equal(lab.metrics[3].textContent, '40.00'); lifecycle++;
     for (const [energy, modes] of [[110, 1], [115, 2], [140, 2]]) {
       lab.state.write({ ...symmetric, energy, filter: true });
@@ -276,18 +301,19 @@ for (const id of factories.keys()) for (const ko of [false, true]) {
       assert.equal(lab.fields[6].disabled, modes === 1);
       assert.equal(lab.fields[2].disabled, modes === 1);
       assert.equal(lab.fields[5].disabled, modes === 1);
-      assert.equal(lab.metrics[3].textContent, modes === 1 ? '25.00' : '-'); lifecycle++;
+      assert.equal(lab.metrics[3].textContent, modes === 1 ? '25.00' : '40.00'); lifecycle++;
     }
     lab.state.write({ ...symmetric, filter: true, fL: .9, fL2: .1, fR: .5 });
     const fluxChart = lab.ctx.view.children[1].attrs.spec;
     assert.ok(fluxChart.series[0].points[0][1] > 0 && fluxChart.series[1].points[0][1] < 0);
-    assert.ok(Math.abs(Number(lab.metrics[0].textContent)) < 1e-12); assert.equal(lab.metrics[3].textContent, '-'); lifecycle++;
+    assert.ok(Math.abs(Number(lab.metrics[0].textContent)) < 1e-12); assert.equal(lab.metrics[3].textContent, '40.00'); lifecycle++;
+    assert.equal(fluxChart.series.at(-1).points[0][1], 0);
     // Hiding the second propagating mode must not erase its independently
     // prescribed inflow. Reopening and sharing must restore the same curves.
     const reopened = { ...symmetric, energy: 115, fL: .05, fL2: .95, fR: .2, filter: true };
     assert.equal(lab.state.write(reopened), true);
     const openSnapshot = lab.snapshot();
-    assert.equal(lab.fields[6].disabled, false); assert.equal(lab.metrics[3].textContent, '-'); lifecycle++;
+    assert.equal(lab.fields[6].disabled, false); assert.equal(lab.metrics[3].textContent, '40.00'); lifecycle++;
     assert.equal(lab.state.write({ ...reopened, energy: 110 }), true);
     assert.equal(lab.fields[6].disabled, true); assert.equal(lab.state.read().fL2, .95);
     assert.equal(lab.ctx.view.children[0].attrs.spec.series.length, 3); lifecycle++;
@@ -332,7 +358,7 @@ function graphic(lab) {
   }));
 }
 let sliderStates = 0, graphicControls = 0;
-for (const id of ['msbte-basics', 'msbte-confinement', 'msbte-injection', 'msbte-scattering']) for (const ko of [false, true]) {
+for (const id of ['msbte-basics', 'msbte-confinement', 'msbte-inflow', 'msbte-injection', 'msbte-scattering']) for (const ko of [false, true]) {
   const lab = mount(id, ko), defaultState = JSON.parse(JSON.stringify(lab.state.read()));
   function sweep(field) {
     if (field.disabled) return;
@@ -370,12 +396,12 @@ for (const ko of [false, true]) {
   conf.state.write({ width: 8, level: 1 }); const degen = graphic(conf), edge = conf.ctx.view.children[0].attrs.spec.markers[0].y;
   conf.state.write({ width: 8, level: 2 }); close(conf.ctx.view.children[0].attrs.spec.markers[0].y, edge); assert.notEqual(graphic(conf), degen);
   const inj = mount('msbte-injection', ko);
-  for (let temperature = 50; temperature <= 500; temperature += 25) for (const count of [2, 4, 8]) for (const [muL, muR] of [[50, 300], [300, 50]]) {
+  for (let temperature = 50; temperature <= 500; temperature += 25) for (const count of [2, 3, 4, 8]) for (const [muL, muR] of [[50, 300], [300, 50]]) {
     // Current is monotone in each chemical potential, so the extreme contact
     // values bound every intermediate slider combination at each allowed T.
     assert.equal(inj.state.write({ muL, muR, temperature, count }), true); sliderStates++;
   }
-  for (const count of [2, 4, 8]) {
+  for (const count of [2, 3, 4, 8]) {
     inj.state.write({ muL: 180, muR: 50, temperature: 500, count });
     const c = inj.ctx.view.children[2].attrs.spec;
     assert.deepEqual(Array.from(c.x), [.5, 8.5]); assert.deepEqual(Array.from(c.y), [-70, 70]);
@@ -398,7 +424,11 @@ for (const ko of [false, true]) {
   assert.ok(inj.ctx.view.children[1].attrs.spec.series[1].points.every(p => p[1] === 0));
   assert.ok(inj.ctx.view.children[0].attrs.spec.series.some(s => s.points.some(p => p[1] > .1)), 'Zero current is not zero occupation');
   inj.reset();
-  assert.deepEqual(JSON.parse(JSON.stringify(inj.state.read())), { muL: 115, muR: 95, temperature: 300, count: 8 });
+  assert.deepEqual(JSON.parse(JSON.stringify(inj.state.read())), { muL: 150, muR: 100, temperature: 300, count: 3 });
+  assert.equal(inj.metrics[0].textContent, '7.39872');
+  assert.equal(inj.metrics[1].textContent, '-7.39872');
+  const original = inj.snapshot();
+  inj.buttons[0](); inj.buttons[3](); assert.equal(inj.snapshot(), original);
   const shell = mount('msbte-scattering', ko), base = JSON.parse(JSON.stringify(shell.state.read()));
   shell.state.write({ ...base, energy: 120 });
   const occupation120 = JSON.stringify(shell.ctx.view.children[0].attrs.spec.series), dispersion120 = JSON.stringify(shell.ctx.view.children[2].attrs.spec.markers);
@@ -408,6 +438,13 @@ for (const ko of [false, true]) {
   for (const energy of [60, 110, 115, 140]) for (const beta of [0, .04]) for (const gamma of [0, .04]) for (const cells of [12, 36]) for (const [fL, fR, fL2, filter] of [[1, 0, .1, false], [0, 1, .9, true], [.9, .5, .1, true], [.5, .5, .5, false]]) {
     assert.equal(shell.state.write({ energy, beta, gamma, cells, fL, fR, fL2, filter }), true);
     const n = energy <= 110 ? 1 : 2;
+    // Sum all modes by direction before using the single-pair benchmark.
+    const incoming = fL - fR + (n === 2 ? (filter ? fL2 : fL) - fR : 0);
+    const alphaL = 100 * (beta + (n - 1) * gamma / 2);
+    const Tgrid = (cells + alphaL) / (cells + alphaL + cells * alphaL);
+    const traces = shell.ctx.view.children[1].attrs.spec.series;
+    for (const [, q] of traces[n].points) close(q, incoming * Tgrid, 1e-10);
+    close(traces.at(-1).points[0][1], incoming / (1 + alphaL), 1e-12);
     assert.equal(shell.fields[2].disabled, n === 1); assert.equal(shell.fields[5].disabled, n === 1);
     assert.equal(shell.ctx.view.children[0].attrs.spec.markers.length, cells);
     shell.ctx.view.children[0].attrs.spec.markers.forEach((p, j) => assert.ok(Math.abs(p.x - (j + .5) * 100 / cells) < 1e-12));
@@ -429,6 +466,8 @@ for (const ko of [false, true]) {
   assert.equal(JSON.stringify(shell.ctx.view.children[0].attrs.spec.series.at(-1).points), continuumProfile);
   const fineFlux = shell.ctx.view.children[1].attrs.spec.series[2].points[0][1];
   assert.ok(Math.abs(fineFlux - continuumFlux) < Math.abs(coarseFlux - continuumFlux));
+  shell.buttons[2](); assert.equal(shell.metrics[0].textContent, '0.160000');
+  assert.equal(shell.metrics[3].textContent, '40.00');
   close((coarseFlux / continuumFlux - 1) * 100, 40, 1e-10);
   shell.reset();
 }

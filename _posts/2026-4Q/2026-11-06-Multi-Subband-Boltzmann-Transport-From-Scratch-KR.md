@@ -24,29 +24,31 @@ image:
 
 [Read in English]({{ site.baseurl }}/posts/Multi-Subband-Boltzmann-Transport-From-Scratch/) / [Python reference]({{ site.baseurl }}/assets/code/multi-subband-bte.py) / [Executable notebook]({{ site.baseurl }}/assets/notebooks/multi-subband-bte-ko.ipynb)
 
-Electron이 가질 수 있는 에너지를 모두 알아도 전류는 구할 수 없습니다. 각 state가 얼마나 채워져 있는지, 그 state에 있는 electron이 어느 방향으로 얼마나 빠르게 움직이는지도 알아야 합니다. Electron이 이동하거나 collision을 겪어 다른 state로 옮겨 가면 각 state의 occupation이 달라집니다. 이 변화를 나타내는 식이 **Boltzmann transport equation (BTE)**입니다.
+양쪽 끝에 contact가 달린 wire를 생각해 보세요. Wire 안의 potential은 일정하게 유지합니다. 처음에는 단면을 기준으로 매초 오른쪽으로 지나가는 전자 수와 왼쪽으로 지나가는 전자 수가 같아서 전류가 흐르지 않습니다. 이제 오른쪽 contact는 그대로 두고 왼쪽 contact에서 전자를 더 많이 주입합니다. **Wire 안에서 전자가 가질 수 있는 에너지는 그대로인데도 전류가 흐를 수 있습니다.**
 
-좁은 wire에서는 단면을 가로지르는 방향으로 electron의 운동이 제한됩니다. 이 방향의 에너지는 불연속적인 값만 가질 수 있고, 각 transverse quantum state에는 mode 번호가 붙습니다. 반면 wire를 따라가는 길이 방향의 운동은 흔히 위치와 wavevector로 나타낼 수 있습니다. 이렇게 confinement를 반영한 state에 Boltzmann kinetics를 적용한 식이 **multi-subband Boltzmann transport equation (MS-BTE)**입니다. [Noei et al., Sec. 2][noei]
+에너지만 알아서는 각 state에 전자가 얼마나 들어 있는지 알 수 없습니다. 전류를 구하려면 이 **occupation**도 알아야 합니다. 전자가 어떤 구간에 들어오거나 그 구간을 빠져나가면 그곳의 occupation이 바뀝니다. 구간 안에 있는 전자 수가 그대로여도 collision으로 전자의 진행 방향이 바뀌면, 원래 state의 occupation은 줄고 반대 방향으로 움직이는 state의 occupation은 늘어납니다. 이 두 효과를 함께 나타내는 식이 **Boltzmann transport equation (BTE)**입니다.
 
-어떤 물리 정보를 남겨야 할까요? 필요한 정보를 유지하면서 계산량은 어떻게 줄일 수 있을까요? 같은 state를 다른 basis로 표현하는 **basis change**, 특정 물리 효과를 무시하는 **물리적 근사**, 계산에 포함할 mode 수를 제한하는 **numerical truncation**을 구분하면 이 두 질문에 각각 답할 수 있습니다.
+가느다란 wire에서는 전자가 단면을 가로지르는 방향으로 자유롭게 움직이지 못합니다. 이 방향으로는 특정 에너지만 가질 수 있고, 각 transverse quantum state를 mode 번호로 구분할 수 있습니다. 반면 wire를 따라 움직이는 방향으로는 여전히 위치와 wavevector만으로도 전자의 운동을 잘 설명할 수 있는 경우가 많습니다. 이렇게 confinement를 반영한 state에 BTE를 적용한 식이 **multi-subband Boltzmann transport equation (MS-BTE)**입니다. [Noei et al., Sec. 2][noei]
+
+그렇다면 단면에서의 운동을 mode 번호로 나타내기만 하면 계산량이 줄어들까요? 같은 state를 다른 basis로 표현하는 **basis change**만으로는 그렇지 않습니다. 전류에 거의 영향을 주지 않는 물리 효과를 무시해도 되는지 판단하는 것이 **물리적 근사**의 문제입니다. 계산에 포함할 mode 수를 정하는 **numerical truncation**과는 구분해야 합니다.
 
 ## 1. 이동과 collision을 함께 계산하는 BTE
 
-Electron의 운동을 나타내는 공간 좌표를 $x$ 하나로 둡니다. 시간 $t$에 위치 $x$, wavevector $k$ 부근의 local state가 얼마나 채워져 있는지를 **spin 하나당** $f(x,k,t)$로 나타냅니다. 이 값에는 단위가 없으며, fermion의 경우 $0\le f\le1$입니다. Occupation이 0.3이면 같은 조건에서 측정을 반복할 때 그 state에 electron이 있을 확률이 30%라는 뜻입니다. 소자 안의 electron 중 30%가 그곳에 모여 있다는 뜻은 아니지요. 모든 state의 occupation을 더하면 평균 electron 수를 얻습니다. 따라서 이 합이 1이 되도록 정규화하지 않습니다.
+우선 전자가 $x$축을 따라 움직이는 경우만 생각합니다. 시간 $t$에 위치 $x$, wavevector $k$ 부근의 local state가 얼마나 채워져 있는지를 **spin 하나당** $f(x,k,t)$로 나타냅니다. 이 값에는 단위가 없으며, fermion의 경우 $0\le f\le1$입니다. Occupation이 0.3이면 같은 조건에서 측정을 반복할 때 그 state에 전자가 있을 확률이 30%라는 뜻입니다. 소자 안의 전자 중 30%가 그곳에 모여 있다는 뜻은 아니지요. 모든 state의 occupation을 더하면 평균 전자 수를 얻습니다. 따라서 이 합이 1이 되도록 정규화하지 않습니다.
 
 위치와 momentum을 좌표로 쓰는 공간을 **phase space**라고 합니다. 여기서 momentum 변수는 $\hbar k$입니다. 각 좌표는 특정 위치와 momentum 부근에 모인 wavepacket이나 state 집합을 나타냅니다. 두 물리량의 정확한 eigenvalue를 동시에 정한다는 뜻은 아닙니다. **Semiclassical description**에서는 에너지와 scattering 확률은 quantum mechanics로 구하고, collision 사이의 이동은 wavepacket 중심의 근사적인 운동식으로 계산합니다. 이 근사를 쓰려면 packet의 폭이 충분히 좁아서 그 안에서 potential이 거의 변하지 않아야 합니다. 동시에 위치와 momentum의 분포 폭은 uncertainty relation을 만족해야 합니다. [Xiao, Chang, and Niu, Secs. IV-V][wavepacket]
 
 Packet의 velocity가 $v$이고 force $F$가 작용하면 $\dot x=v$, $\hbar\dot k=F$입니다. 가장 간단한 1차원 BTE는 다음과 같습니다.
 
 $$
-\underbrace{\partial_t f}_{\text{local change}}
-+\underbrace{v\partial_x f}_{\text{motion in position}}
-+\underbrace{\frac{F}{\hbar}\partial_k f}_{\text{motion in momentum}}
-=\underbrace{C[f]}_{\text{collisions}}.
+\partial_t f + v\partial_x f
++\frac{F}{\hbar}\partial_k f=C[f].
 \tag{1}
 $$
 
-각 항의 단위는 시간의 역수입니다. Collision 항은 collision에 따른 occupation의 변화율을 나타냅니다. Force와는 단위부터 다르지요. 한 state의 occupation이 줄어든 이유는 electron이 다른 state로 옮겨 갔기 때문일 수 있습니다. 예를 들어 state 수를 셀 때 가중치가 같은 두 state 사이에서 electron이 에너지를 보존하며 오가는 **elastic exchange**를 생각해 보겠습니다. 도착할 state가 이미 차 있어 이동하지 못하는 효과를 반영하기 전의 계수를 unblocked rate coefficient라고 합니다. 이 계수가 양방향 모두 $r$로 같으면 **reciprocal exchange**이고, 첫 번째 state의 occupation 변화율은 $r(f_2-f_1)$입니다. Gain과 loss를 각각 계산할 때는 이미 채워진 state로 electron이 들어가지 못하는 Pauli blocking도 반영해야 합니다. 두 항을 빼면 왜 Pauli factor가 상쇄되는지, state-counting weight가 다르면 계산이 어떻게 달라지는지는 뒤의 collision model에서 확인할 수 있습니다.
+왼쪽 첫 항은 위치 $x$와 wavevector $k$를 고정하고 본 occupation의 시간 변화율입니다. 두 번째 항은 packet이 속도 $v$로 이동하는 효과를, 세 번째 항은 force 때문에 wavevector가 $F/\hbar$의 비율로 변하는 효과를 나타냅니다. 오른쪽은 collision에 따른 occupation의 변화율입니다. 네 항 모두 단위는 시간의 역수입니다.
+
+에너지가 같고 각각 전자 한 개를 수용할 수 있는 두 state를 생각해 보세요. 전자가 한 state에서 다른 state로 옮겨 가도 에너지는 바뀌지 않습니다(**elastic exchange**). 도착할 state가 비어 있는지 따지기 전의 transition-rate coefficient가 양방향 모두 $r$로 같다고 가정합니다(**reciprocal exchange**). 이때 첫 번째 state의 occupation 변화율은 $r(f_2-f_1)$입니다. 이 값이 음수라면 첫 번째 state에서 줄어든 만큼 두 번째 state의 occupation이 늘어납니다. 도착할 state가 비어 있어야 한다는 조건까지 반영하면 왜 이렇게 간단한 식이 나오는지는 9절에서 확인할 수 있습니다.
 
 식의 왼쪽은 packet의 **trajectory를 따라 occupation이 변하는 속도**를 편미분으로 풀어 쓴 것입니다. 위치와 wavevector $x,k$를 독립변수로 두고, 각 편미분에서는 미분하는 변수를 제외한 나머지를 고정합니다. Collision이 없을 때 packet을 따라가며 관찰하면 occupation은 일정합니다. 한 위치에서 지켜보면 profile의 다른 부분이 차례로 지나가므로 occupation이 바뀔 수 있지요. **Stationary** solution에서는 $\partial_t f=0$입니다. 각 위치에서 분포가 시간에 따라 변하지 않는다는 뜻이지, electron의 velocity나 전류까지 0이라는 뜻은 아닙니다.
 
@@ -56,7 +58,10 @@ $$
 Collision이 없으면 electron의 trajectory를 따라 occupation이 일정하게 유지됩니다. 짧은 시간 $dt$ 동안의 변위를 1차까지 쓰면 $(\dot x\,dt,\dot k\,dt)$이므로
 
 $$
-f(x+\dot x\,dt,k+\dot k\,dt,t+dt)=f(x,k,t)+\mathcal O(dt^2).
+\begin{aligned}
+&f(x+\dot x\,dt,k+\dot k\,dt,t+dt)\\
+&\quad=f(x,k,t)+\mathcal O(dt^2).
+\end{aligned}
 \tag{2}
 $$
 
@@ -75,23 +80,25 @@ BTE는 정확한 quantum dynamics의 변수만 바꾼 식이 아닙니다. 선�
 $F=0$, $C=0$으로 두고, 하나의 $k$를 고정해 그때의 occupation profile을 보겠습니다. 이때 velocity도 일정합니다. 초기 profile이 $g(x)$라면
 
 $$
-f(x,k,t)=g(x-vt),\qquad
-\partial_t f=-v g'(x-vt),\quad
-v\partial_x f=v g'(x-vt).
+\begin{aligned}
+f(x,k,t)&=g(x-vt),\\
+\partial_t f&=-v g'(x-vt),\\
+v\partial_x f&=v g'(x-vt).
+\end{aligned}
 \tag{3}
 $$
 
-두 미분 항은 상쇄됩니다. 여기서 이동하는 것은 **occupation profile**입니다. Electron 하나의 wavefunction을 절댓값 제곱한 값이 아닙니다. $x$의 단위를 nanometre로 두고 $v=20\,\mathrm{nm/ps}$, $g(x)=0.1+0.8\exp[-(x+30)^2/(2\times12^2)]$를 사용합니다. Picosecond는 $10^{-12}$초입니다. Peak의 위치는 $t=0,1,2\,\mathrm{ps}$일 때 각각 $-30$, $-10$, $10\,\mathrm{nm}$이고, 높이는 0.9로 일정합니다. 이 free-flight 문제에는 contact나 wall이 없습니다.
+두 미분 항은 상쇄됩니다. 여기서 이동하는 것은 **occupation profile**입니다. 전자 하나의 wavefunction에 절댓값을 취한 뒤 제곱한 것과는 다릅니다. $x$의 단위를 nanometre로 두고 $v=20\,\mathrm{nm/ps}$, $g(x)=0.1+0.8\exp[-(x+30)^2/(2\times12^2)]$를 사용합니다. Picosecond는 $10^{-12}$초입니다. Peak의 위치는 $t=0,1,2\,\mathrm{ps}$일 때 각각 $-30$, $-10$, $10\,\mathrm{nm}$이고, 높이는 0.9로 일정합니다. 이 free-flight 문제에는 contact나 wall이 없습니다.
 
 ### Directional relaxation: spatial gradient 없이 변하는 occupation
 
-이번에는 에너지와 speed가 같고 진행 방향만 반대인 두 state를 생각해 보겠습니다. 각 state의 occupation은 위치에 따라 달라지지 않는다고 가정합니다. Force는 없고 spatial derivative도 0입니다. Electron이 elastic collision으로 방향을 바꾸며, 그 unblocked rate coefficient가 양방향에서 같은 $r$이면
+이번에는 에너지와 속력이 같고 진행 방향만 반대인 두 state를 생각해 보세요. 각 state의 occupation은 위치에 따라 달라지지 않고, 외부에서 작용하는 force도 없습니다. 따라서 식 (1)에서 위치와 wavevector에 대한 미분 항은 모두 0입니다. Elastic collision으로 진행 방향이 바뀔 때, 도착할 state가 비어 있는지 따지기 전의 rate coefficient가 양방향 모두 $r$이면
 
 $$
 \begin{aligned}
-\frac{df_+}{dt}&=r(f_--f_+),&
+\frac{df_+}{dt}&=r(f_--f_+),\\
 \frac{df_-}{dt}&=r(f_+-f_-),\\
-\frac{d(f_++f_-)}{dt}&=0,&
+\frac{d(f_++f_-)}{dt}&=0,\\
 \frac{d(f_+-f_-)}{dt}&=-2r(f_+-f_-).
 \end{aligned}
 \tag{4}
@@ -104,7 +111,7 @@ f_\pm(t)=0.5\pm0.3e^{-2rt}.
 \tag{5}
 $$
 
-$r=0.4\,\mathrm{ps}^{-1}$이면 occupation 차이는 $1/(2r)=1.25\,\mathrm{ps}$가 지날 때마다 $e^{-1}$배로 줄어듭니다. 합이 1인 것은 선택한 초기값 때문이지, 모든 distribution을 그렇게 정규화해야 해서가 아닙니다. 두 state의 weight가 같으므로 이 합이 보존되면 electron 수도 보존됩니다. 앞의 free flight와 이 relaxation은 **초기 조건과 방정식이 서로 다른 두 문제**입니다. 두 패널을 위치에 따라 scattering이 달라지는 하나의 문제로 읽으면 안 됩니다.
+$r=0.4\,\mathrm{ps}^{-1}$이면 occupation 차이는 $1/(2r)=1.25\,\mathrm{ps}$가 지날 때마다 $e^{-1}$배로 줄어듭니다. 합이 1인 것은 선택한 초기값 때문이지, 모든 distribution을 그렇게 정규화해야 해서가 아닙니다. 두 state의 weight가 같으므로 이 합이 보존되면 electron 수도 보존됩니다. 앞의 free flight와 이 relaxation은 **초기 조건과 방정식이 서로 다른 두 문제**입니다. 첫 번째 예제에서는 이동만으로, 두 번째 예제에서는 collision만으로 occupation이 어떻게 달라지는지 알 수 있습니다.
 
 ```python
 import numpy as np
@@ -130,9 +137,9 @@ print("At 1.25 ps:", np.round(relaxing_pair(1.25), 4))
 <figure class="msbte-figure">
 <picture class="rsna-results-figure">
 <source media="(max-width: 560px)" srcset="{% include media-url.html src='/assets/img/posts/2026-11-06-multi-subband-bte/fig-06-bte-streaming-mobile.svg' %}" width="600" height="1330">
-<img src="/assets/img/posts/2026-11-06-multi-subband-bte/fig-06-bte-streaming.svg" alt="서로 다른 두 BTE 문제의 해. 왼쪽은 occupation profile이 일정한 velocity로 이동하는 경우입니다. 오른쪽은 위치에 따라 균일한 두 occupation의 차이가 줄어들고 합은 보존되는 경우입니다." width="1200" height="725">
+<img src="/assets/img/posts/2026-11-06-multi-subband-bte/fig-06-bte-streaming.svg" alt="서로 다른 두 BTE 문제의 해. (a)는 occupation profile이 일정한 velocity로 이동하는 경우입니다. (b)는 위치에 따른 차이가 없고 두 occupation의 차이만 줄어드는 경우입니다." width="1200" height="725">
 </picture>
-<figcaption markdown="span">그림 1. 왼쪽에서는 collision 없이 occupation profile이 모양을 유지한 채 이동합니다. 오른쪽에서는 spatial gradient가 없고, electron이 어느 쪽으로 움직이든 같은 rate coefficient로 방향을 바꿉니다. 그 결과 두 occupation의 차이가 줄어듭니다. 두 exact solution을 이용하면 streaming 항과 collision 항을 각각 검증할 수 있습니다.</figcaption>
+<figcaption markdown="span">그림 1. (a)에서는 peak의 높이가 그대로인 채 1 ps마다 20 nm씩 이동합니다. (b)에서는 위치에 따른 차이가 없습니다. Collision이 일어나면서 두 occupation의 차이는 줄지만 평균은 0.5로 일정합니다. 두 패널은 서로 다른 조건에서 구한 해입니다.</figcaption>
 </figure>
 
 {% include interactive/article-lab.html id="msbte-basics" %}
@@ -144,20 +151,19 @@ Free-flight mode에서는 시간을 바꾸며 peak를 따라가 보세요. Relax
 3차원 bulk model의 distribution은 $f_b(\mathbf r,\mathbf k,t)$입니다. 위치 좌표 세 개, wavevector 좌표 세 개, 시간, band 번호 $b$가 필요합니다. **Band**는 wavevector에 따라 달라지는 에너지 곡선이나 곡면 하나를 뜻합니다. 같은 wavevector에서도 서로 다른 band의 state는 에너지가 다를 수 있습니다. 이 **one-particle distribution**은 phase-space 변수 여섯 개와 시간에 의존합니다. Electron $N$개의 위치를 하나씩 나열한 $3N$개 좌표를 사용하는 것은 아닙니다. Band 하나에 대한 방정식은 다음과 같습니다.
 
 $$
-\partial_t f_b+
-\mathbf v_b\cdot\nabla_{\mathbf r}f_b+
-\frac{\mathbf F_b}{\hbar}\cdot\nabla_{\mathbf k}f_b
-=C_b[\lbrace f_{b'}\rbrace].
+\begin{aligned}
+&\partial_t f_b+\mathbf v_b\cdot\nabla_{\mathbf r}f_b\\
+&\quad+\frac{\mathbf F_b}{\hbar}\cdot\nabla_{\mathbf k}f_b=C_b[\lbrace f_{b'}\rbrace].
+\end{aligned}
 \tag{6}
 $$
 
 중괄호는 collision이 일어나면 다른 band나 momentum의 occupation도 이 collision 항에 영향을 준다는 뜻입니다. **같은 BTE도 여러 basis와 solver로 풀 수 있습니다.** Deterministic solver에서는 distribution 값이나 basis에 대한 전개 계수를 직접 구합니다. Monte Carlo solver에서는 trajectory와 scattering event를 표본으로 뽑아 distribution을 추정합니다. 둘 다 Boltzmann model을 푸는 방법입니다. [Rupp, Grasser, and Jüngel][bulk]
 
-Solver를 구성하기 전에도 저장 공간이 얼마나 필요한지 가늠할 수 있습니다. Cartesian grid를 직접 사용하면
+한 시점에 band 하나의 occupation을 Cartesian grid 전체에 저장하려면 값이 몇 개나 필요할까요? 여섯 축에 놓은 점의 개수를 모두 곱하면 됩니다.
 
 $$
-N_{\rm full}=N_xN_yN_zN_{k_x}N_{k_y}N_{k_z}
-\quad\hbox{occupation values per band and time slice}.
+N_{\rm full}=N_xN_yN_zN_{k_x}N_{k_y}N_{k_z}.
 \tag{7}
 $$
 
@@ -183,7 +189,7 @@ Transverse momentum을 연속 변수로 두고 wall에서의 반사를 고전역
 
 이 예제에서는 세 방향의 **effective mass**를 모두 $m^*=0.19m_0$로 둡니다. $m_0$는 진공에서의 electron 질량입니다. 두 spin state는 **에너지와 occupation이 같고**, spin splitting, spin에 따른 주입 차이, spin flip은 없다고 가정합니다. 따라서 spin factor 2를 곱할 수 있습니다. Conduction band에 최저점이 하나뿐이고 그 주변의 dispersion이 모든 방향에서 같은 포물선이라고 가정합니다.
 
-[변형이 없는 bulk silicon](https://www.iue.tuwien.ac.at/phd/ungersboeck/node28.html)에는 같은 에너지의 valley가 여섯 개 있습니다. 각 valley의 effective mass는 transverse 방향으로 약 $0.19m_0$, longitudinal 방향으로 약 $0.92m_0$입니다. 따라서 아래에서 계산한 subband edge와 전류를 그대로 silicon wire에 적용할 수는 없습니다.
+[변형이 없는 bulk silicon](https://www.iue.tuwien.ac.at/phd/ungersboeck/node28.html)에는 conduction band에서 에너지가 최소가 되는 지점인 valley가 여섯 개 있습니다. 여섯 valley의 최저 에너지는 같습니다. Effective mass는 각 valley의 축에 수직인 방향으로 약 $0.19m_0$, 평행한 방향으로 약 $0.92m_0$입니다. 여기서 방향을 정하는 기준은 wire가 아니라 각 valley의 축입니다. 따라서 아래에서 계산한 subband edge와 전류를 그대로 silicon wire에 적용할 수는 없습니다.
 
 **Effective-mass model**에서는 원자 단위의 potential을 직접 계산하는 대신, 그 효과를 energy-momentum 관계와 $m^{\ast}$에 반영합니다. 아래 wavefunction이 나타내는 것은 원자 간격 규모의 빠른 진동이 아니라, 그 진동을 감싸는 완만한 **envelope**입니다. 세 방향에 같은 $m^{\ast}$를 사용하는 것이 isotropic approximation입니다. $y=0,W$와 $z=0,H$에 hard wall이 있는 균일한 wire 안에서는 다음 effective Hamiltonian을 사용합니다.
 
@@ -193,13 +199,12 @@ $$
 \tag{8}
 $$
 
-$U_0$는 모든 state에 공통으로 더해지는 potential energy입니다. Hard wall에서는 경계의 wavefunction이 0입니다. Wire 바깥의 물질을 무한히 높은 barrier로 근사한 셈입니다. State를 transverse standing wave와 longitudinal plane wave의 곱으로 쓰면
+$U_0$는 모든 state에 공통으로 더해지는 potential energy입니다. Hard wall에서는 경계의 wavefunction이 0입니다. Wire 바깥의 물질을 무한히 높은 barrier로 근사한 셈입니다. Wavefunction $\Psi_{n,k}(x,y,z)$를 transverse standing wave와 longitudinal plane wave의 곱으로 쓰면
 
 $$
 \begin{aligned}
-\Psi_{n,k}(x,y,z)&=\phi_n(y,z)\frac{e^{ikx}}{\sqrt{\mathcal L}},\\
-\phi_{n_y,n_z}(y,z)&=\frac{2}{\sqrt{WH}}
-\sin\!\frac{n_y\pi y}{W}\sin\!\frac{n_z\pi z}{H},\\
+\Psi_{n,k}&=\phi_n(y,z)\frac{e^{ikx}}{\sqrt{\mathcal L}},\\
+\phi_n&=\frac{2}{\sqrt{WH}}\sin\!\frac{n_y\pi y}{W}\sin\!\frac{n_z\pi z}{H},\\
 n_y,n_z&=1,2,\ldots .
 \end{aligned}
 \tag{9}
@@ -228,11 +233,11 @@ $$
 Crystal에서 electron이 가질 수 있는 에너지 범위를 **band**라고 합니다. 이 모델은 conduction band의 state를 사용해 electron의 이동을 계산합니다. 에너지가 crystal wavevector에 따라 어떻게 달라지는지 나타낸 관계를 **dispersion relation**이라고 합니다. 매끄러운 최저점 $k_0$ 근처에서 1차원 Taylor expansion을 하면
 
 $$
-\begin{aligned}
-E_{\rm crystal}(k_0+\delta k)&\simeq E_c+
-\frac12 E_{\rm crystal}''(k_0)(\delta k)^2,\\
-\frac{1}{m^*}&=\frac{E_{\rm crystal}''(k_0)}{\hbar^2}.
-\end{aligned}
+\begin{gathered}
+E_{\rm crystal}(k_0+\delta k)-E_c\\
+\simeq\frac12 E_{\rm crystal}''(k_0)(\delta k)^2,\\[3pt]
+\frac{1}{m^*}=\frac{E_{\rm crystal}''(k_0)}{\hbar^2}.
+\end{gathered}
 $$
 
 입니다. $E_c$는 최저점의 에너지이고, $\delta k$는 최저점에서 wavevector가 얼마나 벗어났는지를 나타냅니다. 최저점에서는 1차 미분이 0입니다. 곡률에 맞춰 effective mass를 정하면 자유입자 식과 같은 형태의 kinetic energy를 얻습니다. 이 parabolic approximation은 최저점 근처에서 유용하지만, band 전체에서도 잘 맞는다고 보장할 수는 없습니다. [Purdue NEMO: dispersion relations][dispersion]
@@ -277,7 +282,7 @@ assert np.isclose(edge_eV(1, 1, 20, 16), edges[0] / 4)
 
 {% include interactive/article-lab.html id="msbte-confinement" %}
 
-Mode 1을 고르고 wire의 폭을 10 nm에서 6 nm로 줄여 보세요. 그래프의 축 범위는 고정되어 있습니다. Subband edge가 올라가고 y 방향 분포는 좁아지면서 peak가 높아집니다. 한 좌표에 따른 분포만 남기려면 다른 좌표에 대해 probability density를 적분합니다. 이렇게 얻은 값이 **marginal probability density**입니다. y 방향 그래프는 z에 대해 적분한 값이고, z 방향 그래프는 y에 대해 적분한 값입니다. 각 곡선 아래의 면적은 1입니다. 높이는 그대로이므로 transverse index가 같다면 z 방향 분포도 변하지 않지요. 이번에는 폭을 8 nm로 두고 Mode 2와 3을 번갈아 선택해 보세요. 에너지는 같지만 y와 z 방향 분포는 다릅니다. 에너지가 낮은 순서로 mode 번호를 붙이므로 폭을 바꾸면 같은 번호에 해당하는 transverse index 쌍이 달라질 수 있습니다.
+Mode 1을 고르고 wire의 폭을 10 nm에서 6 nm로 줄여 보세요. 그래프의 축 범위는 고정되어 있습니다. Subband edge가 올라가고 y 방향 분포는 좁아지면서 peak가 높아집니다. 한 좌표에 따른 분포만 남기려면 다른 좌표에 대해 probability density를 적분합니다. 이렇게 얻은 값이 **marginal probability density**입니다. y 방향 그래프는 z에 대해 적분한 값이고, z 방향 그래프는 y에 대해 적분한 값입니다. 각 곡선 아래의 면적은 1입니다. Wire 단면의 높이는 바꾸지 않았으므로 transverse index가 같다면 z 방향 분포도 그대로입니다. 이번에는 폭을 8 nm로 두고 Mode 2와 3을 번갈아 선택해 보세요. 에너지는 같지만 y와 z 방향 분포는 다릅니다. 에너지가 낮은 순서로 mode 번호를 붙이므로 폭을 바꾸면 같은 번호에 해당하는 transverse index 쌍이 달라질 수 있습니다.
 
 ## 5. Quantum mode에서 MS-BTE로: 서로 다른 세 단계
 
@@ -285,10 +290,10 @@ Confinement가 있는 wire에서는 먼저 quantum Hamiltonian으로 가능한 s
 
 ### 완전한 basis change는 quantum state를 그대로 보존한다
 
-벡터를 orthonormal basis에 대한 계수로 나타내듯이, transverse wavefunction도 mode별 계수로 나타낼 수 있습니다. 각 $x$에서 $\phi_n(x;y,z)$가 transverse problem의 **완전한** orthonormal basis를 이룬다고 가정합니다. 그러면 wavefunction은
+벡터를 orthonormal basis에 대한 계수로 나타내듯이, transverse wavefunction도 mode별 계수로 나타낼 수 있습니다. 각 $x$에서 $\phi_n(x;y,z)$가 transverse problem의 **완전한** orthonormal basis를 이룬다고 가정합니다. 그러면 wavefunction $\Psi(x,y,z,t)$는
 
 $$
-\Psi(x,y,z,t)=\sum_{n=1}^{\infty}\chi_n(x,t)\phi_n(x;y,z).
+\Psi=\sum_{n=1}^{\infty}\chi_n(x,t)\phi_n(x;y,z).
 \tag{11}
 $$
 
@@ -301,9 +306,11 @@ Symmetry가 있으면 transverse eigenproblem을 더 쉽게 풀 수 있습니다
 세 개의 basis state로 표현한 **electron 하나의** 예제를 보겠습니다. 정규화한 amplitude vector를 $c$로 쓰면 **density matrix**는 $\rho=cc^\dagger$입니다. Diagonal entry는 이 basis로 측정했을 때 각 state가 나올 확률이고, off-diagonal entry에는 서로 다른 state 사이의 relative-phase 정보가 들어 있습니다. Dagger는 complex-conjugate transpose를 뜻합니다. $U^\dagger U=I$를 만족하는 unitary matrix $U$로 basis를 바꾸면
 
 $$
-M=U^\dagger\rho U,\qquad
-\operatorname{Tr}M=\operatorname{Tr}\rho=1,\qquad
-\operatorname{Tr}M^2=\operatorname{Tr}\rho^2=1.
+\begin{aligned}
+M&=U^\dagger\rho U,\\
+\operatorname{Tr}M&=\operatorname{Tr}\rho=1,\\
+\operatorname{Tr}M^2&=\operatorname{Tr}\rho^2=1.
+\end{aligned}
 \tag{12}
 $$
 
@@ -311,7 +318,7 @@ $$
 
 반면 $M$을 diagonal 부분만 남긴 $D$로 바꾸면 off-diagonal 정보가 사라집니다. 그 순간의 population은 그대로지만 state는 일반적으로 달라집니다. 이후의 dynamics도 달라질 수 있습니다. 이는 단순한 “basis change”가 아니라 물리적 근사입니다.
 
-Population kinetic model을 쓰려면 density나 전류처럼 계산하려는 물리량, 즉 **observable**에 coherence가 미치는 영향이 충분히 작아야 합니다. Coherent coupling이 약해서 새로운 coherence가 거의 생기지 않더라도, initial state에 있거나 contact에서 주입된 coherence까지 저절로 사라지는 것은 아닙니다. 따라서 초기 조건과 contact에서의 주입도 population만으로 표현해도 되는지 확인해야 합니다. Phase 관계가 사라지는 dephasing이 충분히 빠른지, 미세한 phase 변화를 평균내는 averaging을 적용해도 되는지 등의 조건을 따져야 합니다.
+Population kinetic model을 쓰려면 density나 전류처럼 계산하려는 물리량, 즉 **observable**에 coherence가 미치는 영향이 충분히 작아야 합니다. Coherent coupling이 약해서 새로운 coherence가 거의 생기지 않더라도, initial state에 있거나 contact에서 주입된 coherence까지 저절로 사라지는 것은 아닙니다. 따라서 초기 조건과 contact에서의 주입도 population만으로 표현해도 되는지 확인해야 합니다. 예를 들어 dephasing으로 relative phase 정보가 충분히 빨리 사라지는지, 관측하는 시간이나 길이 범위에서 미세한 phase 변화를 평균 내도 되는지 확인합니다.
 
 각 subband의 에너지를 얼마나 뚜렷하게 구분할 수 있는지도 중요합니다. Scattering으로 single-particle lifetime $\tau_q$가 짧아지면 level broadening은 대략 $\hbar/\tau_q$만큼 커집니다. 이 폭이 관련 subband 사이의 에너지 간격에 비해 작을 때 각 subband를 구분하기 쉽습니다. 특히 subband edge 근처에서는 이 폭이 longitudinal kinetic energy와 비슷해질 수 있습니다. 이때는 식 (25)처럼 에너지가 정확히 정해진 state 사이의 transition rate를 써도 되는지 다시 확인해야 합니다.
 
@@ -347,7 +354,7 @@ for name, matrix in (("rho", rho), ("M", M), ("D", D), ("R", R)):
 <source media="(max-width: 560px)" srcset="{% include media-url.html src='/assets/img/posts/2026-11-06-multi-subband-bte/fig-07-reduction-mobile.svg' %}" width="600" height="1540">
 <img src="/assets/img/posts/2026-11-06-multi-subband-bte/fig-07-reduction.svg" alt="Electron 하나를 세 basis state로 표현한 density matrix와, basis rotation, coherence 제거, projection을 각각 적용한 결과." width="1200" height="690">
 </picture>
-<figcaption markdown="span">그림 3. Unitary rotation으로 basis를 바꿔도 같은 quantum state를 나타냅니다. 반면 off-diagonal entry를 지우거나 일부 state를 제외하면 원래 state와 달라집니다. Matrix entry는 소수 셋째 자리까지 표시했고, trace와 purity는 반올림 전 값으로 계산했습니다. 여기서는 첫 두 state만 섞이므로 세 번째 state의 weight는 0.1로 유지됩니다. 여기서 정규화한 대상은 electron 하나의 확률입니다. 소자의 distribution까지 같은 방식으로 정규화할 필요는 없습니다. 확률의 10%를 제외해도 전류 오차가 꼭 10%인 것은 아닙니다.</figcaption>
+<figcaption markdown="span">그림 3. Unitary rotation으로 basis를 바꿔도 같은 quantum state를 나타냅니다. 반면 off-diagonal entry를 지우거나 일부 state를 제외하면 원래 state와 달라집니다. Matrix entry는 소수 셋째 자리까지 표시했고, trace와 purity는 반올림 전 값으로 계산했습니다. 이 예제에서는 처음 두 state만 섞이므로 세 번째 state의 weight는 0.1로 유지됩니다. 전자 하나의 state를 정규화한 예이므로 소자 안의 모든 occupation을 더해 1로 맞출 필요는 없습니다. 확률의 10%를 제외해도 전류 오차가 꼭 10%인 것은 아닙니다.</figcaption>
 </figure>
 
 ### 이렇게 얻은 transport equation도 BTE에 속한다
@@ -355,10 +362,11 @@ for name, matrix in (("rho", rho), ("M", M), ("D", D), ("R", R)):
 Mode별 kinetic model에서 $f_n(x,k,t)$는 subband $n$의 spin 하나당 local occupation입니다. **Population closure**는 amplitude나 correlation의 별도 방정식 없이도 occupation의 변화율을 계산할 수 있게 하는 가정입니다. 여기에 $x$ 방향의 quantum amplitude를 local phase-space distribution으로 바꾸는 **longitudinal semiclassical approximation**도 필요합니다. Transverse mode 사이의 off-diagonal entry를 지우는 것과는 다른 단계입니다. Subband energy가 $E_n(x,k)$일 때 scalar MS-BTE는 다음과 같습니다.
 
 $$
-\partial_t f_n
-+\frac{\partial_k E_n}{\hbar}\partial_x f_n
--\frac{\partial_x E_n}{\hbar}\partial_k f_n
+\begin{aligned}
+&\partial_t f_n+\frac{\partial_k E_n}{\hbar}\partial_x f_n\\
+&\quad-\frac{\partial_x E_n}{\hbar}\partial_k f_n
 =C_n[\lbrace f_m\rbrace].
+\end{aligned}
 \tag{13}
 $$
 
@@ -369,18 +377,18 @@ Transverse quantum state를 mode별로 전개하는 단계에서는 basis만 바
 <details markdown="1">
 <summary>길이 방향의 quantum 정보는 어느 단계에서 생략할까요?</summary>
 
-$x$에 의존하지 않는 transverse basis에서 quantum one-particle density matrix의 원소를 $\rho_{nm}(x_1,x_2,t)$로 씁니다. 소자에서 이 matrix의 trace는 spin 하나당 electron 수를 나타내므로, 앞의 electron 하나짜리 toy model처럼 1일 필요는 없습니다. 서로 다른 두 위치 $x_1,x_2$를 사용하면 mode $n,m$ 사이의 coherence뿐 아니라 위치 사이의 coherence도 남길 수 있습니다. 두 위치의 중점을 $x=(x_1+x_2)/2$, 상대 좌표를 $\xi=x_1-x_2$로 두고 $\xi$에 대해 Fourier transform을 취하면 다음과 같습니다.
+$x$에 의존하지 않는 transverse basis에서 quantum one-particle density matrix의 원소를 $\rho_{nm}(x_1,x_2,t)$로 씁니다. 소자에서 이 matrix의 trace는 spin 하나당 electron 수를 나타내므로, 앞의 electron 하나짜리 toy model처럼 1일 필요는 없습니다. 서로 다른 두 위치 $x_1,x_2$를 사용하면 mode $n,m$ 사이의 coherence뿐 아니라 위치 사이의 coherence도 남길 수 있습니다. 두 위치의 중점을 $x=(x_1+x_2)/2$, 상대 좌표를 $\xi=x_1-x_2$로 두고 $\xi$에 대해 Fourier transform을 취해 $F_{nm}(x,k,t)$를 구합니다.
 
 $$
 \begin{aligned}
-F_{nm}(x,k,t)&=\int d\xi\,e^{-ik\xi}
-\rho_{nm}\!\left(x+\frac{\xi}{2},x-\frac{\xi}{2},t\right),\\
-\int\frac{dk}{2\pi}F_{nm}(x,k,t)&=\rho_{nm}(x,x,t).
+x_\pm&=x\pm\xi/2,\\
+F_{nm}&=\int d\xi\,e^{-ik\xi}\rho_{nm}(x_+,x_-,t),\\
+\int\frac{dk}{2\pi}F_{nm}&=\rho_{nm}(x,x,t).
 \end{aligned}
 \tag{14}
 $$
 
-이 **partial Wigner transform**은 정보를 버리지 않고 표현만 바꿉니다. 그 결과를 곧바로 음이 아닌 classical distribution으로 해석할 수는 없습니다. $F_{nn}$도 음수가 될 수 있고, 정확한 evolution equation에는 nonlocal quantum term이 들어갈 수 있습니다. $n\ne m$인 원소를 제외해도 길이 방향의 이런 quantum mechanics적 성질은 남습니다. **Coarse-graining**은 공간이나 momentum의 미세한 변화를 일정한 범위에서 평균내는 과정입니다. Local $f_n$을 식 (13)의 occupation으로 해석하려면 semiclassical gradient/coarse-graining approximation, 적절한 population closure, collision model이 필요합니다. Transverse basis가 $x$에 의존하면 derivative coupling도 추가됩니다. “Wavefunction을 확률로 바꾼다”는 연산 하나로 이 모든 단계를 대신할 수는 없습니다.
+이 **partial Wigner transform**은 정보를 버리지 않고 표현만 바꿉니다. 그 결과를 곧바로 음이 아닌 classical distribution으로 해석할 수는 없습니다. $F_{nn}$도 음수가 될 수 있고, 정확한 evolution equation에는 nonlocal quantum term이 들어갈 수 있습니다. $n\ne m$인 원소를 제외해도 길이 방향으로는 이런 양자 효과가 그대로 남습니다. **Coarse-graining**은 공간이나 momentum의 미세한 변화를 일정한 범위에서 평균내는 과정입니다. Local $f_n$을 식 (13)의 occupation으로 해석하려면 semiclassical gradient/coarse-graining approximation, 적절한 population closure, collision model이 필요합니다. Transverse basis가 $x$에 의존하면 derivative coupling도 추가됩니다. “Wavefunction을 확률로 바꾼다”는 연산 하나로 이 모든 단계를 대신할 수는 없습니다.
 
 </details>
 
@@ -408,11 +416,11 @@ E_n(x,k)&=\epsilon_n(x)+\frac{\hbar^2 k^2}{2m^*},\\
 \tag{15}
 $$
 
-$k$는 wavevector이며, 이 근사에서 longitudinal crystal momentum은 $\hbar k$입니다. Group velocity는 dispersion의 기울기를 $\hbar$로 나눈 값입니다. Subband edge가 $x$가 커질수록 높아지면 force는 $x$가 작아지는 방향으로 작용합니다.
+여기서 $k$는 band의 최저점을 기준으로 잰 wavevector입니다. 따라서 $\hbar k$는 최저점에 비해 longitudinal crystal momentum이 얼마나 달라졌는지를 나타냅니다. Group velocity는 dispersion의 기울기를 $\hbar$로 나눈 값입니다. 오른쪽으로 갈수록 subband edge가 높아지면 force는 왼쪽으로 작용합니다.
 
 Electrostatic potential이 $\varphi(x)$일 때 electron의 potential energy는 $-e\varphi$입니다. $\epsilon_n$에 이 항을 이미 포함했다면, $-\partial_x\epsilon_n$ 안에 electric force도 들어 있습니다. 여기에 $-e\mathcal E$를 따로 더하면 같은 force를 두 번 세게 됩니다. $\mathcal E=-\partial_x\varphi$를 사용하면 부호도 일치합니다. 즉, $-\partial_x(-e\varphi)=-e\mathcal E$입니다.
 
-Wire가 좁아지는 구간에서는 confinement가 강해져 $\epsilon_n(x)$이 올라갑니다. 따라서 길이 방향 electric field를 따로 가하지 않아도 electron의 진행을 방해하는 force가 생길 수 있습니다. 에너지 함수가 시간에 따라 변하지 않는다면, collision과 collision 사이에는 식 (15)에 의해 $E_n$이 보존됩니다.
+Wire의 폭이 점점 줄어드는 쪽으로 전자가 움직인다고 해 보세요. Confinement가 강해지면서 $\epsilon_n(x)$가 올라가므로 길이 방향으로 electric field를 따로 가하지 않아도 전자의 속력이 줄어들 수 있습니다. 에너지 함수가 시간에 따라 변하지 않는다면 다음 collision이 일어날 때까지 식 (15)에 따라 총에너지 $E_n$은 보존됩니다.
 
 $$
 \frac{dE_n}{dt}
@@ -459,7 +467,7 @@ Spin과 transverse mode가 정해진 electron 하나를 생각해 보겠습니�
 - Coherent superposition $\psi=(\psi_++\psi_-)/\sqrt2$에서는 두 amplitude 사이의 relative phase가 일정합니다.
 - Statistical mixture에서는 $\psi_+$와 $\psi_-$ 중 하나를 확률 $1/2$로 고릅니다. 매번 두 amplitude를 더하는 것은 아닙니다.
 
-두 경우 모두 각 momentum state의 population은 $1/2$이고 net current는 0입니다. 하지만 길이 방향의 position probability는 다릅니다.
+두 경우 모두 각 momentum state의 population은 $1/2$이고 net current는 0입니다. 하지만 길이 방향의 position probability density는 다릅니다.
 
 $$
 \begin{aligned}
@@ -474,13 +482,13 @@ Cosine 항은 두 amplitude를 더한 뒤 절댓값을 제곱할 때 생기는 c
 
 State 수를 세기 위해 길이가 $\mathcal L$인 큰 normalization box를 두고, 여기에 잠시 periodic boundary condition을 적용합니다. $e^{ik\mathcal L}=1$에서 $k_j=2\pi j/\mathcal L$를 얻으므로, 간격은 $\Delta k=2\pi/\mathcal L$입니다. Box가 충분히 크면 폭이 $dk$인 구간에는 spin 하나당 약 $\mathcal L\,dk/(2\pi)$개의 state가 있습니다.
 
-이 periodic box는 **state 수를 세기 위한 장치**입니다. 실제 contact에도 periodic boundary condition을 적용한다는 뜻은 아닙니다. State 수를 길이로 나누면 $\mathcal L$은 사라집니다. Contact에 연결된 실제 wire에는 식 (21)의 incoming distribution을 적용합니다. Spin degeneracy $g_s=2$까지 포함하면
+이 periodic box는 **state 수를 세기 위한 장치**입니다. 실제 contact에도 periodic boundary condition을 적용한다는 뜻은 아닙니다. State 수를 길이로 나누면 $\mathcal L$은 사라집니다. Contact에 연결된 실제 wire에는 식 (21)의 incoming distribution을 적용합니다. 같은 위치 $x$와 시각 $t$에서 $k$에 대해 적분하고 spin degeneracy $g_s=2$까지 포함하면
 
 $$
 \begin{aligned}
-N_n(x,t)&=\frac{g_s}{2\pi}\int_{-\infty}^{\infty} f_n(x,k,t)\,dk,\\
-N(x,t)&=\sum_n N_n(x,t),\\
-\Phi(x,t)&=\frac{g_s}{2\pi}\sum_n\int_{-\infty}^{\infty}v_n(k)f_n(x,k,t)\,dk.
+N_n&=\frac{g_s}{2\pi}\int_{-\infty}^{\infty} f_n\,dk,\\
+N&=\sum_n N_n,\\
+\Phi&=\frac{g_s}{2\pi}\sum_n\int_{-\infty}^{\infty} v_n f_n\,dk.
 \end{aligned}
 \tag{17}
 $$
@@ -488,8 +496,10 @@ $$
 가 됩니다. $N_n$과 $N$은 길이 1 metre당 electron 수인 **line density**입니다. $\Phi$는 방향의 부호를 포함한 electron number flux이며, 단위는 초당 electron 수입니다. $\Phi>0$이면 전체적으로 왼쪽에서 오른쪽으로 더 많은 electron이 이동합니다. 같은 좌표 방향으로 정의한 conventional charge current는 다음과 같습니다.
 
 $$
-I_{\rm charge}=-e\Phi,
-\qquad I_e=e\Phi=-I_{\rm charge}.
+\begin{aligned}
+I_{\rm charge}&=-e\Phi,\\
+I_e&=e\Phi=-I_{\rm charge}.
+\end{aligned}
 \tag{18}
 $$
 
@@ -497,9 +507,9 @@ $$
 
 Occupation에서 실제 개수를 구하려면 state 수를 알아야 합니다. 길이 $1\,\mu\mathrm m$인 normalization box의 어떤 $k$ 구간에 spin 하나당 state가 20개 있고, 각각의 occupation이 0.25라고 가정합니다. 평균 electron 수는 0.25가 아니라 $2\times20\times0.25=10$이고, line density는 $10\,\mu\mathrm m^{-1}$입니다. 오른쪽으로 움직이는 electron들의 line density에 speed를 곱하면 초당 단면을 통과하는 electron 수가 됩니다. 짧은 시간 $dt$ 동안 단면을 통과하는 electron들은 처음에 그 왼쪽의 길이 $v\,dt$ 구간 안에 있던 electron들이기 때문입니다. 그래서 식 (17)에서는 각 state의 density에 velocity를 곱한 뒤 더해 flux를 구합니다.
 
-$f_n(k)=f_n(-k)$이면 density가 커도 전류는 0일 수 있습니다. 반대 방향으로 움직이는 electron들이 만드는 전류가 서로 상쇄되기 때문입니다. 전류는 electron이 얼마나 많은지만이 아니라, **어느 방향으로 얼마나 더 움직이는지**에 달려 있습니다.
+이 모델에서 $f_n(k)=f_n(-k)$이면 density가 아무리 커도 전류는 0입니다. 반대 방향으로 같은 속력으로 움직이는 전자들이 만드는 전류가 서로 상쇄되기 때문입니다. 전류를 결정하는 것은 단순히 전자가 몇 개 있느냐가 아니라 **단면을 어느 쪽으로 몇 개나 더 통과하느냐**입니다.
 
-속력은 모두 $v$로 같고 방향만 다른 두 집단을 생각해 보세요. 오른쪽과 왼쪽으로 움직이는 electron의 line density를 각각 $N_+$와 $N_-$로 쓰면, 두 값을 더하면 line density $N=N_++N_-$를 얻습니다. 속력이 같으므로 net flux를 속력으로 나눈 값은 두 집단의 차이인 $\Phi/v=N_+-N_-$입니다.
+모든 전자의 속력은 $v$로 같고 방향만 다르다고 해 보세요. 오른쪽으로 움직이는 전자와 왼쪽으로 움직이는 전자의 line density를 각각 $N_+$와 $N_-$로 표시하면 전체 line density는 두 값을 더한 $N=N_++N_-$입니다. 반면 net flux는 두 값의 차이에 따라 달라집니다. 두 방향에서 속력이 같으므로 $\Phi/v=N_+-N_-$입니다.
 
 | $N_+$ | $N_-$ | $N$ | $\Phi/v$ |
 |---:|---:|---:|---:|
@@ -511,12 +521,12 @@ $f_n(k)=f_n(-k)$이면 density가 커도 전류는 0일 수 있습니다. 반대
 표의 단위는 모두 $\mu\mathrm m^{-1}$입니다. 첫째 줄에서 둘째 줄로 바뀔 때는 왼쪽으로 가던 electron이 길이 $1\,\mu\mathrm m$당 한 개씩 오른쪽으로 돌아섭니다. 왼쪽에서 하나 줄고 오른쪽에서 하나 늘기 때문에 두 집단의 차이는 2만큼 커집니다.
 
 <details markdown="1">
-<summary>Line density로부터 3차원 charge density는 어떻게 구할까요?</summary>
+<summary>Line density로부터 단위 부피당 전자 수는 어떻게 구할까요?</summary>
 
-각 subband의 electron이 단면의 어디에 분포하는지는 transverse mode가 정합니다.
+각 subband의 electron이 단면의 어디에 분포하는지는 transverse mode가 정합니다. 단위 부피당 전자 수 $n_{3D}(x,y,z,t)$는 다음과 같습니다.
 
 $$
-n_{3D}(x,y,z,t)=\sum_n N_n(x,t)\lvert\phi_n(x;y,z)\rvert^2.
+n_{3D}=\sum_n N_n(x,t)\lvert\phi_n(x;y,z)\rvert^2.
 \tag{19}
 $$
 
@@ -532,7 +542,10 @@ $\lvert\phi_n\rvert^2$의 단위는 $\mathrm{m}^{-2}$이므로 $N_n\lvert\phi_n\
 서로 독립적인 fermionic state의 equilibrium occupation은 **Fermi-Dirac distribution**으로 주어집니다.
 
 $$
-f_{\rm FD}(E;\mu,T)=\frac{1}{1+\exp[(E-\mu)/(k_BT)]}.
+\begin{aligned}
+u&=\frac{E-\mu}{k_BT},\\
+f_{\rm FD}(E;\mu,T)&=\frac{1}{1+\exp(u)}.
+\end{aligned}
 \tag{20}
 $$
 
@@ -542,12 +555,12 @@ Single-particle Hamiltonian만으로는 electron이 thermal equilibrium에 있�
 
 Occupation의 에너지 의존성은 차이 $E-\mu$로 정해집니다. 따라서 양쪽 contact의 chemical potential을 포함해 모든 에너지에 같은 상수를 더해도 occupation은 바뀌지 않습니다. 두 reservoir가 각각 equilibrium에 있더라도 wire 전체가 equilibrium인 것은 아닙니다. 양쪽 contact의 조건이 다르면 진행 방향에 따른 occupation 차이가 생기고, 계속 유지될 수 있습니다.
 
-$x=0$에서는 왼쪽 reservoir의 electron이 오른쪽으로 들어옵니다. $x=L$에서는 오른쪽 reservoir의 electron이 왼쪽으로 들어옵니다. 따라서 boundary condition은
+$x=0$에서는 왼쪽 reservoir의 electron이 오른쪽으로 들어옵니다. $x=L$에서는 오른쪽 reservoir의 electron이 왼쪽으로 들어옵니다. 각 reservoir의 occupation을 $f_L(E)=f_{\rm FD}(E;\mu_L,T_L)$와 $f_R(E)=f_{\rm FD}(E;\mu_R,T_R)$로 쓰면 boundary condition은
 
 $$
 \begin{aligned}
-f_n(0,k>0)&=f_{\rm FD}(E_n(0,k);\mu_L,T_L),\\
-f_n(L,k<0)&=f_{\rm FD}(E_n(L,k);\mu_R,T_R).
+f_n(0,k>0)&=f_L(E_n(0,k)),\\
+f_n(L,k<0)&=f_R(E_n(L,k)).
 \end{aligned}
 \tag{21}
 $$
@@ -565,7 +578,7 @@ f_R(E_n(k)),&k<0.
 \tag{22}
 $$
 
-$f_L$, $f_R$는 각각 왼쪽과 오른쪽 reservoir의 distribution을 줄여 쓴 것입니다. 이 모델에서는 channel의 potential energy가 길이 방향으로 일정하므로 내부에 longitudinal field가 없습니다. 그래도 양쪽 reservoir의 occupation이 다르면 들어오는 flux에 차이가 생겨 전류가 흐를 수 있습니다. 실제 소자에서 전압이 어디에 걸리고 potential이 어떻게 형성되는지는 이 조건만으로 정해지지 않습니다.
+이 모델에서는 channel의 potential energy가 길이 방향으로 일정하므로 내부에 longitudinal field가 없습니다. 그래도 양쪽 reservoir의 occupation이 다르면 들어오는 flux에 차이가 생겨 전류가 흐를 수 있습니다. 실제 소자에서 전압이 어디에 걸리고 potential이 어떻게 형성되는지는 이 조건만으로 정해지지 않습니다.
 
 ```python
 def fermi(E_eV, mu_eV, temperature_K):
@@ -588,11 +601,13 @@ assert np.isclose(fermi(0.150, 0.150, 300), 0.5)
 <figcaption markdown="span">그림 4. 실선 화살표는 미리 지정하는 inflow를, 점선 화살표는 계산으로 구하는 outgoing occupation을 나타냅니다. 각 contact로 나가는 electron의 occupation은 wire 안의 scattering에 따라 달라지므로, 이 값까지 독립적으로 고정하면 안 됩니다.</figcaption>
 </figure>
 
-{% include interactive/article-lab.html id="msbte-injection" %}
+다시 단면이 $10\times8\,\mathrm{nm}^2$인 wire에서 총에너지 $130\,\mathrm{meV}$인 state를 찾아봅시다. 이 에너지는 mode 1과 2의 edge보다는 높고 mode 3의 edge보다는 낮습니다. 두 contact의 온도가 $300\,\mathrm K$이고 $\mu_L=150\,\mathrm{meV}$, $\mu_R=100\,\mathrm{meV}$라면 식 (20)에서 $f_L\simeq0.6843$, $f_R\simeq0.2386$이 나옵니다. **두 mode 모두** 오른쪽으로 움직이는 state에 전자가 있을 확률이 더 높습니다. 두 값은 서로 다른 state의 occupation이므로 합이 1일 필요는 없습니다.
 
-**높은 mode까지 채우기**를 누른 뒤 계산에 포함할 mode 수를 2 → 4 → 8로 바꿔 보세요. 가운데 그래프는 에너지별 electron-flow current인 $dI_e/dE$를 보여 줍니다. 각 subband는 자신의 edge보다 높은 에너지에서만 기여합니다. Mode를 제외하면 spectrum의 계단과 부호를 반영한 면적이 달라집니다. 점선은 contact 조건을 그대로 두고 비교용 mode 여덟 개를 모두 포함한 결과입니다. 마지막 그래프에서는 이에 대응하는 누적 전류를 고정된 μA 축으로 비교합니다. 표시된 전류는 식 (41)의 analytic integral로 구했습니다. 그래프에 보이는 구간 밖의 기여도 포함합니다. 여덟 개는 비교를 위한 cutoff이며, 전체 wire의 전류가 수렴했는지는 mode를 더 늘려 확인해야 합니다.
+{% include interactive/article-lab.html id="msbte-inflow" %}
 
-**두 reservoir를 같게** 버튼을 눌러 보세요. 전류 spectrum은 모든 에너지에서 0이 되지만 첫 그래프에는 여전히 occupation이 남아 있습니다. 높은 mode 설정으로 돌아간 뒤 **양쪽 contact 바꾸기**를 누르면 spectrum과 적분한 전류의 부호가 모두 반대가 됩니다. 초기화하면 높은 mode의 기여가 실제로 작은 원래의 낮은 에너지 설정으로 돌아갑니다. Chemical potential은 300 meV까지 바꿀 수 있어, mode를 제외했을 때 차이가 뚜렷한 조건에서도 truncation을 비교할 수 있습니다.
+에너지는 130 meV로 두고 **두 reservoir를 같게** 버튼을 눌러 보세요. 양쪽 방향으로 움직이는 전자는 여전히 있지만, 두 방향의 전류가 서로 상쇄됩니다. 이번에는 초기화한 뒤 **양쪽 contact 바꾸기**를 눌러 보세요. 오른쪽으로 움직이는 전자의 occupation은 여전히 왼쪽 reservoir가 정합니다. 다만 이번에는 왼쪽 reservoir의 곡선이 더 낮습니다.
+
+지금 구한 값은 **한 에너지에서 들어오는 state의 occupation**이지 전류가 아닙니다. 같은 에너지에서도 두 mode의 전자는 서로 다른 속도로 움직입니다. 그렇다면 더 빠른 쪽이 전류에 더 많이 기여할까요? 답을 알려면 같은 에너지 구간에 mode마다 state가 몇 개씩 있는지부터 알아야 합니다.
 
 <span id="5-trajectory를-따라-occupation의-변화를-계산하는-boltzmann-equation"></span>
 
@@ -602,28 +617,27 @@ assert np.isclose(fermi(0.150, 0.150, 300), 0.5)
 공통된 $\mu,T$에 대해 $f_n^{\rm eq}(x,k)=f_{\rm FD}(E_n(x,k);\mu,T)$라고 가정합니다. $f'_{\rm FD}$를 에너지에 대한 미분으로 쓰면 두 streaming 항이 상쇄됩니다.
 
 $$
-v_n f'_{\rm FD}\partial_x\epsilon_n
--\frac{\partial_x\epsilon_n}{\hbar}
-f'_{\rm FD}\partial_kE_n=0.
+f'_{\rm FD}\partial_x\epsilon_n\left(v_n-\frac{\partial_k E_n}{\hbar}\right)=0.
 \tag{23}
 $$
 
-따라서 equilibrium occupation이 위치에 따라 바뀐다는 이유만으로 전류가 생기는 것은 아닙니다. 수치 계산에서도 이 equilibrium을 보존하려면 acceleration과 spatial streaming을 함께 고려해 이산화해야 합니다. 아래의 균일한 wire solver는 $\partial_x\epsilon_n=0$으로 두므로 이 추가적인 수치 문제를 다루지 않습니다. 완전한 equilibrium이 되려면 $C[f^{\rm eq}]=0$도 만족해야 합니다. 이 collision 조건은 뒤의 detailed balance에서 확인합니다.
+따라서 equilibrium occupation이 위치에 따라 바뀐다는 이유만으로 전류가 생기는 것은 아닙니다. 수치 계산에서도 이 equilibrium을 보존하려면 force가 wavevector를 바꾸는 항과 전자가 이동하는 항이 grid 위에서도 서로 상쇄되도록 해야 합니다. 아래의 균일한 wire solver는 $\partial_x\epsilon_n=0$으로 두므로 이 추가적인 수치 문제를 다루지 않습니다. 완전한 equilibrium이 되려면 $C[f^{\rm eq}]=0$도 만족해야 합니다. 이 collision 조건은 뒤의 detailed balance에서 확인합니다.
 
 </details>
 
 ## 9. Collision에 따른 state 사이의 이동
 {: id="6-scattering은-state-사이에서-전자를-옮긴다" }
 
-Collision은 electron을 다른 state로 옮깁니다. 이 과정에서 wire 안의 전체 electron 수가 줄어드는 것은 아닙니다. **Intra-subband** collision에서는 $n$이 그대로이고, **inter-subband** collision에서는 $n$이 바뀝니다. 어느 경우든 진행 방향이 바뀔 수 있습니다.
+Collision이 일어나면 전자가 다른 state로 옮겨 갑니다. 이 과정에서 전자 수 자체가 줄어들지는 않습니다. **Intra-subband** collision에서는 같은 subband 안에서 state가 바뀌고, **inter-subband** collision에서는 subband 번호 $n$도 바뀝니다. 어느 경우든 진행 방향이 바뀔 수 있습니다.
 
-Electron 수를 정확히 세기 위해, 먼저 spin 하나에 대해 box normalization을 적용한 discrete state $a=(n,k_j)$를 사용합니다. 한 위치에서 일어나는 collision을 계산하므로 position과 time 표기는 생략합니다. $W_{a\to b}$는 특정 final state $b$로 옮겨갈 때의 **unblocked transition-rate coefficient**입니다. 충분히 짧은 $dt$ 동안 Pauli blocking을 적용하기 전의 transition probability는 약 $W_{a\to b}dt$입니다. Rate의 단위는 $\mathrm{s}^{-1}$입니다. 확률 자체가 아니라 시간당 발생 빈도를 나타내므로, 그 수치는 1보다 클 수도 있습니다. 그러면
+Electron 수를 정확히 세기 위해, 먼저 spin 하나에 대해 box normalization을 적용한 discrete state $a=(n,k_j)$를 사용합니다. 한 위치에서 일어나는 collision을 계산하므로 position과 time 표기는 생략합니다. $W_{a\to b}$는 특정 final state $b$로 옮겨갈 때의 **unblocked transition-rate coefficient**입니다. 충분히 짧은 $dt$ 동안 Pauli blocking을 적용하기 전의 transition probability는 약 $W_{a\to b}dt$입니다. Rate의 단위는 $\mathrm{s}^{-1}$입니다. 확률 자체가 아니라 시간당 발생 빈도를 나타내므로, 그 수치는 1보다 클 수도 있습니다. 단위 시간당 $a$에서 $b$로 전자가 옮겨 가는 평균 횟수를 $G_{a\to b}$로 쓰겠습니다. 각 state에서 들어오는 양과 나가는 양의 차이를 구하면
 
 $$
-C_a[f]=\sum_b\left[
-W_{b\to a}f_b(1-f_a)
--W_{a\to b}f_a(1-f_b)
-\right].
+\begin{aligned}
+G_{b\to a}&=W_{b\to a}f_b(1-f_a),\\
+G_{a\to b}&=W_{a\to b}f_a(1-f_b),\\
+C_a[f]&=\sum_b(G_{b\to a}-G_{a\to b}).
+\end{aligned}
 \tag{24}
 $$
 
@@ -634,8 +648,11 @@ $$
 Transition rate는 어디서 구할까요? Perturbation $V$가 약하고 시간에 따라 변하지 않으며 final state가 연속적으로 분포한다면, **Fermi's golden rule**로 다음 elastic transition-rate kernel을 얻습니다.
 
 $$
-W_{a\to b}=\frac{2\pi}{\hbar}
-\lvert\langle b\vert V\vert a\rangle\rvert^2\delta(E_b-E_a).
+\begin{aligned}
+V_{ba}&=\langle b\vert V\vert a\rangle,\\
+W_{a\to b}&=\frac{2\pi}{\hbar}
+\lvert V_{ba}\rvert^2\delta(E_b-E_a).
+\end{aligned}
 \tag{25}
 $$
 
@@ -647,8 +664,10 @@ Final state에 대해 적분하면 delta function에 의해 energy conservation�
 균일한 wire에서 perturbation matrix element의 transverse 부분은
 
 $$
-V_{mn}(x)=\int dy\,dz\,
-\phi_m^*(y,z)V(x,y,z)\phi_n(y,z).
+\begin{aligned}
+V_{mn}(x)&=\int dy\,dz\,\phi_m^*(y,z)\\
+&\quad{}\times V(x,y,z)\phi_n(y,z).
+\end{aligned}
 $$
 
 입니다. Perturbation이 단면 전체에서 일정해 $V(x,y,z)=V(x)$라면, orthonormality로부터 $V_{mn}(x)=V(x)\delta_{mn}$을 얻습니다. 여기서 $\delta_{mn}$은 같은 mode이면 1, 다른 mode이면 0입니다. 이처럼 separation of variables가 성립할 때는 단면 전체에 일정한 perturbation으로 서로 다른 transverse mode를 섞을 수 없습니다. 반면 perturbation이 단면 안의 위치에 따라 달라지면 off-diagonal matrix element가 0이 아닐 수 있습니다. Energy conservation을 만족하는 final state가 있더라도, 실제 transition rate가 0이 아닌지는 overlap과 perturbation을 확인해야 알 수 있습니다.
@@ -675,7 +694,10 @@ Equilibrium에서는 두 state 사이에서 단위 시간당 이동하는 평균
 Elastic reciprocal scattering에서는 $E_a=E_b$이고 microscopic forward rate와 reverse rate가 같습니다. 이때
 
 $$
-f_b(1-f_a)-f_a(1-f_b)=f_b-f_a.
+\begin{aligned}
+&f_b(1-f_a)-f_a(1-f_b)\\
+&\quad=f_b-f_a.
+\end{aligned}
 \tag{27}
 $$
 
@@ -711,7 +733,7 @@ $$
 
 Target의 local density가 현재 density와 다르면, $C$를 적분한 값은 $(N^{\rm target}-N)/\tau$가 됩니다. 즉, 모델 안에서 electron이 생기거나 사라집니다. 여기처럼 relaxation time이 모든 state에서 같으면 target의 density를 현재 density에 맞춰 이 문제를 피할 수 있습니다. Relaxation time이 state마다 다르면 그 역수를 weight로 넣은 적분이 상쇄되어야 하므로, density만 같게 맞추는 것으로는 충분하지 않습니다. 다른 conservation law도 만족하는지, scattering mechanism을 적절히 나타내는지도 따로 확인해야 합니다. Equilibrium target을 고정하는 방식이 적절한 open-system relaxation model도 있습니다. 이를 channel 내부의 particle-conserving collision에 사용하려면 local density와 conservation law를 확인해야 합니다.
 
-Elastic scattering에서는 총에너지를 유지한 채 방향이나 subband가 바뀝니다. 따라서 이 과정만으로 임의의 energy distribution을 하나의 Fermi function으로 나타낼 수 있는 thermal equilibrium에 이르게 할 수는 없습니다. 분포가 $f(k)=f(-k)$를 만족하더라도 local thermal distribution인 것은 아닙니다. Elastic BTE의 analytic solution을 해석할 때도 이 둘을 구분해야 합니다. [Baccarani et al.][elastic]
+Elastic scattering에서는 총에너지를 유지한 채 방향이나 subband가 바뀝니다. 어떤 에너지에 전자가 몇 개씩 있는지는 그대로이므로 처음부터 에너지 분포가 Fermi function과 맞지 않았다면 elastic scattering만으로는 thermal equilibrium에 도달할 수 없습니다. 분포가 $f(k)=f(-k)$를 만족하더라도 local thermal distribution인 것은 아닙니다. Elastic BTE의 analytic solution을 해석할 때도 이 둘을 구분해야 합니다. [Baccarani et al.][elastic]
 
 </details>
 
@@ -744,31 +766,35 @@ $10\times8\,\mathrm{nm}^2$ wire에서 $E=130\,\mathrm{meV}$인 electron을 생�
 ### 1차원 density of states
 {: id="1차원-density-of-states" }
 
-위치 $x$를 고정하고 $f_{n,s}(x,E)=f_n(x,k_{n,s}(E))$로 씁니다. Occupation은 그대로 두고 state를 표시하는 변수만 바꾼 것입니다. 에너지에 대해 정규화한 새 distribution을 도입한 것은 아닙니다. 어느 방향이든 $\lvert dE/dk\rvert=\hbar v_n$이므로 $\lvert dk/dE\rvert=1/(\hbar v_n)$입니다. 따라서 좁은 에너지 구간에서 occupied state 수는
+위치 $x$를 고정하고 $f_{n,s}(x,E)=f_n(x,k_{n,s}(E))$로 씁니다. Occupation은 그대로 두고 state를 표시하는 변수만 바꾼 것입니다. 에너지에 대해 정규화한 새 distribution을 도입한 것은 아닙니다. 어느 방향이든 $\lvert dE/dk\rvert=\hbar v_n$이므로 $\lvert dk/dE\rvert=1/(\hbar v_n)$입니다. 따라서 폭이 작은 에너지 구간에서 단위 길이당 평균 전자 수는
 
 $$
-dN_{n,s}=\frac{g_s}{2\pi}f_{n,s}\left\lvert\frac{dk}{dE}\right\rvert dE
-=\frac{g_s}{h v_n}f_{n,s}\,dE.
+\begin{aligned}
+dN_{n,s}&=\frac{g_s}{2\pi}f_{n,s}\left\lvert\frac{dk}{dE}\right\rvert dE\\
+&=\frac{g_s}{h v_n}f_{n,s}\,dE.
+\end{aligned}
 $$
 
 입니다. 여기서 **density of states**는 단위 에너지 구간에 가능한 state 수를 나타내며, 지금은 wire의 단위 길이당 값으로 정의합니다. 그러면
 
 $$
 \begin{aligned}
-w_{n,s}(E)&=\frac{g_s}{h v_n(E)},\\
-N_n(x)&=\int_{\epsilon_n}^{\infty}
-\frac{g_s}{h v_n(E)}[f_{n,+}(x,E)+f_{n,-}(x,E)]\,dE,\\
-\Phi(x)&=\frac{g_s}{h}\sum_n\int_{\epsilon_n}^{\infty}
-[f_{n,+}(x,E)-f_{n,-}(x,E)]\,dE.
+w_{n,s}&=\frac{g_s}{h v_n},\\
+N_n&=\int_{\epsilon_n}^{\infty} w_{n,+}(f_{n,+}+f_{n,-})\,dE,\\
+\Phi_n&=\frac{g_s}{h}\int_{\epsilon_n}^{\infty}
+(f_{n,+}-f_{n,-})\,dE,\\
+\Phi&=\sum_n\Phi_n .
 \end{aligned}
 \tag{31}
 $$
 
-입니다. $h=2\pi\hbar$이며, $w_{n,s}$는 한 방향에 대해 단위 길이당, 단위 에너지당 가능한 state 수입니다. Spin도 포함합니다. $h$와 velocity에 SI 단위를 사용했다면, 이 적분의 에너지는 joule 단위여야 합니다.
+입니다. 여기서 occupation은 위치 $x$, 에너지 $E$에서의 값이며 $\Phi_n$은 mode $n$의 flux입니다. $h=2\pi\hbar$이며, $w_{n,s}$는 한 방향에 대해 단위 길이당, 단위 에너지당 가능한 state 수입니다. Spin도 포함합니다. $h$와 velocity에 SI 단위를 사용했다면, 이 적분의 에너지는 joule 단위여야 합니다.
 
 Density에 곱해지는 weight는 edge 근처에서 $1/\sqrt{E-\epsilon_n}$로 발산합니다. 적분값 자체는 유한하지만, threshold에 직접 값을 대입하는 수치 적분은 문제가 됩니다. **Quadrature**는 여러 지점의 함수값에 weight를 곱해 더하는 수치 적분 방법입니다. 함수값이 발산하는 지점을 그대로 사용해서는 안 됩니다. 반면 flux에서는 speed가 상쇄되어 $v_n w_{n,s}=g_s/h$가 됩니다. 느린 branch에는 같은 에너지 구간에 더 많은 state가 있지만, 각 electron의 speed는 작기 때문입니다. 이런 threshold singularity는 energy-space nanowire BTE의 discretization을 어렵게 하는 요인입니다. [Noei et al.][noei]
 
 예제 wire의 $130\,\mathrm{meV}$에서 두 mode의 speed는 약 $3.83\times10^5$, $1.92\times10^5\,\mathrm{m/s}$입니다. 이 에너지 주변의 좁은 $1\,\mathrm{meV}$ 구간에서 DOS가 일정하다고 근사합니다. Spin을 포함해 **한 방향에서** 가능한 state 수는 길이 1 micrometre당 각각 약 1.26개와 2.52개입니다. 느린 mode의 density weight가 약 두 배 크지만, flux를 구할 때 각 weight에 speed를 곱하면 이 차이가 상쇄됩니다.
+
+그렇다면 8절의 예제에서 더 빠른 mode 1이 전류에 더 많이 기여할까요? 두 mode의 incoming occupation이 방향별로 같고 반사가 없다면 **같은 에너지 구간에서 두 mode가 만드는 전류는 같습니다.** Mode 2는 전자의 속력이 절반 정도지만 같은 에너지 구간에 전자가 두 배쯤 더 많아 두 효과가 상쇄됩니다. 다만 모든 에너지에 대해 적분하면 결과가 달라집니다. Mode 1은 mode 2보다 더 낮은 에너지부터 전류에 기여하기 때문입니다.
 
 ## 12. Particle conservation을 만족하는 collision model
 {: id="9-particle-conservation을-만족하는-작은-coupled-collision-model" }
@@ -790,8 +816,11 @@ $$
 Branch 사이의 rate를 같게 두지 않고 $\kappa$를 대칭으로 둔 이유는 무엇일까요? Speed가 다르면 같은 에너지 구간에서 가능한 state 수도 다르기 때문입니다. $C_a$에 density weight를 곱해 더하면
 
 $$
+\begin{aligned}
 \sum_a w_a C_a
-=\frac{g_s}{h}\sum_{a,b}\kappa_{ab}(f_b-f_a)=0.
+&=\frac{g_s}{h}\sum_{a,b}\kappa_{ab}(f_b-f_a)\\
+&=0.
+\end{aligned}
 \tag{33}
 $$
 
@@ -842,15 +871,17 @@ assert np.allclose(collision_rhs(np.full(4, .4), speed_units, K_demo), 0)
 <details markdown="1">
 <summary>Branch마다 speed가 달라도 Pauli factor가 상쇄되는 이유</summary>
 
-Branch $a$에서 $b$로 갈 때 Pauli blocking을 적용하기 전의 transition-rate coefficient는 $r_{a\to b}=v_a\kappa_{ab}$입니다. Branch $a$의 단위 에너지당 occupied state 수는 $w_af_a$입니다. 따라서 $a\to b$와 $b\to a$ 두 방향으로 옮겨가는 electron 수의 차이는 다음 식에 비례합니다.
+Branch $a$에서 $b$로 갈 때 Pauli blocking을 적용하기 전의 transition-rate coefficient는 $r_{a\to b}=v_a\kappa_{ab}$입니다. Branch $a$에서 단위 길이당, 단위 에너지당 평균 전자 수는 $w_af_a$입니다. 여기에 rate와 도착할 state가 비어 있을 확률을 곱한 뒤, 반대 방향으로 옮겨 가는 양을 빼면 다음과 같습니다.
 
 $$
-w_ar_{a\to b}f_a(1-f_b)
--w_br_{b\to a}f_b(1-f_a).
+\begin{aligned}
+&w_ar_{a\to b}f_a(1-f_b)\\
+&\quad-w_br_{b\to a}f_b(1-f_a).
+\end{aligned}
 \tag{34}
 $$
 
-대칭성에 의해 $w_ar_{a\to b}=w_br_{b\to a}=g_s\kappa_{ab}/h$입니다. Branch $a$의 gain에서 loss를 뺀 뒤 $w_a$로 나누면, 식 (27)처럼 Pauli factor가 상쇄되어 식 (32)를 얻습니다. Equilibrium에서는 occupation이 같아야 합니다. $v_a\ne v_b$일 때 branch별 particle density까지 같아야 하는 것은 아닙니다.
+대칭성에 의해 $w_ar_{a\to b}=w_br_{b\to a}=g_s\kappa_{ab}/h$입니다. 식 (34)는 branch $a$에서 나가는 양에서 들어오는 양을 뺀 값입니다. 따라서 부호를 바꾼 뒤 $w_a$로 나누면 식 (27)처럼 Pauli factor가 상쇄되어 식 (32)를 얻습니다. Equilibrium에서는 occupation이 같아야 합니다. $v_a\ne v_b$일 때 branch별 particle density까지 같아야 하는 것은 아닙니다.
 
 </details>
 
@@ -880,7 +911,7 @@ f_-(x)&=f_R+\beta(L-x)\Delta.
 \tag{36}
 $$
 
-입니다. 분모는 boundary condition에서 정해집니다. 이를 적용하면 $f_L-f_R=\Delta+\beta L\Delta$가 됩니다. 양쪽 contact에서 지정한 값의 차이와, wire 내부의 같은 위치에서 비교한 두 진행 방향의 occupation 차이는 서로 다를 수 있습니다. Scattering이 있으면 각 방향의 occupation이 위치에 따라서도 달라지기 때문입니다.
+분모에 $\beta L$이 들어가는 이유는 왼쪽 contact에서 두 occupation을 비교하면 알 수 있습니다. 왼쪽으로 나가는 전자의 occupation은 $f_R$가 아니라 $f_R+\beta L\Delta$입니다. 오른쪽으로 들어오는 전자의 occupation $f_L$에서 이 값을 뺀 결과가 $\Delta$이므로, 정리하면 $f_L-f_R=\Delta+\beta L\Delta$입니다. 즉, 두 contact가 서로 다르게 주입하면 backscattering 때문에 wire 안에서의 occupation 차이는 양쪽에서 주입한 occupation 차이보다 작아집니다.
 
 $\beta=0$이면 모든 위치에서 $f_+=f_L$, $f_-=f_R$입니다. $\beta L\gg1$이면 두 occupation의 차이는 작아집니다. 그래도 양쪽 inflow가 다르면 두 값이 완전히 같아지지는 않으므로 전류는 여전히 흐릅니다. Ballistic occupation 차이 $f_L-f_R$에 곱해지는 계수를 transmission factor로 정의하면
 
@@ -900,7 +931,7 @@ $$
 </figure>
 
 <details markdown="1">
-<summary>Mean free path와 1/β의 정의에 따른 2배 차이</summary>
+<summary>방향이 바뀔 때까지 이동한 거리와 momentum relaxation을 기준으로 구한 거리는 왜 두 배 차이 날까요?</summary>
 
 균일한 one-subband system에서 Pauli blocking을 적용하기 전의 reversal-rate coefficient는 $r=v\beta$입니다. Final state가 거의 비어 있는 dilute limit에서는 reversal을 **Poisson process**, 즉 일정한 rate로 event가 서로 독립적으로 일어나는 과정으로 다룰 수 있습니다. 이때 event 사이의 평균 이동 거리는 $v/r=1/\beta$입니다. Occupation이 커지면 Pauli blocking에 따라 실제로 허용되는 event의 rate가 달라집니다. 이때는 $1/\beta$를 곧바로 event 사이의 평균 거리라고 해석할 수 없습니다.
 
@@ -918,8 +949,8 @@ $$
 오른쪽으로 가는 electron의 upstream 값은 왼쪽 cell에서 가져옵니다. 왼쪽으로 가는 electron이라면 오른쪽 cell에서 가져옵니다. 이러한 **upwind** 방식은 정보가 전달되는 방향에 맞춰 값을 선택합니다. Cell $i$의 branch $a$에 대해
 
 $$
-\frac{f_{i,a}-f_{\mathrm{up},a}}{\Delta x}
-=\sum_b\kappa_{ab}(f_{i,b}-f_{i,a}).
+f_{i,a}-f_{\rm up,a}=
+\Delta x\sum_b\kappa_{ab}(f_{i,b}-f_{i,a}).
 \tag{38}
 $$
 
@@ -927,7 +958,7 @@ $$
 
 아래 구현은 모든 미지수를 하나의 dense linear system으로 묶습니다. Matrix의 0인 원소까지 저장하는 대신 식의 구조를 이용하면 더 효율적으로 풀 수 있습니다. 다운로드할 수 있는 reference implementation은 cell별 matrix 묶음을 순서대로 제거하는 block elimination을 사용합니다. Branch 수가 일정하면 공간 방향의 linear system을 푸는 계산량은 cell 수에 비례합니다.
 
-식 (38)에서 미지수를 포함한 항을 모두 왼쪽으로 옮기면 diagonal coefficient는 $1/\Delta x+\sum_b\kappa_{ab}$가 됩니다. 같은 cell에서 다른 branch와 연결되는 collision off-diagonal coefficient는 $-\kappa_{ab}$이고, upstream coefficient는 $-1/\Delta x$입니다. 이미 값이 정해진 reservoir inflow는 오른쪽으로 옮깁니다. 코드의 `laplacian`은 `diag(K.sum(axis=1)) - K`이며, collision의 loss에서 gain을 뺀 matrix입니다.
+식 (38)의 양변을 $\Delta x$로 나눈 뒤 미지수를 포함한 항을 모두 왼쪽으로 옮기면 diagonal coefficient는 $1/\Delta x+\sum_b\kappa_{ab}$가 됩니다. 같은 cell에서 다른 branch와 연결되는 collision off-diagonal coefficient는 $-\kappa_{ab}$이고, upstream coefficient는 $-1/\Delta x$입니다. 이미 값이 정해진 reservoir inflow는 오른쪽으로 옮깁니다. 코드의 `laplacian`은 `diag(K.sum(axis=1)) - K`이며, collision의 loss에서 gain을 뺀 matrix입니다.
 
 ```python
 def solve_shell_demo(length_nm, K, f_left, f_right, cells=24):
@@ -963,7 +994,7 @@ assert f.min() >= .2 - 1e-12 and f.max() <= .9 + 1e-12
 assert np.ptp(q_faces) < 1e-11
 ```
 
-`face_flux`는 $q=\sum_n(f_{n,+}^{\rm face}-f_{n,-}^{\rm face})$입니다. 여기에 $g_s/h$를 곱하면 SI 단위의 단위 에너지당 electron flux가 됩니다. 내부 face에서 $+$ occupation은 왼쪽 cell, $-$ occupation은 오른쪽 cell의 값을 사용합니다.
+`face_flux`는 $q=\sum_n(f_{n,+}^{\rm face}-f_{n,-}^{\rm face})$입니다. 여기에 $g_s/h$를 곱하면 단위 에너지당 electron flux를 SI 단위로 구할 수 있습니다. 내부 face에서 $+$ occupation은 왼쪽 cell, $-$ occupation은 오른쪽 cell의 값을 사용합니다.
 
 식 (38)을 모든 branch에 대해 더하면 collision 항이 상쇄되어 각 cell의 왼쪽 face와 오른쪽 face에서 net flux가 같아집니다. 이 conservation law는 discrete equation에서도 정확히 성립합니다. 반면 같은 cell 안의 값으로 계산한 $\sum_{n,s}s f_{i,n,s}$는 face flux의 근사일 뿐입니다. Grid 간격이 유한하면 위치에 따라 달라질 수 있습니다.
 
@@ -973,9 +1004,10 @@ assert np.ptp(q_faces) < 1e-11
 First-order upwind에는 discretization error가 있습니다. Profile이 실제 해보다 퍼지게 만드는 오차를 **numerical diffusion**이라고 부릅니다. Subband가 하나일 때 위 scheme의 discrete contact transmission을 정확히 구하면
 
 $$
-\mathcal T_{N_x}=
-\frac{1+\beta\Delta x}{1+\beta L+\beta\Delta x}
-\longrightarrow\frac{1}{1+\beta L}.
+\begin{aligned}
+\mathcal T_{N_x}&=\frac{1+\beta\Delta x}{1+\beta L+\beta\Delta x},\\
+\lim_{N_x\to\infty}\mathcal T_{N_x}&=\frac{1}{1+\beta L}.
+\end{aligned}
 \tag{39}
 $$
 
@@ -984,7 +1016,7 @@ $$
 <details markdown="1">
 <summary>Cell 하나를 손으로 풀고 finite-grid transmission 유도하기</summary>
 
-Subband 하나, 길이 $100\,\mathrm{nm}$인 cell 하나에 $\beta=0.02\,\mathrm{nm}^{-1}$, incoming occupation 0.9와 0.2를 넣으면 식 (38)은
+Subband 하나, 길이 $100\,\mathrm{nm}$인 cell 하나에 $\beta=0.02\,\mathrm{nm}^{-1}$, incoming occupation 0.9와 0.2를 넣습니다. 식 (38)의 양변을 $\Delta x$로 나누면
 
 $$
 \begin{pmatrix}0.03&-0.02\\-0.02&0.03\end{pmatrix}
@@ -994,7 +1026,7 @@ $$
 
 가 됩니다. Matrix의 계수와 오른쪽 vector의 단위는 $\mathrm{nm}^{-1}$입니다. 해는 $f_+=0.62$, $f_-=0.48$입니다. 왼쪽 face에서는 $q_L=0.9-0.48=0.42$, 오른쪽에서는 $q_R=0.62-0.2=0.42$입니다. 하지만 **cell 내부**의 두 값을 빼면 0.14밖에 되지 않습니다. 하나의 face를 지나는 두 방향의 population은 서로 반대쪽에서 옵니다. 따라서 같은 cell의 값만 빼면 discrete current를 잘못 계산하게 됩니다.
 
-같은 크기의 cell $N_x$개에 1부터 번호를 붙입니다. 이웃한 cell의 두 branch 식을 빼면 $d=f_{i,+}-f_{i,-}$가 일정함을 알 수 있습니다. Discrete boundary equation과 face reconstruction을 사용하면
+길이가 같은 cell $N_x$개에 1부터 번호를 붙이고 $d_i=f_{i,+}-f_{i,-}$로 둡니다. Cell $i$와 다음 cell 사이의 face에서 식 (38)을 이용해 flux를 구해 봅시다. 왼쪽 cell에서 왼쪽으로 가는 branch의 식을 쓰면 $q=(1+\beta\Delta x)d_i$입니다. 오른쪽 cell에서 오른쪽으로 가는 branch의 식을 쓰면 같은 식에서 $d_i$가 $d_{i+1}$로 바뀝니다. 두 값이 같으므로 모든 cell에서 $d_i=d$로 일정합니다. 오른쪽으로 진행하는 branch의 occupation은 cell 하나를 지날 때마다 $-\beta\Delta x\,d$만큼 변합니다. 왼쪽 끝에서 오른쪽 끝까지 이 변화량을 모두 더하면 $f_L-f_R=\beta Ld+q$이므로
 
 $$
 \begin{aligned}
@@ -1024,27 +1056,36 @@ assert errors[2] < errors[1] < errors[0]
 
 {% include interactive/article-lab.html id="msbte-scattering" %}
 
-총에너지를 두 번째 edge보다 낮게 두었다가 그 위로 올려 보세요. 에너지가 edge를 넘으면 두 번째 subband에서도 양방향으로 진행할 수 있습니다. Energy-shell 그래프에서 수평선과 subband 포물선이 만나는 점은 그 에너지에서 가능한 state를 나타냅니다. 양쪽에서 들어오는 occupation을 고정하고 진행 가능한 branch가 같은 구간에서 에너지를 바꾸면 occupation profile은 그대로입니다. 이 예제에서는 계수를 에너지와 무관하게 정했고, 식 (32)의 양변에서 speed가 약분되기 때문입니다. 그렇더라도 longitudinal kinetic energy와 speed는 달라지므로 포물선 위의 교점은 움직입니다. 반면 thermal reservoir와 연결하면 $f_L(E)$와 $f_R(E)$ 자체가 에너지에 따라 달라지므로 같은 branch가 열려 있어도 occupation profile이 바뀔 수 있습니다.
+총에너지를 두 번째 subband edge보다 낮게 두었다가 그 위로 올려 보세요. 세 번째 그래프에서 수평선이 두 번째 포물선과도 만나기 시작합니다. 새로 생긴 두 교점은 각각 왼쪽과 오른쪽으로 움직이는 state입니다.
 
-Coupling이 없는 경우, intra-subband reversal만 있는 경우, inter-subband coupling도 있는 경우를 비교해 보세요. Flux 축의 범위는 고정되어 있습니다. Electron이 다른 subband로 옮겨 가더라도 전체 flux는 어느 위치에서나 같아야 합니다. Occupation 곡선의 각 점은 cell 중심에 저장한 계산값입니다. 점 하나가 electron 하나를 나타내지는 않습니다. Cell 수를 늘려 점 사이가 촘촘해질 때 결과가 어떻게 달라지는지 비교하면 spatial convergence를 확인할 수 있습니다. 에너지가 두 번째 subband의 threshold보다 낮을 때는 이 subband에만 쓰는 조작 항목을 끕니다. 설정값은 저장해 두므로 에너지를 다시 올리면 그대로 사용할 수 있습니다. 양방향 occupation에 같은 값을 더하면 둘의 차이는 그대로이므로 net flux도 바뀌지 않습니다.
+여기서 에너지를 조금 더 높이면 교점은 움직이는데 첫 번째 그래프의 occupation은 그대로입니다. 왜 그럴까요? 이 실습에서는 들어오는 occupation을 직접 지정합니다. 진행할 수 있는 branch가 그대로라면 에너지가 바뀌어도 scattering 계수는 같고, 식 (32)에서 speed는 약분됩니다. 반면 8절처럼 thermal reservoir가 전자를 주입하면 $f_L(E)$와 $f_R(E)$ 자체가 에너지에 따라 달라지므로 같은 두 subband에 전자가 들어와도 occupation이 달라질 수 있습니다.
 
-이 모델에서 두 mode의 계수가 같고 양쪽 contact가 각각 equilibrium reservoir라면, 같은 에너지에서 각 contact가 두 mode에 주는 incoming occupation도 같습니다. 따라서 같은 진행 방향끼리 비교하면 두 mode의 occupation profile이 겹칩니다. Electron들이 subband 사이를 오가면서 mode별 occupation이 어떻게 달라지는지 보려면 **nonthermal mode-selective injector**를 켜 보세요. 두 번째 mode의 inflow를 독립적으로 지정하는 옵션입니다. 기본 설정에서는 0.9 대신 0.3을 넣지만, 첫 번째 mode의 occupation보다 크게 정할 수도 있습니다. 이 주입 조건은 equilibrium reservoir와 다르며, 실제 passive filter의 성능을 계산하는 옵션도 아닙니다. 여기서 inter-subband coupling을 켜면 mode별 flux는 위치에 따라 달라져도 합은 일정하게 유지됩니다.
+Scattering이 전혀 없을 때, 같은 subband 안에서만 방향이 바뀔 때, 다른 subband로도 이동할 수 있을 때를 비교해 보세요. Occupation 곡선 위의 점은 전자 하나가 아니라 cell 중심에서 구한 값입니다. 두 번째 그래프에서 mode별 flux는 위치에 따라 달라져도 합은 일정해야 합니다. 두 번째 subband에서 전자가 진행할 수 없는 에너지에서는 해당 조작 항목이 비활성화됩니다. 에너지를 다시 올리면 이전 설정을 그대로 쓸 수 있습니다. 양쪽에서 주입하는 모든 occupation에 같은 값을 더해도 두 방향의 차이가 그대로라면 net flux는 바뀌지 않습니다.
 
-두 가지 preset으로 비교 조건을 바로 설정할 수 있습니다.
+각 contact에서 두 mode에 같은 occupation을 주입하면 첫 번째 그래프에서 같은 방향의 두 곡선이 겹칩니다. 두 mode에 같은 scattering 계수를 썼기 때문입니다. 두 곡선을 따로 보려면 **왼쪽에서 mode별로 다르게 주입 (nonthermal)**을 켜 보세요. Mode 1은 기본값인 0.9로 두고 mode 2는 0.3으로 설정하거나, 반대로 mode 2의 값을 더 크게 줄 수도 있습니다. 이 설정은 equilibrium reservoir 대신 mode별로 서로 다른 분포를 지정하는 것이지, 실제 filter의 성능을 계산하는 것은 아닙니다.
 
-- **Mode 사이의 재분배**는 왼쪽에서 occupation 0.9와 0.1을 각각 주입하고, 오른쪽에서는 두 mode에 모두 0.5를 주입합니다. 두 mode의 flux 방향은 반대이고 합은 0입니다. Inter-subband 계수를 바꾸면서 각 mode의 flux를 회색 기준선과 비교해 보세요. 회색 선은 주입 조건과 intraband 계수는 그대로 두고 inter-subband coupling만 0으로 계산한 결과입니다. 전체 전류가 0이어도 mode 사이에서는 재분배가 일어날 수 있습니다.
-- **Grid 수렴 비교하기**는 scattering이 강한 조건에서 cell 12개로 시작합니다. N을 24, 36으로 늘려 보세요. 회색 continuum occupation과 전체 flux는 그대로인데 finite-volume 계산값은 그 기준에 가까워집니다. 각 face에서 flux가 보존되더라도 continuum 해로 수렴하는지는 따로 확인해야 합니다.
+세 가지 조건을 비교해 보세요. 모두 길이가 $100\,\mathrm{nm}$인 wire에서 총에너지는 $130\,\mathrm{meV}$로 고정합니다. 이때 전자는 두 mode 모두에서 길이 방향으로 움직일 수 있습니다.
 
-Analytic benchmark와 비교할 수 있는 조건에서는 lab에 **transmission grid error**도 표시됩니다. 두 mode에 같은 inflow를 주고 계수도 같게 두면, 각 mode의 effective reversal coefficient는 $\alpha=\beta+\gamma/2$입니다. Inter-mode coupling의 절반은 반대 방향으로 연결되고, 같은 방향으로 연결되는 항은 occupation이 같아서 상쇄되기 때문입니다. 식 (39)의 $\beta$를 $\alpha$로 바꾸면 finite-grid transmission과 continuum 값을 비교할 수 있습니다. $\beta=\gamma=0.04\,\mathrm{nm}^{-1}$, $L=100\,\mathrm{nm}$에서 12개 cell을 쓰면 grid의 transmission은 0.20으로, continuum 값 $1/7$보다 40% 큽니다. Face flux가 보존되어도 이런 오차는 남습니다. Cell 수를 늘려 오차가 줄어드는지 확인해야 합니다. Mode별 inflow가 다른 경우에는 이 benchmark를 적용할 수 없으므로, lab에서도 오차 대신 별도 안내를 표시합니다.
+- **Mode 사이의 재분배**: 왼쪽에서 mode 1과 2에 각각 0.9와 0.1을, 오른쪽에서는 두 mode에 모두 0.5를 주입합니다. 두 mode의 flux는 방향이 반대입니다. 주입 조건과 $\beta$는 그대로 두고 $\gamma=0$으로 계산한 회색 선과 비교해 보세요. Mode별 flux가 달라져도 두 값을 더하면 0입니다.
+- **Grid 수렴 비교하기**: $\beta=\gamma=0.04\,\mathrm{nm}^{-1}$일 때 cell 수를 12개에서 24개, 36개로 늘려 보세요. 두 번째 그래프에서 전체 flux는 언제나 수평선이지만 그 높이는 달라집니다. 네 번째 그래프에서 빨간 세로선은 선택한 cell 수를 나타냅니다. Continuum 해를 기준으로 한 transmission의 상대 오차는 **40.00%, 20.69%, 13.95%**로 줄어듭니다. Cell이 12개뿐이어도 전자 수는 정확히 보존되지만, 전류는 세 경우 중 가장 부정확합니다.
+- **주입량이 다를 때**: scattering 계수는 그대로 두고 왼쪽에서 각각 0.9와 0.3을, 오른쪽에서는 모두 0.2를 주입합니다. 이제 두 mode의 occupation이 위치에 따라 서로 다르게 변합니다. 그래도 전체 flux를 손으로 계산해 볼 수 있을까요?
+
+**두 mode의 계수가 이 예제처럼 대칭이면 가능합니다.** 식 (32)에서 오른쪽으로 움직이는 두 mode의 식을 더해 보세요. 진행 방향을 유지한 채 mode만 바뀌는 항은 한쪽에서 빠진 만큼 다른 쪽에 더해져 상쇄됩니다. 반면 방향이 바뀌는 경우는 두 가지입니다. 같은 mode 안에서 방향을 바꾸는 계수가 $\beta$, 다른 mode로 옮겨 가면서 방향까지 바꾸는 계수가 $\gamma/2$입니다. 따라서 두 occupation을 **더한 값**은 식 (35)에서 $\beta$ 대신 $\alpha=\beta+\gamma/2$를 넣은 식을 따릅니다. 왼쪽으로 가는 두 mode의 식을 더해도, cell별로 나눈 식 (38)을 더해도 마찬가지입니다.
+
+마지막 예제에서 양쪽에서 주입한 occupation 합의 차이는 $D=(0.9+0.3)-(0.2+0.2)=0.8$입니다. 식 (37)과 (39)에 $\alpha=0.06\,\mathrm{nm}^{-1}$를 넣고 각각의 transmission에 $D$를 곱하면 전체 flux가 나옵니다. 공간을 cell로 나누기 전에는 $q=0.8/7\simeq0.114286$인데, 12개로 나눠 계산하면 $q=0.8\times0.20=0.16$입니다. **40%나 크게 나온 셈입니다.** 이렇게 검증할 수 있는 건 mode별 flux가 아니라 전체 flux입니다.
+
+실습에서는 $D=0$일 때도 **transmission의 오차**를 표시합니다. 이때 전체 flux는 두 계산 모두 0이어서 flux의 상대 오차는 정의할 수 없습니다. 두 mode에서 방향이 바뀌는 계수 $\beta$가 서로 다르면 일반적으로 이런 방식으로 식을 합칠 수 없습니다.
 
 ## 15. Ballistic 전류를 에너지 적분으로 구하기
 {: id="12-에너지를-적분해-전류-구하기-ballistic-benchmark" }
 
-균일한 ballistic wire에 대해 식 (22)를 식 (31)에 대입하면
+균일한 ballistic wire에서 두 방향의 occupation은 식 (22)로 구했습니다. 이제 그 차이를 식 (31)에 넣어 전류를 구해 봅시다. Mode $n$의 edge부터 위로 두 occupation의 차이를 에너지에 대해 적분한 값을 $J_n$이라고 하면, 단위는 에너지입니다. 여기에 $g_se/h$를 곱하면 mode 하나의 전류가 됩니다. 이를 모두 더하면
 
 $$
-I_e=\frac{g_se}{h}\sum_n\int_{\epsilon_n}^{\infty}
-[f_L(E)-f_R(E)]\,dE.
+\begin{aligned}
+I_e&=\frac{g_se}{h}\sum_n J_n,\\
+J_n&=\int_{\epsilon_n}^{\infty}[f_L(E)-f_R(E)]\,dE.
+\end{aligned}
 \tag{40}
 $$
 
@@ -1054,10 +1095,9 @@ $$
 
 $$
 \begin{aligned}
-I_e&=\frac{g_se k_BT}{h}\sum_n\left[
-\ell\!\left(\frac{\mu_L-\epsilon_n}{k_BT}\right)
--\ell\!\left(\frac{\mu_R-\epsilon_n}{k_BT}\right)\right],\\
-\ell(z)&=\ln(1+e^z).
+z_{j,n}&=\frac{\mu_j-\epsilon_n}{k_BT},\quad j=L,R,\\
+\ell(z)&=\ln(1+e^z),\\
+J_n&=k_BT\big[\ell(z_{L,n})-\ell(z_{R,n})\big].
 \end{aligned}
 \tag{41}
 $$
@@ -1084,11 +1124,17 @@ assert np.isclose(ballistic_current_A(edges, .150, .100),
 
 두 $e$는 역할이 다릅니다. 하나는 electron flux를 ampere로 바꾸고, 다른 하나는 eV로 계산한 에너지 적분을 joule로 바꿉니다. 어느 하나라도 빠뜨리면 단위 변환이 맞지 않아 전류 값이 크게 달라집니다.
 
+8절의 주입 조건에서 낮은 세 mode가 각각 **3.63910, 2.44465, 1.31498 μA**씩 기여합니다. 반올림하기 전에 더하면 $I_e\simeq7.39872\,\mu\mathrm A$이고, 전하의 부호를 반영한 전류는 $I_{\rm charge}\simeq-7.39872\,\mu\mathrm A$입니다. 130 meV에서는 전류에 전혀 기여하지 않던 세 번째 mode가 어떻게 1 μA 넘게 기여할까요? 이 mode의 edge인 143.5 meV보다 높은 에너지에서도 양쪽 reservoir가 전자를 주입하기 때문입니다.
+
+{% include interactive/article-lab.html id="msbte-injection" %}
+
+**세 mode 예제**를 누르면 위 코드와 같은 주입 조건에 같은 세 mode를 적용합니다. Mode 수에 따른 차이를 더 크게 보려면 **높은 mode까지 채우기**를 누른 뒤 2개, 4개, 8개 순으로 바꿔 보세요. 전류 spectrum에 계단이 하나씩 생기는 곳이 각 subband의 edge입니다. 이 곡선을 부호까지 반영해 적분한 값이 누적 전류입니다. 점선은 같은 주입 조건에서 mode 여덟 개를 모두 포함한 결과입니다. 여덟 개는 비교 기준일 뿐 전류가 수렴하기에 충분하다고 단정할 수는 없습니다. 표시된 전류는 식 (41)을 이용해 그래프 오른쪽 끝을 넘어 무한대까지 적분한 값입니다.
+
 $T\to0$에서 두 chemical potential이 모두 edge보다 높으면, 이 ballistic model에서 spin degeneracy가 있는 channel 하나의 전류는 $I_e=(2e/h)(\mu_L-\mu_R)$입니다. $\mu_L-\mu_R=eV$로 energy-equivalent bias를 정의하면 small-signal conductance는 $2e^2/h\simeq77.48\,\mu\mathrm S$입니다. [NIST conductance quantum][nist]
 
-Scattering이 있으면 energy shell마다 transport equation을 풀어, 위치에 따라 일정한 $q(E)$를 구한 뒤 에너지에 대해 적분합니다. 모든 shell에 같은 fitted transmission을 넣는 방식과는 다릅니다. 여기서는 elastic scattering만 일어나므로 각 shell을 독립적으로 풀 수 있습니다. Phonon의 방출과 흡수가 있으면 서로 다른 에너지의 occupation이 연결되므로, 이 independent-shell solver를 그대로 사용할 수 없습니다.
+총에너지가 같은 branch를 모두 묶어 **energy shell**이라고 합니다. Elastic scattering에서는 전자의 총에너지가 바뀌지 않으므로 각 shell에서 transport equation을 따로 풀 수 있습니다. 위치에 따라 일정한 $q(E)$를 이렇게 에너지마다 구한 뒤 적분합니다. Phonon을 흡수하거나 방출하면 서로 다른 에너지의 occupation이 연결되므로, 이때는 각 shell을 따로 계산할 수 없습니다.
 
-**Energy shell**은 같은 총에너지에서 electron이 진행할 수 있는 모든 branch를 묶어 부르는 말입니다. 폭이 $\Delta E$인 좁은 energy bin의 전류 기여는 약 $\Delta I_e=(g_se/h)q(E)\Delta E$입니다. Spin factor가 2일 때 $1\,\mathrm{meV}$ 폭의 bin에서 $q=0.2$라면 약 $15.50\,\mathrm{nA}$가 됩니다. 이 변환을 적용하면 solver가 반환하는 dimensionless face flux에서 ampere 단위의 전류를 얻습니다.
+폭이 $\Delta E$인 좁은 energy bin의 전류 기여는 약 $\Delta I_e=(g_se/h)q(E)\Delta E$입니다. Spin factor가 2일 때 $1\,\mathrm{meV}$ 폭의 bin에서 $q=0.2$라면 약 $15.50\,\mathrm{nA}$가 됩니다. 이 변환을 적용하면 solver가 반환하는 dimensionless face flux에서 ampere 단위의 전류를 얻습니다.
 
 <details markdown="1">
 <summary>실행 예제: scattering이 있는 경우의 전류 적분</summary>
@@ -1129,6 +1175,8 @@ assert 0 < scattered_grid < ballistic_grid
 `bins`를 늘려 전류 값이 어떻게 달라지는지 보면 energy bin 폭에 따른 오차를 확인할 수 있습니다. 공간 방향의 오차는 `cells`를 늘려 따로 확인합니다. 낮은 온도에서는 Fermi step이 $k_BT$ 정도의 좁은 에너지 범위에서 변하므로, subband threshold뿐 아니라 이 범위도 충분히 촘촘한 energy grid로 계산해야 합니다. 실온에서 충분했던 coarse grid가 1 K에서도 충분한 것은 아닙니다.
 
 위의 three-mode elastic 예제를 기본 설정으로 계산하면 midpoint integral에서 $I_e\approx2.18745\,\mu\mathrm A$를 얻습니다. *같은 24-cell 해*의 에너지 적분을 해석적으로 계산하면 $2.18773\,\mu\mathrm A$이므로, midpoint 적분 오차는 약 $-0.013\%$입니다. 하지만 이 대칭적인 모델의 spatial continuum 해는 $2.02991\,\mu\mathrm A$입니다. 공간을 24개 cell로 나누어 근사한 오차 때문에 전류가 약 7.8% 크게 나옵니다. Flux 보존 오차나 energy 적분 오차가 작아도 spatial convergence는 따로 확인해야 합니다.
+
+다운로드한 Python 파일을 그대로 실행하면 같은 조건에서 계산한 전류를 두 가지 부호 기준으로 모두 표시합니다. Notebook의 midpoint 적분값과 비교할 때는 **cell 24개**로 계산한 뒤 에너지에 대해 해석적으로 적분한 값을 사용하세요. Cell 수를 무한대로 늘렸을 때의 값과는 다릅니다.
 
 Reference module은 계수가 일정하다는 점을 이용해 기본 설정에서 각 구간을 수치 적분 없이 계산합니다. 즉, $\int_a^b(f_L-f_R)\,dE=A_{\mu_L}(a)-A_{\mu_L}(b)-A_{\mu_R}(a)+A_{\mu_R}(b)$라는 analytic integral을 사용합니다. `integration="gauss"`를 선택하면 각 chemical potential 주변의 구간을 thermal energy에 맞춰 더 잘게 나누고 수치 적분합니다. Scattering 계수가 에너지에 따라 달라지는 물리 모델이라면 $q_{\rm unit}$도 에너지마다 다시 구해야 합니다. 그때는 한 구간에서 solver를 한 번만 실행하는 방법을 사용할 수 없습니다. Reference의 `current_a`는 부호를 포함한 conventional charge current이므로, electron-flow current는 `-result["current_a"]`입니다.
 
@@ -1176,14 +1224,16 @@ Notebook에서는 본문의 코드를 Python 3.9+와 NumPy로 순서대로 실�
 Lattice에 고정된 양전하를 생각해 보겠습니다. Electron을 하나 내놓고 양전하로 남은 ionized donor가 한 예입니다. Ionized donor의 number density를 $N_D^+$로 쓰고, donor 하나의 전하를 $+e$로 둡니다. 이동하는 전하는 electron뿐이라고 가정하면 Poisson equation은
 
 $$
-\nabla\cdot(\varepsilon\nabla\varphi)
-=-\rho=e(n_{3D}-N_D^+).
+\begin{aligned}
+\nabla\cdot(\varepsilon\nabla\varphi)&=-\rho\\
+&=e(n_{3D}-N_D^+).
+\end{aligned}
 \tag{42}
 $$
 
 $\varepsilon$은 이동하는 electron을 제외한 배경 물질의 polarization을 나타내는 permittivity입니다. $\rho=e(N_D^+-n_{3D})$는 charge density, $\varphi$는 electric potential입니다. 이동하는 electron의 전하는 이미 density 항에 직접 넣었으므로, 그 응답을 배경 permittivity에 또 포함하지 않습니다. Poisson equation은 전하 분포와 potential의 공간 변화를 연결합니다. 오른쪽의 electron 항이 양수인 것은 식에 $-\rho$가 들어가기 때문이지, electron의 전하가 양수여서가 아닙니다.
 
-Potential $\varphi$를 임시로 정하면 transverse Hamiltonian에 conduction-band confinement profile과 $-e\varphi$가 들어갑니다. 이 Hamiltonian을 길이 방향의 각 단면에서 풀어 $\epsilon_n(x)$와 $\phi_n(x;y,z)$를 얻습니다. 이어서 MS-BTE로 $N_n(x)$를 계산하고, 식 (19)로 복원한 charge density를 Poisson equation에 넣어 potential을 다시 구합니다. Potential, density, terminal current가 각각 허용오차 안으로 수렴할 때까지 반복합니다. 이때 새 potential과 이전 potential을 섞는 mixing으로 반복 계산을 안정시킬 수 있습니다.
+Potential $\varphi$를 임시로 정하면 transverse Hamiltonian에 conduction-band confinement profile과 $-e\varphi$가 들어갑니다. 이 Hamiltonian을 길이 방향의 각 단면에서 풀어 $\epsilon_n(x)$와 $\phi_n(x;y,z)$를 얻습니다. 이어서 MS-BTE로 $N_n(x)$를 계산하고, 식 (19)로 단위 부피당 전자 수 $n_{3D}$를 구합니다. 여기에 전자 한 개의 전하 $-e$를 곱하고 donor의 charge density를 더한 값이 Poisson equation에 넣을 전체 charge density입니다. 이 값으로 potential을 다시 구합니다. Potential, density, terminal current가 각각 허용오차 안으로 수렴할 때까지 반복합니다. 이때 새 potential과 이전 potential을 섞는 mixing으로 반복 계산을 안정시킬 수 있습니다.
 
 간단한 mixing에서는 이전 potential과 방금 구한 potential을 weighted average로 섞어 다음 계산에 사용합니다. Gate와 contact의 electrostatic boundary condition도 지정해야 합니다. Poisson equation만 있고 boundary condition이 없으면 소자의 potential을 하나로 정할 수 없습니다. 또 line density를 volume charge로 바꾸려면 각 단면의 transverse wavefunction을 정규화해야 합니다.
 
@@ -1218,7 +1268,7 @@ Mode 수를 늘릴 때는 마지막으로 포함한 mode의 occupation만 보지
 | 선택 | 달라지는 부분 | 별도로 확인해야 하는 부분 |
 | :--- | :--- | :--- |
 | Grid / basis BTE | Distribution을 이산화하거나 basis function으로 전개 | State와 에너지에 quantum confinement가 반영되어야 함 |
-| Monte Carlo BTE 또는 MS-BTE | 모든 distribution 값을 저장하는 대신 trajectory와 collision event를 sampling | Sampling으로 생략한 coherence가 복원되지는 않으며, noise의 수렴도 확인해야 함 |
+| Monte Carlo BTE 또는 MS-BTE | 모든 distribution 값을 저장하는 대신 trajectory와 collision event를 sampling | 모델에서 생략한 coherence는 sampling을 늘려도 복원되지 않음. 통계 오차는 별도로 확인 |
 | Moment 또는 drift-diffusion model | Closure assumption을 적용해 density, mean energy 같은 양만 유지 | 강한 nonthermal distribution을 몇 개의 moment만으로 구분하지 못할 수 있음 |
 | Real-space quantum transport | NEGF 등으로 공간상의 quantum amplitude와 correlation을 유지 | 더 자세한 계산에서도 적절한 Hamiltonian과 scattering model이 필요함 |
 | Coupled mode-space quantum transport | Quantum equation을 transverse mode로 전개하고 coherent coupling을 유지 | Mode를 사용한다고 Boltzmann이나 diagonal-population approximation이 필요한 것은 아님 |
@@ -1253,12 +1303,12 @@ Confinement를 quantum state에 반영하면서 여러 collision의 효과를 ra
 ### 1. Phonon 흡수와 다른 subband로의 이동
 {: id="1-phonon을-흡수하면-다른-subband로-갈-수-있을까" }
 
-그림 5의 wire에서 subband 1에 있는 electron의 총에너지가 $100\,\mathrm{meV}$라고 가정합니다. 시간에 따라 변하지 않는 elastic perturbation만으로 edge가 약 $110\,\mathrm{meV}$인 subband 2로 옮겨갈 수 있을까요? 먼저 $20\,\mathrm{meV}$ phonon을 흡수했다면 무엇이 달라질까요?
+그림 5의 wire에서 subband 1에 있는 electron의 총에너지가 $100\,\mathrm{meV}$라고 가정합니다. 시간에 따라 변하지 않는 elastic perturbation만으로 edge가 약 $110\,\mathrm{meV}$인 subband 2로 옮겨갈 수 있을까요? 그렇다면 $20\,\mathrm{meV}$ phonon을 흡수하면서 곧바로 subband 2로 옮겨갈 수 있을까요?
 
 <details markdown="1">
 <summary>정답</summary>
 
-$100\,\mathrm{meV}$에서는 subband 2의 longitudinal kinetic energy가 음수가 되어야 하므로 진행할 수 있는 final state가 없습니다. $20\,\mathrm{meV}$ phonon을 흡수하면 총에너지가 $120\,\mathrm{meV}$가 됩니다. 그러면 longitudinal kinetic energy가 약 $10\,\mathrm{meV}$인 subband 2의 final state로 옮겨갈 에너지 조건은 충족합니다. 다만 에너지가 맞는다고 transition이 반드시 일어나는 것은 아닙니다. Rate는 transition matrix element와 phonon population에 따라 정해집니다.
+$100\,\mathrm{meV}$에서는 subband 2의 longitudinal kinetic energy가 음수가 되어야 하므로 진행할 수 있는 final state가 없습니다. $20\,\mathrm{meV}$ phonon을 흡수하면 총에너지가 $120\,\mathrm{meV}$가 됩니다. 그러면 longitudinal kinetic energy가 약 $10\,\mathrm{meV}$인 subband 2의 final state로 옮겨갈 에너지 조건은 충족합니다. 다만 에너지가 맞는다고 transition이 반드시 일어나는 것은 아닙니다. Rate는 transition matrix element와 phonon population에 따라 달라지고, 실제로 옮겨 가려면 도착할 state도 비어 있어야 합니다.
 
 </details>
 
@@ -1343,7 +1393,7 @@ Continuous collision equation에서는 $0\le f\le1$이 유지됩니다. $f_a=0$�
 
 </details>
 
-BTE는 electron의 이동과 collision에 따른 occupation 변화를 나타냅니다. Confinement가 있는 wire에서는 transverse quantum mode를 구하고, longitudinal kinetic approximation과 population closure를 적용해 MS-BTE를 얻습니다. 계산에 포함할 mode 수는 density와 전류가 수렴하는지 확인하며 정합니다. Contact에서 들어오는 occupation을 지정한 뒤 wire 내부의 분포를 풀고, state 수와 velocity를 반영해 더하면 density와 전류를 구할 수 있습니다. Mode를 충분히 많이 계산하는 것과 물리적 근사가 타당한지 확인하는 것은 별개의 문제입니다.
+처음 예제로 돌아가 봅시다. Wire에서 허용되는 에너지는 그대로 두고도 왼쪽 contact의 주입량을 늘리면 오른쪽으로 움직이는 전자가 더 많아져 전류가 흐릅니다. 이때 빠른 mode가 전류에 더 많이 기여하리라는 보장은 없습니다. 같은 에너지 구간에 느린 mode의 state가 더 많아서 속력 차이가 상쇄될 수 있기 때문입니다. Scattering이 일어나면 각 state의 occupation은 달라져도 steady state에서 전체 flux는 wire 어디에서나 같아야 합니다. 이렇게 구한 전류를 믿으려면 coherence를 무시해도 되는지 먼저 따져 보고, mode 수를 늘리거나 grid를 더 촘촘히 해도 결과가 거의 달라지지 않는지 따로 확인해야 합니다.
 
 ## References
 

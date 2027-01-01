@@ -31,6 +31,29 @@
   .negf-workflow-mobile, .negf-figure-mobile { display: none; }
 }
 
+.article-lab[id^="lab-negf-"] { word-break: keep-all; font-variant-numeric: tabular-nums; }
+.article-lab[id^="lab-negf-"] .al-header h3 { text-wrap: balance; }
+.article-lab[id^="lab-negf-"] .al-view .negf-reading {
+  border-inline-start: 3px solid var(--al-blue);
+  padding-inline-start: .75rem; line-height: 1.6; font-size: .87rem;
+}
+.article-lab[id^="lab-negf-"] :is(.al-axis-heading,.al-chart-legend,.al-axis-caption,.al-control-label,.al-metrics dt,.al-button) {
+  font-size: .8rem;
+}
+.article-lab[id^="lab-negf-"] .al-metrics dd { font-size: .86rem; }
+@container articlelab (max-width: 519.98px) {
+  .article-lab[id^="lab-negf-"]:not(.negf-ndr) .al-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  /* Count controls and presets separately. The link tools have their own row. */
+  .article-lab[id^="lab-negf-"] .al-controls > :nth-child(odd of .al-control):nth-last-child(1 of .al-control),
+  .article-lab[id^="lab-negf-"] .al-controls > :nth-child(odd of .al-button):nth-last-child(1 of .al-button) {
+    grid-column: 1 / -1;
+  }
+  .article-lab[id^="lab-negf-"] .al-metrics dd { font-size:.78rem; }
+  .article-lab[id^="lab-negf-"] .al-chart text { font-size: 24px; }
+}
+@media (max-width: 767.98px) {
+  body:has(.negf-lab) #back-to-top { display: none !important; }
+}
 .negf-lab {
   --negf-blue: #456e91;
   --negf-blue-soft: #eaf0f5;
@@ -87,7 +110,7 @@ html[data-bs-theme='dark'] .negf-lab {
 .negf-controls { grid-area: controls; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
 .negf-energy-control { grid-column: auto; }
 .negf-control { min-width: 0; }
-.negf-control-label { display: flex; align-items: baseline; justify-content: space-between; gap: 0.4rem; font-size: 0.77rem; }
+.negf-control-label { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.1rem 0.4rem; font-size: 0.77rem; }
 .negf-control label { font-weight: 600; margin: 0; }
 .negf-control output { white-space: nowrap; color: var(--negf-blue); font-variant-numeric: tabular-nums; }
 .negf-control input[type='range'] { accent-color: var(--negf-blue); width: 100%; height: 1.4rem; margin: 0.1rem 0 0; padding: 0; cursor: pointer; display: block; }
@@ -95,7 +118,7 @@ html[data-bs-theme='dark'] .negf-lab {
 .negf-range-ends { color: var(--text-muted-color, #6c757d); display: flex; justify-content: space-between; font-size: 0.62rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .negf-plot-stack { grid-area: plots; display: grid; align-content: start; gap: 0.5rem; min-width: 0; }
 .negf-lab .negf-plot { margin: 0; padding: 0.4rem 0 0; border-top: 1px solid var(--negf-line); min-width: 0; }
-.negf-lab .negf-plot-heading { display: flex; justify-content: space-between; gap: 0.5rem; color: var(--text-color, #343a40); font-size: 0.85rem; font-weight: 600; margin: 0; text-align: left; }
+.negf-lab .negf-plot-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; color: var(--text-color, #343a40); font-size: 0.85rem; font-weight: 600; margin: 0; text-align: left; }
 .negf-chart-symbol { color: var(--text-muted-color, #6c757d); font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 400; }
 .negf-lab svg { display: block; width: 100%; height: auto; overflow: visible; }
 .negf-lab svg text { fill: var(--text-muted-color, #6c757d); font-family: inherit; font-size: 22px; }
@@ -112,6 +135,8 @@ html[data-bs-theme='dark'] .negf-lab {
 .negf-lab .negf-half-line { stroke: var(--negf-reference); stroke-width: 1.4; stroke-dasharray: 3 5; }
 .negf-lab .negf-center-line { stroke: var(--negf-grid); stroke-width: 1; }
 .negf-lab .negf-half-crossing { fill: var(--negf-blue); stroke: var(--card-bg, var(--main-bg, #fff)); stroke-width: 1.5; }
+.negf-lab .negf-zoom-line { stroke: var(--negf-gold); stroke-width: 2; stroke-dasharray: 5 4; }
+.negf-lab .negf-zoom-dot { fill: var(--negf-gold); stroke: var(--card-bg, var(--main-bg, #fff)); stroke-width: 2; }
 .negf-lab .negf-resonance-dot { fill: var(--negf-blue); opacity: 0.8; }
 .negf-lab .negf-barrier-label { fill: var(--negf-gold); font-size: 20px; paint-order: stroke; stroke: var(--card-bg, var(--main-bg, #fff)); stroke-width: 4px; stroke-linejoin: round; }
 .negf-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 1rem; font-size: 0.76rem; color: var(--text-muted-color, #6c757d); }
@@ -125,10 +150,27 @@ html[data-bs-theme='dark'] .negf-lab {
 .negf-lab [data-negf-transmission] { cursor: crosshair; touch-action: pan-y; }
 .negf-resonances { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.25rem; }
 .negf-resonances[hidden] { display: none; }
-.negf-peak-button { border: 1px solid var(--negf-line); background: transparent; border-radius: 0.3rem; color: var(--negf-blue); font: inherit; font-size: 0.68rem; font-variant-numeric: tabular-nums; padding: 0.2rem 0.4rem; min-height: 1.7rem; cursor: pointer; }
+.negf-peak-button { border: 1px solid var(--negf-line); background: transparent; border-radius: 0.3rem; color: var(--negf-blue); font: inherit; font-size: 0.76rem; font-variant-numeric: tabular-nums; padding: 0.2rem 0.4rem; min-height: 2rem; cursor: pointer; }
 .negf-peak-button:hover { background: var(--negf-blue-soft); border-color: var(--negf-blue); }
 .negf-peak-button[aria-pressed='true'] { background: var(--negf-blue-soft); border-color: var(--negf-blue); }
 .negf-peak-button:focus-visible { outline: 2px solid var(--negf-blue); outline-offset: 2px; }
+.negf-fine { padding-top: 0.5rem; }
+.negf-fine[hidden] { display: none; }
+.negf-fine .negf-control input[type='range'] { accent-color: var(--negf-gold); }
+.negf-fine output { color: var(--negf-gold); }
+.negf-fine-actions, .negf-fine-readout {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 0.2rem 0.35rem; margin-top: 0.35rem; font-size: 0.8rem; font-variant-numeric: tabular-nums;
+}
+.negf-fine-actions .negf-scenario { flex: 1 1 0; white-space: nowrap; padding-inline: 0.2rem; font-size: 0.76rem; }
+.negf-fine-actions .negf-scenario:disabled { cursor: default; opacity: 0.5; }
+.negf-fine-readout span::before {
+  content: ''; display: inline-block; vertical-align: 0.05em;
+  margin-right: 0.4em; width: 0.65em; height: 0.65em; border-radius: 50%; background: var(--negf-gold);
+}
+.negf-lab [data-negf-width-note] { margin-top: 0.5rem; color: inherit; }
+.negf-lab[data-lang='ko'] .negf-chart-hint { word-break: keep-all; text-wrap: pretty; }
+.negf-fine .negf-control { margin-top: 0.4rem; }
 .negf-readouts { grid-area: readouts; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; border-top: 1px solid var(--negf-line); border-bottom: 1px solid var(--negf-line); margin: 0; padding: 0.5rem 0; }
 .negf-readouts > div { min-width: 0; }
 .negf-readouts dt { color: var(--text-muted-color, #6c757d); font-size: 0.68rem; font-weight: 400; line-height: 1.4; margin-bottom: 0.1rem; }
@@ -157,12 +199,27 @@ html[data-bs-theme='dark'] .negf-lab {
   .negf-lab .negf-barrier-label { font-size: 26px; }
 }
 
+@media (max-width: 575px), (pointer: coarse) {
+  .negf-control input[type='range'] { min-height: 2.25rem; }
+  .negf-peak-button, .negf-scenario, .negf-reset { min-height: 2.5rem; }
+}
+
+@container negf (max-width: 419.98px) {
+  .negf-readouts { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+  .negf-readouts > div { display: flex; align-items: baseline; justify-content: space-between; gap: 0.25rem; }
+  .negf-readouts dt { font-size: 0.72rem; }
+  .negf-readouts dd { min-height: auto; text-align: right; white-space: nowrap; font-size: 0.76rem; }
+}
+
 @container negf (min-width: 520px) {
   .negf-lab-body { grid-template-columns: 170px minmax(0, 1fr); grid-template-areas: 'sidebar plots'; gap: 1rem; align-items: start; }
   .negf-sidebar { grid-area: sidebar; display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
   .negf-controls { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
   .negf-readouts { grid-template-columns: minmax(0, 1fr); gap: 0.45rem; width: 100%; }
-  .negf-control-label { flex-wrap: wrap; }
+}
+
+@container negf (min-width: 420px) {
+  .negf-energy-control .negf-control-label { flex-direction: column; }
 }
 
 @container negf (min-width: 520px) and (max-width: 619.98px) {
@@ -182,5 +239,6 @@ html[data-bs-theme='dark'] .negf-lab {
 
 @media print {
   .negf-lab { break-inside: avoid; padding: 1rem; background: transparent; }
-  .negf-controls, .negf-reset, .negf-scenarios, .negf-chart-hint { display: none; }
+  .negf-controls, .negf-reset, .negf-scenarios, .negf-chart-hint,
+  .negf-fine .negf-control, .negf-fine-actions, .negf-resonances { display: none; }
 }

@@ -56,7 +56,7 @@ for (const speed of [.1, 1, 2]) {
 }
 const specs = [
   ['drude-bloch', m.validBlochProfile, s => m.blochProfile(0, s), { phase: .25, modulation: .75 }, [{ phase: -1.1 }, { phase: 1.1 }, { phase: .025 }, { modulation: -.05 }, { modulation: 1.05 }, { modulation: .025 }]],
-  ['drude-occupation', m.validOccupationState, m.occupationModel, { delta: .1, speed: 1 }, [{ delta: -.51 }, { delta: .51 }, { delta: .005 }, { speed: 0 }, { speed: .15 }, { speed: 2.1 }]]
+  ['drude-occupation', m.validOccupationState, m.occupationModel, { delta: .001, speed: 1 }, [{ delta: -.51 }, { delta: .51 }, { delta: .0005 }, { speed: 0 }, { speed: .15 }, { speed: 2.1 }]]
 ];
 for (const [, valid, model, state, patches] of specs) {
   check(valid(state));
@@ -154,9 +154,15 @@ for (const [id, , , base, patches] of specs) for (const ko of [false, true]) {
     });
     roundTrip(lab, id, ko);
   }
-  if (id === 'drude-occupation') for (const delta of [-.5, -.1, 0, .1, .5]) for (const speed of [.1, 2]) {
+  if (id === 'drude-occupation') {
+    assert.equal(lab.state.read().delta, .001);
+    assert.ok(lab.ctx.view.textContent.includes('499') && lab.ctx.view.textContent.includes('501'));
+  }
+  if (id === 'drude-occupation') for (const delta of [-.5, -.1, -.001, 0, .001, .1, .5]) for (const speed of [.1, 2]) {
     assert.equal(lab.state.write({ delta, speed }), true); const bars = lab.ctx.view.children[0].attrs.spec.bars, chart = lab.ctx.view.children[1].attrs.spec;
     close(bars[0].y, .5 + delta); close(bars[1].y, .5 - delta); close(bars[0].x, -.1 * speed); close(bars[1].x, .1 * speed); close(chart.markers[0].y, 2 * delta * speed * 1.602176634); close(Number(lab.metrics[0].textContent), 1); roundTrip(lab, id, ko);
+    assert.ok(lab.ctx.status.textContent.includes((.5 + delta).toFixed(3)));
+    assert.ok(lab.ctx.status.textContent.includes(delta > 0 ? (ko ? '오른쪽으로 흐릅니다' : 'flows right') : delta < 0 ? (ko ? '왼쪽으로 흐릅니다' : 'flows left') : (ko ? '상쇄' : 'cancel')));
   }
   // Rejection is also transactional after changing multiple fields away from
   // defaults: an invalid last property cannot partially restore earlier ones.

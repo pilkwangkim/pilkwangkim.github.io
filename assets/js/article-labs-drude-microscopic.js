@@ -119,7 +119,7 @@
     impurityRate: { x: [10, 150], y: [0, 12.5], xTicks: [10, 50, 100, 150], yTicks: [0, 4, 8, 12] },
     impurityPath: { x: [10, 150], y: [1.5, 4], xTicks: [10, 50, 100, 150], yTicks: [1.5, 2, 2.5, 3, 3.5, 4] },
     phononPopulation: { x: [5, 600], y: [-7, 3], xTicks: [5, 200, 400, 600], yTicks: [-7, -5, -3, -1, 1, 3] },
-    phononEnergy: { x: [.05, 2], y: [-7, 108], xTicks: [.05, .5, 1, 1.5, 2], yTicks: [0, 25, 50, 75, 100] },
+    phononWindows: { x: [0, 2], y: [0, 3], xTicks: [0, .5, 1, 1.5, 2], yTicks: [] },
     thermalWeight: { x: [0, 400], y: [0, .12], xTicks: [0, 100, 200, 300, 400], yTicks: [0, .04, .08, .12] },
     thermalFraction: { x: [0, 400], y: [0, 1], xTicks: [0, 100, 200, 300, 400], yTicks: [0, .25, .5, .75, 1] }
   };
@@ -242,37 +242,45 @@
       const points = samples(5, 600, 301, x => Math.log10(phononMode(qp, x, k).population));
       const emissionPoints = samples(5, 600, 301, x => Math.log10(phononMode(qp, x, k).emissionFactor));
       const high = samples(5, 600, 301, x => Math.log10(phononMode(qp, x, k).equipartitionPopulation));
-      const energyMeV = mode => mode.phononEnergy / E * 1e3;
-      const deltaMeV = x => HBAR * VS * x * 1e9 / E * 1e3;
-      const absorbed = x => k + deltaMeV(x), emitted = x => k - deltaMeV(x);
-      const windows = phononWindows(k);
-      const energySeries = [line([[.05, absorbed(.05)], [2, absorbed(2)]], 'muted', ctx.text('Candidate (dashed)', 'Energy만 계산 (점선)'), true),
-        line([[.05, emitted(.05)], [2, emitted(2)]], 'muted', '', true)];
-      function drawAllowed(window, candidate, color, label) {
-        if (!window) return;
-        const start = Math.max(.05, window[0]), end = Math.min(2, window[1]);
-        if (end > start) energySeries.push(line([[start, candidate(start)], [end, candidate(end)]], color, label));
+      const exchange = p.phononEnergy / E * 1e3, windows = phononWindows(k);
+      // The minimum energy here is 0.1 meV, above m*v_s²/2: both intervals
+      // extend down to q → 0. The selected phonon always has q > 0.
+      function track(row, interval, color, name) {
+        const [start, end] = interval;
+        const label = name + ' ≤ ' + end.toFixed(3) + ' nm⁻¹';
+        return [line([[end, row], [2, row]], 'muted', '', true),
+          line([[start, row], [end, row]], color, label)];
       }
-      drawAllowed(windows.absorption, absorbed, 'blue', ctx.text('Allowed absorption', '가능한 absorption'));
-      drawAllowed(windows.emission, emitted, 'gold', ctx.text('Allowed emission', '가능한 emission'));
+      const tracks = [...track(2, windows.absorption, 'blue', 'Absorption: q'),
+        ...track(1, windows.emission, 'gold', 'Emission: q'),
+        line([[qp, .5], [qp, 2.5]], 'muted', 'q = ' + qp.toFixed(2) + ' nm⁻¹', true)];
+      const cosine = v => Math.abs(Math.abs(v) - 1) < .0005 ? v.toFixed(6) : v.toFixed(3);
       ctx.view.replaceChildren(ctx.plot({ ...AXES.phononPopulation,
         title: ctx.text('Fixed logarithmic scale: phonon occupation factors', '고정된 log scale에서 비교하는 phonon occupation factor'), xLabel: 'T (K)', yLabel: 'log₁₀(occupation factor)',
         series: [line(points, 'blue', 'log₁₀ Nq'), line(emissionPoints, 'gold', 'log₁₀(Nq+1)'), line(high, 'muted', 'log₁₀[kBT/(ℏωq)]', true)],
         markers: [{ x: t, y: Math.log10(p.population), color: 'blue' }, { x: t, y: Math.log10(p.emissionFactor), color: 'gold' }] }),
-      ctx.plot({ ...AXES.phononEnergy,
-        title: ctx.text('Solid segments conserve both energy and momentum', '실선 구간에서는 energy와 momentum을 모두 보존할 수 있습니다'),
-        xLabel: 'q (nm⁻¹)', yLabel: ctx.text('Electron final energy (meV)', '전자의 final energy (meV)'),
-        series: energySeries,
-        markers: [{ x: qp, y: k + energyMeV(p), color: p.absorptionAllowed ? 'blue' : 'red', label: `${ctx.text('Absorption', 'Absorption')}: ${allowed(p.absorptionAllowed)}` },
-          { x: qp, y: k - energyMeV(p), color: p.emissionAllowed ? 'gold' : 'red', label: `${ctx.text('Emission', 'Emission')}: ${allowed(p.emissionAllowed)}` }] }),
-      explanation(ctx, 'One longitudinal acoustic mode has ωq=v_s q with v_s=5000 m/s; electrons have a 3D parabolic mass 0.2m0. Nq=1/[exp(ℏωq/kBT)−1] counts mean phonons in a mode. Emission has Nq+1, including spontaneous emission. The first plot uses a fixed base-10 logarithmic axis: 2 means a factor of 100, and −2 means 0.01. Temperature moves the selected points; q changes the population curves. Complete rates additionally require |Mq|², final-state counting, energy conservation and electron occupations.', 'Longitudinal acoustic mode 하나에 ωq=v_s q, v_s=5000 m/s를 쓰고, 전자는 m*=0.2m0인 3D parabolic band로 계산합니다. Nq=1/[exp(ℏωq/kBT)−1]은 mode의 평균 phonon 수입니다. Emission의 Nq+1에는 spontaneous emission도 포함됩니다. 첫 그래프의 세로축은 log₁₀ 값으로 고정했습니다. 눈금 2는 factor 100, −2는 0.01을 뜻합니다. 온도를 바꾸면 선택한 점들이 움직이고, q를 바꾸면 population 곡선들이 달라집니다. 실제 rate를 구하려면 |Mq|², final-state 수, energy conservation, 전자의 occupation도 필요합니다.'),
-      explanation(ctx, 'The second plot keeps q and final energy in physical units. Changing the incoming K shifts all three energy lines. The two candidates K±ℏv_s q satisfy energy bookkeeping, but are physical final states only when momentum can also be conserved. At the chosen q, a red point fails that test; a negative final energy is unavailable. Changing K does not change the Bose population of this prescribed thermal phonon mode.', '두 번째 그래프는 q와 전자의 final energy를 각각 nm⁻¹와 meV로 표시합니다. 입사 energy K를 바꾸면 세 energy 선이 모두 위아래로 움직입니다. K±ℏv_s q는 에너지 변화만 계산한 후보이며, momentum 보존 조건까지 만족해야 실제 transition이 가능합니다. 선택한 q에서 빨간 점은 그 조건을 만족하지 못한다는 뜻입니다. Final energy가 음수인 state도 없습니다. 전자의 K를 바꾸더라도, 주어진 온도에서 이 phonon mode의 Bose population은 달라지지 않습니다.'),
-      explanation(ctx, 'The dashed lines show K+ℏvₛq (absorption) and K−ℏvₛq (emission). Solid segments show where a real angle α between the incident electron k and phonon q also exists. The required cosα is v_s/v−q/(2k) for absorption and v_s/v+q/(2k) for emission; it must lie between −1 and 1. A red point fails that kinematic test even when the candidate final energy is positive. These are normal processes in a parabolic band; Pauli blocking and reciprocal-lattice transfer are not included.', '점선은 absorption과 emission이 일어났다고 가정했을 때 전자의 에너지 K+ℏvₛq와 K−ℏvₛq를 나타냅니다. 실선으로 표시한 구간에서만 입사 전자의 k와 phonon의 q 사이에 momentum 보존을 만족하는 각도 α가 있습니다. 필요한 cosα는 각각 v_s/v−q/(2k), v_s/v+q/(2k)이고, 그 값이 −1과 1 사이여야 합니다. 빨간 점은 전자의 에너지가 양수여도 이 조건을 만족하지 못한 경우입니다. Parabolic band에서 normal process만 고려했으며, Pauli blocking과 reciprocal-lattice transfer는 포함하지 않습니다.'));
-      ctx.status.textContent = ctx.text(`Required cosα: absorption ${p.absorptionCosine.toFixed(3)}, emission ${p.emissionCosine.toFixed(3)}. Final electron energies are K+ℏωq=${(k + p.phononEnergy / E * 1e3).toFixed(3)} meV and K−ℏωq=${(k - p.phononEnergy / E * 1e3).toFixed(3)} meV; a negative final energy is unavailable.`, `필요한 cosα는 absorption ${p.absorptionCosine.toFixed(3)}, emission ${p.emissionCosine.toFixed(3)}입니다. 전자의 final energy는 각각 K+ℏωq=${(k + p.phononEnergy / E * 1e3).toFixed(3)} meV, K−ℏωq=${(k - p.phononEnergy / E * 1e3).toFixed(3)} meV입니다. Final energy가 음수인 state는 없습니다.`);
+      ctx.plot({ ...AXES.phononWindows,
+        title: ctx.text('Allowed phonon wavevectors for the two processes', '흡수와 방출이 가능한 phonon wavevector 범위'),
+        xLabel: 'q (nm⁻¹)', yLabel: ctx.text('Top: absorption / Bottom: emission', '위: absorption / 아래: emission'),
+        bands: [{ x0: windows.absorption[0], x1: windows.absorption[1], y0: 1.75, y1: 2.25, color: 'blue' },
+          { x0: windows.emission[0], x1: windows.emission[1], y0: .75, y1: 1.25, color: 'gold' }],
+        series: tracks,
+        markers: [{ x: qp, y: 2, color: p.absorptionAllowed ? 'blue' : 'red', label: 'Absorption: ' + allowed(p.absorptionAllowed) },
+          { x: qp, y: 1, color: p.emissionAllowed ? 'gold' : 'red', label: 'Emission: ' + allowed(p.emissionAllowed) }] }),
+      explanation(ctx, 'Solid lines mark where both energy and momentum can be conserved. Red dots fall outside those intervals. Pauli blocking is a separate condition. The upper plot shows occupation factors, not rates: a log₁₀ value of 2 means 100, and −2 means 0.01.',
+        '실선 구간에서는 energy와 momentum을 모두 보존할 수 있습니다. 빨간 점은 그 조건을 만족하지 못합니다. Pauli blocking은 별도로 확인해야 합니다. 위쪽 그래프는 rate가 아니라 occupation factor를 나타냅니다. log₁₀ 눈금에서 2는 100, −2는 0.01입니다.'),
+      explanation(ctx, 'We use one longitudinal acoustic mode (vₛ = 5000 m/s) and a 3D parabolic band (m* = 0.2m₀). Only normal processes are included. Changing T affects Nq but leaves the wavevector limits fixed.',
+        'Longitudinal acoustic mode 하나(vₛ = 5000 m/s)와 3D parabolic band(m* = 0.2m₀)에서 normal process만 고려합니다. 온도를 바꾸면 Nq가 달라지지만 허용되는 wavevector 범위는 그대로입니다.'));
+      const reason = !p.emissionEnergyAllowed
+        ? ctx.text('Emission would require negative kinetic energy.', '방출하려면 kinetic energy가 음수가 되어야 하므로 불가능합니다.')
+        : !p.emissionAllowed ? ctx.text('Enough energy, but no emission angle exists.', '에너지는 충분하지만 방출 조건을 만족하는 각도가 없습니다.')
+          : ctx.text('Both processes have a possible angle.', '흡수와 방출 모두 조건을 만족하는 각도가 있습니다.');
+      ctx.status.textContent = `Absorption: K+ℏωq = ${(k + exchange).toFixed(3)} meV, cos α = ${cosine(p.absorptionCosine)}. Emission: K−ℏωq = ${(k - exchange).toFixed(3)} meV, cos α = ${cosine(p.emissionCosine)}. ` + reason;
     }
     preset(ctx, 'Small energy change', 'Energy change가 작은 예', () => { q.value = 1; temperature.value = 300; energy.value = 50; }, render);
     preset(ctx, 'Many phonons, large energy change', 'Phonon은 많지만 energy change도 큰 예', () => { q.value = .05; temperature.value = 300; energy.value = .1; }, render);
-    preset(ctx, 'Energy left, but emission forbidden', '내줄 energy가 있어도 emission 불가', () => { q.value = .2; temperature.value = 300; energy.value = 2; }, render);
+    preset(ctx, 'Energy left, but emission forbidden', '에너지가 남아도 방출할 수 없는 경우', () => { q.value = .2; temperature.value = 300; energy.value = 2; }, render);
+    preset(ctx, 'Same q, 3 meV electron', '같은 q에서 3 meV로 변경', () => { q.value = .2; temperature.value = 300; energy.value = 3; }, render);
     preset(ctx, 'Low phonon occupation', 'Phonon occupation이 작은 예', () => { q.value = 2; temperature.value = 5; energy.value = 50; }, render);
     ctx.onChange(render);
     share(ctx, 'drude-phonon', ['q', 'temperature', 'energy'], () => ({ q: Number(q.value), temperature: Number(temperature.value), energy: Number(energy.value) }),

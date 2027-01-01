@@ -1,0 +1,9 @@
+negf-ndr:
+  bundle: negfndr
+  stylesheet: /assets/css/article-labs-negfndr.css
+  title:
+    en: "Why does the current fall beyond 85 mV?"
+    ko: "85 mV를 넘으면 왜 전류가 줄어들까?"
+  note:
+    en: "Example B. The 90 sites are 1 nm apart. Two 0.45 eV barriers, each three sites wide, enclose an eight-site well. A linear ramp lowers the collector end by 1 meV per mV of bias. The collector band and μR shift down together. The emitter band edge stays at 0 meV and μL at 35.4065 meV. The calculation uses m* = 0.067m₀, kBT = 3 meV, η = 10⁻⁹ eV and a 0.05 meV grid from 0 to 80.4 meV. The shaded area under dI/dE gives I in nA, including both spins. The I-V curve samples the first cycle every 1 mV. Gray dashes show the 85 mV reference."
+    ko: "예제 B의 조건입니다. 1 nm 간격으로 site 90개를 놓고, 높이가 0.45 eV이고 폭이 3칸인 두 barrier 사이에 8칸짜리 well을 뒀습니다. 전압에 따라 potential energy에 일정한 기울기를 더합니다. 1 mV를 걸 때마다 collector 쪽 끝의 potential energy와 collector의 band edge, μR가 모두 1 meV씩 내려갑니다. Emitter 쪽은 band edge가 0 meV, μL이 35.4065 meV로 고정돼 있습니다. m* = 0.067m₀, kBT = 3 meV, η = 10⁻⁹ eV로 두고 0에서 80.4 meV까지 0.05 meV 간격으로 계산합니다. dI/dE 그래프에 색을 칠한 면적이 두 spin을 모두 포함한 전류(nA)입니다. I-V 곡선은 첫 번째 NDR 구간을 포함해 1 mV 간격으로 계산했습니다. 회색 점선은 85 mV일 때의 결과입니다."

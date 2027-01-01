@@ -290,26 +290,54 @@ def hold_distribution():
 
 
 def _hold_window_cost():
-    f = Fig("hold-window-cost", 426, "ONE ENDPOINT  /  TWO CORNERS", "How much delay can we add?")
-    f.rect(16, 89, 508, 321)
-    f.text(35, 120, "Added delay", 17, INK, weight=650)
-    f.text(338, 120, "Slack (ps)", 17, INK, "middle", 650)
+    f = Fig("hold-window-cost", 616, "ONE ENDPOINT  /  TWO CORNERS", "How much delay can we add?")
+    f.rect(16, 86, 508, 184)
+    # Each launch register drives a different AND input. Trace one path
+    # with the other input high. Only the common output net is edited.
+    for y, color in ((124, TEAL), (195, BLUE)):
+        f.rect(34, y - 18, 48, 50, WHITE, INK, 3, 1.8)
+        f.path(f"M34 {y + 11}l8 7-8 7", BLUE, 1.8)
+        _mid(f, 67, y + 6, "Q", color)
+    f.path("M82 124H174V145H205", TEAL, 2.7)
+    _mid(f, 139, 114, "Early", TEAL)
+    f.path("M82 195H102 M170 195H183V175H205", BLUE, 2.7)
+    f.rect(102, 178, 68, 34, SKY, BLUE, 3, 1.8)
+    _mid(f, 136, 201, "Logic", BLUE, 17)
+    _mid(f, 136, 169, "Late", BLUE)
+    f.path("M205 129H232A31 31 0 0 1 232 191H205Z", INK, 2.2, PALE)
+    _mid(f, 230, 167, "&", INK, 21, 680)
+    f.arrow(263, 160, 432, 160, INK, 2.7)
+    f.path("M321 137L363 160L321 183Z", TEAL, 2.4, dash="5 4")
+    _mid(f, 337, 120, "Optional buffer", TEAL, 17)
+    _mid(f, 337, 207, "Adds b", INK, 18, 650)
+    f.rect(432, 140, 68, 59, WHITE, INK, 3, 1.8)
+    f.path("M432 176l9 8-9 8", BLUE, 1.8)
+    _mid(f, 466, 126, "R", INK, 19, 670)
+    _mid(f, 448, 166, "D")
+    _mid(f, 483, 166, "Q")
+    hold_limit, setup_limit = 3, 10
+    _mid(f, 143, 253, f"BC hold: b ≥ {hold_limit} ps", TEAL, 18, 660)
+    _mid(f, 384, 253, f"WC setup: b ≤ {setup_limit} ps", BLUE, 18, 660)
+
+    f.rect(16, 279, 508, 321)
+    f.text(35, 310, "Added delay b", 17, INK, weight=650)
+    f.text(338, 310, "Slack (ps)", 17, INK, "middle", 650)
 
     def x(value):
         return 269 + 13 * value
 
-    f.rect(x(-8) - 10, 140, 114, 216, ROSE, r=0)
-    f.rect(x(0), 140, 222, 216, MINT, r=0)
+    f.rect(x(-8) - 10, 330, 114, 216, ROSE, r=0)
+    f.rect(x(0), 330, 222, 216, MINT, r=0)
     for tick in (-8, -4, 0, 4, 8, 12, 16):
-        f.line(x(tick), 140, x(tick), 356, INK if tick == 0 else GRID,
+        f.line(x(tick), 330, x(tick), 546, INK if tick == 0 else GRID,
                1.8 if tick == 0 else 1, None if tick == 0 else "3 4")
-        f.text(x(tick), 379, str(tick).replace("-", "−"), 17, MUTED, "middle")
-    for i, delay in enumerate((0, 3, 16)):
-        y = 176 + 72 * i
+        f.text(x(tick), 569, str(tick).replace("-", "−"), 17, MUTED, "middle")
+    for i, delay in enumerate((0, hold_limit, 16)):
+        y = 366 + 72 * i
         f.text(34, y + 6, f"{delay} ps", 18, INK, weight=650)
         for row, value, label, color in (
-            (y - 14, delay - 3, "Hold", TEAL),
-            (y + 14, 10 - delay, "Setup", BLUE),
+            (y - 14, delay - hold_limit, "Hold", TEAL),
+            (y + 14, setup_limit - delay, "Setup", BLUE),
         ):
             f.text(143, row + 6, label, 16, color, "end", 640)
             c = RED if value < 0 else color
@@ -317,13 +345,16 @@ def _hold_window_cost():
                 f.line(x(0), row, x(value), row, c, 3)
             f.circle(x(value), row, 5.6, c, WHITE, 1.2)
             s = f"{value:+d}".replace("-", "−") if value else "0"
+            width = 35 if value >= 10 else 25
+            f.rect(x(value) + (-8 - width if value < 0 else 8), row - 10,
+                   width, 21, ROSE if value < 0 else MINT, r=0)
             f.text(x(value) + (-10 if value < 0 else 10), row + 6,
                    s, 17, c, "end" if value < 0 else "start", 710)
         if i < 2:
             f.line(33, y + 36, 491, y + 36, WHITE, 3)
             f.line(33, y + 36, 145, y + 36, GRID, 1)
-    f.text(211, 400, "Fail", 16, RED, "middle", 650)
-    f.text(379, 400, "Pass", 16, TEAL, "middle", 650)
+    f.text(211, 590, "Fail", 16, RED, "middle", 650)
+    f.text(379, 590, "Pass", 16, TEAL, "middle", 650)
     f.save()
 
 

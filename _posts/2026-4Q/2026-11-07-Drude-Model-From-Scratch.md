@@ -24,9 +24,9 @@ image:
 
 [Read in Korean]({{ site.baseurl }}/posts/Drude-Model-From-Scratch-KR/) / [Python reference]({{ site.baseurl }}/assets/code/drude-model.py) / [Executable notebook]({{ site.baseurl }}/assets/notebooks/drude-model-en.ipynb)
 
-Apply a voltage across a wire: the resulting electric field exerts a force on its electrons. How do we calculate the current they carry? Its magnitude depends on how many mobile electrons are present and how fast they move on average.
+Suppose you test two wires of the same length and cross section, one at a time. You apply the same voltage to each. After a while the ammeter gives the same reading. Does that mean the current grew at the same rate in both wires?
 
-The field produces a directional average motion, or drift, while scattering from impurities and lattice vibrations changes that motion. The Drude model expresses their combined effect as an equation for the average velocity. The proportionality between voltage and current, and the mobility, follow from its solution.
+To isolate the response of the material, imagine switching on the same uniform electric field throughout each wire. We will compare the current carried by the electrons, leaving out the time it takes the circuit to establish the field. The field gives the electrons a small average velocity, or **drift**. Scattering by impurities and lattice vibrations tends to reduce it. The Drude model tells us how the current builds up as these two effects compete.
 
 ## 1. Charge and current densities, electric field and charge conservation
 {: id="drude-01" }
@@ -66,14 +66,16 @@ In one dimension, the potential gradient is $\partial_x\varphi$ and the electric
 
 Poisson's equation relates charge to the spatial variation of the field. It does not yet say how fast electrons move. It also needs boundary conditions: a charge density alone does not determine the potential uniquely. [Haus and Melcher, Chs. 4 and 7][electrostatics]
 
-**Continuity** expresses conservation of this mobile-electron population. Assume no generation, recombination or trapping transfers electrons into or out of that population; such processes change which electrons are mobile, not the existence of electric charge. The number inside a small segment then changes by incoming flux minus outgoing flux. Particle flux means the number crossing a unit area per unit time. For a constant area, divide
+Charge conservation tells us what happens if more electrons enter a segment than leave it. Assume there is no generation, recombination or trapping, so the only way to change the number of mobile electrons is for them to cross a boundary. The **particle flux** is the net number crossing a unit area per unit time, positive to the right. For a segment of constant cross section the **continuity equation** follows by subtracting the outward flow at the right from the inward flow at the left:
 
 $$
-\frac{d}{dt}\big[nA\,\Delta x\big]
-=A(nu_x)_{x}-A(nu_x)_{x+\Delta x}
+\begin{aligned}
+&\frac{d}{dt}\big[nA\,\Delta x\big]\\
+&=A(nu_x)_{x}-A(nu_x)_{x+\Delta x}.
+\end{aligned}
 $$
 
-by $A\Delta x$ and let $\Delta x\to0$. In three dimensions this becomes
+Divide by $A\Delta x$ and let $\Delta x\to0$. In three dimensions the same balance gives
 
 $$
 \begin{aligned}
@@ -170,7 +172,7 @@ $$
 \end{aligned}
 $$
 
-This model does produce a current when a field is applied. But it does not produce a *constant* current: leave the field on twice as long, and the current doubles. The issue is therefore not whether a voltage can produce a current. It is what prevents the mean velocity, and hence the current, from growing indefinitely in this model.
+In this constant-mass model, leaving the field on twice as long doubles the current. The two wires in our example settle to a constant current instead. What keeps the mean velocity from growing indefinitely?
 
 ### Mean-velocity relaxation from scattering
 
@@ -284,6 +286,8 @@ $$
 \end{aligned}
 $$
 
+Call this wire **A**. In **B**, keep the density, geometry and applied field the same but double both the effective mass and the relaxation time. Their ratio $\tau/m^{\ast}$ is unchanged. Both wires carry 14.09 nA in steady state, so a DC measurement alone cannot tell the two parameters apart.
+
 The code snippets need Python 3.9+ and NumPy. They run in order; the notebook contains the same snippets and embedded figures. Physical constants use the [NIST CODATA values][constants].
 
 ```python
@@ -357,6 +361,14 @@ j_off = np.exp(-s)         # J/J_at_switch_off, with a new time origin.
 assert np.isclose(-np.expm1(-1.0), 0.6321205588)
 assert np.allclose(j_on + j_off, 1.0)
 print("Turn-on fraction at 1 tau:", -np.expm1(-1.0))
+
+# Two wires under the same field: compare at the same elapsed time.
+for label, scale in [("A", 1), ("B", 2)]:
+    tau_wire, mass_wire = scale * tau, scale * mass
+    i_dc = n * E_CHARGE**2 * tau_wire / mass_wire * field * area
+    i_probe = i_dc * (-np.expm1(-100e-15 / tau_wire))
+    assert np.isclose(i_dc * 1e9, current * 1e9)
+    print(f"{label}: at 100 fs {i_probe * 1e9:.2f} nA; DC {i_dc * 1e9:.2f} nA")
 ```
 
 <figure class="drude-figure">
@@ -369,7 +381,9 @@ print("Turn-on fraction at 1 tau:", -np.expm1(-1.0))
 
 {% include interactive/article-lab.html id="drude-step" %}
 
-Change $\tau$ and $m^{\ast}$ separately to compare mobility and final current. The plot now uses fixed physical time in ps and current density in A/m²; changing $\tau$ changes the rise time as well as the steady current. Eq. (9) gives the initial slope $dJ/dt=ne^2E_0/m^{\ast}$, independent of $\tau$. Material sliders never rescale either axis. A separate view selector explicitly chooses one of three fixed current ranges; curves outside it are cut at the boundary and flagged. Reverse the field to check both current and electron-drift signs. The channel geometry remains fixed.
+Select **Same DC, slower rise**. At 100 fs, wire A already carries 8.91 nA, but B carries only 5.54 nA. Eq. (9) gives the initial slope $dJ/dt=ne^2E_0/m^{\ast}$. Doubling $m^{\ast}$ halves that slope. Doubling $\tau$ lets the current build up for longer, so B eventually reaches the same plateau.
+
+The lower plot magnifies the first 400 fs. The dashed curve always uses A's mass and relaxation time at the selected density and field. Try changing the relaxation time alone. The time control is in units of the selected relaxation time, so the marker moves in **physical time** even if you leave the control alone. To compare the wires at the same instant, read both curves at the vertical guide.
 
 <details markdown="1">
 <summary>Where does the electrical work go?</summary>
@@ -466,7 +480,7 @@ print("Normalized AC response:", response)
 
 {% include interactive/article-lab.html id="drude-ac" %}
 
-The plots use fixed material values: $\tau=100\,\mathrm{fs}$, $n=10^{23}\,\mathrm{m}^{-3}$, $m^{\ast}=0.2m_0$ and $E_0=1000\,\mathrm{V/m}$. Frequency is shown in THz and time in ps, rather than plotting every cycle at the same normalized width. Raise the frequency to see more cycles in the same time window. The current amplitude falls and its phase lag approaches a quarter-cycle. The time control moves the selected point; at zero frequency the field and current are static.
+Keep $\tau=100\,\mathrm{fs}$, $n=10^{23}\,\mathrm{m}^{-3}$, $m^{\ast}=0.2m_0$ and $E_0=1000\,\mathrm{V/m}$. The **Angular frequency** slider sets $\omega$ in units of $10^{13}\,\mathrm{rad/s}$. The upper plot uses ordinary frequency $f=\omega/(2\pi)$ in THz. A slider value of 1 gives $\omega\tau=1$, about 1.59 THz. Look for a 45° current lag in the lower plot. Increase the slider: more cycles fit into the same time window, the current amplitude falls and the lag approaches a quarter of a cycle. At zero frequency the field and current are constant.
 
 <details markdown="1">
 <summary>The periodic AC response and its switch-on transient</summary>
@@ -515,7 +529,9 @@ The frequency defined using vacuum permittivity is $\omega_{p0}$; including back
 ## 7. Electron states and energy bands in a crystal
 {: id="drude-07" }
 
-A Drude current requires a mass and a relaxation time as inputs. The free-electron calculation uses the bare mass, but an electron in a crystal also responds to the periodic atomic potential. That potential changes the relation between force and velocity even before impurities are added. The allowed states and their energies must therefore be known before assigning a mass or calculating transitions between those states.
+Why did the current in B rise more slowly at first? Section 5 traced the difference to the effective mass. But the electrons in both wires have exactly the same bare mass. What can change?
+
+Even a perfect crystal has a periodic atomic potential. It changes how an electron's velocity responds to a force. To calculate that response, first find the allowed states of the perfect lattice and plot their energies against wavevector. Later we will use the same states to calculate how impurities and lattice vibrations change the current.
 
 An electron in a crystal does not have the free-space energy $\hbar^2k^2/(2m_0)$ at every wavevector. Here $\hbar=h/(2\pi)$ is the reduced Planck constant. The periodic atomic potential changes the eigenstates and their energies. A **band** $\epsilon_b(\mathbf k)$ is one continuous branch of those eigenenergies; $b$ distinguishes different branches.
 
@@ -559,7 +575,7 @@ Here $u_{\rm demo}$ is prescribed and held fixed to isolate phase multiplication
 
 {% include interactive/article-lab.html id="drude-bloch" %}
 
-The activity fixes $a=0.5\,\mathrm{nm}$ and the spatial axis. Changing $k$ changes the phase and the product, rather than stretching the axes. The second control sets $u(x)=1-\eta+\eta\cos^8(\pi x/a)$: $\eta=0$ gives a plane wave and $\eta=0.75$ gives Figure 7. The finite-matrix calculation below separately demonstrates exact eigenstates and their energies for the tight-binding Hamiltonian.
+The lattice spacing is $a=0.5\,\mathrm{nm}$. Keep the modulation fixed and change $k$. Watch the real and imaginary parts at adjacent sites: the phase changes, but the probability density does not. The second slider sets $u(x)=1-\eta+\eta\cos^8(\pi x/a)$. With $\eta=0$ the product is a plane wave. With $\eta=0.75$ it has the cell profile in Figure 7. To find the energies of actual eigenstates we need a Hamiltonian.
 
 A concrete **tight-binding** model starts with one localized orbital $\lvert j\rangle$ on each site. These basis orbitals are taken to be orthonormal: each is normalized, and distinct orbitals are mutually orthogonal. The squared magnitude of a site coefficient is then the probability weight on that basis state. The index $j$ labels the sites, and $\epsilon_0$ is the energy assigned to an isolated orbital in this model, not the vacuum permittivity used in Section 1. Let neighboring orbitals exchange probability amplitude through an energy $t_h>0$, called the **hopping parameter**. The diagonal terms assign the orbital energy; the off-diagonal terms mix neighboring orbitals:
 
@@ -705,7 +721,7 @@ $$
 \tag{20}
 $$
 
-A tensor here is a matrix mapping the external force to the packet-center acceleration. In one dimension it reduces to a number. Curvature gives **the change of center velocity per unit time, per unit external force**: inverse mass, not mass itself.
+Multiply this matrix by the external force to get the packet-center acceleration. In one dimension the matrix reduces to a single number: acceleration per unit force. That number is the band curvature divided by $\hbar^2$. It is the **inverse** effective mass, not the mass.
 
 The sign of the band slope gives the direction of the group velocity; its magnitude sets the speed. For the same applied force in one dimension, a larger positive curvature means the velocity changes faster as $k$ changes. That means a larger packet-center acceleration and a smaller positive effective mass. A fast-moving packet can have zero instantaneous acceleration at a point where the band has zero curvature.
 
@@ -732,7 +748,7 @@ Here $E_c$ is the energy at the band minimum. The last line describes packet-cen
 
 {% include interactive/article-lab.html id="drude-packet" %}
 
-The activity fixes the initial width at $\Delta x_0=10\,\mathrm{nm}$ and the mass at $m^{\ast}=m_0$. Position and width are shown in nm, time in ps, and probability density in inverse nm. All axis limits stay fixed as force or time changes; the initial density remains as a dashed reference.
+Choose **Spread without force**, then **Drive to the right**. Both show the packet at the same time. The center moves in the second case, yet the two widths agree. A uniform force shifts this Gaussian without changing its spreading in a parabolic band. The dashed curve is the initial density, with $\Delta x_0=10\,\mathrm{nm}$ and $m^{\ast}=m_0$.
 
 The electron's bare mass has not changed. In the microscopic scalar-potential description, Ehrenfest's theorem relates the acceleration of the position expectation value to the **sum of the expectation values of lattice and external forces**, divided by the bare mass. The band calculation has already incorporated the periodic lattice into its states and dispersion. Its effective mass relates packet motion in this single-band approximation to the **external** force; it does not follow from discarding the lattice force in the microscopic equation. [Fitzpatrick, Ehrenfest's theorem][ehrenfest]
 
@@ -789,7 +805,7 @@ assert inv_mass[-1] < 0
 
 {% include interactive/article-lab.html id="drude-band" %}
 
-All three plots keep the same physical $k$ axis in inverse nm. Their vertical axes separately show energy in eV, velocity in m/s and inverse curvature mass. Raising $t_h$ makes the energy, velocity and curvature variations taller. Increasing $a$ shortens the horizontal period $2\pi/a$, so the curves compress along the fixed axis and the first-zone boundaries $\pm\pi/a$ move inward. At fixed $t_h$ the energy range stays at $0$ to $4t_h$, but the compressed curve is steeper and more strongly curved. The velocity amplitude grows in proportion to $a$ and the inverse-mass amplitude to $a^2$. This repeated-zone (periodic-zone) scheme draws the same tight-binding band in each zone. Compare a zero-velocity point with a zero-curvature point; they need not coincide.
+All three plots keep the same physical $k$ axis in inverse nm. Their vertical axes separately show energy in eV, velocity in m/s and inverse effective mass scaled by the bare electron mass. Raising $t_h$ makes the energy, velocity and curvature variations taller. Increasing $a$ shortens the horizontal period $2\pi/a$, so the curves compress along the fixed axis and the first-zone boundaries $\pm\pi/a$ move inward. At fixed $t_h$ the energy range stays at $0$ to $4t_h$, but the compressed curve is steeper and more strongly curved. The velocity amplitude grows in proportion to $a$ and the inverse-mass amplitude to $a^2$. This repeated-zone (periodic-zone) scheme draws the same tight-binding band in each zone. Set the phase control to 0 and then 0.5. At the band minimum the velocity vanishes but the curvature is positive. At the inflection point the velocity is maximal but the curvature vanishes.
 
 <details markdown="1">
 <summary>Does negative curvature mean negative conductivity?</summary>
@@ -878,7 +894,10 @@ At $\epsilon=\mu_F$ the occupation is $1/2$. States far below that energy are mo
 For a small redistribution example, take equally weighted states at the same energy with velocities $+v$ and $-v$. Initially $f_+=f_-=0.500$: their number weight is $1.000$ and their velocity-weighted sum is zero. Change the occupations to $f_+=0.499$ and $f_-=0.501$. Their number weight is still $1.000$, but
 
 $$
-vf_+-vf_-=v(0.499-0.501)=-0.002v.
+\begin{aligned}
+vf_+-vf_-&=v(0.499-0.501)\\
+&=-0.002v.
+\end{aligned}
 $$
 
 Multiplication by the negative electron charge and the common positive state-counting weight gives a positive current contribution. A directional redistribution can therefore carry current without changing the electron density.
@@ -890,6 +909,8 @@ Multiplication by the negative electron charge and the common positive state-cou
 </picture>
 <figcaption markdown="span">Figure 10. The bars show the change $\delta f$, not the occupation itself: a negative bar means a decrease, not a negative probability. Equilibrium occupations are $0.500$ in both equally weighted states; the perturbed values are $f_+=0.499$ and $f_-=0.501$. Their number weight is unchanged, while the velocity-weighted sum becomes negative. Multiplying by the electron charge makes the conventional current contribution positive.</figcaption>
 </figure>
+
+Imagine preparing this pair of states 1,000 times. The expected counts change from 500 in each direction to 499 moving right and 501 moving left. One count disappears on the right and one appears on the left, so the **difference changes by two**. In the activity, $\delta$ is the amount subtracted from the right-moving occupation and added to the left-moving one. Start at $\delta=0.001$, then reverse its sign.
 
 {% include interactive/article-lab.html id="drude-occupation" %}
 
@@ -903,7 +924,7 @@ $$
 
 For a homogeneous stationary response, $\partial_t f=0$ and $\dot{\mathbf k}=-e\mathbf E/\hbar$. Write $f=f_0+\delta f$, where $\delta f$ is first order in the field. The term $\mathbf E\cdot\nabla_{\mathbf k}\delta f$ is then second order and is dropped, while the equilibrium collision term satisfies $C[f_0]=0$. Let $C[\delta f]$ denote the remaining linearized collision term.
 
-Close that equation using a positive scalar transport time depending only on energy. This relaxation form follows on a single fixed-speed energy shell of an isotropic band, with elastic scattering whose angular rule depends only on the deflection angle. For a more general band or scattering law it is an additional approximation, not a result of the Taylor expansion. The linearized balance and this closure are
+To solve this equation we need a rule for how fast scattering erases the current-carrying part of the distribution. Use a positive transport time that depends only on energy. Section 14 shows why this works for elastic scattering on a single sphere of states at each energy, with a rate that depends only on the deflection angle. An isotropic parabolic band has such spheres: fixing the energy fixes both the wavevector magnitude and the speed. Isotropy alone is not enough. If a band rises and then falls with wavevector magnitude, two different radii can have the same energy and different speeds. Scattering can then connect the two spheres. In general the relaxation form below is an extra assumption, not a consequence of the Taylor expansion.
 
 $$
 \begin{aligned}
@@ -914,7 +935,7 @@ $$
 \tag{25}
 $$
 
-The second equality describes relaxation of a current-carrying **angular mode**: a difference between occupations moving in different directions at the same energy, such as the two-state redistribution above. It is not a general collision law for every distribution. An isotropic elastic angular kernel justifies it in Section 14.
+The second equality describes relaxation of a current-carrying **angular mode**: a difference between occupations moving in different directions at the same energy, such as the two-state redistribution above. It is not a general collision law for every distribution.
 
 A stationary distribution does not mean that electrons have stopped moving or scattering. At each fixed wavevector, the field continually brings population in or out, while scattering redistributes it. Equation (25) balances those changes, leaving a constant but directionally unequal occupation and hence a steady current. Removing the field removes the drive; scattering then relaxes that unequal part.
 
@@ -928,12 +949,24 @@ $$
 
 The even dispersion and energy-only transport time make the field-induced perturbation **odd** under wavevector reversal: the paired states have opposite velocities and opposite occupation changes. Their density changes cancel in the integral. The equilibrium density is therefore unchanged to first order even though the current is not zero.
 
-A rightward field reduces the occupation of right-moving electron states. The force on an electron points leftward; the packet-center acceleration also depends on band curvature. Define the conductivity matrix through $J_i=\sum_j\sigma_{ij}E_j$: its entry specifies current in direction $i$ from a field component in direction $j$. The current weights the changed occupation by $v_i$, while that field component creates a change proportional to $v_j$. Multiplying by charge and summing therefore gives the product $v_iv_j$:
+With a rightward field, Eq. (26) reduces the occupation of right-moving electron states. To turn the occupation change into current density, repeat the two-state calculation of Figure 10 for every pair. Multiply each change by velocity and electron charge, count both spins and divide by the box volume. In a large box the sum becomes
 
 $$
-\sigma_{ij}=g_se^2\int\frac{d^3k}{(2\pi)^3}\,
-\tau_{\rm tr}(\epsilon)v_iv_j
-\left(-\frac{\partial f_0}{\partial\epsilon}\right).
+\begin{aligned}
+J_i&=-\frac{e g_s}{L_{\rm box}^3}
+        \sum_{\mathbf k} v_i\,\delta f\\
+&\longrightarrow -e g_s \int\frac{d^3k}{(2\pi)^3}\,v_i\,\delta f.
+\end{aligned}
+$$
+
+Define the conductivity matrix by $J_i=\sum_j\sigma_{ij}E_j$. The current component in direction $i$ weights each change by $v_i$. In Eq. (26) the field component in direction $j$ contributes a factor $v_j$. Substitution gives the product $v_iv_j$ and two minus signs cancel:
+
+$$
+\begin{aligned}
+\sigma_{ij}&=g_se^2\int\frac{d^3k}{(2\pi)^3}\,
+\tau_{\rm tr}(\epsilon)v_i v_j\\
+&\quad{}\times\left(-\frac{\partial f_0}{\partial\epsilon}\right).
+\end{aligned}
 \tag{27}
 $$
 
@@ -967,7 +1000,9 @@ If the band is anisotropic or the scattering kernel at a given energy depends on
 ## 11. Transition amplitudes and Fermi's golden rule
 {: id="drude-11" }
 
-The band calculation supplies velocities and masses, but not the relaxation time $\tau$ used in the conductivity. Calculating that time requires probabilities for leaving one state and entering another. Start with a Hamiltonian $H_0$ whose eigenstates $\lvert a\rangle$ and energies $E_a$ are known; for crystal electrons, the perfect periodic lattice is already included in $H_0$. Let $U$ be a weak, static perturbation, such as an impurity potential, switched on at $t=0$ for the calculation. Define the **matrix element** $M_{ba}=\langle b\lvert U\rvert a\rangle$, an energy that measures how the perturbation couples two states.
+The band explains why the current in B starts to rise more slowly. What determines how long it takes to settle? Think of an electron moving to the right. A slight deflection leaves most of its rightward velocity intact. A reversal changes the sign of its contribution to the current. To calculate $\tau$ we need both **how often each transition occurs** and **how much it changes the current**. First, the rate.
+
+Start with a Hamiltonian $H_0$ whose eigenstates $\lvert a\rangle$ and energies $E_a$ are known; for crystal electrons, the perfect periodic lattice is already included in $H_0$. Let $U$ be a weak, static perturbation, such as an impurity potential, switched on at $t=0$ for the calculation. Define the **matrix element** $M_{ba}=\langle b\lvert U\rvert a\rangle$, an energy that measures how the perturbation couples two states.
 
 A state initially equal to one eigenstate of $H_0$ need not remain in that state after $U$ is added: it is generally not an eigenstate of the full Hamiltonian. Amplitudes for other $H_0$ states can then develop. Thus a static impurity can scatter an incoming electron without the impurity potential itself oscillating in time. The exact evolution is still coherent Schrödinger evolution. A transition rate requires further averaging; it is not an extra rule that every encounter instantly resets the wavefunction.
 
@@ -982,8 +1017,8 @@ The known evolution under $H_0$ is written as explicit phase factors; the remain
 For a distinct final state $b\ne a$, first-order time-dependent perturbation theory gives the interaction-picture coefficient
 
 $$
-c_b^{(1)}(t)=-\frac{i}{\hbar}\int_0^t
-M_{ba}e^{i(E_b-E_a)t'/\hbar}\,dt'.
+c_b^{(1)}(t)=-\frac{iM_{ba}}{\hbar}\!\int_0^t
+e^{i(E_b-E_a)t'/\hbar}dt'.
 \tag{29}
 $$
 
@@ -1045,6 +1080,8 @@ The finite-time peak has an energy width of order $\hbar/t$. Let $W_{\rm smooth}
 <figcaption markdown="span">Figure 11. The coupling is fixed at $1\,\mathrm{meV}$ and the reference time is $t_0=25\,\mathrm{fs}$. (a) The two times give different peak heights and widths; the probability at exact resonance grows quadratically. (b) $\mathrm{Area}=\int_{-\infty}^{\infty}(P/P_{\rm ref})\,d\delta$ includes the tails outside the window in (a); it is a dimensionless kernel area, not the total transition probability. The plotted ratio $\mathrm{Area}/(2\pi)=t/t_0$ grows linearly. Summing over a smooth, broad final-state continuum turns the corresponding energy integral into a total transition probability. The plotted single-state probabilities remain small, as required for the first-order amplitude used here.</figcaption>
 </figure>
 
+Select **Double 25 fs to 50 fs**. At resonance the peak becomes four times as high, but the full energy integral only doubles. Its units are meV, not probability. Multiplying by the number of accessible states per meV gives a probability when that density is effectively constant over the peak.
+
 {% include interactive/article-lab.html id="drude-transition" %}
 
 <details markdown="1">
@@ -1054,7 +1091,7 @@ Suppose the coupling $M$ and the total final-state density $D_f$ are nearly cons
 
 $$
 \begin{aligned}
-P_{\rm sum}(t)&\simeq\int_{-\infty}^{\infty}
+&P_{\rm sum}(t)\simeq\int_{-\infty}^{\infty}
 D_f\,P_{a\to b}^{(1)}(t)\,d\Delta E\\
 &=\frac{2\lvert M\rvert^2D_f t}{\hbar}
 \int_{-\infty}^{\infty}\operatorname{sinc}^2y\,dy\\
@@ -1183,7 +1220,9 @@ Keep the three-dimensional isotropic parabolic envelope model and the weak, inde
 $$
 \begin{aligned}
 &\Gamma_q(\mathbf k)=\frac{1}{\tau_q}\\
-&=\frac{2\pi n_i}{\hbar}\int\frac{d^3k'}{(2\pi)^3}\lvert\widetilde U(\mathbf k'-\mathbf k)\rvert^2\delta(\epsilon_{\mathbf k'}-\epsilon_{\mathbf k}).
+&=\frac{2\pi n_i}{\hbar}\int\frac{d^3k'}{(2\pi)^3}
+\lvert\widetilde U(\mathbf k'-\mathbf k)\rvert^2\\
+&\quad{}\times\delta(\epsilon_{\mathbf k'}-\epsilon_{\mathbf k}).
 \end{aligned}
 \tag{35}
 $$
@@ -1241,12 +1280,13 @@ The Born approximation needs a sufficiently weak scattering potential in the rel
 
 The total rate counts every scattering event once, whether it causes a slight deflection or a reversal. They do not remove the same amount of current: a slight deflection preserves almost all the original velocity component, whereas a reversal changes its sign. To calculate current relaxation, the event rate must therefore retain information about the outgoing direction.
 
-Suppose the dispersion is isotropic and elastic scattering at one energy depends only on the deflection angle $\theta$ between initial and final directions. On the energy shell used here, elastic scattering changes direction but not speed. The isotropic model treats equivalent incoming directions by the same angular rule. Direction alone then describes the remaining change. A hat marks a unit direction, $\widehat{\mathbf k}=\mathbf k/\lvert\mathbf k\rvert$. Define $w(\theta)=n_iv\,d\sigma_{\rm sc}/d\Omega$, a rate per solid angle. Scattering removes electrons from a chosen direction and brings electrons in from other directions. The angularly uniform equilibrium part cancels between these gain and loss terms, leaving the linearized angular collision operator
+Take one spherical energy shell of the isotropic parabolic band from Section 13. Assume elastic scattering depends only on the deflection angle $\theta$ between initial and final directions. On the energy shell used here, elastic scattering changes direction but not speed. The isotropic model treats equivalent incoming directions by the same angular rule. Direction alone then describes the remaining change. A hat marks a unit direction, $\widehat{\mathbf k}=\mathbf k/\lvert\mathbf k\rvert$. Define $w(\theta)=n_iv\,d\sigma_{\rm sc}/d\Omega$, a rate per solid angle. Scattering removes electrons from a chosen direction and brings electrons in from other directions. The angularly uniform equilibrium part cancels between these gain and loss terms, leaving the linearized angular collision operator
 
 $$
-C[\delta f](\widehat{\mathbf k})
-=\int d\Omega'\,w(\theta)
-\left[\delta f(\widehat{\mathbf k}')-\delta f(\widehat{\mathbf k})\right].
+\begin{aligned}
+&C[\delta f](\widehat{\mathbf k})=\int d\Omega'\,w(\theta)\\
+&\quad{}\times\left[\delta f(\widehat{\mathbf k}')-\delta f(\widehat{\mathbf k})\right].
+\end{aligned}
 \tag{39}
 $$
 
@@ -1262,7 +1302,7 @@ $$
 \tag{40}
 $$
 
-The factor $1-\cos\theta$ is the fractional loss of the velocity component along its original direction. A tiny deflection produces little loss; an isotropic outgoing direction gives mean loss one; exact reversal gives loss two. For the cosine occupation pattern, the collision operator changes the amplitude but preserves the angular shape. That makes it an angular relaxation eigenmode, whose decay time is the transport time in the scalar conductivity. For elastic scattering in a single isotropic band, Eq. (40) applies even to a strongly angle-dependent rate $w(\theta)$, such as the forward-peaked screened Coulomb rate in Section 16. At fixed energy the rate must depend only on the angle between the wavevectors. This factor alone is generally insufficient for anisotropic bands, rates that depend on absolute directions, coupled bands or inelastic scattering. [Kim, Woo and Min, Eq. (1) and Sec. II][transport-time]
+The factor $1-\cos\theta$ is the fractional loss of the velocity component along its original direction. A tiny deflection produces little loss; an isotropic outgoing direction gives mean loss one; exact reversal gives loss two. For the cosine occupation pattern, the collision operator changes the amplitude but preserves the angular shape. That makes it an angular relaxation eigenmode, whose decay time is the transport time in the scalar conductivity. For elastic scattering on this single sphere, Eq. (40) applies even to a strongly angle-dependent rate $w(\theta)$, such as the forward-peaked screened Coulomb rate in Section 16. At fixed energy the rate must depend only on the angle between the wavevectors. This factor alone is generally insufficient for anisotropic bands, rates that depend on absolute directions, coupled bands or inelastic scattering. [Kim, Woo and Min, Eq. (1) and Sec. II][transport-time]
 
 Suppose all electrons initially travel to the right at the same speed. After one event, half continue straight and half reverse. Their mean velocity vanishes. In (40) the two weights are 0 and 2, averaging to 1. A right-angle deflection for every electron also gives weight 1. Different angular distributions can leave the same mean velocity component along the incident direction.
 
@@ -1275,6 +1315,8 @@ For example, if every event deflects by $10^\circ$ with random azimuth, the tran
 </picture>
 <figcaption markdown="span">Figure 14. Both wavevectors have magnitude $k$. The outgoing projection is $k\cos\theta$, so the lost forward component is $k-k_x^{\prime}=k(1-\cos\theta)$. The marked example uses $\theta=60^\circ$. Multiplying the wavevector-component loss by $\hbar$ gives the momentum-component loss.</figcaption>
 </figure>
+
+Keep the reference rate fixed and compare **Right angle: 90°** with **Reverse: 180°**. A right-angle turn removes the original velocity component. A reversal replaces it with its negative, so the current relaxes twice as fast at the same event rate.
 
 {% include interactive/article-lab.html id="drude-angle" %}
 
@@ -1392,6 +1434,8 @@ Here $\ell_{\rm tr}\simeq198.94\,\mathrm{nm}$ and $k\ell_{\rm tr}\simeq101.92$. 
 <figcaption markdown="span">Figure 15. (a) For fixed mass, impurity density and Born amplitude, more final states at higher kinetic energy give a larger scattering rate. (b) The speed increases by the same factor, so the distance traveled in one relaxation time stays constant. The markers identify the same reference energy in both panels.</figcaption>
 </figure>
 
+Compare **Double impurity density** and **Halve the amplitude** separately with **Article reference**. Twice as many impurities double the rate. Halving the amplitude cuts the rate to one quarter because the golden rule uses its square. At fixed speed the mean free path changes in the opposite direction.
+
 {% include interactive/article-lab.html id="drude-impurity" %}
 
 For a local diffusive resistor, the sample should be large compared with the relevant mean free path, and the field should not strongly distort the distribution over that path. A large $k\ell$ means the electron typically travels much farther than the microscopic phase scale $1/k$ before its direction relaxes; this is consistent with weak disorder. It does not by itself justify the Born approximation for an individual defect, which requires information about the potential's range and strength.
@@ -1424,10 +1468,12 @@ $$
 The dimensionless ratio is the square of the largest elastic wavevector transfer divided by the screening wavevector. When the screening wavevector is large compared with the whole available transfer range, the Fourier denominator is nearly constant; otherwise its angular dependence matters. When $q_s\ll k$, the matrix element is strongly concentrated near $\theta=0$. Many events can broaden a momentum state while barely relaxing the current. To evaluate the two rates, set $z=1-\cos\theta$ and $C_U=Ze^2/\varepsilon$. Azimuthal integration gives
 
 $$
-\begin{pmatrix}\Gamma_q\\\Gamma_{\rm tr}\end{pmatrix}
-=\frac{n_im^{\ast}kC_U^2}{2\pi\hbar^3}
-\int_0^2\frac{1}{(q_s^2+2k^2z)^2}
+\begin{aligned}
+&\begin{pmatrix}\Gamma_q\\\Gamma_{\rm tr}\end{pmatrix}
+=\frac{n_im^{\ast}kC_U^2}{2\pi\hbar^3}\\
+&\quad{}\times\int_0^2\frac{1}{(q_s^2+2k^2z)^2}
 \begin{pmatrix}1\\z\end{pmatrix}dz.
+\end{aligned}
 \tag{49}
 $$
 
@@ -1485,7 +1531,7 @@ for shape in (0.01, 4.0, 100.0):
 
 {% include interactive/article-lab.html id="drude-scattering" %}
 
-Compare isotropic scattering, increasingly forward-focused scattering and the separate two-direction reversal model. The lab holds the total event rate fixed while changing the angular distribution. In a physical screening sweep at fixed $n_i,Z,k$, both the total rate and its angular shape would change according to Eq. (50).
+Choose **3D isotropic benchmark**, then **3D screened kernel** and increase the shape parameter. The blue curve shows how often each angle occurs. The gold curve weights those events by how much directed motion they remove. As scattering concentrates near the forward direction, the blue area stays at one while the gold area shrinks. The total event rate is fixed here. In a physical screening sweep at fixed $n_i,Z,k$, both the rate and the angular distribution change according to Eq. (50).
 
 <details markdown="1">
 <summary>Where does the screening wavevector come from?</summary>
@@ -1576,9 +1622,10 @@ Absorption removes one phonon and increases electron energy. Emission adds one p
 The momentum change in Eq. (54) also restricts which phonon wavevectors can participate. For a parabolic band, expand $\lvert\mathbf k\pm\mathbf q\rvert^2=k^2+q^2\pm2kq\cos\alpha$, where $\alpha$ is the angle between the initial electron wavevector and the phonon wavevector. Equating the energy gained or lost to $\hbar v_sq$, with electron speed $v=\hbar k/m^{\ast}$, gives
 
 $$
-\cos\alpha_{\rm abs}=\frac{v_s}{v}-\frac{q}{2k},
-\qquad
-\cos\alpha_{\rm em}=\frac{v_s}{v}+\frac{q}{2k}.
+\begin{aligned}
+\cos\alpha_{\rm abs}&=\frac{v_s}{v}-\frac{q}{2k},\\
+\cos\alpha_{\rm em}&=\frac{v_s}{v}+\frac{q}{2k}.
+\end{aligned}
 $$
 
 For a given $k$ and $q$, the required cosine must be between −1 and 1. Having enough energy to create a phonon is therefore not sufficient: there must also be a final electron wavevector that satisfies conservation. [MIT 6.730, electron-phonon scattering][mit-solid]
@@ -1617,7 +1664,11 @@ Because the resulting angular kernel is constant, its transport and single-parti
 <figcaption markdown="span">Figure 17. (a) Differentiating the classical displacement gives strain, so displacement maxima and band-edge-shift maxima occur at different positions. This is a mode shape, not the average displacement of a state with a definite phonon number. (b) Absorption and emission use different Bose occupation factors. The dashed high-occupation approximation works when $\hbar\omega_q/(k_BT)$ is small; it does not, by itself, justify treating the electron transition as quasielastic.</figcaption>
 </figure>
 
-Compare the two plots using **Energy left, but emission forbidden**. The phonon occupation is large and the electron would still have positive kinetic energy after emission, yet the emission marker lies on a dashed segment. At that wavevector there is no direction the electron could scatter into while conserving both energy and momentum. Raising the electron energy extends the solid emission segment; raising only the temperature does not move that boundary.
+The activity below returns to the energy and momentum conditions **before** the quasielastic approximation. At all slider settings the electron is faster than sound, $v>v_s$. As $q$ increases, the absorption cosine falls to −1 at $q=2k(1+v_s/v)$. The emission cosine reaches +1 sooner, at $q=2k(1-v_s/v)$. These are the ends of the two solid intervals.
+
+Select **Energy left, but emission forbidden**. At $q=0.20\,\mathrm{nm}^{-1}$, a 2 meV electron could give up 0.658 meV and still have 1.342 meV left. But emission would require a cosine of 1.060. No angle satisfies that condition.
+
+Select **Same q, 3 meV electron** to change only the electron energy. The emission limit increases from 0.188 to 0.234 nm⁻¹, so emission is now possible. Changing only the temperature alters the phonon occupation but leaves both intervals unchanged.
 
 {% include interactive/article-lab.html id="drude-phonon" %}
 
@@ -1671,7 +1722,8 @@ For an isotropic three-dimensional parabolic band, let $D(K)=g_sD_1(K)$ be the t
 $$
 \begin{aligned}
 n&=\int_0^\infty D(K)f_0(K)\,dK,\\
-\sigma_0&=\frac{e^2}{3}\int_0^\infty D(K)v^2(K)\tau_{\rm tr}(K)
+\sigma_0&=\frac{e^2}{3}\int_0^\infty D(K)v^2(K)\\
+&\quad{}\times\tau_{\rm tr}(K)
 \left(-\frac{\partial f_0}{\partial K}\right)dK,\\
 \mu&=\frac{\sigma_0}{en}=\frac{e\tau_{\rm eff}}{m^{\ast}}.
 \end{aligned}
@@ -1693,8 +1745,8 @@ The endpoint terms vanish. Substituting this relation and the density in Eq. (57
 
 $$
 \tau_{\rm eff}=
-\frac{\displaystyle\int_0^\infty K^{3/2}\tau_{\rm tr}(K)e^{-K/(k_BT)}\,dK}
-{\displaystyle\int_0^\infty K^{3/2}e^{-K/(k_BT)}\,dK}.
+\frac{\displaystyle\int_0^\infty\!K^{3/2}\tau_{\rm tr}(K)e^{-K/(k_BT)}dK}
+{\displaystyle\int_0^\infty\!K^{3/2}e^{-K/(k_BT)}dK}.
 $$
 
 The same weight in numerator and denominator ensures that a constant $\tau$ is unchanged. A particle-number average would instead use $K^{1/2}e^{-K/(k_BT)}$, omitting the extra velocity-squared factor. If $\tau_{\rm tr}(K)=\tau_{\rm ref}(K/K_{\rm ref})^r$, the reference quantities specify the time at a chosen positive energy, and the power describes its energy dependence. Substitute $y=K/(k_BT)$ into both integrals to obtain
@@ -1890,7 +1942,9 @@ print("Charge snapshot a,a' at Omega=1.2,s=1:", density_mode(1.0, 1.2))
 
 {% include interactive/article-lab.html id="drude-charge" %}
 
-Cross $\Omega=0.5$ and compare monotone relaxation with overshoot. The activity fixes $\tau=100\,\mathrm{fs}$, $m^{\ast}=0.2m_0$, $\varepsilon_b=11.7$ and $L_{\rm cell}=10\,\mu\mathrm m$. Changing $\Omega$ changes $n_0$ through $\omega_p^2=n_0e^2/(\varepsilon m^{\ast})$; the initial modulation amplitude stays at 0.05% of that density. Density, electric field and current appear on separate fixed physical axes. At the initial instant the field can be finite while the current is zero.
+Compare $\Omega=0.2$, $\Omega=0.5$ and $\Omega=1.2$ in the first plot. Dividing each density amplitude by its own initial value lets all three start at one. A zero crossing means the positions that initially had excess electrons now have a deficit immediately after the crossing. Only the last of these three examples crosses zero. Just above the threshold the first undershoot can be too small to see.
+
+The activity fixes $\tau=100\,\mathrm{fs}$, $m^{\ast}=0.2m_0$, $\varepsilon_b=11.7$ and $L_{\rm cell}=10\,\mu\mathrm m$. Changing $\Omega$ changes $n_0$ through $\omega_p^2=n_0e^2/(\varepsilon m^{\ast})$; the initial modulation amplitude stays at 0.05% of that density. Density, electric field and current appear on separate fixed physical axes. At the initial instant the field can be finite while the current is zero.
 
 At fixed wavelength, lowering the density also lowers $\omega_p$, so the pressure correction is largest at the lowest density. At 300 K the one-component thermal speed $v_{\rm th}=\sqrt{k_BT/m^{\ast}}$ is about $1.51\times10^5\,\mathrm{m/s}$. The ratio $qv_{\rm th}/\omega_p$ is about 0.095 at $\Omega=0.1$ and 0.0095 at $\Omega=1$. In an isothermal ideal gas the pressure restoring force relative to the Coulomb force is the square of this ratio, below 1% across the slider.
 
@@ -1961,7 +2015,7 @@ For the periodic bulk mode with zero spatial-mean electric field, let $\delta n(
 <details markdown="1">
 <summary>Answer</summary>
 
-The field is negative. Initially $J=0$, but $\partial_tJ=(n_0e^2/m^{\ast})E<0$. Electrons begin moving toward positive $x$, so conventional current begins toward negative $x$. Globally $\partial_t\rho+\partial_xJ=0$ holds; no charge disappears. The initial density derivative is zero, while its second time derivative begins restoring the density toward uniformity.
+The field points left. Initially $J=0$, but $\partial_tJ=(n_0e^2/m^{\ast})E<0$. The electrons start drifting toward positive $x$, so conventional current builds up in the opposite direction. Initially the current is zero **everywhere**. Its spatial derivative therefore vanishes, and $\partial_t\rho+\partial_xJ=0$ gives zero initial density derivative. A nonzero time derivative of current does not contradict continuity.
 
 </details>
 
@@ -2023,7 +2077,9 @@ The starter and reference have different names. Running the notebook does not si
 
 </details>
 
-The resistor law combines distinct physical calculations. Poisson and boundary data determine the field; continuity constrains accumulation and flux; the carrier dispersion sets the semiclassical velocity and its response to an applied force. Microscopic transition matrix elements and final-state counting give scattering rates, while angular weighting determines the transport time. A neutral bulk can still have a driving field, and a total scattering rate does not by itself specify how quickly current is lost. Mobility and conductivity combine those ingredients under the stated low-field assumptions. A change in any of those ingredients can require more than changing one number in $ne^2\tau/m^{\ast}$.
+Both wires carry 14.09 nA in steady state. Yet after 100 fs, A carries 8.91 nA and B only 5.54 nA. In this model, knowing the field, carrier density and cross section lets us infer the effective mass from the initial slope. The time to reach 63.2% of the final current gives the transport time. A DC measurement alone gives only their ratio through the conductivity $ne^2\tau/m^{\ast}$.
+
+If confinement splits the electron states into subbands and scattering redistributes electrons between them, [MS-BTE]({{ site.baseurl }}/posts/Multi-Subband-Boltzmann-Transport-From-Scratch/) tracks those occupations separately. If the current depends on tunneling and interference between contacts, [NEGF]({{ site.baseurl }}/posts/From-Closed-to-Open-Quantum-Transport-with-NEGF/) can retain the wave information absent from this drift equation.
 
 ## References and further implementations
 {: id="drude-references" }

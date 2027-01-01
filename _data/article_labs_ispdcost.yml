@@ -1,0 +1,29 @@
+ispd-hold-budget:
+  bundle: ispdcost
+  stylesheet: /assets/css/article-labs-ispdcost.css
+  title:
+    en: "How would you split 100 ps across 50 endpoints?"
+    ko: "Endpoint 50곳에 100 ps를 어떻게 나눠 줄까?"
+  note:
+    en: "Assume one scene of weight 1/3, 50 endpoints at −12 ps and no other failures. The sum of the hold slack gains is fixed at 100 ps. This is an arithmetic comparison: a real edit may affect several paths and may change setup. For WNS and TNS, divide the excess deficit by the allowance plus 0.001 ps. The allowances are 10 and 1,000 ps respectively. Add both ratios and divide by three."
+    ko: "가중치가 1/3인 scene에서 50곳의 hold slack이 모두 −12 ps이고 나머지는 hold를 만족한다고 가정합니다. Slack이 늘어난 양을 다 합치면 100 ps가 되도록 정했습니다. 실제 회로에서는 한 곳만 수정해도 여러 경로에 영향이 갈 수 있고 setup도 달라질 수 있습니다. WNS와 TNS의 감점 기준은 각각 10 ps와 1,000 ps입니다. 두 항목 모두 기준을 초과한 양을 해당 기준값에 0.001 ps를 더한 값으로 나눕니다. 두 결과를 더한 뒤 3으로 나누면 이 scene의 감점이 나옵니다."
+
+ispd-edit-rank:
+  bundle: ispdcost
+  stylesheet: /assets/css/article-labs-ispdcost.css
+  title:
+    en: "When does fixing D1 beat improving all three endpoints?"
+    ko: "D1만 고치는 편이 더 유리할 때는?"
+  note:
+    en: "A and B each start from the original slacks. D1 starts at −40 ps and D3 at −5 ps. Only D2 varies. Count only negative slack when computing WNS and TNS. Divide each gain by the magnitude of its original metric, add the two ratios and apply the scene weight of 1/3. As in the hand calculation, omit the small epsilon and hold all other score terms fixed."
+    ko: "A와 B는 각각 원래 회로에 따로 적용합니다. D1의 초기 slack은 −40 ps, D3는 −5 ps로 고정하고 D2만 바꿉니다. WNS와 TNS를 구할 때는 음수인 slack만 반영합니다. WNS와 TNS가 각각 얼마나 개선됐는지 구한 다음, 각 값을 수정 전 WNS와 TNS의 절댓값으로 나눕니다. 두 비율을 더하고 scene 가중치 1/3을 곱합니다. 본문의 계산처럼 작은 상수 ε는 생략하고 다른 점수 항목은 그대로 둡니다."
+
+ispd-runtime:
+  bundle: ispdcost
+  stylesheet: /assets/css/article-labs-ispdcost.css
+  title:
+    en: "Is another timing update worth the time on AES?"
+    ko: "AES에서 timing update를 한 번 더 하면 이득일까?"
+  note:
+    en: "Use the published AES reference times in §6. The update count, time per update, extra routing time and total gain before runtime costs are hypothetical. Extra tool time equals count × seconds per update. Extra flow time includes the extra tool time and routing time. Subtract 0.05 × (Δtool / 83.357 + Δflow / 255.5233) from the assumed ΔQ₀. The break-even value gives the extra tool time at which ΔQ reaches zero for the selected routing time."
+    ko: "§6의 AES 기준 시간을 사용합니다. Timing update 횟수와 소요 시간, 추가 routing 시간, 시간에 따른 감점을 빼기 전의 점수 차이 ΔQ₀는 가정한 값입니다. 횟수에 한 번당 소요 시간을 곱하면 tool 실행 시간이 얼마나 늘었는지 알 수 있습니다. 여기에 추가 routing 시간을 더하면 flow 시간의 증가분이 됩니다. ΔQ₀에서 0.05 × (Δtool / 83.357 + Δflow / 255.5233)을 뺀 값이 ΔQ입니다. 손익분기점은 추가 routing 시간을 그대로 뒀을 때 ΔQ가 0이 되는 추가 tool 시간입니다."

@@ -74,10 +74,10 @@ def local_flow():
     f.path("M49 167V348", GRID, 2)
     for i, (name, contents) in enumerate(
         [
-            ("inspect_reference.py", "Read public CSVs"),
-            ("ISPD27-Contest/", "Inputs + evaluator"),
-            ("solution/", "setup.sh + run.sh"),
-            ("runs/session.*/", "New results"),
+            ("inspect_reference.py", ("Optional CSV check",)),
+            ("ISPD27-Contest/", ("Inputs + evaluator",)),
+            ("solution/", ("Empty at first", "Later: optimizer + run.sh")),
+            ("runs/session.*/", ("New results",)),
         ]
     ):
         y = 192 + 52 * i
@@ -87,11 +87,12 @@ def local_flow():
         else:
             _folder(f, 77, y - 10)
         f.text(117, y + 6, name, 17, INK, weight=570)
-        f.text(317, y + 6, contents, 17, MUTED)
+        for j, line in enumerate(contents):
+            f.text(304, y + 6 + 20 * j - 10 * (len(contents) - 1), line, 17, MUTED)
         if i < 3:
             f.line(117, y + 26, 503, y + 26, GRID, 1)
     f.path("M92 363v20q0 8 8 8h9", GRID, 1.8)
-    f.text(117, 397, "input/summary.csv - input/final_timing/", 17, BLUE)
+    f.text(117, 397, "input/summary.csv, input/final_timing/", 17, BLUE)
     f.save()
 
 
@@ -210,29 +211,35 @@ def policy():
 
 
 def delivery():
-    f = Fig("delivery", 457, "SUBMISSION", "Keep the exact archive you tested")
-    f.rect(16, 86, 508, 355)
-    _folder(f, 43, 109)
-    f.text(87, 127, "TeamID_solution.zip", 21, BLUE, weight=660)
-    f.path("M57 135v14q0 8 8 8H432", GRID, 1.8)
-    for x, t in [(110, "setup.sh"), (270, "run.sh"), (432, "Code + data")]:
-        f.line(x, 157, x, 166, GRID, 1.8)
-        _mid(f, x, 189, t, INK, 17, 570)
-    f.arrow(270, 201, 270, 223, BLUE)
-    _mid(f, 270, 250, "Rehearse in a clean environment", INK, 20, 625)
-    _mid(f, 270, 277, "Install once, run, verify both outputs", MUTED, 17)
-    f.path("M270 292V307M148 307H392", TEAL, 1.8)
-    for x, task, detail in [
-        (148, "Upload ZIP", "Submission link"),
-        (392, "Email checksum", "cksum on this ZIP"),
-    ]:
-        f.arrow(x, 307, x, 328, TEAL)
-        _mid(f, x, 392, task, TEAL, 19, 655)
-        _mid(f, x, 419, detail, INK, 17)
-    f.arrow(148, 360, 148, 340, TEAL, 2.1)
-    f.path("M133 355v10h30v-10", TEAL, 2)
-    f.rect(376, 342, 32, 23, MINT, TEAL, 2, 1.8)
-    f.path("M376 343l16 12 16-12", TEAL, 1.8)
+    f = Fig("delivery", 462, "SUBMISSION", "Test and submit the same SIF")
+    f.rect(16, 86, 508, 360)
+    _file(f, 114, 104)
+    _mid(f, 287, 125, "One SIF image (≤ 64 GiB)", BLUE, 21, 660)
+    # The evaluation outputs do not feed either submission step.
+    f.path("M270 139V152 M147 152H393", BLUE, 2)
+    for x in (147, 393):
+        f.arrow(x, 152, x, 174, BLUE, 2)
+    f.line(270, 180, 270, 427, GRID, 1.1)
+    _mid(f, 147, 200, "Run offline", INK, 20, 660)
+    _mid(f, 147, 231, "/opt/run.sh", BLUE, 19, 650)
+    for i, flag in enumerate(("--design", "--platform", "--output")):
+        y = 261 + 25 * i
+        f.path(f"M92 {y - 20}V{y - 5}H104", GRID, 1.9)
+        f.text(114, y, flag, 18, INK, weight=550)
+    f.arrow(147, 323, 147, 349, BLUE, 2)
+    for y, name in ((379, "output.def"), (416, "output.v")):
+        _file(f, 78, y - 20)
+        f.text(115, y, name, 18, INK, weight=600)
+    _mid(f, 393, 200, "Submit", INK, 20, 660)
+    f.arrow(393, 244, 393, 216, TEAL, 2.3)
+    f.path("M377 239v10h32v-10", TEAL, 2)
+    _mid(f, 393, 277, "Upload the SIF", TEAL, 19, 660)
+    _mid(f, 393, 302, "Team HTTPS link", MUTED, 17)
+    f.line(305, 319, 481, 319, GRID, 1.1)
+    f.rect(377, 336, 32, 23, MINT, TEAL, 2, 1.8)
+    f.path("M377 337l16 12 16-12", TEAL, 1.8)
+    _mid(f, 393, 389, "Email its SHA-512", TEAL, 19, 660)
+    _mid(f, 393, 415, "Hash the same file", MUTED, 17)
     f.save()
 
 

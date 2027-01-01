@@ -1,0 +1,29 @@
+ispd-buffer:
+  bundle: ispdcell
+  stylesheet: /assets/css/article-labs-ispdcell.css
+  title:
+    en: "Where would you put one buffer?"
+    ko: "Buffer를 어디에 넣으면 좋을까?"
+  note:
+    en: "W is the wire’s own delay before insertion. If the buffer is a fraction p of the way from the driver to the load, the two wire delays are Wp² and W(1 − p)². Add a fixed cost for the buffer and the change in loading. In a real layout this cost can depend on position and drive strength. The drawing shows fractions of each wire’s length."
+    ko: "Buffer를 넣기 전 배선 자체의 delay를 W라고 합니다. Driver에서 배선 전체 길이의 p만큼 떨어진 곳에 buffer를 넣으면 두 구간의 wire delay는 각각 Wp², W(1 − p)²입니다. 여기에 buffer 자체와 load 변화로 인한 추가 delay를 더합니다. 여기서는 이 값을 고정하지만 실제로는 위치와 drive strength에 따라 달라질 수 있습니다. 그림의 가로축은 배선 전체 길이에 대한 비율입니다."
+
+ispd-corners:
+  bundle: ispdcell
+  stylesheet: /assets/css/article-labs-ispdcell.css
+  title:
+    en: "Will a faster NAND help F/D meet hold?"
+    ko: "NAND를 더 빠른 cell로 바꾸면 F/D의 hold slack은 어떻게 될까?"
+  note:
+    en: "Assume that the path in Figure 19A includes the NAND from Section 4. Hold B high and let A fall. At 15 ps input slew and 4.32 fF load the rounded RVT to LVT savings are 2.12 ps at BC and 5.34 ps at WC. The 3.50 ps saving at TC is an assumption. Keep all other delays fixed. Each edge marks the arrival time, not the signal’s slew. Apply the same hold boundary to all three corners."
+    ko: "그림 19A의 경로에 4절의 NAND가 있다고 가정합니다. B는 1로 유지하고 A는 1에서 0으로 바꿉니다. Input slew가 15 ps이고 load가 4.32 fF일 때 RVT를 LVT로 바꾸면 delay가 BC에서 약 2.12 ps, WC에서 약 5.34 ps 줄어듭니다. TC에서는 3.50 ps 줄어든다고 가정했습니다. 다른 delay는 그대로 둡니다. 파형에서 수직선은 신호가 도착한 시각을 나타내며, slew는 표시하지 않았습니다. 세 corner에 같은 hold 기준 시각을 적용합니다."
+
+ispd-vt-trial:
+  bundle: ispdcell
+  stylesheet: /assets/css/article-labs-ispdcell.css
+  title:
+    en: "Does a new hold violation force a rollback?"
+    ko: "Hold violation이 하나 더 생기면 교체를 취소해야 할까?"
+  note:
+    en: "Use the rounded delay savings from Section 4 and hold the other increments fixed. S and H are distinct endpoints. Only negative slack at H adds to the BC hold shortfall. The other BC hold endpoints have a worst slack of −8 ps. The provisional scoring limits are 10 ps for the largest shortfall and 1,000 ps for the sum. The trial rule here rejects any increase in the hold penalty. Passing this check alone does not settle the full score."
+    ko: "4절에서 반올림한 delay 차이를 사용하고 나머지 delay는 고정합니다. S와 H는 서로 다른 endpoint입니다. H의 BC hold slack이 음수일 때만 BC hold TNS에 더합니다. H를 제외한 나머지 endpoint 중 BC hold slack이 가장 작은 곳은 −8 ps입니다. 잠정 채점 기준에서 허용하는 hold 부족분은 한 곳에서 최대 10 ps, 전체 합계로는 1,000 ps입니다. 이 실험에서는 hold penalty가 조금이라도 늘면 교체를 취소합니다. 이 조건을 통과해도 전체 점수가 오른다는 보장은 없습니다."

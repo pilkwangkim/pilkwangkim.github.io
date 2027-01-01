@@ -58,7 +58,7 @@ def _dash(value):
 
 
 class Fig:
-    def __init__(self, slug, height, category, heading):
+    def __init__(self, slug, height, category, heading, *, numbered=True):
         self.slug = slug
         self.parts = [
             f'<svg xmlns="http://www.w3.org/2000/svg" width="540" height="{height}" '
@@ -67,10 +67,14 @@ class Fig:
             f"<title>{escape(heading)}</title>",
         ]
         self.rect(0.6, 0.6, 538.8, height - 1.2, PALE, "#dce5eb", 10, 1.2)
-        self.text(23, 34, figure_label(slug), 18, TEAL, weight=700)
-        divider = 68 if len(figure_label(slug)) > 2 else 58
-        self.line(divider, 20, divider, 35, "#aebfc8", 1.4)
-        self.text(divider + 14, 33, category, 15, MUTED, weight=620, tracking=0.85)
+        category_x = 23
+        if numbered:
+            number = figure_label(slug)
+            self.text(23, 34, number, 18, TEAL, weight=700)
+            divider = 68 if len(number) > 2 else 58
+            self.line(divider, 20, divider, 35, "#aebfc8", 1.4)
+            category_x = divider + 14
+        self.text(category_x, 33, category, 15, MUTED, weight=620, tracking=0.85)
         self.text(22, 67, heading, 24, INK, weight=680, tracking=-0.65)
 
     def raw(self, svg):

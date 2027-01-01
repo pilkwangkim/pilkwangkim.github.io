@@ -69,8 +69,8 @@
   }
   function symmetricTransmission(modes, length, beta, gamma, cells) {
     if (!integer(modes, 1, 2) || !inRange(length, 1, 1000) || !inRange(beta, 0, .1) || !inRange(gamma, 0, .1) || !integer(cells, 2, 36)) throw new Error('Invalid symmetric transmission benchmark.');
-    // Equal mode occupations reduce the chosen graph to independent copies
-    // of one pair with alpha=beta+(modes-1)*gamma/2. No current ratio is used.
+    // Summing each direction over all modes cancels same-direction transfers.
+    // This also checks total flux for unequal inflows. No current ratio is used.
     const alpha = beta + (modes - 1) * gamma / 2, dx = length / cells;
     const continuum = 1 / (1 + alpha * length);
     const grid = (1 + alpha * dx) / (1 + alpha * length + alpha * dx);
@@ -211,18 +211,61 @@
     ctx.onChange(render);
     modelLink(ctx, 'msbte-confinement', () => ({ width: Number(width.value), level: Number(level.value) }), s => inRange(s.width, 6, 20) && Number.isInteger(2 * s.width) && integer(s.level, 0, 2), s => { width.value = String(s.width); level.value = String(s.level); }, render);
   });
+  labs.register('msbte-inflow', ctx => {
+    setup(ctx);
+    const probe = numberControl(ctx, 'Probe energy (meV)', '선택한 에너지 (meV)', 60, 140, 5, 130);
+    const muL = numberControl(ctx, 'Left μL (meV)', '왼쪽 μL (meV)', 50, 200, 5, 150);
+    const muR = numberControl(ctx, 'Right μR (meV)', '오른쪽 μR (meV)', 50, 200, 5, 100);
+    ctx.button('Equal reservoirs', '두 reservoir를 같게', () => { muR.value = muL.value; render(); });
+    ctx.button('Reverse the contacts', '양쪽 contact 바꾸기', () => { [muL.value, muR.value] = [muR.value, muL.value]; render(); });
+    const left = ctx.metric('Right movers fL', '오른쪽으로 fL');
+    const right = ctx.metric('Left movers fR', '왼쪽으로 fR');
+    const difference = ctx.metric('fL − fR', 'fL − fR');
+    const modes = subbands(10, 8, .19, 2);
+    function render() {
+      const e = Number(probe.value), l = Number(muL.value), r = Number(muR.value);
+      const a = fermi(e, l, 300), b = fermi(e, r, 300);
+      left.textContent = a.toFixed(4); right.textContent = b.toFixed(4);
+      difference.textContent = (a - b).toFixed(4);
+      ctx.view.replaceChildren(
+        ctx.plot({ x: [0, 260], y: [0, 1], xTicks: [0, 65, 130, 195, 260],
+          title: ctx.text('Read each reservoir at the same energy', '같은 에너지에서 두 reservoir의 occupation 비교'),
+          xLabel: 'Energy (meV)', yLabel: 'Occupation f',
+          series: [
+            { points: sampled(0, 260, 261, x => fermi(x, l, 300)), color: 'blue', label: 'L → f⁺' },
+            { points: sampled(0, 260, 261, x => fermi(x, r, 300)), color: 'gold', dash: true, label: 'R → f⁻' },
+            { points: [[e, 0], [e, 1]], color: 'muted', dash: true, label: 'E = ' + e + ' meV' }
+          ],
+          markers: [{ x: e, y: a, color: 'blue', label: 'fL = ' + a.toFixed(4) }, { x: e, y: b, color: 'gold', label: 'fR = ' + b.toFixed(4) }]
+        }),
+        e > modes[1].edge
+          ? paragraph(ctx, 'At ' + e + ' meV both modes propagate. Each receives the same two occupations: ' + a.toFixed(4) + ' from the left and ' + b.toFixed(4) + ' from the right.',
+            e + ' meV에서는 두 mode 모두 왼쪽에서 들어오는 state의 occupation이 ' + a.toFixed(4) + ', 오른쪽에서 들어오는 state의 occupation이 ' + b.toFixed(4) + '입니다.')
+          : paragraph(ctx, 'At ' + e + ' meV, only mode 1 propagates. Mode 2 requires E above its edge at about 110.09 meV.',
+            e + ' meV에서는 mode 1만 전류에 기여할 수 있습니다. Mode 2에서 진행하려면 에너지가 그 edge인 약 110.09 meV보다 높아야 합니다.'));
+      ctx.status.textContent = l === r
+        ? ctx.text('The curves overlap. Opposite flows cancel at every energy.', '두 곡선이 겹칩니다. 모든 에너지에서 두 방향의 전류가 서로 상쇄됩니다.')
+        : l > r ? ctx.text('fL > fR: net electron flow to the right.', 'fL > fR이므로 전자가 오른쪽으로 더 많이 이동합니다.')
+          : ctx.text('fL < fR: net electron flow to the left.', 'fL < fR이므로 전자가 왼쪽으로 더 많이 이동합니다.');
+    }
+    ctx.onChange(render);
+    modelLink(ctx, 'msbte-inflow', () => ({ energy: Number(probe.value), muL: Number(muL.value), muR: Number(muR.value) }),
+      s => inRange(s.energy, 60, 140) && s.energy % 5 === 0 && [s.muL, s.muR].every(v => inRange(v, 50, 200) && v % 5 === 0),
+      s => { probe.value = String(s.energy); muL.value = String(s.muL); muR.value = String(s.muR); }, render);
+  });
   labs.register('msbte-injection', ctx => {
     setup(ctx);
-    const muL = numberControl(ctx, 'Left chemical potential μL (meV)', '왼쪽 chemical potential μL (meV)', 50, 300, 5, 115), muR = numberControl(ctx, 'Right chemical potential μR (meV)', '오른쪽 chemical potential μR (meV)', 50, 300, 5, 95), temperature = numberControl(ctx, 'Temperature T (K)', '온도 T (K)', 50, 500, 25, 300);
-    const count = ctx.control('Subbands in current sum', '전류 합에 포함할 subband 수', { type: 'select', value: '8', options: [2, 4, 8].map(n => ({ value: String(n), en: String(n), ko: String(n) })) });
+    const muL = numberControl(ctx, 'Left chemical potential μL (meV)', '왼쪽 chemical potential μL (meV)', 50, 300, 5, 150), muR = numberControl(ctx, 'Right chemical potential μR (meV)', '오른쪽 chemical potential μR (meV)', 50, 300, 5, 100), temperature = numberControl(ctx, 'Temperature T (K)', '온도 T (K)', 50, 500, 25, 300);
+    const count = ctx.control('Subbands in current sum', '전류 합에 포함할 subband 수', { type: 'select', value: '3', options: [2, 3, 4, 8].map(n => ({ value: String(n), en: String(n), ko: String(n) })) });
     ctx.button('Populate higher modes', '높은 mode까지 채우기', () => { muL.value = '300'; muR.value = '80'; temperature.value = '100'; count.value = '8'; render(); });
     ctx.button('Equal reservoirs', '두 reservoir를 같게', () => { muR.value = muL.value; render(); });
     ctx.button('Reverse the contacts', '양쪽 contact 바꾸기', () => { [muL.value, muR.value] = [muR.value, muL.value]; render(); });
-    const electronCurrent = ctx.metric('Electron-flow current Ie (μA)', 'Electron-flow current Ie (μA)'), current = ctx.metric('Charge current Icharge = −Ie (μA)', 'Charge current Icharge = −Ie (μA)'), cutoff = ctx.metric('Change: 4 → 8 subbands (μA)', 'Subband 4개 → 8개 전류 차이 (μA)');
+    ctx.button('Three-mode example', '세 mode 예제', () => { muL.value = '150'; muR.value = '100'; temperature.value = '300'; count.value = '3'; render(); });
+    const electronCurrent = ctx.metric('Electron-flow current Ie (μA)', 'Electron-flow current Ie (μA)'), current = ctx.metric('Charge current Icharge = −Ie (μA)', 'Charge current Icharge = −Ie (μA)'), cutoff = ctx.metric('Gap to 8 modes (μA)', '8개 기준과의 차이 (μA)');
     function render() {
       const modes = subbands(10, 8, .19, 8), edges = modes.map(m => m.edge), l = Number(muL.value), r = Number(muR.value), t = Number(temperature.value), n = Number(count.value);
       const value = ballisticCurrent(edges.slice(0, n), l, r, t);
-      current.textContent = value.toFixed(5); electronCurrent.textContent = (-value).toFixed(5); cutoff.textContent = stableExp(Math.abs(ballisticCurrent(edges, l, r, t) - ballisticCurrent(edges.slice(0, 4), l, r, t)));
+      current.textContent = value.toFixed(5); electronCurrent.textContent = (-value).toFixed(5); cutoff.textContent = stableExp(Math.abs(ballisticCurrent(edges, l, r, t) - value));
       const cumulative = Array.from({ length: 8 }, (_, j) => [j + 1, -ballisticCurrent(edges.slice(0, j + 1), l, r, t)]);
       const series = [];
       modes.slice(0, 2).forEach((m, i) => {
@@ -236,12 +279,22 @@
       ctx.view.replaceChildren(ctx.plot({ x: [-1.3, 1.3], y: [0, 1], title: ctx.text('Ballistic occupation: first two subbands', 'Ballistic occupation: 첫 두 subband'), xLabel: 'Longitudinal k (nm⁻¹)', yLabel: 'Occupation f (0 to 1)', series }), ctx.plot({ x: [20, 480], y: [-.65, .65], yTicks: [-.6, -.3, 0, .3, .6], title: ctx.text('Which energies carry the retained current?', '어느 에너지의 전자가 전류에 기여할까?'), xLabel: 'Total energy E (meV)', yLabel: 'dIe/dE (μA/meV)', series: [{ points: spectrum(edges), color: 'muted', dash: true, label: ctx.text('Eight-mode reference', '8-mode 비교 기준') }, { points: spectrum(edges.slice(0, n)), color: 'blue', label: ctx.text(`${n} retained modes`, `계산에 포함한 mode ${n}개`) }] }), ctx.plot({ x: [.5, 8.5], y: [-70, 70], xTicks: [1, 2, 4, 6, 8], yTicks: [-60, -30, 0, 30, 60], title: ctx.text('Cumulative current from the retained subbands', '계산에 포함한 subband 수에 따른 누적 전류'), xLabel: ctx.text('Number of retained subbands', '전류 합에 포함한 subband 수'), yLabel: 'Electron-flow current Ie (μA)',
         bands: [{ x0: .5, x1: n + .5, color: 'blue' }],
         series: [{ points: cumulative, color: 'muted', dash: true, label: ctx.text('Cumulative current, up to 8', '누적 전류: 최대 8개') }, { points: cumulative.slice(0, n), color: 'blue', label: ctx.text('Included in the selected sum', '현재 계산에 포함한 전류') }, { points: [[n, -70], [n, 70]], color: 'gold', dash: true, label: ctx.text('Selected cutoff', '선택한 subband 수') }],
-        markers: [{ x: n, y: -value, color: 'blue', label: ctx.text('Selected current', '선택한 전류') }] }), paragraph(ctx, 'Uniform hard-wall wire: W=10 nm, H=8 nm, m*=0.19m₀, spin factor 2, one valley, no scattering and unit transmission. The occupation plot shows the first two subbands. The middle plot is dIe/dE=(G0/1000)M(E)[fL(E)−fR(E)] in μA/meV, where M(E) counts retained subbands with E>εn. Its signed area gives Ie. Removing modes therefore changes the actual current spectrum, not just the cutoff marker. The readout integrates energy to infinity analytically, beyond the displayed energy window. Ie=eΦ is positive for electron flow toward +x; Icharge=−Ie. Eight modes are a comparison cutoff, not an automatically converged full wire.', 'W=10 nm, H=8 nm, m*=0.19m₀인 균일한 hard-wall wire입니다. Spin factor는 2, valley는 하나이며 scattering이 없고 transmission은 1입니다. Occupation 그래프는 첫 두 subband를 보여 줍니다. 가운데 그래프는 dIe/dE=(G0/1000)M(E)[fL(E)−fR(E)]이며 단위는 μA/meV입니다. M(E)는 E>εn을 만족하는, 계산에 포함한 subband 수입니다. 이 곡선을 부호까지 반영해 적분하면 Ie가 됩니다. Mode를 제외하면 cutoff 표시뿐 아니라 실제 전류 spectrum도 달라집니다. 전류 표시값은 화면의 energy 구간보다 넓은 무한대까지 해석적으로 적분해 구합니다. 전자가 +x로 흐르면 Ie=eΦ는 양수이고 Icharge=−Ie는 음수입니다. 8개 mode는 비교를 위한 cutoff이며, 전체 wire의 전류가 이미 수렴했다는 뜻은 아닙니다.'),
-        paragraph(ctx, 'G0=2e²/h=77.4809 μA/V includes the two identical spins; dividing by 1000 expresses the current density per meV. Experiment: choose Populate higher modes, then change 2 → 4 → 8 while watching the calculated spectral steps and area. Equal reservoirs makes the entire current spectrum zero, not the occupations. Reverse the contacts to reverse the spectrum and current. Reset returns to the lower-energy example, where high-mode contributions are genuinely small.', 'G0=2e²/h=77.4809 μA/V에는 같은 occupation을 갖는 두 spin이 포함됩니다. 1000으로 나누는 것은 energy 단위를 meV로 쓰기 때문입니다. 실험: 높은 mode까지 채우기를 누른 뒤 mode 수를 2 → 4 → 8로 바꿔 보세요. 계산한 전류 spectrum의 계단과 면적이 달라집니다. 두 reservoir를 같게 하면 occupation은 남지만 전류 spectrum은 전체가 0이 됩니다. 양쪽 contact 바꾸기를 누르면 spectrum과 전류의 부호가 반대가 됩니다. 초기화하면 높은 mode의 기여가 실제로 작은 원래의 낮은 에너지 설정으로 돌아갑니다.'));
-      ctx.status.textContent = ctx.text(`μL=${l}, μR=${r} meV; T=${t} K. ${n} subbands included. Equalize μL and μR to check zero current.`, `μL=${l}, μR=${r} meV, T=${t} K입니다. Subband ${n}개를 포함했습니다. μL과 μR을 같게 맞춰 전류가 0이 되는지 확인해 보세요.`);
+        markers: [{ x: n, y: -value, color: 'blue', label: ctx.text('Selected current', '선택한 전류') }] }), paragraph(ctx,
+        'With ' + n + ' modes, Ie = ' + (-value).toFixed(5) + ' μA. ' +
+          (l === r ? 'Every step disappears because the two reservoirs have identical occupations.' :
+           n === 8 ? 'Both spectra coincide. Try 2 or 4 modes to see which steps disappear.' :
+           'The first omitted edge is ' + edges[n].toFixed(1) + ' meV. Above it, the eight-mode spectrum can differ.'),
+        'Mode ' + n + '개를 포함하면 Ie = ' + (-value).toFixed(5) + ' μA입니다. ' +
+          (l === r ? '두 reservoir의 occupation이 같으므로 spectrum에서 모든 계단이 사라집니다.' :
+           n === 8 ? '두 spectrum이 겹칩니다. Mode를 2개나 4개만 남기고 어떤 계단이 사라지는지 확인해 보세요.' :
+           '제외한 mode 중 가장 낮은 edge는 ' + edges[n].toFixed(1) + ' meV입니다. 이보다 높은 에너지에서 8개를 포함한 결과와 차이가 날 수 있습니다.')));
+      ctx.status.textContent = ctx.text(`μL=${l}, μR=${r} meV; T=${t} K. `, `μL=${l}, μR=${r} meV, T=${t} K. `) +
+        (l === r ? ctx.text('No net current.', '두 방향의 전류가 상쇄됩니다.') :
+        l > r ? ctx.text('Electrons flow right; charge current points left.', '전자는 오른쪽으로 더 많이 이동하고 전류는 왼쪽으로 흐릅니다.') :
+          ctx.text('Electrons flow left; charge current points right.', '전자는 왼쪽으로 더 많이 이동하고 전류는 오른쪽으로 흐릅니다.'));
     }
     ctx.onChange(render);
-    modelLink(ctx, 'msbte-injection', () => ({ muL: Number(muL.value), muR: Number(muR.value), temperature: Number(temperature.value), count: Number(count.value) }), s => [s.muL, s.muR].every(v => inRange(v, 50, 300) && v % 5 === 0) && inRange(s.temperature, 50, 500) && s.temperature % 25 === 0 && [2, 4, 8].includes(s.count), s => { muL.value = String(s.muL); muR.value = String(s.muR); temperature.value = String(s.temperature); count.value = String(s.count); }, render);
+    modelLink(ctx, 'msbte-injection', () => ({ muL: Number(muL.value), muR: Number(muR.value), temperature: Number(temperature.value), count: Number(count.value) }), s => [s.muL, s.muR].every(v => inRange(v, 50, 300) && v % 5 === 0) && inRange(s.temperature, 50, 500) && s.temperature % 25 === 0 && [2, 3, 4, 8].includes(s.count), s => { muL.value = String(s.muL); muR.value = String(s.muR); temperature.value = String(s.temperature); count.value = String(s.count); }, render);
   });
   labs.register('msbte-scattering', ctx => {
     setup(ctx);
@@ -252,6 +305,7 @@
     const cells = ctx.control('Spatial cells N', '공간 cell 수 N', { type: 'select', value: '24', options: [12, 24, 36].map(n => ({ value: String(n), en: String(n), ko: String(n) })) });
     ctx.button('Mode redistribution', 'Mode 사이의 재분배', () => { energy.value = '130'; beta.value = '.005'; gamma.value = '.03'; fL.value = '.9'; fR.value = '.5'; filter.checked = true; fL2.value = '.1'; cells.value = '24'; render(); });
     ctx.button('Compare grid convergence', 'Grid 수렴 비교하기', () => { energy.value = '130'; beta.value = '.04'; gamma.value = '.04'; fL.value = '.9'; fR.value = '.2'; filter.checked = false; fL2.value = '.3'; cells.value = '12'; render(); });
+    ctx.button('Unequal inflows', '주입량이 다를 때', () => { energy.value = '130'; beta.value = '.04'; gamma.value = '.04'; fL.value = '.9'; fR.value = '.2'; filter.checked = true; fL2.value = '.3'; cells.value = '12'; render(); });
     const flux = ctx.metric('Spectral face flux q', 'Spectral face flux q'), residual = ctx.metric('Max face-flux variation', 'Face flux의 최대 차이'), open = ctx.metric('Open subbands / E−εn (meV)', '진행 가능한 subband / E−εn (meV)');
     const gridError = ctx.metric('Transmission grid error (%)', 'Transmission grid 오차 (%)');
     function render() {
@@ -259,41 +313,64 @@
       fL2.disabled = !filter.checked || n < 2; gamma.disabled = n < 2; filter.disabled = n < 2;
       flux.textContent = Number(result.flux[0].toFixed(6)).toFixed(6); residual.textContent = stableExp(Math.max(...result.flux) - Math.min(...result.flux)); open.textContent = bands.map((m, i) => (i + 1) + ': ' + (e > m.edge ? (e - m.edge).toFixed(1) : '-')).join('\n');
       const symmetricInflow = n === 1 || left.every(value => Math.abs(value - left[0]) < 1e-12);
-      const benchmark = symmetricInflow ? symmetricTransmission(n, 100, b, g, count) : null;
-      gridError.textContent = benchmark ? benchmark.relativeErrorPercent.toFixed(2) : '-';
+      const benchmark = symmetricTransmission(n, 100, b, g, count);
+      // Use the closed-form finite-volume transmission for this stencil.
+      // Dividing measured currents would be undefined for balanced injection.
+      const convergence = Array.from({ length: 25 }, (_, j) => {
+        const cells = 12 + j;
+        return [cells, symmetricTransmission(n, 100, b, g, cells).relativeErrorPercent];
+      });
+      const imbalance = left.reduce((sum, v) => sum + v, 0) - n * r;
+      const balanced = Math.abs(imbalance) < 1e-12;
+      const continuumFlux = balanced ? 0 : imbalance * benchmark.continuum;
+      gridError.textContent = benchmark.relativeErrorPercent.toFixed(2);
       const series = [];
       active.forEach((_, i) => {
         series.push({ points: [[0, left[i]], ...result.x.map((x, j) => [x, result.occupation[j][2 * i]])], color: colors[i], label: `n=${i + 1}, f⁺` });
         series.push({ points: [...result.x.map((x, j) => [x, result.occupation[j][2 * i + 1]]), [100, r]], color: colors[i], dash: true, label: `n=${i + 1}, f⁻` });
       });
-      if (benchmark) {
+      if (symmetricInflow) {
         const delta = (left[0] - r) * benchmark.continuum;
         series.push({ points: sampled(0, 100, 51, x => left[0] - benchmark.alpha * delta * x), color: 'muted', dash: true, label: ctx.text('Continuum f⁺ reference', 'Continuum f⁺ 기준값') });
       }
       const branchMarkers = active.flatMap((band, i) => { const root = Math.sqrt((e - band.edge) * .19 / A0); return [-root, root].map(k => ({ x: k, y: e, color: colors[i], label: 'n=' + (i + 1) + ', k=' + k.toFixed(3) + ' nm⁻¹' })); });
       const fluxSeries = active.map((_, i) => ({ points: result.faceX.map((x, j) => [x, result.modeFlux[j][i]]), color: colors[i], dash: true, label: `n=${i + 1}` }));
       fluxSeries.push({ points: result.faceX.map((x, i) => [x, result.flux[i]]), color: 'red', label: ctx.text('Total', '전체') });
-      if (benchmark) {
-        fluxSeries.push({ points: [[0, n * (left[0] - r) * benchmark.continuum], [100, n * (left[0] - r) * benchmark.continuum]], color: 'muted', dash: true, label: ctx.text('Continuum total reference', 'Continuum 전체 flux') });
-      } else {
+      if (!symmetricInflow) {
         // Same injection and beta, but no inter-subband transfer: a genuine
         // fixed-parameter comparison, not a normalized curve or rescaled axis.
         const uncoupled = solveShell({ modes: n, length: 100, beta: b, gamma: 0, fL: left, fR: r, cells: count });
         active.forEach((_, i) => fluxSeries.push({ points: uncoupled.faceX.map((x, j) => [x, uncoupled.modeFlux[j][i]]), color: 'muted', dash: true, label: `n=${i + 1}, γ=0` }));
       }
+      fluxSeries.push({ points: [[0, continuumFlux], [100, continuumFlux]], color: 'muted', dash: true,
+        label: ctx.text('Continuum total', '전체 flux 기준값') });
       ctx.view.replaceChildren(
         ctx.plot({ x: [0, 100], y: [0, 1], title: ctx.text(`At E=${e} meV: ${n} open ${n === 1 ? 'subband' : 'subbands'}`, `E=${e} meV: 전자가 진행할 수 있는 subband ${n}개`), xLabel: 'Position x (nm)', yLabel: 'Occupation f', series, markers: result.x.map((x, j) => ({ x, y: result.occupation[j][0], color: colors[0], label: 'Cell ' + (j + 1) + '/' + count })) }),
         ctx.plot({ x: [0, 100], y: [-2.1, 2.1], yTicks: [-2, -1, 0, 1, 2], title: ctx.text('Face flux: redistribution need not change the total', 'Face flux: subband별 값이 바뀌어도 전체는 보존됩니다'), xLabel: 'Face position x (nm)', yLabel: 'q(E,x) (dimensionless)', series: fluxSeries }),
         ctx.plot({ x: [-.8, .8], y: [0, 280], xTicks: [-.8, -.4, 0, .4, .8], yTicks: [0, 70, 140, 210, 280], title: ctx.text('A selected energy fixes the available wavevectors', '총에너지를 바꾸면 가능한 wavevector가 달라집니다'), xLabel: 'Longitudinal k (nm⁻¹)', yLabel: 'Total energy E (meV)',
           series: [...bands.map((band, i) => ({ points: sampled(-.8, .8, 161, k => band.edge + A0 / .19 * k * k), color: colors[i], label: 'Subband ' + (i + 1) })), { points: [[-.8, e], [.8, e]], color: 'red', dash: true, label: 'Selected E' }], markers: branchMarkers }),
-        paragraph(ctx, 'Length is 100 nm. β connects opposite directions within a subband; γ/2 connects every directional pair between subbands. These are chosen graph coefficients, not fitted material rates. With identical contact occupations, the mode curves coincide in this symmetric model. Enable the prescribed nonthermal mode-selective injector to set mode 2\'s incoming occupation independently and see inter-subband redistribution. Its default 0.3 is below mode 1\'s 0.9, but it can also be raised above mode 1. This is not an equilibrium reservoir. At one fixed energy, these are occupations, not energy-integrated electron counts. In this particular inverse-length model, speed cancels from the shell transport equation. Changing E while holding the inflows and the set of open subbands fixed therefore leaves the occupation profiles unchanged; the dispersion plot explicitly shows the changed physical k roots instead. γ and the mode-selective option are disabled when only one subband has propagating states.', '길이는 100 nm입니다. 같은 subband에서 방향이 바뀌는 scattering에는 β를, 다른 subband로 옮겨 가는 scattering에는 각 방향 쌍마다 γ/2를 씁니다. 실제 재료에 맞춘 scattering rate가 아니라 이 예제를 위해 정한 계수입니다. 왼쪽에서 두 mode에 같은 occupation을 주입하고 오른쪽에서도 그렇게 지정하면, 같은 진행 방향끼리는 두 mode의 곡선이 겹칩니다. Mode별 주입을 켜면 mode 2의 incoming occupation을 따로 정할 수 있습니다. 전자들이 subband 사이를 오가면서 mode별 occupation이 어떻게 달라지는지 비교해 보세요. 기본값 0.3은 mode 1의 0.9보다 작지만, 첫 번째 mode의 occupation보다 크게 지정해도 됩니다. 이 옵션에서는 nonthermal mode-selective injector의 주입 조건을 직접 지정합니다. Equilibrium reservoir에서 주입하는 경우와는 다릅니다. Occupation 그래프는 한 에너지에서 각 state가 얼마나 채워져 있는지를 보여 주며, 에너지 전체를 합한 전자 수가 아닙니다. 여기서 정한 inverse-length 계수를 고정하면 shell 방정식의 양변에서 speed가 약분됩니다. 따라서 양쪽에서 들어오는 occupation과 진행 가능한 subband가 그대로이면 E를 바꿔도 occupation profile은 같습니다. 반면 전자의 kinetic energy와 speed는 달라지므로, dispersion 그래프에서 선택한 에너지의 수평선과 가능한 k 위치는 바뀝니다. 진행 가능한 subband가 하나뿐이면 γ와 mode별 주입 옵션은 비활성화합니다.'),
-        paragraph(ctx, `The first-order upwind grid conserves FACE flux exactly to solver precision but has finite-grid error. For one subband, its transmission is (1+βΔx)/(1+βL+βΔx), not exactly the continuum 1/(1+βL). Dots on the first positive-direction curve mark cell centres. With equal-mode inflow, gray dashed curves give the exact continuum f⁺ and total flux for the same coefficients. With unequal mode inflows, the gray flux curves instead keep the same injection and β but set γ=0. Subband 3 remains closed because E≤140 meV < ε₃≈${subbands(10, 8, .19, 3)[2].edge.toFixed(1)} meV.`, `First-order upwind 방식으로 계산한 전체 flux는 각 cell 경계에서 수치오차 범위 안에서 같은 값이 나옵니다. 그래도 계산 결과 자체는 grid 간격에 따라 달라질 수 있습니다. Subband가 하나일 때 grid로 계산한 transmission은 (1+βΔx)/(1+βL+βΔx)이며, 연속 방정식의 해인 1/(1+βL)과 차이가 있습니다. Subband 1의 f⁺ 곡선에 찍은 점은 각 cell 중심의 계산값입니다. Mode별 inflow가 같으면 회색 점선은 같은 계수로 구한 정확한 continuum f⁺와 전체 flux입니다. Mode별 inflow가 다르면 회색 flux 곡선은 주입 조건과 β를 그대로 두고 γ만 0으로 둔 결과입니다. E≤140 meV이고 ε₃≈${subbands(10, 8, .19, 3)[2].edge.toFixed(1)} meV이므로, 세 번째 subband에는 이 에너지로 진행할 수 있는 state가 없습니다.`),
-        paragraph(ctx, 'Experiment: Mode redistribution supplies opposite mode currents with zero total current. Vary γ and compare the colored mode fluxes with the γ=0 references: redistribution can occur while total current remains zero. Compare grid convergence starts with 12 cells and strong scattering; increase N to 24 and 36 and watch the solved curves approach the unchanged continuum reference. A flat total-flux curve alone is not a convergence test.', '실험: Mode 사이의 재분배를 누르면 두 mode의 전류 방향은 반대이고 전체 전류는 0인 상태가 됩니다. γ를 바꾸면서 각 mode의 flux를 γ=0 기준과 비교해 보세요. 전체 전류가 0이어도 mode 사이의 재분배는 일어날 수 있습니다. Grid 수렴 비교하기는 scattering이 강한 상태에서 cell 12개로 시작합니다. N을 24, 36으로 늘리면 계산한 곡선이 고정된 continuum 기준에 가까워집니다. 전체 flux가 수평선이라는 사실만으로 수렴을 확인한 것은 아닙니다.')
+        ctx.plot({ x: [10, 38], y: [0, 42], xTicks: [12, 24, 36], yTicks: [0, 10, 20, 30, 40],
+          title: ctx.text('Conservation and spatial accuracy are separate checks', '전체 flux가 일정해도 계산 오차는 남을 수 있습니다'),
+          xLabel: ctx.text('Spatial cells N', '공간 cell 수 N'), yLabel: ctx.text('Transmission error (%)', 'Transmission 오차 (%)'),
+          series: [{ points: convergence, color: 'blue' },
+            { points: [[count, 0], [count, 42]], color: 'red', dash: true, label: 'N = ' + count }],
+          markers: [12, 24, 36].map(cells => ({ x: cells, y: convergence[cells - 12][1],
+            color: cells === count ? 'red' : 'blue', label: convergence[cells - 12][1].toFixed(2) + '%' })) }),
+        paragraph(ctx, 'The summed incoming difference is D = ' + imbalance.toFixed(2) + '. For ' + n + ' mode(s), α = ' + benchmark.alpha.toFixed(4) + ' nm⁻¹. The continuum predicts q = ' + continuumFlux.toFixed(6) + ' versus ' + flux.textContent + ' on ' + count + ' cells.',
+          '양쪽에서 주입한 occupation 합의 차이는 D = ' + imbalance.toFixed(2) + '입니다. Mode ' + n + '개일 때 α = ' + benchmark.alpha.toFixed(4) + ' nm⁻¹입니다. 전체 flux의 기준값은 ' + continuumFlux.toFixed(6) + '이고, cell ' + count + '개로 계산한 값은 ' + flux.textContent + '입니다.'),
+        symmetricInflow
+          ? paragraph(ctx, n === 1 ? 'Only mode 1 propagates. Inter-subband exchange is disabled. Gray lines show the continuum solution.' : 'Matching injections across modes make the two profiles overlap. Gray lines show the continuum solution.',
+            n === 1 ? 'Mode 1에서만 진행할 수 있어 inter-subband scattering이 없습니다. 회색 선은 공간을 cell로 나누기 전의 해입니다.' : '각 contact에서 두 mode에 같은 occupation을 주입해 두 mode의 곡선이 겹칩니다. 회색 선은 공간을 cell로 나누기 전의 해입니다.')
+          : paragraph(ctx, 'The continuum benchmark checks only the sum. Gray references for the individual modes instead set γ=0 on the same grid. Mode 1 flux changes from ' + result.modeFlux[0][0].toFixed(4) + ' to ' + result.modeFlux[count][0].toFixed(4) + ' along the wire.',
+            '전체 flux의 기준값을 mode별 flux에 적용할 수는 없습니다. 각 mode의 회색 선은 같은 grid에서 γ만 0으로 바꾼 결과입니다. Mode 1의 flux는 왼쪽 끝에서 ' + result.modeFlux[0][0].toFixed(4) + ', 오른쪽 끝에서 ' + result.modeFlux[count][0].toFixed(4) + '입니다.'),
+        paragraph(ctx, 'At ' + e + ' meV, the intersections give the allowed wavevectors. Within the same set of modes the speed cancels in Eq. (32), so changing E alone moves the intersections but not the occupations.',
+          e + ' meV에서 수평선과 곡선이 만나는 지점이 가능한 wavevector입니다. 식 (32)에서 speed가 약분되므로 진행 가능한 mode가 그대로면 E만 바꿔도 교점은 움직이지만 occupation은 달라지지 않습니다.')
       );
-      ctx.status.textContent = ctx.text(`Only incoming f⁺(0)=[${left.join(', ')}], f⁻(L)=${r} are fixed. Outgoing occupations are solved. γ has no effect when only one subband is open.`, `들어오는 f⁺(0)=[${left.join(', ')}], f⁻(L)=${r}만 지정했습니다. 나가는 occupation은 계산으로 구합니다. 이 에너지에서 진행할 수 있는 subband가 하나뿐이면 γ는 결과에 영향을 주지 않습니다.`);
-      ctx.status.textContent += ' ' + (benchmark
-        ? ctx.text(`Equal-mode inflow benchmark: T_FV=${benchmark.grid.toFixed(6)}, T_cont=${benchmark.continuum.toFixed(6)}. The percentage compares transmission, not the error of a possibly zero equilibrium current.`, `각 contact에서 mode별 inflow가 같을 때의 기준값: T_FV=${benchmark.grid.toFixed(6)}, T_cont=${benchmark.continuum.toFixed(6)}입니다. 이 백분율은 transmission의 오차이며, equilibrium에서 0이 될 수 있는 전류의 상대오차가 아닙니다.`)
-        : ctx.text('Mode-dependent inflow: the symmetric transmission benchmark does not apply. Increase N and compare the profiles and flux.', 'Mode별 inflow가 서로 다르므로 이 transmission 기준값을 사용할 수 없습니다. N을 늘려 profile과 flux가 얼마나 달라지는지 비교하세요.'));
+      ctx.status.textContent = `T_FV=${benchmark.grid.toFixed(6)}, T_cont=${benchmark.continuum.toFixed(6)}. ` +
+        (balanced ? ctx.text('Both total fluxes vanish. The percentage compares transmission, not a ratio of zero fluxes.', '전체 flux는 두 경우 모두 0입니다. 백분율은 flux가 아니라 transmission의 오차입니다.')
+          : benchmark.alpha === 0 ? ctx.text('No backscattering: every grid gives unit transmission.', 'Backscattering이 없어서 cell 수와 관계없이 transmission이 1입니다.')
+          : ctx.text('The last plot compares transmission with the continuum limit. At 12 and 36 cells the errors are ', '마지막 그래프는 transmission을 continuum 값과 비교한 결과입니다. Cell이 12개일 때와 36개일 때의 오차는 각각 ')
+            + convergence[0][1].toFixed(2) + ctx.text('% and ', '%, ') + convergence[24][1].toFixed(2) + ctx.text('%.', '%입니다.'));
     }
     ctx.onChange(render);
     modelLink(ctx, 'msbte-scattering', () => ({ energy: Number(energy.value), beta: Number(beta.value), gamma: Number(gamma.value), fL: Number(fL.value), fR: Number(fR.value), cells: Number(cells.value), filter: filter.checked, fL2: Number(fL2.value) }), s => inRange(s.energy, 60, 140) && s.energy % 5 === 0 && [s.beta, s.gamma].every(v => inRange(v, 0, .04) && Math.abs(v * 1000 - Math.round(v * 1000)) < 1e-8) && [s.fL, s.fR, s.fL2].every(v => inRange(v, 0, 1) && Math.abs(v * 20 - Math.round(v * 20)) < 1e-8) && [12, 24, 36].includes(s.cells) && typeof s.filter === 'boolean', s => { energy.value = String(s.energy); beta.value = String(s.beta); gamma.value = String(s.gamma); fL.value = String(s.fL); fR.value = String(s.fR); cells.value = String(s.cells); filter.checked = s.filter; fL2.value = String(s.fL2); }, render);

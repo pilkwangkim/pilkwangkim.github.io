@@ -166,7 +166,7 @@ def main():
         f"EN-only {en['inline_math'] - ko['inline_math']}; KR-only {ko['inline_math'] - en['inline_math']}")
     assert en == ko, "Paired equations, code, labs, images, references or anchors diverged"
     assert en["ids"] == en["h2_ids"] == COMMON_ANCHORS, "All 21 common anchors must appear exactly once on their H2 headings"
-    assert len(en["math"]) == 93 and len(en["code"]) == 16
+    assert len(en["math"]) == 94 and len(en["code"]) == 16
     assert all("'" not in formula for formula in en["inline_math"]), "Use explicit TeX prime commands; smart quotes can alter inline math"
     assert all(r"\begin{pmatrix}" not in formula for formula in en["inline_math"]), "Put row-separated matrices in display math; Markdown can consume backslashes"
     assert en["labs"] == LAB_IDS

@@ -166,7 +166,7 @@ function graphicSignature(lab) {
 const fixedDomains = {
   'drude-angle': [[[0, 180], [0, 10.5]]],
   'drude-impurity': [[[10, 150], [0, 12.5]], [[10, 150], [1.5, 4]]],
-  'drude-phonon': [[[5, 600], [-7, 3]], [[.05, 2], [-7, 108]]],
+  'drude-phonon': [[[5, 600], [-7, 3]], [[0, 2], [0, 3]]],
   'drude-average': [[[0, 400], [0, .12]], [[0, 400], [0, 1]]]
 };
 for (const id of factories.keys()) for (const ko of [false, true]) {
@@ -272,16 +272,16 @@ for (const id of factories.keys()) {
     lab.state.write({ q, temperature, energy }); const [population, final] = plots(lab), p = m.phononMode(q, temperature, energy);
     close(population.markers[0].y, Math.log10(p.population));
     close(population.markers[1].y, Math.log10(p.emissionFactor));
-    close(final.markers[0].x, q); close(final.markers[0].y, energy + p.phononEnergy / m.E * 1e3);
-    close(final.markers[1].y, energy - p.phononEnergy / m.E * 1e3);
+    close(final.markers[0].x, q); close(final.markers[0].y, 2);
+    close(final.markers[1].x, q); close(final.markers[1].y, 1);
+    const exchange = p.phononEnergy / m.E * 1e3;
+    for (const candidate of [energy + exchange, energy - exchange]) assert.ok(lab.ctx.status.textContent.includes(candidate.toFixed(3) + ' meV'));
     assert.equal(final.markers[0].color, p.absorptionAllowed ? 'blue' : 'red');
     assert.equal(final.markers[1].color, p.emissionAllowed ? 'gold' : 'red'); lifecycle += 2;
-    const endEnergy = m.HBAR * m.VS * 2e9 / m.E * 1e3;
-    close(final.series[0].points.at(-1)[1], energy + endEnergy);
-    close(final.series[1].points.at(-1)[1], energy - endEnergy);
+    close(final.series.at(-1).points[0][0], q);
     for (const [color, window] of Object.entries(m.phononWindows(energy))) {
       const series = final.series.find(s => s.color === (color === 'absorption' ? 'blue' : 'gold'));
-      const start = Math.max(.05, window?.[0] ?? Infinity), end = Math.min(2, window?.[1] ?? -Infinity);
+      const start = Math.max(0, window?.[0] ?? Infinity), end = Math.min(2, window?.[1] ?? -Infinity);
       assert.equal(Boolean(series), end > start); lifecycle++;
       if (series) {
         close(series.points[0][0], start);
@@ -291,6 +291,13 @@ for (const id of factories.keys()) {
   }
   const threshold = m.phononMode(.2, 300, 2);
   check(threshold.population > 30 && threshold.absorptionAllowed && threshold.emissionEnergyAllowed && !threshold.emissionAllowed);
+  lab.state.write({ q: .2, temperature: 300, energy: 2 });
+  const before = plots(lab)[1];
+  assert.equal(before.markers[1].color, 'red'); assert.ok(lab.ctx.status.textContent.includes('1.060'));
+  lab.state.write({ q: .2, temperature: 5, energy: 2 }); assert.deepEqual(plots(lab)[1], before);
+  lab.state.write({ q: .2, temperature: 300, energy: 3 });
+  const after = plots(lab)[1]; assert.equal(after.markers[1].color, 'gold');
+  assert.ok(after.series[3].points[1][0] > .2 && before.series[3].points[1][0] < .2);
   for (const energy of [.1, .4, 2, 10, 20, 50, 100]) for (let i = 1; i <= 40; i++) {
     const q = i / 20, mode = m.phononMode(q, 300, energy), window = m.phononWindows(energy);
     for (const [key, allowed] of [['absorption', mode.absorptionAllowed], ['emission', mode.emissionAllowed]]) {

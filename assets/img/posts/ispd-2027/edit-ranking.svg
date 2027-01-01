@@ -20,20 +20,20 @@
 <path d="M234.0 161L234.0 236" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <path d="M306.0 161L306.0 236" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <path d="M378.0 161L378.0 236" stroke="#52677b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="52" y="179" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">A</text>
+<text x="52" y="179" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">D1</text>
 <path d="M378 173L90.0 173" stroke="#bd432d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <circle cx="90.0" cy="173" r="6.5" fill="#bd432d" stroke="#fff" stroke-width="1.4"/>
 <text x="494" y="179" text-anchor="end" fill="#bd432d" font-size="18" font-weight="700">−40</text>
-<text x="52" y="205" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">B</text>
+<text x="52" y="205" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">D2</text>
 <path d="M378 199L104.39999999999998 199" stroke="#275bb2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <circle cx="104.39999999999998" cy="199" r="6.5" fill="#275bb2" stroke="#fff" stroke-width="1.4"/>
 <text x="494" y="205" text-anchor="end" fill="#275bb2" font-size="18" font-weight="700">−38</text>
-<text x="52" y="231" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">C</text>
+<text x="52" y="231" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">D3</text>
 <path d="M378 225L342.0 225" stroke="#275bb2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <circle cx="342.0" cy="225" r="6.5" fill="#275bb2" stroke="#fff" stroke-width="1.4"/>
 <text x="494" y="231" text-anchor="end" fill="#275bb2" font-size="18" font-weight="700">−5</text>
 <path d="M30 251L510 251" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="37" y="279" text-anchor="start" fill="#142e45" font-size="19" font-weight="700">20 ps at A</text>
+<text x="37" y="279" text-anchor="start" fill="#142e45" font-size="19" font-weight="700">Edit A: +20 ps at D1</text>
 <text x="359" y="279" text-anchor="end" fill="#007964" font-size="18" font-weight="600">ΔWNS  +2</text>
 <text x="494" y="279" text-anchor="end" fill="#007964" font-size="18" font-weight="600">ΔTNS  +20</text>
 <path d="M90.0 291L90.0 366" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
@@ -41,20 +41,20 @@
 <path d="M234.0 291L234.0 366" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <path d="M306.0 291L306.0 366" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <path d="M378.0 291L378.0 366" stroke="#52677b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="52" y="309" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">A</text>
+<text x="52" y="309" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">D1</text>
 <path d="M378 303L234.0 303" stroke="#275bb2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <circle cx="234.0" cy="303" r="6.5" fill="#275bb2" stroke="#fff" stroke-width="1.4"/>
 <text x="494" y="309" text-anchor="end" fill="#275bb2" font-size="18" font-weight="700">−20</text>
-<text x="52" y="335" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">B</text>
+<text x="52" y="335" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">D2</text>
 <path d="M378 329L104.39999999999998 329" stroke="#bd432d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <circle cx="104.39999999999998" cy="329" r="6.5" fill="#bd432d" stroke="#fff" stroke-width="1.4"/>
 <text x="494" y="335" text-anchor="end" fill="#bd432d" font-size="18" font-weight="700">−38</text>
-<text x="52" y="361" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">C</text>
+<text x="52" y="361" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">D3</text>
 <path d="M378 355L342.0 355" stroke="#275bb2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <circle cx="342.0" cy="355" r="6.5" fill="#275bb2" stroke="#fff" stroke-width="1.4"/>
 <text x="494" y="361" text-anchor="end" fill="#275bb2" font-size="18" font-weight="700">−5</text>
 <path d="M30 381L510 381" stroke="#cddae2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="37" y="409" text-anchor="start" fill="#142e45" font-size="19" font-weight="700">8 ps at each</text>
+<text x="37" y="409" text-anchor="start" fill="#142e45" font-size="19" font-weight="700">Edit B: +8 ps each</text>
 <text x="359" y="409" text-anchor="end" fill="#007964" font-size="18" font-weight="600">ΔWNS  +8</text>
 <text x="494" y="409" text-anchor="end" fill="#007964" font-size="18" font-weight="600">ΔTNS  +21</text>
 <path d="M90.0 421L90.0 496" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
@@ -62,15 +62,15 @@
 <path d="M234.0 421L234.0 496" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <path d="M306.0 421L306.0 496" stroke="#cddae2" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <path d="M378.0 421L378.0 496" stroke="#52677b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="52" y="439" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">A</text>
+<text x="52" y="439" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">D1</text>
 <path d="M378 433L147.6 433" stroke="#bd432d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <circle cx="147.6" cy="433" r="6.5" fill="#bd432d" stroke="#fff" stroke-width="1.4"/>
 <text x="494" y="439" text-anchor="end" fill="#bd432d" font-size="18" font-weight="700">−32</text>
-<text x="52" y="465" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">B</text>
+<text x="52" y="465" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">D2</text>
 <path d="M378 459L162.0 459" stroke="#275bb2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <circle cx="162.0" cy="459" r="6.5" fill="#275bb2" stroke="#fff" stroke-width="1.4"/>
 <text x="494" y="465" text-anchor="end" fill="#275bb2" font-size="18" font-weight="700">−30</text>
-<text x="52" y="491" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">C</text>
+<text x="52" y="491" text-anchor="middle" fill="#52677b" font-size="18" font-weight="600">D3</text>
 <path d="M378 485L399.6 485" stroke="#007964" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <circle cx="399.6" cy="485" r="6.5" fill="#007964" stroke="#fff" stroke-width="1.4"/>
 <text x="494" y="491" text-anchor="end" fill="#007964" font-size="18" font-weight="700">+3</text>

@@ -1,0 +1,29 @@
+{% assign ko_transport = false %}
+{% assign suffix = '' %}
+{% if page.lang == 'ko' %}
+  {% assign suffix = '-KR' %}
+  {% assign ko_transport = true %}
+{% endif %}
+<aside class="transport-guide" aria-labelledby="transport-guide-heading">
+  <h2 id="transport-guide-heading" data-toc-skip>{% if ko_transport %}전류를 구하려면 무엇을 알아야 할까요?{% else %}What do we need to know to predict the current?{% endif %}</h2>
+  <p>{% if ko_transport %}균일한 도선의 단면적과 전자 밀도를 알면 전자의 평균 속도로 전류를 구할 수 있습니다. 하지만 도선 안에서 전자가 어떻게 분포하는지, 어느 에너지에서 barrier를 잘 통과하는지 알려면 다른 정보가 필요합니다. 세 그래프의 가로축이 시간에서 위치로, 다시 에너지로 바뀌는 점에 주목해 보세요.{% else %}In a uniform wire of known cross section and electron density, the mean electron velocity determines the current. To find where electrons accumulate or which energies transmit best through a barrier, we need more information. Notice how the horizontal axis changes from time to position to energy.{% endif %}</p>
+  <div class="transport-pair">
+    <div>{% include transport-curves/drude.html %}</div>
+    <div><strong><a href="{{ site.baseurl }}/posts/Drude-Model-From-Scratch{{ suffix }}/#lab-drude-step">Drude</a></strong>
+      {% if ko_transport %}전기장을 걸면 전류는 얼마나 빨리 증가할까요? 처음에 전류가 0인 상태에서 전기장을 일정하게 유지하면 시간 τ가 지난 뒤 전류는 최종값의 약 63%에 이릅니다.{% else %}How fast does current build up? Track the mean drift under a constant field. Starting from rest on average, the current reaches about 63% of its final value in one transport time τ.{% endif %}
+    </div>
+  </div>
+  <div class="transport-pair">
+    <div>{% include transport-curves/msbte.html %}</div>
+    <div><strong><a href="{{ site.baseurl }}/posts/Multi-Subband-Boltzmann-Transport-From-Scratch{{ suffix }}/#lab-msbte-scattering">MS-BTE</a></strong>
+      {% if ko_transport %}Wire를 따라가면서 오른쪽으로 진행하는 전자와 왼쪽으로 진행하는 전자의 분포를 따로 살펴봅니다. 그림은 한 subband에서 에너지를 고정한 뒤 βL = 2로 설정하고 양 끝에서 들어오는 전자의 occupation을 각각 0.9와 0.2로 둔 예입니다. 이 조건에서는 두 곡선의 차이가 어느 위치에서나 같습니다.{% else %}How do the two populations vary along the wire? For one subband at a fixed energy with βL = 2, inject occupations 0.9 and 0.2 at opposite ends. Both populations vary, but their difference stays constant.{% endif %}
+    </div>
+  </div>
+  <div class="transport-pair">
+    <div>{% include transport-curves/negf.html %}</div>
+    <div><strong><a href="{{ site.baseurl }}/posts/From-Closed-to-Open-Quantum-Transport-with-NEGF{{ suffix }}/#lab-negf-window">NEGF</a></strong>
+      {% if ko_transport %}어느 에너지에서 tunneling이 가장 잘 일어날까요? 하나의 level에 양쪽 contact가 같은 세기로 결합하고 broadening이 일정하면, resonance에서 transmission은 1입니다. Peak 높이의 절반에서 잰 폭은 두 contact의 broadening을 더한 Γ입니다. 전류를 구할 때는 두 contact의 occupation 차이도 필요합니다.{% else %}Which energies transmit best? For one level with equal, energy-independent contact broadenings, transmission peaks at unity. Its full width at half maximum is the total Γ. The current also depends on the difference in reservoir occupations.{% endif %}
+    </div>
+  </div>
+  <p>{% if ko_transport %}<strong>전류의 부호를 비교할 때</strong> 오른쪽을 양의 방향으로 잡고 전자가 오른쪽으로 흐른다고 합시다. 전자는 음전하를 띠므로 Drude 예제의 전류 밀도 <i>J</i>는 음수입니다. 반면 전자가 움직이는 방향을 기준으로 표시한 MS-BTE의 <i>I</i><sub>e</sub>와 NEGF의 <i>I</i>는 양수입니다.{% else %}<strong>Comparing signs.</strong> Take rightward as positive and suppose electrons drift to the right. Their negative charge makes the Drude charge current density <i>J</i> negative. The MS-BTE example’s <i>I</i><sub>e</sub> and the NEGF example’s <i>I</i> are positive because they count electron flow with a positive weight.{% endif %}</p>
+</aside>

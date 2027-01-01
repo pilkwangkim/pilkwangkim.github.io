@@ -1,6 +1,6 @@
 """Decision diagrams for the ISPD 2027 article, sections 9-11."""
 
-from ispd27_art import BLUE, Fig, GRID, INK, MUTED, PALE, RED, TEAL, WHITE
+from ispd27_art import BLUE, Fig, GRID, INK, MINT, MUTED, PALE, RED, ROSE, TEAL, WHITE
 
 
 def _label(f, x, y, value, size=19, color=INK, weight=600):
@@ -16,7 +16,7 @@ def _register(f, x, y, label, color=INK, send=False):
 
 
 def _vt_trial():
-    f = Fig("vt-trial", 484, "THRESHOLD VOLTAGE", "One faster gate, two timing checks")
+    f = Fig("vt-trial", 508, "THRESHOLD VOLTAGE", "One faster gate, two timing checks")
     f.rect(18, 88, 504, 185)
     _register(f, 39, 161, "L", send=True)
     f.line(95, 161, 143, 161, INK, 2.2)
@@ -38,23 +38,35 @@ def _vt_trial():
     f.rect(308, 115, 85, 38, WHITE, TEAL, 4, 1.8)
     _label(f, 350, 140, "Logic", 18, TEAL)
     _label(f, 350, 210, "Short path", 17, RED)
-    # Compare qualitative shifts only. Horizontal displacements have no numeric scale.
-    for y, title, color, old, limit, outcome in (
-        (314, "Setup at S", TEAL, 458, 370, "More slack"),
-        (407, "Hold at H", RED, 363, 193, "Less slack"),
+    # Compare slacks, not arrival times. The same speedup changes their
+    # signs in opposite directions. Both rows share one calibrated axis.
+    zero, scale = 394, 52
+    f.text(29, 307, "Slack (ps)", 19, INK, weight=660)
+    f.circle(214, 301, 6.5, WHITE, INK, 2.2)
+    f.text(230, 307, "Before", 17, INK, weight=580)
+    f.circle(357, 301, 7.5, INK, WHITE, 1.6)
+    f.text(373, 307, "After", 17, INK, weight=580)
+    f.rect(zero - 4.5 * scale, 347, 4.5 * scale, 143, ROSE, r=0)
+    f.rect(zero, 347, 2.15 * scale, 143, MINT, r=0)
+    for tick in range(-4, 3):
+        x = zero + tick * scale
+        _label(f, x, 339, str(tick).replace("-", "−"), 16, INK if not tick else MUTED)
+        f.line(x, 347, x, 490, GRID if tick else INK, 1 if tick else 1.8)
+    for y, title, outcome, color, before, gain in (
+        (374, "S: WC setup", "Pass", TEAL, -4, 5.34),
+        (448, "H: BC hold", "Violation", RED, 1, -2.12),
     ):
-        f.text(29, y + 8, title, 19, INK, weight=700)
-        f.text(29, y + 34, outcome, 18, color, weight=600)
-        f.arrow(153, y + 6, 508, y + 6, GRID, 1.8)
-        f.line(limit, y + 6, 277, y + 6, color, 4)
-        f.line(limit, y - 5, limit, y + 17, INK, 2.2)
-        f.circle(old, y + 6, 6.5, WHITE, INK, 2.2)
-        f.circle(277, y + 6, 7.5, color, WHITE, 1.6)
-        f.arrow(old, y - 12, 277, y - 12, color, 1.9)
-        _label(f, limit, y + 39, "Required", 17, MUTED, 500)
-        _label(f, old, y + 39, "Old", 17, MUTED, 500)
-        _label(f, 277, y + 39, "Earlier", 17, color)
-    f.line(28, 371, 512, 371, GRID, 1)
+        after = before + gain
+        start, end = zero + before * scale, zero + after * scale
+        f.text(29, y + 4, title, 18, INK, weight=660)
+        f.text(29, y + 29, outcome, 18, color, weight=620)
+        f.arrow(start, y, end - (9 if gain > 0 else -9), y, color, 3)
+        f.circle(start, y, 6.5, WHITE, INK, 2.2)
+        f.circle(end, y, 8, color, WHITE, 1.6)
+        for x, width in [(start, 32), (end, 58)]:
+            f.rect(x - width / 2, y + 12, width, 23, ROSE if x < zero else MINT, r=0)
+        _label(f, start, y + 30, f"{before:+d}".replace("-", "−"), 18, INK)
+        _label(f, end, y + 30, f"{after:+.2f}".replace("-", "−"), 19, color, 720)
     f.save()
 
 
@@ -109,9 +121,12 @@ def _edit_ranking():
     f.text(494, 108, "ps", 17, MUTED, "end")
     base = (-40, -38, -5)
     f.rect(18, 121, 504, 392)
-    for i, (label, new) in enumerate(
-        (("Original", base), ("20 ps at A", (-20, -38, -5)), ("8 ps at each", (-32, -30, 3)))
-    ):
+    for i, (label, gains) in enumerate((
+        ("Original", (0, 0, 0)),
+        ("Edit A: +20 ps at D1", (20, 0, 0)),
+        ("Edit B: +8 ps each", (8, 8, 8)),
+    )):
+        new = tuple(s + gain for s, gain in zip(base, gains))
         y = 121 + 130 * i
         if i:
             f.line(30, y, 510, y, GRID, 1.2)
@@ -127,9 +142,9 @@ def _edit_ranking():
         for v in (-40, -30, -20, -10, 0):
             x = zero + v * scale
             f.line(x, y + 40, x, y + 115, GRID if v else MUTED, 1 if v else 1.6)
-        for j, (s, endpoint) in enumerate(zip(new, "ABC")):
+        for j, s in enumerate(new):
             cy = y + 52 + 26 * j
-            _label(f, 52, cy + 6, endpoint, 18, MUTED)
+            _label(f, 52, cy + 6, f"D{j + 1}", 18, MUTED)
             color = TEAL if s > 0 else (RED if s == wns else BLUE)
             tip = zero + s * scale
             f.line(zero, cy, tip, cy, color, 4)

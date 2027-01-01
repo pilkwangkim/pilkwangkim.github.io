@@ -143,6 +143,9 @@ script_includes:
       <p class="rsna-reading-note" data-toc-skip>{% if page.lang == 'ko' %}그림은 눌러서 확대할 수 있습니다. 좁은 화면에서는 넓은 표와 수식을 좌우로 움직여 보세요.{% else %}Select a figure to enlarge it. On small screens, wide tables and equations scroll horizontally.{% endif %}</p>
     {% endif %}
     {{ content }}
+    {% if page.translation_key == 'drude-model-from-scratch' or page.translation_key == 'multi-subband-boltzmann-transport-from-scratch' or page.translation_key == 'quantum-transport-negf' %}
+      {% include transport-comparison.html %}
+    {% endif %}
   </div>
 
   <div class="post-tail-wrapper text-muted">

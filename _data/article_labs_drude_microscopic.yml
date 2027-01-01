@@ -9,7 +9,7 @@ drude-impurity:
 drude-phonon:
   bundle: drude-microscopic
   title: {en: "Acoustic phonons: occupation, energy exchange and allowed transitions", ko: "Acoustic phonon: occupation, energy와 momentum 보존"}
-  note: {en: "The upper plot compares occupation factors, not rates. Below it, dashed lines show candidate final energies, and solid segments show the wavevectors that can also satisfy momentum conservation. Change the electron energy to move those boundaries.", ko: "위쪽 그래프는 rate가 아니라 occupation factor를 비교합니다. 아래쪽 점선은 에너지 보존식에서 구한 전자의 에너지이고, 실선은 운동량까지 보존할 수 있는 구간입니다. 전자의 에너지를 바꾸면 이 구간이 얼마나 달라지는지 볼 수 있습니다."}
+  note: {en: "The upper plot compares occupation factors, not rates. Below it, each solid interval satisfies both energy and momentum conservation. Compare a 2 meV electron with a 3 meV electron at the same phonon wavevector.", ko: "위쪽 그래프에서는 rate가 아니라 occupation factor를 비교합니다. 아래 실선은 energy와 momentum을 모두 보존할 수 있는 구간입니다. Phonon wavevector가 같아도 electron의 에너지가 2 meV일 때와 3 meV일 때 어떤 차이가 있는지 비교해 보세요."}
 drude-average:
   bundle: drude-microscopic
   title: {en: "Which average belongs in mobility?", ko: "Mobility에는 어떤 평균을 넣어야 할까?"}

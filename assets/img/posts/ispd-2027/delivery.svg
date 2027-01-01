@@ -1,37 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="540" height="457" viewBox="0 0 540 457" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
-<title>Keep the exact archive you tested</title>
-<rect x="0.6" y="0.6" width="538.8" height="455.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="462" viewBox="0 0 540 462" font-family="system-ui, Helvetica Neue, Arial, sans-serif" style="font-variant-numeric:tabular-nums;letter-spacing:-.24px">
+<title>Test and submit the same SIF</title>
+<rect x="0.6" y="0.6" width="538.8" height="460.8" rx="10" fill="#f5f8fa" stroke="#dce5eb" stroke-width="1.2"/>
 <text x="23" y="34" text-anchor="start" fill="#007964" font-size="18" font-weight="700">45</text>
 <path d="M58 20L58 35" stroke="#aebfc8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 <text x="72" y="33" text-anchor="start" fill="#52677b" font-size="15" font-weight="620" letter-spacing="0.85">SUBMISSION</text>
-<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Keep the exact archive you tested</text>
-<rect x="16" y="86" width="508" height="355" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
-<path d="M43 109h10l4 4h15v17h-29Z" stroke="#275bb2" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="#eaf1fd"/>
-<path d="M43 116L72 116" stroke="#275bb2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="87" y="127" text-anchor="start" fill="#275bb2" font-size="21" font-weight="660">TeamID_solution.zip</text>
-<path d="M57 135v14q0 8 8 8H432" stroke="#cddae2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<path d="M110 157L110 166" stroke="#cddae2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="110" y="189" text-anchor="middle" fill="#142e45" font-size="17" font-weight="570">setup.sh</text>
-<path d="M270 157L270 166" stroke="#cddae2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="270" y="189" text-anchor="middle" fill="#142e45" font-size="17" font-weight="570">run.sh</text>
-<path d="M432 157L432 166" stroke="#cddae2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<text x="432" y="189" text-anchor="middle" fill="#142e45" font-size="17" font-weight="570">Code + data</text>
-<path d="M270 201L270.0 215.5" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<path d="M270 223L266.09 214.5L273.91 214.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
-<text x="270" y="250" text-anchor="middle" fill="#142e45" font-size="20" font-weight="625">Rehearse in a clean environment</text>
-<text x="270" y="277" text-anchor="middle" fill="#52677b" font-size="17" font-weight="560">Install once, run, verify both outputs</text>
-<path d="M270 292V307M148 307H392" stroke="#007964" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<path d="M148 307L148.0 320.5" stroke="#007964" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<path d="M148 328L144.09 319.5L151.91 319.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
-<text x="148" y="392" text-anchor="middle" fill="#007964" font-size="19" font-weight="655">Upload ZIP</text>
-<text x="148" y="419" text-anchor="middle" fill="#142e45" font-size="17" font-weight="560">Submission link</text>
-<path d="M392 307L392.0 320.5" stroke="#007964" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<path d="M392 328L388.09 319.5L395.91 319.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
-<text x="392" y="392" text-anchor="middle" fill="#007964" font-size="19" font-weight="655">Email checksum</text>
-<text x="392" y="419" text-anchor="middle" fill="#142e45" font-size="17" font-weight="560">cksum on this ZIP</text>
-<path d="M148 360L148.0 347.6" stroke="#007964" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<path d="M148 340L151.956 348.6L144.044 348.6Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
-<path d="M133 355v10h30v-10" stroke="#007964" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-<rect x="376" y="342" width="32" height="23" rx="2" fill="#e2f4ee" stroke="#007964" stroke-width="1.8"/>
-<path d="M376 343l16 12 16-12" stroke="#007964" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="22" y="67" text-anchor="start" fill="#142e45" font-size="24" font-weight="680" letter-spacing="-0.65">Test and submit the same SIF</text>
+<rect x="16" y="86" width="508" height="360" rx="5" fill="#fff" stroke="#e1e9ef" stroke-width="1"/>
+<path d="M114 104h13l7 7v19h-20Z M127 104v7h7" stroke="#275bb2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="#fff"/>
+<path d="M119 117h10m-10 5h8" stroke="#275bb2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="287" y="125" text-anchor="middle" fill="#275bb2" font-size="21" font-weight="660">One SIF image (≤ 64 GiB)</text>
+<path d="M270 139V152 M147 152H393" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M147 152L147.0 166.5" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M147 174L143.09 165.5L150.91 165.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<path d="M393 152L393.0 166.5" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M393 174L389.09 165.5L396.91 165.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<path d="M270 180L270 427" stroke="#cddae2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="147" y="200" text-anchor="middle" fill="#142e45" font-size="20" font-weight="660">Run offline</text>
+<text x="147" y="231" text-anchor="middle" fill="#275bb2" font-size="19" font-weight="650">/opt/run.sh</text>
+<path d="M92 241V256H104" stroke="#cddae2" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="114" y="261" text-anchor="start" fill="#142e45" font-size="18" font-weight="550">--design</text>
+<path d="M92 266V281H104" stroke="#cddae2" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="114" y="286" text-anchor="start" fill="#142e45" font-size="18" font-weight="550">--platform</text>
+<path d="M92 291V306H104" stroke="#cddae2" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="114" y="311" text-anchor="start" fill="#142e45" font-size="18" font-weight="550">--output</text>
+<path d="M147 323L147.0 341.5" stroke="#275bb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M147 349L143.09 340.5L150.91 340.5Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#275bb2"/>
+<path d="M78 359h13l7 7v19h-20Z M91 359v7h7" stroke="#275bb2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="#fff"/>
+<path d="M83 372h10m-10 5h8" stroke="#275bb2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="115" y="379" text-anchor="start" fill="#142e45" font-size="18" font-weight="600">output.def</text>
+<path d="M78 396h13l7 7v19h-20Z M91 396v7h7" stroke="#275bb2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="#fff"/>
+<path d="M83 409h10m-10 5h8" stroke="#275bb2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="115" y="416" text-anchor="start" fill="#142e45" font-size="18" font-weight="600">output.v</text>
+<text x="393" y="200" text-anchor="middle" fill="#142e45" font-size="20" font-weight="660">Submit</text>
+<path d="M393 244L393.0 223.8" stroke="#007964" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M393 216L397.048 224.8L388.952 224.8Z" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" fill="#007964"/>
+<path d="M377 239v10h32v-10" stroke="#007964" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="393" y="277" text-anchor="middle" fill="#007964" font-size="19" font-weight="660">Upload the SIF</text>
+<text x="393" y="302" text-anchor="middle" fill="#52677b" font-size="17" font-weight="560">Team HTTPS link</text>
+<path d="M305 319L481 319" stroke="#cddae2" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="377" y="336" width="32" height="23" rx="2" fill="#e2f4ee" stroke="#007964" stroke-width="1.8"/>
+<path d="M377 337l16 12 16-12" stroke="#007964" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="393" y="389" text-anchor="middle" fill="#007964" font-size="19" font-weight="660">Email its SHA-512</text>
+<text x="393" y="415" text-anchor="middle" fill="#52677b" font-size="17" font-weight="560">Hash the same file</text>
 </svg>

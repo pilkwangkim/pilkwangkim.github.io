@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const { record, four, wheel, butterfly, reuse, valid } = require('../assets/js/article-labs-fft');
+const { record, four, wheel, butterfly, reuse, valid, shortcuts, cancellation } = require('../assets/js/article-labs-fft');
 const close = (a, b) => assert(Math.abs(a - b) < 1e-9, a + ' != ' + b);
 const match = (a, b) => a.forEach((v, i) => close(v, b[i]));
 const range = n => Array.from({ length: n }, (_, i) => i);
@@ -22,6 +22,24 @@ for (const phase of [NaN, '45', 2.5, 181, -181]) assert.throws(() => four({ phas
 
 const base = { f: 7, a: .5, phase: 0 };
 const ref = record(base);
+// Ordinary controls must not reset the other sliders.
+for (const [name, key] of Object.entries({ record:'f', reuse:'n', four:'phase', wheel:'k' })) {
+  for (const [, patch] of shortcuts[name]) assert.deepEqual(Object.keys(patch), [key]);
+}
+const selectFrequency = Object.fromEntries(shortcuts.record);
+const selectIndex = Object.fromEntries(shortcuts.reuse);
+assert.deepEqual({ f:7, a:.8, phase:90, ...selectFrequency['25 Hz'] }, { f:25, a:.8, phase:90 });
+assert.deepEqual({ ...base, ...selectFrequency['29 Hz'] }, { f:29, a:.5, phase:0 });
+assert.deepEqual({ k:3, n:1, delta:-3, ...selectIndex['n = 2'] }, { k:3, n:2, delta:-3 });
+assert.deepEqual(cancellation, { f:29, a:1, phase:180 });
+assert.deepEqual(record({ ...base, f:9 }).bins,[3,9]);
+assert.deepEqual(record({ ...base, f:7.5 }).bins,[3,7,8]);
+assert.deepEqual(record({ ...base, f:24.5 }).bins,[3,7,8]);
+const cancelled = record(cancellation);
+assert.deepEqual(cancelled.bins,[3]);
+match(cancelled.samples,range(32).map(()=>0));
+assert(record({ ...base, f:9 }).amplitudes[9] > .499);
+for (const m of [9,25]) match(wheel({k:5,m}).sum,wheel({k:5,m:m-1}).sum);
 match(ref.amplitudes, range(17).map(k => k === 3 ? 1 : k === 7 ? .5 : 0));
 for (const f of [0, 16]) {
   close(record({ ...base, f }).amplitudes[f], .5);
@@ -67,6 +85,9 @@ for (const k of range(4)) for (let odd = 0; odd <= 3; odd += .25) {
 
 // Recompute the two full eight-point DFT rows independently. In particular,
 // do not derive the second row by changing signs in the test oracle.
+const meeting = reuse({ k:1, n:1, delta:-2 });
+match(meeting.q, [0,0]);
+meeting.outputs.forEach(value => match(value, [1,-3]));
 const pairDFT = (samples, bin) => [Math.cos, Math.sin].map(fn =>
   samples.reduce((sum, x, n) => sum + x * fn(-tau * bin * n / 8), 0));
 for (const k of range(4)) for (const n of range(8)) for (let delta = -3; delta <= 3; delta++) {
