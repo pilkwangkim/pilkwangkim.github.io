@@ -1,7 +1,7 @@
 ---
 title: "What Does Compression Actually Reduce? - From Shannon Entropy to LLMs"
 description: "Three copies of a train announcement compressed to 31 bytes. Changing the platform number on the last line took the file to 33 bytes. If 8 and 9 take up exactly the same space, why did the file grow?"
-date: 2026-12-14 09:00:00 +0900
+date: 2026-12-16 09:00:00 +0900
 categories: [Information Theory]
 tags: [search-algorithms, information-theory, arithmetic-coding, compression, cross-entropy, entropy, language-models, python]
 topic: search-algorithms

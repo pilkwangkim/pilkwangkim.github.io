@@ -1,7 +1,7 @@
 ---
 title: "The Hungarian Algorithm: Who Should Get the New Project?"
 description: "Every two-person swap raises the cost from 9 to 13. A three-way exchange cuts it to 3. How do we find that assignment and prove that no other one costs less?"
-date: 2026-12-28 09:00:00 +0900
+date: 2026-12-20 09:00:00 +0900
 published: true
 categories: ["Data Structure & Algorithm"]
 tags: [search-algorithms, algorithms, assignment-problem, cell-tracking, hungarian-algorithm, optimization, python]

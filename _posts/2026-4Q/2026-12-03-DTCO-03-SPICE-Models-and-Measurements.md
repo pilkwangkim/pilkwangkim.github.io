@@ -1,7 +1,7 @@
 ---
 title: "DTCO 03 - Can we trust the delay predicted by SPICE?"
 description: "Two simulations agree on the falling edge. Trace the calculation from one time step to a fitted transistor model and test both predictions on the rising edge."
-date: 2026-12-03 09:00:00 +0900
+date: 2026-11-26 09:00:00 +0900
 categories: [Engineering, VLSI]
 tags: [dtco, circuit-simulation, spice, bsim-cmg, compact-modeling, tcad]
 topic: dtco

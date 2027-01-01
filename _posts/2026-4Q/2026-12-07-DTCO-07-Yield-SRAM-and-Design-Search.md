@@ -1,7 +1,7 @@
 ---
 title: "DTCO 07 - From a working design to working chips: yield, SRAM and the next experiment"
 description: "A camera needs a reliable line buffer as well as fast logic. Test the memory operation and decide which designs deserve the remaining simulation time."
-date: 2026-12-07 09:00:00 +0900
+date: 2026-12-10 09:00:00 +0900
 categories: [Engineering, VLSI]
 tags: [dtco, static-timing-analysis, variation, yield, cmos, sram, bayesian-optimization, optimization, ppa]
 topic: dtco
@@ -496,7 +496,7 @@ Now suppose we have dozens of possible layouts but enough simulation time to che
 [leak]: https://mpedram.com/Papers/dual-vt-tox-sram-tvlsi08.pdf#page=3
 [column]: https://pure.tue.nl/ws/portalfiles/portal/2895107/657045.pdf#page=72
 [drv]: https://www2.eecs.berkeley.edu/bears/2004/STARS/final/qin.pdf
-[arraydrv]: https://users.ece.cmu.edu/~rutenbar/pdf/rutenbar-esscirc07.pdf
+[arraydrv]: https://doi.org/10.1109/ESSCIRC.2007.4430327
 [aging]: https://research.ibm.com/publications/impact-of-nbti-induced-statistical-variation-to-sram-cell-stability
 [upset]: https://research.ibm.com/publications/low-energy-proton-seus-in-32-nm-soi-srams-at-low-vdd
 

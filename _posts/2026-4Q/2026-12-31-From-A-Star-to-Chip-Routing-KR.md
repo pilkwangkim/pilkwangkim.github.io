@@ -1,7 +1,7 @@
 ---
 title: "From A* to Chip Routing - 최단 경로를 찾았는데 왜 배선이 안 될까?"
 description: "두 쌍을 따로 연결할 때는 각각 다섯 칸이면 충분합니다. 그런데 두 쌍을 함께 연결하려면 왜 열네 칸이나 필요할까요? 배선이 겹치는 구간에 통행료를 매겨 답을 찾고, 실제 회로에서 배선 길이를 줄여도 신호가 제때 도착하지 않는 이유를 살펴봅니다."
-date: 2026-12-31 06:00:00 +0900
+date: 2026-12-26 06:00:00 +0900
 published: true
 categories: [Engineering, VLSI]
 tags: [dtco, physical-design, a-star, algorithms, chip-routing, eda, interconnect, openroad, optimization, python]
@@ -828,7 +828,7 @@ _맨 오른쪽 두 capacitor를 충전하는 전류는 배선의 저항 세 개�
 
 앞의 단순한 회로에서는 저항과 capacitance를 한 번만 곱하면 time constant가 나왔습니다. 지금은 저항마다 그 뒤에 연결된 capacitor가 다릅니다. 그래서 신호가 지나는 저항을 하나씩 따라가면서, 각 저항값에 그 뒤에 연결된 capacitance의 합을 곱합니다. 그 결과를 모두 더한 값이 **Elmore delay**입니다.
 
-이처럼 전압원에서 각 capacitor까지 저항을 따라가는 길이 하나씩뿐이고, 각 capacitor의 다른 쪽이 접지된 회로를 **RC tree**라고 합니다. 도중에 길이 갈라지면 어떻게 계산할까요? 원래 수신부로 가는 길에서 벗어난 가지라도, 그 가지의 capacitor를 충전하는 전류가 지금 보고 있는 저항을 지난다면 그 부하도 포함해야 합니다. [Berkeley EECS 151: RC tree의 Elmore delay 계산](https://www-inst.eecs.berkeley.edu/~eecs151/fa25/static/lectures/lec17.pdf#page=22)
+이처럼 전압원에서 각 capacitor까지 저항을 따라가는 길이 하나씩뿐이고, 각 capacitor의 다른 쪽이 접지된 회로를 **RC tree**라고 합니다. 도중에 길이 갈라지면 어떻게 계산할까요? 원래 수신부로 가는 길에서 벗어난 가지라도, 그 가지의 capacitor를 충전하는 전류가 지금 보고 있는 저항을 지난다면 그 부하도 포함해야 합니다. [Berkeley EECS 151: RC tree의 Elmore delay 계산](https://hkn.eecs.berkeley.edu/examfiles/eecs151_fa20_mt2_sol.pdf#page=9)
 
 #### 같은 배선인데도 delay가 달라질까?
 

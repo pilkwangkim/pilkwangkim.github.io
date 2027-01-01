@@ -1,7 +1,7 @@
 ---
 title: "가장 과소평가된 알고리즘 - Fast Fourier Transform"
 description: "실험이 끝난 뒤에야 모터를 한 대씩 따로 돌려 보지 않았다는 걸 깨달았습니다. 두 모터를 함께 켰을 때 센서에 찍힌 숫자 32개만으로 각각의 진동을 알아낼 수 있을까요?"
-date: 2026-12-29 09:00:00 +0900
+date: 2026-12-24 09:00:00 +0900
 published: true
 categories: ["Data Structure & Algorithm"]
 tags: [search-algorithms, algorithms, divide-and-conquer, fft, fourier-transform, python, signal-processing]

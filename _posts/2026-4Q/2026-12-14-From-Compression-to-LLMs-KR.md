@@ -1,7 +1,7 @@
 ---
 title: "원문은 그대로인데, 압축하면 무엇이 줄어들까?"
 description: "같은 열차 안내문을 세 번 적은 파일을 압축했더니 31 byte가 됐습니다. 마지막 안내에서 승강장 번호만 바꾸자 33 byte가 됐습니다. 숫자 8과 9는 똑같이 한 글자인데, 왜 파일 크기가 달라졌을까요?"
-date: 2026-12-14 09:00:00 +0900
+date: 2026-12-16 09:00:00 +0900
 categories: [Information Theory]
 tags: [search-algorithms, information-theory, arithmetic-coding, compression, cross-entropy, entropy, language-models, python]
 topic: search-algorithms

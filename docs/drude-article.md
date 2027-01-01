@@ -2,7 +2,7 @@
 
 Paired posts: `2026-11-07-Drude-Model-From-Scratch{,-KR}.md`.
 Stable routes: `/posts/Drude-Model-From-Scratch{,-KR}/`.
-Date: `2026-11-07 18:00:00 +0900`. Topic: `quantum-transport`.
+Date: `2026-11-13 18:00:00 +0900`. Topic: `quantum-transport`.
 Audience: undergraduate quantum mechanics and elementary calculus/linear algebra;
 no assumed semiconductor transport or statistical mechanics course.
 

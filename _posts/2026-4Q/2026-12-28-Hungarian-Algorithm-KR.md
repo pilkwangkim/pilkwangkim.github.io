@@ -1,7 +1,7 @@
 ---
 title: "Hungarian algorithm: 새 프로젝트는 누가 맡는 게 좋을까?"
 description: "어느 두 사람이 일을 맞바꿔도 비용이 늘어납니다. 그런데 세 사람의 담당 업무를 한꺼번에 바꾸면 비용이 3분의 1로 줄어듭니다. 이런 배정을 어떻게 찾아낼까요? 비용을 더 줄일 수 없다는 걸 어떻게 증명할까요?"
-date: 2026-12-28 09:00:00 +0900
+date: 2026-12-20 09:00:00 +0900
 published: true
 categories: ["Data Structure & Algorithm"]
 tags: [search-algorithms, algorithms, assignment-problem, cell-tracking, hungarian-algorithm, optimization, python]

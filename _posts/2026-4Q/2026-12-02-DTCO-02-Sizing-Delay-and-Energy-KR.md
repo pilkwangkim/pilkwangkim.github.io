@@ -1,7 +1,7 @@
 ---
 title: "DTCO 02 - Buffer 크기를 정하는 기준: 속도와 소비 전력"
 description: "Enable 신호를 제때 전달하려면 inverter를 얼마나 키워야 할까요? Ring oscillator로 측정한 값으로 delay를 다시 계산하고 펄스마다 필요한 에너지를 비교합니다."
-date: 2026-12-02 09:00:00 +0900
+date: 2026-11-22 09:00:00 +0900
 categories: [Engineering, VLSI]
 tags: [dtco, cmos, gate-sizing, ring-oscillator, spice, low-power]
 topic: dtco

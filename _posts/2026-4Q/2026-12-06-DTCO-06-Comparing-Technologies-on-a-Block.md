@@ -1,7 +1,7 @@
 ---
 title: "DTCO 06 - Which technology would you choose for a camera chip?"
 description: "Compare two filters at the same power, find the limiting path and choose a gate size and wire resistance together."
-date: 2026-12-06 09:00:00 +0900
+date: 2026-12-07 09:00:00 +0900
 categories: [Engineering, VLSI]
 tags: [dtco, physical-design, benchmark, ppa, optimization, gate-sizing]
 topic: dtco

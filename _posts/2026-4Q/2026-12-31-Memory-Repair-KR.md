@@ -1,7 +1,7 @@
 ---
 title: "Memory Repair - 불량 bit가 있어도 메모리를 사용할 수 있는 이유"
 description: "두 메모리 모두 불량이 네 곳입니다. Spare row와 spare column이 하나씩 있는데 왜 한쪽만 수리할 수 있을까요? 다른 쪽도 ECC를 쓰면 살릴 수 있을까요?"
-date: 2026-12-31 09:00:00 +0900
+date: 2026-12-29 09:00:00 +0900
 published: true
 categories: [Engineering, VLSI]
 tags: [dtco, sram, algorithms, ecc, graph-theory, memory-repair, redundancy, reliability, yield]

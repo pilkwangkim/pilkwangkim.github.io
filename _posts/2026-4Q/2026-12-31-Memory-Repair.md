@@ -1,7 +1,7 @@
 ---
 title: "Memory Repair: How Chips Survive Defective Bits"
 description: "Two memories each have four bad bits. One spare row and one spare column can repair only one of the memories. Can ECC save the other?"
-date: 2026-12-31 09:00:00 +0900
+date: 2026-12-29 09:00:00 +0900
 published: true
 categories: [Engineering, VLSI]
 tags: [dtco, sram, algorithms, ecc, graph-theory, memory-repair, redundancy, reliability, yield]

@@ -1,7 +1,7 @@
 ---
 title: "The Drude Model: How Does Electric Current Flow?"
 description: "How charge conservation, electric fields and electron motion produce a current - and how band curvature and microscopic scattering determine effective mass, mobility and relaxation time."
-date: 2026-11-07 18:00:00 +0900
+date: 2026-11-13 18:00:00 +0900
 categories: [Physics, Quantum Transport]
 tags: [quantum-transport, band-structure, drude-model, effective-mass, mobility, python, scattering]
 topic: quantum-transport

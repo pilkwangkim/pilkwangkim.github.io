@@ -182,7 +182,7 @@ def main():
         assert re.findall(r"^## (\d+)\.", text, re.M) == [str(i) for i in range(1, 21)]
         assert text.count('<details markdown="1">') == text.count("</details>") == 23
         assert text.count("$$") == 2 * len(en["math"])
-        assert "date: 2026-11-07 18:00:00 +0900" in text
+        assert "date: 2026-11-13 18:00:00 +0900" in text
         assert "translation_key: drude-model-from-scratch" in text
         assert "topic: quantum-transport" in text
         assert "interactive_labs: [drude, drude-foundations, drude-quantum, drude-microscopic]" in text

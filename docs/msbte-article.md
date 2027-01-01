@@ -1,7 +1,7 @@
 # MS-BTE tutorial package
 
 Paired posts: `Multi-Subband-Boltzmann-Transport-From-Scratch{,-KR}`.
-Date: `2026-11-06 09:00:00 +0900`. Topic: `quantum-transport`.
+Date: `2026-11-08 09:00:00 +0900`. Topic: `quantum-transport`.
 Audience: undergraduate quantum mechanics; no assumed statistical mechanics or
 kinetic-equation course. English is the mathematical source; Korean preserves
 equations/code and uses natural prose with English technical terms.

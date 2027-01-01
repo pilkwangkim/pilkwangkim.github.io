@@ -1,7 +1,7 @@
 ---
 title: "정렬 알고리즘: 원리와 구현, 시간 복잡도 분석"
 description: "Insertion sort에 binary search를 쓰면 왜 비교 횟수가 늘기도 할까요? 숫자 여덟 개가 든 배열 하나를 두 가지 방법으로 정렬하면서 몇 번 비교하고 배열에 몇 번 쓰는지 세어 봅니다. 숫자가 보이지 않는 카드 세 장도 두 번만 비교해서 정렬할 수 있을까요?"
-date: 2026-10-17 09:00:00 +0900
+date: 2026-10-10 09:00:00 +0900
 categories: ["Data Structure & Algorithm"]
 tags: [search-algorithms, algorithms, data-structures, python, sorting]
 math: true

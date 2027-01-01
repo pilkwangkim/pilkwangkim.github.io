@@ -1,7 +1,7 @@
 ---
 title: "DTCO 01 - When does a stronger transistor make a faster circuit?"
 description: "Two devices trade places as the load changes. Follow the charge through a CMOS inverter to find out why even the timing of the next gate can change the answer."
-date: 2026-12-01 09:00:00 +0900
+date: 2026-11-17 09:00:00 +0900
 categories: [Engineering, VLSI]
 tags: [dtco, device-modeling, ppa, cmos, inverter, spice, capacitance]
 topic: dtco

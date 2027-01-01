@@ -1,7 +1,7 @@
 ---
 title: "Clean Code and TDD: Writing Code You Can Understand and Change"
 description: "A Python workshop registration example uses clear names and small refactorings while testing capacity limits, queue order, and input preservation."
-date: 2026-11-03 21:00:00 +0900
+date: 2026-10-30 21:00:00 +0900
 categories: [Software Engineering]
 tags: [software-engineering, clean-code, python, refactoring, software-testing, tdd]
 math: true

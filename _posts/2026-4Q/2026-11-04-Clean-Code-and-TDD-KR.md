@@ -1,7 +1,7 @@
 ---
 title: "Clean Code와 TDD: 읽기 쉽고 고치기 쉬운 코드"
 description: "워크숍 신청을 처리하는 Python 코드에서 정원과 대기 순서가 지켜지는지, 원본 명단이 그대로 남는지 테스트합니다. 같은 규칙을 구현한 코드를 비교하며 어디서 함수를 나누고 어떤 이름을 붙일지 판단합니다."
-date: 2026-11-03 21:00:00 +0900
+date: 2026-10-30 21:00:00 +0900
 categories: [Software Engineering]
 tags: [software-engineering, clean-code, python, refactoring, software-testing, tdd]
 math: true

@@ -1,7 +1,7 @@
 ---
 title: "The Most Underrated Algorithm - Fast Fourier Transform"
 description: "The experiment is over. We forgot to run the motors separately. Can we recover each vibration from just 32 readings of the table shaking with both motors on?"
-date: 2026-12-29 09:00:00 +0900
+date: 2026-12-24 09:00:00 +0900
 published: true
 categories: ["Data Structure & Algorithm"]
 tags: [search-algorithms, algorithms, divide-and-conquer, fft, fourier-transform, python, signal-processing]

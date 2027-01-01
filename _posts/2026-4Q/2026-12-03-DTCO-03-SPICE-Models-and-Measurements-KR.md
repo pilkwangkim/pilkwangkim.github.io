@@ -1,7 +1,7 @@
 ---
 title: "DTCO 03 - SPICE로 구한 delay는 어디까지 믿을 수 있을까?"
 description: "출력 전압이 내려갈 때는 두 모델의 예측이 같습니다. 전압이 올라갈 때도 맞을까요? SPICE의 계산 과정과 소자 측정값으로 모델을 맞추는 과정을 하나씩 따져 봅니다."
-date: 2026-12-03 09:00:00 +0900
+date: 2026-11-26 09:00:00 +0900
 categories: [Engineering, VLSI]
 tags: [dtco, circuit-simulation, spice, bsim-cmg, compact-modeling, tcad]
 topic: dtco

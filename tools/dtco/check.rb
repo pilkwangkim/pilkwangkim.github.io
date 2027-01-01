@@ -7,6 +7,7 @@ root = ARGV.fetch(0, '_site')
 data = JSON.parse(File.read('_data/dtco.json')).fetch('articles')
 posts = Dir['_posts/2026-4Q/2026-12-??-DTCO-??-*.md'].sort
 abort 'Expected 7 article pairs' unless posts.length == 14
+publication_dates = %w[2026-11-17 2026-11-22 2026-11-26 2026-11-30 2026-12-05 2026-12-07 2026-12-10]
 stats = Hash.new(0)
 errors = []
 section_orders = {}
@@ -49,7 +50,8 @@ posts.each do |file|
     errors << "#{name} #{css}: #{got} vs #{n}" unless got == n
     stats[css] += got
   end
-  errors << "#{name} date/order" unless meta['date'].strftime('%F %R %z')=="2026-12-#{key} 09:00 +0900" && meta['series_order']==key.to_i
+  expected_date = publication_dates.fetch(key.to_i - 1)
+  errors << "#{name} date/order" unless meta['date'].strftime('%F %R %z')=="#{expected_date} 09:00 +0900" && meta['series_order']==key.to_i
   list = doc.css('.series-toc a')
   errors << "#{name} toc" unless list.length==7 && list.each_with_index.all?{|a,i|a['lang']==meta['lang'] && a['href'].start_with?('/posts/DTCO-%02d-'%(i+1))}
   errors << "#{name} language pair" unless doc.css('a[hreflang]').any?{|a|a['hreflang']!=meta['lang'] && a['href'].include?("DTCO-#{key}-")}

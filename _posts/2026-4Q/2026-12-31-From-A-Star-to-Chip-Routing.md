@@ -1,7 +1,7 @@
 ---
 title: "From A* to Chip Routing: When the Shortest Path Gets in the Way"
 description: "Two routes cost five steps each. Why does connecting both pairs take fourteen? Try a congestion price, prove the optimum, then follow a wire from a gate to a timing report."
-date: 2026-12-31 06:00:00 +0900
+date: 2026-12-26 06:00:00 +0900
 published: true
 categories: [Engineering, VLSI]
 tags: [dtco, physical-design, a-star, algorithms, chip-routing, eda, interconnect, openroad, optimization, python]
@@ -732,7 +732,7 @@ Start with a driver modeled by an ideal voltage step and series resistance $R_d$
 ![Route A has a driver resistor, three wire resistors in series, a capacitor after each, and the receiver load at the end.](/assets/img/posts/chip-routing/14.svg)
 _Each resistor charges all capacitors downstream of it. The driver sees the full load; the last wire section sees much less._
 
-The resistors form a tree: there is only one path from the driver to each capacitor. In this **RC tree** the **Elmore delay** to a receiver is a sum. Follow the path to that receiver. For each resistor on it, multiply the resistance by **all the capacitance downstream** of that resistor, including loads on side branches. Add those products. [Berkeley EECS 151: walking an RC tree](https://www-inst.eecs.berkeley.edu/~eecs151/fa25/static/lectures/lec17.pdf#page=22)
+The resistors form a tree: there is only one path from the driver to each capacitor. In this **RC tree** the **Elmore delay** to a receiver is a sum. Follow the path to that receiver. For each resistor on it, multiply the resistance by **all the capacitance downstream** of that resistor, including loads on side branches. Add those products. [Berkeley EECS 151: Elmore delay in an RC tree](https://hkn.eecs.berkeley.edu/examfiles/eecs151_fa20_mt2_sol.pdf#page=9)
 
 #### Can one edge have a fixed delay?
 

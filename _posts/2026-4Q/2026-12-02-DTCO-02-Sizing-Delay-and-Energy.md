@@ -1,7 +1,7 @@
 ---
 title: "DTCO 02 - How big should a buffer be? Delay, power and energy"
 description: "Choose a buffer for an enable signal, check its delay against a ring oscillator and calculate the energy cost of each pulse."
-date: 2026-12-02 09:00:00 +0900
+date: 2026-11-22 09:00:00 +0900
 categories: [Engineering, VLSI]
 tags: [dtco, cmos, gate-sizing, ring-oscillator, spice, low-power]
 topic: dtco

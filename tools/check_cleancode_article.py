@@ -172,7 +172,7 @@ def check_test_matrix(body, name, folds):
 def check_structure(post, language):
     name, fields, body = post["path"].name, post["fields"], post["body"]
     for key, expected in {
-        "date": "2026-11-03 21:00:00 +0900", "categories": "[Software Engineering]",
+        "date": "2026-10-30 21:00:00 +0900", "categories": "[Software Engineering]",
         "lang": language, "translation_key": "clean-code-and-tdd",
         "topic": "software-engineering", "interactive_labs": "[cleancode]",
     }.items():

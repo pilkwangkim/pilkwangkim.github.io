@@ -148,7 +148,7 @@ def main():
         assert r"W_{b\to a}/[2(1+\exp(1))]" in text
         assert r"\exp(8)" not in text, "Equation renumbering must not rewrite numeric math arguments"
         assert "$m^*$" not in text, "Repeated literal stars can become Markdown emphasis; use m^{\\ast}"
-        assert "date: 2026-11-06 09:00:00 +0900" in text
+        assert "date: 2026-11-08 09:00:00 +0900" in text
         assert "topic: quantum-transport" in text
         assert not re.search(r"^\$\|[^\n$]*\|\$", text, re.M)
         # Kramdown may interpret ANY raw pipe in prose math as a table cell,

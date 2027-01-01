@@ -51,7 +51,7 @@ def main():
     for source in sources:
         assert source.count('<details markdown="1">') == source.count("</details>")
         assert "categories: [\"Data Structure & Algorithm\"]" in source
-        assert "date: 2026-10-17 09:00:00 +0900" in source
+        assert "date: 2026-10-10 09:00:00 +0900" in source
         assert "translation_key: sorting-from-scratch" in source
         assert "{{ site.baseurl }}" not in re.sub(r'{{ site.baseurl }}(?:/[^\s\"\)]+)', "", source), "Unexpected Liquid"
         for expression in parts(source)["math"]:

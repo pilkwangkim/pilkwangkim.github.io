@@ -1,7 +1,7 @@
 ---
 title: "DTCO 04 - Cell 면적을 줄여도 신호가 제때 도착할까?"
 description: "쓰기 신호가 NAND의 입력에서 배선 끝까지 가는 경로를 따라갑니다. Cell 높이를 줄였는데도 필요한 면적이 늘거나 배선이 길어지는 이유를 살펴봅니다."
-date: 2026-12-04 09:00:00 +0900
+date: 2026-11-30 09:00:00 +0900
 categories: [Engineering, VLSI]
 tags: [dtco, physical-design, sky130, standard-cell, cmos, interconnect]
 topic: dtco

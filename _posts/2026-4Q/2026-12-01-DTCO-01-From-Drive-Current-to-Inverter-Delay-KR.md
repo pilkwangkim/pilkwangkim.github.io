@@ -1,7 +1,7 @@
 ---
 title: "DTCO 01 - 전류가 더 큰 MOSFET을 쓰면 회로도 빨라질까?"
 description: "같은 배선에 연결해도 다음 inverter의 출력 전압이 언제 바뀌느냐에 따라 더 빠른 소자가 달라집니다. 전하량으로 계산한 시간과 실제 파형에서 잰 delay를 비교합니다."
-date: 2026-12-01 09:00:00 +0900
+date: 2026-11-17 09:00:00 +0900
 categories: [Engineering, VLSI]
 tags: [dtco, device-modeling, ppa, cmos, inverter, spice, capacitance]
 topic: dtco

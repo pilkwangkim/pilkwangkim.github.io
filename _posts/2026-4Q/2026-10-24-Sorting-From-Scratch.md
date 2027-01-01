@@ -1,7 +1,7 @@
 ---
 title: "Sorting Algorithms: Principles, Implementations, and Time Complexity Analysis"
 description: "Why can binary search make insertion sort do more comparisons? Count comparisons and writes on the same eight records, then try to sort three hidden keys with just two questions."
-date: 2026-10-17 09:00:00 +0900
+date: 2026-10-10 09:00:00 +0900
 categories: ["Data Structure & Algorithm"]
 tags: [search-algorithms, algorithms, data-structures, python, sorting]
 math: true

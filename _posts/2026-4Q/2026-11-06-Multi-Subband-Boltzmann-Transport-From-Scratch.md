@@ -1,7 +1,7 @@
 ---
 title: "From BTE to MS-BTE: Confinement, Subbands, and Current"
 description: "How the Boltzmann equation becomes a multi-subband transport model: quantum confinement, basis changes, physical approximations, and the numerical cost of computing current."
-date: 2026-11-06 09:00:00 +0900
+date: 2026-11-08 09:00:00 +0900
 categories: [Physics, Quantum Transport]
 tags: [quantum-transport, boltzmann-equation, nanowire, numerical-methods, python, semiconductor, subband]
 topic: quantum-transport
@@ -1417,7 +1417,7 @@ In this wire, changing the contacts changes the current without changing the sub
 [dispersion]: https://engineering.purdue.edu/gekcogrp/software-projects/nemo/dispersion.php
 [wavepacket]: https://doi.org/10.1103/RevModPhys.82.1959
 [localization]: https://doi.org/10.1103/RevModPhys.69.731
-[bulk]: https://iue.tuwien.ac.at/pdf/ib_2011/BC2012_Rupp_2.pdf
+[bulk]: https://www.tuwien.at/index.php?eID=dumpFile&f=188079&t=f&token=6586920cc396bb0eb87fb022535f080d25e57282
 [limit]: https://doi.org/10.1016/j.matpur.2004.10.004
 [kinetics]: https://www.iue.tuwien.ac.at/phd/milovanovic/diss_htmlse9.html
 [modespace]: https://eprints.gla.ac.uk/41426/

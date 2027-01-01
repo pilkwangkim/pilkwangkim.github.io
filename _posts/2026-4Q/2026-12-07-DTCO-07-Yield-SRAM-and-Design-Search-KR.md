@@ -1,7 +1,7 @@
 ---
 title: "DTCO 07 - 설계대로 동작하는 칩은 몇 개나 나올까? Timing yield와 SRAM"
 description: "카메라 회로가 제시간에 계산을 마쳐도 SRAM에서 데이터를 잘못 읽으면 영상이 깨집니다. 어떤 조건에서 문제가 생기는지 확인하고 남은 시간에 검증할 설계를 고릅니다."
-date: 2026-12-07 09:00:00 +0900
+date: 2026-12-10 09:00:00 +0900
 categories: [Engineering, VLSI]
 tags: [dtco, static-timing-analysis, variation, yield, cmos, sram, bayesian-optimization, optimization, ppa]
 topic: dtco
@@ -496,7 +496,7 @@ Access transistor를 키우면 제시간에 읽거나 새 값을 쓰기는 쉬�
 [leak]: https://mpedram.com/Papers/dual-vt-tox-sram-tvlsi08.pdf#page=3
 [column]: https://pure.tue.nl/ws/portalfiles/portal/2895107/657045.pdf#page=72
 [drv]: https://www2.eecs.berkeley.edu/bears/2004/STARS/final/qin.pdf
-[arraydrv]: https://users.ece.cmu.edu/~rutenbar/pdf/rutenbar-esscirc07.pdf
+[arraydrv]: https://doi.org/10.1109/ESSCIRC.2007.4430327
 [aging]: https://research.ibm.com/publications/impact-of-nbti-induced-statistical-variation-to-sram-cell-stability
 [upset]: https://research.ibm.com/publications/low-energy-proton-seus-in-32-nm-soi-srams-at-low-vdd
 

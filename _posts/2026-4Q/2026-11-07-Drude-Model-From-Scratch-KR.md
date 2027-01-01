@@ -1,7 +1,7 @@
 ---
 title: "Drude model: 전류는 어떻게 흐를까?"
 description: "도선에 전압을 걸었을 때 흐르는 전류를 Drude model로 계산합니다. Band curvature와 scattering은 각각 effective mass와 relaxation time을 통해 mobility에 영향을 줍니다."
-date: 2026-11-07 18:00:00 +0900
+date: 2026-11-13 18:00:00 +0900
 categories: [Physics, Quantum Transport]
 tags: [quantum-transport, band-structure, drude-model, effective-mass, mobility, python, scattering]
 topic: quantum-transport
