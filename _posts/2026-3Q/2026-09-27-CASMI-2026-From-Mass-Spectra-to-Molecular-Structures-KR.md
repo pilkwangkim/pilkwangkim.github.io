@@ -948,7 +948,9 @@ Isoeugenol의 `COc1cc(C=CC)ccc1O`에서 곁사슬 이중결합 위치를 옮기�
 ### pipeline 전체에 같은 분할을 적용하는 이유
 {: id="하나의-분할이-전체-파이프라인을-따라가야-한다" }
 
-그룹은 평가와 같은 정규화 구조 키로 정합니다. 실측 예제의 Caffeine spectrum은 모두 `RYYVLZVUVIJVGH`에 해당하므로, collision energy나 출처 library가 달라도 같은 바깥 fold에 들어갑니다. SMILES 표기나 tautomer가 달라도 정규화 결과가 같다면 마찬가지입니다. 행을 무작위로 나누면 한 Caffeine spectrum으로 학습하고 다른 Caffeine spectrum으로 검증하게 됩니다.
+같은 Caffeine이라도 collision energy가 다르면 spectrum의 모양이 달라질 수 있습니다. 한 조건에서 얻은 spectrum으로 학습하고 다른 조건에서 얻은 spectrum으로 검증한다고 해 봅시다. 입력은 처음 보는 spectrum이지만 정답인 분자 구조는 학습할 때 이미 봤습니다. 처음 보는 구조를 찾아내는 능력을 평가하려면 검증할 분자에서 얻은 spectrum을 모두 학습에서 빼야 합니다.
+
+그래서 평가에 쓰는 정규화 구조 키가 같으면 한 그룹으로 묶습니다. 실측 예제의 Caffeine spectrum은 모두 `RYYVLZVUVIJVGH`에 해당하므로 collision energy나 출처가 달라도 같은 outer fold에 넣습니다. SMILES 표기나 tautomer가 달라도 정규화한 키가 같으면 마찬가지입니다.
 
 <figure class="casmi-figure" id="casmi-fig-11">
   <img src="/assets/img/casmi-2026-guide/validation-design.png?v=b60ae0c98424" alt="유형 2 검증에서 Caffeine 질의, 참조 제외, 구조 후보 유지의 구분" width="1630" height="1023" loading="lazy">

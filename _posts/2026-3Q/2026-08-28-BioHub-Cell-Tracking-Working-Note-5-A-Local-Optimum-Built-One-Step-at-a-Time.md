@@ -262,6 +262,8 @@ The gain came entirely from one embryo; the other was unchanged under this filte
 
 ### 2.2 Coverage of the reconstructed candidate generator
 
+The filter asked whether I should keep a swap the system had chosen. Its small gain could mean the choices were already good. But even a filter with the answers cannot accept a correct link that was never proposed. I went back one step and searched the candidate list itself.
+
 A separate replay reconstructed 58,427 candidate edges using the available generator source and frozen inputs. Of 38,060 ground-truth edges missing from the comparator, 183 had a replacement in this inventory and at most 115 had a topology-legal swap.
 
 ![Missing ground-truth edges and their coverage by the reconstructed swap generator]({{ site.baseurl }}/assets/img/posts/2026-08-28-biohub-working-note-5/fig-01-edge-swap-inventory.png)

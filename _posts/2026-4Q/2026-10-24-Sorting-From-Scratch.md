@@ -453,7 +453,7 @@ assert binary_insertion_sort(records, key=lambda x: x[0]) == [
 ]
 ```
 
-Summing the binary-search costs gives $O(n\log n)$ key comparisons. But inserting at position zero still shifts the entire prefix. On reversed input, the total shifts remain
+Summing the binary-search costs gives $O(n\log n)$ key comparisons. That looks like a shortcut to a faster sort: the old loop inspected records one by one, while this one skips over whole blocks. Now suppose the answer is position zero. The search can skip half the prefix, but making room at the front still means moving every record in it. On reversed input, the total shifts remain
 
 $$
 \begin{gathered}
@@ -708,7 +708,7 @@ Uniform random pivot selection avoids tying this behavior to a particular input 
 
 For eight distinct records, a repeatedly extreme pivot leaves sizes `8, 7, 6, ...`: the same surviving records get scanned many times. A roughly central pivot instead leaves two groups of about half the size; both groups can shrink again at the next level. Random selection does not promise a central pivot on every call. Its benefit is that extreme pivots do not keep occurring predictably on a fixed input.
 
-One way to see the expectation is to consider sorted ranks $i<j$. In ordinary randomized quicksort, they are compared only if the first pivot selected from ranks $i,\ldots,j$ is an endpoint. That event has probability $2/(j-i+1)$. Summing over pairs yields
+Assume all keys are distinct and each partition compares the pivot once with every other key. A pair can meet at most once: once a key becomes a pivot, it is excluded from further recursive calls. To find the expected comparison count, add up the probabilities of these meetings. Consider two keys with sorted ranks $i<j$. They meet only if the first pivot selected from ranks $i,\ldots,j$ is an endpoint. A pivot outside that interval sends both keys to the same side. A pivot strictly between them separates them for good, so they never meet. If either endpoint is chosen first, it is compared with the other key in that partition. All ranks in the interval are equally likely to be chosen first. The endpoint event has probability $2/(j-i+1)$. Summing over pairs yields
 
 $$
 \begin{aligned}
@@ -720,7 +720,7 @@ $$
 \tag{17}
 $$
 
-where $H_n=\sum_{j=1}^n1/j=\Theta(\log n)$. This exact formula uses the standard distinct-key quicksort model with one comparison between the pivot and each other record in its partition. It does not mean every possible pair is compared. The shown three-way Python code also examines the pivot itself and may make two key comparisons per record; its constant differs, but the expected order of growth does not.
+where $H_n=\sum_{j=1}^n1/j=\Theta(\log n)$. The shown three-way Python code also examines the pivot itself and may make two key comparisons per record; its constant differs, but the expected order of growth does not.
 
 For example, consider the records of sorted ranks `2` and `5`. The relevant interval contains ranks `2, 3, 4, 5`. If rank `3` or `4` becomes a pivot first, it separates the two records, which will never meet in a later recursive call. If rank `2` or `5` is first, it is compared with the other endpoint. Two of the four equally likely first pivots permit that comparison, giving probability $2/4$. The sum above adds these probabilities over pairs: an expected count can be computed without listing every possible recursion tree.
 
@@ -738,7 +738,9 @@ The general sorting playground in section 1 deliberately uses the **first record
 
 ## 11. Heapsort: heap construction and maximum extraction <span class="sorting-section-anchor" id="11-heapsort-maintain-enough-order-to-extract-an-extreme"></span>
 
-A heap is not a fully sorted array. In a **max-heap**, every parent is at least as large as either child. This guarantees that the root is a maximum, while leaving many other pairs unordered.
+Selection sort scanned the remaining records to find a minimum, then started the next scan from scratch. We could just as well put a maximum at the back. If we remember which keys won earlier comparisons, can we find the next maximum without another full scan?
+
+In a **max-heap**, every parent is at least as large as either child. This guarantees that the root is a maximum, while leaving many other pairs unordered.
 
 In a zero-based array, index $i$ has children at $2i+1$ and $2i+2$ whenever those indices lie within the heap. The layout is a complete binary tree: all levels are full except possibly the last, which is filled from the left. Its height is $\Theta(\log n)$.
 
@@ -974,6 +976,8 @@ $$
 
 **LSD** means least significant digit first. Sort by the units digit, then tens, then hundreds, with each pass stable. Shorter numbers have leading zero digits.
 
+When comparing two numbers of equal length we normally look at the leftmost digits first. Why start at the other end? Each pass here sorts the **entire array**. Its digit therefore gets the final say over all earlier passes. To make a more significant digit take precedence, process it later. Stability keeps the earlier work wherever that digit ties.
+
 For `x = 237`, `place = 10`, and `base = 10`, integer division gives `237 // 10 == 23`: the units digit has been discarded. Taking `23 % 10` gives `3`, the digit now at the right edge. With `place = 1`, the same expression gives `7`; with `place = 100`, it gives `2`. Multiplying `place` by `base` moves the operation one digit to the left without converting the number to a string.
 
 ```python
@@ -1095,6 +1099,8 @@ assert bucket_sort_unit([0.78, 0.17, 0.39, 0.26, 0.72], 4) == [
 ```
 
 Everything in an earlier bucket is less than everything in a later bucket. Thus locally sorting every bucket makes the concatenation globally sorted. Stable insertion and left-to-right appending preserve equal-value order in this version; a record-capable extension uses the same key consistently for bucketing and local sorting.
+
+If the records spread out evenly, each insertion sort sees only a short list. But an empty bucket cannot offset all the work in a crowded one: putting twice as many records into a reverse-ordered list roughly quadruples the number of shifts. We need to account for the size of each list before taking an average.
 
 Let $n_j$ be the occupancy of bucket $j$. Insertion-sorting the buckets costs at most a constant times $\sum_j n_j^2$, in addition to $O(n+k)$ distribution and concatenation work. If bucket indices are independent and uniformly distributed, then
 

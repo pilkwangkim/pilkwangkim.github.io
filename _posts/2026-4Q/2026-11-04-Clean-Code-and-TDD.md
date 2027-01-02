@@ -21,9 +21,11 @@ image:
 
 [Python + pytest project ZIP]({{ site.baseurl }}/assets/code/clean-code-tdd-workshop.zip) / [Core implementation]({{ site.baseurl }}/assets/code/clean-code-tdd/workshop.py) / [Recorded test runs]({{ site.baseurl }}/assets/data/cleancode/tdd-runs.json)
 
-A workshop has two seats. A and B are confirmed; C and D are waiting in that order. A cancels. B keeps the seat and C gets the opening. D waits. A test checks both lists and passes. So what happens if D signed up before C?
+A workshop has two seats. A and B are confirmed; C and D are waiting in that order. A cancels. B keeps the seat and C gets the opening. D waits. A test checks both lists and passes. The first arrival got the seat, so the queue rule looks right.
 
-Two programs agree on the first example. One respects arrival order. The other quietly sorts the waiting list by ID before choosing a person. Finding the line that makes that choice is a design problem. Finding an input that exposes it is a testing problem.
+But C was also first in alphabetical order. Code that sorts the waiting list by ID and code that keeps signup order produce exactly the same lists here. Let D sign up before C instead. Now one program seats C and the other seats D.
+
+Finding the line that makes that choice is a design problem. Finding an input that exposes it is a testing problem.
 
 **Clean code** is used here as a practical goal: code whose behavior, responsibilities, and reasons for change are understandable. **Test-driven development**, or **TDD**, is a development workflow: choose a small behavior, write an executable test, make it pass, and consider improving the structure while retaining the tested behavior. These are related ideas, not synonyms. [Kent Beck, *Canon TDD*](https://newsletter.kentbeck.com/p/canon-tdd), [Martin Fowler, *Test Driven Development*](https://martinfowler.com/bliki/TestDrivenDevelopment.html).
 
@@ -203,6 +205,8 @@ Use `python -m pytest -q tests/test_walkthrough.py -x` to stop after that file's
 
 ## 5. TDD chooses one next behavior
 
+So far we have run a test against an existing program. If we wrote the test after reading the code, we might even have copied its mistake into the expected answer. Try using the test to decide what code to write next instead. Before implementing promotion, ask for the person at the front of the queue to get the seat. Seeing that check fail for **that reason** tells us the test can notice the missing behavior.
+
 **Red-Green-Refactor** names a small development cycle.
 
 1. **Red.** The next test fails because the requested behavior is absent or wrong.
@@ -375,7 +379,7 @@ A good name reduces the amount of code a reader must inspect before understandin
 
 **Cohesion** describes how closely the responsibilities inside a piece of code belong together. Registration checks and list placement belong to the same workshop decision; formatting terminal messages has a different purpose. **Coupling** concerns dependencies between pieces: when a policy function directly opens a specific file, a policy test must also deal with that file.
 
-Do not respond by extracting every expression into a function. `is_registered(state, participant_id)` may give a recurring domain question a useful name. A helper named `do_part_two` adds navigation without explaining a responsibility. Fowler's *Extract Function* gives the transformation; the decision about where it helps still depends on the example. [Refactoring catalog](https://refactoring.com/catalog/extractFunction.html).
+Separating file handling made the registration rule easier to see. Splitting the remaining code into even smaller pieces might seem like the next improvement. But each new function also asks a reader either to trust its name or to open it and read the implementation. `is_registered(state, participant_id)` may give a recurring domain question a useful name. A helper named `do_part_two` adds navigation without explaining a responsibility. Fowler's *Extract Function* gives the transformation; the decision about where it helps still depends on the example. [Refactoring catalog](https://refactoring.com/catalog/extractFunction.html).
 
 Comments should record information the code cannot easily express: a required ordering policy, a compatibility constraint, or why a seemingly tempting change is wrong. A comment saying “increment x” above `x += 1` adds little. A comment saying “promote the earliest waiting ID; order is contractual” explains a reason. Keep comments synchronized with code. [PEP 8, *Comments*](https://peps.python.org/pep-0008/#comments).
 
@@ -584,6 +588,8 @@ Run this test in the download with `python -m pytest -q tests/test_storage.py::t
 
 ## 12. Replace an external dependency only when that helps the test
 
+Suppose registration returns the right lists, but the desk sees the old lists after a restart. We have checked that the file functions can save and reload a state. That check would still pass if the registration code handed them the **old** state. To catch that mistake, we want to see exactly what gets handed to the save function.
+
 A **dependency** is another function or external resource that code needs to do its work. For example, loading the starting state requires a file-reading function. Python allows a function itself to be passed as an argument. Supplying the needed operations from outside is **dependency injection**:
 
 ```python
@@ -750,7 +756,9 @@ An unexpected exception still fails this test. Returning the wrong list does not
 
 ## 14. Add safety around existing code
 
-Existing code often has no tests. Before changing its structure, choose one of the functions called by other code, prepare an input that reproduces the result, observe that result, and record it in a test. Such a **characterization test** documents current behavior. It does not automatically declare that behavior desirable. Alberto Savoia demonstrates this observe-then-record approach in [*Working Effectively With Characterization Tests*](https://www.artima.com/weblogs/viewpost.jsp?thread=198296), crediting Michael Feathers for the concept.
+The previous tests got their expected results from the workshop rules. Now imagine inheriting a program that has neither tests nor a reliable description of the rules. We may not yet know which outputs are right, but we can still ask a useful question during refactoring: did our edit change what the program does?
+
+Before changing its structure, choose one of the functions called by other code, supply a repeatable input, and record the observed result as the expected value in a test. Such a **characterization test** tells us when the behavior changes. It does not automatically declare that behavior desirable. Alberto Savoia demonstrates this observe-then-record approach in [*Working Effectively With Characterization Tests*](https://www.artima.com/weblogs/viewpost.jsp?thread=198296), crediting Michael Feathers for the concept.
 
 Suppose the current cancellation promotes D before C. A characterization test may initially capture that fact so a structural change can be checked independently. If the agreed requirement is FIFO, deliberately update or retire the contradictory LIFO assertion, introduce the expectation of C, and fix the behavior. Keeping both contradictory assertions would make the suite impossible to satisfy. Preserving a bug and correcting a bug are different jobs; the test name and change description should make the distinction clear.
 

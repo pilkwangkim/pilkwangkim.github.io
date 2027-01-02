@@ -325,7 +325,7 @@ x,\ |x|,\ x^2,\ \log(1+x_+),\\
 \end{gathered}\right]
 $$
 
-A strictly increasing transform preserves the candidate partitions of an exact, axis-aligned tree. A split on `high_redshift` is already possible in one step on the raw value. Absolute value can instead isolate a two-sided interval around zero in one split. These features describe the GBDTs trained here. The imported RealMLP artifact may use different inputs.
+An expanded column can look very different on a plot. For a tree, try sorting the rows by the original value and placing a split between two neighbors. If the transformation leaves that order intact, we can place a split between exactly the same two rows in the new column. An exact, axis-aligned tree gains no new candidate partitions from a strictly increasing transform. A split on `high_redshift` is already possible in one step on the raw value. Absolute value can instead isolate a two-sided interval around zero in one split. These features describe the GBDTs trained here. The imported RealMLP artifact may use different inputs.
 
 The feature space also includes interactions such as:
 

@@ -386,6 +386,8 @@ For capacities 2 and 4 with an odd target, no sequence of these actions can work
 
 ## 4. Brute force is not the same thing as DFS
 
+In the maze, DFS backed up whenever a corridor ended. If we do that at every dead end, it sounds as though we will eventually try every route. But the first DFS program marked a junction as soon as it put it on the stack. The next time it reached that junction, even by a different route, it skipped it. Visiting every reachable junction and trying every route are different jobs.
+
 **Brute force** describes an exhaustive strategy, not a particular container. One brute-force shortest-path method enumerates every simple start-to-goal path, computes its cost, and keeps the cheapest. A **simple path** does not repeat a state.
 
 On a finite graph with nonnegative costs, at least one optimal route, if a route exists, is simple: removing a cycle cannot increase its cost. That justifies restricting enumeration to simple paths. It does not justify ignoring a state globally after seeing it on one path; different paths may reach it at very different costs.
@@ -672,7 +674,7 @@ After S, both A and B are waiting. A looks closer, so greedy tries A. We have no
 | G via A | 11 | 0 | 11 |
 {: .astar-worked-table }
 
-Greedy takes G because nothing remains. Dijkstra takes B because 3 is less than 11. What if we compared a **whole trip** with a whole trip? For G we already know the bill: 11. For B, even counting the two minutes we expect to need, the trip might cost only 5. Examining B does not mean traveling from A back to B. Both routes start at S.
+Greedy chooses G because its estimated remaining time is zero. Dijkstra chooses B because reaching B has cost only 3 minutes, compared with 11 for G. What if we compared the **whole trip** in each case? We know the route through A takes 11 minutes. We have not yet found the rest of the route through B, but adding our estimate of two more minutes gives a total of 5. That makes B worth exploring. We need not count a trip from A back to B: we are comparing two routes on a map, both starting at S.
 
 <div class="astar-figure-desktop"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-04-priority-functions.svg" alt="Dijkstra ranks by accumulated cost, greedy by estimated remaining cost, and A* by their sum." width="1512" height="1036"></div>
 <div class="astar-figure-mobile"><img src="{{ site.baseurl }}/assets/img/posts/2026-10-24-astar-from-scratch/fig-04-priority-functions-mobile.svg" alt="The priorities g, h, and g plus h produce different frontier choices." width="700" height="1680"></div>
@@ -733,7 +735,9 @@ Do not confuse this with the recorded $g(n)$. Since $g(n)$ is the cost of an act
 
 Here $g^{\ast}(n)$ means the true cheapest cost **from the start to the state**, while $h^{\ast}(n)$ means the true cheapest cost **from the state to the goal**. The stars indicate unknown optimal values, not extra quantities that A\* must already have computed. `best_g` stores the best prefix found so far; the supplied heuristic estimates the suffix.
 
-Consequently, admissibility does not make every current $f(n)$ a lower bound on the globally optimal answer. Suppose a state's recorded prefix costs 8 although its best possible prefix costs 4, and its heuristic is 2 although its true remaining cost is 3. The current estimate is 10, while the cheapest route through that state costs 7. The heuristic has not overestimated anything; the recorded prefix is simply not optimal yet. The optimality proof needs a frontier entry with an **optimal prefix**, not an arbitrary frontier entry.
+Keep the prefix we have already chosen. We must pay its full cost, and the remaining estimate cannot be too high. So $f(n)$ really is a lower bound on what it costs to **travel from start to goal using this prefix**. What changes if we are free to replace its first part?
+
+Suppose a state's recorded prefix costs 8 although its best possible prefix costs 4, and its heuristic is 2 although its true remaining cost is 3. The current estimate is 10, while the cheapest route through that state costs 7. The heuristic has not overestimated anything; the recorded prefix is simply not optimal yet. The optimality proof needs a frontier entry with an **optimal prefix**, not an arbitrary frontier entry.
 
 ### 8.2 Why admissible A\* returns an optimal path
 
@@ -775,6 +779,9 @@ With a finite graph and nonnegative costs, strict improvements prevent endless e
 
 ## 9. Consistency and the reason some states must be reopened
 
+Dijkstra always removed the candidate with the lowest cost so far. No extension of a more expensive route could be cheaper, because edge costs were nonnegative. That let us finalize the cost of a state on its first valid removal. A\* also removes the candidate with the lowest priority value. Does the same argument still work?
+
+In A\* the priority includes **two** terms. Each step adds its cost to the prefix, but it can also reduce the estimate of what remains. For the sum not to fall, that reduction must be no larger than the cost of the step.
 An admissible heuristic compares each state with a potentially distant goal. **Consistency** adds a local condition for every directed edge:
 
 $$
@@ -1208,9 +1215,9 @@ The optimal prefix cost in this inequality is a theoretical value, not necessari
 
 Increasing a lower bound can shrink the region strictly below this boundary. If two admissible heuristics satisfy $h_2(n)\ge h_1(n)$ for every state, $h_2$ **dominates** $h_1$. But “larger heuristic means fewer operations on every run” is too strong: equal-priority plateaus, reopening, heuristic evaluation cost, and tie-breaking still matter.
 
-Even an exact $h=h^{\ast}$ need not produce one expansion per path step. Many states can lie on equally good routes and have $f=C^{\ast}$. Favoring smaller $h$ on ties often helps reach a goal through that plateau; it does not improve the optimal cost.
+With $h=h^{\ast}$ we can price each next step together with its best possible continuation. If only one next step gives the cheapest total, we can pick it immediately. But what if several choices give the same total $f=C^{\ast}$? Each is just as good for the final cost. A tie-break that favors smaller $h$ can follow one of those routes instead of exploring them all side by side.
 
-**What if the estimate is perfect?** Put S at the top left of a 15 × 15 empty grid and G at the bottom right. A horizontal or vertical move costs one. From the origin to a square $(x,y)$ the shortest trip takes $x+y$ steps. The remaining trip needs $14-x$ steps east and $14-y$ south. There are no obstacles, so these bounds are exact.
+Put S at the top left of a 15 × 15 empty grid and G at the bottom right. A horizontal or vertical move costs one. From the origin to a square $(x,y)$ the shortest trip takes $x+y$ steps. The remaining trip needs $14-x$ steps east and $14-y$ south. There are no obstacles, so these bounds are exact.
 
 $$
 \begin{aligned}
@@ -1400,6 +1407,8 @@ Could the first rule fail too? Go back to the four stops in Section 9.1. Once A 
 ## 14. Building and checking stronger heuristics
 
 ### 14.1 Combine lower bounds safely
+
+For the sliding puzzle we added up the distances of the numbered tiles. That worked because moving one tile could not move any other numbered tile closer to home. If two methods each give a lower bound on the work left on the *same* puzzle, a move can help both estimates at once. We can still require a solution to pay at least as much as either estimate demands.
 
 If $h_1$ and $h_2$ are admissible, then
 

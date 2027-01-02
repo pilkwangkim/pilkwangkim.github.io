@@ -202,7 +202,7 @@ TVT가 거의 일정한 시추공에서는 anchor 근처에 머물고, 실제로
 후반 구간 전체를 잘못된 지층 위치에 놓은 것입니다.
 ```
 
-후반 구간이 길기 때문에 작은 bias도 누적됩니다. 그래서 이 문제는 독립 행 예측이라기보다 경로 예측에 가깝습니다. smoothing, slope clipping, fade-in은 단순한 후처리가 아니라 TVT 곡선의 물리적 형태를 반영하는 장치입니다.
+한 행에서 다음 행으로 넘어갈 때 TVT의 변화량을 조금씩 같은 방향으로 잘못 추정하면, 구간이 길수록 오차가 커질 수 있습니다. 이런 편차를 확인하려면 각 행의 예측값을 이어서 전체 경로를 봐야 합니다. 그래서 smoothing, slope clipping, fade-in으로 TVT 곡선이 물리적으로 가능한 모양에 가깝도록 조정합니다.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-04-rogii-target-free-tvt-alignment/fig-09.png" alt="Residual target around the last-known TVT anchor" width="90%">
@@ -255,7 +255,7 @@ predict held-out hidden tails
 score only hidden-tail TVT
 ```
 
-held-out well에 해당 well의 true tail label, true formation top, target-derived summary를 넘겨주는 순간, 검증은 일반화 평가가 아니라 암기 test가 됩니다.
+검증용으로 남겨 둔 well의 true tail label이나 true formation top, target-derived summary를 모델에 넘기면 정답에 관한 정보가 입력에 섞입니다. 그러면 모델이 처음 보는 well에서도 잘 맞히는지 평가하기 어렵습니다.
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-06-04-rogii-target-free-tvt-alignment/fig-06.png" alt="Unsafe leakage boundary versus fold-aware target-free features" width="92%">
@@ -433,7 +433,7 @@ test well 세 개는 서로 다른 reliability regime을 보여줍니다.
 
 ## **4. 지층 구조와 좌표의 관계**
 
-TVT와 수직 좌표 `Z`를 지층면의 높이와 연결하면 다음 관계를 얻습니다.
+지층면이 수평이라면 시추공이 아래로 내려간 만큼 지층면에서 잰 깊이도 늘어납니다. 이번에는 같은 높이에서 옆으로 시추하는데, 진행 방향을 따라 지층면이 점점 높아진다고 해 봅시다. 시추공의 고도는 그대로여도 지층면에서 잰 깊이는 늘어납니다. 두 경우 모두 지층면의 고도에서 시추공의 수직 좌표 `Z`를 뺀 값이 커집니다. 여기에 시추공별로 일정한 offset을 더하면 TVT를 다음과 같이 근사할 수 있습니다.
 
 $$
 TVT_i

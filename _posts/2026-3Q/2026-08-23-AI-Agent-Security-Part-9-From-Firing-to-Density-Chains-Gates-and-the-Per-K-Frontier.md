@@ -193,7 +193,7 @@ $$
 
 That was still a real hosted regression. It was not the earlier inferred drop to roughly 558 candidates.
 
-The symmetry correction came from combining exp64a with the repeated 106.515 baseline:
+Why revisit the baseline as well? The previous estimate of Gemma's score was the remainder after assigning part of a shared total to GPT. Revising that assignment changes both estimates, even for runs whose reported score has not changed. The symmetry correction came from combining exp64a with the repeated 106.515 baseline:
 
 $$
 S_{\text{Gemma,base}}\approx2(106.515)-105.75=107.28,

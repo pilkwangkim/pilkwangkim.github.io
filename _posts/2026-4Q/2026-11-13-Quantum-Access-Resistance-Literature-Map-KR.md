@@ -16,7 +16,7 @@ published: false
 
 [Read in English]({{ site.baseurl }}/posts/Quantum-Access-Resistance-Literature-Map/)
 
-넓은 source에서 좁은 channel로 electron이 들어갈 때는 channel 안에서 별도의 scattering이 일어나지 않아도 electron wave가 반사될 수 있습니다. 두 영역의 confinement 조건이 다르면 허용되는 transverse quantum state, 즉 **mode**가 달라지고 mode끼리 연결되는 방식도 바뀌기 때문입니다. Reservoir에서 channel로 electron을 주입할 때 이런 quantum transport의 제약으로 생기는 저항을 **quantum access resistance**라고 합니다. 실제 transistor에서는 doping, electrostatic potential, contact, collision도 전류에 영향을 주므로 이 조건에 따라 저항의 크기가 달라집니다.
+굵기가 일정하고 장애물도 없는 도선을 따라 electron wave가 진행합니다. 같은 도선이 그대로 이어진다면 도중에 반사될 이유가 없습니다. 이번에는 넓은 source 끝에 가느다란 channel을 연결해 봅시다. Source의 단면에서는 가능했던 파동의 모양이 channel의 작은 단면에서는 허용되지 않을 수도 있습니다. 그러면 불순물이 없어도 입구에서 파동의 일부가 반사될 수 있습니다. 두 영역의 confinement 조건이 다르면 허용되는 transverse quantum state, 즉 **mode**가 달라지고 mode끼리 연결되는 방식도 바뀌기 때문입니다. Reservoir에서 channel로 electron을 주입할 때 이런 quantum transport의 제약으로 생기는 저항을 **quantum access resistance**라고 합니다. 실제 transistor에서는 doping, electrostatic potential, contact, collision도 전류에 영향을 주므로 이 조건에 따라 저항의 크기가 달라집니다.
 
 출발점으로 삼은 **논문 6편**을 비롯해 지도에는 **논문 {{ site.data.quantum_access_literature.nodes.size }}편**과 **인용 관계 {{ site.data.quantum_access_literature.edges.size }}개**를 담았습니다. 연도순으로 따라가면 연구자들이 어떤 질문을 던졌고 계산 방법은 어떻게 달라졌는지 볼 수 있습니다. 일부 문헌을 골라 만든 지도이므로 연도별 편수만으로 이 분야가 얼마나 빨리 성장했는지 판단하기는 어렵습니다.
 
@@ -87,7 +87,9 @@ Luisier et al.은 이런 비교에 앞서 coupled-mode 계산이 갖춰야 할 �
 
 Stacked nanosheet gate-all-around FET에서는 넓은 bulk source/drain을 얇은 sheet에 연결하는 구조가 실제 설계 문제가 됩니다. Kim et al.(2025)은 이 구조를 모델링해 doping이 낮은 constriction에서 강한 반사가 생길 수 있음을 보입니다. 결과에는 confinement energy의 변화뿐 아니라 scattering, doping, contact depletion도 영향을 줍니다. Source/drain 전체에서 doping concentration이 높고 균일하다고 가정했을 때와는 injection 조건이 다릅니다. 이전 조건에서 작았던 효과도 injection 환경이 달라지면 커질 수 있습니다. [공개 원문](https://www.nature.com/articles/s44172-025-00435-0)
 
-이 연구에서 계산한 구조에서는 contact를 깊게 하거나 extension을 짧게 할수록 injection이 좋아지는 것은 아닙니다. 모델에 사용한 constriction에서는 적절한 contact 깊이와 충분한 extension 길이가 유리할 수 있습니다. Contact 면적을 넓히고 저항 경로를 줄인다는 고전적인 직관만으로는 이런 경향을 설명하기 어렵습니다. Mode가 junction을 통과하는 조건과 self-consistent potential이 형성되는 과정도 함께 봐야 합니다. [Kim et al., Discussion](https://www.nature.com/articles/s44172-025-00435-0)
+Contact가 깊어질수록 접촉 면적이 커지는 구조라면 전자가 더 많이 들어올 것 같습니다. 또 extension을 저항 하나로 보면 resistivity와 단면적이 같을 때 길이가 짧을수록 저항이 작습니다. 그렇다면 contact는 깊게, extension은 짧게 만들수록 channel에 전자를 더 많이 공급할 수 있겠지요. 그런데 이렇게 구조를 바꾸면 입구의 potential도 바뀝니다. 그래도 예상대로 전류가 늘어날까요?
+
+논문에 나온 계산 결과를 보면, contact를 더 깊게 만들거나 extension을 더 짧게 만들어도 injection이 항상 좋아지지는 않습니다. 모델에 사용한 constriction에서는 적절한 contact 깊이와 충분한 extension 길이가 유리할 수 있습니다. Mode가 junction을 통과하는 조건과 self-consistent potential이 형성되는 과정도 함께 봐야 합니다. [Kim et al., Discussion](https://www.nature.com/articles/s44172-025-00435-0)
 
 Hung et al.은 doping이 부족한 source/drain extension에 생기는 secondary barrier와 linear regime에서의 비정상적인 전류 포화를 분석합니다. Subband BTE로 전류를 계산하면서 potential profile의 역할을 함께 다룹니다. Underlap에 생기는 barrier와 geometry 차이에서만 비롯되는 mode mismatch는 둘 다 on-current를 낮출 수 있지만 원인이 다릅니다. [공개 원문](https://repositum.tuwien.at/bitstream/20.500.12708/227257/1/Hung-2025-IEEE%20Electron%20Device%20Letters-vor.pdf)
 

@@ -908,7 +908,9 @@ For formula-constrained search, evaluate the formula shortlist first. If it cont
 
 ### One split must follow a molecule through the entire system
 
-Use the metric's normalized structure key as the group. All Caffeine spectra in our measured example belong to `RYYVLZVUVIJVGH`, so they enter the same outer fold even if their collision energies or source libraries differ. The same applies to a different SMILES or tautomer that canonicalizes to that key. A random row split would let a model train on one Caffeine spectrum and validate on another.
+Imagine holding out one Caffeine spectrum while leaving a second measurement at a different collision energy in training. The model has never seen the held-out peaks, but it has already seen their answer. That split tests a new measurement of a known molecule. To test a new structure, the whole molecule has to move to the validation side together.
+
+Use the metric's normalized structure key as the group. All Caffeine spectra in our measured example belong to `RYYVLZVUVIJVGH`, so they enter the same outer fold even if their collision energies or source libraries differ. The same applies to a different SMILES or tautomer that canonicalizes to that key.
 
 <figure class="casmi-figure" id="casmi-fig-11">
   <img src="/assets/img/casmi-2026-guide/validation-design.png?v=b60ae0c98424" alt="Caffeine query spectra, reference exclusion and retained structure candidates in a Class 2 holdout" width="1630" height="1023" loading="lazy">

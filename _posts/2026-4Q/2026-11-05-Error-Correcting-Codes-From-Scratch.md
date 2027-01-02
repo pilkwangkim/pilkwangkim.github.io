@@ -89,7 +89,7 @@ A **word** is simply a bit string of this block length; only the words permitted
 
 ## 2. Repetition works, at a cost
 
-Start with a one-bit message: either 0 or 1. Sending it once leaves no way to tell an unchanged 1 from a 0 that flipped. To meet the one-error recovery goal, a three-bit **repetition code** sends three copies and uses only two codewords:
+Start with a one-bit message: either 0 or 1. Sending it once leaves no way to tell an unchanged 1 from a 0 that flipped. Sending a second copy lets us notice disagreement. But if the copies differ, either could be the damaged one. As long as at most one bit flips, a third copy breaks the tie: at least two copies still carry the original value. To meet the one-error recovery goal, a three-bit **repetition code** sends three copies and uses only two codewords:
 
 $$
 0\longmapsto000,\qquad 1\longmapsto111.
@@ -315,6 +315,8 @@ Now also allow up to $t$ flips among the known positions. If two codewords could
 </details>
 
 ## 6. Build the checks from the binary position numbers
+
+What if we simply checked the parity of the whole word several times? A single flip anywhere would fail every check. We would have more answers but still no clue which bit changed. To distinguish two positions, we need a check that includes one and leaves out the other. A flipped bit then toggles exactly the checks that include it.
 
 Three binary check results can label the seven possible error positions, with the all-zero result reserved for no error. To make the labels useful, a flip at position $j$ should produce the binary digits of $j$ as its check results. Number positions from 1 through 7. Assign the check bits to positions 1, 2, and 4, and put the four information bits in the remaining positions:
 
@@ -549,6 +551,8 @@ Keep the decoder on **Hamming (7,4)** for this experiment. **Extended (8,4)** ad
 
 ## 9. Prove that this code really has minimum distance 3
 
+Our decoder identifies a single flip by its unique pattern of failed checks. The distance argument gives us an independent way to test the design: find the closest pair of valid words. Listing all the pairs would work here, but linearity lets us measure every distance from just one reference word, the all-zero word.
+
 For two distinct codewords $u,v$ in a linear code, $c=u+v$ is another codeword and is nonzero. Equation (8) says that the distance between $u$ and $v$ equals the weight of this $c$. Conversely, every nonzero codeword $c$ is obtained from the pair $c,0$, whose distance also equals its weight. Thus finding the smallest distance between distinct codewords is equivalent to finding the smallest nonzero codeword weight:
 
 $$
@@ -621,6 +625,8 @@ assert syndrome(flip_positions(sent, 3, 5, 6)) == (0, 0, 0)
 ```
 
 ## 11. One more parity bit distinguishes one flip from two
+
+In the previous example, flipping the bit named by the syndrome made every check pass, even though the answer was wrong. Running the same checks again cannot expose that mistake. We need an additional check that distinguishes these errors **before** we change the received word.
 
 The next design goal is **to keep correcting one error, but report failure rather than miscorrect whenever exactly two errors occur**. This does not ask for two-error correction: by Section 4, that would require minimum distance at least 5. One and two flips differ in another way: one changes the parity of the whole word, while two preserve it. An overall parity check can use that distinction.
 
@@ -865,6 +871,8 @@ The small code exposes three general design choices: which error patterns matter
 
 <details markdown="1">
 <summary>Why a polynomial can protect symbols</summary>
+
+Two distinct straight lines can meet at one point, but they cannot agree at two different horizontal coordinates. Suppose we send the heights of a line at several agreed coordinates. If one height changes but at least two others remain intact, only the original line passes through those two intact points. No line fits the entire list, so we can detect the error. Higher-degree polynomials extend this idea to longer messages.
 
 A polynomial's **degree** is its largest exponent with a nonzero coefficient; for example, $a_0+a_1x+a_2x^2$ has degree 2 when $a_2\ne0$. A **root** is an input where the polynomial's value is zero. Treat the $k$ coefficients of a polynomial of degree less than $k$ as a message, and transmit its values at $n$ distinct field elements. Here $1\le k\le n$, and the chosen field needs at least $n$ elements to supply those distinct inputs.
 

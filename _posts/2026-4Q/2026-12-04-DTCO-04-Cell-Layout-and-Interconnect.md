@@ -29,11 +29,11 @@ published: true
 
 A memory controller has a line called *write request*. A low voltage on this line tells the memory to write. Until now, an inverter has taken care of it: raise the data signal and the request goes low. Now we need an enable signal. During reset, even a high data signal must not trigger a write.
 
-We can replace the inverter with a two-input NAND. If enable is low, the output is high regardless of data. If enable is high, the output is the inverse of data, just as before. In ordinary static CMOS the change takes us from two transistors to four. **Can we put the NAND in the old slot and keep the wires? When we release the write request, which route should we test first?**
+We can replace the inverter with a two-input NAND. If enable is low, the output is high regardless of data. If enable is high, the output is the inverse of data, just as before. In ordinary static CMOS the change takes us from two transistors to four. Each extra transistor needs a channel and room to reach its terminals. It sounds as if we should start by moving the neighbors aside. **How much space does the replacement actually need?**
 
 A **standard cell** is a reusable circuit with a ready-made layout. Picture a row divided into slots called **placement sites**. A cell can occupy several adjacent sites. The heights of neighboring cells normally match, and their power rails line up. The **placer** chooses a position and orientation for each copy of a cell. Two cells with the same outline may fit in the same slots. Check the allowed orientation and rail alignment before counting on it.
 
-Now imagine leaving the wires in place and exchanging the two cells. Does each wire still meet the right terminal, or **pin**? The **router**, which connects the pins, needs to know more than the outline.
+If the outlines and rails match, no neighboring cell needs to move. The old data wire ends at a particular spot *inside* that outline. Does it still meet an input terminal, or **pin**, of the new cell? The **router**, which connects the pins, needs their exact locations.
 
 Look at the physical descriptions of [this inverter](https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_sc_hd/main/cells/inv/sky130_fd_sc_hd__inv_1.lef) and [this NAND](https://raw.githubusercontent.com/google/skywater-pdk-libs-sky130_fd_sc_hd/main/cells/nand2/sky130_fd_sc_hd__nand2_1.lef) in the public SKY130 high-density library. Both are 1.38 µm wide and 2.72 µm high. Each takes 3.7536 µm² of placement area. Now imagine sliding the drawing of one cell over the other. The outlines coincide. Do the input pins?
 
@@ -155,7 +155,7 @@ For the write request, the replacement fits the **same site allocation**. If the
 ## How much area does a shorter cell save?
 {: #unit-12 }
 
-Can we redesign the write-request gate for a shorter row **and** keep room for all three signal pins? Set the SKY130 dimensions aside. For a prospective process, suppose the current cell occupies four columns and its row is six wiring pitches high. A proposed row is only five pitches high. The width is the unknown.
+Can we redesign the write-request gate for a shorter row **and** keep room for all three signal pins? Set the SKY130 dimensions aside. For a prospective process, suppose the current cell occupies four columns and its row is six wiring pitches high. A proposed row is only five pitches high. Keep the four columns and each copy of the gate saves a strip one pitch high. But the shorter row also leaves fewer places for wires to pass each other. Can we keep the width unchanged?
 
 Consider two layouts with the same logic. In one, every pin remains reachable within four columns. In the other, the only legal route past an input requires moving the output one column to the right. The extra width is the violet strip in the drawing. Before calculating the areas, compare the fraction of height saved with the fraction of width added.
 
@@ -276,7 +276,7 @@ The request is **active low**: a falling edge asserts it, and a rising edge rele
 
 {% include dtco/diagram.html unit="13" panel="4" %}
 
-We call the circuit at Y the **driver** and the input at the far end the **receiver**. At a 5 fF input, a 1 V increase requires 5 fC of charge in this model. The wire and the surrounding conductors also form a capacitor. After a full 1 V rise, the driver has supplied 25 fC in all. A single 25 fF capacitor connected to Y would give exactly the right total charge. But does getting the charge right also get the arrival time right?
+We call the circuit at Y the **driver** and the input at the far end the **receiver**. At a 5 fF input, a 1 V increase requires 5 fC of charge in this model. The wire and the surrounding conductors also form a capacitor. After a full 1 V rise, the driver has supplied 25 fC in all. A single 25 fF capacitor connected to Y would give exactly the right total charge. On an ideal wire with no resistance, the two ends would have the same voltage throughout the transition and this replacement would work for timing too. What changes when the wire has resistance?
 
 Imagine cutting the wire halfway along. Current charging the near half never has to cross the cut. Current charging the receiver always does. Replacing the wire by a capacitor deletes the resistance at the cut **and** every other resistance between Y and the receiver.
 

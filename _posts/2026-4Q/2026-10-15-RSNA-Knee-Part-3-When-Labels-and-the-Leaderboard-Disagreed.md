@@ -192,7 +192,7 @@ q^{T^*}=0.50\,q^{\mathrm{definition}}
 +0.25\,p^{\mathrm{public\ S6}}.
 $$
 
-The public visual teacher may add distinctions missing from report interpretation. Its training history also raises an evaluation problem. For a student holding out fold $j$, consider a training example in fold $k$. A teacher excluding only $k$ may have learned from $j$. The student's training targets can then contain information from its validation labels even though it never trains directly on the validation images.
+The public visual teacher may add distinctions missing from report interpretation. Ordinarily, I can evaluate a student on images held out of its training set. Once a teacher supplies part of the training target, though, the student is not the only model that has seen labeled examples. For a student holding out fold $j$, consider a training example in fold $k$. A teacher excluding only $k$ may have learned from $j$. The student's training targets can then contain information from its validation labels even though it never trains directly on the validation images.
 
 Protecting the student evaluation requires excluding $j$ from teacher training. The **B2** construction used in the earlier controlled experiment additionally excludes $k$, keeping the training example's teacher target itself out of sample. The available T\* ensemble and public predictions do not establish the required exclusion of the student's evaluation fold. T\* students and their descendants are therefore **final-only**: usable for test prediction, but excluded from clean-OOF ensemble selection. Training the student locally does not remove information inherited through its teacher.
 

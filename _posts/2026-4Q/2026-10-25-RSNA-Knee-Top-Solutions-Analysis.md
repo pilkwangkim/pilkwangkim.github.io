@@ -479,7 +479,9 @@ A label-distribution correction, a training-only nuisance branch, and a final ra
 
 ### Pooled AUC, within-site AUC, and the reference being predicted
 
-For a fixed binary reference $Z$, pooled AUC can be decomposed into comparisons between sites:
+If a model gives all studies from the same site the same score, it might seem that combining the sites could not help it rank the studies either. But pooling creates new pairs: a positive study at one site is now compared with a negative study at another. A difference in the scores assigned to the sites can decide those comparisons.
+
+For a fixed binary reference $Z$, pooled AUC can be decomposed by the sites of the positive and negative studies:
 
 $$
 \operatorname{AUC}_{\mathrm{pooled}}
@@ -721,7 +723,7 @@ The practical consequence is that a saved CSV must be identified by more than it
 
 The public H family was a hierarchy, not one flat average. In a reduced version of its structure, the Raptor arm combines a 384-pixel predictor and a 224-pixel predictor at 0.65 and 0.35. A finding-specific weight then combines that arm with R6. The published 412th-place account gives Raptor shares of 0.8 for Synovitis, 0.6 for PF OA, 0.35 for Baker's cyst, 0.2 for Lateral OA, and 0.5 elsewhere. A small reader injection forms another stage.[^S33]
 
-That structure makes the location of an added S6 predictor important. Suppose a simplified base, before its outer re-ranking and excluding the small reader, is
+Replacing the same fraction of R6 with S6 for every finding might seem to give S6 the same weight throughout. But its weight is smaller wherever R6 accounted for less of the total. Suppose a simplified base, before its outer re-ranking and excluding the small reader, is
 
 $$
 H_c=w_c A_c+(1-w_c)B_c,

@@ -24,13 +24,17 @@ image:
 
 [Read in English]({{ site.baseurl }}/posts/Multi-Subband-Boltzmann-Transport-From-Scratch/) / [Python reference]({{ site.baseurl }}/assets/code/multi-subband-bte.py) / [Executable notebook]({{ site.baseurl }}/assets/notebooks/multi-subband-bte-ko.ipynb)
 
-양쪽 끝에 contact가 달린 wire를 생각해 보세요. Wire 안의 potential은 일정하게 유지합니다. 처음에는 단면을 기준으로 매초 오른쪽으로 지나가는 전자 수와 왼쪽으로 지나가는 전자 수가 같아서 전류가 흐르지 않습니다. 이제 오른쪽 contact는 그대로 두고 왼쪽 contact에서 전자를 더 많이 주입합니다. **Wire 안에서 전자가 가질 수 있는 에너지는 그대로인데도 전류가 흐를 수 있습니다.**
+도선의 한 단면을 지나는 전자를 세어 봅시다. 1초 동안 오른쪽으로 지나간 전자 수와 왼쪽으로 지나간 전자 수가 같으면 전류는 0입니다. 이제 오른쪽 contact는 그대로 두고 왼쪽 contact에서 오른쪽으로 움직이는 전자를 더 많이 주입합니다. 도선 안의 potential을 일정하게 유지하면 전자가 가질 수 있는 에너지는 그대로입니다. 그런데도 오른쪽으로 지나가는 전자가 더 많아지면 전류가 흐릅니다.
 
-에너지만 알아서는 각 state에 전자가 얼마나 들어 있는지 알 수 없습니다. 전류를 구하려면 이 **occupation**도 알아야 합니다. 전자가 어떤 구간에 들어오거나 그 구간을 빠져나가면 그곳의 occupation이 바뀝니다. 구간 안에 있는 전자 수가 그대로여도 collision으로 전자의 진행 방향이 바뀌면, 원래 state의 occupation은 줄고 반대 방향으로 움직이는 state의 occupation은 늘어납니다. 이 두 효과를 함께 나타내는 식이 **Boltzmann transport equation (BTE)**입니다.
+전자가 가질 수 있는 에너지를 안다고 해서 어느 state에 전자가 있는지까지 알 수는 없습니다. Spin까지 지정한 state 하나에 전자가 있을 확률을 **occupation**이라고 합니다. 도선의 짧은 구간에서 오른쪽으로 움직이는 전자를 생각해 볼까요? 특정 state에서 이 구간으로 들어오는 전자가 나가는 전자보다 많으면 그 state의 occupation이 커집니다. 반면 collision으로 전자가 왼쪽으로 방향을 바꾸면 오른쪽으로 가는 state의 occupation은 줄고 왼쪽으로 가는 state의 occupation은 늘어납니다. 이 두 효과를 함께 나타내는 식이 **Boltzmann transport equation (BTE)**입니다.
 
-가느다란 wire에서는 전자가 단면을 가로지르는 방향으로 자유롭게 움직이지 못합니다. 이 방향으로는 특정 에너지만 가질 수 있고, 각 transverse quantum state를 mode 번호로 구분할 수 있습니다. 반면 wire를 따라 움직이는 방향으로는 여전히 위치와 wavevector만으로도 전자의 운동을 잘 설명할 수 있는 경우가 많습니다. 이렇게 confinement를 반영한 state에 BTE를 적용한 식이 **multi-subband Boltzmann transport equation (MS-BTE)**입니다. [Noei et al., Sec. 2][noei]
+시료가 충분히 크면 보통 3차원 공간에서의 위치와 wavevector로 전자의 운동을 나타냅니다. 그런데 아주 가느다란 wire에서는 단면을 가로지르는 방향의 운동을 다르게 생각해 볼 수 있습니다. 양자역학에서 배운 ‘상자 속 입자’를 떠올려 보세요. 벽에서 wavefunction이 0이어야 한다면 벽 사이에 들어갈 수 있는 standing wave의 모양은 정해져 있습니다. 단면에서 이런 모양 하나하나를 **transverse mode**라고 합니다. 한 mode 안에서도 전자가 wire를 따라 얼마나 빠르게 움직이느냐에 따라 총에너지는 달라집니다. 한 mode에서 전자가 가질 수 있는 에너지 범위를 **subband**라고 합니다.
 
-그렇다면 단면에서의 운동을 mode 번호로 나타내기만 하면 계산량이 줄어들까요? 같은 state를 다른 basis로 표현하는 **basis change**만으로는 그렇지 않습니다. 전류에 거의 영향을 주지 않는 물리 효과를 무시해도 되는지 판단하는 것이 **물리적 근사**의 문제입니다. 계산에 포함할 mode 수를 정하는 **numerical truncation**과는 구분해야 합니다.
+단면의 모양과 potential이 길이 방향으로 일정하다면 어느 단면에서나 같은 mode를 쓸 수 있습니다. 각 mode의 모양도 한 번만 구하면 됩니다. 같은 폭에 반파장이 더 많이 들어가려면 파장이 짧아져야 하고, 그만큼 운동 에너지도 커집니다. 그래서 contact에서 들어오는 전자의 에너지가 낮으면 처음 몇 개의 mode에 전자가 몰릴 수 있습니다.
+
+가령 에너지가 가장 낮은 두 mode만 남겨도 충분하다고 합시다. 그러면 wire를 따라 위치를 한 곳 고르고 길이 방향의 wavevector와 spin을 정할 때마다 저장할 occupation은 두 개뿐입니다. 이처럼 각 subband의 occupation에 대해 BTE를 쓴 식이 **multi-subband Boltzmann transport equation (MS-BTE)**입니다. [Noei et al., Sec. 2][noei]
+
+같은 mode 안에서도 오른쪽으로 움직이는 전자가 왼쪽으로 움직이는 전자보다 많을 수 있습니다. 이런 차이가 어떻게 생기는지 알아보기 위해 우선 wire를 따라 움직이는 방향만 생각해 봅시다.
 
 ## 1. 이동과 collision을 함께 계산하는 BTE
 
@@ -148,6 +152,8 @@ Free-flight mode에서는 시간을 바꾸며 peak를 따라가 보세요. Relax
 
 ## 3. BTE를 직접 계산할 때 연산량이 커지는 이유
 
+앞의 free-flight 예제에서는 직선 위를 따라 움직이는 peak 하나를 관찰했습니다. 실제로는 같은 위치에도 서로 다른 방향과 속력으로 움직이는 전자가 있습니다. 각 위치에서 전자들이 어떻게 움직이는지 알려면 그 위치에서 가능한 wavevector마다 occupation을 따로 구해야 합니다. 예를 들어 위치를 한 곳 더 추가하면 그 한 곳에 대해서도 모든 wavevector의 occupation을 저장해야 합니다.
+
 3차원 bulk model의 distribution은 $f_b(\mathbf r,\mathbf k,t)$입니다. 위치 좌표 세 개, wavevector 좌표 세 개, 시간, band 번호 $b$가 필요합니다. **Band**는 wavevector에 따라 달라지는 에너지 곡선이나 곡면 하나를 뜻합니다. 같은 wavevector에서도 서로 다른 band의 state는 에너지가 다를 수 있습니다. 이 **one-particle distribution**은 phase-space 변수 여섯 개와 시간에 의존합니다. Electron $N$개의 위치를 하나씩 나열한 $3N$개 좌표를 사용하는 것은 아닙니다. Band 하나에 대한 방정식은 다음과 같습니다.
 
 $$
@@ -169,7 +175,9 @@ $$
 
 각 축에 점을 100개씩 두면 값이 $10^{12}$개입니다. 저장 용량을 십진 단위로 나타내면 float64 array 하나에만 $8\,\mathrm{TB}$가 필요합니다. Boundary data와 collision coefficient를 저장하고, linear system과 electrostatics를 계산하는 데는 메모리와 연산이 더 필요합니다. 모든 BTE solver가 이 grid를 통째로 저장하는 것은 아닙니다. Sampling, symmetry, adaptive resolution, angular expansion을 활용하면 거대한 grid를 직접 구성하지 않아도 됩니다. Collision operator가 각 위치의 분포에만 의존하면 서로 다른 모든 공간 grid point를 연결할 필요도 없습니다. [Rupp et al.][bulk]
 
-좁은 wire에서는 transverse quantum mode 몇 개만으로도 transport에 중요한 state를 충분히 표현할 수 있습니다. 단, 필요한 mode 수는 물리 조건에 따라 달라집니다. 이때는 transverse phase space를 촘촘한 grid로 나누는 대신 mode 번호로 구분해 저장량을 크게 줄일 수 있습니다. Population model에 필요한 occupation 값은 약 $N_xN_kN_s$개입니다. $N_x=N_k=100$, $N_s=10$이면 값이 $10^5$개이므로 $0.8\,\mathrm{MB}$입니다.
+어디에 이렇게 많은 메모리가 필요할까요? Wire를 따라 한 지점을 정하고 길이 방향의 wavevector도 하나만 골라 봅시다. 그래도 단면 위의 위치 두 좌표와 단면 방향의 wavevector 두 성분이 남습니다. 네 축에 각각 100개씩 점을 찍으면 이 한 경우에만 1억 개의 값이 필요합니다.
+
+이번에는 단면에서 가능한 파동의 모양을 미리 구해 두고, 그중 10개 mode의 occupation만 알아도 충분하다고 가정해 봅시다. 같은 위치와 같은 길이 방향 wavevector에 대해 저장할 값은 이제 10개입니다. 길이 방향으로 위치를 $N_x$개, wavevector를 $N_k$개 잡고 mode를 $N_s$개 남기면 전체 occupation은 $N_xN_kN_s$개입니다. $N_x=N_k=100$, $N_s=10$이면 값이 $10^5$개이므로 $0.8\,\mathrm{MB}$입니다.
 
 ```python
 full_values = 100**6
@@ -178,12 +186,14 @@ print(f"Direct tensor-grid storage: {8 * full_values / 1e12:.1f} TB")
 print(f"Ten-mode occupation storage: {8 * subband_values / 1e6:.1f} MB")
 ```
 
-여기서 비교한 값은 **occupation array를 저장하는 데 필요한 메모리**입니다. 이 비율만으로 같은 정확도를 얻는 데 걸리는 시간이 얼마나 달라질지 알 수는 없습니다. 작은 occupation array로 충분하려면 longitudinal semiclassical 근사와 population 근사가 잘 맞아야 하고, 계산에 포함한 mode만으로 density와 전류가 충분히 수렴해야 합니다. 모든 mode를 포함해 quantum state를 전개하면 원래 정보는 보존되지만, basis만 바꾼다고 계산량이 자동으로 줄어들지는 않습니다.
+두 배열은 담고 있는 정보가 다릅니다. 따라서 이 메모리 차이를 **같은 문제를 같은 정확도로 풀었을 때의 속도 차이**로 해석할 수는 없습니다. 작은 배열을 쓰려면 두 가지를 확인해야 합니다. 파동의 phase를 몰라도 mode별 occupation만 알면 원하는 물리량을 구할 수 있을까요? 그렇다면 mode는 10개면 충분할까요? 먼저 단면의 크기가 전자가 들어갈 수 있는 mode의 수에 어떤 영향을 주는지 살펴봅시다.
 
 ## 4. Transverse energy level에서 subband가 생기는 과정
 {: id="1-transverse-energy-level에서-subband가-생기는-과정" }
 
-Transverse momentum을 연속 변수로 두고 wall에서의 반사를 고전역학으로만 계산한다면, bulk BTE의 grid를 아무리 세분화해도 quantum confinement는 얻을 수 없습니다. Classical reflection은 velocity 성분의 부호를 바꾸지만, wavefunction에 경계조건을 적용해 standing wave를 구하는 과정은 아닙니다. Confinement를 반영하려면 **가능한 state와 그 에너지**부터 quantum 문제를 풀어 구해야 합니다.
+공이 벽에 부딪혀 튕겨 나오듯이 전자도 벽에 닿으면 벽에 수직인 속도 성분의 부호만 바뀐다고 생각해 봅시다. 이렇게 해도 전자는 wire 밖으로 나가지 못합니다. 다만 벽에 수직인 방향의 속력은 여전히 연속적으로 달라질 수 있습니다. Bulk BTE의 grid를 더 촘촘히 잡아도 연속적인 속력을 더 세밀하게 구분할 수 있을 뿐입니다.
+
+반면 전자의 wavefunction은 **양쪽 벽의 경계조건을 동시에** 만족해야 합니다. Hard wall 사이에는 반파장이 정수 개만큼 들어가는 standing wave만 생깁니다. 파동의 모양이 달라지면 그 모양을 만드는 데 필요한 최소 에너지도 달라집니다. 전자가 주어진 에너지로 어떤 mode를 따라 이동할 수 있을지 알려면 이 최소 에너지부터 구해야 합니다.
 
 큰 electron reservoir 두 개에 연결된 직사각형 단면의 wire를 생각해 보겠습니다. Transport 방향은 $x$, 단면의 좌표는 $y,z$, 두 contact 사이의 거리는 $L$입니다. 수치 예제에서는 단면과 potential energy를 미리 정하고, 둘 다 $x$에 따라 변하지 않는다고 가정합니다. Electron 분포가 바뀌어도 potential은 다시 계산하지 않습니다. 각 state의 occupation은 contact에서 들어오는 electron과 wire 내부의 scattering에 따라 달라질 수 있습니다.
 
@@ -270,6 +280,8 @@ print(np.round(1000 * edges, 2), "meV")
 assert np.isclose(edge_eV(1, 1, 20, 16), edges[0] / 4)
 ```
 
+총에너지가 130 meV인 전자를 예로 들어 봅시다. 첫 번째와 두 번째 mode에서는 단면 방향의 운동에 필요한 에너지를 빼고도 길이 방향으로 움직일 에너지가 남습니다. 반면 세 번째 mode는 최소한 143.5 meV가 필요합니다. 단면에서 파동의 모양을 계산할 때 격자점을 수천 개 썼더라도, **이 에너지에서** 전자가 wire를 따라 진행할 수 있는 mode는 두 개뿐입니다. 처음에 예로 든 두 mode가 바로 이런 경우입니다. 실제 contact에서는 여러 에너지의 전자가 들어오므로 전류를 구할 때 필요한 mode 수는 이보다 많을 수 있습니다.
+
 단면의 두 길이를 **모두** 두 배로 늘리면 confinement energy는 각각 1/4이 됩니다. $W$만 두 배로 늘렸다면 $y$ 방향 항만 줄어들고, $z$ 방향 항은 그대로입니다.
 
 <figure class="msbte-figure">
@@ -286,11 +298,13 @@ Mode 1을 고르고 wire의 폭을 10 nm에서 6 nm로 줄여 보세요. 그래�
 
 ## 5. Quantum mode에서 MS-BTE로: 서로 다른 세 단계
 
-Confinement가 있는 wire에서는 먼저 quantum Hamiltonian으로 가능한 state를 구합니다. 그다음 transport에 어떤 정보가 필요한지 판단합니다. State의 상대 phase까지 계산할지, occupation만 계산할지, mode는 몇 개나 남길지에 따라 서로 다른 모델이 됩니다. Bulk classical distribution의 변수 이름만 바꿔서는 이 과정을 대신할 수 없습니다.
+130 meV에서는 두 mode만 전자를 전달할 수 있었습니다. 그렇다면 단면 위의 격자점마다 wavefunction을 구하는 대신 mode별 계수를 구하면 계산할 값이 곧바로 두 개가 될까요? 답은 무엇을 계산하려는지에 따라 다릅니다. 단면에서 임의의 파동을 표현하는 문제와 특정 에너지에서 전류를 구하는 문제를 구분해 봅시다.
 
 ### 완전한 basis change는 quantum state를 그대로 보존한다
 
-벡터를 orthonormal basis에 대한 계수로 나타내듯이, transverse wavefunction도 mode별 계수로 나타낼 수 있습니다. 각 $x$에서 $\phi_n(x;y,z)$가 transverse problem의 **완전한** orthonormal basis를 이룬다고 가정합니다. 그러면 wavefunction $\Psi(x,y,z,t)$는
+단면의 격자점 100곳에서 구한 복소수 100개로 파동을 표현한다고 합시다. 각 점에서의 값을 서로 독립적으로 정할 수 있다면, 가능한 모든 파동을 표현하는 데 mode도 100개가 필요합니다. 각 점에서의 값 100개 대신 mode별 계수 100개를 구하는 셈입니다. 다만 어떤 파동은 이 중 처음 두 계수만으로도 원래 모양에 가깝게 표현할 수 있습니다.
+
+각 $x$에서 $\phi_n(x;y,z)$가 transverse problem의 **완전한** orthonormal basis를 이룬다고 가정합니다. 그러면 wavefunction $\Psi(x,y,z,t)$는
 
 $$
 \Psi=\sum_{n=1}^{\infty}\chi_n(x,t)\phi_n(x;y,z).
@@ -302,6 +316,8 @@ $$
 Symmetry가 있으면 transverse eigenproblem을 더 쉽게 풀 수 있습니다. 그렇다고 symmetry가 있어야만 transverse mode를 쓸 수 있는 것은 아닙니다. 단면이 비대칭이거나 불규칙해도 transverse eigenstate는 구할 수 있습니다. 적은 수의 mode로 충분한지는 confinement의 세기와 계산할 에너지 범위에 달려 있습니다. Transverse motion은 quantum state로 유지하고 longitudinal motion에만 semiclassical limit을 적용하면 kinetic equation으로 이어집니다. Collisionless case에서 이를 엄밀하게 유도한 예가 [Ben Abdallah and Méhats][limit]입니다. 다만 이 유도가 소자 모델의 모든 scattering approximation까지 정해 주지는 않습니다.
 
 ### Population만 남기고 coherence를 버리는 것은 물리적 근사다
+
+전류를 구하려면 각 mode에 전자가 얼마나 있는지 알아야 합니다. 그렇다면 amplitude의 절댓값을 제곱해서 확률만 남겨도 될 것 같습니다. 그런데 나중에 두 mode가 섞여 간섭을 일으킨다면 어떨까요? 두 확률은 그대로여도 상대 phase가 다르면 간섭 결과가 달라집니다. Matrix로 나타내면 확률만 남길 때 어떤 정보가 사라지는지 볼 수 있습니다.
 
 세 개의 basis state로 표현한 **electron 하나의** 예제를 보겠습니다. 정규화한 amplitude vector를 $c$로 쓰면 **density matrix**는 $\rho=cc^\dagger$입니다. Diagonal entry는 이 basis로 측정했을 때 각 state가 나올 확률이고, off-diagonal entry에는 서로 다른 state 사이의 relative-phase 정보가 들어 있습니다. Dagger는 complex-conjugate transpose를 뜻합니다. $U^\dagger U=I$를 만족하는 unitary matrix $U$로 basis를 바꾸면
 
@@ -565,7 +581,9 @@ f_n(L,k<0)&=f_R(E_n(L,k)).
 \tag{21}
 $$
 
-입니다. 반대로 **나가는 방향의 occupation은 transport equation을 풀어 구해야 합니다.** 양 끝에서 양방향 occupation을 모두 equilibrium 값으로 고정하면, 일반적으로 필요한 것보다 많은 boundary condition을 지정하게 됩니다. 소자 안의 backscattering에 따라 달라져야 할 값까지 미리 고정해 버리는 셈입니다. 들어오는 방향에만 thermal-bath boundary condition을 적용하는 방법은 [Noei et al.][noei]에서도 사용합니다.
+입니다. 나가는 쪽은 어떻게 정할까요? 반사도 collision도 없는 균일한 wire에서 오른쪽 끝에 도달한 전자를 거꾸로 따라가 보면 출발점은 왼쪽 contact입니다. 이 전자가 오른쪽 끝에 왔다는 이유로 오른쪽 reservoir의 occupation을 적용하면, 두 contact 사이의 주입량 차이 때문에 생기는 전류를 제대로 구할 수 없습니다. Scattering이 있으면 도중에 되돌아가는 전자도 있습니다.
+
+그래서 양쪽 contact에서는 **들어오는 방향의 occupation만 지정하고 나가는 쪽은 transport equation을 풀어 구합니다.** [Noei et al.][noei]에서도 이런 thermal-bath boundary condition을 씁니다.
 
 균일하고 collision이 없으며 electron을 반사하는 barrier도 없는 wire에서는 들어온 occupation이 trajectory를 따라 그대로 유지됩니다.
 
@@ -607,7 +625,7 @@ assert np.isclose(fermi(0.150, 0.150, 300), 0.5)
 
 에너지는 130 meV로 두고 **두 reservoir를 같게** 버튼을 눌러 보세요. 양쪽 방향으로 움직이는 전자는 여전히 있지만, 두 방향의 전류가 서로 상쇄됩니다. 이번에는 초기화한 뒤 **양쪽 contact 바꾸기**를 눌러 보세요. 오른쪽으로 움직이는 전자의 occupation은 여전히 왼쪽 reservoir가 정합니다. 다만 이번에는 왼쪽 reservoir의 곡선이 더 낮습니다.
 
-지금 구한 값은 **한 에너지에서 들어오는 state의 occupation**이지 전류가 아닙니다. 같은 에너지에서도 두 mode의 전자는 서로 다른 속도로 움직입니다. 그렇다면 더 빠른 쪽이 전류에 더 많이 기여할까요? 답을 알려면 같은 에너지 구간에 mode마다 state가 몇 개씩 있는지부터 알아야 합니다.
+두 mode에서 오른쪽으로 움직이는 전자 수가 단위 길이당 같다고 합시다. 그중 한쪽이 두 배 빠르면 1초 동안 단면을 지나는 전자 수도 두 배입니다. 그러니 더 빠른 mode가 전류에 더 많이 기여할 것 같습니다. 그런데 두 mode에 대해 contact가 똑같이 정해 준 건 **state 하나에 전자가 있을 확률**입니다. 같은 에너지 구간에 들어 있는 전자 수도 같을까요? 이 값을 비교하려면 우선 그 구간에 mode별로 state가 몇 개씩 있는지 알아야 합니다.
 
 <span id="5-trajectory를-따라-occupation의-변화를-계산하는-boltzmann-equation"></span>
 
@@ -628,7 +646,9 @@ $$
 ## 9. Collision에 따른 state 사이의 이동
 {: id="6-scattering은-state-사이에서-전자를-옮긴다" }
 
-Collision이 일어나면 전자가 다른 state로 옮겨 갑니다. 이 과정에서 전자 수 자체가 줄어들지는 않습니다. **Intra-subband** collision에서는 같은 subband 안에서 state가 바뀌고, **inter-subband** collision에서는 subband 번호 $n$도 바뀝니다. 어느 경우든 진행 방향이 바뀔 수 있습니다.
+반사도 collision도 없다면 오른쪽 끝으로 빠져나가는 전자는 모두 왼쪽 contact에서 출발했습니다. 하지만 도중에 한 번이라도 방향을 바꾸면 왼쪽에서 들어온 전자가 오른쪽 끝에 도달하기 전에 왼쪽으로 되돌아갈 수 있습니다. 이때 오른쪽으로 진행하는 state에서 전자가 하나 줄어든 만큼 왼쪽으로 진행하는 state에는 전자가 하나 늘어납니다.
+
+**Intra-subband** collision에서는 같은 subband 안에서 state가 바뀌고, **inter-subband** collision에서는 subband 번호 $n$도 바뀝니다. 어느 경우든 진행 방향이 바뀔 수 있습니다.
 
 Electron 수를 정확히 세기 위해, 먼저 spin 하나에 대해 box normalization을 적용한 discrete state $a=(n,k_j)$를 사용합니다. 한 위치에서 일어나는 collision을 계산하므로 position과 time 표기는 생략합니다. $W_{a\to b}$는 특정 final state $b$로 옮겨갈 때의 **unblocked transition-rate coefficient**입니다. 충분히 짧은 $dt$ 동안 Pauli blocking을 적용하기 전의 transition probability는 약 $W_{a\to b}dt$입니다. Rate의 단위는 $\mathrm{s}^{-1}$입니다. 확률 자체가 아니라 시간당 발생 빈도를 나타내므로, 그 수치는 1보다 클 수도 있습니다. 단위 시간당 $a$에서 $b$로 전자가 옮겨 가는 평균 횟수를 $G_{a\to b}$로 쓰겠습니다. 각 state에서 들어오는 양과 나가는 양의 차이를 구하면
 
@@ -678,6 +698,12 @@ Lattice vibration에 의한 scattering에서는 electron이 **phonon**과 $\hbar
 
 ### 전류가 0이어도 equilibrium이 아닐 수 있는 이유
 {: id="전류가-0인-것만으로-equilibrium을-확인할-수는-없다" }
+
+8절에서 양쪽 reservoir의 조건을 같게 맞추자 전류가 0이 됐습니다. 그러면 반대로 전류가 0인 걸 보고 equilibrium이라고 판단해도 될까요?
+
+각 에너지에서 오른쪽과 왼쪽으로 움직이는 전자 수는 같지만 높은 에너지의 state는 가득 차 있고 낮은 에너지의 state는 비어 있다고 해 봅시다. 양쪽으로 흐르는 전류는 상쇄됩니다. 하지만 전자가 lattice에 에너지를 넘겨주고 낮은 에너지의 빈자리로 옮겨 갈 수 있다면 전류가 0인 순간에도 occupation은 변하고 있습니다.
+
+전류를 볼 때는 **진행 방향**에 따라 두 흐름을 비교했습니다. 이번에는 state 두 개를 골라 한쪽에서 다른 쪽으로 옮겨 가는 전자 수와 그 반대 방향으로 옮겨 가는 전자 수를 비교해 봅시다.
 
 Fermi function은 $f_a/(1-f_a)=\exp[-(E_a-\mu)/(k_BT)]$를 만족합니다. Transition이 가능하고 양방향 rate가 모두 0이 아닌 pair에 다음 조건을 적용하면 식 (24)의 gain과 loss가 상쇄됩니다.
 
@@ -740,7 +766,9 @@ Elastic scattering에서는 총에너지를 유지한 채 방향이나 subband�
 ## 11. Elastic scattering과 총에너지 보존
 {: id="8-elastic-inter-subband-scattering에서는-longitudinal-kinetic-energy가-달라진다" }
 
-주어진 총에너지 $E$가 subband edge보다 높아 electron이 그 subband에서 길이 방향으로 진행할 수 있다면
+포물선 모양의 subband 하나만 생각하면, elastic scattering으로 전자의 진행 방향이 바뀌어도 속력은 그대로입니다. 에너지가 보존되니 다른 subband로 옮겨 갈 때도 속력이 같을 것 같습니다. 그런데 더 높은 mode로 옮겨 가면 단면 방향의 운동에 필요한 에너지가 늘어납니다. 그러면 wire를 따라 움직이는 데 쓸 수 있는 에너지는 얼마나 남을까요?
+
+주어진 총에너지 $E$가 subband edge보다 높아 전자가 그 subband에서 길이 방향으로 진행할 수 있다면
 
 $$
 \begin{aligned}
@@ -765,6 +793,8 @@ $10\times8\,\mathrm{nm}^2$ wire에서 $E=130\,\mathrm{meV}$인 electron을 생�
 
 ### 1차원 density of states
 {: id="1차원-density-of-states" }
+
+7절에서 state 수를 셀 때는 wavevector가 일정한 간격으로 떨어져 있었습니다. Dispersion curve의 기울기가 크면 같은 에너지 구간에 들어가는 wavevector의 범위가 작아서 state가 몇 개 안 됩니다. 기울기가 작으면 반대로 더 많은 state가 들어갑니다. 이 기울기가 velocity에 비례하므로, 8절에서 속력이 서로 달랐던 두 mode에 대해 state 수도 비교할 수 있습니다.
 
 위치 $x$를 고정하고 $f_{n,s}(x,E)=f_n(x,k_{n,s}(E))$로 씁니다. Occupation은 그대로 두고 state를 표시하는 변수만 바꾼 것입니다. 에너지에 대해 정규화한 새 distribution을 도입한 것은 아닙니다. 어느 방향이든 $\lvert dE/dk\rvert=\hbar v_n$이므로 $\lvert dk/dE\rvert=1/(\hbar v_n)$입니다. 따라서 폭이 작은 에너지 구간에서 단위 길이당 평균 전자 수는
 
@@ -801,7 +831,9 @@ Density에 곱해지는 weight는 edge 근처에서 $1/\sqrt{E-\epsilon_n}$로 �
 
 균일한 wire에서 elastic scattering만 일어나면 총에너지마다 문제를 따로 풀 수 있습니다. 여기서는 subband와 진행 방향의 조합 하나를 **branch**라고 부릅니다. $130\,\mathrm{meV}$에서 electron이 진행할 수 있는 네 branch를 $a=(1,+),(1,-),(2,+),(2,-)$ 순서로 놓습니다. $f_a(x)$는 각 branch의 occupation입니다.
 
-**Phenomenological model**에서는 특정 material의 microscopic mechanism에서 rate를 유도하는 대신, 필요한 물리적 조건을 만족하도록 계수를 정합니다. 여기서는 electron number를 보존하고 같은 에너지의 equilibrium occupation을 유지하는 collision model을 만듭니다. 계수 $\kappa_{ab}=\kappa_{ba}$는 음이 아니고 inverse length 단위를 가지며, $\kappa_{aa}=0$으로 둡니다.
+9절에서는 한 state에서 줄어든 만큼 다른 state에서 occupation이 늘어났습니다. 두 branch 사이에서도 그렇게 계산하면 될까요? 130 meV 부근에서 같은 폭의 에너지 구간을 잡으면 느린 쪽의 state 수가 빠른 쪽의 두 배쯤 됩니다. 빠른 쪽에서 빠져나간 전자가 모두 느린 쪽으로 옮겨 갔다면, 느린 쪽의 occupation은 빠른 쪽에서 줄어든 값의 절반 정도만 늘어나야 합니다.
+
+State 수가 속력에 반비례하니 occupation의 변화율은 속력에 비례하도록 정하면 두 효과가 상쇄됩니다. 이처럼 특정 물질의 scattering 과정에서 rate를 직접 유도하는 대신, 전자 수 보존 같은 조건을 만족하도록 계수를 정하는 방식을 **phenomenological model**이라고 합니다. 계수 $\kappa_{ab}=\kappa_{ba}$는 음이 아니고 inverse length 단위를 가지며, $\kappa_{aa}=0$으로 둡니다.
 
 $$
 \begin{aligned}
@@ -813,7 +845,7 @@ $$
 
 두 번째 줄은 stationary BTE $s_av_a\partial_xf_a=C_a$를 speed로 나눈 식입니다. $\kappa_{ab}$ **자체는 초당 rate가 아니며, 단위는 inverse length입니다.** Loss-rate coefficient는 $v_a\kappa_{ab}$입니다. 즉, 이 예제에서는 loss rate가 speed에 비례하도록 정했습니다. 실제 microscopic scattering에서는 rate가 에너지와 subband에 따라 달라지는 방식이 일반적으로 더 복잡합니다.
 
-Branch 사이의 rate를 같게 두지 않고 $\kappa$를 대칭으로 둔 이유는 무엇일까요? Speed가 다르면 같은 에너지 구간에서 가능한 state 수도 다르기 때문입니다. $C_a$에 density weight를 곱해 더하면
+이제 각 branch의 $C_a$에 density weight를 곱해 더하면 전체 전자 수가 보존되는지 확인할 수 있습니다.
 
 $$
 \begin{aligned}
@@ -1001,6 +1033,8 @@ assert np.ptp(q_faces) < 1e-11
 ### Flux 보존과 별개로 남는 grid 오차
 {: id="conservation이-정확해도-continuum-solution과는-오차가-남는다" }
 
+어느 cell의 face에서 계산해도 net flux가 같으니 전자 수는 보존됩니다. 그렇다면 flux의 크기도 정확할까요? 13절에서 양쪽의 incoming occupation이 0.9와 0.2이고 $\beta L=2$인 경우, 해석적으로 구한 무차원 flux는 $q=0.7/3\simeq0.233$입니다. 같은 wire를 cell 하나로 계산하면 왼쪽 face에서도 0.42, 오른쪽 face에서도 0.42가 나옵니다. **양쪽 값은 정확히 일치하지만 둘 다 정확한 값보다 큽니다.**
+
 First-order upwind에는 discretization error가 있습니다. Profile이 실제 해보다 퍼지게 만드는 오차를 **numerical diffusion**이라고 부릅니다. Subband가 하나일 때 위 scheme의 discrete contact transmission을 정확히 구하면
 
 $$
@@ -1078,6 +1112,8 @@ Scattering이 전혀 없을 때, 같은 subband 안에서만 방향이 바뀔 �
 
 ## 15. Ballistic 전류를 에너지 적분으로 구하기
 {: id="12-에너지를-적분해-전류-구하기-ballistic-benchmark" }
+
+130 meV 부근의 작은 에너지 구간에서는 두 mode가 전류에 똑같이 기여했습니다. 하지만 전류계로 측정할 때는 모든 에너지에서 오는 전류가 합쳐집니다. 첫 번째와 두 번째 subband edge 사이에서는 첫 번째 mode만 전류에 기여하고, 세 번째 edge보다 높은 에너지에서는 적어도 세 개의 mode로 전자가 이동할 수 있습니다. 이 차이가 전체 전류에 얼마나 영향을 주는지 보려고 다시 scattering이 없는 경우부터 계산해 봅시다.
 
 균일한 ballistic wire에서 두 방향의 occupation은 식 (22)로 구했습니다. 이제 그 차이를 식 (31)에 넣어 전류를 구해 봅시다. Mode $n$의 edge부터 위로 두 occupation의 차이를 에너지에 대해 적분한 값을 $J_n$이라고 하면, 단위는 에너지입니다. 여기에 $g_se/h$를 곱하면 mode 하나의 전류가 됩니다. 이를 모두 더하면
 
@@ -1254,6 +1290,8 @@ Schrödinger equation, Poisson equation, subband transport equation을 이렇게
 {: id="15-ms-bte로-계산할-수-있는-것과-다른-모델이-필요한-것" }
 
 ### Mode reduction은 언제 실제로 계산량을 줄일까?
+
+130 meV에서 전자가 진행할 수 있는 mode는 두 개였습니다. 하지만 15절에서 모든 에너지에 대해 이 두 개만 남겼다면 세 번째 mode가 만드는 전류 1.31 μA를 빠뜨렸을 겁니다. 3절에서 예상한 만큼 메모리를 아낄 수 있을지 알아보려면, mode를 하나씩 더 포함하면서 계산 결과가 얼마나 달라지는지 확인해야 합니다.
 
 Occupation을 $N_xN_kN_s$개 저장하는 방식이 유리하려면, 작은 $N_s$로도 관심 있는 observable을 충분히 정확하게 구할 수 있어야 합니다. 온도, injection energy, bias가 높아져 필요한 mode 수가 늘면 이점이 줄어듭니다. 급격한 geometry 변화나 occupation이 작은 mode를 거치는 coupling을 표현하기 위해서도 mode를 더 남겨야 할 수 있습니다. Edge가 높다는 이유 하나만으로 mode를 제외해서는 안 됩니다.
 

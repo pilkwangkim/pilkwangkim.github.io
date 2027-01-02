@@ -1086,11 +1086,7 @@ Expansion and pressure should not consume ships that are already needed to keep 
 
 ## 🔁 The Commit Loop Is The Real Glue
 
-The most important implementation detail is the commitment loop.
-
-Candidate moves are not independent.
-If source A sends 40 ships, then source A no longer has those 40 ships.
-If that fleet arrives on turn 17, then every later forecast for that target must include the planned arrival.
+Once every mission has a score, it would be easy to sort the list once and launch from the top. That works if each mission leaves the others unchanged. But if source A sends 40 ships, another mission cannot use those same 40. Even launches from different planets can compete: if the first fleet will take the target on turn 17, a second fleet arriving later may be reinforcing a planet we already hold rather than capturing it.
 
 The notebook treats accepted launches as future facts:
 

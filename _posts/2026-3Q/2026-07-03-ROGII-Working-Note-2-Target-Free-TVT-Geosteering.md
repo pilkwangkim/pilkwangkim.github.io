@@ -88,7 +88,9 @@ If the target-free framing is correct,
 where does the remaining error actually live?
 ```
 
-At first, it is tempting to interpret the problem as "find a better GR fit." Georgy Mamarin's notebook provides an important correction: **the best GR fit is not always the correct TVT depth.** A gamma-ray curve behaves like a lithology barcode, but repeated stratigraphic motifs can create plausible matches at multiple depths. The problem is therefore not just choosing the lowest GR cost. It is separating datum error, mode ambiguity, and shape error.
+If a sequence of peaks and troughs in the measured GR trace appears at just one depth in the typewell, aligning those features should locate the well. It is tempting to conclude that a closer fit always means a more accurate depth.
+
+Georgy Mamarin's notebook provides an important correction: **the best GR fit is not always the correct TVT depth.** A gamma-ray curve behaves like a lithology barcode, but repeated stratigraphic motifs can create plausible matches at multiple depths. The problem is therefore not just choosing the lowest GR cost. It is separating datum error, mode ambiguity, and shape error.
 
 This note revisits the EDA from Series 1 and adds three layers:
 
@@ -489,7 +491,7 @@ $$
 T\in\{a,b\},\qquad \Pr(T=a)=p.
 $$
 
-Under squared loss, the optimal estimate is not the hard argmax. It is the posterior mean:
+If we had to name the correct mode, picking the more probable one would maximize our chance of being right. But the submission is a depth, not a mode label. A wrong guess at one end of the interval misses by the full gap between the two depths. An intermediate prediction misses more often but can avoid that large squared penalty. The depth that minimizes expected squared loss is the posterior mean:
 
 $$
 \hat T = p a + (1-p)b.

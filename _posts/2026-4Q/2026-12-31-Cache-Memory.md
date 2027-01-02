@@ -423,7 +423,7 @@ To compare rules, focus on a single set. Give it three slots this time so three 
 A B C A D B A C D
 ```
 
-By the time D arrives, A, B and C are all present. Your last request was a hit on A. You have to make room for D. Before you look at the rest of the sequence, decide what to sacrifice.
+By the time D arrives, A, B and C are all present. Your last request was a hit on A. You have to make room for D. In general the CPU cannot see the rest of the sequence. Knowing only the requests so far, which block would you evict?
 
 - **First in, first out (FIFO)** evicts A. It arrived first. Using it again did not change its arrival time.
 - **Least recently used (LRU)** evicts B. Using A again made it the most recent, leaving B as the oldest by *last use*.
@@ -432,6 +432,8 @@ By the time D arrives, A, B and C are all present. Your last request was a hit o
 
 ![Three residents before D arrives. Arrival order, last use and next use point to three different victims.](/assets/img/posts/cache-memory/09.svg)
 _All three policies have seen the same four requests. The second request for A changes the LRU order but not the FIFO order._
+
+If recently used blocks are likely to be requested again soon, LRU looks promising: it keeps A, the block we just reused. But keeping A means evicting B. Compare what each cache still holds when the request after D arrives.
 
 <div class="cm-lab tex2jax_ignore" data-local-editor-skip data-cm="5" lang="en"></div>
 
@@ -500,7 +502,11 @@ We have an equally good plan agreeing with MIN one decision longer. Repeat until
 <details markdown="1">
 <summary>Can adding a slot make things worse?</summary>
 
+An extra slot lets us postpone the first eviction. If every block in the smaller cache were still present in the larger one, every hit would stay a hit. But reloading a block puts it at the back of the FIFO queue. If a request hits in the larger cache but forces a reload in the smaller one, the smaller cache may now keep that block longer.
+
 Try FIFO on `1 2 3 4 1 2 5 1 2 3 4 5`. Three slots give 9 misses. Four give 10. This is [Bélády's anomaly](https://research.ibm.com/publications/an-anomaly-in-space-time-characteristics-of-certain-programs-running-in-a-paging-machine). The original example concerns pages, but the same replacement rules apply to a single cache set.
+
+Pause just after loading 5 for the first time. In three slots, 1 and 2 had to be reloaded and are still present. In four slots, both were hits, so 1 was still the oldest and was evicted for 5. The next request for 1 hits only in the smaller cache.
 
 Under fully associative LRU, the contents of a smaller cache are always a subset of those of a larger one starting empty on the same trace. Both keep a prefix of the same list of distinct blocks ordered by most recent use. A hit in the smaller one must be a hit in the larger one. That **stack property** rules out this anomaly. It doesn't tell us what happens when we change the mapping or the trace.
 
@@ -522,7 +528,9 @@ Keep a set of all blocks we've seen. For each miss in the direct-mapped cache, a
 1. Is this the first request for the block? If so, count a **compulsory miss**. The first requests for 0, 2 and 1 qualify.
 2. Otherwise, did the reference hit? If it did, count a **conflict miss**. That's the return to 0. If even the reference missed, count a **capacity miss**. That's the final request for 2: two other distinct blocks have been used since we last touched it.
 
-This is the **three Cs** classification with a specified reference. We classify individual misses. Subtracting the total miss counts of two arbitrary caches is not the same procedure. A restricted mapping can occasionally protect a block that a global LRU policy would evict. [Cache organizations and misses](https://www.cs.virginia.edu/~cr4bd/3130/S2026/readings/cache.html) [Classifying individual misses with a fully associative LRU reference](https://robotics.shanghaitech.edu.cn/courses/ca/22s/discussions/discussion10.pdf#page=12)
+This is the **three Cs** classification with a specified reference. In the figure, each miss in the reference was also a miss in the direct-mapped cache. Subtracting the totals would give exactly the conflict count. Does that shortcut always work?
+
+Empty the same two caches and read blocks 1, 0, 2, then 1. Blocks 0 and 2 fight over the even slot, so the odd slot still holds 1. The reference used both slots for the two most recent blocks and lost 1. That last request is a hit in the direct-mapped cache and a miss in the reference. Subtracting totals would count this as a negative conflict! We have to classify each miss where it occurs. [Cache organizations and misses](https://www.cs.virginia.edu/~cr4bd/3130/S2026/readings/cache.html) [Classifying individual misses with a fully associative LRU reference](https://robotics.shanghaitech.edu.cn/courses/ca/22s/discussions/discussion10.pdf#page=12)
 
 Back at the camera, two rows contain 256 bytes, twice our cache capacity. Yet a fully associative eight-line LRU cache needs only the first 16 fills. At any one time the loop is revisiting just two blocks. That small group in active use is its **working set** on this time scale. The other 240 misses with no padding were conflicts. Calling them all capacity misses because the image is bigger than the cache would lead us to the wrong repair.
 
@@ -624,6 +632,8 @@ Now put a second core in the drawing. It might have its own old copy of A. Even 
 ### 13. Is a 99% hit rate good enough?
 
 The cache model lets us count two things: how often a request misses and how many bytes cross the link. Neither is a time. For a first estimate, return to reads alone, count cycles and assume we must finish one request before starting the next.
+
+If nearly every request hits, we might expect the average wait to be close to the hit time. That depends on how much waiting the few misses add.
 
 A small cache answers a hit in one clock cycle. A miss spends that same cycle discovering the miss and then takes another 100 cycles. How many cycles do 100 requests take when just one misses?
 
@@ -830,7 +840,7 @@ This is a reuse argument, not a bound on actual bus traffic. Transfers happen in
 
 ### 16. Does the difference survive the compiler?
 
-A miss counter can explain the behavior of the loops in our model. But was the fivefold gap in the opening a measurement of matrix multiplication? No. It came from a much simpler experiment: **add the same array by rows and by columns**. There is no transpose, no multiply and no output matrix to pay for.
+Changing the loop order in matrix multiplication affected both reads and writes. To isolate the effect of read order on a real computer, return to the simpler experiment from the opening: **add the same array by rows and by columns**. There is no transpose, no multiply and no output matrix to pay for. The fivefold gap reported there was a timing measurement, not a ratio of simulated misses.
 
 I timed the two sums from Section 14 with the same values and a choice of row stride. The inputs were row-major arrays of four-byte unsigned integers, with a 64-bit unsigned total. Each pair of traversals had to produce the same checksum. In the last run of the table, the extra 16 **elements** are 64 **bytes** of padding. They are never included in the sum.
 

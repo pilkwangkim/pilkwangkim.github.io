@@ -27,9 +27,9 @@ pin: false
 published: true
 ---
 
-The device team has two versions of an NMOS. At the same gate and drain voltages, A conducts $100\,\mu\mathrm A$ and B conducts $110\,\mu\mathrm A$. There is room for either one. A colleague wants to replace A with B everywhere the circuit needs to pull a voltage down. Would you sign off on that change?
+The device team has two versions of an NMOS. At the same gate bias and the same drain bias, A conducts $100\,\mu\mathrm A$ and B conducts $110\,\mu\mathrm A$. There is room for either one. Pulling a voltage down takes charge off a wire. If both transistors have to remove the same charge and B maintains its higher current, B will finish first. Why not use it everywhere a voltage must fall quickly?
 
-One detail complicates the choice. The change that raised the current also increased the capacitance at the output from $1.0$ to $1.3\,\mathrm{fF}$. A larger current moves more charge per second. A larger capacitance means more charge has to move. The answer depends on how much of that work comes from the transistor itself and how much comes from the circuit beside it.
+But the change that raised the current also increased the capacitance at the output from $1.0$ to $1.3\,\mathrm{fF}$. B now has to remove more charge for the same drop in voltage. The answer depends on how much of that work comes from the transistor itself and how much comes from the circuit beside it.
 
 Suppose the wire is long. A stronger transistor may help, but so might placing the receiver closer. Shorten that wire and the stronger transistor may no longer save any time. Choosing the device technology and the circuit design together is **design-technology co-optimization (DTCO)**.
 
@@ -291,7 +291,7 @@ assert abs(out(0.4)-0.4) < 1e-10
 
 The MOS threshold belongs to one transistor. The inverter's **switching point** $V_M$ is the input for which $V_{out}=V_{in}$. Look for the intersection of the VTC with the diagonal, not the intersection of the current curves. A stronger PMOS raises the output at the old switching point. It takes a higher input to bring the output back onto the diagonal, even though neither transistor's threshold changed.
 
-How much input error can the next gate tolerate? The value of $V_M$ alone cannot tell us. Near the steep part of the VTC a tiny difference at the input makes a large difference at the output. On the flat parts, it takes a large input change to move the output at all.
+We could use $V_M$ as a dividing line: below it the output voltage exceeds the input voltage, and above it the opposite holds. But if we feed that output to another inverter, will a small error in the original input shrink or grow along the way? Near the steep part of the VTC a tiny difference at the input makes a large difference at the output. On the flat parts, it takes a large input change to move the output at all.
 
 {% include dtco/diagram.html unit="02" panel="2" %}
 
@@ -549,6 +549,8 @@ assert abs(fall(20, 5, 0.005) - 18.3958) < 0.01
 
 ### Does twice the load mean twice the delay?
 
+For the same change in output voltage, doubling the load capacitance doubles the charge we must remove. With the same average discharge current, the time would double too. But we start the clock when the input reaches its midpoint. How much charge has already left each load by then, and do the two loads draw the same average current over the rest of the discharge to the output midpoint?
+
 <details markdown="1">
 <summary>Compare the last two columns at the fastest and slowest ramps</summary>
 
@@ -566,7 +568,7 @@ The devices in the experiment never changed, yet the delay depended on how quick
 ## How a receiver changes its own load
 {: #unit-04 }
 
-Call the wire between two inverters X. It is the **output** of the first inverter and the **input** of the second. Call the second output Y. A capacitor between X and Y has a peculiar property: a current meter on X can register a current even if a voltage source holds X perfectly still.
+Call the wire between two inverters X. It is the **output** of the first inverter and the **input** of the second. Call the second output Y. When we drew the load as a capacitor from X to ground, holding X steady held the voltage across the capacitor steady too. No further charge was needed. Now put the other plate at Y instead. If Y moves, the voltage **between the plates** changes even while X stays fixed.
 
 Test this with an especially simple measurement. Clamp the gate at X, pull the drain at Y down and record the current delivered by the clamp. Assume a perfectly insulating gate oxide. What path could that current take?
 

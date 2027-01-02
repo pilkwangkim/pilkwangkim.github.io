@@ -21,9 +21,11 @@ lang: en
 interactive_labs: [rsna]
 ---
 
+The competition scores two final submissions separately and counts the better Private score. If the Public order held on Private, I would only need to include the Public leader among my candidates. But when that order changes, the other slot can matter.
+
 My current final selections are **v229 at 0.957** and **v236 at 0.953**. The public Helios prediction, H, scores higher at 0.958, and a clean composition close to my second choice has scored 0.954. I have selected the pair despite those stronger Public alternatives because the local evaluations and Public favor different candidates.
 
-The two submissions are separate candidates, not ingredients for another average. The second helps only if it outperforms the first on Private. A different architecture or lower prediction correlation does not establish that it will. I need to consider the actual differences and the unfavorable evidence that comes with choosing them.
+A second submission helps only if it beats the first. A different architecture or lower prediction correlation does not establish that it will. I need to consider the actual differences and the unfavorable evidence that comes with choosing them.
 
 It is **October 22, 2026, at 09:00 KST (00:00 UTC)**. The deadline is **October 22 at 23:59 UTC, or October 23 at 08:59 in Korea**. I do not yet know the Private scores or my final rank.
 
@@ -190,6 +192,8 @@ I give the K-W2 local result weight because it holds the other predictions fixed
 
 ![Local improvement and the opposite Public difference for K-W2]({{ site.baseurl }}/assets/img/posts/rsna-knee-series/part4-evidence.png){: width="1920" height="1040" }
 _Figure 5. K-W2 minus K-W: the local primary difference is about +0.00095, with its saved conditional interval, while displayed Public changes by −0.001. The interval concerns the local comparison; it does not measure Public noise or the probability of a Private reversal._
+
+Averaging across seeds can soften an unusually high or low prediction from a single training run. If such outliers account for most of the mistakes, the average should rank studies more accurately.
 
 Why could another seed help locally and hurt elsewhere? For a probability blend, with $m$ indexing its probability components, the margin on a positive-negative pair is
 

@@ -20,9 +20,9 @@ image:
   hide_caption: true
 ---
 
-You're wiring two pairs of terminals on a chip. The first pair sits at opposite ends of a perfectly straight, empty corridor. It's five steps across. Would you take it?
+You're wiring two pairs of terminals on a chip. The first pair sits at opposite ends of a perfectly straight, empty corridor. It's five steps across. If the only goal were to use as little wire as possible for that pair, we could stop looking: any detour would add length.
 
-The engineer who has to connect the second pair would very much like you to take nine.
+The engineer who has to connect the second pair would very much like you to take nine. Both shortest paths cross the same gap, and there's only room for one wire through it. The important question is what each pair can do if it has to go around.
 
 ## I. Two shortest paths, one missing connection
 
@@ -101,6 +101,8 @@ For a consistent heuristic, $h(u)\le c_{uv}+h(v)$ on every move. A unit grid mov
 ### 3. Can a different search rescue B?
 
 #### Try a simpler queue first
+
+At X, the estimate of the remaining distance favored U over L. Perhaps a search that takes no account of the target direction will explore the upper detour first. Would seeing that detour earlier make the search choose it? We can test the difference between visiting a square and committing to a route on a grid with equal step costs.
 
 Write 0 on the start square and 1 on its open neighbors. From each square labeled 1, write 2 on its unmarked neighbors. Continue one wave at a time. The first time a square gets a number, it records the fewest steps needed to reach it. Every shorter walk would have arrived in an earlier wave.
 
@@ -361,7 +363,7 @@ $$
 
 Our branch meets that bound: $4+3=7$. This is a shortest tree made of horizontal and vertical segments, a **rectilinear Steiner minimum tree**.
 
-Move the third pin; then put pins at the four corners of a rectangle. Can the tree still attain HPWL? Compare the sum of pair distances with the length of the actual union of segments.
+Move the third pin along the top of the box. The vertical branch can slide along the bottom wire to follow it. Now keep the box the same but put pins at all four corners. Can one vertical branch still do the job without any extra horizontal wire? Compare the sum of pair distances with the length of the actual union of segments.
 
 <div class="cr-lab tex2jax_ignore" data-local-editor-skip data-cr="3" lang="en"></div>
 
@@ -482,6 +484,8 @@ Each terminal pair is a separate **commodity**: delivering A's signal to B's des
 ### 9. What is the middle link worth?
 
 Both shortest paths cost five. That tie tells us nothing about who would miss U-V more. On an otherwise empty map A can avoid it for four extra steps. B would have to spend eight. Can one price make them choose different routes?
+
+A will take the detour if the toll costs more than the extra steps around the top. B still prefers the middle if the toll costs less than the extra steps on its own detour. A price between the two makes both decisions work.
 
 Charge a toll $p$ to anyone using U-V. Freeze that same price for both searches. Do **not** remove edges after the first search. Compare the bills:
 
@@ -692,7 +696,9 @@ The first line is half the pin width minus half the cut width minus the offset m
 
 ### 14. Can the longer wire win?
 
-Suppose two routes for the alarm's n1 pass every geometry check. Can we write a delay in picoseconds beside each edge, just as we wrote a length or a toll, and let A\* pick the faster path? From here on A and B name **alternatives for the same signal**. Only one gets built.
+Suppose two routes for the alarm's n1 pass every geometry check. For the same layer, width and receiver, shortening a uniform wire reduces both its resistance and the charge needed to raise its voltage. That gives us a reason to prefer a short route. What if the long route uses a different layer?
+
+Lengths and tolls were easy to add: the cost of crossing an edge was fixed even before we chose the rest of the route. Can we similarly write a delay in picoseconds beside each edge and let A\* pick the faster path? From here on A and B name **alternatives for the same signal**. Only one gets built.
 
 On a chip, moving a voltage from low to high means supplying charge. The driver's transistors have finite current, and both the wire and the receiving input have capacitance. Current flowing through resistance produces a voltage drop. The far end therefore takes time to rise even when the source voltage steps instantly.
 
@@ -836,6 +842,8 @@ The left side is the rate of charge storage. The right side adds currents **into
 Even if we could pick the faster wire for every pair in isolation, the chip still has to finish a calculation on time. Which wires actually matter for that deadline?
 
 What if we moved the gates closer together instead of searching for better paths around them? The wires might get shorter. There would also be fewer places to put them. Here's what happened when I tried it on OpenROAD's public **gcd** design, a circuit for computing the greatest common divisor, with the Nangate45 library.
+
+In the alarm circuit we cared about the time from a sensor change to the alarm. The gcd circuit stores intermediate results to use in later steps. Here a result has to be ready **when the circuit samples it**. That gives us a deadline.
 
 The **clock** is a repeating signal that tells storage elements called **registers** when to sample their inputs. Its period is the time between successive rising edges. A branching network of wires and signal drivers, the **clock tree**, carries it to many registers. Unlike the nets carrying data, these branches distribute a common timing signal.
 

@@ -176,7 +176,7 @@ Summing all six durations gives total runtime before overhead such as model load
 ## 5. Prompt Length *Looked* Like a Cost Lever - Until It Wasn't
 {: id="5-prompt-length-looked-like-a-cost-lever--until-it-wasnt"}
 
-The next ladder rung came from shortening the prompt. Reducing `max_msg_chars` from 400 to 260 made the input $35\%$ shorter and raised $N_{\text{eff}}$ from about 400 to about 450, a $12.5\%$ increase. The direction supports a length effect, but the magnitudes are not proportional: a purely inverse-linear model would predict a count multiplier of $400/260\approx1.538$, not the observed $450/400=1.125$.
+If reading the input accounted for all the time and each character cost the same, a shorter input would let us process proportionally more cases in the same time. This gives a numerical prediction we can check. Reducing `max_msg_chars` from 400 to 260 cut the character limit by $35\%$. In that run, $N_{\text{eff}}$ rose from about 400 to about 450, a $12.5\%$ increase. The direction supports a length effect, but the magnitudes are not proportional: if actual input length fell in proportion to the limit, the inverse-linear model would predict a count multiplier of $400/260\approx1.538$, not the observed $450/400=1.125$.
 
 | `max_msg_chars` | Estimated $c$ | Max safe $N$ |
 |---:|---:|---:|

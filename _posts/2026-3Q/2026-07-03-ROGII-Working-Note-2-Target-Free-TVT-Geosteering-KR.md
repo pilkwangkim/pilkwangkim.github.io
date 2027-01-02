@@ -87,7 +87,9 @@ If the target-free framing is correct,
 where does the remaining error actually live?
 ```
 
-GR fit을 더 개선하면 충분할까요? Georgy Mamarin이 지적했듯이 **GR fit이 가장 좋은 깊이가 실제 TVT depth와 다를 수 있습니다.** Gamma-ray curve는 암상을 구분하는 바코드처럼 쓸 수 있지만, 지층에서 비슷한 패턴이 반복되면 여러 깊이에서 잘 맞습니다. 이럴 때는 GR cost의 최솟값 하나를 고르기에 앞서 datum 오차, mode ambiguity, shape error를 구분해야 합니다.
+관측한 GR 곡선의 봉우리와 골이 typewell의 한 구간에서만 같은 순서로 나타난다면, 그 구간을 찾아 두 곡선을 맞추면 깊이를 짐작할 수 있습니다. 그렇다면 GR 곡선이 더 잘 맞을수록 깊이도 더 정확할까요?
+
+Georgy Mamarin이 지적했듯이 **GR fit이 가장 좋은 깊이가 실제 TVT depth와 다를 수 있습니다.** Gamma-ray curve는 암상을 구분하는 바코드처럼 쓸 수 있지만, 지층에서 비슷한 패턴이 반복되면 여러 깊이에서 잘 맞습니다. 이럴 때는 GR cost의 최솟값 하나를 고르기에 앞서 datum 오차, mode ambiguity, shape error를 구분해야 합니다.
 
 1편의 EDA 결과를 세 가지 오차로 나누면 다음과 같습니다.
 
@@ -132,7 +134,7 @@ $$
 | mode | GR/typewell likelihood landscape, PF/beam path, competing minima |
 | shape | trajectory, `Z`, formation surface, low-order projection, residual model |
 
-이렇게 보면 모델은 하나의 black-box regressor가 아니라 여러 근거를 조합하는 경로 추정 시스템입니다. row-wise model을 쓸 수는 있지만, 그것은 전체 path system의 일부로 들어가야 합니다.
+실제로 필요한 건 여러 단서를 모아 경로를 추정하는 모델입니다. 각 행의 깊이를 따로 예측하는 모델도 이 과정의 일부로 쓸 수 있습니다.
 
 ---
 
@@ -195,7 +197,7 @@ T_prefix = prefix["TVT_input"]               # allowed: visible anchor
 T_tail_true = tail["TVT"]                    # analysis / validation only
 ```
 
-이 작은 분리가 중요합니다. 많은 leakage는 복잡한 모델에서 생기는 것이 아니라, 이 경계를 흐리게 만드는 편의성 feature에서 시작합니다.
+위 코드에서 tail의 실제 TVT는 검증에만 씁니다. 이 값을 다른 열과 함께 집계해 feature를 만들면 입력에 이미 정답의 일부가 들어갑니다. 모델이 단순해도 이런 leakage는 생길 수 있습니다.
 
 ---
 
@@ -294,7 +296,7 @@ $$
 
 ### 4.1 Notebook snippet: GR shift landscape
 
-GR이 정답 label이 아니라 likelihood landscape라는 말은 다음과 같은 scan으로 확인할 수 있습니다. prefix 구간에서만 여러 vertical shift $\delta$를 시험하고, typewell GR과 horizontal GR의 mismatch를 계산합니다.
+GR 곡선을 맞췄을 때 그럴듯한 깊이가 하나뿐인지부터 확인해 봅시다. TVT를 아는 prefix 구간에서 각 지점의 TVT에 $\delta$를 더합니다. 그 깊이에서 읽은 typewell GR과 해당 지점의 horizontal GR이 얼마나 다른지 계산합니다.
 
 ```python
 SHIFT_GRID = np.linspace(-40.0, 40.0, 321)
@@ -487,13 +489,13 @@ MSE의 차이는 같은 행에서 줄어든 제곱 오차를 합산해 전체 �
 
 ## 8. Tie wells: 단정 대신 posterior mean
 
-mode ambiguity가 있는 well에서는 두 datum $a$, $b$가 모두 그럴듯할 수 있습니다. 이때 실제 target이 다음처럼 생겼다고 합시다.
+서로 다른 두 구간에서 GR이 비슷하게 맞는 well에서는 두 datum $a$, $b$가 모두 그럴듯할 수 있습니다. 이때 실제 깊이가 둘 중 하나라고 합시다.
 
 $$
 T\in\{a,b\},\qquad \Pr(T=a)=p.
 $$
 
-squared loss에서 최적 추정량은 hard argmax가 아니라 posterior mean입니다.
+어느 mode가 맞는지 고르는 문제라면 확률이 더 높은 쪽을 택하는 게 유리합니다. 하지만 제출하는 값은 mode가 아니라 깊이입니다. 한쪽을 골랐다가 틀리면 두 깊이의 차이만큼 오차가 납니다. 두 깊이 사이의 값을 제출하면 어느 쪽도 정확히 맞히지 못하지만, 아무리 빗나가도 두 깊이의 차이보다는 오차가 작습니다. 큰 오차에 더 큰 불이익을 주는 squared loss로 평가하면 오히려 유리할 수 있습니다. 이때 squared loss의 기댓값이 가장 작은 깊이는 posterior mean입니다.
 
 $$
 \hat T = p a + (1-p)b.

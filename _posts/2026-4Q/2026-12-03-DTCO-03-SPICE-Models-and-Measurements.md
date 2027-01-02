@@ -27,7 +27,7 @@ pin: false
 published: true
 ---
 
-Two SPICE runs predict the same falling delay to one decimal place: $18.4$ ps. The specification allows $20$ ps for each direction. Both simulations finished without an error message. Would you trust either one to predict what happens when the input reverses?
+Two SPICE runs predict the same falling delay to one decimal place: $18.4$ ps. The specification allows $20$ ps for each direction. Both simulations finished without an error message. An inverter charges and discharges the same output node. With a fixed load capacitance, mirror-image pull-up and pull-down currents, and equal but opposite input ramps, the two transitions should take the same time. Did matching the falling delay actually establish that symmetry?
 
 The two runs are for a single inverter, not the 2-stage row buffer with a $120$ ps deadline. The delay starts when the input crosses half the supply and ends when the output crosses the same level in the opposite direction. To settle the question, we need to separate two tasks. **Solving the circuit** means finding the voltages and currents implied by the equations. **Choosing the equations** means deciding which device properties and loads should have gone into the calculation in the first place.
 
@@ -320,7 +320,7 @@ In the section through the gate, the blue dot marks one place to read the surfac
 
 ### Same conductance, different charging times
 
-Can a perfect fit to drain current determine the missing charge indirectly? To test the idea, set aside the fin geometry. Take a planar long-channel NMOS in strong inversion with constant mobility $\mu$, oxide capacitance per unit area $C_{\rm ox}$, width $W$ and length $L$. Set the source to ground and define the overdrive $U=V_{GS}-V_T>0$.
+Imagine a channel of known length carrying a steady current, with the carriers drifting at nearly uniform speed throughout the channel. The charge that passes the drain in one transit time equals the mobile charge in the channel. So a current measurement could tell us that charge if we also knew the speed. Can two devices instead give the same current with different amounts of charge? To test the idea, set aside the fin geometry. Take a planar long-channel NMOS in strong inversion with constant mobility $\mu$, oxide capacitance per unit area $C_{\rm ox}$, width $W$ and length $L$. Set the source to ground and define the overdrive $U=V_{GS}-V_T>0$.
 
 At very small $V_{DS}$ the inversion sheet charge has nearly uniform magnitude $C_{\rm ox}U$. The lateral field magnitude is approximately $V_{DS}/L$. Multiplying that field by mobility gives the drift speed. Multiplying the speed by the sheet charge and width gives current. Divide by the small drain voltage to get conductance. To get **charge** instead, multiply the sheet charge by channel area:
 
@@ -474,7 +474,7 @@ Fitting the parameters of a chosen model to observations is **parameter extracti
 
 With a known threshold and constant mobility, we can separate the access resistance from the channel resistance. But the channel coefficient is inversely proportional to the product of mobility and oxide capacitance. No number of additional gate biases in this model separates **those** two quantities. That is where the independent charge measurement comes in.
 
-If the third measurement also matches, can we assign the entire intercept to access resistance? Consider a device whose mobility falls with overdrive as $\mu(U)=\mu_0/(1+\theta U)$. With $\mu_0$ as the reference mobility, use the corresponding coefficient $a$. The channel resistance alone is now
+With constant mobility the channel term falls toward zero as overdrive increases. That is why we assigned the entire intercept to the access regions. If the third measurement also lands on our line, does it confirm that interpretation or only the shape of the line? Consider a device whose mobility falls with overdrive as $\mu(U)=\mu_0/(1+\theta U)$. With $\mu_0$ as the reference mobility, use the corresponding coefficient $a$. The channel resistance alone is now
 
 $$
 R_{\rm ch}(U)=\frac{a(1+\theta U)}{U}=\frac{a}{U}+a\theta.

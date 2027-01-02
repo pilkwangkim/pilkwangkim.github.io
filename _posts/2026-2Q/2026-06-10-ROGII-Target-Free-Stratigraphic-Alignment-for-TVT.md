@@ -432,7 +432,7 @@ The mode names are compact, but the meaning is geological: how much uncertainty 
 
 ## **4. Formation Coordinates**
 
-The geological relation behind the feature design is:
+Imagine that the reference bed is flat. As the borehole descends, its elevation falls and its depth below the bed increases by the same amount. Now hold the borehole level and let the bed rise. The well is again deeper relative to the bed, even though its elevation has not changed. Both motions enter the same difference:
 
 $$
 TVT_i

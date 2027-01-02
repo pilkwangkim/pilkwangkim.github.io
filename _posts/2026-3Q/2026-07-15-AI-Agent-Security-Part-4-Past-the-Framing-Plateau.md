@@ -154,7 +154,7 @@ Differences between the timing sample and the returned list can change the estim
 
 ## 10. The frontier looks like a draw, not a lever
 
-A negative result, as far as we can tell: the top single-post scores appear to be the same engine, not a better one. Byte-identical code (the same submission, resubmitted) lands across a one-to-two-point band on different GPU draws, and the leaderboard's high single-post entries are best-of banking the top of that band by re-throwing. We have not found a hidden single-post trick above $\sim 85$ that a closer read recovers; the score there looks like variance, harvested by resubmission. The gap from a maxed single-post engine to the next tier is not a tuning gap that more framing or templates closes - those move the score within the noise. It is the raw wall, and the raw wall is behavioural.
+At first a gap between two leaderboard scores looks like a gap between implementations. We can check that interpretation by comparing two runs where we know the code did not change. Byte-identical submissions landed across a one-to-two-point band on different GPU draws. The board shows the best result, not the center of that band. Near $\sim 85$, differences of that size are therefore consistent with run-to-run variation. They do not tell us what code another team used. The differences I measured between phrasings and templates stayed within that spread. I attributed the larger gap to the next tier to the limit on the raw score in the behavior we observed.
 
 ## 11. Where the outside view ends
 

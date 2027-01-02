@@ -227,7 +227,9 @@ C_{\mathrm{division}},
 \right].
 $$
 
-Longer training changes the distributions of both detection and edge logits. Even with the same visible threshold, it changes candidate counts, rankings, ILP choices, and the population seen by later repair stages. The following are therefore different systems:
+To compare checkpoints, the natural control is to change only the weights and leave the thresholds alone. But a fixed threshold need not admit the same set of candidates. Even if the detections stay in the same order, a shift in their scores can move some of them across the cutoff.
+
+Longer training can change the distributions of both detection and edge logits. Even with the same visible threshold, this can change candidate counts, rankings, ILP choices, and the population seen by later repair stages. The following are therefore different systems:
 
 ```text
 UNET300 + theta_300

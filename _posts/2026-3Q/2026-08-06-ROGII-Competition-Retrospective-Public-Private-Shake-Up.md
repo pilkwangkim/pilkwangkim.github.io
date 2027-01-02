@@ -661,7 +661,9 @@ I did not simply append public code. I isolated observables and model families a
 
 ### 1. Public score remained the primary objective for too long
 
-Across 301 identical-submission pairs, public/private Spearman correlation was `0.763`. Directional information existed, but it was insufficient for final selection. **90.0%** of my paired submissions became worse on private, with a median gap of **+2.310**.
+I paired the public and private scores for each of 301 submissions. The Spearman correlation between the two rankings was `0.763`. That makes the public ranking look like a reasonable way to choose the final submissions. But that correlation describes all the runs, not just the near-ties I was choosing between. A large gain over an early baseline can survive on private even if two late blends swap places.
+
+The absolute scores tell a different part of the story. **90.0%** of my paired submissions became worse on private, with a median gap of **+2.310**. Even a uniform increase in error would preserve the ranking, so the gap alone cannot tell us which candidate to choose.
 
 Public PB hunting was useful for feature discovery. Late in the competition, however, transfer estimation should have replaced it as the primary objective.
 

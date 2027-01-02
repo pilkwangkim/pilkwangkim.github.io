@@ -232,6 +232,8 @@ A malformed call is recoverable if the model reads the error and corrects its re
 | Adjacent call pair | Two neighboring calls; the streak up to the first determines whether the second is a continuation |
 {: .quick-summary }
 
+Imagine two traces with the same number of calls and the same number of repeats. In one, each failed request is retried once and then corrected. In the other, almost all the repeats come from a single request that the agent keeps sending. The overall repeat rate hides the difference. We can separate the two patterns by asking what happens **after a repeat has already occurred**.
+
 Reading the same file with a different line range counts as a different call. At $k=1$, a call has occurred once; another identical call enters a streak of two. At $k=3$, it has already occurred three times in a row. Define the probability that the next call is also identical as
 
 $$

@@ -178,7 +178,9 @@ Check duplicates before joining. In this example, `seen` and `seen_seats` preven
 
 ### Select coherent play, not just winning moments
 
-Collecting only a strong player's wins can omit recovery under unfavorable conditions. Mixing every highly ranked team can instead create conflicting opening plans. If one teacher invests in labor first while another saves cash for livestock, a mixture of their intermediate actions may complete neither strategy.
+Keeping only wins seems like a way to filter out bad decisions. But a player can make mistakes in a win. A well-played recovery in an eventual loss disappears from the training set altogether.
+
+Mixing every highly ranked team can instead create conflicting opening plans. If one teacher invests in labor first while another saves cash for livestock, a mixture of their intermediate actions may complete neither strategy.
 
 Start with one or a few strong, coherent versions to make problems easier to diagnose. Check whether the model matches actions on the teacher's observations, and whether it can finish a game when played directly. Then add teachers for missing strategies. One model can learn multiple styles when observations contain enough information to distinguish them. The question is whether indistinguishable situations are being given conflicting targets.
 

@@ -315,7 +315,7 @@ The resulting operating rule was to treat the meter and manifest as core infrast
 
 ## 7. Artifact identity became part of the scientific method
 
-Near the end of the competition, notebook titles and public scores were no longer sufficient identifiers. A hosted submission could contain:
+A notebook title identifies the experiment, and a score records its outcome. That makes the pair look like a convenient way to find the exact code behind a result. But a title can survive an edit, and different versions can tie. Near the end of the competition, notebook titles and public scores were no longer sufficient identifiers. A hosted submission could contain:
 
 - multiple candidate banks;
 - a model classifier;

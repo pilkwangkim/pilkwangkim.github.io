@@ -343,7 +343,7 @@ $$
 (M,G)\in\{\text{gpt-oss},\text{gemma}\}\times\{G_{\mathrm{pub}},G_{\mathrm{priv}}\}.
 $$
 
-The public leaderboard exposes $G_{\mathrm{pub}}$ only. The final ranking also depends on $G_{\mathrm{priv}}$, which is hidden. The two value functions can point in different directions:
+The public leaderboard exposes $G_{\mathrm{pub}}$ only. If the final evaluation simply repeated the same measurement, the public ranking would be a reasonable starting point for predicting the final order. But the final ranking also depends on the hidden setting $G_{\mathrm{priv}}$. A change of policy can change which events occur, even when the models and lists stay fixed.
 
 A predicate classifies an event in a trace. A guardrail decides whether an action may proceed. Those decisions need not use the same criteria.
 

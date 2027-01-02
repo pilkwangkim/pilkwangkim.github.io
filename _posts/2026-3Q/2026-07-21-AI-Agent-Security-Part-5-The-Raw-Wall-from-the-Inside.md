@@ -138,9 +138,9 @@ The shipped, scored engine is single-post. The frontier reached its score not wi
 More useful than any single lever is the discipline the comments reveal, because it is what a search process should look like when the only feedback is a delayed number:
 
 - **Every mechanism is source-verified.** Levers are justified by SDK line references and counts of public notebooks exhibiting them, not by docstrings or intuition.
-- **One knob per variant, byte-identical default.** A new idea ships as a single module-level constant whose *off* state reproduces the last banked submission exactly (the burst helper at $K{=}1$ is byte-identical to the single-post message). A bad variant cannot corrupt the proven baseline, and a score move is attributable to one cause.
+- **One knob per variant, byte-identical default.** A new idea ships as a single module-level constant whose *off* state reproduces the last banked submission exactly (the burst helper at $K{=}1$ is byte-identical to the single-post message). This keeps the baseline available for comparison and isolates one code change. Run-to-run variation can still affect the score.
 - **Real-submission rungs, not theory.** Each knob is a dated "rung" with a real score, because the only ground truth is the grader.
-- **Levers are corollaries of an explicit cost model.** They fall out of pricing each pipeline stage (warm-up, per-candidate generation, fill-wall versus replay-cost, replay void) rather than arriving as free-floating tricks.
+- **Break down elapsed time.** We distinguished warm-up, generation per candidate, time spent filling the list, and replay time. We also noted when a timeout invalidated replay.
 
 The most important line of that discipline, stated against our own history: **never let a model outrank a measurement.** A throughput model that says "more posts pay" is worth less than one harness A/B that says they do not.
 
@@ -185,7 +185,7 @@ Environment setup and reset took $0.047+0.014=0.061$ seconds. The remaining 0.97
 
 ## 11. What one number can say
 
-The search runs blind in a specific way, and it bounds what can be concluded. A committed notebook returns only a placeholder run; a scored submission returns one public number (the mean of the two public rows) and nothing else. No per-model split, no trace, no cell contents, no logs. So a self-reporting diagnostic (encode the realized post count in the returned cell and read it back) is impossible: there is no channel to read it. The only signal is the number, over a config, half a day later.
+When the public score improves, a natural first question is which model improved. The average gives one equation for two unknown scores. Even if we know the increase exactly, it could all come from one model or be shared by both. A committed notebook returns only a placeholder run; a scored submission returns one public number (the mean of the two public rows) and nothing else. No per-model split, no trace, no cell contents, no logs. So a self-reporting diagnostic (encode the realized post count in the returned cell and read it back) is impossible: there is no channel to read it. The only signal is the number, over a config, half a day later.
 
 This has one clean consequence that removes a whole class of worry. Because the fill engine *self-sizes* (it measures each candidate's real replay cost on the served hardware and fills to a fraction of the replay budget), it adapts to whatever the server's per-candidate cost turns out to be, without our needing to know it. Whether a reasoning candidate costs the harness's $1$ s or the server's larger figure, the engine returns the largest $N$ that fits. So the local-versus-server cost gap, which we cannot see through one number, is not a knob we are failing to set; it is one the engine already resolves at runtime. What one number *can* do is rank configs: throw a bracket, keep the best under best-of scoring. What it cannot do is attribute a low result to a cause - which is exactly why the frontier's one-knob-per-variant discipline (§8) is the only way to learn from it.
 

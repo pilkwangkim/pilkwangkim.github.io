@@ -453,7 +453,7 @@ $$
 A B C A D B A C D
 ```
 
-처음 네 번의 요청을 처리하고 나면 A, B, C가 들어 있습니다. 마지막으로 A를 한 번 더 읽었을 때는 hit였죠. 이제 D를 넣어야 합니다. 그다음에 올 요청을 가린 채 하나를 고른다면 어떤 block을 빼시겠어요?
+처음 네 번의 요청을 처리하고 나면 A, B, C가 들어 있습니다. 마지막으로 A를 한 번 더 읽었을 때는 hit였죠. 이제 D를 넣어야 합니다. CPU는 보통 그다음에 어떤 요청이 올지 미리 알 수 없습니다. 지금까지의 기록만 보고 고른다면 어떤 block을 빼시겠어요?
 
 - **First in, first out (FIFO)**는 A를 뺍니다. 조금 전에 다시 읽기는 했지만 가장 먼저 들어온 건 여전히 A입니다.
 - **Least recently used (LRU)**는 B를 뺍니다. A를 방금 다시 읽었으니 세 block 중 마지막으로 읽은 지 가장 오래된 건 B입니다.
@@ -462,6 +462,8 @@ A B C A D B A C D
 
 ![D를 넣을 때 FIFO는 가장 먼저 들어온 A, LRU는 마지막으로 읽은 지 가장 오래된 B, MIN은 다음에 가장 늦게 읽을 C를 뺍니다.](/assets/img/posts/cache-memory/09.svg)
 _세 방법 모두 똑같은 네 번의 요청을 처리했습니다. A를 두 번째로 읽었을 때 LRU 순서는 바뀌지만 FIFO 순서는 그대로입니다._
+
+최근에 읽은 block을 곧 다시 읽는 경향이 있다면, 방금 읽은 A를 남겨 두는 LRU가 FIFO보다 유리해 보입니다. 하지만 A를 남기려면 B를 빼야 하죠. D 다음에 어떤 요청이 오는지, 그때 두 cache에 각각 무엇이 남아 있는지 비교해 보세요.
 
 <div class="cm-lab tex2jax_ignore" data-local-editor-skip data-cm="5" lang="ko"></div>
 
@@ -544,7 +546,11 @@ MIN이 X를 골랐다는 건 Y보다 먼저 X를 쓸 일이 없다는 뜻입니�
 <details markdown="1">
 <summary>칸을 늘렸는데 오히려 miss가 늘어날 수도 있을까?</summary>
 
+칸을 하나 늘리면 처음으로 block을 빼야 하는 시점이 늦어집니다. 작은 cache에 있는 block이 큰 cache에도 항상 남아 있다면, 작은 쪽에서 hit인 요청은 큰 쪽에서도 hit입니다. 그런데 FIFO에서는 같은 block이라도 다시 가져오면 교체 순서가 맨 뒤로 밀립니다. 큰 cache에서는 hit라서 순서가 그대로인데, 작은 cache에서는 그 block을 다시 가져와서 오히려 더 오래 보관할 수도 있습니다.
+
 FIFO로 `1 2 3 4 1 2 5 1 2 3 4 5`를 처리해 보세요. 세 칸이면 miss가 9번인데 네 칸이면 10번입니다. [Bélády's anomaly](https://research.ibm.com/publications/an-anomaly-in-space-time-characteristics-of-certain-programs-running-in-a-paging-machine)라고 부릅니다. 원래는 메모리의 page를 교체할 때 나온 예지만, cache의 한 set에도 같은 교체 규칙을 적용할 수 있습니다.
+
+처음으로 5를 넣은 직후에 멈춰 보세요. 세 칸일 때는 중간에 1과 2를 다시 가져왔기 때문에 둘 다 남아 있습니다. 네 칸일 때는 둘 다 hit라서 1이 여전히 가장 오래된 block이었고, 결국 5를 넣을 때 1이 빠졌습니다. 바로 다음에 1을 읽을 때는 작은 cache에서만 hit가 납니다.
 
 반면 크기가 다른 두 fully associative cache를 비운 뒤 같은 순서로 요청하고 LRU를 적용하면, 작은 cache에 있는 block은 항상 큰 cache에도 있습니다. 같은 block은 한 번만 적고 최근에 쓴 것부터 차례로 나열해 보세요. 두 cache 모두 이 목록의 맨 앞부터 각자 용량만큼 보관합니다. 따라서 작은 cache에서 hit가 나면 큰 cache에서도 반드시 hit입니다. 이 성질을 **stack property**라고 합니다. 그래서 같은 조건에서 LRU를 쓰면 FIFO에서 본 역전이 일어나지 않습니다. 주소를 배정하는 방식이나 요청 순서까지 바꿨다면 이 결론을 그대로 적용할 수는 없습니다.
 
@@ -566,7 +572,9 @@ _Block 2를 넣을 때 위쪽 direct-mapped cache에서는 block 0이 밀려나�
 1. 처음 요청한 block인가요? 그렇다면 **compulsory miss**입니다. 0, 2, 1을 각각 처음 읽을 때가 여기에 해당합니다.
 2. 전에 읽었던 block이라면 reference cache에는 남아 있나요? 남아 있다면 **conflict miss**입니다. 0을 다시 읽을 때가 그렇습니다. Reference cache에서도 miss가 난다면 **capacity miss**입니다. 마지막에 2를 요청할 때가 여기에 해당합니다. 이전에 이 block을 읽은 뒤 서로 다른 두 block을 더 읽었기 때문에 두 칸짜리 LRU cache에서는 이미 밀려난 상태입니다.
 
-이렇게 miss를 세 종류로 구분하는 방식을 **three Cs**라고 합니다. 두 cache의 전체 miss 횟수를 빼면 conflict miss 횟수가 나올 것 같지만, 꼭 그렇지는 않습니다. Cache를 여러 set으로 나누면 한 set에 요청이 몰리더라도 다른 set에 있는 block은 그대로 남습니다. 반면 전체에 LRU를 적용하면 그 block이 먼저 밀려날 수도 있습니다. 그래서 **miss가 날 때마다 같은 요청을 reference cache에서는 어떻게 처리했는지** 비교해야 합니다. [Cache 구성과 miss 분류](https://www.cs.virginia.edu/~cr4bd/3130/S2026/readings/cache.html), [fully associative LRU와 비교해 세 종류의 miss를 구별하는 예제](https://robotics.shanghaitech.edu.cn/courses/ca/22s/discussions/discussion10.pdf#page=12)
+이렇게 miss를 세 종류로 구분하는 방식을 **three Cs**라고 합니다. 방금 그림에서는 reference cache에서 miss가 날 때마다 direct-mapped cache에서도 miss가 났습니다. 그래서 전체 miss 횟수의 차이만 구해도 정확히 conflict miss 횟수가 나옵니다. 다른 순서로 읽어도 이렇게 계산할 수 있을까요?
+
+두 cache를 모두 비우고 이번에는 1, 0, 2, 1 순서로 읽어 보세요. Direct-mapped cache에서 0과 2는 짝수 block이 쓰는 칸을 두고 경쟁하므로 다른 칸의 1은 그대로 남습니다. 반면 reference cache에는 최근에 쓴 0과 2만 남습니다. 마지막에 1을 읽으면 direct-mapped cache에서는 hit, reference cache에서는 miss입니다. Direct-mapped cache의 전체 miss 횟수에서 reference cache의 전체 miss 횟수를 빼면 음수가 나옵니다. 그래서 **miss가 날 때마다 같은 요청을 reference cache에서는 어떻게 처리했는지** 비교해야 합니다. [Cache 구성과 miss 분류](https://www.cs.virginia.edu/~cr4bd/3130/S2026/readings/cache.html), [fully associative LRU와 비교해 세 종류의 miss를 구별하는 예제](https://robotics.shanghaitech.edu.cn/courses/ca/22s/discussions/discussion10.pdf#page=12)
 
 사진의 두 행은 총 256바이트로 cache 용량의 두 배입니다. 그런데 여덟 칸짜리 fully associative cache에서 LRU를 쓰면 각 block을 처음 가져올 때만 miss가 나서 총 16번으로 끝납니다. 지금 비교하는 열 근처에서 반복해서 읽는 건 두 block뿐이기 때문입니다. 이렇게 일정 시간 동안 집중적으로 쓰는 데이터의 집합을 **working set**이라고 합니다. Padding 없이 두 행을 읽을 때 direct-mapped cache에서 추가로 발생한 240번은 모두 conflict miss였습니다. 사진 전체가 cache보다 크더라도 자주 쓰는 두 block을 동시에 보관할 수만 있다면 용량을 늘릴 필요가 없습니다.
 
@@ -676,6 +684,8 @@ Core마다 cache가 따로 있다면 다른 core의 cache에는 A의 예전 값�
 ### 13. Hit rate가 99%면 충분할까?
 
 Cache miss가 몇 번 났는지, 메모리에서 몇 바이트를 가져왔는지만으로는 CPU가 얼마나 기다렸는지 알 수 없습니다. 가장 간단한 경우부터 생각해 보죠. 데이터를 읽기만 하고, 한 요청을 처리한 뒤에야 다음 요청을 보낼 수 있다고 가정합니다.
+
+거의 모든 요청이 hit라면 평균 대기 시간도 hit일 때와 비슷할 것 같습니다. 그런데 어쩌다 한 번 miss가 났을 때 얼마나 더 기다려야 하는지도 따져 봐야 합니다.
 
 여기서는 cache에 원하는 값이 있는지 확인하는 데 한 cycle이 걸린다고 하겠습니다. Hit라면 그때 바로 값을 받습니다. Miss라면 이 한 cycle이 지난 뒤에도 데이터를 가져오느라 100 cycle을 더 기다려야 합니다. 100번 읽는 동안 딱 한 번만 miss가 났다면 얼마나 걸릴까요?
 
@@ -908,7 +918,7 @@ $$
 
 ### 16. 가로로 읽을 때와 세로로 읽을 때, 실제로 얼마나 차이 날까?
 
-처음에 다섯 배나 차이가 났던 건 실습에서 세어 본 cache miss 횟수가 아니라 **프로그램의 실행 시간**입니다. 시간을 잴 때는 행렬 곱셈보다 단순한 계산을 골랐습니다. 같은 배열을 가로로 한 번, 세로로 한 번 읽으면서 각각 합을 구했습니다. Transpose를 만들거나 결과를 다른 행렬에 쓰는 데 드는 시간은 따질 필요가 없죠.
+행렬 곱셈에서는 입력을 읽는 순서와 결과를 쓰는 순서가 함께 바뀌었습니다. 읽는 순서만 바꿨을 때 실제 컴퓨터에서는 얼마나 차이가 날까요? 글 첫머리에서 소개한 실험이 바로 이 비교입니다. 같은 배열을 가로로 한 번, 세로로 한 번 읽으면서 각각 합을 구했습니다. 행렬을 곱하거나 결과를 다른 행렬에 써 넣는 작업은 없습니다. 처음에 다섯 배나 차이가 났던 건 이렇게 잰 **프로그램의 실행 시간**입니다. 실습에서 센 cache miss 횟수의 비율이 아닙니다.
 
 실행 시간을 잰 코드는 14절의 두 반복문입니다. 두 경우 모두 배열을 row-major로 저장했습니다. 각 원소는 네 바이트짜리 unsigned 정수이고, 합은 64 bit unsigned 정수로 구했습니다. 두 코드의 결과가 같은지도 매번 확인했습니다.
 

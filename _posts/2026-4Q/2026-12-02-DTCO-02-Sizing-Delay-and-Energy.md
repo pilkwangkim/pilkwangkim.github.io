@@ -31,7 +31,7 @@ One wire turns on a row of switches. An **enable** signal goes high to close the
 
 Suppose the row must respond within $120$ ps in **both** directions. Measure from the instant the command crosses half the supply to the instant the row wire does the same. This is an electrical timing specification for the wire, not a claim about when a particular switch is fully on.
 
-The first inverter must stay small: the circuit issuing the command can drive only one unit input. For the second we can choose four, eight or sixteen times the unit width, scaling both transistors together. Among designs that meet the deadline, we want the one that draws the least energy per pulse. Should we start with the largest?
+The first inverter must stay small: the circuit issuing the command can drive only one unit input. For the second we can choose four, eight or sixteen times the unit width, scaling both transistors together. Wider transistors can supply more current to the same row of switches. On that basis we might choose the widest pair to leave the most time to spare. But those two gates are themselves the load on the first inverter. How much time does the first stage give up to save time in the second? Among the designs that meet the deadline we want the one that draws the least energy per pulse.
 
 {% include dtco/notebook.html %}
 
@@ -286,6 +286,8 @@ A growing oscillation still needs something to start it. Noise can provide that 
 
 ### What the ring can tell us about the row driver
 
+We have measured the time it takes an inverter in the ring to switch. If both stages of the buffer operated under the same conditions as the ring, we could simply double the mean stage delay. But each measurement includes the time spent charging or discharging a particular load. What did the inverter in the ring have to drive?
+
 An unloaded ring has no *intentional extra* load at each stage. It still drives the next input, local wiring and the driver's own output capacitance. An output readout buffer also presents an input capacitance. In a short ring that one extra load can bias the inferred stage delay.
 
 {% include dtco/diagram.html unit="06" panel="4" %}
@@ -447,7 +449,7 @@ A frequency counter tells us how often the ring switches. It cannot tell us how 
 
 Imagine a meter on the supply shared by the two inverters, with the controller that launches the enable pulse on a separate supply. As the row turns on, the last inverter draws charge. As it turns off, the **first** inverter charges the intermediate wire again. A meter on the final stage alone would miss that second contribution.
 
-Start with just one of these charging events. One inverter drives a $5$ fF load from a $0.8$ V supply. The output goes from low to high and back to low. The capacitor ends up empty. What did the meter record?
+Start with just one of these charging events. One inverter drives a $5$ fF load from a $0.8$ V supply. The output goes from low to high and back to low. The capacitor ends up empty, just as it started. If the charge traveled back to the supply along the same path, it could cancel the charge that passed through the meter on the way in. But the inverter charges the capacitor through the PMOS and discharges it through the NMOS to ground. Which part of the round trip does the supply meter see?
 
 {% include dtco/diagram.html unit="07" %}
 

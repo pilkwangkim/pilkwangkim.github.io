@@ -162,7 +162,7 @@ This is the thread I want to follow through the retrospective: **how a weakly es
 
 The October 2 official account query returned 175 submissions, including 162 COMPLETE submissions with Private scores. I selected v93 and v92, and finished **445th**, with v93's **0.91920** as my final score. That score was far below what I had set out to achieve.
 
-Several changes did help. The Private directions of v93 over v92 and v92 over v90 were positive, so the project did produce useful improvements that transferred to the hidden evaluation. The important question is why those improvements remained within a system whose overall performance was still disappointing.
+Several changes did help. The Private directions of v93 over v92 and v92 over v90 were positive, so the project did produce useful improvements that transferred to the hidden evaluation. With so many scored attempts and only two final choices, I could check one possible explanation directly. How much of the shortfall came from choosing the wrong submissions?
 
 V94 had the highest Private score among my returned scored submissions. Selecting it would have improved the final result slightly; it would still have left me far from the performance I wanted. I keep the exact comparison in the appendix because it describes a small difference among candidates already built. It does not explain why I had not built a substantially stronger system.
 
@@ -291,7 +291,7 @@ _Figure 1. P₀ is the established pipeline; P_D adds D; P₁ is a separately de
 
 ## 6. My continuation criteria made correcting course harder
 
-The comparison problem affected how I interpreted thresholds and negative results. I needed to distinguish a rule governing predictions from a rule governing the next research investment.
+If a proposed division scores too low, the verifier can leave the graph alone. If many true divisions fall just below that cutoff, however, the rejected cases may tell us exactly what to study next. Deciding which predictions to use and deciding which research to continue call for different tests.
 
 The **candidate gate** determined which actions could exist. In the late division diagnosis, the 12 µm parent gate alone excluded 25 annotated events. A wider gate would admit more true and false proposals; it would still need a useful ranking and graph policy. The gate's current failures did not measure the quality of a learner trained for a different candidate pool.
 

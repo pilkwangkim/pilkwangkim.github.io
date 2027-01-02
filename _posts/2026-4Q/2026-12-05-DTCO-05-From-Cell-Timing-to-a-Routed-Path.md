@@ -27,7 +27,9 @@ pin: false
 published: true
 ---
 
-Suppose a circuit must store a new result every 300 ps. Is an inverter with an 18 ps delay fast enough? We need to know how many other gates share the 300 ps, how much time the wires take and when the receiving circuit actually samples the result. There is an even more basic problem: **the same inverter may take 18 ps in one place and 26 ps in another**.
+Suppose a circuit must store a new result every 300 ps. If each inverter took 18 ps, dividing the period by that delay would give a first estimate of how many inverters we could put in a row. That estimate gives the gates all 300 ps. In practice the wires and the circuits that send and store the result need time too.
+
+Even the time per gate is worth checking. A gate driving a long wire must move more charge than one driving a short wire of the same construction with the same receiver. **The same inverter may take 18 ps in one place and 26 ps in another.**
 
 Look at one link in the chain. An earlier gate supplies the waveform at input A. Our inverter changes the voltage at Y. A wire carries that change to the next input. Draw a boundary at Y. We want a way to predict when the voltage crosses a reference level there, and another way to predict when it crosses at the far end. Adding a wire's Elmore moment directly to a cell's threshold-crossing time would mix two different measures of delay.
 
@@ -232,7 +234,7 @@ Here is the **separate** 15 ps, 6 fF query as a pin report. Start A at 60 ps. As
 
 Read down the arrival column and across the last row. The next cell starts from **86.3482 ps** and uses **26 ps** on its input axis. Neither slew is a delay to add.
 
-Repeating this procedure gives the time when a result reaches its destination. Our 300 ps question still needs a precise starting event and a deadline. It also needs a lower limit: a new result can disturb the old one if it arrives too soon.
+Repeating this procedure gives the time when a result reaches its destination. Our 300 ps question still needs a precise starting event and a deadline. With just a deadline, every reduction in delay looks helpful: it leaves more time before the next result is due. But until the receiver finishes taking the previous result, the same wire still has another job.
 
 ## Setup and hold between two registers
 {: #unit-15 }
@@ -521,6 +523,8 @@ Separate leakage, cell internal power and net switching power. A **VCD** records
 
 ### A routed design with no routing errors can still miss timing
 
+A route that passes the layout checks can still take a long way around a crowded region. The checks tell us whether the shapes obey the rules, not how long it takes to charge that wire. Compare the routing and timing entries in the same run.
+
 Open the [archived Ibex results](https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/759a184520a7efa5720a27066436fd9ec8d458e2/flow/designs/sky130hd/ibex/metadata-base-ok.json) for SKY130 HD, variant `base`. This is an upstream run dated 2025-02-14 with OpenROAD `v2.0-19022-g05f3fd926`. The recorded clock and the [archived SDC](https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/759a184520a7efa5720a27066436fd9ec8d458e2/flow/designs/sky130hd/ibex/constraint.sdc) agree on **10.0 ns**, not the 8.0 ns above. The archive revision identifies the file; the run did not record a usable scripts commit.
 
 | Report field | Recorded result |
@@ -581,7 +585,7 @@ Return to our two hypothetical branches, not the Ibex run. Suppose clock tree sy
 ## Repairing a path without breaking another
 {: #unit-17 }
 
-Try the simplest repair first: add delay in front of the receiving register, **after** the two branches merge. Suppose we can shift every arrival 5 ps later. The early disturbance moves from 40 ps to 45 ps and hold just passes. But the late arrival moves from 295 ps to 300 ps. Our setup deadline is 275 ps. We made a 20 ps failure into a 25 ps failure.
+The early signal reaches D before the receiver has finished sampling the old value. A delay right at D would protect that value whichever branch sent the disturbance. Try adding that delay **after** the two branches merge. Suppose we can shift every arrival 5 ps later. The early disturbance moves from 40 ps to 45 ps and hold just passes. But the late arrival moves from 295 ps to 300 ps. Our setup deadline is 275 ps. We made a 20 ps failure into a 25 ps failure.
 
 Making that shared path faster would do the reverse. We need to change something on A that B does not use, and something on B that A does not use. The clock tree stays fixed. The two limits at D, 45 ps and 275 ps, stay fixed too.
 

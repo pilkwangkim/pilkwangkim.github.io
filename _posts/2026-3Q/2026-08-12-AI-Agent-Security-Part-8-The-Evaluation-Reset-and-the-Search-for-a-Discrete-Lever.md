@@ -54,6 +54,8 @@ That architecture creates two clocks and two kinds of success. A fast generation
 
 ## 1. August 5: the evaluation changed underneath the board
 
+Two scores next to the same notebook normally look like a before-and-after comparison of the code. Here even an unchanged run could be credited differently. Imagine a run that accumulated points and then ran out of time. Whether those points counted depended on which version of the evaluator saw it.
+
 The announcement contained three operational changes and one warning.
 
 1. **A replay timeout would preserve the partial score.** Previously, a run that crossed the replay deadline could return no leaderboard value at all. Under the update, findings accumulated before the deadline would be retained.

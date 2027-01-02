@@ -196,6 +196,8 @@ Kaggriculture does not rank agents by the cash-reward sum in this small example.
 
 ## 3. Candidate quality and the limits of selection
 
+The critic estimates what happens if we keep following one policy. Suppose we can choose among several policies at the start of a match instead. A good prediction helps us choose, but even a perfect prediction cannot pick a plan we never wrote. How much can selection alone buy us?
+
 Suppose three programs already exist: the original plan, livestock expansion, and crop expansion. Assume the following expected match scores in four situations, with a win worth 1, a draw 0.5, and a loss 0.
 
 | Observed situation | Original plan | Livestock expansion | Crop expansion |

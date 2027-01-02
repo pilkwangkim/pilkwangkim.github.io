@@ -77,6 +77,8 @@ This reframes the public work rather than erasing it. The measured differences i
 
 ## 1. The leaderboard did not simply reshuffle
 
+When many teams finish close together, a small change in score can move a team a long way in the standings. Rank alone cannot distinguish that kind of reshuffling from a loss of the entire score. How many teams still earned any points at all?
+
 Among 4,252 teams, **2,855 received exactly zero on the private leaderboard**. Only two teams appeared in both the public and private top 10. The overlap was four teams in the top 20, ten in the top 50, and 23 in the top 100. Of the 120 teams that scored at least 100 publicly, 62 (more than half) received zero privately.
 
 | Board-wide statistic | Value |

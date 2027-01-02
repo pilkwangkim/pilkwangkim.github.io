@@ -30,7 +30,7 @@ $$
 
 The square-root term $\sqrt{b^2-4ac}$ is a **radical**. The same name covers cube-root expressions such as $\sqrt[3]2$ and, more generally, roots of any positive integer order. A **radical expression** combines arithmetic with finitely many such root extractions. Examples include $1+\sqrt2$ and the nested expression $\sqrt{2+\sqrt3}$.
 
-Cubic and quartic equations also have formulas involving arithmetic and radicals. For degree five, something changes. It is not merely that the corresponding expression becomes too long: some quintics have roots that no finite expression of that kind can represent.
+Cubic and quartic equations also have formulas involving arithmetic and radicals. It is natural to expect a longer formula for degree five. After all, the rules allow us to take fifth roots, or to nest as many roots as we like, provided the expression ends. But even with that freedom, some quintics have roots that no finite expression of that kind can represent.
 
 Yet their roots exist, and a computer can approximate them. The difference is between **finding a number to a chosen accuracy** and **expressing that number using a prescribed collection of exact operations**.
 
@@ -507,6 +507,8 @@ Browse the $24$ permutations. Check the image of each square relation and each n
 
 ## 7. Galois correspondence: more fixed numbers, fewer symmetries
 
+In the quartic we could flip either square root independently. Suppose someone now tells us the value of one of those roots and requires that value to stay fixed. We lose the freedom to flip its sign, but we can still flip the other sign. We can also run that reasoning in reverse: given just the flips we still allow, which numbers are guaranteed to stay fixed?
+
 A **subgroup** $H\le G$ is a subset that contains the identity and is closed under composition and inverses; $\le$ here means “is a subgroup of,” not a numerical inequality. Take $G=\operatorname{Gal}(L/F)$, the allowed arithmetic-preserving maps of $L$ that fix $F$. In the quartic example, $\lbrace e,\sigma\rbrace $ is a subgroup because $\sigma^2=e$. The set $\lbrace e,\sigma,\tau\rbrace $ is not: composing $\sigma$ and $\tau$ produces $\sigma\tau$, which is missing. For any subgroup, its **fixed field** consists of the numbers that every map in that subgroup leaves unchanged:
 
 $$
@@ -798,6 +800,10 @@ By contrast, the rotation subgroup $H=\lbrace e,\rho,\rho^2\rbrace $ is normal: 
 
 ### Measuring what remains after forcing commutativity
 
+The rotations and reflections of the triangle do not all commute. But when we kept only the distinction between preserving and exchanging the two nonreal cube roots of unity, the order of composition stopped mattering. How much information did we have to discard to make that happen?
+
+Take two maps and compare the results of composing them in opposite orders. Undo one result and then apply the other. If the two orders agree, we are back at the identity. If not, the map left over tells us exactly what a commutative quotient would have to treat as the identity.
+
 The **commutator** of $g,h$ is
 
 $$
@@ -998,6 +1004,8 @@ Also $\sum_jP_j=I$: summing the coefficients of $\sigma^k$ gives $1$ for $k=0$ a
 
 ## 12. Why degrees two, three, and four behave differently
 
+For a polynomial with distinct roots the allowed permutations may be just a small part of the full permutation group. Testing the full group first can save work: if its derived series reaches the trivial group, the series for any subgroup must do so as well, since we can form only a subset of the same commutators. To follow the first step of that series we need a property shared by all commutators. A determinant gives us one.
+
 A **transposition** exchanges two labels and leaves the others fixed: $(12)$ swaps $1$ and $2$. Every permutation can be built from such swaps. For instance, $(123)=(12)(23)$ uses two: applying the right-hand swap first sends $1\to2$, $2\to3$, and $3\to1$. A permutation is **even** if it uses an even number of swaps, and **odd** otherwise. This number is not unique (two identical swaps can always be inserted), but its parity is.
 
 The determinant explains why. Give the labels formal basis vectors $e_1,\ldots,e_n$. The **permutation matrix** $P_\pi$ sends $e_i$ to $e_{\pi(i)}$: its columns are the same basis vectors in a different order. For $(12)$, the columns $e_1,e_2$ are exchanged, so its determinant is $-1$. For $(123)$, the first three columns are $e_2,e_3,e_1$, obtained by two exchanges, so the determinant is $+1$. These vectors represent labels, not the positions or numerical values of the roots.
@@ -1083,7 +1091,7 @@ A group smaller than $S_4$ need not force such a factorization. Consider a quart
 
 ## 13. The obstruction inside $S_5$
 
-The key calculation is
+Starting with all permutations of four labels, the first commutator subgroup consisted of the even permutations. Taking them again left just the identity and the double swaps. The first step still excludes the odd permutations on five labels. Does the next step remove anything else?
 
 $$
 S_5'=A_5,\qquad A_5'=A_5.
@@ -1257,7 +1265,7 @@ Its coefficients are rational, yet its Galois group is the full $S_5$. Irreducib
 
 Checking that a quintic has no rational root would only exclude a linear factor; a quadratic times a cubic would still be possible. **Eisenstein's criterion** rules out all positive-degree factorizations at once. For an integer polynomial and a prime $p$, its conditions are: $p$ does not divide the leading coefficient, $p$ divides every other coefficient, and $p^2$ does not divide the constant coefficient. The conclusion is irreducibility over $\mathbb Q$.
 
-The original $f$ does not visibly satisfy this test. Substitute $x-1$:
+For the original $f$, the constant term is one. No prime divides it. A shift changes that constant to the value of the polynomial at the shift. The coefficient of the linear term suggests trying five as our prime. At minus one, the fifth power cancels the constant, leaving a multiple of five. We still have to check the other coefficients, so expand after substituting $x-1$:
 
 $$
 \begin{aligned}

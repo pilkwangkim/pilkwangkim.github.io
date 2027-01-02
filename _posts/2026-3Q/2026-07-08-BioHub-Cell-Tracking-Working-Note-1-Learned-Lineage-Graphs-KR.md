@@ -580,8 +580,10 @@ $$\beta$$가 너무 작으면 모델을 거의 사용하지 않는 최근접 운
 학습 기반 graph와 공백 복원 과정을 실행할 수 있는 공개본은
 [Biohub Cell Tracking: Learned Graph w Gap Recovery](https://www.kaggle.com/code/pilkwang/biohub-cell-tracking-learned-graph-w-gap-recovery)에서 볼 수 있습니다.
 
-기본 모델이 충분히 강해진 뒤에는 검출 범위를 넓히는 변화가 오히려 위험해졌습니다.
-실질적인 개선은 graph를 직접 고치는 단계에서 나왔습니다.
+Track이 중간에 끊겼다가 다시 이어진다면 detector가 잠시 세포를 놓쳤을 수 있습니다. 검출 threshold를 낮추면 놓친 세포를 찾을 수도 있습니다. 문제는 영상 전체에서 threshold를 낮추면 이미 잘 이어진 구간에서도 후보가 늘어난다는 점입니다. 새 후보 때문에 원래 맞았던 연결이 바뀔 수 있고, 채점 대상이 아닌 구간에서 추가한 node도 전체 node 수에는 포함됩니다.
+
+그런데 track이 끊기기 직전과 다시 이어진 직후의 세포 위치를 안다면 어떨까요? 영상 전체를 뒤질 필요 없이 그 사이에서 빠진 세포를 찾아볼 수 있습니다.
+실제로 가장 효과가 컸던 방법은 이렇게 graph를 직접 고치는 것이었습니다.
 
 ```text
 짧은 잡음 성분을 제거한다

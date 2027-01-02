@@ -30,15 +30,11 @@ Kaggle notebook link:
   <img src="{{ site.baseurl }}/assets/img/posts/2026-05-30-birdclef-eos-oof-gated-pcen/cover.png" alt="BirdCLEF 2026 EoS9 and OOF-gated PCEN cover" width="88%">
 </p>
 
-The clearest way to read this notebook is as a **controlled submission architecture**, not as a single-model inference script.
-Its purpose is not to stack as many audio classifiers as possible.
-The central idea is deliberately conservative:
+Pick one species and follow its scores across two short audio clips. If the main model puts the clip with a faint call just below the clip without it, a second model that hears the call can correct the order. For another species the main model may already have the right order. A **controlled submission architecture** lets us decide where to trust the extra model.
 
 > Keep EoS9 fixed. Use OOF evidence to set each class weight, then use test prediction ranks to select the time windows that can change.
 
-That distinction matters in BirdCLEF.
-The target is a large multilabel soundscape table: every `row_id` corresponds to a short time slice, and every class column is a species or taxon label.
-Small probability perturbations can change rank-sensitive leaderboard behavior, but an ungated side model can also damage classes where it has no reliable signal.
+The target is a multilabel soundscape table. Each `row_id` identifies one short time window. Each column holds the scores for one species or taxon. We therefore have two separate choices: which columns to adjust and which rows within each of those columns to change.
 
 The notebook therefore separates the system into three layers:
 
@@ -426,14 +422,13 @@ The active variant is `exp002b_5s`, which expects:
 PCEN is useful because it emphasizes different signal properties than the anchor branches.
 Where the anchor leans heavily on Perch, ProtoSSM, distilled SED, prior correction, and rank scaling, the PCEN sidecar can contribute local evidence for acoustic patterns that the anchor under-ranks.
 
-But it is also riskier.
-For that reason, it is not added as:
+If the anchor misses a faint call, a small share of PCEN might lift it above a nearby negative example. But a fixed blend also changes the scores of classes for which the anchor already has the right order. Even a small correction can swap two nearly tied rows. That is why the notebook does **not** use a uniform blend like this:
 
 ```text
 p_final = 0.97 * p_anchor + 0.03 * p_pcen
 ```
 
-Instead, it is applied as a masked rank correction:
+Instead, the PCEN contribution is a masked rank correction:
 
 <details markdown="1">
 <summary>Show notebook snippet: PCEN masked rank blend</summary>

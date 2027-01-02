@@ -94,6 +94,8 @@ I had given considerable weight to what we could not know about the private impl
 
 ## 3. Compare scores from the same submission
 
+Each team occupies one row on each leaderboard. Subtracting the two scores tells us how that team's reported result changed. To ask how **the same program** performed under a different evaluation, we need to know which submission supplied each score.
+
 The 11th-place author's public best of **136.450** and final private score of **30.040** came from different submissions. The public-best submission's private score is not reported. The final main submission, NB1, scored **30.055 → 30.040**. Comparing 136.450 directly with 30.040 would mix the effect of changing the submission with the effect of changing the evaluation conditions. [11th-place write-up][w11]
 
 For NB1, the private score minus the public score is $30.040-30.055=-0.015$ points. The two scores are nearly identical for this submission. The corresponding difference for the public-best submission is unknown.

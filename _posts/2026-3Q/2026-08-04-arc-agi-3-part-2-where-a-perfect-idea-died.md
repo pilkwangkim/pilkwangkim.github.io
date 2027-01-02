@@ -42,7 +42,7 @@ The shared lesson: before testing your hypothesis, ask whether the **testing pip
 
 ## 2. A mathematically perfect idea, and the place it died
 
-Could I improve a win by replaying the same game with fewer actions?
+The first time through a puzzle I have to try moves to learn what they do. Once I know a solution, I can skip many of those experiments. The score rewards finishing in fewer actions, so a shorter second run should be worth more as long as the first has not already reached the score cap. Would the evaluator actually credit that shorter solution?
 
 ### 2.1 The idea: re-submit a won game, cheaper
 

@@ -27,7 +27,9 @@ pin: false
 published: true
 ---
 
-SPICE로 두 번 계산했더니 소수점 첫째 자리까지 표시한 falling delay가 두 번 다 $18.4$ ps로 나왔습니다. 출력이 올라갈 때도 내려갈 때도 $20$ ps 이내여야 합니다. 두 계산 모두 오류 없이 끝났습니다. 이 결과만 보고 출력이 올라갈 때의 delay도 두 계산에서 비슷하게 나오리라 기대해도 될까요?
+SPICE로 두 번 계산했더니 두 경우 모두 falling delay가 소수점 첫째 자리까지 $18.4$ ps로 같았습니다. 출력이 올라갈 때와 내려갈 때 모두 $20$ ps 이내여야 합니다. 두 계산은 모두 오류 없이 끝났습니다.
+
+Inverter는 같은 출력 node를 충전하고 방전합니다. Load capacitance가 일정하고, 입력 전압이 올라갈 때와 내려갈 때의 파형이 서로 대칭이라고 합시다. 충전 전류와 방전 전류의 파형까지 대칭이라면 걸리는 시간도 같겠지요. 그런데 두 계산에서 falling delay가 같다는 사실만으로 충전과 방전이 대칭이라고 할 수 있을까요?
 
 지금은 $120$ ps 안에 신호를 전달해야 하는 2단 row buffer와 달리 inverter 하나만 놓고 잽니다. 입력 전압이 전원 전압의 절반을 지난 순간부터 출력 전압이 반대 방향으로 같은 전압을 지날 때까지 시간을 잽니다. 이 계산을 검증하려면 두 가지를 구별해야 합니다. **주어진 식을 제대로 풀었는가?** 그리고 **그 식에 소자의 특성과 load를 제대로 반영했는가?**
 
@@ -320,7 +322,7 @@ Gate를 가로지르는 단면에서 파란 점은 표면 전위 $\psi_s$를 읽
 
 ### Conductance가 같은데 충전 시간은 왜 다를까?
 
-Drain 전류를 정확히 맞추면 전하량도 간접적으로 알 수 있지 않을까요? Fin 구조는 잠시 접어 두고 평면 구조의 long-channel NMOS가 strong inversion 상태에 있다고 합시다. Mobility $\mu$는 일정하고, 단위 면적당 oxide capacitance는 $C_{\rm ox}$, channel 폭은 $W$, 길이는 $L$입니다. Source를 ground에 연결하고 overdrive를 $U=V_{GS}-V_T>0$로 정의합니다.
+길이를 아는 channel에 일정한 전류가 흐르고, 전하의 drift 속력이 위치에 따라 거의 변하지 않는다고 합시다. 전하가 channel을 한 번 통과하는 동안 drain을 지난 전하량은 channel 안에서 이동 중인 전하량과 같습니다. 따라서 이동 속력을 알면 전류를 재서 전하량을 구할 수 있습니다. 반대로 전하량이 다른 두 소자에서 같은 전류가 흐를 수도 있을까요? Fin 구조는 잠시 접어 두고 평면 구조의 long-channel NMOS가 strong inversion 상태에 있다고 합시다. Mobility $\mu$는 일정하고, 단위 면적당 oxide capacitance는 $C_{\rm ox}$, channel 폭은 $W$, 길이는 $L$입니다. Source를 ground에 연결하고 overdrive를 $U=V_{GS}-V_T>0$로 정의합니다.
 
 $V_{DS}$가 아주 작으면 단위 면적당 inversion charge의 크기는 channel 전체에서 거의 $C_{\rm ox}U$로 일정합니다. Channel을 따라 걸리는 전기장의 크기는 약 $V_{DS}/L$입니다. 여기에 mobility를 곱하면 drift 속력이 나옵니다. 단위 면적당 전하량에 이 속력과 폭을 곱하면 전류이고, 다시 작은 drain 전압으로 나누면 conductance를 구할 수 있습니다. 반면 **전하량**을 구할 때는 단위 면적당 전하량에 channel 면적을 곱하면 됩니다.
 
@@ -474,7 +476,7 @@ $0.50$ V 버튼을 누르면 첫 번째와 같은 조건에서 한 번 더 재�
 
 Threshold를 알고 mobility가 일정하다고 가정한 덕분에 access resistance와 channel 저항을 따로 구할 수 있었습니다. 하지만 channel 저항을 정하는 계수는 mobility와 oxide capacitance의 곱에 반비례합니다. 이 model에서는 gate 전압을 아무리 다양하게 바꿔도 저항만 재서는 **이 두 물리량**을 구분할 수 없습니다. 그래서 앞에서처럼 전하량도 따로 측정해야 합니다.
 
-그런데 세 번째 측정값도 예측과 일치하면 절편 전체가 access resistance라고 확신해도 될까요? Overdrive가 커질수록 mobility가 $\mu(U)=\mu_0/(1+\theta U)$로 낮아지는 소자를 생각해 봅시다. $\mu_0$를 기준으로 앞의 계수 $a$를 정하면 channel 저항은 다음과 같습니다.
+Mobility가 일정하다면 overdrive를 키울수록 channel 저항은 영에 가까워집니다. 그래서 가로축을 overdrive의 역수로 잡았을 때 세로축의 절편을 전부 access resistance로 해석했습니다. 세 번째 측정점까지 이 직선 위에 있다면 절편을 이렇게 해석해도 된다는 뜻일까요? 아니면 저항이 직선을 따라 변한다는 사실만 확인한 걸까요? Overdrive가 커질수록 mobility가 $\mu(U)=\mu_0/(1+\theta U)$로 낮아지는 소자를 생각해 봅시다. $\mu_0$를 기준으로 앞의 계수 $a$를 정하면 channel 저항은 다음과 같습니다.
 
 $$
 R_{\rm ch}(U)=\frac{a(1+\theta U)}{U}=\frac{a}{U}+a\theta.

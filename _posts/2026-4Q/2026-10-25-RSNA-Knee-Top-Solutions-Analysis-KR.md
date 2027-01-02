@@ -481,7 +481,9 @@ Label distribution 보정, training-only nuisance branch, final rank subtraction
 
 ### Pooled AUC, within-site AUC, 평가 기준의 차이
 
-고정된 binary reference $Z$에 대해 pooled AUC는 site 사이의 비교로 분해할 수 있습니다.
+검사를 받은 병원이 같으면 모델이 양성이든 음성이든 똑같은 점수를 준다고 해 봅시다. 어느 병원에서도 양성과 음성을 구별하지 못하니 여러 병원의 검사를 한데 모아 평가해도 마찬가지일 것 같습니다. 그런데 검사를 합치면 한 병원의 양성 검사와 다른 병원의 음성 검사를 비교하는 쌍이 새로 생깁니다. 이런 쌍에서는 병원마다 다른 점수를 주는 것만으로도 순서가 정해집니다.
+
+어떤 검사를 양성과 음성으로 볼지 정한 기준을 binary reference $Z$라고 하겠습니다. 이 기준을 고정하면 pooled AUC를 양성과 음성 검사가 각각 어느 site에서 나왔는지에 따라 나눠 계산할 수 있습니다.
 
 $$
 \operatorname{AUC}_{\mathrm{pooled}}
@@ -723,9 +725,9 @@ Rank를 섞을 때는 어느 검사 집합 안에서 순위를 매기는지도 �
 
 ### 새로운 arm과 구성 비중의 변화
 
-공개 H 계열은 하나의 flat average가 아니라 계층적인 조합이었습니다. 구조를 단순화하면 Raptor arm 안에서 384-pixel predictor와 224-pixel predictor를 0.65와 0.35로 결합하고, 그 arm을 소견별 weight로 R6와 섞습니다. 412위 글에 적힌 Raptor 비중은 Synovitis 0.8, PF OA 0.6, Baker's cyst 0.35, Lateral OA 0.2, 나머지 소견 0.5입니다. 소량의 reader를 넣는 단계가 그 밖에 더 있습니다.[^S33]
+공개 H 계열은 하나의 flat average가 아니라 계층적인 조합이었습니다. 구조를 단순화하면 Raptor arm 안에서 384-pixel predictor와 224-pixel predictor를 0.65와 0.35로 결합하고, 그 arm을 소견별 weight로 R6와 섞습니다. 412위 글에 적힌 Raptor 비중은 Synovitis 0.8, PF OA 0.6, Baker's cyst 0.35, Lateral OA 0.2, 나머지 소견 0.5입니다. 여기에 reader의 예측을 낮은 비중으로 섞는 단계가 하나 더 있습니다.[^S33]
 
-이 구조에서는 S6 predictor를 어디에 추가하는지가 중요합니다. Outer re-ranking 이전에 소량의 reader를 제외한 base를 다음처럼 단순화합니다.
+모든 소견에서 R6의 일정 비율을 S6로 바꾼다면 S6의 비중도 같아질 것 같습니다. 하지만 원래 R6의 비중이 작았던 소견에서는 그 일부를 대신하는 S6의 비중도 작습니다. 계산을 단순하게 하려고 reader의 예측은 빼고, 바깥에서 순위를 다시 매기기 전의 조합을 다음과 같이 쓰겠습니다.
 
 $$
 H_c=w_c A_c+(1-w_c)B_c,
@@ -753,7 +755,7 @@ $$
 </picture>
 _그림 9. S6를 어느 단계에 넣느냐에 따라 직접 곱하는 계수가 달라집니다. R6 안의 계수는 마지막으로 순위를 매기기 전의 점수에, 조합 뒤의 계수는 rank로 변환한 점수에 곱합니다. 두 계수의 크기만으로 영향력을 비교할 수는 없습니다. R6 안에서 S6에 0.3을 주면 S6의 직접 계수는 R6 비중의 0.3배입니다. 전체 조합에 S6를 0.2만큼 따로 넣을 때와 배분이 다릅니다. 비중이 작은 reader는 계산에서 제외했습니다._
 
-Northstar 팀은 R6 쪽 내부에 S6를 넣어 표시 Private 0.942를 얻었습니다. 412위 팀은 S6를 outer rank arm으로 0.20 또는 0.35만큼 추가해 0.943을 얻었습니다. 후자는 Northstar가 훨씬 큰 비중에서만 시험했던 소량의 reader도 유지했습니다. 따라서 두 팀의 차이를 S6 위치만의 효과로 해석할 수는 없습니다. 더 적절한 근거는 412위 자체 control입니다. 같은 public recipe에 S6 arm을 뒤에 붙였을 때 0.942에서 0.943으로 올랐습니다.[^S34][^S33]
+Northstar 팀은 R6 안에 S6를 넣었고, 이때 표시된 Private 점수는 0.942였습니다. 412위 팀은 S6를 outer rank arm으로 0.20 또는 0.35만큼 추가해 0.943을 얻었습니다. 이 팀은 reader의 예측도 적은 비중으로 섞었습니다. Northstar는 이 reader를 훨씬 큰 비중으로만 시험했습니다. 따라서 두 팀의 차이를 S6 위치만의 효과로 해석할 수는 없습니다. 그래서 412위 팀이 직접 한 대조 실험을 봤습니다. 같은 public recipe에 S6 arm을 뒤에 붙였을 때 0.942에서 0.943으로 올랐습니다.[^S34][^S33]
 
 제 package도 seed나 family를 추가하면 S6의 총비중, N/V3의 균형, outer rank normalization이 동시에 바뀔 수 있었습니다. 그 결과가 측정한 것은 package 전체의 변경이었습니다. 유용한 coarse 배분을 고르는 근거는 될 수 있지만, 새 checkpoint 하나의 독립적인 이득을 뜻하지는 않습니다.
 

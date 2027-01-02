@@ -103,7 +103,7 @@ On July 26, the evidence supported a conservative working model: the same single
 ## 7. Method - local validation, hosted brackets, and stacked changes
 {: id="7-method--local-validation-hosted-brackets-and-stacked-changes"}
 
-Two methodological rules governed the experiments.
+If the same edit produces the same result every time on my machine, it is tempting to treat a higher hosted score as confirmation. That comparison changes two things: the code and the environment. I kept two questions separate. Did the edit change what I meant it to change locally? Could I distinguish a difference in the hosted results from the variation between runs?
 
 **Local mechanics evidence and hosted transfer are different claims.** Greedy decoding makes token counts and success/failure reproducible within the matched local harness, so I used it to reject malformed calls, count tokens, and check candidate distinctness at zero submission cost. Backend equivalence was still an assumption to test, not a theorem. Every claim about score or hosted timing therefore required a hosted result.
 

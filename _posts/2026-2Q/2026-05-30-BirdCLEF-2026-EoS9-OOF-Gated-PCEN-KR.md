@@ -31,9 +31,9 @@ Kaggle notebook<br>
   <img src="{{ site.baseurl }}/assets/img/posts/2026-05-30-birdclef-eos-oof-gated-pcen/cover.png" alt="BirdCLEF 2026 EoS9 and OOF-gated PCEN cover" width="88%">
 </p>
 
-BirdCLEF 2026의 제출 파일에서 `row_id` 하나는 soundscape의 짧은 시간 구간을, 각 예측 열은 종이나 분류군 하나를 가리킵니다. Class가 많고 label 사이의 관계도 복잡해 확률을 조금만 바꿔도 순위가 달라질 수 있습니다.
+BirdCLEF 2026의 제출 파일에서 `row_id` 하나는 soundscape의 짧은 시간 구간을, 각 예측 열은 종이나 분류군 하나를 가리킵니다. 한 종에 대해 두 구간의 점수가 비슷하면 작은 보정으로도 순위가 바뀝니다.
 
-모든 구간에 보조 모델의 예측을 같은 비율로 섞으면 기존 모델이 잘 구분하던 class에서 오히려 성능이 떨어질 수 있습니다.
+가령 어떤 새의 울음소리가 희미하게 들리는 구간보다 아예 들리지 않는 구간에 더 높은 점수를 줬다고 합시다. 그 소리를 잘 잡는 보조 모델이 있다면 두 구간의 순위를 바로잡을 수 있습니다. 하지만 다른 종에서는 기존 모델이 이미 순서를 잘 맞혔을 수도 있습니다. 보조 모델의 예측은 어느 종의 어느 구간에 반영하는 게 좋을까요?
 
 > EoS9 계열 모델의 예측을 기준(anchor)으로 고정합니다. Out-of-fold(OOF) 검증에서 보조 모델이 도움이 된 class를 고른 다음, 각 구간에서 mask를 통과한 예측값만 보정합니다.
 
@@ -410,13 +410,13 @@ PCEN sidecar에는 log-mel / PCEN을 입력으로 받는 ConvNeXt를 사용합�
 
 Anchor는 주로 Perch, ProtoSSM, distilled SED와 prior correction, rank scaling에 의존합니다. PCEN sidecar는 이와 다른 방식으로 소리를 분석하므로, 신호가 약해 anchor가 낮은 순위를 매긴 일부 class에서 도움이 될 수 있습니다.
 
-다만 class에 따라 보정의 효과가 달라서 다음과 같은 일괄 혼합은 쓰지 않았습니다.
+PCEN이 어떤 종의 울음소리를 잘 잡는다고 해서 모든 종에서 도움이 되지는 않습니다. 아래처럼 같은 비율로 섞으면 anchor가 이미 순위를 잘 맞힌 종까지 영향을 받습니다. 점수가 비슷한 두 구간은 조금만 보정해도 순위가 뒤집힐 수 있습니다.
 
 ```text
 p_final = 0.97 * p_anchor + 0.03 * p_pcen
 ```
 
-대신 일부 셀만 바꾸는 masked rank correction을 적용합니다.
+대신 class별로 가중치를 정하고, 보정할 구간만 골라 순위를 조정합니다. 이를 masked rank correction이라고 합니다.
 
 <details markdown="1">
 <summary>PCEN masked rank blend 코드 발췌</summary>

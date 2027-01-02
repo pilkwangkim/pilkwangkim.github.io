@@ -25,11 +25,13 @@ image:
 
 양 끝이 막힌 짧은 wire에서는 standing wave가 생깁니다. 이번에는 양 끝에 **lead**라고 부르는 긴 도선을 연결합니다. 왼쪽에서 들어온 electron은 도중에 barrier를 만나면 반사될 수도 있고, barrier를 통과해 오른쪽으로 빠져나갈 수도 있습니다. 왼쪽에서 들어온 electron 중 몇 퍼센트가 오른쪽까지 도달할까요? 오른쪽에서도 electron이 들어온다면 양쪽의 기여를 모두 합쳤을 때 전류는 얼마나 흐를까요?
 
-첫 번째 질문에 답하려면 electron이 wire를 어떻게 통과하는지 알아야 합니다. 두 번째 질문에는 양쪽에서 어떤 에너지의 electron이 얼마나 들어오는지도 알아야 합니다. 이 분포를 정하는 곳이 양 끝에 연결된 reservoir입니다. 고립된 wire의 Hamiltonian을 대각화하는 것만으로는 두 질문에 답할 수 없습니다.
+첫 번째 질문에 답하려면 입사한 wave 중 얼마나 반사되고 얼마나 barrier를 통과하는지 계산해야 합니다. 두 번째 질문에는 양쪽에서 어떤 에너지의 electron이 얼마나 들어오는지도 알아야 합니다. 이 분포를 정하는 곳이 양 끝에 연결된 reservoir입니다. 고립된 wire의 Hamiltonian을 대각화하는 것만으로는 두 질문에 답할 수 없습니다.
 
-> Lead가 무한히 길어도 임의의 absorbing boundary condition을 가정하지 않고, 유한한 행렬만으로 이 문제를 정확히 풀 수 있을까요?
+먼저 lead를 충분히 길게 잡고 끝을 막아 계산해 봅시다. Device에서 빠져나간 wave packet이 막힌 끝에서 반사돼 돌아오기까지는 시간이 걸립니다. 짧은 시간 동안의 변화만 궁금하다면 그 전에 계산을 끝내면 됩니다. 하지만 steady state에서는 관측 시간을 이렇게 제한할 수 없습니다. 아무리 멀리 있어도 끝에 벽이 있으면 반사된 wave까지 계산에 들어갑니다.
 
-**Nonequilibrium Green’s function (NEGF)**을 쓰면 lead의 각 site에 대한 amplitude를 device 방정식에 대입해 소거할 수 있습니다. 이 과정에서 lead가 device의 retarded response에 미치는 영향은 energy-dependent self-energy로 남습니다. Reservoir가 주입하는 electron의 분포는 따로 지정합니다. 주어진 single-particle Hamiltonian에서 이렇게 lead를 소거하는 과정은 정확합니다.
+> 끝없이 이어지는 lead를 따라 wave가 그대로 빠져나가게 하려면 유한한 행렬에 어떤 조건을 넣어야 할까요?
+
+**Nonequilibrium Green’s function (NEGF)**에서는 먼저 device 안에 놓인 source에 대한 응답을 구합니다. 이때 lead의 amplitude를 device의 amplitude로 나타낸 뒤 device 쪽 방정식에 대입합니다. 그러면 lead가 device에 미치는 영향이 경계에 한 항으로 남습니다. 이 항을 lead self-energy라고 합니다. 주어진 single-particle Hamiltonian에서 이 과정에는 근사가 들어가지 않습니다. 양쪽에서 들어오는 state의 occupation은 각 reservoir가 정합니다.
 
 계산에는 다음 조건을 사용합니다.
 
@@ -89,7 +91,7 @@ $\Gamma_\alpha$는 device에 작용하는 행렬이고, $\gamma_\alpha$는 lead�
 
 ## 1. Schrödinger equation을 tight-binding 행렬로 쓰기
 
-먼저 1차원 effective-mass Schrödinger equation을 씁니다.
+Wire의 짧은 구간에만 barrier를 놓으면 그 구간에서만 potential energy가 바뀝니다. 한 위치에서의 potential energy는 바로 그 위치에서의 wavefunction에 곱해집니다. 따라서 위치마다 행과 열을 하나씩 배정하면 barrier가 있는 위치의 대각 성분만 수정하면 됩니다. 이런 행렬을 만들기 위해 1차원 effective-mass Schrödinger equation부터 써 보겠습니다.
 
 $$
 -\frac{\hbar^2}{2m^*}\frac{d^2\psi}{dx^2}+U(x)\psi(x)=E\psi(x).
@@ -176,7 +178,7 @@ Grid convergence를 확인하려면 device의 **실제 길이와 barrier의 실�
 
 ### 1.1 lattice band와 continuum limit
 
-$U_j=0$인 균일 무한 chain에 Bloch wave
+Potential이 일정한 곳에서 plane wave의 kinetic energy는 wave number의 제곱에 비례합니다. 연속적인 공간을 site로 나눈 뒤에도 이 관계가 잘 맞는지 확인해 보겠습니다. $U_j=0$인 균일한 무한 chain에 Bloch wave
 
 $$
 \psi_j=e^{ikja}
@@ -252,26 +254,21 @@ $$
 
 *그림 2.* 각 eigenfunction을 해당 eigenenergy 높이로 옮겨 그렸습니다. 곡선이 기준 에너지에서 위아래로 벗어나는 정도는 eigenfunction의 부호와 크기를 보여 줍니다. Energy uncertainty나 probability density를 나타내지는 않습니다. 두 hard-wall boundary 사이의 실제 potential은 $U_j=0$입니다.
 
-Mode 번호를 2로 두고 site 수를 늘려 보세요. 두 벽 사이가 멀어져도 그 사이에 들어가는 반파장의 개수는 같습니다. 그래서 파장은 길어지고 에너지는 낮아집니다. 이번에는 site 수를 9로 고정하고 mode 1과 2를 번갈아 선택해 보세요. 5번 site에서 두 번째 mode의 amplitude는 0입니다. 그렇다면 이 위치에서는 두 번째 energy level이 사라진 걸까요?
+Mode 번호를 2로 두고 site 수를 늘려 보세요. 두 벽 사이가 멀어져도 그 사이에 들어가는 반파장의 개수는 같습니다. 그래서 파장은 길어지고 에너지는 낮아집니다. 이번에는 site 수를 9로 고정하고 mode 1과 2를 번갈아 선택해 보세요. 두 번째 energy level은 그래프에 그대로 있지만, 5번 site에서 이 mode의 amplitude는 0입니다. 한가운데서 측정할 때와 한 칸 옆에서 측정할 때 보이는 peak가 다를 수 있다는 뜻입니다.
 
 {% include interactive/article-lab.html id="negf-chain" %}
 
-이 계산으로 Hamiltonian 구현은 검증할 수 있습니다. 그러나 reservoir와 open boundary가 없으므로 아직 transport 문제라고 할 수는 없습니다.
+Standing wave를 이루는 두 traveling wave는 크기가 같은 flux를 서로 반대 방향으로 운반합니다. 그래서 어느 한 곳에 electron이 있을 확률이 아무리 높아도 순전류는 0입니다. 양 끝이 막혀 있으니 어느 쪽으로도 electron이 빠져나갈 수 없습니다.
 
-- 왼쪽 reservoir가 공급할 right-moving incident state의 occupation을 정하지 않았습니다.
-- 오른쪽 reservoir가 공급할 left-moving incident state의 occupation도 정하지 않았습니다.
-- 양쪽 끝에는 확률이 빠져나갈 open boundary가 없습니다.
-- spectrum은 discrete stationary states로만 이루어집니다.
-
-이 Hamiltonian은 실수이고 time-reversal symmetry를 가지므로 hard-wall eigenstate도 실수로 선택할 수 있습니다. 이 eigenstate에서는 이웃 site 사이의 probability current가 0입니다. Chain을 길게 만들어도 boundary condition은 바뀌지 않습니다. 끝에서 반사된 wave가 돌아오는 데 더 오래 걸리고 standing-wave level spacing도 줄어들지만, 그렇다고 reservoir와 electron을 주고받는 open system이 되지는 않습니다.
-
-두 reservoir 사이에 일정하게 흐르는 전류를 계산하려면 행렬의 크기보다 먼저 **boundary condition**을 바꿔야 합니다. 또 한쪽 끝에서 특정 에너지로 들어온 wave가 다른 site에서 어떤 amplitude를 갖는지 계산할 방법도 필요합니다.
+반면 양 끝에 reservoir를 연결하면 왼쪽에서 들어오는 electron과 오른쪽에서 들어오는 electron의 수가 다를 수 있습니다. 전류를 계산하려면 양 끝에서 electron이 드나들 수 있도록 **boundary condition**을 바꾸고, 각 contact에서 들어온 wave가 device 안의 각 site에서 어떤 amplitude를 갖는지 구해야 합니다.
 
 ---
 
 ## 3. Green's function은 source에 대한 응답을 나타낸다
 
-Schrödinger equation에 source term을 넣으면 다음과 같은 linear equation이 됩니다.
+양 끝이 막힌 chain에서는 벽의 위치를 정해 놓고 허용되는 에너지를 구했습니다. 이번에는 lead에서 들어오는 wave의 에너지가 먼저 주어집니다. 그 에너지가 닫힌 chain의 두 energy level 사이에 있더라도, 왼쪽에서 들어온 wave가 오른쪽 끝에 얼마나 도달하는지 알고 싶습니다.
+
+이렇게 두 energy level 사이에서 에너지를 하나 골라 닫힌 chain의 eigenvalue equation에 넣으면 모든 site에서 amplitude가 0인 해밖에 나오지 않습니다. 대신 첫 번째 site에 세기가 정해진 source를 놓아 봅시다. 이제 각 site의 amplitude를 미지수로 하는 연립방정식을 풀 수 있습니다. 일반적인 source에 대해 쓰면 다음과 같습니다.
 
 $$
 \big[(E+i\eta)I-H\big]\lvert\psi\rangle=\lvert s\rangle,
@@ -297,14 +294,16 @@ G^R(E)=\sum_n\frac{\lvert n\rangle\langle n\rvert}{E-E_n+i\eta}
 \tag{4}
 $$
 
-$E$가 $E_n$에 가까워지면 해당 eigenstate의 항이 커집니다. Spectral function은
+식 (4)에서 $E$가 $E_n$에 가까워지면 분모가 작아집니다. 이때 큰 응답을 얻으려면 source를 둔 곳과 측정하는 곳 모두에서 해당 mode의 amplitude가 충분히 커야 합니다. 앞에서 본 5번 site처럼 amplitude가 0이면 이 mode의 기여도 0입니다.
+
+각 site에서 어떤 energy level이 얼마나 뚜렷이 보이는지 알고 싶다면 source를 둔 바로 그 자리에서 측정하면 됩니다. 그러면 분자는 그 site에서의 확률이 되고, 분모의 역수에서 허수부를 취한 뒤 부호를 바꾸면 양의 peak가 나옵니다. 이를 행렬로 나타내기 위해 **spectral function**을
 
 $$
 A(E)=i(G^R-G^A),
 \qquad G^A=G^{R\dagger}
 $$
 
-으로 정의하며, $G^A$는 advanced Green's function입니다. Spectral function에서 각 에너지에 해당하는 state의 weight를 읽을 수 있습니다. Spin 하나당 local density of states(LDOS)는
+으로 정의합니다. 여기서 $G^A$는 advanced Green's function입니다. Spin 하나당 local density of states(LDOS)는
 
 $$
 \rho_j(E)=\frac{A_{jj}(E)}{2\pi}
@@ -351,7 +350,7 @@ Resonance가 서로 충분히 떨어져 있고 그 주변에서 self-energy가 �
 
 고립된 유한계의 spectrum은 $\eta\to0^+$ 극한에서 delta peak의 합이 됩니다. 그림에서는 유한한 $\eta$를 쓰기 때문에 peak에 폭이 생기지만, 이는 수치적으로 넣은 폭일 뿐 물리적 lifetime과는 관계가 없습니다.
 
-$E-i\eta$ 대신 $E+i\eta$를 쓰는 것은 **retarded** response를 구하기 위해서입니다. Source를 가한 뒤에만 응답이 나타나고, source를 가하기 전에는 나타나지 않아야 한다는 조건입니다. Lead에서는 이 조건에 따라 source에서 멀어지는 outgoing wave를 선택합니다. 실제 transport 문제에 incident wave가 없다는 뜻은 아닙니다. Incident wave는 따로 지정하고 $G^R$로 그 injection에 대한 응답을 구합니다.
+닫힌 chain의 eigenvalue에서 역행렬을 구할 수 있게 하는 게 목적이라면 $E+i\eta$와 $E-i\eta$ 중 어느 쪽을 써도 됩니다. 그런데 두 부호는 source를 켠 시점과 응답이 나타나는 시점의 관계를 다르게 정합니다. $E+i\eta$를 쓰면 source를 가한 뒤에만 응답이 나타납니다. 이를 **retarded** response라고 합니다. Device 안에 source를 두면 wave는 lead를 따라 바깥으로 진행하거나 device에서 멀어질수록 감쇠합니다. 반대로 reservoir에서 wave가 들어올 때는 그쪽에 source가 있고, 이때도 $G^R$로 그 source에 대한 응답을 구합니다.
 
 <details markdown="1">
 <summary>에너지에 양의 imaginary part를 더하는 이유</summary>
@@ -373,7 +372,7 @@ Source를 가한 시점부터 그 이후의 시간만 적분하며, $e^{-\eta t/
 
 ## 4. Lead를 소거해도 그 영향은 self-energy로 남는다
 
-Device와 한쪽 lead를 합쳐 하나의 양자계로 생각합니다. 우리가 구하려는 값은 유한한 device $D$ 안의 amplitude입니다. Lead $L$ 안의 모든 site에서 amplitude를 일일이 구해야 할까요? 연립방정식을 풀 때처럼 lead에 대한 식을 먼저 풀어 device의 식에 대입하면 됩니다. 두 영역에 따라 basis를 나누면 Hamiltonian과 state를 다음과 같이 쓸 수 있습니다.
+Device 안의 amplitude만 필요하다고 해서 Hamiltonian에서 lead를 통째로 지우면 contact를 가로지르는 hopping까지 사라집니다. 기껏 열어 둔 양 끝이 다시 막히는 셈입니다. 그래서 hopping은 남겨 두고 lead 쪽 미지수만 없앱니다. 연립방정식을 풀 때처럼 lead 쪽 식을 먼저 풀어 device 쪽 식에 대입하면 됩니다. Device $D$와 한쪽 lead $L$로 basis를 나누면 다음과 같습니다.
 
 $$
 \begin{gathered}
@@ -533,7 +532,7 @@ print(np.max(np.abs(G_D_projected - G_D_schur)))
 
 ## 5. Surface Green's function으로 무한 lead의 영향 계산하기
 
-single-orbital contact에서는 device 끝의 site $\lvert d_0\rangle$와 lead 표면의 site $\lvert\ell_0\rangle$만 서로 연결됩니다.
+식 (10)에서 역행렬을 구할 때는 device에 있는 orbital 수만큼만 행과 열이 필요합니다. 그런데 식 (9)에는 여전히 무한히 큰 lead 행렬의 역행렬이 들어 있습니다. 이 중 실제로 필요한 성분을 찾아봅시다. Single-orbital contact에서는 device 끝의 site $\lvert d_0\rangle$와 lead 표면의 site $\lvert\ell_0\rangle$만 서로 연결됩니다.
 
 $$
 \tau=-t_0\lvert d_0\rangle\langle\ell_0\rvert.
@@ -558,7 +557,7 @@ $$
 
 이제 lead를 site energy가 $\varepsilon$이고 nearest-neighbor hopping이 $-t_0$인 균일한 semi-infinite chain으로 둡니다. 지금 쓰는 finite-difference Hamiltonian에서는 $\varepsilon=2t_0+U_{\mathrm{lead}}$입니다. 따라서 $U_{\mathrm{lead}}=0$인 균일한 lead의 band는 1절에서 구한 것처럼 $[0,4t_0]$입니다.
 
-Lead를 surface site $\ell_0$와 $\ell_1$에서 시작하는 나머지 chain으로 나눕니다. 나머지 부분은 site 번호만 하나 옮겨졌을 뿐 원래 lead와 완전히 같은 semi-infinite chain입니다. 그러므로 $\ell_1$에서 본 surface Green's function 역시 $g_s^R$입니다.
+필요한 성분이 하나라고 해서 surface site 하나만 떼어 놓고 계산할 수는 없습니다. 이 site에 도달한 wave가 lead 안쪽으로도 퍼져 나가기 때문입니다. 이번에는 surface site 하나를 device로 보고 4절과 똑같은 방법을 적용해 봅시다. Lead를 surface site $\ell_0$와 $\ell_1$에서 시작하는 나머지 chain으로 나눕니다. 나머지 부분은 site 번호만 하나 옮겨졌을 뿐 원래 lead와 완전히 같은 semi-infinite chain입니다. 그러므로 $\ell_1$에서 본 surface Green's function 역시 $g_s^R$입니다.
 
 $\ell_1$부터 이어지는 부분을 정확히 소거하면 $\ell_0$에는 $t_0^2g_s^R$라는 self-energy가 생깁니다. 따라서 $g_s^R$는 다음 self-consistency equation을 만족합니다.
 
@@ -692,7 +691,7 @@ $$
 
 여기서 $\rho_s$는 **surface DOS**이며 bulk DOS와는 다릅니다. $\gamma=\hbar\lvert v\rvert/a$까지 쓸 수 있는 것은 이 글에서처럼 $t_c=t_0$인 matched contact에 한정됩니다.
 
-1차원에서는 이 둘의 차이가 특히 뚜렷합니다. 식 (13)으로 구한 lead 끝점의 spectral density는 band 안에서
+균일한 chain에서는 hopping이 어디서나 같으니 contact에도 무한한 wire의 bulk DOS를 써도 될 것 같습니다. 그런데 device를 연결하기 전의 lead를 보면 끝에 있는 site만 이웃이 하나입니다. 식 (13)으로 구한 lead 끝점의 spectral density는 band 안에서
 
 $$
 \rho_s(E)=\frac{\sin ka}{\pi t_0}
@@ -729,7 +728,7 @@ Band 밖에서 broadening이 0이 되어도 contact의 영향까지 모두 없�
 
 또한 양쪽 lead continuum과 완전히 분리된 bound state가 있다면, 그 state의 occupation은 두 contact의 Fermi function만으로 정해지지 않습니다.
 
-**Lead를 연결하면 peak의 폭만 달라질까요?** 에너지가 $\varepsilon_0=1.25t_0$인 orbital 하나에 lead 하나를 연결합니다. 접촉부의 hopping을 $\tau$라고 쓰면 그 크기는 앞에서 쓴 $\lvert t_c\rvert$입니다. Device에 orbital이 하나뿐이므로 행렬의 역행렬 대신 수의 역수를 구하면 됩니다.
+닫힌 chain에서 그래프를 그릴 때 $\eta$를 키우면 각 eigenstate에 해당하는 peak의 중심은 그대로이고 폭만 커졌습니다. 실제 lead를 연결하면 peak의 위치도 달라질 수 있습니다. 두 효과를 따로 살펴보기 위해 에너지가 $\varepsilon_0=1.25t_0$인 orbital 하나에 lead 하나를 연결합니다. 접촉부의 hopping을 $\tau$라고 쓰면 그 크기는 앞에서 쓴 $\lvert t_c\rvert$입니다. Device에 orbital이 하나뿐이므로 행렬의 역행렬 대신 수의 역수를 구하면 됩니다.
 
 $$
 \begin{aligned}
@@ -747,7 +746,7 @@ $$
 
 ## 6. open-device Green's function으로 transmission 구하기
 
-각 에너지에서 spectrum과 transmission을 구하는 순서는 다음과 같습니다.
+Contact가 하나일 때는 device 안에 어떤 에너지의 state가 있는지 살펴봤습니다. 양쪽에 contact를 연결하면 한쪽에서 들어온 flux 중 얼마나 반대편으로 빠져나가는지도 구할 수 있습니다. 두 계산 모두 같은 open-device Green's function에서 출발합니다.
 
 1. 왼쪽과 오른쪽 lead의 surface Green's function을 구합니다.
 2. 그 값으로 각 contact의 self-energy를 구하고, device의 접점 orbital에 해당하는 matrix element에 넣습니다.
@@ -794,7 +793,7 @@ $$
 
 ### 6.1 Caroli 식이 transmission을 나타내는 이유
 
-Coherent transmission은 Caroli formula
+왼쪽에서 들어온 wave의 spectral weight $A_L$이 device 안에서 크더라도 오른쪽 끝에는 거의 도달하지 못할 수 있습니다. 오른쪽으로 빠져나가는 양을 구하려면 오른쪽 끝에서의 weight와 그곳에서 lead로 이어지는 coupling을 함께 봐야 합니다. 여기서는 양쪽의 transmission이 같으므로 반대로 오른쪽에서 들어와 왼쪽으로 나가는 양을 계산해도 됩니다. 이때 coherent transmission은 Caroli formula
 
 $$
 \boxed{
@@ -945,7 +944,9 @@ Barrier가 없는 matched wire에서 transmission이 1이 나오는지 확인하
 
 ### 6.3 barrier 안의 tunneling state와 flux
 
-Barrier를 통과하는 동안 wave의 amplitude가 줄어든다면, 전자가 흐르는 양도 줄어들까요? 왼쪽에서 입사한 scattering state 하나를 생각합니다. 여기서 아래첨자 $L$은 4절에서 소거한 lead 영역이 아니라 **어느 쪽에서 입사했는지**를 나타냅니다. 이 state의 device 안에서의 amplitude를 다음과 같이 씁니다.
+균일한 wire를 따라 한 방향으로 진행하는 wave 하나의 flux는 확률밀도와 속도의 곱입니다. 속도가 같다면 amplitude가 작을수록 flux도 작습니다. 그런데 barrier 안에서는 한 방향으로 진행하는 wave 하나만으로 상태를 나타낼 수 없습니다. Amplitude가 급격히 줄어들더라도 손실이 없는 steady state에서는 barrier로 들어온 net flux만큼 반대편으로 빠져나가야 합니다.
+
+왼쪽에서 입사한 scattering state 하나를 생각합니다. 여기서 아래첨자 $L$은 4절에서 소거한 lead 영역이 아니라 **어느 쪽에서 입사했는지**를 나타냅니다. Device 안에서 이 state의 amplitude를 다음과 같이 씁니다.
 
 $$
 \lvert\psi_L\rangle
@@ -1003,7 +1004,9 @@ $$
 
 Equilibrium에서는 오른쪽에서 입사한 state가 반대 방향으로 같은 크기의 flux를 만들므로 두 기여가 상쇄됩니다. 전류가 흐르려면 두 방향에서 입사하는 state의 occupation이 달라야 합니다.
 
-**Barrier를 하나 더 놓으면 어떻게 될까요?** 두 barrier 사이의 well에서 wave가 여러 차례 반사될 수 있습니다. 특정 에너지에서는 오른쪽으로 빠져나온 wave들의 phase가 일치해 서로 보강하므로 transmission에 peak가 나타납니다. Barrier를 높여 보고, 이번에는 well을 넓혀 보세요. 두 경우 모두 첫 peak의 위치와 폭이 어떻게 달라지는지 비교해 보세요. 아래 확대 그래프는 폭을 비교할 수 있도록 peak 중심을 맞춰 놓았습니다. 실제 에너지는 위의 전체 spectrum에서 확인할 수 있습니다.
+**Barrier를 하나 더 놓으면** 통과하기가 훨씬 어려워 보입니다. 두 barrier를 단번에 통과하는 경우만 따지면 작은 확률 두 개를 곱해야 하니까요. 그런데 두 번째 barrier에서 반사된 wave는 첫 번째 barrier에서 다시 반사돼 두 번째 barrier에 또 도달할 수 있습니다. 오른쪽으로 곧장 빠져나간 wave와 well 안을 여러 번 왕복하고 빠져나간 wave의 amplitude를 모두 더한 뒤 절댓값을 제곱해야 합니다.
+
+특정 에너지에서는 오른쪽으로 빠져나온 wave들의 phase가 일치해 서로 보강하므로 transmission에 peak가 나타납니다. Barrier를 높여 보고, 이번에는 well을 넓혀 보세요. 두 경우 모두 첫 peak의 위치와 폭이 어떻게 달라지는지 비교해 보세요. 아래 확대 그래프는 폭을 비교할 수 있도록 peak 중심을 맞춰 놓았습니다. 실제 에너지는 위의 전체 spectrum에서 확인할 수 있습니다.
 
 {% include interactive/negf-barrier.html %}
 
@@ -1106,7 +1109,9 @@ $$
 
 입니다. 좌우 coupling이 같고 좁은 peak 전체에서 $f_L\simeq1,\ f_R\simeq0$이면 $G^n\simeq A/2$입니다. 즉 spin별 평균 occupation이 절반 정도이며, 두 spin을 합하면 평균적으로 electron이 약 하나 들어 있습니다. Equilibrium에서는 $f_L=f_R$입니다. 두 reservoir의 공통 chemical potential이 이 peak보다 충분히 높으면 orbital은 spin별로 거의 완전히 채워지고 net current는 0입니다. 어느 경우에도 $A$의 resonance 위치나 모양을 바꿀 필요는 없습니다.
 
-그렇다면 transmission을 알면 occupation도 결정될까요? Peak 부근에서 $f_L=1$, $f_R=0$으로 놓고, $\tilde\epsilon_d$와 $\gamma$를 고정한 채 두 contact의 coupling만 서로 바꿔 보세요. Caroli 식에서 분자는 두 coupling의 곱이므로 $T(E)$는 그대로입니다. 특히 $\gamma_L:\gamma_R$가 $3:1$이든 $1:3$이든 peak에서는 다음 값이 나옵니다.
+지금처럼 orbital이 하나뿐이고 두 contact의 self-energy가 일정하면 transmission과 spectral weight가 모두 같은 에너지에서 최대가 됩니다. 그럼 peak의 높이로 occupation도 짐작할 수 있지 않을까요? 한쪽에서 다른 쪽으로 통과하려면 양쪽 contact가 모두 필요하지만, 오른쪽으로 거의 빠져나가지 못해도 왼쪽에서 계속 들어오면 level이 채워질 수 있습니다.
+
+Peak 부근에서 $f_L=1$, $f_R=0$으로 놓고, $\tilde\epsilon_d$와 $\gamma$를 고정한 채 두 contact의 coupling만 서로 바꿔 보세요. Caroli 식에서 분자는 두 coupling의 곱이므로 $T(E)$는 그대로입니다. 특히 $\gamma_L:\gamma_R$가 $3:1$이든 $1:3$이든 peak에서는 다음 값이 나옵니다.
 
 $$
 T(\tilde\epsilon_d)
@@ -1291,6 +1296,10 @@ $$
 
 를 얻습니다. 여기서 $v=(1/\hbar)dE/dk$를 사용했습니다. 느린 mode일수록 DOS는 크지만 단면을 통과하는 rate는 작아서, 두 효과가 정확히 상쇄됩니다. 이 incident flux에 transmission을 곱하고 반대쪽 reservoir의 기여를 뺍니다. 여기에 두 spin과 전하의 크기를 반영하면 prefactor $2e/h$가 나옵니다.
 
+같은 수의 electron이 입사할 때 반사가 줄어들면 반대편으로 통과하는 electron은 늘어납니다. 저항이 오직 반사 때문에 생긴다면, 반사가 전혀 없는 도선의 저항은 0일 것 같습니다. 그런데 우리가 조절하는 건 두 reservoir 사이의 전압입니다. 전압을 조금 올리면 한쪽에서 1초 동안 들어오는 electron 수가 반대쪽보다 얼마나 많아질까요?
+
+모든 electron이 통과해도 양쪽에서 같은 수만큼 들어오면 순전류는 0입니다. 전압을 조금 걸었을 때 두 reservoir의 occupation에 눈에 띄는 차이가 생기는 곳은 Fermi level 부근뿐입니다. 이 에너지 구간에서 한 방향으로 얼마나 더 많은 electron이 지나갈 수 있는지는 바로 위에서 구한 단위 에너지당 flux로 계산할 수 있습니다.
+
 **Conductance**는 작은 voltage 변화에 대한 current 변화의 비율 $\mathcal G=dI/dV$입니다. Transmission probability인 $T$와는 다른 양입니다. 두 reservoir의 온도가 같고 electrochemical potential 차이 $\Delta\mu=e\,\Delta V$가 작으면 Fermi function의 차이는
 
 $$
@@ -1320,6 +1329,8 @@ $$
 ---
 
 ## 8. 예제 A: Hamiltonian은 그대로 두고 reservoir occupation만 바꾸기
+
+Matched wire와 double barrier 모두 특정 에너지에서는 거의 100%의 transmission을 보일 수 있습니다. 차이는 그 범위입니다. Matched wire에서는 band 전체에 걸쳐 잘 통과하지만 double barrier에서는 resonance 부근에서만 잘 통과합니다. Peak 하나가 bias window 안에 들어올 때 전류가 얼마나 흐르는지 계산해 봅시다.
 
 100개 site로 이루어진 device에 높이 $0.40\ \mathrm{eV}$, 두께 3 site인 barrier가 두 개 있고, 그 사이의 well은 16개 site로 이루어져 있습니다. Device Hamiltonian과 두 lead band, retarded self-energy는 고정하고 $\mu_L$과 $\mu_R$만 하나의 resonance 양쪽에 둡니다. Reservoir의 chemical potential만 바꾸므로 available spectrum은 그대로지만 occupation과 전류는 달라집니다.
 
@@ -1472,7 +1483,7 @@ $$
 
 {% include interactive/article-lab.html id="negf-window" %}
 
-이 면적을 정확히 적분하려면 좁은 resonance 부근에 energy point를 충분히 촘촘하게 배치해야 합니다. Uniform grid에서는 linewidth보다 점 사이의 간격이 크면 peak 자체를 건너뛸 수 있습니다. 1차원 band edge처럼 적분값은 유한하지만 함수가 급격히 변하는 구간도 충분히 세분화해야 합니다.
+이 면적을 정확히 적분하려면 좁은 resonance 부근에 energy point를 충분히 촘촘하게 배치해야 합니다. Uniform grid에서는 linewidth보다 점 사이의 간격이 크면 peak 자체를 건너뛸 수 있습니다. 반대로 점 하나가 peak 꼭대기에 걸리면 넓은 구간에 그 높이를 적용해 면적을 과대평가할 수 있습니다. 1차원 band edge처럼 적분값은 유한하지만 함수가 급격히 변하는 구간도 충분히 세분화해야 합니다.
 
 <details markdown="1">
 <summary>좁은 resonance를 정확히 적분하는 energy grid와 코드</summary>
@@ -1546,7 +1557,9 @@ $$
 
 수치적으로 넣은 $\eta$의 영향도 따로 확인할 수 있습니다. 같은 refined grid에서 $\eta\to0^+$ 극한을 취하면 well occupation은 electron 약 $4.87211$개, current는 약 $263.0914\ \mathrm{nA}$로 수렴합니다. 두 방식으로 구한 bond current와 Landauer current는 수치 정밀도 안에서 일치합니다. 유한한 $\eta$에서 남았던 작은 차이는 앞서 설명한 수치적 absorption 때문입니다.
 
-예제 A에서는 $H_D$와 두 lead의 retarded self-energy를 고정했기 때문에 $G^R$도 그대로였습니다. Transmission이 정해진 상태에서 순전류에 영향을 주는 것은 $f_L$과 $f_R$의 차이였습니다. 그런데 전압을 걸었을 때 resonance 자체가 움직이면 전류는 어떻게 달라질까요?
+예제 A에서는 $H_D$와 두 lead의 retarded self-energy를 고정했기 때문에 $G^R$도 그대로였습니다. Transmission이 정해진 상태에서 순전류에 영향을 주는 것은 $f_L$과 $f_R$의 차이였습니다. 온도와 $\mu_L$을 고정하고 $\mu_R$만 낮춰 봅시다. 어느 에너지에서든 $f_L-f_R$은 커지거나 그대로입니다. $T(E)$는 음수가 아니므로 transmission이 그대로라면 이렇게 bias window를 넓힐 때 전류가 줄어들 수는 없습니다.
+
+그런데 전압을 걸면 well 안의 potential도 달라질 수 있습니다. Bias window가 넓어지는 동안 resonance도 움직인다면 전류는 어떻게 달라질까요?
 
 ---
 
@@ -1575,7 +1588,7 @@ T&\approx35\ \mathrm{K}.
 \end{aligned}
 $$
 
-가장 낮은 resonance는 처음에 emitter Fermi level보다 $15\ \mathrm{meV}$ 높습니다. Bias에 따라 resonance가 이동하면서 전류에 기여할 수 있는 에너지 구간에 들어왔다가 다시 벗어날 수 있습니다.
+가장 낮은 resonance는 처음에 emitter Fermi level보다 $15\ \mathrm{meV}$ 높습니다. 이 온도에서는 emitter에서 그 에너지에 해당하는 state가 대부분 비어 있습니다. Resonance가 Fermi level 아래로 내려오면 해당 state의 occupation이 커져 더 많은 electron이 입사할 수 있습니다. 하지만 더 내려가면 emitter의 band 아래쪽 끝에 가까워집니다. 그보다 낮은 에너지에서는 emitter에서 들어올 수 있는 propagating state 자체가 없습니다.
 
 이 bias profile을 코드의 배열로 만들 때에는 앞의 endpoint 식에서 쓴 $1,\ldots,N$ 대신 Python의 zero-based site 번호 $j=0,\ldots,N-1$을 사용합니다. 왼쪽 끝에는 추가 potential energy가 없고 오른쪽 끝은 $-eV$만큼 내려갑니다. 선형 profile은
 
@@ -1618,7 +1631,7 @@ $$
 
 ### 9.1 Tridiagonal matrix를 이용한 $O(N)$ 계산
 
-$T(E,V)$ map을 만들려면 여러 energy와 bias에서 Green's function을 반복해서 계산해야 합니다. dense matrix의 역행렬을 매번 구하면 계산량이 $O(N^3)$입니다. 하지만
+$T(E,V)$ map을 만들려면 여러 energy와 bias에서 Green's function을 반복해서 계산해야 합니다. 매번 dense matrix의 역행렬 전체를 구하면 모든 site 쌍에 대한 응답을 계산하므로 $O(N^3)$의 연산이 필요합니다. 하지만 양 끝에만 contact를 연결한 경우 식 (19)에 필요한 값은 $G^R_{1N}$ 하나뿐입니다. 이때 행렬
 
 $$
 \begin{aligned}
@@ -1627,7 +1640,7 @@ $$
 \end{aligned}
 $$
 
-는 tridiagonal matrix이고, 끝점 contact의 transmission에는 $G^R_{1N}$ 하나만 필요합니다.
+는 tridiagonal matrix입니다. 역행렬에 마지막 site만 1이고 나머지는 0인 벡터 $\mathbf e_N$을 곱하면 마지막 열만 얻습니다. 따라서 역행렬을 직접 구하는 대신
 
 $$
 \mathcal A\mathbf x=\mathbf e_N
@@ -1838,7 +1851,9 @@ NEGF 코드에서 부호나 index를 잘못 써도 실행 중에 오류가 나�
 - **fast solver:** $O(N)$ endpoint calculation이 dense-matrix trace와 일치합니다.
 - **NDR integration:** peak와 valley의 $dI/dE$ 면적을 적분하면 표시한 current가 그대로 나옵니다.
 
-**99개 bond를 모두 확인했는데도 전류값이 틀릴 수 있을까요?** 예제 A에서 유한한 흡수항을 넣지 않고 retarded Green's function의 실수축 극한을 씁니다. 모든 bond에 같은 grid를 적용하고 $10^{-10}$ eV부터 $\mu_L+18k_BT$까지 적분합니다. 균일한 간격으로 100개 점을 찍으면 **322.33 nA**, 각 peak 부근에서 간격을 더 촘촘하게 잡으면 **263.09 nA**가 나옵니다. 두 경우 모두 bond 사이의 상대 편차는 $10^{-12}$보다 작습니다.
+**전류 보존과 적분 오차.** 99개 bond에서 전류가 모두 같으면 어느 site에도 전하가 쌓이지 않으니 계산이 잘된 것 같습니다. 그런데 모든 bond에 같은 energy grid를 쓰면 어느 한 곳에서 놓친 peak는 다른 곳에서도 똑같이 놓칩니다.
+
+예제 A에서 유한한 흡수항을 넣지 않고 retarded Green's function의 실수축 극한을 씁니다. 모든 bond에 같은 grid를 적용하고 $10^{-10}$ eV부터 $\mu_L+18k_BT$까지 적분합니다. 균일한 간격으로 100개 점을 찍으면 **322.33 nA**, 각 peak 부근에서 간격을 더 촘촘하게 잡으면 **263.09 nA**가 나옵니다. 두 경우 모두 bond 사이의 상대 편차는 $10^{-12}$보다 작습니다.
 
 {% include interactive/article-lab.html id="negf-mesh" %}
 

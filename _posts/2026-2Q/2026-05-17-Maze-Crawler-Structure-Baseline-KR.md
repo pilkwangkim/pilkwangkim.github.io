@@ -97,7 +97,7 @@ $m_t$가 작아지면 factory가 북쪽으로 빠져나갈 경로부터 확보�
 북쪽으로 이동하고, 가까운 crystal을 먹고, 에너지가 되면 build한다.
 ```
 
-이 방식으로도 당장은 그럴듯하게 움직입니다. 하지만 눈앞의 이득만 따지면 북쪽으로 이동할 시간을 얼마나 잃는지, 에너지를 회수할 수 있는지, 다른 로봇의 길을 막지는 않는지 놓치기 쉽습니다.
+가까운 crystal이라면 잠깐 들러 에너지를 얻고 로봇을 한 대 더 만들 수도 있습니다. 하지만 옆으로 한 칸 가는 동안에도 남쪽 경계는 올라옵니다. Crystal을 챙긴 뒤에도 북쪽으로 빠져나갈 길이 남아 있을까요?
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-05-17-maze-crawler-structure-baseline/fig-02-greedy-vs-survival.png" alt="Greedy play versus survival-first play in Maze Crawler" width="88%">
@@ -105,12 +105,12 @@ $m_t$가 작아지면 factory가 북쪽으로 빠져나갈 경로부터 확보�
 
 | Greedy 습관 | 숨은 비용 | 대응 |
 |---|---|---|
-| 에너지가 되면 바로 build | Factory가 북쪽으로 갈 한 턴을 잃습니다. | move-first gate와 margin band를 둡니다. |
-| 모든 crystal을 추적 | worker/scout가 생존 임무를 떠납니다. | 역할과 pressure state에 따라 target 점수를 다르게 둡니다. |
+| 에너지가 모이면 바로 build | Factory가 북쪽으로 이동할 기회를 한 번 놓칩니다. | move-first gate와 margin band로 이동부터 해야 할 때를 구분합니다. |
+| 보이는 crystal을 모두 쫓아감 | worker와 scout가 대열에서 벗어나 제 역할을 못 할 수 있습니다. | 역할과 pressure state에 따라 target 점수를 다르게 매깁니다. |
 | 인접하면 바로 transfer | 에너지를 다 넘긴 로봇이 통로를 막을 수 있습니다. | transfer ledger로 전달량을 기록하고 통로가 비는지 확인합니다. |
-| 모든 node를 transform | mine energy가 로봇에게 돌아오지 못할 수 있습니다. | lifetime, carrier ETA, recovery 가능성을 함께 봅니다. |
+| 모든 node를 transform | mine에서 얻은 에너지를 로봇이 제때 회수하지 못할 수 있습니다. | mine의 lifetime과 carrier ETA를 비교해 회수할 시간이 있는지 확인합니다. |
 | 현재 시야만 신뢰 | 앞서 확인한 벽, node, mine이 시야에서 사라지면 경로 계산에서 빠집니다. | world memory에 이전 관측값을 저장합니다. |
-| 벽을 만나면 무조건 side-step | 당장은 살지만 tempo를 잃습니다. | route search와 jump 사용을 조심스럽게 결합합니다. |
+| 벽을 만나면 무조건 side-step | 당장 벽은 피하지만 북쪽으로 이동할 시간을 잃습니다. | 돌아갈 길을 찾고 jump로 넘을 수 있는지도 확인합니다. |
 
 운영 원칙은 다음과 같습니다.
 

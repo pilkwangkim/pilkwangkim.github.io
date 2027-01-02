@@ -1910,8 +1910,7 @@ examples of those mechanisms, alongside the total number of resolved tasks.
 
 ## 12. Turn the baseline into an experiment
 
-Once one task travels through the full pipeline, the next step is a fixed development panel.
-Run the baseline and a candidate on the same issues, under the same limits and environment.
+Suppose a new agent solves more issues than the baseline. If the two runs used different repositories, a few easier bugs could explain the entire gain. Give both agents the same issues under the same limits and environment. A task that both solve contributes nothing to the difference, just like one that neither solves. The informative cases are the gains and the regressions.
 For a panel of $M$ tasks, a paired difference is:
 
 $$

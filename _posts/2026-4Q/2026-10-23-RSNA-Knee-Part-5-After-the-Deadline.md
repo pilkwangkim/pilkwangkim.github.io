@@ -60,7 +60,7 @@ I retrieved the [official leaderboard](https://www.kaggle.com/competitions/rsna-
 
 Private was lower than Public for much of the board. Across all 6,425 matched teams, the median difference, Private minus Public, was **−0.016**, with the middle half between **−0.018 and −0.015**. My leaderboard score difference of −0.015 was therefore close to the middle of the observed distribution. The drop was not unusual by itself.
 
-The Public leaders nevertheless remained broadly competitive. Public winner **Barry** moved from 0.970 to 0.957 and finished **7th**. Private winner **Team Kangaroo** moved from Public **4th**, 0.969, to **1st**, 0.960. Seven of the Public top ten remained in the Private top ten.
+A drop in AUC need not cost a team any places. If nearby teams lose the same amount, their order stays the same. How much of the Public top group survived the switch to Private? Public winner **Barry** moved from 0.970 to 0.957 and finished **7th**. Private winner **Team Kangaroo** moved from Public **4th**, 0.969, to **1st**, 0.960. Seven of the Public top ten remained in the Private top ten.
 
 | Public cohort | Also in the same Private top group |
 |---|---:|

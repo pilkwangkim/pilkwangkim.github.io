@@ -21,7 +21,7 @@ image:
 interactive_labs: [rsna]
 ---
 
-An ensemble is a calculation applied to a set of predictions. Its quality depends on which predictions enter, how their numerical scales are combined, and which ranking errors the combination changes. The number of checkpoints is only an indirect description of that calculation. The same models can produce different study rankings under different reducers, and a larger collection can perform worse than a well-chosen subset.
+When one model gets a pair of studies in the wrong order, another may get it right. That is a reason to average predictions, and it makes adding more models look attractive. But adding a model that repeats the first model’s mistake gives that mistake more weight. Even with the same set of models, averaging their scores and averaging their ranks can give different answers.
 
 The strongest compact candidate I can select now combines two locally trained model families. It has scored Public 0.940 with rank averaging and 0.941 with probability averaging, at a planned inference cost of 207.7 minutes. Broader candidates have used much more computation without exceeding it on Public. These results raise two related questions: how to train models that add useful information, and how to choose among their combinations when the local estimate and the computational cost favor different candidates. A representation experiment and the first ensemble comparison show why I cannot answer either question from a standalone score.
 

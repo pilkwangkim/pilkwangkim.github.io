@@ -101,9 +101,7 @@ A greedy baseline is tempting:
 move north, collect nearby crystals, build whenever affordable
 ```
 
-That is enough to produce legal-looking actions, but it breaks as soon as rule side effects accumulate.
-The issue is not that greedy choices are always bad.
-The issue is that greedy choices rarely price the tempo, liquidity, and collision consequences of the action.
+If the crystal is close, the detour costs little travel and could pay for a build. That calculation treats the boundary as stationary. Spend a turn moving sideways instead of north and the boundary can advance while the convoy makes no northward progress. Will there still be a safe way out after collecting the crystal?
 
 <p align="center">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-05-17-maze-crawler-structure-baseline/fig-02-greedy-vs-survival.png" alt="Greedy play versus survival-first play in Maze Crawler" width="88%">

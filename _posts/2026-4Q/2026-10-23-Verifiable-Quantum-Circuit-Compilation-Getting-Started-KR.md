@@ -53,7 +53,7 @@ $$
 \qquad |\alpha|^2+|\beta|^2=1.
 $$
 
-여기서 α와 β를 **amplitude**라고 합니다. computational basis에서 측정하면 0이 나올 확률은 ∣α∣², 1이 나올 확률은 ∣β∣²입니다. amplitude를 확률과 혼동하면 안 됩니다. amplitude는 음수나 복소수일 수 있고, 계산 과정에서 서로 더해지거나 상쇄되기도 합니다. 단순히 0과 1 중 하나를 무작위로 뽑는 프로그램으로는 이 동작을 설명할 수 없습니다.
+두 복소수 α와 β를 **probability amplitude**라고 합니다. Computational basis에서 측정하면 0이 나올 확률은 ∣α∣², 1이 나올 확률은 ∣β∣²입니다. 그럼 이 두 확률만 저장해 두고 그에 맞춰 0이나 1을 뽑으면 되지 않을까요? 지금 바로 측정한다면 그래도 됩니다. 하지만 측정 전에 다른 연산을 거치면 부호나 phase에 따라 두 amplitude가 서로 보강하거나 상쇄할 수 있습니다. 확률만으로는 그 차이를 알 수 없습니다.
 
 qubit이 n개라면 computational basis의 각 상태는 n자리 bit string에 대응합니다. 예를 들어 qubit 세 개의 basis state 하나를 `|101⟩`로 적을 수 있습니다. 일반적인 상태를 나타내려면 bit string 하나만으로는 부족합니다. 가능한 bit string과 각 bit string의 amplitude를 함께 적어야 합니다.
 
@@ -257,7 +257,9 @@ $$
 ### 4.1 전체 amplitude를 저장하지 않는 검증 방법
 {: id="41-모든-amplitude를-저장하지-않아도-된다" }
 
-일반적인 n-qubit 상태를 그대로 저장하려면 amplitude가 최대 2ⁿ개 필요합니다. 하지만 `kickmix`에서는 reversible Boolean gate, diagonal phase, MBU 등 정해진 연산만 허용합니다. 이 연산들을 basis input 하나에 적용할 때는 bit string 하나와 phase, 측정 기록만 추적하면 됩니다. CX를 만나면 저장한 bit에 XOR을 적용하고, Z를 만나면 해당 bit 값에 따라 phase factor에 −1을 곱하는 식입니다.
+일반적인 n-qubit 상태를 그대로 저장하려면 amplitude가 최대 2ⁿ개 필요합니다. 앞에서 본 것처럼 하나의 입력이 여러 갈래로 나뉘었다가 다시 간섭한다면, 그중 한 갈래만 따라가서는 결과를 알 수 없습니다. 그렇다면 검증할 회로에 실제로 입력을 이렇게 나누는 gate가 있을까요?
+
+`kickmix`에서는 reversible Boolean gate, diagonal phase, MBU 등 정해진 연산만 허용합니다. 이 연산들을 basis input 하나에 적용할 때는 bit string 하나와 phase, 측정 기록만 추적하면 됩니다. CX를 만나면 저장한 bit에 XOR을 적용하고, Z를 만나면 해당 bit 값에 따라 phase factor에 −1을 곱하는 식입니다.
 
 앞서 쓴 H처럼 basis input 하나를 여러 basis state의 superposition으로 바꾸는 명령은 제출 회로에서 허용하지 않습니다. HMR은 측정과 초기화 과정을 어떻게 추적할지까지 정해 둔 별도 명령입니다. 이런 제한 덕분에 특정 subroutine을 CPU로 검증할 수 있습니다. 전체 quantum algorithm까지 고전 컴퓨터로 손쉽게 계산할 수 있다는 뜻은 아닙니다.
 

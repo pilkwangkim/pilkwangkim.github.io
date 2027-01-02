@@ -267,7 +267,7 @@ With no local instrument for the node field, the board served as one; the gates 
 
 ## 4. Testing Stated Mechanisms: Four Refusals and Where Each Failed
 
-Four of the nine refusals share a pattern: the candidate's component metric improved, and the graph did not.
+Consider an edit that picks the better parent for a cell. If that choice survives to the submitted graph and nothing else changes, correcting a scored link should help. But the selector can act on links the metric ignores, or a later step can undo its choice. Four of the nine rejected candidates improved a component metric without improving the final graph.
 
 ### 4.1 A Selector Calibrated Where Labels Exist Fired Where They Do Not
 

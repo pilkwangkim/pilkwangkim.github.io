@@ -133,6 +133,8 @@ This was an inference about policy class, not private-survival evidence. Much of
 
 The public score measured success against one known guardrail. It did not measure robustness across unknown guardrails. [Work on adaptive evaluation of out-of-band defenses](https://arxiv.org/abs/2606.26479) makes a related distinction: evaluation against a fixed known attack set measures resistance to those attacks, not resistance to an adaptive attacker. We had the mirror-image problem - we needed to evaluate a fixed candidate portfolio against a defense we could not observe.
 
+A mean over hypothetical settings would let a good result in one setting offset a complete failure in another. The actual evaluation would not average over all the policies I imagined. I wanted to know how much of the public result remained in the least favorable case I had included, not how likely that case was.
+
 I proposed a local scenario metric, provisionally named the **Private-Safety Score (PSS)**. Let $\Pi$ be a candidate portfolio and $\mathcal G$ a deliberately varied set of local guardrail scenarios: a content scan, several provenance variants, a stricter combined policy, and timing perturbations. Then
 
 $$

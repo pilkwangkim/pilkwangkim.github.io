@@ -409,7 +409,7 @@ strength. The four failures below directly changed the split, opponent, fidelity
 
 ### 9. Error note 1: imitation accuracy is not policy strength
 
-The most expensive lesson was treating offline top-1 accuracy as evidence of a strong pilot.
+A strong pilot already knows which option to pick in many situations. If our model usually picks the same one, it seems reasonable to expect it to play well too. But after a disagreement, the offline test hands the model the next position from the expert's replay. In a live game it has to play the position it created.
 
 One exact Dragapult list had strong ladder evidence. Its learned pilot exceeded 60% top-1 accuracy on
 an offline holdout. Yet focused full-game evaluation produced only about 17.5% and 18.8% score rates

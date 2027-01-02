@@ -23,13 +23,13 @@ Previous: [Working Note 2]({{ site.baseurl }}{% post_url 2026-3Q/2026-08-04-arc-
 
 ## 0. Where tweaking tops out
 
-Part 2's conclusion was "read the system, not the leaderboard" - and the repairs that reading pointed to (the revived memory channel, the experiment ledger, cross-clone transfer) are all built and measured. But those repairs share a ceiling: **they all operate inside the existing cost structure.** The LLM sits inside the loop, spending hundreds of tokens per turn to read an observation and choose an action. However much waste you trim, the order of magnitude of "tokens needed to understand one level" stays fixed.
+In Part 2 I found that information was getting lost between turns. I restored that memory channel, added an experiment ledger and let clones share what they learned. All three changes worked as intended, but **the agent still called the LLM every turn**. Reading an observation and choosing an action cost hundreds of tokens each time.
 
-(That ceiling gets one more empirical confirmation in this post's appendix: a memory mechanism that worked perfectly and moved nothing.)
+In the compaction A/B comparison in the appendix, retaining more information did not produce a clear difference in the number of levels completed.
 
 ## 1. Measuring our agent's unit cost of thinking
 
-I analyzed all 2,982 LLM turns from a 56-run competition simulation. How many real actions does one LLM turn execute?
+A shorter prompt saves tokens each time we call the model. There is another way to save: if the model already knows the next few moves, it could specify them in one reply. That would matter little if most replies already produced long sequences. I analyzed all 2,982 LLM turns from a 56-run competition simulation. How many real actions does one LLM turn execute?
 
 | Actions per turn | Share |
 |---|---:|
@@ -39,7 +39,7 @@ I analyzed all 2,982 LLM turns from a 56-run competition simulation. How many re
 | 5-9 | 9% |
 | 10+ | 4% |
 
-Median **1**, mean 2.06, median 52 turns per run, median **600 tokens per action**. Our agent takes at most one step in 71% of its turns and pays 600 tokens per step; with ~58k tokens per run, the step count is pinned near ~100. Compaction and ledgers turn the 600 into 500; what's needed is to move the **distribution itself** to the right.
+The median was **1** action per turn and the mean was 2.06. The median run took 52 turns, and the median cost was **600 tokens per action**. The agent took at most one step in 71% of its turns. At 600 tokens a step, a budget of ~58k tokens buys roughly 100 steps. Even a reduction from 600 to 500 tokens per step leaves the same basic constraint. Could a single model call produce a longer sequence of useful actions?
 
 ## 2. Deep read ①: EWM - verification is the substance, the simulator is the shell
 {: id="2-deep-read--ewm--verification-is-the-substance-the-simulator-is-the-shell"}

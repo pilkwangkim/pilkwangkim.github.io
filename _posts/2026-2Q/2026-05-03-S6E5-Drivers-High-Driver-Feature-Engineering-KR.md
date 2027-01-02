@@ -399,7 +399,9 @@ T_k = \operatorname{fit}(\mathcal{D}_{-k}),
 X_k^{\text{valid}} = T_k(\mathcal{D}_k)
 $$
 
-Target encoding을 할 때는 학습 데이터 안에서도 inner OOF를 사용합니다. 그렇지 않으면 한 행의 target이 그 행의 feature에 그대로 반영될 수 있습니다.
+Validation fold를 통째로 뺐으니 검증할 행의 정답은 집계에 들어가지 않습니다. 하지만 모델을 학습시킬 행은 어떨까요? 학습 데이터에 딱 한 번 등장하는 Driver가 있다면 그 운전자의 pit stop 비율은 그 행의 정답과 같습니다. 앞에서 쓴 smoothing으로 가중치를 줄여도 그 행의 정답이 여전히 비율에 영향을 줍니다.
+
+새 경주를 예측할 때는 그 경주의 결과를 모릅니다. 학습할 때도 같은 조건을 만들기 위해 학습 데이터를 다시 여러 fold로 나누고, 각 행이 속한 fold를 뺀 나머지로 그 운전자의 비율을 계산합니다. 이렇게 얻는 값이 inner OOF encoding입니다.
 
 $$
 \hat z_i =
@@ -457,7 +459,7 @@ Driver ladder는 세 갈래로 나뉩니다.
 | Branch | 질문 | Counterfactual |
 |---|---|---|
 | **Raw identity ladder** | Driver one-hot이 직접 도움이 되나요? | Driver 없는 race-state foundation |
-| **Compressed ladder** | raw OHE 없이도 Driver 신호가 살아남나요? | 같은 foundation에 Driver 표현을 차례로 누적 |
+| **Compressed ladder** | raw OHE 없이도 Driver 정보를 활용할 수 있나요? | 같은 foundation에 Driver 표현을 하나씩 추가 |
 | **Interaction branch** | Driver/compound/stint prior가 안정적인가요? | B04 target-encoding parent |
 
 ### **6.1 Raw Driver OHE**

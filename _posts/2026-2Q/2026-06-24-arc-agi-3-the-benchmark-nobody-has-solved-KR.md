@@ -48,6 +48,8 @@ image:
 ## ARC-AGI-3 점수를 비교할 때 필요한 조건
 {: id="왜-이-글을-쓰는가" }
 
+두 agent가 같은 퍼즐을 똑같은 순서로 풀었습니다. 한쪽은 여러 번 시도한 끝에 가장 잘한 기록만 남겼고, 다른 쪽은 처음 보자마자 풀었습니다. 성공한 풀이만 나란히 놓으면 규칙을 알아내기까지 얼마나 시행착오를 겪었는지 알 수 없습니다.
+
 **ARC-AGI-3 점수를 비교하려면 평가 조건부터 맞춰야 합니다.** Kaggle hidden score, ARC Prize의 public/semi-private 평가 결과, public game에서 여러 설정을 시험해 얻은 점수는 서로 다른 조건에서 나온 값입니다. 과거의 scoring rule이나 지금은 막힌 public-source exploit도 기록에 영향을 줬습니다. 어떤 game set에서 언제 측정했는지, compute budget과 retry rule은 무엇이었는지 함께 확인해야 합니다.
 
 ARC-AGI-1과 ARC-AGI-2에서는 주어진 예시에서 변환 규칙을 찾아야 했습니다. ARC-AGI-3에서는 규칙을 알아내기 위해 어떤 행동을 해 볼지부터 정해야 합니다. 같은 게임을 끝내더라도 human baseline에 비해 얼마나 많은 행동을 썼느냐에 따라 RHAE 점수가 달라집니다. StochasticGoose, Blind Squirrel, FORGE/BFS 계열의 결과를 비교할 때도 이 차이가 중요합니다.
@@ -115,9 +117,9 @@ agent가 처음 해야 할 일은 영리한 척하는 것이 아닙니다. 실�
 ## 1. 계보: 정적인 퍼즐에서 행동을 선택하는 게임으로
 {: id="1-계보-정적인-puzzle에서-행동하는-game으로" }
 
-ARC-AGI, 즉 *Abstraction and Reasoning Corpus*는 François Chollet이 제안한 intelligence 측정 방식에서 출발합니다. 핵심은 이미 가진 skill의 크기가 아니라 **skill-acquisition efficiency**입니다. 말하자면 "처음 보는 문제에서 얼마나 적은 정보와 시도로 새 기술을 배워내는가"입니다.
+François Chollet이 제안한 *Abstraction and Reasoning Corpus*(ARC)에서 중요하게 보는 건 낯선 문제를 푸는 데 필요한 규칙을 얼마나 적은 예시와 시도로 알아내느냐입니다. 이미 풀 줄 아는 문제가 얼마나 많은지와는 다른 능력입니다. 이를 **skill-acquisition efficiency**라고 합니다.
 
-이 대회의 뿌리는 2019년 Chollet의 논문 *On the Measure of Intelligence*입니다. 여기서 중요한 관점은 "AI가 이미 훈련된 지식을 얼마나 많이 저장했는가"가 아닙니다. 오히려 다음 질문에 가깝습니다.
+2019년 논문 *On the Measure of Intelligence*에서 Chollet이 던진 질문을 풀어 쓰면 이렇습니다.
 
 > 낯선 문제를 만났을 때, 시스템은 얼마나 적은 경험으로 새 규칙을 배워 쓸 수 있나요?
 
@@ -561,7 +563,7 @@ def grid_changed(prev_grid, next_grid):
 
 ## 4. Scoring: RHAE
 
-ARC-AGI-3의 점수는 **Relative Human Action Efficiency**, 줄여서 **RHAE**입니다. 완료한 level $\ell$에 대한 기본 score는 다음과 같습니다.
+두 agent가 같은 level을 끝냈다고 해 봅시다. 한쪽은 금방 규칙을 알아냈고 다른 쪽은 여러 번 시행착오를 겪었습니다. 완료한 level 수만 세면 둘은 동점입니다. 그렇다고 action 수만 비교하면 원래 긴 풀이가 필요한 level에서 불리하겠지요. 그래서 같은 level을 처음 푸는 사람들은 보통 몇 번 만에 끝내는지 기준을 잡습니다. ARC-AGI-3의 점수는 **Relative Human Action Efficiency**, 줄여서 **RHAE**입니다. 완료한 level $\ell$에 대한 기본 score는 다음과 같습니다.
 
 $$
 s_\ell \;=\; \min\!\left(\left(\frac{h_\ell}{a_\ell}\right)^{2},\; 1.15\right)

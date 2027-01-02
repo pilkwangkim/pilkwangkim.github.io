@@ -574,7 +574,9 @@ If it is too large, an imperfectly calibrated learned score can override good ge
 An executable public version of the learned graph and gap-recovery family is
 available in [Biohub Cell Tracking: Learned Graph w Gap Recovery](https://www.kaggle.com/code/pilkwang/biohub-cell-tracking-learned-graph-w-gap-recovery).
 
-Once the learned model became strong enough, broad detection changes became risky.
+If a track stops and then resumes, the detector may have missed a cell. Lowering the detection threshold across the movie might fill that gap. But it also supplies new candidates where the track was already correct. Those candidates can change which cells get linked, and they count toward the node total even if their links are outside the annotated region.
+
+A break in an otherwise consistent track gives us something a global threshold lacks: a pair of endpoints that tells us where to look.
 The most useful changes moved to the graph level:
 
 ```text

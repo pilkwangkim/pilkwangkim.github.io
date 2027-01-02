@@ -314,8 +314,7 @@ that is the current state of the art at the top of this ladder.
 ### 11. Why verbatim replay works - four mechanisms
 {: id="11-why-verbatim-replay-works--four-mechanisms"}
 
-I found this genuinely puzzling at first: a fixed tape, facing arbitrary opponents and fresh
-random seeds, should break. It does not, for four reasons I could verify directly.
+Suppose a weed occupies the tile where the tape orders a planting. The crop will not be there at harvest, and the missing sale could leave too little cash for a later purchase. I expected errors like that to cascade as soon as the seed or the opponent changed. Yet the same tapes kept winning. Four observations helped explain why.
 
 **(a) The game is nearly solitaire.** Since no action can touch the opponent's farm, a tape's
 production program executes almost identically no matter who sits across from it. Weed locations and shop order can still vary, and the opponent’s trades affect my bank through the shared market.

@@ -60,6 +60,8 @@ That last observation is a useful test. We want a calculation that recognizes th
 
 ## 2. Why a single sum misses a perfectly good wave
 
+With the motors off, shift the table slightly to the right. The average displacement tells us how far it moved. Now return the table to its original position and turn on a motor. Can the same average tell us how large the vibration is? Before we divide by the sample count, look at the sum.
+
 Shrink the experiment to one motor and just four readings, one every quarter cycle. Starting at the crest gives $[1,0,-1,0]$. Add them up and we get zero, just as we would for silence. The third reading cancels the first precisely **because** there is a vibration.
 
 Let's subtract instead. The first reading minus the third gives $1-(-1)=2$. Now delay the wave by a quarter cycle. We get $[0,1,0,-1]$. The first and third readings are both zero. This time all the action is in the second and fourth readings.
@@ -124,7 +126,7 @@ $$
 
 Fix $k$ and run through all the values of $n$. That's one complex number, one **bin**. Repeat for $k=0,\ldots,N-1$ and we have the DFT. At $k=0$ the arrows don't turn. Divide that sum by $N$ and we have the mean. At $k=1$ we get our one-cycle detector. Adding $N$ to $k$ would give one extra full turn per sample interval and repeat the same directions.
 
-**Is bin 3 always 3 Hz?** No. At a sampling rate of $f_s$ readings per second, repeating this block would take $N/f_s$ seconds per copy. One extra cycle per copy means a frequency step of $\Delta f=f_s/N$. Our block lasts one second, so the steps are one hertz. With two seconds of data at the same rate, bin 3 would correspond to $1.5\,\mathrm{Hz}$.
+We chose bin 3 to look for a motor running at 3 Hz. It is easy to read the bin number as a frequency in hertz. But the bin counts turns **over the whole record**, while hertz counts turns **per second**. At a sampling rate of $f_s$ readings per second, repeating this block would take $N/f_s$ seconds per copy. One extra cycle per copy means a frequency step of $\Delta f=f_s/N$. Our block lasts one second, so the steps are one hertz. With two seconds of data at the same rate, bin 3 would correspond to $1.5\,\mathrm{Hz}$.
 
 This experiment always uses the original two motors. Choose $k=5$ and press **Play**. The newest arrow starts where the previous sum ended. At $m=9$ the tip stays put: sample 8 is zero. Where does the path end after 32 terms? Compare with $k=3$ and $k=7$.
 
@@ -235,9 +237,9 @@ The two tests reproduce the arrows pointing right and down. The tolerance allows
 
 There's a tempting shortcut for real data: get the negative frequencies by conjugation. That saves about half the sums, but the work still grows quadratically. The trick we need next works even for complex inputs.
 
-Take eight readings. Bin 1 and bin 7 are conjugate partners for real data. Set that fact aside. We're looking for two bins that use the **same multipliers** on as many readings as possible.
+Take eight readings. Bin 1 and bin 7 are conjugate partners for real data. For complex input, that symmetry is no longer guaranteed. Can we find repeated multiplications inside the sums instead? If two bins point the same way at a sample, we can multiply that sample by its arrow once and use the product twice. We're looking for two bins that use the **same multipliers** on as many readings as possible.
 
-Why not neighbors 1 and 2? Their arrows agree at the start, but drift apart by an extra eighth of a turn with each step. They won't agree again until the record ends. Can we make them agree every *other* step?
+Neighboring bins 1 and 2 have the smallest difference in rotation per step, so they look promising. But close directions are not enough for exact reuse. Their arrows agree at the start, but drift apart by an extra eighth of a turn with each step. They won't agree again until the record ends. Can we make them agree every *other* step?
 
 Make the difference per step half a turn. On an eight-point circle that's four positions, so pair 1 with 5. At sample zero the arrows coincide. At sample one they point in opposite directions. At sample two the extra rotation is one whole turn: they coincide again.
 
@@ -438,7 +440,7 @@ We recovered the slow component without a separate measurement of it. Could we a
 
 ## 9. Two ways to misread the bars
 
-**Aliasing.** [Reset the two motors](#lab-fft-record) and switch from $7$ to $25\,\mathrm{Hz}$. The smooth curve changes, but **none of the dots move**. The bars still report the slower of the two possibilities. With starting angle zero and integer $n$,
+**Aliasing.** When we changed a motor's speed, we expected its peak to move. We were assuming the sensor would see a different sequence of displacements. Try changing the speed without changing that sequence. [Reset the two motors](#lab-fft-record) and switch from $7$ to $25\,\mathrm{Hz}$. The smooth curve changes, but **none of the dots move**. The bars still report the slower of the two possibilities. With starting angle zero and integer $n$,
 
 $$
 \begin{aligned}
@@ -517,9 +519,9 @@ These are amplitudes, not power or power per hertz.
 
 ## Back to the seismometer
 
-Can two vibrations arrive in opposite orders and still produce identical bars? Let’s test this on two artificial records, not the seismograms at the start.
+The inverse DFT gave us the original samples in the right order. We kept the direction of each arrow as well as its length. The bars show lengths alone. Can two vibrations arrive in opposite orders and still produce identical bars? Let’s test this on two artificial records, not the seismograms at the start.
 
-Record A lasts four seconds. Halfway through, it switches from $3$ to $7\,\mathrm{Hz}$. Record B plays A's **samples** backward. The full-record magnitudes are identical.
+Record A lasts four seconds. Halfway through, it switches from $3$ to $7\,\mathrm{Hz}$. Record B plays A's **samples** backward. Follow one original sample to its new position. The first sample is now last, the second is next to last, and so on. Visit the samples in A’s order but look up the arrows they get in B. The arrows start at the old last arrow and run backward. We can get them by reflecting the original arrows across the horizontal axis, then rotating them all to match the new starting angle. Because the samples are real, we can just as well reflect and rotate the sum once. Neither operation changes its length. The full-record magnitudes are identical.
 
 Instead of one FFT of the entire recording, take one second of samples, compute the spectrum, and move forward by four samples. Draw each spectrum as a vertical strip, using color for strength. The strips side by side form a **spectrogram**. Read time across and frequency upward: which record starts with the faster vibration?
 

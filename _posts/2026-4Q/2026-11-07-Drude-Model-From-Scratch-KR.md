@@ -24,7 +24,9 @@ image:
 
 [Read in English]({{ site.baseurl }}/posts/Drude-Model-From-Scratch/) / [Python 코드]({{ site.baseurl }}/assets/code/drude-model.py) / [실행 가능한 notebook]({{ site.baseurl }}/assets/notebooks/drude-model-ko.ipynb)
 
-길이와 단면적이 같은 도선 두 개에 같은 전압을 걸었다고 합시다. 잠시 뒤 전류계를 보니 두 도선에 흐르는 전류가 같습니다. 전압을 건 직후에도 두 도선에서 전류가 똑같은 속도로 늘어났을까요?
+도선 양 끝에 전압을 걸고 전류계 눈금이 더 이상 움직이지 않을 때까지 기다립니다. 전압을 이때의 전류로 나누면 도선의 저항을 알 수 있습니다. 길이와 단면적이 같은 다른 도선으로 바꿔서 같은 전압을 걸어 보니, 이번에도 전류계가 가리키는 값은 똑같습니다.
+
+저항만 보면 어느 도선을 써도 마찬가지입니다. 그런데 전류계로 확인한 건 전류가 일정해진 뒤의 값입니다. 전압을 건 순간부터 지켜볼 수 있다면 두 도선에서 전류가 늘어나는 속도도 같을까요?
 
 도선 자체의 특성만 비교하기 위해 두 도선 전체에 같은 electric field가 한순간에 걸린다고 가정합시다. 회로에 전압을 걸어 도선에 electric field가 생기기까지 걸리는 시간은 제외하고, electron이 만드는 전류만 비교하는 겁니다.
 
@@ -118,10 +120,14 @@ $$
 | Transport 관계식 | electric field에 따른 carrier의 운동과 전류 | Electrostatic boundary condition |
 {: .drude-table }
 
-Electric field가 주어졌을 때 전류가 얼마나 흐르는지 알려면 표의 세 번째 관계식이 필요합니다. Drude model로 이 식을 구할 수 있습니다.
+전원이 정해 주는 건 도선 양 끝의 전압 차이입니다. 전류가 얼마나 흐를지 알려면 도선 안의 electric field부터 구해야 합니다. 그다음에는 이 electric field가 걸렸을 때 electron의 평균 속도가 어떻게 달라지는지 계산합니다.
 
 ## 2. 도선 안의 순전하가 0이어도 electric field가 생기는 이유
 {: id="drude-02" }
+
+전원을 떼어 낸 도체를 생각해 봅시다. 도체 안에 electric field가 남아 있다면 전하가 계속 이동할 수 있습니다. 그래서 전하가 모두 재배치되어 electrostatic equilibrium에 이르면 도체 안의 electric field가 0이 됩니다.
+
+이제 전원을 다시 연결하면 도선 양 끝에 전압이 걸립니다. 도선 안에서 electric field가 어디서나 0이라면 양 끝에 전압 차이가 생길 수 없겠지요. 앞에서 본 Poisson equation에는 electric field와 순전하 밀도가 함께 나옵니다. 그래서 도선 내부에 전하가 쌓여야 electric field도 생길 것 같습니다. 그런데 이 식에서 순전하 밀도가 정하는 건 electric field 자체일까요, 아니면 위치에 따른 변화율일까요?
 
 도선 안에서 $n=N_D$이므로 양전하와 음전하가 상쇄되고, permittivity는 일정하다고 가정합니다. Poisson equation에 따르면 $\partial_xE_x=0$입니다. 즉 **electric field는 위치에 따라 변하지 않습니다.** 그렇다고 **$E_x=0$**일 필요는 없지요. 왼쪽 contact의 potential을 $\varphi(0)=V$, 오른쪽 contact의 potential을 $\varphi(L)=0$으로 정하면 다음과 같습니다.
 
@@ -138,7 +144,7 @@ $V>0$이면 potential이 왼쪽에서 오른쪽으로 낮아지므로 electric f
 
 Steady state에서는 continuity equation에 따라 $\partial_xJ_x=0$도 성립해야 합니다. 즉, 도선의 어느 단면에서나 전류가 같아야 합니다. 하지만 이 조건만으로 전류의 크기는 알 수 없습니다. 완전한 절연체와 좋은 도체가 같은 정적 Poisson equation을 만족해도 전류는 크게 다를 수 있습니다. 두 물질에서 electric field와 전류를 연결하는 transport 관계식이 다르기 때문입니다.
 
-도체 내부의 electric field가 0이라는 설명은 전하가 재배치되고 전류가 더 이상 흐르지 않는 **electrostatic equilibrium**에 관한 것입니다. 반면 여기서는 외부 전원이 전압을 유지하므로 전류가 계속 흐릅니다. **Steady state**에서 electric field와 전류는 시간에 따라 변하지 않지만, 그 값이 0일 필요는 없습니다.
+전하 밀도가 시간에 따라 변하지 않는다고 해서 전류가 항상 0인 건 아닙니다. **Electrostatic equilibrium**에서는 전류가 흐르지 않습니다. 반면 전원을 연결하고 **steady state**에 이르면 도선의 어느 구간에서나 빠져나가는 만큼 전하가 들어오므로 전하 밀도는 그대로여도 전류는 계속 흐를 수 있습니다.
 
 그림 2의 (b)와 (c)를 보면, potential이 일정한 기울기로 낮아지는 구간에서 electric field는 일정한 양수입니다. 이 electric field에서 electron이 어떻게 움직이는지 알아야 전류의 크기도 구할 수 있습니다.
 
@@ -180,7 +186,7 @@ $$
 
 ### Scattering에 의한 평균 속도의 relaxation
 
-물질 안의 electron은 impurity나 lattice vibration과도 상호작용합니다. 이때 electron의 방향이나 에너지가 바뀌는 과정을 **scattering**이라 합니다. 개별 electron의 속력이 크더라도 진행 방향이 여러 쪽으로 흩어지면 평균 속도는 작아질 수 있지요.
+물질 안의 electron은 impurity나 lattice vibration과도 상호작용합니다. 이때 electron의 방향이나 에너지가 바뀌는 과정을 **scattering**이라 합니다. 예를 들어 같은 속력으로 왼쪽으로 움직이던 electron 중 절반만 방향을 정반대로 바꿨다고 합시다. 어느 electron도 느려지지 않았지만, 이제 왼쪽과 오른쪽으로 가는 수가 같아져 평균 속도는 0입니다.
 
 짧은 시간 $dt\ll\tau$ 동안 electron 하나가 scattering을 겪을 확률을 1차 근사에서 $dt/\tau$로 둡니다. 여기서 $\tau>0$는 이 모형에서 scattering 사이의 평균 시간입니다. 이전에 언제 scattering을 겪었는지는 다음 사건의 확률에 영향을 주지 않는다고 가정합니다. Scattering 직후에는 진행 방향이 완전히 흩어져, scattering을 겪은 electron의 평균 속도가 0이 된다고 놓습니다.
 
@@ -274,6 +280,8 @@ $$
 <figcaption markdown="span">그림 4. 같은 크기의 도선 세 개에 같은 electric field $E_0>0$을 걸었습니다. 도선마다 고정된 양전하와 conduction electron의 전하가 상쇄되도록 $N_D=n$으로 두었습니다. 기준값은 $\mu_{\rm ref}=e\tau_{\rm ref}/m_{\rm ref}$, $u_{\rm ref}=\mu_{\rm ref}E_0$, $J_{\rm ref}=en_{\rm ref}u_{\rm ref}$입니다. 밀도를 그대로 두고 mobility를 두 배로 하면 drift 속력과 current density가 모두 두 배가 됩니다. Mobility는 그대로 두고 밀도만 두 배로 하면 current density만 두 배가 됩니다. Drift는 electric field와 반대 방향, conventional current는 같은 방향입니다. 화살표 길이는 같은 물리량끼리 비교합니다.</figcaption>
 </figure>
 
+지금 구한 저항은 도선의 길이와 단면적, 도선을 만든 물질의 특성만 알면 계산할 수 있습니다. 그런데 도선이 아주 짧아서 electron이 들어올 때의 방향을 거의 그대로 유지한 채 반대편에 도착한다면 어느 방향으로 들어왔는지도 중요하겠지요. 도선이 얼마나 길어야 처음 진행 방향을 무시해도 될까요?
+
 Electron이 처음 진행하던 방향의 영향이 사라질 때까지 이동하는 대표 거리를 **transport mean free path**라고 합니다. Electron 한 개가 움직이는 대표 속력에 momentum relaxation time을 곱해 구합니다. 서로 다른 방향의 운동을 평균하고 남은 작은 drift 속력을 쓰는 것이 아닙니다. 도선이 이 거리보다 충분히 길면 electron은 건너편에 닿기 전에 원래 진행 방향을 잃습니다(**diffusive transport**). 반면 **ballistic transport**에서는 scattering이 electron의 통과에 거의 영향을 주지 않습니다. 이때는 도선 내부의 저항 식만으로 전류를 구할 수 없고, contact에서 어떤 electron이 들어오는지도 알아야 합니다.
 
 예를 들어 $n=10^{23}\,\mathrm{m}^{-3}$, $m^{\ast}=0.2m_0$, $\tau=100\,\mathrm{fs}$, $E_x=1000\,\mathrm{V/m}$이라고 두겠습니다. 1 펨토초(fs)는 $10^{-15}$초입니다. 길이 $L=1\,\mu\mathrm m$, 단면적 $A=(100\,\mathrm{nm})^2$인 도선에서는 다음 값을 얻습니다.
@@ -344,7 +352,9 @@ $$
 ## 5. Electric field를 켜고 끌 때의 전류 변화
 {: id="drude-05" }
 
-전류는 electric field를 켜자마자 steady state 값에 도달하지 않습니다. 평균 속도가 $\mathbf u(0)=0$인 상태에서 $t=0$에 electric field $\mathbf E_0$를 켜 보겠습니다. 식 (6)을 $d\mathbf u/dt=-(\mathbf u-\mathbf u_{\rm dc})/\tau$로 쓰면, 평균 속도와 steady state 속도의 차이가 시간에 따라 지수적으로 줄어듭니다.
+전류가 일정해지고 나면 electric field에 의한 힘과 relaxation 항이 서로 상쇄됩니다. 반면 전압을 건 순간에는 평균 drift가 0이라 relaxation 항도 0입니다. 두 도선에서 electron이 받는 힘은 같은데 B 쪽의 effective mass가 더 크니, 처음에는 B에서 평균 속도가 더 천천히 변합니다. B의 relaxation time이 더 길다는 점은 평균 속도가 0에서 벗어나면서부터 영향을 미칩니다.
+
+평균 속도가 $\mathbf u(0)=0$인 상태에서 $t=0$에 electric field $\mathbf E_0$를 켜 보겠습니다. 식 (6)을 $d\mathbf u/dt=-(\mathbf u-\mathbf u_{\rm dc})/\tau$로 쓰면, 평균 속도와 steady state 속도의 차이가 시간에 따라 지수적으로 줄어듭니다.
 
 $$
 \begin{aligned}
@@ -413,7 +423,9 @@ $$
 ## 6. AC conductivity: 전류의 진폭과 phase lag
 {: id="drude-06" }
 
-Electric field의 방향이 주기적으로 바뀌면 electron의 평균 drift도 방향을 바꿉니다. 전류가 이 변화를 얼마나 잘 따라가는지는 electric field가 바뀌는 시간과 $\tau$의 상대적인 크기에 달려 있습니다. 처음 electric field를 켰을 때의 transient가 가라앉고 나면 전류는 electric field와 같은 frequency로 진동합니다. 이때 **periodic steady state**란 주기마다 같은 전류 파형이 반복된다는 뜻입니다.
+DC 식을 매 순간 적용하면 electric field가 두 배가 되자마자 전류도 두 배가 되고, 방향을 바꾸면 전류도 그 즉시 반대로 흘러야 합니다. 하지만 5절에서 봤듯이 electron의 평균 속도가 바뀌려면 시간이 걸립니다. Relaxation time $\tau$ 동안 electric field가 거의 변하지 않으면 전류도 DC 식으로 구한 값에 가깝습니다. 그 사이에 electric field가 크게 달라지면 전류가 그 변화를 뒤늦게 따라갑니다.
+
+이번에는 electric field를 사인파 모양으로 바꿔 봅시다. 처음 전압을 걸었을 때의 transient가 가라앉으면 전류는 electric field와 같은 frequency로 진동합니다. 이때 **periodic steady state**란 주기마다 같은 전류 파형이 반복된다는 뜻입니다.
 
 실제 electric field를 $\mathbf E(t)=\operatorname{Re}[\mathbf E_\omega e^{-i\omega t}]$로 씁니다. 복소 진폭 $\mathbf E_\omega$에는 electric field의 크기와 위상이 들어 있습니다. $\omega$는 rad/s 단위의 angular frequency이고, $i$는 허수 단위입니다. 식 (6)에 평균 속도를 $\mathbf u_\omega e^{-i\omega t}$로 써서 대입합니다. 시간 미분에 해당하는 복소 진폭은 $-i\omega\mathbf u_\omega$이므로 다음 관계를 얻습니다.
 
@@ -535,7 +547,7 @@ $$
 ## 7. 결정 안의 electron state와 energy band
 {: id="drude-07" }
 
-전압을 걸자마자 B에서 전류가 더 천천히 늘어난 이유를 5절에서는 effective mass의 차이로 설명했습니다. 그런데 어느 도선에 있든 electron 자체의 질량인 bare mass는 똑같습니다. 두 도선에서 무엇이 달랐을까요?
+진공에서라면 같은 electric field를 걸었을 때 어느 electron이든 가속도가 같습니다. 전하량도 같고 electron 자체의 질량인 bare mass도 같기 때문입니다. 그런데 5절에서는 B에서 전류가 더 천천히 늘어나는 현상을 설명하려고 B 쪽의 effective mass를 더 크게 잡았습니다. 결정 안에서 이 질량은 무엇을 뜻할까요?
 
 Impurity가 하나도 없는 결정에서도 원자들이 주기적인 potential을 만듭니다. 이 때문에 같은 힘을 받아도 electron의 속도가 변하는 정도는 결정에 따라 달라집니다. 먼저 완벽한 결정에서 electron이 어떤 state에 있을 수 있는지 구하고, wavevector에 따라 에너지가 어떻게 달라지는지 그려 봅시다. 뒤에서 impurity나 lattice vibration이 전류에 미치는 영향을 계산할 때도 이 state들을 씁니다.
 
@@ -583,7 +595,9 @@ $u_{\rm demo}$는 lattice 간격 $a$마다 같은 모양을 되풀이하고, pha
 
 Lattice 간격은 $a=0.5\,\mathrm{nm}$입니다. 진폭 설정은 그대로 두고 $k$만 바꾸면서 이웃한 두 site에서 실수부와 허수부가 어떻게 달라지는지 보세요. Phase가 바뀌어도 probability density는 그대로입니다.
 
-두 번째 슬라이더로는 $u(x)=1-\eta+\eta\cos^8(\pi x/a)$의 모양을 바꿀 수 있습니다. $\eta=0$이면 평면파가 되고, $\eta=0.75$이면 그림 7과 같은 모양이 반복됩니다. 이제 실제 eigenstate와 그 에너지를 구하려면 Hamiltonian이 필요합니다.
+두 번째 슬라이더로는 $u(x)=1-\eta+\eta\cos^8(\pi x/a)$의 모양을 바꿀 수 있습니다. $\eta=0$이면 이 함수가 상수이므로 전체 wavefunction이 평면파가 됩니다. $\eta=0.75$이면 그림 7과 같은 모양이 반복됩니다.
+
+지금까지는 이웃한 두 site에서 wavefunction의 위상이 얼마나 차이 나는지 살펴봤습니다. 그 위상 차이에 해당하는 state의 에너지를 구하려면 Hamiltonian이 필요합니다.
 
 **Tight-binding** 모델에서는 lattice site마다 그 주변에 모여 있는 orbital $\lvert j\rangle$ 하나를 기저로 잡습니다. 이 orbital들이 정규화되어 있고 서로 직교하면, 각 기저 계수의 절댓값을 제곱해 해당 orbital을 관측할 확률을 구할 수 있습니다. $j$는 lattice site 번호이고, $\epsilon_0$는 lattice site 하나에 할당한 orbital 에너지입니다. 1절의 진공 permittivity와는 다른 기호입니다. 이웃한 orbital의 진폭을 이어 주는 결합의 크기는 에너지 단위의 **hopping parameter** $t_h>0$로 나타냅니다. Hamiltonian의 대각항은 각 orbital의 에너지이고, 비대각항은 이웃한 orbital 사이의 결합입니다.
 
@@ -708,7 +722,7 @@ $$
 
 아래첨자 $i,j$는 직교좌표의 성분을 구분합니다. 첫째 식은 band의 기울기가 packet 중심의 group velocity를 정한다는 뜻이고, 둘째 식은 외력이 crystal momentum을 바꾸는 속도를 나타냅니다. 이 근사는 wavevector 분포가 좁을 때 씁니다. 결정에서 $\hbar\mathbf k$는 lattice 간격을 평행이동할 때의 위상으로 정해지며, 일반적으로 electron의 mechanical momentum과 다릅니다. 따라서 free electron에서처럼 group velocity를 항상 $\hbar\mathbf k/m_0$로 구할 수는 없습니다. Electric field만 있으면 $U_{\rm ext}=-e\varphi$이고 $\mathbf F=-e\mathbf E$입니다. 여기서는 magnetic field와 Berry curvature에 따른 보정을 제외합니다. [Tong, Secs. 3.2.1-3.2.3][dynamics]
 
-외력이 $\mathbf k(t)$를 바꾸면 packet은 band에서 기울기가 다른 곳으로 옮겨 갈 수 있습니다. 그에 따라 달라지는 group velocity를 시간에 대해 미분하면 packet 중심의 가속도가 나옵니다. 연쇄 법칙을 쓰면
+자유 전자는 운동량의 변화량을 질량으로 나누면 속도가 얼마나 변했는지 알 수 있습니다. 결정 안에서는 band의 기울기가 group velocity를 정합니다. 외력으로 $\mathbf k(t)$가 변해도 그 구간에서 기울기가 같다면 속도는 그대로입니다. 따라서 packet 중심의 가속도를 구하려면 band의 기울기가 시간에 따라 얼마나 빨리 변하는지 계산해야 합니다. 연쇄 법칙을 쓰면
 
 $$
 \begin{aligned}
@@ -780,7 +794,7 @@ $$
 
 $ka=0$ 근처에서는 band를 양의 effective mass $m_{\rm edge}$를 갖는 포물선으로 근사할 수 있습니다. $ka=\pi/3$에서는 곡률이 절반이어서 그 지점의 effective mass는 두 배입니다. $ka=\pi/2$에서는 group velocity가 최대입니다. 그런데 속도가 최대인 바로 그 지점에서는 속도를 wavevector로 미분한 값이 0이므로 effective mass의 역수도 0입니다. 이는 그 순간 힘을 가해도 가속도가 0이라는 뜻이지, 속도 자체가 0이라는 뜻이 아닙니다. 이 **inflection point**를 지나면 곡률이 음수가 되어, packet 중심이 외력과 반대 방향으로 가속할 수 있습니다.
 
-지금 구한 가속도는 특정 wavevector를 중심으로 한 packet 하나의 값입니다. 도선 전체의 전류를 알려면 electron이 실제로 차지한 상태를 모두 더해야 합니다. Band의 한 지점에서 곡률이 음수라는 사실만으로 conductivity의 부호를 정할 수는 없습니다.
+이렇게 구한 음의 effective mass를 Drude 식에 그대로 넣으면 conductivity도 음수가 됩니다. 그런데 이렇게 계산하면 특정 wavevector에서 구한 곡률을 도선 안의 모든 electron에 똑같이 적용하는 셈입니다. 지금 구한 가속도는 packet 하나의 값입니다. 도선 전체의 전류를 구하려면 어떤 state에 electron이 얼마나 있는지도 알아야 합니다.
 
 $t_h=1\,\mathrm{eV}$, $a=0.5\,\mathrm{nm}$을 넣으면 $m_{\rm edge}\simeq0.1524m_0$이고 최대 속도는 약 $1.5193\times10^6\,\mathrm{m/s}$입니다. 코드에서는 SI 단위의 $\hbar$와 맞추기 위해 hopping 에너지를 joule로 바꿉니다.
 
@@ -926,7 +940,9 @@ $$
 
 {% include interactive/article-lab.html id="drude-occupation" %}
 
-각 state의 속도를 알더라도 전류를 구하려면 그 state가 얼마나 채워져 있는지 알아야 합니다. **Kinetic model**에서는 wavefunction의 상대 위상을 따라가는 대신 occupation의 변화만 계산합니다. 상태 사이의 위상 관계가 오래 유지되어 수송에 영향을 준다면, occupation만으로는 그 효과를 설명할 수 없습니다.
+앞의 예시에서는 두 state의 occupation을 직접 정했습니다. 이번에는 electric field를 걸었을 때 이 두 값이 어떻게 달라지는지 계산해 봅시다. 두 방향으로 움직이는 electron 수의 차이를 알아야 전류와 conductivity를 구할 수 있으니까요.
+
+**Kinetic model**에서는 wavefunction의 상대 위상을 따라가는 대신 occupation의 변화만 계산합니다. 여러 state 사이의 상대 위상이 오래 유지돼 전류에 영향을 준다면, occupation만으로는 그 효과를 설명할 수 없습니다.
 
 공간적으로 균일한 계에서 **Boltzmann transport equation**은 두 가지 변화를 함께 계산합니다. Electric field가 electron의 wavevector를 바꾸면 $\mathbf k$ 공간에서 분포 전체가 이동합니다. 한편 electron이 충돌로 다른 state로 옮겨 가면 각 state의 occupation도 달라집니다. 충돌이 없다면 이동하는 분포를 따라가면서 본 occupation은 그대로입니다. 짧은 시간에 $f(\mathbf k+\dot{\mathbf k}\,dt,t+dt)=f(\mathbf k,t)$가 성립합니다. 이 관계를 Taylor 전개해 분포가 옮겨 가는 **advection** 항을 얻고, scattering으로 인한 단위 시간당 변화 $C[f]$를 더하면
 
@@ -1014,7 +1030,7 @@ Band가 anisotropic하거나 같은 에너지에서 scattering kernel이 두 wav
 ## 11. Transition amplitude와 Fermi's golden rule
 {: id="drude-11" }
 
-도선 B의 전류가 처음에 더 천천히 늘어난 이유는 band structure로 설명했습니다. 그렇다면 전류가 일정해지기까지 걸리는 시간은 어떻게 구할까요? 오른쪽으로 가던 electron이 충돌로 방향을 조금 틀면 여전히 오른쪽으로 비슷한 속도로 움직입니다. 반면 정반대로 튕겨 나오면 이 electron이 만드는 전류의 부호가 바뀝니다. 따라서 $\tau$를 구하려면 **각각의 충돌이 얼마나 자주 일어나는지**와 **그때마다 전류가 얼마나 달라지는지**를 모두 알아야 합니다. 우선 첫 번째부터 계산해 봅시다.
+도선 B의 전류가 처음에 더 천천히 늘어난 이유는 band structure로 설명했습니다. 그렇다면 전류가 일정해지기까지 걸리는 시간은 어떻게 구할까요? 오른쪽으로 가던 electron이 충돌 후에도 속력은 그대로이고 방향만 조금 달라졌다면 전류에는 별 차이가 없습니다. 반면 정반대로 튕겨 나오면 이 electron이 만드는 전류의 부호가 바뀝니다. 따라서 $\tau$를 구하려면 **각각의 충돌이 얼마나 자주 일어나는지**와 **그때마다 전류가 얼마나 달라지는지**를 모두 알아야 합니다. 먼저 특정 state에 있던 electron을 잠시 뒤 다른 state에서 발견할 확률부터 구해 봅시다.
 
 Electron의 eigenstate $\lvert a\rangle$와 에너지 $E_a$를 Hamiltonian $H_0$으로 구했다고 가정합니다. Lattice의 주기적인 potential은 이미 $H_0$에 포함되어 있습니다. Impurity가 만드는 약한 potential $U$를 $t=0$에 더하고, 그 뒤에는 시간에 따라 변하지 않는다고 가정합니다. **Matrix element** $M_{ba}=\langle b\lvert U\rvert a\rangle$는 이 perturbation이 두 상태를 얼마나 강하게 연결하는지 나타냅니다. 단위는 에너지입니다.
 
@@ -1049,7 +1065,9 @@ $$
 
 여기서 $\operatorname{sinc}z=\sin z/z$이고 $\operatorname{sinc}0=1$입니다. 위첨자와 함수 이름 `first_order_probability`의 ‘1차’는 확률이 아니라 진폭에 붙는 말입니다. 진폭은 perturbation $U$에 비례하므로, 그 절댓값을 제곱한 확률은 perturbation의 크기의 제곱에 비례합니다.
 
-에너지가 같은 두 상태 사이에서도 $P\simeq\lvert M_{ba}\rvert^2t^2/\hbar^2$로 유한합니다. 이 두 상태만 놓고 보면, 초기에 transition probability가 시간의 제곱으로 늘어납니다. 따라서 확률을 시간으로 나눈 값은 상수가 아닙니다. 1차 perturbation theory는 transition probability가 작은 동안에만 쓸 수 있습니다. [MIT, time-dependent perturbation theory, Sec. 4.3.1][golden]
+3절에서는 짧은 시간 동안 scattering이 일어날 확률이 시간에 비례했습니다. Scattering rate가 일정하고 확률이 아직 작다면, 관측 시간을 두 배로 늘릴 때 확률도 두 배가 되어야 합니다.
+
+에너지가 같은 두 state에 식 (30)을 적용하면 $P\simeq\lvert M_{ba}\rvert^2t^2/\hbar^2$입니다. 이번에는 관측 시간을 두 배로 늘리면 확률이 **네 배**가 됩니다. 무엇을 셌는지가 다릅니다. 지금은 특정한 final state 하나만 골랐지만, 3절에서는 어느 state로 갔든 scattering이 일어나면 모두 셌습니다. 1차 perturbation theory는 transition probability가 작은 동안에만 쓸 수 있습니다. [MIT, time-dependent perturbation theory, Sec. 4.3.1][golden]
 
 코드에서 **detuning**은 에너지 차이 $\Delta E$입니다. 이 값이 0이라는 말은 두 상태의 에너지가 같다는 뜻입니다. 두 상태 사이의 결합이나 transition probability가 0이 되는 것은 아닙니다.
 
@@ -1069,6 +1087,8 @@ assert 0 < p_resonant < 0.01  # A weak-transition example, not an exact Rabi sol
 assert np.isclose(first_order_probability(0.0, 0.001j, 50e-15), p_resonant)
 print("First-order resonant probability:", p_resonant)
 ```
+
+예를 들어 electron이 원래 방향을 벗어났는지만 확인하는 검출기를 생각해 봅시다. 어느 방향으로 얼마나 빠르게 움직이는지는 구별하지 않습니다. Electron이 이 검출기에 잡힐 확률은 검출 범위에 들어가는 모든 final state의 확률을 더해서 구합니다.
 
 옮겨 갈 수 있는 energy level이 충분히 촘촘하면 각 state의 확률을 하나씩 더하는 대신 에너지에 대해 적분할 수 있습니다. 이렇게 energy level을 연속적으로 다루는 방법을 **continuum 근사**라 합니다. 적분에 들어가는 **density of states**는 에너지 구간마다 상태가 얼마나 많은지를 나타냅니다. 그 상태들이 실제로 얼마나 채워져 있는지는 별개입니다. 결합이 약할 때 식 (30)의 확률을 final state에 대해 합해 보겠습니다. Transition probability 곡선의 폭은 $1/t$에 비례해 좁아지지만, 면적은 $t$에 비례해 커집니다. 이처럼 빠른 진동을 일일이 추적하는 대신 그 효과를 평균해 occupation의 완만한 변화를 구하는 것을 **coarse-graining**이라 합니다. 면적이 늘어나는 속도에서 **Fermi's golden rule**을 얻습니다.
 
@@ -1243,7 +1263,9 @@ $$
 
 $\tau_q$에서 아래첨자 $q$는 **quantum**의 약자이며, scattering 전후 wavevector의 차이 $\mathbf q$와는 무관합니다. 무질서가 약하다고 근사할 때 이 시간을 **single-particle elastic lifetime** 또는 **quantum elastic lifetime**이라고 부릅니다. Scattering rate가 이전 이력에 의존하지 않는 모형에서는 전체 scattering rate의 역수가 initial state를 떠날 때까지의 평균 대기시간입니다. 전류가 얼마나 바뀌든 모든 방향의 scattering을 똑같이 한 번씩 셉니다. 다체계에서의 수명, electron과 hole의 recombination time, electron의 에너지가 줄어드는 시간과는 구별해야 합니다.
 
-같은 impurity의 scattering rate를 구하는 또 다른 방법은, 입사파가 impurity를 만나 어느 방향으로 얼마나 퍼지는지 계산하는 것입니다. 3차원에서 국소적인 scatterer에 파동이 양의 $z$ 방향으로 입사한다고 가정합니다. Scatterer에서 멀리 떨어진 곳의 stationary scattering state에는 입사 평면파와 바깥으로 퍼지는 구면파가 함께 있습니다. 구면파가 퍼지는 면적은 거리의 제곱에 비례해 커집니다. 이 구면파의 계수인 **scattering amplitude**는 앞에서 구한 시간 의존 계수와 다른 양입니다. $r$은 scatterer까지의 거리, $k>0$는 입사 wavevector의 크기입니다. $\theta$는 입사 방향에서 잰 각도이고, $\phi$는 입사 축을 중심으로 잰 방위각입니다.
+Impurity 하나에 electron을 쏘고, 특정 각도 범위로 흩어지는 electron이 초당 몇 개인지 셀 수도 있습니다. 이 값을 단위 면적에 초당 입사하는 electron 수로 나누면 면적 단위의 양이 나옵니다. 이 실험값은 golden rule에 들어가는 matrix element와 어떤 관계가 있을까요?
+
+3차원에서 국소적인 scatterer에 파동이 양의 $z$ 방향으로 입사한다고 가정합니다. Scatterer에서 멀리 떨어진 곳의 stationary scattering state에는 입사 평면파와 바깥으로 퍼지는 구면파가 함께 있습니다. 구면파가 퍼지는 면적은 거리의 제곱에 비례해 커집니다. 이 구면파의 계수인 **scattering amplitude**는 앞에서 구한 시간 의존 계수와 다른 양입니다. $r$은 scatterer까지의 거리, $k>0$는 입사 wavevector의 크기입니다. $\theta$는 입사 방향에서 잰 각도이고, $\phi$는 입사 축을 중심으로 잰 방위각입니다.
 
 이 상태는 식 (32)처럼 상자 안의 확률 적분이 1이 되도록 정규화하지 않습니다. 대신 입사 진폭을 1로 놓고, 이를 기준으로 incident flux와 scattered flux를 비교합니다. **1차 Born 근사 (first Born approximation)**에서는 potential이 없을 때의 입사파를 써서 scattering amplitude를 potential의 1차 항까지 구합니다. 그 결과가 아래 두 번째 식입니다.
 
@@ -1359,7 +1381,7 @@ $$
 \tag{41}
 $$
 
-앞쪽으로 조금만 꺾이는 scattering이 대부분이면 $\tau_{\rm tr}\gg\tau_q$입니다. 반대로 방향이 크게 바뀌는 scattering이 주로 일어나면 transport relaxation time이 오히려 짧을 수 있습니다. 서로 반대인 두 방향 사이에서 어느 쪽이든 transition rate $r$로 뒤집히고, 그 transition rate가 이전 이력과 무관한 모형에서는
+진행 방향이 조금씩만 바뀌면 여러 번 충돌해야 처음 방향의 영향이 사라집니다. 그래서 이 경우에는 $\tau_{\rm tr}\gg\tau_q$입니다. 반대로 속력이 그대로인 채 방향이 완전히 뒤집히면, 원래 방향의 전류가 사라지는 데 더해 반대 방향으로 같은 크기의 전류가 생깁니다. 움직일 수 있는 방향이 두 개뿐이고 어느 쪽으로 가든 방향이 뒤집히는 rate가 $r$로 같다고 합시다. 이전에 언제 방향이 바뀌었는지도 영향을 주지 않는다고 가정하면
 
 $$
 \begin{aligned}
@@ -1633,7 +1655,9 @@ $$
 
 Phonon을 흡수하면 electron의 에너지가 늘고, 방출하면 줄어듭니다. Emission에 붙는 1 덕분에 처음부터 비어 있는 mode에도 자발 방출이 가능합니다. 식 (54)는 Pauli blocking을 적용하기 전의 transition rate입니다. Electron이 처음 상태에 있고 final state는 비어 있어야 한다는 조건은 gain-loss collision equation에 넣습니다. 여기서는 작은 wavevector의 intraband normal process만 다룹니다. 일반적으로는 crystal momentum의 보존 관계에 reciprocal-lattice vector가 더해질 수도 있습니다.
 
-식 (54)에서는 electron의 momentum 변화도 정해져 있어서 아무 phonon이나 흡수하거나 방출할 수는 없습니다. 처음 electron의 wavevector와 phonon wavevector 사이의 각도를 $\alpha$라고 하면, parabolic band의 최종 에너지를 구할 때 $\lvert\mathbf k\pm\mathbf q\rvert^2=k^2+q^2\pm2kq\cos\alpha$가 들어갑니다. Electron이 얻거나 잃는 에너지를 $\hbar v_sq$로 놓고 속력 $v=\hbar k/m^{\ast}$를 쓰면
+Electron이 phonon을 방출하려면 우선 phonon에 에너지를 내주고도 band 안에 남을 수 있어야 합니다. 이 조건으로 방출 후 electron의 속력을 알 수 있습니다. 그런데 phonon은 crystal momentum도 가져갑니다. 따라서 방출 후 electron의 wavevector는 크기가 맞아야 할 뿐 아니라, 처음 wavevector와의 차이도 식 (54)를 만족해야 합니다.
+
+처음 electron의 wavevector와 phonon wavevector 사이의 각도를 $\alpha$라고 하면, parabolic band의 최종 에너지를 구할 때 $\lvert\mathbf k\pm\mathbf q\rvert^2=k^2+q^2\pm2kq\cos\alpha$가 들어갑니다. Electron이 얻거나 잃는 에너지를 $\hbar v_sq$로 놓고 속력 $v=\hbar k/m^{\ast}$를 쓰면
 
 $$
 \begin{aligned}
@@ -1727,7 +1751,7 @@ Deformation-potential 모델은 긴 파장 근사에서 이 복잡한 의존성�
 ## 18. Mobility를 정하는 transport time의 에너지 평균
 {: id="drude-18" }
 
-앞에서는 에너지가 같은 electron들만 놓고 impurity scattering과 acoustic phonon scattering을 계산했습니다. 실제로는 electron마다 에너지가 달라 속도와 transport time도 달라질 수 있습니다. $\tau_{\rm tr}$가 에너지에 따라 달라질 때 $\mu=e\tau/m^{\ast}$의 시간 자리에 어떤 평균을 넣어야 할까요?
+앞에서는 에너지가 같은 electron들만 놓고 impurity scattering과 acoustic phonon scattering을 계산했습니다. 실제로는 electron마다 에너지가 달라 속도와 transport time도 달라질 수 있습니다. 그렇다면 electron마다 transport time을 구해 단순히 평균하면 될까요? Mobility는 전류로부터 구하는데, 모든 electron이 전류에 똑같이 기여하는 건 아닙니다. $\tau_{\rm tr}$가 에너지에 따라 달라질 때 $\mu=e\tau/m^{\ast}$의 시간 자리에 어떤 평균을 넣어야 할까요?
 
 Electric field에 따른 전류 변화를 계산하면 속도 인자가 두 번 들어갑니다. 먼저 electric field 방향의 속도 성분에 비례해 상태의 occupation이 바뀝니다. 그 변화량을 전류로 바꿀 때도 같은 속도 성분을 한 번 더 곱합니다. DOS는 각 에너지에서 그렇게 셀 상태가 얼마나 있는지를 알려 줍니다.
 
@@ -1841,7 +1865,9 @@ $$
 ## 19. Periodic bulk density mode의 감쇠와 진동
 {: id="drude-19" }
 
-균일한 도선에서는 양 끝의 전압을 주고 전하가 쌓이지 않는 경우를 계산했습니다. 이번에는 electron이 조금 많은 곳과 조금 부족한 곳이 번갈아 있고, 처음에는 평균 drift가 없다고 가정합니다. 밀도가 고르지 않아 electric field가 생기고, 그 electric field에 electron이 움직이면 밀도와 electric field가 다시 바뀝니다. 어느 한쪽을 미리 정할 수 없으므로 continuity equation, Poisson equation, 운동 방정식을 함께 풀어야 합니다.
+균일한 도선에서는 양 끝의 전압만으로 electric field를 구한 다음 전류를 계산했습니다. 이제 1절에서처럼 도선의 짧은 구간을 생각해 봅시다. 나가는 electron보다 들어오는 electron이 많으면 그곳에 음전하가 쌓여 뒤따라오는 electron이 받는 electric field도 달라집니다.
+
+이번에는 electron이 조금 많은 곳과 조금 부족한 곳이 번갈아 있고, 처음에는 평균 drift가 없다고 가정합니다. Electron density가 고르지 않으면 electric field가 생깁니다. 그 영향으로 electron이 움직이면 밀도가 달라져 electric field도 다시 바뀝니다. 어느 한쪽을 미리 정할 수 없으므로 continuity equation, Poisson equation, 운동 방정식을 함께 풀어야 합니다.
 
 Contact의 영향을 제외하고 bulk 안에서 electron이 어떻게 재분배되는지 계산합니다. 3차원 electron fluid에서 밀도, electric field, drift가 $x$ 방향 위치에만 의존하고, 그 방향으로 같은 cell이 반복된다고 가정합니다. 아래에 나오는 drift velocity, electric field, 전류는 모두 그 방향의 성분입니다. $n_0=N_D$는 electron의 기준 number density가 고정 양전하의 number density와 같다는 뜻입니다. 단위는 여전히 부피당 입자 수입니다. Electron의 운동 자체가 1차원으로 제한된 wire의 Coulomb field와 plasma dispersion은 실제 단면 구조를 반영해 따로 계산해야 합니다. 외부 전압은 없고 $m^{\ast},\tau,\varepsilon$은 일정하다고 둡니다. 작은 밀도 변화 $\delta n$과 drift velocity에 대해 선형화하면
 
@@ -1883,7 +1909,7 @@ $$
 
 마지막 줄을 $x$로 미분한 값은 $\partial_t\rho=-e\dot{\mathcal A}\cos qx$와 부호가 반대여서 둘을 더하면 0입니다. 즉 전하가 사라지는 것이 아니라 electron이 자리를 옮깁니다. Cosine의 공간 평균은 한 주기에서 0이므로 밀도 변화의 진폭이 줄어들어도 전체 electron 수는 그대로입니다.
 
-초기조건을 $\mathcal A(0)\ne0$, $\dot{\mathcal A}(0)=0$으로 잡습니다. 처음에는 밀도 차이로 electric field가 생기지만, electron이 아직 평균적으로 움직이지 않아 $J(0)=0$입니다. 관성이 있는 electron은 힘을 받아도 속도가 순간적으로 바뀌지 않습니다. 따라서 steady state에서 성립하는 $J=\sigma_0E$를 처음부터 적용할 수 없습니다.
+초기조건을 $\mathcal A(0)\ne0$, $\dot{\mathcal A}(0)=0$으로 잡습니다. DC 식을 그대로 쓰면 밀도 차이로 electric field가 생기는 순간부터 전류가 흘러야 합니다. 하지만 처음에는 평균 drift가 없으므로 $J(0)=0$입니다. 관성이 있는 electron은 힘을 받아도 속도가 순간적으로 바뀌지 않습니다. 따라서 steady state에서 성립하는 $J=\sigma_0E$를 처음부터 적용할 수 없습니다.
 
 밀도가 고르게 되는 순간에도 electron이 계속 움직이면, 이번에는 처음과 반대 방향의 밀도 차이가 생깁니다. 반대로 그 전에 drift가 충분히 약해지면 진동 없이 밀도 차이가 줄어듭니다. 두 과정의 시간 척도는 무차원 비 $\Omega=\omega_p\tau$로 비교할 수 있습니다. 무차원 시간 $s=t/\tau$와 초기 진폭으로 나눈 밀도 변화 $a(s)=\mathcal A(t)/\mathcal A(0)$를 쓰면
 

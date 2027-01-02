@@ -218,7 +218,9 @@ The table shows the best of the four, chosen on labeled movies: harmonic fusion 
 
 It improved 119 movies and worsened 80; both embryos gained, $$+0.0194505$$ on the 71-movie embryo and $$+0.0057244$$ on the 128-movie one.
 
-The field was not promoted alone: it added $$24$$ false forks ($$563 \to 587$$) and no true divisions, because in a builder that lets forks form freely a better field also manufactures divisions.
+A higher edge score made the fused field look like a straightforward replacement. Yet if two successors both score well for the same parent, the builder can keep both links. What looks like a second plausible continuation is then a division in the submitted graph.
+
+The field was not promoted alone: it added $$24$$ false forks ($$563 \to 587$$) and no true divisions.
 Protections applied after the fact failed: vetoes on the finished reverse graph drove division Jaccard to zero, and only $$29$$ of $$999$$ stored division actions were still valid on the new graph, because division actions are graph-relative.
 The follow-up collapsed every fork to its best continuation and gave the division-event models from Note 3 sole authority to re-admit a second daughter.
 Division false positives fell from $$587$$ to $$67$$ with $$99.30\%$$ of the edge gain retained, and the composition was promoted at $$+0.0106431$$ over the forward anchor: the field $$+0.0073273$$, a plain additive division stage $$+0.0010142$$, and exclusivity about $$+0.0023$$ at a larger action budget.

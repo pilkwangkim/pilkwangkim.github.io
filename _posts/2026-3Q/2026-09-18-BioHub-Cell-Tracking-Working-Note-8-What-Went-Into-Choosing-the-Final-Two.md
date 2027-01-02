@@ -378,6 +378,8 @@ With two gate failures, v94 stayed out of the final picks.
 
 ## 7. Was There Room Left in the Divisions?
 
+Lowering a cutoff lets a verifier accept more of the divisions it has scored. It cannot recover a division absent from its candidate list. To separate these two reasons for a miss, I checked for a correct proposal before inspecting its score.
+
 On 09-17 D1 asked how many of the missed divisions a label-assisted relaxation within the verifier's existing candidates could reach, on the embryo-out graphs of the H1 head.
 
 | oracle | Δ | division TP / FP |

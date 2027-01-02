@@ -24,6 +24,8 @@ One way to sharpen horizontal edges in a camera image is to amplify the brightne
 
 At the factory, a test writes 0 to one bit of the buffer and reads back 1. Run the test again and the very same bit fails.
 
+The same bit stores part of a different pixel on every new line. A test pattern that happens to agree with the faulty bit will read back correctly. The next pixel may need the opposite value. As long as the camera relies on that bit, we cannot promise to store every pixel correctly.
+
 Would you throw away the camera chip?
 
 Picture the memory as a grid of **cells**, each holding one bit. A horizontal line of cells is a **row**; a vertical one is a **column**. If the designer included a spare row and a way to select it, the chip can use it in place of the faulty row. The camera keeps using the same addresses. The defective cell stays on the chip but no longer stores any part of a pixel.
@@ -84,7 +86,9 @@ print(p0, p1, p2, 1 - p0 - p1 - p2)
 
 Assume the spares work, including the cell where they cross, and that each spare can replace any line of its own kind in this array. A spare row can bypass a single failure anywhere. With a spare column as well, **any two** failures are repairable: take the row of the first and the column of the second. If they share a line, one spare even goes unused.
 
-Add the first three bars. $P(K\le2)\approx91.06\%$ is a **lower bound** on yield with those spares. It leaves out every larger pattern, even four failures on a single row. But why replace a whole line to bypass one bit?
+Add the first three bars. $P(K\le2)\approx91.06\%$ is a **lower bound** on yield with those spares. It leaves out every larger pattern, even four failures on a single row.
+
+If just one cell fails, replacing an entire row also retires many perfectly good cells. A single spare cell would seem more economical. But how would we select it on just the right reads and writes?
 
 ## II. What the chip actually replaces
 
@@ -120,7 +124,7 @@ _On this $4\times8$ array the addresses `00`, `01`, `10` and `11` select R1 thro
 
 A **row decoder** turns the two address bits into one active wordline. At address `01` all eight bits on R2 travel together as one **word**. Its fifth bit, D5, comes from (R2, C5).
 
-We've found the two ways to reach our bad cell. If it can't store 0, we can either select a different row or take the fifth bit from a different column.
+Suppose the cell at (R2, C5) fails. C5 carries D5 for every row, and selecting R2 connects all eight cells in that row to their respective wire pairs. Redirecting just that cell would require making an exception for a specific combination of row and column. The circuit here redirects one of the two shared connections instead.
 
 ### 4. Same address, different transistors
 
@@ -189,7 +193,7 @@ Try two spare rows and no spare columns. Both rows can go. Two columns alone wou
 
 For B, any first move leaves a problem. How do we tell that from a **bad first move** on an array we could have saved?
 
-Consider a separate case: seven faults in a smaller array, one spare row and three spare columns. A **greedy** rule takes the line with the most remaining faults. No tie here: R1 has three faults; every other line has at most two.
+Consider a separate case: seven faults in a smaller array, one spare row and three spare columns. A spare can bypass several faults at once. If we spend it on the busiest line, we leave the fewest marks for the other spares. That is the appeal of a **greedy** rule that always takes the line with the most remaining faults. No tie here: R1 has three faults; every other line has at most two.
 
 ![Removing R1 leaves faults in all four columns. Removing R2 instead leaves faults only in columns C1, C2 and C3.](/assets/img/posts/memory-repair/08.svg)
 _Left: Replacing R1 bypasses three faults immediately. Right: R2 eliminates the only fault in C4._
@@ -362,7 +366,7 @@ _Each dot means “include this bit.” Read across to check a group, down to fi
 
 **On a read**, the ECC decoder gets only the eight bits, not the factory's fail map or the original data. For `01101110`, checks 1 and 4 fail. Add the labels of the failed group checks: $1+4=5$. This number is the **syndrome**. The overall check is separate.
 
-Can we flip position 5? This decoder guarantees **correction of one wrong bit and detection of two** per codeword. That's a limit on the guarantee, not a law of the hardware. Within that limit, zero or two flips preserve even parity. We saw odd parity, so exactly one bit is wrong. The syndrome now tells us which one. Correcting that bit in the output recovers `1011`. The cell still reads 1.
+A single flip at position 5 would make groups 1 and 4 odd and change the overall parity as well. Before reversing it we need to know whether a single flip is the only explanation. This decoder guarantees **correction of one wrong bit and detection of two** per codeword. That's a limit on the guarantee, not a law of the hardware. Suppose at most two bits are wrong. Zero or two flips preserve even parity. The eight bits we read have odd parity, so exactly one bit is wrong. The syndrome now tells us which one. Correcting that bit in the output recovers `1011`. The cell still reads 1.
 
 _In the array drawing D5 meant the fifth wire. The ECC lab labels the four **message** bits D1 through D4. Its D2 is stored in the fifth position, on C5._
 
@@ -454,6 +458,8 @@ Start with **Spares + ECC** and no extra errors. Release R1, then select C1. The
 **C1 and C5 are equally good minimum repairs.** Replacing C1 leaves a data bit at risk in each word. Replacing C5 leaves a check bit at risk instead. SECDED corrects a single error in either position. **Solve** returns the first minimum it finds, C1. It doesn't give check bits special treatment.
 
 #### Could the camera tolerate another error?
+
+With C1 replaced, even a message that disagrees with the remaining stuck position is read correctly after decoding. But on that read the decoder has already used its one correction for the word. Now require the same word to survive a new error at a different position.
 
 Leave C1 selected after **Solve** and switch from **Stuck cells only** to **Allow one more error**. Don't move the faults. A plus sign now extends the bar past the line on R1 and R2. Each bar gives an upper bound on errors in one word. It counts every remaining stuck position, even if some happen to hold the intended value. Imagine the extra error in **one word at a time**. A single vulnerable word is enough to fail the requirement.
 
@@ -664,7 +670,7 @@ print(f"{local:.2%}, {shared:.2%}")
 
 <div class="mr-lab tex2jax_ignore" data-local-editor-skip data-mr="9" lang="en"></div>
 
-Start at 0 ppm, then raise the failure probability to 1 ppm and on to 5 ppm. Why does the advantage of sharing first grow and then shrink? At first almost no bank needs a second spare. Later, it becomes common to need two in one bank while the other needs none. At still higher rates, more arrays need **more than two** in total, so even sharing can't save them.
+Sharing helps when the need for spares is uneven. As failures become more frequent, a bank will more often need a second spare. Should the advantage keep growing? Watch the cases where the other bank still needs **none** as you raise the probability from 0 ppm to 1 ppm and on to 5 ppm. At first almost no bank needs a second spare. Later, it becomes common to need two in one bank while the other needs none. At still higher rates, more arrays need **more than two** in total, so even sharing can't save them.
 
 At 1 ppm, switching from two row spares to a mixed pair changed the yield by only **0.02 percentage points**. Here, which bank can use each spare matters much more. That ranking depends on how failures occur.
 

@@ -27,9 +27,11 @@ A finite wire with hard walls has standing waves. Now connect both ends to long,
 
 The first question concerns propagation. The second also requires the occupation of the incoming states, set by the large electron reservoirs at the two ends. Diagonalizing the isolated wire alone answers neither question.
 
-> How can an infinite, open transport problem be represented by a finite matrix without replacing the leads by an uncontrolled absorbing boundary?
+A natural way to model a long lead is to keep a large piece of it. A wave packet that leaves the device then takes a long time to reach the cut and return. For a short experiment we can stop the calculation before that happens. In a steady-state calculation there is no such cutoff in time. Even a distant reflecting wall changes the boundary condition.
 
-The nonequilibrium Green's-function (NEGF) answer is that the lead coordinates can be eliminated **exactly**. Their effect on the device's retarded response appears as an energy-dependent self-energy; the population injected from the reservoirs is specified separately.
+> How can a finite calculation describe a lead with no far end to reflect the wave?
+
+In the **nonequilibrium Green's function (NEGF)** method we first calculate the response to a source inside the device. We express the lead amplitudes in terms of the device amplitudes, then substitute the result back into the device equation. This elimination is **exact** for the specified single-particle Hamiltonian. The term it leaves at the boundary is called the lead self-energy. The reservoirs still determine which incoming states are occupied.
 
 The model has the following assumptions:
 
@@ -87,7 +89,7 @@ Uppercase $\Gamma_\alpha$ is a matrix on the device; lowercase $\gamma_\alpha$ i
 
 ## 1. From the Schrödinger equation to a tight-binding matrix
 
-Start from the one-dimensional effective-mass equation
+A barrier changes the potential energy only over a short stretch of the wire. The potential at each position multiplies the wavefunction at that same position. If we use one row and one column per position, we can insert the barrier by changing just the diagonal entries in that region. To construct that matrix, start with the one-dimensional effective-mass equation
 
 $$
 -\frac{\hbar^2}{2m^*}\frac{d^2\psi}{dx^2}+U(x)\psi(x)=E\psi(x).
@@ -172,7 +174,7 @@ A convergence study should therefore keep the *physical* device length and barri
 
 ### 1.1 The lattice band and its continuum limit
 
-For a uniform infinite chain with $U_j=0$, insert the Bloch form
+The continuum equation has a simple test case: in a region of constant potential, a plane wave has a kinetic energy proportional to the square of its wave number. To see how well the grid reproduces that result, take a uniform infinite chain with $U_j=0$ and insert the Bloch form
 
 $$
 \psi_j=e^{ikja}
@@ -249,26 +251,21 @@ Direct diagonalization in the notebook agrees with this formula to $1.33\times10
 
 *Figure 2.* The vertical offset is only a display device: each signed eigenfunction is drawn around its own energy. The physical potential is $U_j=0$ between the two hard walls.
 
-Fix the mode number at 2 and lengthen the chain. The wave fits the same number of half wavelengths into a longer interval, so its wave number and energy fall. Then keep nine sites and switch between modes 1 and 2. At site 5 the second mode vanishes. Does that mean the second energy level has disappeared?
+Fix the mode number at 2 and lengthen the chain. The wave fits the same number of half wavelengths into a longer interval, so its wave number and energy fall. Then keep nine sites and switch between modes 1 and 2. The energy plot still shows the second level, but its wavefunction vanishes at site 5. A probe at the center and a probe one site away need not see the same peaks.
 
 {% include interactive/article-lab.html id="negf-chain" %}
 
-This closed problem is an essential check on the Hamiltonian, but it still contains no transport experiment. It has
+The two traveling waves that form each standing wave carry equal and opposite fluxes. The density can be large at a crest while the net current is zero. That is exactly what hard walls require: no probability can leave through either end.
 
-- no right-moving incident population supplied by a left reservoir,
-- no left-moving incident population supplied by a right reservoir,
-- no place for probability to escape,
-- and only discrete stationary levels.
-
-For this real, time-reversal-symmetric one-dimensional chain, the hard-wall eigenstates can be chosen real. Their nearest-neighbor probability current vanishes. Adding more closed sites does not solve the conceptual problem; it merely delays the return from the artificial wall and makes the standing-wave level spacing denser.
-
-To sustain a steady current between reservoirs we need different **boundary conditions**, not just a larger matrix. We also need a way to ask how strongly a source at one end excites a particular site at a chosen energy.
+In a wire connected to reservoirs, the incident waves come from two different places. There is no reason for their populations to be equal. To compute a current we need **open boundary conditions** and a way to follow each incident wave from the contact to any site in the device.
 
 ---
 
 ## 3. A Green's function is an energy-resolved response operator
 
-Before opening the system, reinterpret the Schrödinger equation as a source-response problem. At a chosen energy, write
+In the closed-chain eigenvalue problem we chose the walls and solved for the allowed energies. In a scattering experiment the lead supplies a wave of a **given** energy. We want the amplitude it produces at the far end, even if that energy lies between two closed-chain levels.
+
+For a trial energy between levels, the homogeneous equation of the closed chain has only the zero solution. Put a source on the first site instead. Its strength is known, and the amplitude on every site is now an unknown in an ordinary linear system. For a general source, write
 
 $$
 \big[(E+i\eta)I-H\big]\lvert\psi\rangle=\lvert s\rangle,
@@ -294,14 +291,14 @@ G^R(E)=\sum_n\frac{\lvert n\rangle\langle n\rvert}{E-E_n+i\eta}.
 \tag{4}
 $$
 
-Equation (4) connects the eigenstate picture to an energy scan. Near $E_n$, the corresponding denominator becomes small and the response is large. The spectral function
+Equation (4) predicts a large response near $E_n$ wherever the source and probe both overlap that mode. To measure how strongly a site participates in each level, put the source and probe on the same site. The numerator is then a probability, and the negative imaginary part of the denominator's reciprocal gives a positive peak. The matrix that collects this information is the **spectral function**
 
 $$
 A(E)=i\big(G^R-G^A\big),
 \qquad G^A=G^{R\dagger},
 $$
 
-turns those poles into spectral weight, and the local density of states per spin is
+where $G^A$ is the advanced Green's function. Its combination with $G^R$ above gives the local density of states per spin via
 
 $$
 \rho_j(E)=\frac{A_{jj}(E)}{2\pi}.
@@ -348,7 +345,7 @@ Well-separated, weakly energy-dependent resonances make the two notions nearly i
 
 For an isolated finite system, the exact $\eta\to0^+$ spectrum is a set of delta peaks. A finite plotting $\eta$ merely draws those peaks with visible width. It must not be confused with a physical lifetime.
 
-Why insist on the plus sign in $E+i\eta$? It defines a **retarded** response: an applied source can affect later times, not earlier ones. In a lead the response to that source is outgoing. This does not forbid an incident electron in a transport experiment: the incident wave is specified separately, and $G^R$ computes the response to its injection.
+Either sign of the small imaginary shift would keep the inverse finite at a closed-chain eigenvalue. The signs differ in what they say about time. The plus sign in $E+i\eta$ selects the **retarded** response: an applied source affects later times, not earlier ones. In a lead this response travels outward or decays away from the device. A wave coming in from a reservoir has a different source; $G^R$ describes the response to that injection too.
 
 <details markdown="1">
 <summary>Why a positive imaginary energy gives a retarded response</summary>
@@ -368,7 +365,7 @@ Only positive propagation times occur, and $e^{-\eta t/\hbar}$ makes the integra
 
 ## 4. Opening the system by eliminating a lead exactly
 
-Treat the device and one lead as a single quantum system. We need the wave amplitudes in the finite device $D$, but not at every site of the lead $L$. Can we solve the lead equation first and substitute the result into the device equation? Split the basis into these two regions:
+Deleting the lead from the Hamiltonian would break the hopping across the contact and put a wall back where we wanted an exit. Instead keep that hopping and eliminate only the unknowns in the lead. As in any pair of coupled linear equations, we can solve one equation for the unwanted variables and substitute into the other. Split the basis into the device $D$ and one lead $L$:
 
 $$
 \begin{gathered}
@@ -526,7 +523,7 @@ print(np.max(np.abs(G_D_projected - G_D_schur)))
 
 ## 5. Why one surface Green's function contains an infinite lead
 
-For a one-orbital contact, the device boundary $\lvert d_0\rangle$ touches only the lead surface site $\lvert\ell_0\rangle$:
+Equation (10) is small enough to invert, but eq. (9) still contains the inverse of an infinite lead matrix. Which entries of that inverse do we actually use? In a one-orbital contact, the device boundary $\lvert d_0\rangle$ touches only the lead surface site $\lvert\ell_0\rangle$:
 
 $$
 \tau=-t_0\lvert d_0\rangle\langle\ell_0\rvert.
@@ -549,7 +546,7 @@ $$
 
 Suppose the lead is uniform, semi-infinite, has on-site energy $\varepsilon$, and nearest-neighbor hopping $-t_0$. In the finite-difference wire of section 1, $\varepsilon=2t_0+U_{\mathrm{lead}}$; a clean lead with $U_{\mathrm{lead}}=0$ therefore still has the band $[0,4t_0]$.
 
-Remove the surface site $\ell_0$. The remaining chain beginning at $\ell_1$ is identical to the original chain after relabeling. Its new surface Green's function is therefore the same $g_s^R$.
+One matrix element is still not the same as one isolated site. Amplitude on the surface can propagate into the rest of the lead, so the rest must enter its response. Apply the split of §4 again, this time treating the surface site $\ell_0$ as the entire device. The remaining chain beginning at $\ell_1$ is identical to the original lead after relabeling. Its own surface Green's function is therefore the same $g_s^R$.
 
 Applying the same elimination once gives the fixed-point equation
 
@@ -683,7 +680,7 @@ $$
 
 where $\rho_s$ is the **surface**, not bulk, density of states. The additional identity $\gamma=\hbar\lvert v\rvert/a$ holds for the matched contact $t_c=t_0$ used here; it should not be promoted to a universal formula for arbitrary interfaces.
 
-The word “surface” matters in one dimension. From eq. (13), the endpoint spectral density inside the band is
+A uniform chain has the same hopping everywhere, so it is tempting to use the DOS of an infinite wire at the contact. But the end site has only one neighbor in the isolated lead. From eq. (13), its spectral density inside the band is
 
 $$
 \rho_s(E)=\frac{\sin ka}{\pi t_0}.
@@ -720,7 +717,9 @@ Notice what does **not** happen outside the band. The broadening vanishes becaus
 
 A separate device may also host a true bound state outside both lead continua; its occupation is not determined by the two contact Fermi functions alone.
 
-**Does the contact merely blur a level?** Keep one orbital at $\varepsilon_0=1.25t_0$ and attach it to one lead. Write the hopping as $\tau$, with magnitude $\lvert t_c\rvert$. The matrix inverse is now just a reciprocal:
+Increasing the plotting parameter $\eta$ in the closed chain broadened the contribution of each eigenstate without moving its center. A real lead contributes a real energy shift as well as a width. We can separate the two effects with a single level.
+
+Keep one orbital at $\varepsilon_0=1.25t_0$ and attach it to one lead. Write the hopping as $\tau$, with magnitude $\lvert t_c\rvert$. The matrix inverse is now just a reciprocal:
 
 $$
 \begin{aligned}
@@ -738,7 +737,7 @@ The vertical guide marks the isolated energy. At this energy the real part of th
 
 ## 6. From the open-device Green's function to transmission
 
-We now have every ingredient required to ask a transport question. At each energy:
+With a single contact, we could ask where an electron might be found in the device. With two contacts we can also ask what fraction of the incident flux reaches the opposite end. Both calculations begin with the same open-device Green's function. At each energy:
 
 1. compute the two lead surface Green's functions;
 2. embed their self-energies on the contacted device orbitals;
@@ -785,7 +784,7 @@ Substitution of eq. (10) gives the total broadening in the middle. Splitting tha
 
 ### 6.1 Why the Caroli trace is a probability
 
-The coherent transmission is
+The left-injected spectral weight $A_L$ can be large inside the device even when the wave barely reaches the far end. To count what gets out, we need its weight at the right contact and the coupling there to outgoing states. For the reciprocal device considered here, we can equally start from the right and count escape on the left. This gives the following **Caroli formula** for coherent transmission:
 
 $$
 \boxed{
@@ -936,7 +935,9 @@ The matched-wire result is an especially strong unit test. The notebook sweep us
 
 ### 6.3 What tunneling looks like in real space
 
-How can the wave amplitude fall while the transmitted flux stays constant? Consider one scattering state incident from the left. Here the subscript $L$ labels **where the wave came from**, not the lead coordinates eliminated in §4. Its amplitude on the device sites is
+For a single traveling wave in a uniform wire, flux is the density times the velocity. At fixed velocity, less amplitude means less flux. Inside the barrier the wave is no longer a single traveling wave. Its amplitude can fall sharply, but in a steady state with no loss, the net flux must be the same on both sides.
+
+Consider one scattering state incident from the left. Here the subscript $L$ labels **where the wave came from**, not the lead coordinates eliminated in §4. Its amplitude on the device sites is
 
 $$
 \lvert\psi_L\rangle
@@ -994,7 +995,9 @@ The terms proportional to the squared magnitude of either component alone are re
 
 At equilibrium, an equal right-injected contribution cancels the left-injected flux. An electrical current appears only after the reservoirs occupy the two directions differently.
 
-**What changes with a second barrier?** A wave can now reflect repeatedly inside the well between the barriers. At certain energies the outgoing contributions add in phase, producing a transmission peak. Raise the barriers, then try a wider well. Observe both the position and width of the first peak: either change can affect both. The lower plot aligns peak centers to compare widths; the full spectrum gives their actual energies.
+**Two barriers.** If a wave had just one chance to cross each barrier, we would multiply two small transmission probabilities and expect even less to get through. But part of the wave reflected by the second barrier reflects off the first and tries again. The contributions that reach the right lead after different numbers of round trips must be added as amplitudes before we take the absolute square.
+
+At certain energies the outgoing contributions add in phase, producing a transmission peak. Raise the barriers, then try a wider well. Observe both the position and width of the first peak: either change can affect both. The lower plot aligns peak centers to compare widths; the full spectrum gives their actual energies.
 
 {% include interactive/negf-barrier.html %}
 
@@ -1004,7 +1007,7 @@ At the default geometry the first peak is near 0.0161265 eV and its full width a
 
 ## 7. Nonequilibrium requires occupation information
 
-A peak in $T$ tells us that an electron arriving at that energy is likely to cross. It does not tell us how many electrons arrive, or from which side. For instance, if both reservoirs supply the same incident flux, even a perfectly transmitting channel carries no net current. At fixed Hamiltonian and retarded contact self-energies, $G^R$, $A_L$, $A_R$, and $T$ are unchanged when only the reservoir occupations change.
+When $T$ is close to one, an electron arriving at that energy is likely to cross. It does not tell us how many electrons arrive, or from which side. For instance, if both reservoirs supply the same incident flux, even a perfectly transmitting channel carries no net current. At fixed Hamiltonian and retarded contact self-energies, $G^R$, $A_L$, $A_R$, and $T$ are unchanged when only the reservoir occupations change.
 
 For electrons, the Pauli principle allows at most one electron in each one-particle state of a specified spin. The probability that an incoming state of energy $E$ is occupied in reservoir $\alpha$ is the **Fermi function**
 
@@ -1093,7 +1096,9 @@ $$
 
 With equal coupling and $f_L\simeq1,\ f_R\simeq0$ across a narrow peak, $G^n\simeq A/2$. The resonance is half occupied per spin, approximately one electron including both spins. At equilibrium, $f_L=f_R$; if their common chemical potential lies well above this peak, the orbital is nearly fully occupied per spin and the net current is zero. The resonance in $A$ did not have to move in either case.
 
-Does transmission determine occupation? Set $f_L=1$ and $f_R=0$ across the peak. Swap the two contact couplings while holding $\tilde\epsilon_d$ and $\gamma$ fixed. The Caroli numerator depends on their product, so the entire $T(E)$ curve stays the same. In particular, both $\gamma_L:\gamma_R=3:1$ and $1:3$ give the same peak.
+In this single-level model with constant contact self-energies, transmission and spectral weight both peak at the shifted level energy. It is tempting to read the occupation off that same peak. But transfer requires both contacts, whereas a level can fill from the left even if it hardly drains to the right.
+
+Set $f_L=1$ and $f_R=0$ across the peak. Swap the two contact couplings while holding $\tilde\epsilon_d$ and $\gamma$ fixed. The Caroli numerator depends on their product, so the entire $T(E)$ curve stays the same. In particular, both $\gamma_L:\gamma_R=3:1$ and $1:3$ give the same peak.
 
 $$
 T(\tilde\epsilon_d)
@@ -1278,6 +1283,10 @@ $$
 
 because $v=(1/\hbar)dE/dk$. The large DOS of a slow mode is canceled by its small crossing rate. Transmission multiplies this incident flux, the opposite reservoir contributes the subtraction, and the two spins give the prefactor $2e/h$.
 
+If we hold the incident flux fixed and reduce reflection, more electrons get through. If we think of resistance only as the result of reflection, a perfectly transmitting wire should have zero resistance. But the voltage we control is the difference between the two reservoirs. How much **additional** current can they supply when we increase it slightly?
+
+Even a perfect channel can pass only the flux it receives. Equal incident fluxes from the two sides cancel, and a small voltage changes their balance appreciably only near the Fermi level. The state count above tells us how much extra flux is available in that energy interval.
+
 **Conductance** is the small-change ratio of current to applied voltage, $\mathcal G=dI/dV$, rather than the probability $T$. At equal reservoir temperatures and a small electrochemical-potential difference $\Delta\mu=e\,\Delta V$,
 
 $$
@@ -1308,7 +1317,9 @@ This is a two-terminal resistance, including the contacts; it does not imply dis
 
 ## 8. Example A: a fixed spectrum filled by two reservoirs
 
-The first resonant-tunneling example separates propagation from population as cleanly as possible. The 100-site device has two $0.40\ \mathrm{eV}$ barriers, each three sites thick, around a 16-site well. The device Hamiltonian, both lead bands, and all retarded self-energies remain fixed while $\mu_L$ and $\mu_R$ are placed on opposite sides of one resonance.
+A matched wire and a double barrier can both transmit nearly perfectly at one energy. The wire does so across a band, the double barrier only near a resonance. To see what that difference means for current, place a bias window around a single peak.
+
+The 100-site device has two $0.40\ \mathrm{eV}$ barriers, each three sites thick, around a 16-site well. The device Hamiltonian, both lead bands, and all retarded self-energies remain fixed while $\mu_L$ and $\mu_R$ are placed on opposite sides of one resonance.
 
 <div class="negf-figure-desktop">
   <img src="{{ site.baseurl }}/assets/img/posts/2026-07-22-negf-from-scratch/fig-08-example-a-double-barrier.svg" alt="Double-barrier potential-energy profile for the fixed-spectrum resonant-tunneling example" width="2160" height="800">
@@ -1453,7 +1464,7 @@ Keep the geometry of Figure 8 fixed. Both sliders measure chemical potential fro
 
 {% include interactive/article-lab.html id="negf-window" %}
 
-Resolving those areas is a numerical part of the physics. A uniform energy mesh can miss a narrow resonance or poorly sample the integrable one-dimensional threshold structure.
+Two energy samples can straddle an entire narrow resonance and miss its area. A sample right at the peak can give the opposite error if we assign that height to a wide interval. The integrable but rapidly varying structure near a one-dimensional band edge also needs fine sampling.
 
 <details markdown="1">
 <summary>Resolving a narrow resonance: energy meshes, weights and cutoffs</summary>
@@ -1527,7 +1538,9 @@ Agreement between two calculations on the same mesh checks the algebra; mesh con
 
 The regulator can be checked separately as well. On the same refined mesh, the $\eta\to0^+$ limit gives about $4.87211$ electrons and $263.0914\ \mathrm{nA}$, with bond and Landauer currents agreeing to numerical precision. The small discrepancy at finite $\eta$ comes from the numerical absorption discussed earlier.
 
-Example A separates two questions. The fixed $H_D$ and retarded lead self-energies determine $G^R$. The difference between $f_L$ and $f_R$ determines how much of the transmission spectrum contributes to the net current. What changes if the voltage also shifts the resonance itself?
+Example A separates two questions. The fixed $H_D$ and retarded lead self-energies determine $G^R$. The difference between $f_L$ and $f_R$ determines how much of the transmission spectrum contributes to the net current. Hold $\mu_L$ and the temperature fixed and lower $\mu_R$. At every energy, $f_L-f_R$ can only increase or stay the same. With $T(E)$ fixed and nonnegative, widening the bias window this way cannot reduce the current.
+
+In a real device the applied voltage can also change the potential in the well. What if the resonance moves as the window widens?
 
 ---
 
@@ -1556,7 +1569,7 @@ T&\approx35\ \mathrm{K}.
 \end{aligned}
 $$
 
-Thus the lowest resonance begins $15\ \mathrm{meV}$ above the emitter Fermi level and can be swept into, then out of, effective alignment.
+Thus the lowest resonance begins $15\ \mathrm{meV}$ above the emitter Fermi level. Few incident electrons are available there at low temperature. Lowering the resonance brings it into the occupied part of the emitter band. Lower it far enough, however, and it approaches the bottom of that band. Below the band edge the emitter has no propagating states to inject.
 
 For this bias array use Python's zero-based site labels $j=0,\ldots,N-1$, rather than the $1,\ldots,N$ labels used in the endpoint formulas. The left endpoint has no added potential energy and the right endpoint shifts by $-eV$. The profile is
 
@@ -1597,7 +1610,7 @@ Thus $\mu_R$ remains at the same filling relative to the shifted right-lead band
 
 ### 9.1 Why the sweep can be reduced from $O(N^3)$ to $O(N)$ per point
 
-The voltage-energy map needs many evaluations of $T(E,V)$. A dense inverse costs $O(N^3)$, but the device operator
+The voltage-energy map needs many evaluations of $T(E,V)$. Inverting a dense matrix at each point costs $O(N^3)$ and gives the response between every pair of sites. For endpoint contacts, eq. (19) needs only $G^R_{1N}$. The device operator
 
 $$
 \begin{aligned}
@@ -1606,7 +1619,7 @@ $$
 \end{aligned}
 $$
 
-is tridiagonal. Endpoint contacts require only $G^R_{1N}$. Solve
+is tridiagonal. Multiplying its inverse by $\mathbf e_N$, the unit vector on the last site, picks out the last column. Instead of forming the inverse, solve
 
 $$
 \mathcal A\mathbf x=\mathbf e_N;
@@ -1736,7 +1749,7 @@ $$
 =87.92.
 $$
 
-These numbers do not come from reading pixels off the transmission map. The heatmap uses a deliberately coarser mesh because it is a visualization of ridge motion. The current also depends on lattice spacing. Holding physical widths fixed and redetermining $E_F$ by the same rule at $a=0.25\ \mathrm{nm}$ gives a first peak of about $50.3\ \mathrm{nA}$.
+The heatmap uses a coarser mesh to show how the resonance moves; the current integrals use finer energy sampling. The current also depends on lattice spacing. Holding physical widths fixed and redetermining $E_F$ by the same rule at $a=0.25\ \mathrm{nm}$ gives a first peak of about $50.3\ \mathrm{nA}$.
 
 The quantitative current uses $dE=0.05\ \mathrm{meV}$ and supplements the voltage sweep with $1\ \mathrm{mV}$ spacing around the first cycle. At every voltage the device ramp, collector band reference, and collector chemical potential are rebuilt together: The calculation uses `lead_self_energy_scalar` and `transmission_fast` from the earlier examples. The zero-bias scan uses the same 3,000 energies as the reference notebook.
 
@@ -1798,7 +1811,7 @@ Separating a plotting grid from an integration grid is important. A smooth-looki
 
 Panel (d) uses the same absolute $dI/dE$ scale for peak and valley. The green valley curve is almost invisible because its integrated area is genuinely much smaller; it has not been independently normalized to look comparable.
 
-This is one transparent NDR mechanism in an imposed-ramp one-dimensional model. It should not be advertised as the universal microscopic explanation of every resonant-tunneling diode. Real devices may require charge redistribution, self-consistent electrostatics, scattering, transverse modes, band nonparabolicity, and hysteretic effects.
+Here NDR arises from the imposed potential ramp and the finite emitter band in a one-dimensional model. Real devices may require charge redistribution, self-consistent electrostatics, scattering, transverse modes, band nonparabolicity, and hysteretic effects.
 
 ---
 
@@ -1822,7 +1835,9 @@ The principal checks are:
 - **Fast solver:** the $O(N)$ endpoint calculation agrees with the dense trace.
 - **NDR quadrature:** the plotted peak and valley $dI/dE$ areas reproduce the quoted currents.
 
-**Can all 99 bonds agree on the wrong answer?** Keep example A fixed, take the retarded boundary value without a finite absorber, and integrate from $10^{-10}$ eV to $\mu_L+18k_BT$ on the same grid for every bond. With 100 equally spaced samples the current is **322.33 nA**. Resolving each peak gives **263.09 nA**. In both calculations the relative spread across bonds is below $10^{-12}$.
+**Conservation and integration accuracy.** Getting the same current through all 99 bonds is reassuring: charge is not accumulating anywhere. Yet all the bonds use the same energy samples. Miss part of a resonance on one bond and we miss it on every other bond too.
+
+Keep example A fixed, take the retarded boundary value without a finite absorber, and integrate from $10^{-10}$ eV to $\mu_L+18k_BT$ on the same grid for every bond. With 100 equally spaced samples the current is **322.33 nA**. Resolving each peak gives **263.09 nA**. In both calculations the relative spread across bonds is below $10^{-12}$.
 
 {% include interactive/article-lab.html id="negf-mesh" %}
 

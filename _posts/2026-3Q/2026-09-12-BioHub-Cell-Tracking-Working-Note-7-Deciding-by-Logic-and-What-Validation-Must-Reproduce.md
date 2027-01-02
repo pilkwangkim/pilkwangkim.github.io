@@ -362,6 +362,8 @@ v88 returned $$0.924$$, $$-0.022$$ against v87, far below its adverse line, with
 ### 6.1 One Alignment Formula
 
 A detector's raw output for each voxel is a logit, strongly negative where it sees background and positive where it sees a nucleus.
+If two detectors agree on the peaks but one assigns a much wider range of logits, its values can dominate an average even at equal weights. Aligning the scales first would make sense if the only difference were an offset and a scale factor.
+
 The kernel aligns the secondary's logit field to the primary's, then blends them before peak extraction:
 
 $$
@@ -372,7 +374,7 @@ $$
 
 where $$P$$ is the primary's field, $$S$$ the secondary's, and $$\mu$$, $$\sigma$$ are taken over the whole frame.
 
-The formula treats differences in whole-frame mean and spread as calibration differences. Dense pseudo-label training also changes how much foreground a detector predicts, so this correction can move real peaks along with the background.
+The formula treats differences in whole-frame mean and spread as calibration differences. Dense pseudo-label training also changes how much foreground a detector predicts, so this correction can change the heights of real peaks along with the background.
 On a bright example movie, the kernel's primary, an older all-train model, averages $$-14.7$$ over the frame.
 The student, trained on dense pseudo-labels, fires on $$10$$ to $$16\%$$ of voxels against $$3\%$$ for the primary, and averages $$-5.0$$: its whole-frame mean is about ten higher. Different foreground coverage and background logits can both affect that mean.
 Alignment lowers the student mean by about ten and scales deviations from it by $$\operatorname{clip}(\sigma_P/\sigma_S,0.5,2)$$. On the frame in Figure 2, this factor was about $$0.869$$ and every aligned student peak fell below the threshold.

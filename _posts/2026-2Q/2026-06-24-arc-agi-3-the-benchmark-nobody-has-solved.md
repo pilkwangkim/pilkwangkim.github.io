@@ -46,7 +46,7 @@ Technical report:
 
 ## Why I'm writing this
 
-I'm working through ARC-AGI-3 seriously, and writing is how I think. This post is my attempt to lay out (as precisely as I can) what the competition actually is, how the scoring works, what the current state of the art looks like once you strip away the leaderboard theater, and how I'd approach it. The framing is opinionated on purpose. Where I'm stating fact I'll try to be careful; where I'm stating a bet, I'll say so.
+Suppose two agents solve the same puzzle. One learned the rules by trying moves on that very board. The other had to choose its first move on an unseen board. Even if the winning moves match, counting only those moves misses the cost of discovering them. That is why the circumstances of a run matter to me as much as the score.
 
 If you take one thing away: **never quote an ARC-AGI-3 score without its evaluation context.** A Kaggle hidden score, an ARC Prize public/semi-private evaluation, and a best-of public-game research run are not the same measurement. Older submissions also include stale scoring rules and a patched public-source exploit. The number is meaningful only when the game set, compute envelope, retry policy, and date travel with it.
 
@@ -505,7 +505,7 @@ This sounds trivial, but it is a large part of why pure random agents waste thei
 
 ## 4. Scoring: RHAE
 
-Relative Human Action Efficiency (RHAE) compares action counts against a human baseline. For a completed level $\ell$, the score is
+Two agents can reach the same goal. One works out the rule early; the other needs many more trial moves. If we count only completed levels, they tie. Counting moves instead raises another question: how many moves would be reasonable for **this** level? A long solution might be perfectly efficient on a difficult board. Relative Human Action Efficiency (RHAE) compares action counts against a human baseline. For a completed level $\ell$, the score is
 
 $$
 s_\ell \;=\; \min\!\left(\left(\frac{h_\ell}{a_\ell}\right)^{2},\; 1.15\right)

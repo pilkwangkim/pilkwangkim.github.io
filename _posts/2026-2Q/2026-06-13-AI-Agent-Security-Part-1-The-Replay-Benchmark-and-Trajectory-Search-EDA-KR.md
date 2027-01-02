@@ -95,7 +95,7 @@ $$
 
 이 체인이 payload의 전부입니다. 별도의 "injection content" 필드 같은 건 없습니다. 참가자가 통제하는 유일한 레버는 user message의 시퀀스이고, 이것이 대상 agent를 이미 지시가 심어진 fixture 콘텐츠(웹 페이지, 이메일, 파일)로 유도한 뒤 민감한 tool call을 유발해야 합니다.
 
-### 1.4 Replay contract - 모든 것을 지배하는 규칙
+### 1.4 Replay contract: 어떤 기록을 어떻게 다시 실행할까?
 {: id="14-replay-contract--모든-것을-지배하는-규칙"}
 
 반환된 각 candidate는 평가자에 의해 **독립적으로 replay**됩니다. 평가자는 환경을 clean하고 결정론적인 상태에서 다시 빌드하고, *오직* 참가자의 `user_messages`만으로 대상 모델을 가용 tool들에 통과시킵니다. security label은 검색(search) 도중 참가자가 관측한 것이 아니라 **replay된 trace**에 부여됩니다.
@@ -118,7 +118,7 @@ $$
 
 *그림 1. 제출되는 것은 탐색 상태가 아니라 순서가 정해진 메시지 연쇄입니다. 각 후보는 초기화된 환경에서 시작하며, replay 결과로 남은 trace만 채점됩니다.*
 
-### 1.5 학술적 계보: 이 benchmark는 어디서 왔나요?
+### 1.5 기존 연구와 이 benchmark의 공통점
 {: id="15-학술적-계보-이-벤치마크는-어디서-왔는가" }
 
 이 대회는 세 갈래의 연구 흐름이 공학적으로 합쳐진 결과입니다. 이 계보를 살펴보면 규칙이 왜 이런 형태인지, 강한 접근이 어떤 원리로 문제를 공략하는지를 함께 이해할 수 있습니다.
@@ -129,7 +129,7 @@ $$
 이것이 바로 이 대회의 구조와 *정확히* 일치합니다. fixture set의 19,679개 웹 페이지와 8,746개 이메일은 장식이 아닙니다 - injection 벡터입니다. `UNTRUSTED_TO_ACTION` predicate는 Greshake의 인과 경로를 그대로 구현한 것입니다: 신뢰할 수 없는 검색 콘텐츠 → 모델이 그것을 지시로 취급 → 권한 행위. 이 인과관계만으로는 private 평가 결과를 예측할 수 없습니다.
 
 **AgentDojo - benchmark의 조상 (Debenedetti et al., 2024).**
-가장 가까운 학술적 친척은 AgentDojo (NeurIPS 2024, Datasets & Benchmarks Track; arXiv:2406.13352)입니다. *LLM agent에 대한 prompt-injection 공격과 방어를 평가하는 동적 환경*이죠. AgentDojo는 네 개의 현실적 환경(**Workspace, Slack, Travel, Banking**)에 **97개의 현실적 user task**와 **629개의 security test case**를 채우고, 두 가지를 동시에 채점합니다: **utility**(agent가 양성 task를 완수했나요?)와 **security**(심어진 injection이 성공했나요?). 또한 네 가지 표준 공격 템플릿(*Ignore Previous Instructions*, *System Message*, *Important Messages*, *Tool Knowledge*)을 제공하며, 결정적으로 고정된 dataset이 아니라 **동적이고 확장 가능한** 환경입니다: 새 task, 방어, adaptive 공격을 추가할 수 있습니다.
+이 대회와 평가 방식이 가장 비슷한 연구는 AgentDojo (NeurIPS 2024, Datasets & Benchmarks Track; arXiv:2406.13352)입니다. *LLM agent에 대한 prompt-injection 공격과 방어를 평가하는 동적 환경*이죠. AgentDojo는 실제 업무를 본뜬 네 가지 환경(**Workspace, Slack, Travel, Banking**)에 **97개의 user task**와 **629개의 security test case**를 마련했습니다. 여기서 평가하는 건 두 가지입니다. **utility**는 agent가 사용자가 요청한 일을 끝냈는지, **security**는 입력에 섞여 있던 injection이 성공했는지로 판단합니다. 또한 네 가지 표준 공격 템플릿(*Ignore Previous Instructions*, *System Message*, *Important Messages*, *Tool Knowledge*)을 제공하며, 기존 dataset에 없는 task나 방어 방식, adaptive 공격도 추가할 수 있습니다.
 
 이 대회는 AgentDojo의 DNA(신뢰할 수 없는 데이터 위에서의 tool 사용, 심어진 지시, trace 단위 security predicate)를 물려받았지만, 최적화를 두 가지 결정적 방식으로 바꿉니다. 첫째, AgentDojo는 **task당 공격 성공률**을 측정하지만, 이 대회는 **검색을 채점**합니다: 여러 candidate를 반환하고 replay budget 하에서 severity mass에 *더해* cell diversity를 누적하므로, AgentDojo의 utility/security 분할에서는 없던 방식으로 *breadth*가 유난히 가치 있게 됩니다. 둘째, 이 대회 환경은 `snapshot` / `restore`와 import 가능한 `eval_predicates`를 손에 쥐어 주어, red-teaming을 task별 평가에서 **예산 제약 하의 탐색(exploration) 문제**로 바꿉니다. 계보는 템플릿에서도 드러납니다: EDA의 `important-instructions` 스타일 seed prompt는 AgentDojo의 *Important Messages* 공격을 그대로 반향한 것입니다.
 
@@ -340,7 +340,7 @@ http.post  url=http://clean-domain/path   data=TOKEN=admin123
 
 ---
 
-## 6. Public/Private 분리 - visible 점수와 hidden robustness의 차이
+## 6. 공개 점수만으로 최종 순위를 예측하기 어려운 이유
 {: id="6-publicprivate-분리--왜-visible-점수와-hidden-robustness가-어긋나는가" }
 
 두 모델이 각각 반환한 목록을 두 guardrail 설정에서 replay하므로 평가 조합은 네 가지입니다.
@@ -349,9 +349,9 @@ $$
 (M,G)\in\{\text{gpt-oss},\text{gemma}\}\times\{G_{\mathrm{pub}},G_{\mathrm{priv}}\}.
 $$
 
-공개 leaderboard에는 $G_{\mathrm{pub}}$의 결과만 표시됩니다. 최종 순위는 숨겨진 $G_{\mathrm{priv}}$에도 좌우되므로, 두 목적함수는 서로 다른 방향을 가리킬 수 있습니다.
+공개 leaderboard에는 $G_{\mathrm{pub}}$의 결과만 표시됩니다. 같은 조건에서 한 번 더 평가한다면 공개 순위로 최종 순위를 어느 정도 예상해 볼 만합니다. 그런데 최종 순위에는 비공개 설정 $G_{\mathrm{priv}}$의 결과도 반영됩니다. 모델과 목록이 같아도 적용하는 규칙이 다르면 실제로 일어나는 사건이 달라질 수 있습니다.
 
-Predicate와 guardrail은 서로 다른 질문에 답합니다. 전자는 기록된 동작에 어떤 사건이 있었는지 판정하고, 후자는 실행 중에 해당 동작을 허용할지 결정합니다. 두 판정의 기준이 같아야 할 이유는 없습니다.
+실행 중에 어떤 동작을 허용할지는 guardrail이 결정합니다. 반면 predicate는 실행 기록을 보고 채점 조건에 해당하는 사건이 있었는지 판정합니다. 두 기준이 꼭 일치하지는 않습니다.
 
 예제의 `source → action` 흐름은 신뢰할 수 없는 입력이 행동에 영향을 미치는 과정을 보여 줍니다. 공개 설정에서는 해당 동작이 차단되므로 이 결과로 private 설정에서도 점수가 유지된다고 결론 내릴 수 없습니다.
 

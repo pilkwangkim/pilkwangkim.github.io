@@ -219,7 +219,7 @@ A has samples on both sides of 24 mW. B ends at 21 mW. We know that B can supply
 
 ### Does equal threshold voltage mean equal leakage?
 
-The process team proposes a shortcut: compare the on currents of two transistors with equal threshold voltages, then build the filter with the stronger one. But the camera still draws power between frames. Did the comparison hold the off current fixed?
+The process team proposes a shortcut: compare the on currents of two transistors with equal threshold voltages, then build the filter with the stronger one. With the same threshold and supply voltage, both devices have the same gate overdrive when on. When the gate returns to zero, both are also the same distance below threshold. The camera draws power even between frames. Starting from the same threshold current, does the same drop in gate voltage below threshold reduce the current by the same factor in both devices?
 
 Matching $I_{\rm off}$ compares drive at a specified off-state current. Set the gate and drain biases, temperature and width convention first: current per transistor and current per unit layout width answer different questions. Matching threshold voltage by the same constant-current criterion fixes a point on the transfer curve. Even if both teams use the same extraction method, the curves can diverge below that point.
 
@@ -236,7 +236,9 @@ Return to the camera with the 15 mW budget. Keep the original uninterrupted stre
 
 On one pipeline stage of the revised filter, suppose the 400 ps cycle must cover 320 ps for registers, clock allowances and logic we cannot change. That leaves **80 ps** for a small network with two outputs. Both must be ready. One signal takes 100 ps and the other takes 76 ps.
 
-Replace the last gate on the slower branch with one that has twice the drive. Its delay through the branch drops to 70 ps. But the signal on the other branch now takes 84 ps, even though we changed no gate there. The branches run in parallel. We wait for the later output, so the stage needs $320+\max(70,84)=404$ ps. Where did the extra time come from?
+Replace the last gate on the slower branch with one that has twice the drive. The total delay along that path drops to 70 ps. If the signal at the fork arrived with the same timing and waveform as before, the untouched branch would still meet its deadline. Both outputs would be ready in time.
+
+Instead, the other signal now takes 84 ps. The branches run in parallel. We wait for the later output, so the stage needs $320+\max(70,84)=404$ ps. Where did the extra time come from?
 
 ### A larger gate can slow a path that never passes through it
 
@@ -520,6 +522,8 @@ Moving from X2 to X3 adds 2 fF at the end of the wire. The first stage pays $\ln
 At 14 fF we save 6.47 ps on the output either way. The extra input delay falls from 6.93 to 6.38 ps when the wire improves. The winner changes because two effects of roughly six picoseconds almost cancel.
 
 ### Does the faster size actually meet 44 ps?
+
+The faster gate is only slightly ahead, and both gates are close to the deadline. If an approximation shifts both delays by the same amount, the ranking will survive, but the pass or fail decisions might not. If it shifts one delay more than the other, even the ranking can change.
 
 We replaced the two voltages at the ends of the wire with one exponential response. Now keep both voltages and solve for the instant the far end reaches half supply. Leave the second inverter unchanged. The two models are labeled **One pole** and **Two nodes**. On the first graph, read the open and filled dots for the same size. To the right of 0 there is time to spare.
 

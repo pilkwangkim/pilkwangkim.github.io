@@ -238,7 +238,7 @@ _그림 1. 기존 matching을 그대로 유지한다고 가정했습니다. 추�
 
 여기서 두 가지를 바꿨습니다.
 division 설정을 **precision frontier**로 옮겼습니다. FP를 v83 수준 근처로 제한하고, 그 안에서 TP가 가장 많은 설정을 고르는 방식입니다.
-그리고 6편에서 잠정적으로 세운 기대, division 쪽 변경의 효과가 hidden test에서 줄어들지 않는다는 기대를 철회했습니다. local 이득이 Public에서 음수로 돌아온 division 변경은 v85가 처음이었고, 그 기대는 비율이 아니라 몇 번의 관측에 기대고 있었습니다.
+6편에서는 division 관련 변경으로 얻은 이득이 hidden test에서도 줄지 않을 거라고 잠정적으로 봤습니다. 하지만 v85에서 처음으로 local 점수가 오른 반면 Public 점수는 떨어졌습니다. 그동안 몇 번의 관측을 토대로 한 예상이었을 뿐, 실제로 얼마나 자주 이득이 유지되는지 확인한 것은 아니어서 이 가정을 철회했습니다.
 
 ---
 
@@ -258,10 +258,10 @@ v85와 v86은 둘 다 label 테이블과 threshold를 함께 바꿨으므로, �
 ### 2.2 직접 붙인 label과 채점 기준의 차이
 {: id="22-내-라벨을-채점기의-기준과-대조하기" }
 
-정답을 알고 있는 gold 문항을 검토하다 보니 제가 label을 붙인 기준부터 확인할 필요가 있었습니다. 정답 annotation이 달린 division의 약 $$15\%$$에 제가 no라고 답했으므로, 정답 annotation이 division $$151$$개를 어디에 두는지 측정했습니다.
+정답이 있는 gold 문항을 다시 보니 정답 annotation에서 division으로 분류한 사례 중 약 $$15\%$$에 제가 no라고 답했습니다. 제가 분열 시점을 다르게 판단했는지 알아보려고, 정답으로 표시된 division $$151$$건에서 어느 frame의 어느 위치를 부모와 딸세포로 표시했는지 확인했습니다.
 정답 annotation상의 부모 frame에서, 부모 위치 $$7\,\mu\mathrm{m}$$ 안에 검출이 정확히 하나인 경우가 $$75\%$$, 둘인 경우가 $$15\%$$, 없는 경우가 $$8\%$$였습니다. 정답 annotation은 부모가 아직 핵 하나일 때 division edge를 두고, 딸세포는 한 frame 뒤에 나타납니다. 딸세포 사이 거리의 중앙값은 정답 annotation이 $$10\,\mu\mathrm{m}$$, 제가 양성으로 답한 것이 $$8.7\,\mu\mathrm{m}$$였습니다.
 
-제가 no로 답한 gold division 일곱 개에서는 모두 정답 annotation의 딸세포가 우리 후보 쌍 위에 있었습니다.
+제가 no라고 답한 gold division 일곱 개는 모두 후보로 고른 두 세포의 위치가 정답 annotation의 딸세포 위치와 일치했습니다.
 no로 답한 문항 중 딸세포 거리가 $$9\,\mu\mathrm{m}$$ 이상인 것(두 배치에서 각각 $$99$$개, $$109$$개)을 정답 annotation의 기준으로 다시 판정했습니다.
 60개가 no에서 skip으로 바뀌었고, yes가 된 것은 없었습니다. 다른 세포 뒤에서 나타나는 세포, z축 방향으로 일어나는 division 같은 경우였습니다. no label로 들어가 있던 이 문항들은 정답 annotation이 division으로 셀 수도 있는 후보를 거부하도록 division verifier를 학습시켰습니다.
 
@@ -370,7 +370,9 @@ v88은 $$0.924$$로 v87보다 $$-0.022$$였습니다. 악화 기준선보다 한
 
 ### 6.1 정렬 공식 하나
 
-detector는 voxel마다 logit을 출력합니다. 배경으로 보이면 크게 음수, 세포핵으로 보이면 양수입니다.
+Detector는 voxel마다 logit을 출력합니다. 보통 배경으로 판단한 곳에서는 큰 음수, 세포핵으로 판단한 곳에서는 양수가 나옵니다.
+두 detector가 같은 위치에서 peak를 찾더라도 한쪽의 logit 분포가 훨씬 넓으면, 두 출력을 같은 비율로 섞어도 그쪽이 결과를 좌우할 수 있습니다. 두 출력이 기준값과 배율만 다르다면 먼저 평균과 표준편차를 맞춰 볼 만합니다.
+
 kernel은 secondary의 logit map을 primary에 맞춰 정렬한 뒤, peak를 뽑기 전에 둘을 섞습니다.
 
 $$
@@ -381,8 +383,8 @@ $$
 
 여기서 $$P$$는 primary의 logit map, $$S$$는 secondary의 logit map이고, $$\mu$$와 $$\sigma$$는 frame 전체에서 구합니다.
 
-이 공식은 frame 전체의 평균과 표준편차 차이를 calibration 차이로 취급합니다. 하지만 촘촘한 pseudo-label로 학습하면 핵으로 예측하는 영역 자체가 늘어납니다. 평균을 맞추는 과정에서 배경뿐 아니라 실제 peak도 함께 이동할 수 있습니다.
-밝은 예시 영상 하나에서 kernel의 primary(예전에 학습한 all-train 모델)는 frame 평균이 $$-14.7$$입니다.
+이 식은 두 detector의 frame 평균과 표준편차가 다른 이유를 calibration 차이로 봅니다. 하지만 촘촘한 pseudo-label로 학습한 모델은 세포핵으로 판단하는 영역의 크기부터 다를 수 있습니다. 이때 평균과 표준편차를 맞추면 배경의 logit뿐 아니라 실제 peak의 높이까지 달라집니다.
+상대적으로 밝은 영상 한 편을 예로 들어 보겠습니다. 제출 kernel에서 primary로 쓴 기존 all-train 모델의 frame 평균은 $$-14.7$$입니다.
 촘촘한 pseudo-label로 학습한 student는 voxel의 $$10$$~$$16\%$$에서 반응하고(primary는 $$3\%$$), 평균이 $$-5.0$$입니다. 두 맵의 frame 평균은 약 10 차이 납니다. 이 평균에는 배경과 세포 반응이 함께 들어 있으므로 배경 수준만의 차이는 아닙니다.
 정렬하면 student의 평균은 약 10 낮아지고, 평균에서 벗어난 정도에는 $$\operatorname{clip}(\sigma_P/\sigma_S,0.5,2)$$가 곱해집니다. 그림 2의 frame에서는 이 비율이 약 $$0.869$$였고, 정렬한 student의 peak는 모두 threshold 아래로 내려갔습니다.
 

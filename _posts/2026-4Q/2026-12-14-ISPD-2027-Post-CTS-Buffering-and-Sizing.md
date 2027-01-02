@@ -55,9 +55,9 @@ article.technical-article .content .table-wrapper table.ispd-samples :is(th,td){
 
 A sensor reports `0, 1, 1, 0` as a single object passes in front of it. A 1 means the object is present. A 0 means it is absent. Counting every 1 would count this object twice. We can count it once by looking for **a 0 on the previous reading and a 1 on the current one**.
 
-The circuit has to keep the previous reading while it stores the new one. If the new bit travels too fast, it can overwrite the very bit we need for the comparison. That is one reason an optimizer in the [ISPD 2027 contest][contest] may deliberately slow down a signal.
+If we only wanted to display the latest reading, a shorter delay would get it on screen sooner. To count arrivals, we have to copy the old reading to a second storage element while the first one takes the new reading. If the new bit reaches the second element before it has finished copying the old one, both elements may end up holding the same value. We could miss the arrival entirely. That is one reason an optimizer in the [ISPD 2027 contest][contest] may deliberately slow down a signal.
 
-One way to test for a previous 0 is to **invert the previous bit**. The result is 1 exactly when the object was absent. An **inverter** performs that operation. The drawing below puts the inverter between two storage elements so we can compare three ways to deliver the same result.
+One way to test for a previous 0 is to **invert the previous bit**. The result is 1 exactly when the object was absent. An **inverter** performs that operation. We can store the previous reading and then invert it, or invert it on the way into storage. The timing comparison below places the inverter on the way in. All three circuits in the drawing use that arrangement. In the sensor example we will keep both readings in their original form so we can read them side by side.
 
 The **clock** tells each element when to read its input. Contestants keep the clock network fixed. To delay an early signal, they can insert a **buffer** that copies its input. To speed up a late signal, they can try a stronger inverter. Which edit is worth making depends on the new arrival times, power and how long the optimizer spends finding it.
 
@@ -241,7 +241,7 @@ Suppose a buffer delays the new 1 by 20 ps. It now arrives at 85 ps and passes h
 
 For the original readings `0, 1, 1, 0`, the settled pairs are `00 → 10 → 11 → 01`. The `rose` signal reads **0 → 1 → 0 → 0**. Two high readings count as one arrival. The flip-flops provide the memory. The two gates determine `rose` from the current Q values alone. This is **combinational logic**. Once the inputs change, the result is available after the signals propagate through the gates.
 
-Entrants in the [ISPD 2027 contest][contest] write a program that preserves the circuit’s function while choosing **which paths to speed up or slow down, and by how much**. The judges run it on eight hidden designs and score timing, power, changes to placement and routing, and runtime. A timing report can still show a violation that costs no points.
+Entrants in the [ISPD 2027 contest][contest] write a program that preserves the circuit’s function while choosing **which paths to speed up or slow down, and by how much**. The judges run it on eight hidden designs and score timing, power, changes to placement and routing, and runtime. A hold violation means the old value may not be sampled reliably. It would make sense to deduct points for every such warning. But does the score depend on the number of warnings or on how far the circuit missed the limits?
 
 > **The organizers’ optimized AES encryption circuit still has seven hold violations at the fast corner (BC). Why is the hold penalty zero?**
 >
@@ -374,6 +374,8 @@ Keep the **65 ps data arrival** from the red trace in Figure 1D. An **ideal cloc
 <img src="{{ site.baseurl }}/assets/img/posts/ispd-2027/ideal-clock.svg" alt="Aligned ideal clock edges above a propagated clock example with 40 ps of positive skew." width="540" height="490">
 <figcaption>Figure 5. The 2026 model used ideal clocks. In the 2027 example the clock reaches the receiver 40&nbsp;ps later than the sender. Setup gains 40&nbsp;ps of margin and hold loses 40&nbsp;ps.</figcaption>
 </figure>
+
+When a result arrives too late, a longer interval between samples gives the circuit more time to compute it. In this hold violation the new result arrives too early, before the receiver has finished sampling the old one.
 
 **Would a slower clock fix this hold violation?** No. Keep the first edge and the data delays fixed and stretch the period from 800 to 1,000 ps. The right side still reads its first 0 at 40 ps. The 0 must still last through 40 + 35 = **75 ps**.
 
@@ -659,6 +661,8 @@ The earlier signal incurs 8 ps of extra delay, yet 88 ps is still earlier than 1
 A multiplexer has a different constraint. Its select signal chooses which data input reaches the output. Swapping the select pin with a data pin changes which signal makes that decision. Check the supplied equivalence information and the [validator][legality] before exchanging pins.
 
 ### Why placing a buffer can make a wire faster
+
+The first buffer in the sensor example bought us time by adding a gate delay. If all the other delays stayed the same, adding a gate would always slow the path. Follow the charging current on a long wire, though. Without a buffer the driver has to charge even the far end through the resistance of the whole wire.
 
 When the input rises to 1, the buffer **draws charge from its power supply to drive the outgoing wire**. The original driver now charges only the first segment and the buffer input. **The signal arrives sooner if the wire delay saved exceeds the buffer delay and any extra delay from the change in load.**
 
@@ -1279,6 +1283,8 @@ Across all three corners the reference gains 0.6157 points on setup and loses 0.
 
 The extra 0.0333 points in Figure 29 come from WC. All 79 pins that exceeded the slew limit now pass, bringing the total excess from about 1,565.054 ps to zero. A 100% reduction with an ERC coefficient of 0.1 and a WC weight of 1/3 gives −E ≈ +0.0333. That brings **the reference score before runtime, Q₀(R),** to 0.5580 + 0.0333 ≈ **0.5913**.
 
+Setup, power and ERC all measure changes from the input. If every term used that convention, the input would score zero and the reference score would also be the improvement.
+
 Does that mean the reference beats the input by 0.5913 points? **The gain is 0.953508 points** because the input itself scores below zero. Its setup, power and ERC terms all measure changes from itself and give zero. It has no overflow either. But hold costs it 0.412158 points. Displacement uses the reference as its benchmark, and the input cells have never moved. That makes D negative, so subtracting it adds about 0.049993 points.
 
 <details class="ispd-proof" markdown="1">
@@ -1858,7 +1864,7 @@ A standalone `eval.sh` run lacks a timed launcher record. The contest’s treatm
 
 ## 10. Which cell should change next?
 
-Suppose we have verified a NAND swap like the one in Section 9.2. Should we try to speed up that same gate again? **First find the path with the least setup slack in the edited circuit.** A different path, one that bypasses the gate, may already be limiting WNS. Speeding up the same gate again would then leave WNS unchanged.
+Suppose we have verified a NAND swap like the one in Section 9.2. If the path through that NAND still has the least setup slack, advancing its arrival a little further could improve WNS again. But we chose the gate using the report from **before** the swap. Is that path still the slowest relative to its deadline? **First find the path with the least setup slack in the edited circuit.** A different path, one that bypasses the gate, may already be limiting WNS. Speeding up the same gate again would then leave WNS unchanged.
 {: #rank-edits }
 
 ### Why a 5 ps speedup can improve WNS by just 1 ps

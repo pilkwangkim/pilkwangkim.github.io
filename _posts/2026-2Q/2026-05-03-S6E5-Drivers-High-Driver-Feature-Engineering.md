@@ -409,8 +409,7 @@ T_k = \operatorname{fit}(\mathcal{D}_{-k}),
 X_k^{\text{valid}} = T_k(\mathcal{D}_k)
 $$
 
-For target encoding, the training side itself also needs an inner OOF encoding.
-Otherwise a row can encode its own target.
+Holding out the validation fold keeps its labels out of the encoder. But consider a driver who appears just once in the training fold. The raw pit-stop rate for that driver is the row's label. Smoothing reduces the label's weight but does not remove it. At prediction time the new row's label cannot contribute at all. Inner OOF encoding computes each training row's feature from the other inner folds.
 
 $$
 \hat z_i =

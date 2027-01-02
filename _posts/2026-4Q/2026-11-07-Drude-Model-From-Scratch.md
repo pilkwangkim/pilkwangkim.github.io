@@ -24,7 +24,9 @@ image:
 
 [Read in Korean]({{ site.baseurl }}/posts/Drude-Model-From-Scratch-KR/) / [Python reference]({{ site.baseurl }}/assets/code/drude-model.py) / [Executable notebook]({{ site.baseurl }}/assets/notebooks/drude-model-en.ipynb)
 
-Suppose you test two wires of the same length and cross section, one at a time. You apply the same voltage to each. After a while the ammeter gives the same reading. Does that mean the current grew at the same rate in both wires?
+Connect a wire to a voltage source and wait for the ammeter to settle. The voltage divided by that reading gives the wire’s resistance. Now replace it with another wire of the same length and cross section. At the same voltage, the meter settles at exactly the same current.
+
+As far as this measurement goes, the two wires are interchangeable. But the meter has told us only where the current ended up. If we could watch the very first instants after switch-on, would the two currents also rise together?
 
 To isolate the response of the material, imagine switching on the same uniform electric field throughout each wire. We will compare the current carried by the electrons, leaving out the time it takes the circuit to establish the field. The field gives the electrons a small average velocity, or **drift**. Scattering by impurities and lattice vibrations tends to reduce it. The Drude model tells us how the current builds up as these two effects compete.
 
@@ -114,12 +116,16 @@ The positive charge increase means that the electron number decreases by $\Delta
 | Transport relation | Response of the carriers to the field | Electrostatic boundary data |
 {: .drude-table }
 
-The missing transport relation is where the Drude model enters.
+The voltage source fixes a potential difference between the ends of the wire. To predict the ammeter reading, we need two more steps: find the field inside the wire, then work out how fast that field makes the electrons drift.
 
 ## 2. Electric field and boundary conditions in a bulk-neutral wire
 {: id="drude-02" }
 
-First determine the field that will drive the electrons. Suppose the wire's bulk is neutral, $n=N_D$, and its permittivity is constant. Poisson's equation gives $\partial_xE_x=0$, **not** $E_x=0$. With boundary values $\varphi(0)=V$ and $\varphi(L)=0$,
+Disconnect the source and let a conductor reach electrostatic equilibrium. If an electric field remained in its interior, mobile charges would keep redistributing. That is why the internal field vanishes in this familiar case.
+
+Reconnect the source. It now maintains a potential difference from one end to the other. A field that vanished everywhere along the wire could not produce that difference. The Poisson equation relates the field to the net charge density. If positive and negative charges cancel inside the wire, what can sustain a field there? The key is to check which quantity the charge density determines: the field itself or its variation along the wire.
+
+Take a neutral bulk, $n=N_D$, with constant permittivity. In one dimension Poisson's equation then gives $\partial_xE_x=0$. It is the **spatial derivative** that vanishes. We cannot conclude that $E_x=0$. The field can have any constant value until we specify the potentials at the ends. With $\varphi(0)=V$ and $\varphi(L)=0$,
 
 $$
 \begin{aligned}
@@ -134,7 +140,7 @@ For $V>0$, the field points right. The electrodes and surface charges that estab
 
 At stationarity, continuity additionally requires $\partial_xJ_x=0$. It fixes the same current through every section of the wire; it does not fix that current's magnitude. A perfect insulator and a good conductor can satisfy the same static Poisson equation with very different currents. Their transport relations differ.
 
-The familiar statement that the field inside a conductor vanishes concerns **electrostatic equilibrium**: charges have redistributed with no sustained dissipative current. Here an external source maintains a voltage while charge passes through the wire. A **steady state** only means that the quantities being followed no longer change with time; it does not require the current to be zero. The field and current can therefore be constant without the wire being in equilibrium.
+This is the distinction between **steady state** and **electrostatic equilibrium**. A steady current can flow for as long as the source maintains the voltage: the charges passing through any segment are continually replaced, so its density stays constant.
 
 Figure 2 places the potential and the electric field over the same spatial interval. The potential has a constant negative slope, so the field is a positive constant even though the net bulk charge is zero. This boundary-value calculation determines the field, not the current. The current magnitude still requires an equation for the electron motion.
 
@@ -176,9 +182,9 @@ In this constant-mass model, leaving the field on twice as long doubles the curr
 
 ### Mean-velocity relaxation from scattering
 
-In a material, electrons also interact with impurities and lattice vibrations. Such an interaction can change an electron's direction or energy; this is **scattering**. To reduce a mean velocity, it need not stop the electrons. Redirecting an initially biased collection of velocities into many different directions can reduce their average while the individual speeds remain large.
+In a material, electrons also interact with impurities and lattice vibrations. Such an interaction can change an electron's direction or energy; this is **scattering**. Imagine a group of electrons initially traveling left at the same speed. If half reverse direction and the others continue left, their mean velocity becomes zero. No electron has slowed down. It is the imbalance between directions that has disappeared.
 
-Use a deliberately simple model. During a short interval $dt\ll\tau$, each electron scatters with probability $dt/\tau$ to first order, independent of its earlier history, where $\tau>0$ is a time. Assume that the velocities just after scattering average to zero.
+Use a deliberately simple model. During a short interval $dt\ll\tau$, each electron scatters with probability $dt/\tau$ to first order, independent of its earlier history, where $\tau>0$ is the mean waiting time between scattering events in this model. Assume that the velocities just after scattering average to zero.
 
 The electrons that do not scatter retain their previous mean velocity and gain the field-induced increment $-e\mathbf E\,dt/m^{\ast}$; they make up a fraction $1-dt/\tau$ of the electrons. The scattered fraction contributes zero at leading order. Field acceleration after an event contributes only at order $dt^2$ to the ensemble average, because both the event probability and the remaining time are proportional to $dt$.
 
@@ -270,6 +276,8 @@ The resistivity $\varrho_{\rm el}$, in $\Omega\,\mathrm m$, is not the charge de
 <figcaption markdown="span">Figure 4. The three channels have the same geometry and prescribed field $E_0>0$. Each has its own matching fixed background, $N_D=n$, so all three are charge-neutral. Define $\mu_{\rm ref}=e\tau_{\rm ref}/m_{\rm ref}$, $u_{\rm ref}=\mu_{\rm ref}E_0$ and $J_{\rm ref}=en_{\rm ref}u_{\rm ref}$. At fixed density, doubling mobility doubles both drift magnitude and current density. At fixed mobility, doubling density doubles current density without changing mean drift. Electron drift points opposite to the field; conventional current points along it. Arrow lengths compare the same quantity across channels, not velocity with current.</figcaption>
 </figure>
 
+The resistance formula uses a property of the bulk material. It assumes electrons have time to lose memory of how they entered the wire. To check that assumption, compare the length of the wire with the distance a typical electron travels while its direction still matters.
+
 The **transport mean free path** is a characteristic carrier speed multiplied by its momentum relaxation time, not the small drift speed multiplied by that time. A **diffusive** channel is long compared with this path, so local directional memory is lost over distances small compared with the channel. In **ballistic** transport, carriers cross the channel with negligible scattering; contact injection and boundary conditions then matter instead of this bulk resistance formula alone.
 
 For an explicit example, choose $n=10^{23}\,\mathrm{m}^{-3}$, $m^{\ast}=0.2m_0$, $\tau=100\,\mathrm{fs}$ and $E_x=1000\,\mathrm{V/m}$. A femtosecond is $10^{-15}$ seconds. Let $L=1\,\mu\mathrm m$ and $A=(100\,\mathrm{nm})^2$. These prescribed parameters give approximately
@@ -340,7 +348,9 @@ The channel length $L=1\,\mu\mathrm m$ is also about 34 such paths, rather than 
 ## 5. Current turn-on and switch-off transients
 {: id="drude-05" }
 
-The steady-state balance fixes a possible final current, but it has not yet shown that the electrons approach it. To find that approach, start again from $\mathbf u(0)=0$ and switch on $\mathbf E_0$ at $t=0$. Equation (6) can be written as $d\mathbf u/dt=-(\mathbf u-\mathbf u_{\rm dc})/\tau$. The difference from the final mean velocity therefore decays exponentially. The resulting velocity and current are
+At the steady current, the field and the relaxation term balance. At switch-on the electrons have no net drift, so the relaxation term initially vanishes. Each electron experiences the same electric force in either wire, but the larger effective mass in B gives a smaller initial acceleration. Only later, as drift builds up, does the longer relaxation time in B matter.
+
+To follow both effects, start again from $\mathbf u(0)=0$ and switch on $\mathbf E_0$ at $t=0$. Equation (6) can be written as $d\mathbf u/dt=-(\mathbf u-\mathbf u_{\rm dc})/\tau$. The difference from the final mean velocity therefore decays exponentially. The resulting velocity and current are
 
 $$
 \begin{aligned}
@@ -409,7 +419,9 @@ The limit $\tau\to\infty$ is also instructive. At a fixed observation time, Eq. 
 ## 6. AC conductivity: current amplitude and phase lag
 {: id="drude-06" }
 
-So far the field has been constant after switch-on. If it oscillates instead, the electrons must repeatedly change their mean drift direction. The relaxation time $\tau$ then matters in comparison with how quickly the field changes. After the switch-on transient has decayed, the current has a periodic steady response at the same frequency as the field. Here **periodic steady state** means that the waveform repeats from cycle to cycle, not that the instantaneous current is constant.
+If we applied the DC formula at every instant, doubling the field would immediately double the current, and reversing the field would immediately reverse it. Section 5 showed that changing the drift takes time. When the field varies slowly compared with the relaxation time $\tau$, the current can follow almost as if the field were constant. If the field changes appreciably during that time, the current falls behind.
+
+Now drive the wire with a sinusoidal field. After the switch-on transient has decayed, the current oscillates at the same frequency as the field. Here **periodic steady state** means that the waveform repeats from cycle to cycle, not that the instantaneous current is constant.
 
 Write real fields using the convention $\mathbf E(t)=\operatorname{Re}[\mathbf E_\omega e^{-i\omega t}]$, where the complex amplitude $\mathbf E_\omega$ specifies the field strength and phase. Here $\omega$ is angular frequency in radians per second. The symbol $i$ in this subsection is the imaginary unit, not electric current. Insert $\mathbf u_\omega e^{-i\omega t}$ in Eq. (6): the time derivative becomes $-i\omega\mathbf u_\omega$, so
 
@@ -529,7 +541,7 @@ The frequency defined using vacuum permittivity is $\omega_{p0}$; including back
 ## 7. Electron states and energy bands in a crystal
 {: id="drude-07" }
 
-Why did the current in B rise more slowly at first? Section 5 traced the difference to the effective mass. But the electrons in both wires have exactly the same bare mass. What can change?
+In free space, the same electric field would give the electrons in A and B the same acceleration: the electrons have the same charge and the same bare mass. Yet to reproduce the slower initial rise in B we assigned the electrons in that wire a larger effective mass. What does that mass measure inside a crystal?
 
 Even a perfect crystal has a periodic atomic potential. It changes how an electron's velocity responds to a force. To calculate that response, first find the allowed states of the perfect lattice and plot their energies against wavevector. Later we will use the same states to calculate how impurities and lattice vibrations change the current.
 
@@ -575,7 +587,9 @@ Here $u_{\rm demo}$ is prescribed and held fixed to isolate phase multiplication
 
 {% include interactive/article-lab.html id="drude-bloch" %}
 
-The lattice spacing is $a=0.5\,\mathrm{nm}$. Keep the modulation fixed and change $k$. Watch the real and imaginary parts at adjacent sites: the phase changes, but the probability density does not. The second slider sets $u(x)=1-\eta+\eta\cos^8(\pi x/a)$. With $\eta=0$ the product is a plane wave. With $\eta=0.75$ it has the cell profile in Figure 7. To find the energies of actual eigenstates we need a Hamiltonian.
+The lattice spacing is $a=0.5\,\mathrm{nm}$. Keep the modulation fixed and change $k$. Watch the real and imaginary parts at adjacent sites: the phase changes, but the probability density does not. The second slider sets $u(x)=1-\eta+\eta\cos^8(\pi x/a)$. With $\eta=0$ the product is a plane wave. With $\eta=0.75$ it has the cell profile in Figure 7.
+
+The translation rule tells us the relative phase on neighboring sites. It does not give the energy of a state with that phase. For that we need a Hamiltonian.
 
 A concrete **tight-binding** model starts with one localized orbital $\lvert j\rangle$ on each site. These basis orbitals are taken to be orthonormal: each is normalized, and distinct orbitals are mutually orthogonal. The squared magnitude of a site coefficient is then the probability weight on that basis state. The index $j$ labels the sites, and $\epsilon_0$ is the energy assigned to an isolated orbital in this model, not the vacuum permittivity used in Section 1. Let neighboring orbitals exchange probability amplitude through an energy $t_h>0$, called the **hopping parameter**. The diagonal terms assign the orbital energy; the off-diagonal terms mix neighboring orbitals:
 
@@ -700,7 +714,7 @@ $$
 
 These equalities hold within the stated semiclassical approximation, not for a state with an arbitrarily broad wavevector distribution. The indices $i,j$ label Cartesian directions. The first relation gives the packet's group velocity; the second tells how the external force changes crystal momentum. In a periodic potential, $\hbar\mathbf k$ labels the translation phase and is not generally the electron's bare mechanical momentum. Thus the group velocity is not generally $\hbar\mathbf k/m_0$. For an electric field, $U_{\rm ext}=-e\varphi$ and $\mathbf F=-e\mathbf E$. Berry-curvature corrections and magnetic fields are also excluded. [Tong, Secs. 3.2.1-3.2.3][dynamics]
 
-The force changes $\mathbf k(t)$, which changes the group velocity. Its time derivative is the packet-center acceleration in this approximation. Applying the chain rule gives
+For a free electron, equal changes in momentum give equal changes in velocity. In a band the velocity is set by the slope of the energy curve. The force changes $\mathbf k(t)$, so the velocity changes only to the extent that the slope changes along the way. To find the packet-center acceleration, apply the chain rule:
 
 $$
 \begin{aligned}
@@ -772,7 +786,7 @@ $$
 
 At $ka=0$, the band is locally parabolic with positive mass $m_{\rm edge}$. At $ka=\pi/3$, the local mass is twice as large. At $ka=\pi/2$, the group velocity is maximal but its derivative with respect to wavevector vanishes: the inverse curvature mass is zero. Writing the mass itself as infinite at that point is a local shorthand, not a claim that an electron cannot move there. Beyond that inflection point the curvature is negative, so the packet-center acceleration can oppose the external force.
 
-These statements concern a packet at a chosen wavevector. A wire's current adds the contributions of all occupied states, which need not lie at that wavevector. A negative local curvature therefore cannot by itself determine the sign of the conductivity.
+Putting this negative local mass into the Drude formula would seem to give a negative conductivity. That substitution would assign the curvature at one wavevector to every electron in the wire. The acceleration just calculated describes one packet; the current depends on which states are occupied throughout the band.
 
 For $t_h=1\,\mathrm{eV}$ and $a=0.5\,\mathrm{nm}$, $m_{\rm edge}\simeq0.1524m_0$ and the maximum speed is about $1.5193\times10^6\,\mathrm{m/s}$. The calculation must convert hopping energy to joules before combining it with SI $\hbar$.
 
@@ -914,6 +928,8 @@ Imagine preparing this pair of states 1,000 times. The expected counts change fr
 
 {% include interactive/article-lab.html id="drude-occupation" %}
 
+In the two-state example we chose the imbalance by hand. To predict a conductivity, we have to find the imbalance produced by a given field. The field shifts the occupied states in wavevector space, while collisions can transfer electrons between states moving in opposite directions.
+
 Wave packets supply the local velocity law; the kinetic description then follows populations averaged over many carriers, rather than the relative phases of one coherent wavefunction. This semiclassical rate approximation does not retain long-lived phase correlations across that ensemble. It is not an exact replacement for quantum evolution.
 
 For a spatially uniform system, the **Boltzmann transport equation** combines motion of the occupations through $\mathbf k$ space with their redistribution by scattering. Without scattering, an occupation travels with its changing wavevector: over a short time, $f(\mathbf k+\dot{\mathbf k}\,dt,t+dt)=f(\mathbf k,t)$. Taylor expansion gives the advection equation, and adding the scattering-induced change per unit time $C[f]$ yields
@@ -1000,7 +1016,7 @@ If the band is anisotropic or the scattering kernel at a given energy depends on
 ## 11. Transition amplitudes and Fermi's golden rule
 {: id="drude-11" }
 
-The band explains why the current in B starts to rise more slowly. What determines how long it takes to settle? Think of an electron moving to the right. A slight deflection leaves most of its rightward velocity intact. A reversal changes the sign of its contribution to the current. To calculate $\tau$ we need both **how often each transition occurs** and **how much it changes the current**. First, the rate.
+The band explains why the current in B starts to rise more slowly. What determines how long it takes to settle? Think of an electron moving to the right. A slight deflection leaves most of its rightward velocity intact. A reversal changes the sign of its contribution to the current. To calculate $\tau$ we need both **how often each transition occurs** and **how much it changes the current**. A useful starting point is the probability that an electron prepared in one state will be found in another after a short time.
 
 Start with a Hamiltonian $H_0$ whose eigenstates $\lvert a\rangle$ and energies $E_a$ are known; for crystal electrons, the perfect periodic lattice is already included in $H_0$. Let $U$ be a weak, static perturbation, such as an impurity potential, switched on at $t=0$ for the calculation. Define the **matrix element** $M_{ba}=\langle b\lvert U\rvert a\rangle$, an energy that measures how the perturbation couples two states.
 
@@ -1035,7 +1051,9 @@ $$
 
 where $\operatorname{sinc}z=\sin z/z$ and $\operatorname{sinc}0=1$. The superscript on the probability records that it was calculated from the first-order amplitude: the displayed probability is quadratic in the perturbation $U$, not linear. The code name `first_order_probability` uses that same amplitude-based convention.
 
-At equal energies the expression is finite: $P\simeq\lvert M_{ba}\rvert^2t^2/\hbar^2$. A resonant isolated pair therefore does **not** immediately have a constant transition probability per unit time. First-order perturbation theory is only reliable while the resulting transition probabilities are small. [MIT, time-dependent perturbation theory, Sec. 4.3.1][golden]
+In Section 3 the probability of scattering during a short interval was proportional to the length of that interval. For a constant rate, doubling the observation time should therefore double the small transition probability.
+
+At equal energies the expression is finite: $P\simeq\lvert M_{ba}\rvert^2t^2/\hbar^2$. Doubling the time now gives **four times** the probability. The calculation follows just one final state, whereas the scattering probability in Section 3 counts all possible outcomes. First-order perturbation theory is only reliable while the resulting transition probabilities are small. [MIT, time-dependent perturbation theory, Sec. 4.3.1][golden]
 
 The code calls the energy difference $\Delta E$ the **detuning**. Zero detuning means equal initial and final energies; it does not make the coupling or transition probability vanish.
 
@@ -1056,7 +1074,9 @@ assert np.isclose(first_order_probability(0.0, 0.001j, 50e-15), p_resonant)
 print("First-order resonant probability:", p_resonant)
 ```
 
-A **continuum** means that the final energy levels are so closely spaced that a sum over them can be approximated by an energy integral. Its **density of states** counts how many states lie in each energy interval; it does not say which states are occupied. Sum the finite-time probabilities over those states before taking a coarse-grained limit. Here **coarse-graining** keeps the slow change of populations after averaging over rapid phase oscillations; it requires weak coupling and many closely spaced final states. The energy peak becomes narrower as $1/t$, while its integrated area grows proportional to $t$. That gives **Fermi's golden rule**:
+Think of a detector that registers a deflection without resolving the final state. Its signal includes every accessible final direction and energy. We have to add the probabilities for all those distinct outcomes.
+
+A **continuum** means that the final energy levels are so closely spaced that a sum over them can be approximated by an energy integral. Its **density of states** counts how many states lie in each energy interval; it does not say which states are occupied. Here **coarse-graining** keeps the slow change of populations after averaging over rapid phase oscillations; it requires weak coupling and many closely spaced final states. The energy peak becomes narrower as $1/t$, while its integrated area grows proportional to $t$. That gives **Fermi's golden rule**:
 
 $$
 \begin{aligned}
@@ -1229,6 +1249,8 @@ $$
 
 The subscript $q$ in $\tau_q$ means **quantum**, not the momentum-transfer wavevector $\mathbf q$. It denotes the **single-particle or quantum elastic lifetime**, within this weak-disorder approximation. In a memoryless rate description, the inverse total rate sets the mean waiting time for leaving the chosen initial state. It counts angular scattering without asking how much current each event changes. It is not a universal many-body lifetime, an electron-hole recombination time or an energy-cooling time.
 
+In an experiment on a single impurity, a detector can count electrons scattered into a given range of directions. Dividing the count per unit time by the incident particle flux per unit area gives a quantity with units of area. How does this measurement relate to the matrix element used in the golden rule?
+
 The same impurity can also be characterized by the directions and flux of its outgoing wave. This gives a **scattering amplitude** with a different meaning from the time-dependent coefficient above. Far from a localized three-dimensional scatterer, a stationary wave with incident direction $z$ has the form below. The first term is the incident plane wave; the second is an outgoing spherical wave, spreading over an area that grows as the square of the distance. Here $r$ is distance from the scatterer and $k>0$ is the magnitude of the incident wavevector. The polar angle $\theta$ is measured from the incident direction, and $\phi$ is the azimuthal angle around it.
 
 The incoming amplitude is set to one to compare outgoing flux with incident flux. Unlike the box-normalized states in Eq. (32), this stationary scattering state is not normalized to total probability one over all space. The **first Born approximation** uses the unperturbed incident wave to calculate scattering to first order in the potential, giving the second line:
@@ -1345,7 +1367,7 @@ $$
 \tag{41}
 $$
 
-Forward-dominated scattering therefore gives $\tau_{\rm tr}\gg\tau_q$. But “the transport time is always longer” is false. In a memoryless two-direction model with reversal rate $r$ in each direction,
+Forward-dominated scattering gives $\tau_{\rm tr}\gg\tau_q$ because many small turns can be needed to erase the initial drift. Now consider a collision that reverses the velocity. It removes the original forward contribution and adds an equally large backward one. In a memoryless two-direction model with reversal rate $r$ in each direction,
 
 $$
 \begin{aligned}
@@ -1619,7 +1641,9 @@ $$
 
 Absorption removes one phonon and increases electron energy. Emission adds one phonon and decreases electron energy; the extra one permits spontaneous emission. These are unblocked transition-rate coefficients. Electron occupation and Pauli factors enter the gain-loss collision equation. Crystal momentum transfers can require reciprocal-lattice vectors in more general processes; this small-wavevector intraband example keeps only the displayed normal processes.
 
-The momentum change in Eq. (54) also restricts which phonon wavevectors can participate. For a parabolic band, expand $\lvert\mathbf k\pm\mathbf q\rvert^2=k^2+q^2\pm2kq\cos\alpha$, where $\alpha$ is the angle between the initial electron wavevector and the phonon wavevector. Equating the energy gained or lost to $\hbar v_sq$, with electron speed $v=\hbar k/m^{\ast}$, gives
+A first check for emission is whether the electron can supply the phonon energy and still end up in the band. That check fixes the allowed final speed. The phonon also carries a specified crystal momentum, so the final electron wavevector must have the right length **and** differ from the initial wavevector by the amount specified in Eq. (54).
+
+For a parabolic band, expand $\lvert\mathbf k\pm\mathbf q\rvert^2=k^2+q^2\pm2kq\cos\alpha$, where $\alpha$ is the angle between the initial electron wavevector and the phonon wavevector. Equating the energy gained or lost to $\hbar v_sq$, with electron speed $v=\hbar k/m^{\ast}$, gives
 
 $$
 \begin{aligned}
@@ -1713,7 +1737,7 @@ For a computational route, [EPW][epw] provides electron-phonon interpolation and
 ## 18. Energy averaging of transport times for mobility
 {: id="drude-18" }
 
-The impurity and acoustic calculations have so far selected a single electron energy. A gas contains carriers at many energies, and those carriers can have different speeds and transport times. If $\tau_{\rm tr}$ depends on energy, which value belongs in $\mu=e\tau/m^{\ast}$?
+The impurity and acoustic calculations have so far selected a single electron energy. A gas contains carriers at many energies, and those carriers can have different speeds and transport times. An obvious first estimate would give every electron equal weight and average their transport times. That would tell us the average time for a randomly chosen carrier. For mobility we want the current, and carriers at different energies need not contribute equally to it. If $\tau_{\rm tr}$ depends on energy, which value belongs in $\mu=e\tau/m^{\ast}$?
 
 The velocity enters the current response twice: the field-induced occupation change is proportional to velocity, and each changed occupation contributes its velocity to the current. The DOS counts how many states receive this weight.
 
@@ -1827,7 +1851,9 @@ The band mass and transport time are also not independent material knobs. Changi
 ## 19. A periodic bulk density mode: decay and oscillation
 {: id="drude-19" }
 
-The uniform wire used a prescribed boundary voltage and no density accumulation. Now imagine a slight excess of electrons next to a slight deficit, with initially zero drift. Their electric field starts moving electrons, which changes the density pattern and hence the field itself. A prescribed field is no longer enough: continuity, Poisson and the momentum equation must evolve together.
+With a uniform wire and fixed voltage, the field was known before we calculated the current. A different experiment brings the charge-balance argument of Section 1 back into play. If more electrons enter a short segment than leave it, the excess negative charge changes the field driving the next electrons.
+
+Now imagine a slight excess of electrons next to a slight deficit, with initially zero drift. Their electric field starts moving electrons, which changes the density pattern and hence the field itself. A prescribed field is no longer enough: continuity, Poisson and the momentum equation must evolve together.
 
 To isolate bulk redistribution without contacts, repeat the pattern periodically. Take a three-dimensional bulk electron fluid whose density, field and drift vary only along $x$, with a periodic cell in that direction. The drift velocity, electric field and current below are the components along this direction. The number density $n_0=N_D$ is still per volume. This is not a strictly one-dimensional wire, whose Coulomb field and plasma dispersion would require its actual transverse geometry. Keep $m^{\ast},\tau,\varepsilon$ constant, with no applied voltage and a small density perturbation $\delta n$. Linearize in the perturbation and drift velocity:
 
@@ -1869,7 +1895,7 @@ $$
 
 Differentiate the last line with respect to $x$: it exactly cancels $\partial_t\rho=-e\dot{\mathcal A}\cos qx$. The density is redistributed, not destroyed. A periodic cosine has zero spatial mean, so the total number stays fixed even while its amplitude decays.
 
-Initially choose $\mathcal A(0)\ne0$ but $\dot{\mathcal A}(0)=0$. There is already an electric field, yet $J(0)=0$. That is possible because Drude contains inertia; the instantaneous steady-state rule $J=\sigma_0E$ does not apply at that instant.
+Initially choose $\mathcal A(0)\ne0$ but $\dot{\mathcal A}(0)=0$. If we used the DC conductivity law here, we would predict a current as soon as the density imbalance creates a field. But the initial drift is zero, so $J(0)=0$. That is possible because Drude contains inertia; the instantaneous steady-state rule $J=\sigma_0E$ does not apply at that instant.
 
 The outcome depends on whether momentum is lost before the electrons can overshoot the uniform-density state. Comparing the momentum-relaxation time with the restoring-motion timescale makes this competition explicit. Define dimensionless time $s=t/\tau$, dimensionless frequency ratio $\Omega=\omega_p\tau$ and normalized density amplitude $a(s)=\mathcal A(t)/\mathcal A(0)$. Then
 

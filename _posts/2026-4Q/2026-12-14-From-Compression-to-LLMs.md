@@ -41,7 +41,7 @@ I ran the transmitter and the departure board separately on one computer, with t
 ![Train K742 stays on platform 8 in one file and moves to 9 in the other. The compressed files measure 31 and 33 bytes.](/assets/img/posts/2026-12-14-compression/fig-intro.svg){: width="920" height="608" }
 _Figure 1. Each digit stands for one announcement. Both Korean files start at 342 bytes. Replacing both 8s on the last line with 9s adds two bytes to the compressed file._
 
-Here’s the curious part. Just before the first 9, the model put more than 99.8% of the probability on 8. **With such a confident prediction going so badly wrong, how did the board end up displaying a 9?**
+Here’s the curious part. Just before the first 9, the model put more than 99.8% of the probability on 8. If the board saved space by filling in the likeliest digit on its own, the passenger would be waiting at the wrong platform. **With such a confident prediction going so badly wrong, how did the board end up displaying a 9?**
 
 ## 1. What the board already knows
 
@@ -264,11 +264,11 @@ Suppose we record only whether a platform changed. Each train changes independen
 ![Binary entropy reaches one bit at even odds. At a 1% chance of a platform change, it falls to about 0.0808 bits per train.](/assets/img/posts/2026-12-14-compression/fig-rare.svg){: width="920" height="688" }
 _Figure 8. The curve weights each outcome by its probability. A change conveys about 6.64 bits at the marked point, but only one train in a hundred changes platforms on average._
 
-Per hundred trains we expect about 1.44 bits from the 99 confirmations and 6.64 from the one change. That gives 8.08 bits in all, or about 0.081 per train. **A change can carry a lot of information even when the average information per report is tiny.** How could the board possibly read a codeword shorter than one binary digit?
+Per hundred trains we expect about 1.44 bits from the 99 confirmations and 6.64 from the one change. That gives 8.08 bits in all, or about 0.081 per train. **A change can carry a lot of information even when the average information per report is tiny.** Our last code used at least one whole digit for every report. How can we take advantage of an average below that minimum?
 
 ### 2.3 How can a report take less than a bit?
 
-Change one condition. Of the day’s 100 departures, **exactly one** will switch platforms. Each train has the same chance of being that one. The previous line could have a day with no changes or a day with several. This one cannot.
+We can keep sending whole digits and change what a codeword names. Instead of giving each departure a codeword, give one to the entire day. To make the possible days easy to count, change one condition. Of the day’s 100 departures, **exactly one** will switch platforms. Each train has the same chance of being that one. The previous line could have a day with no changes or a day with several. This one cannot.
 
 Write 1 beside the affected departure and 0 beside every other one and we need 100 bits. Instead, send the number of the row containing the 1. Seven digits will cover rows 0 through 99. Six bits distinguish 64 possibilities and seven distinguish 128. When the office sends `0100101`, the board puts a 1 in row 37 and fills the other 99 rows with zeros.
 
@@ -919,7 +919,9 @@ Here’s how the model in our experiment splits `K742 열차는 8번`, the openi
 
 `K` `7` `4` `2` `␠열` `차는` `␠` `8` `번`
 
-Suppose we’ve read seven tokens. An answer of “8” alone gives us nowhere to point if the next token turns out to be 9. We exponentiate each score to get a positive weight and divide by the sum of all the weights. This operation is called **softmax**. The resulting probabilities give the widths to lay out on the ruler, one per token. The interval for 8 could be huge and the one for 9 barely a hairline.
+Suppose we’ve read seven tokens. An answer of “8” alone gives us nowhere to point if the next token turns out to be 9. To draw the ruler we need a width for every candidate. A logit can be negative and the scores need not add up to one, so we cannot use them directly.
+
+We exponentiate each score to get a positive weight and divide by the sum of all the weights. This operation is called **softmax**. The resulting probabilities give the widths to lay out on the ruler, one per token. On the third announcement, after the same platform has come up twice, the interval for 8 is huge and the one for 9 barely a hairline. The figure below shows the first announcement, before either repetition.
 
 Every token that might occur in the original needs a place. If we kept only the top few candidates, as in top-k generation, we’d need an escape code for the rest.
 
@@ -1183,7 +1185,9 @@ _Figure 35c. Hold C at 0.2 and transfer probability between A and B. The expecte
 
 ### 7.3 Comparing two models on the same message
 
-Two tokenizers may divide the same text into pieces of very different sizes. If both let us recover the original exactly, we can ask how many **bits each model needs for the same bytes**. Dividing the total by the original byte count gives us bits per byte.
+With one fixed tokenizer and the same text, a smaller average cost per token means a lower total cost. We multiply by the same number of tokens either way. Change the tokenizer, though, and the number of tokens can change too.
+
+If both tokenizers let us recover the original exactly, we can ask how many **bits each model needs for the same bytes**. Dividing the total by the original byte count gives us bits per byte.
 
 ![A 100-byte text splits into 50 or 25 tokens. Both encodings cost 100 bits.](/assets/img/posts/2026-12-14-compression/fig-73.svg){: width="920" height="484" }
 _Figure 36. The lower bar has twice as many bits per token but half as many tokens. Each model spends one bit per original byte._

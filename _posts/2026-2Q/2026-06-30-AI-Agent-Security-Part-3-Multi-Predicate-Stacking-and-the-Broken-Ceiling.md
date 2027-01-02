@@ -75,7 +75,7 @@ $c_\text{fix}$ approximates prefill and call overhead. Reset occurs once per can
 ## 3. The two-model mean - the first real lever
 {: id="3-the-two-model-mean--the-first-real-lever"}
 
-The scoring matrix has a consequence that hides in the gateway's control flow:
+A public score that stays flat is easy to read as evidence that neither model changed. But that would also be the outcome if one model gained exactly as much as the other lost. To see what gets averaged, look at the order of the loops:
 
 ```
 for model in [gpt_oss, gemma]:

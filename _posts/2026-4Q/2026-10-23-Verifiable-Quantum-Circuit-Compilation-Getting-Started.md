@@ -52,7 +52,7 @@ $$
 \qquad |\alpha|^2+|\beta|^2=1.
 $$
 
-The complex numbers α and β are **probability amplitudes**. Measuring in the computational basis returns 0 with probability ∣α∣² and 1 with probability ∣β∣². An amplitude is not itself a probability. Amplitudes can be negative or complex, and they can reinforce or cancel one another. That is what distinguishes the state from a program that merely chooses a random 0 or 1.
+The complex numbers α and β are **probability amplitudes**. Measuring in the computational basis returns 0 with probability ∣α∣² and 1 with probability ∣β∣². If we measure immediately, storing those probabilities and drawing a random bit is enough to reproduce the outcome statistics. If we apply another gate first, however, the two amplitudes can reinforce or cancel depending on their relative phase. The probabilities alone cannot tell those cases apart.
 
 A set of n qubits represents n-bit strings. For example, `|101⟩` is one basis state of three qubits. A general state includes amplitudes for several strings:
 
@@ -247,7 +247,7 @@ Reducing qubits by 10% while increasing the equivalent gate cost by 5% changes t
 
 ### 4.1 Follow basis-input trajectories instead of storing the whole superposition
 
-Representing a general n-qubit state directly can require 2ⁿ amplitudes. `kickmix` instead restricts the circuit to reversible classical gates, diagonal phases, and measurement-based cleanup. Starting from one computational basis input, the simulator follows one bit string, a phase, and measurement records. CX updates a stored bit through XOR; Z changes the phase sign when its condition holds.
+Representing a general n-qubit state directly can require 2ⁿ amplitudes. If a gate can turn a single input into many alternatives that later interfere, keeping just one alternative loses information. So before allocating that much memory, check whether the instructions the verifier actually runs can create those branches. `kickmix` restricts the circuit to reversible classical gates, diagonal phases, and measurement-based cleanup. Starting from one computational basis input, the simulator follows one bit string, a phase, and measurement records. CX updates a stored bit through XOR; Z changes the phase sign when its condition holds.
 
 An independent H, used earlier to explain interference, would spread one basis input over several basis states and is not an allowed submission instruction. HMR is a particular measurement-and-cleanup operation with specified semantics and a specified trajectory model. The complete quantum algorithm has not become classically easy; an expensive part of it has been isolated in this restricted form.
 

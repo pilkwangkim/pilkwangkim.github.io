@@ -70,7 +70,9 @@ We could try everything. There are $n$ choices for the first row, $n-1$ for the 
 
 ### Would sorting all the offers work?
 
-Here's a second set of quotes. A and B both want person 2. Which job should person 2 take?
+In the three-way exchange, the cheapest quotes happened to come from different people for different jobs. Sorting the quotes and accepting those three would have solved the problem at once. Now put two of the cheapest offers in the same column.
+
+Here’s a second set of quotes. Person 2 made the lowest offer for both A and B. Which job should person 2 take?
 
 | Job | 1 | 2 | 3 |
 |:--|--:|--:|--:|
@@ -133,7 +135,7 @@ This little argument has two very different halves. A valid plan says **we can d
 
 ### Turn a fact about a whole plan into a test on one square
 
-Subtract the same number from every entry of a row. Every complete plan gets exactly that discount, so their ranking stays the same. A column works too. Let $u_i$ be the amount we subtract from row $i$ and $v_j$ the amount we subtract from column $j$. These numbers are called **potentials**. A negative discount just adds a charge. If we want the total discount to be a lower bound, one easy way is to make sure no entry goes below zero:
+Subtract the same number from every entry of a row. Every complete plan gets exactly that discount, so their ranking stays the same. A column works too. Let $u_i$ be the amount we subtract from row $i$ and $v_j$ the amount we subtract from column $j$. These numbers are called **potentials**. A negative discount just adds a charge. A complete plan selects exactly one square in each row and each column, so it gets every discount exactly once. If the cost left in each square is nonnegative, so is the sum left in any plan. Its original cost must therefore be at least the sum of the potentials. To establish this lower bound, we need only check each square:
 
 $$
 u_i+v_j\le C_{ij}.
@@ -184,6 +186,8 @@ Start over with the row minima. This time we'll build the matching from scratch,
 Instead of crossing out column 2, ask who could give it up. From B follow an unused zero to 2, then follow the existing assignment **backward** to A. If A had another zero, we could move A and give B to 2. But A has none. The search stops at $B\to2\to A$.
 
 Keep the rows we reached in a set $S=\lbrace B,A\rbrace$ and the occupied columns we reached in $T=\lbrace 2\rbrace$. The paths by which we first reach these points form a **search tree**. A new zero in either row, in column 1 or 3, would let us continue.
+
+The unassigned job is B. If we could reduce the slack of its next cheapest offer to zero, person 1 could take B while person 2 kept A. Raising B's row potential would do the subtraction we want.
 
 Why not increase just B's potential? B-2 already has zero slack. Subtracting anything more would make it negative. We can compensate by decreasing the potential of column 2 by the same amount. But now A-2 has positive slack. Increase A's potential as well and **both zeros survive**.
 
@@ -318,7 +322,7 @@ A potential update can improve the bound without adding a pair. An augmenting pa
 
 ## 5. How to avoid scanning the whole table again
 
-Scanning the entire table after each step would waste work. For each unreached column $j$, keep just the smallest slack seen so far and the row that supplied it:
+When A joins B, there are more ways to reach each unused column. We could scan both rows for the cheapest way in. If another row joins, we would scan those same rows yet again. Once we know the smallest slack in a column, adding another row means comparing just its slack against that minimum. For each unreached column $j$, keep just the smallest slack seen so far and the row that supplied it:
 
 $$
 b_j=\min_{i\in S}r_{ij}.

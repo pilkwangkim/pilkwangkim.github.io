@@ -269,8 +269,8 @@ The measurement pointed at local validation, and the method became clause C13: u
 
 ### 3.1 Separating Pipeline and Population Differences
 
-The stage-removal comparison was larger on Public than locally: v79 minus v81 was $$+0.032$$, while the comparator replay's verifier package gained approximately $$0.6067-0.6005=+0.0062$$ (arithmetic from rounded scores). This raised a testable question before attributing the difference to the hidden population: was local validation measuring the submitted pipeline?
-Unlike the hidden population, the two local pipelines could be compared directly on the labeled movies.
+The stage-removal comparison was larger on Public than locally: v79 minus v81 was $$+0.032$$, while the comparator replay's verifier package gained approximately $$0.6067-0.6005=+0.0062$$ (arithmetic from rounded scores). A change in the mix of movies could do that: a verifier has more opportunities to help when there are more recoverable divisions. But this explanation assumes that the verifier operates on comparable graphs. What happens if we hold the movies fixed and change only the pipeline that builds those graphs?
+The hidden movies were unavailable. The labeled movies let us compare the two pipelines directly.
 
 The verifiers and rankers discussed here are fitted on candidate tables built by running a pipeline over the training movies; call a pipeline's set of candidate graphs its *universe*.
 The failure mode is a selector $$\phi^{*}$$ tuned on candidates $$\mathcal{C}(\mathcal{U}_{\mathrm{fit}})$$ from the pipeline local validation replays, and shipped to act on $$\mathcal{C}(\mathcal{U}_{\mathrm{run}})$$ from the pipeline the notebook runs, with $$\mathcal{U}_{\mathrm{fit}} \ne \mathcal{U}_{\mathrm{run}}$$.

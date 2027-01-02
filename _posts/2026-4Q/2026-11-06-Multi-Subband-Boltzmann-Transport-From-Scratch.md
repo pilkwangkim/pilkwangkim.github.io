@@ -24,13 +24,17 @@ image:
 
 [Read in Korean]({{ site.baseurl }}/posts/Multi-Subband-Boltzmann-Transport-From-Scratch-KR/) / [Python reference]({{ site.baseurl }}/assets/code/multi-subband-bte.py) / [Executable notebook]({{ site.baseurl }}/assets/notebooks/multi-subband-bte-en.ipynb)
 
-Connect a wire to two contacts. Keep the wire's potential fixed. At first, just as many electrons cross a given section each second to the right as to the left. Now increase the supply of right-moving electrons from the left contact, leaving the right contact alone. **The allowed energies in the wire have not changed, but a net current can now flow.**
+Imagine counting electrons as they cross a section of a wire. If just as many pass to the right each second as to the left, the net current is zero. Now let the left contact supply more right-moving electrons while the right contact supplies as many as before. Keep the potential inside the wire fixed. A current can flow even though the energies available to the electrons have not changed.
 
-An energy spectrum tells us which states exist. What it does not tell us is the **occupation** of each state. Electrons entering or leaving a region change the local occupations. A collision can also reverse an electron's direction, changing which state it occupies without changing the number of electrons in the region. The **Boltzmann transport equation (BTE)** accounts for both effects.
+The energy spectrum tells us which energies are allowed, but not how likely each state is to contain an electron. That probability for a state of a given spin is its **occupation**. Unequal inflow and outflow in a given state change its local occupation. A collision can also reverse an electron's direction, changing which state it occupies without changing the number of electrons in the region. The **Boltzmann transport equation (BTE)** accounts for both effects.
 
-In a narrow wire, motion across the wire is quantized. The transverse quantum states supply a discrete mode label, while motion along the wire can often still be described by a position and a wavevector. Applying Boltzmann kinetics to those states gives the **multi-subband Boltzmann transport equation (MS-BTE)**. It is a confined-system formulation within the Boltzmann framework, not a separate theory that replaces BTE. [Noei et al., Sec. 2][noei]
+In a wide sample we often describe an electron by its position and wavevector in three dimensions. A very thin wire suggests a different way to keep track of motion across its cross section. Think of the particle in a box: the wavefunction must fit between the walls. Each allowed standing-wave pattern across the wire is a **transverse mode**. The electron can still travel along the wire. The range of energies it can have as it travels in one mode is a **subband**.
 
-There are two different questions: **which physical information must be retained, and how can the resulting equations be solved affordably?** A change of basis, a physical approximation, and a numerical truncation answer different parts of those questions. Keeping them separate explains both the usefulness and the limits of MS-BTE.
+In a uniform wire we can solve for these patterns once and use them at every cross section. Fitting more half wavelengths into the same width takes a shorter wavelength and hence more kinetic energy. If most electrons from the contacts have too little energy to reach the higher modes, we may only need the first few.
+
+For example, keeping two modes means storing just two occupations for each choice of longitudinal position, longitudinal wavevector and spin. Applying the BTE to these subband occupations gives the **multi-subband Boltzmann transport equation (MS-BTE)**. [Noei et al., Sec. 2][noei]
+
+Even within a single mode, more electrons can travel to the right than to the left. To see how that imbalance develops, let us first follow the motion along the wire.
 
 ## 1. BTE balances motion and collisions
 
@@ -148,6 +152,8 @@ In free-flight mode, change the time and follow the peak. In relaxation mode, co
 
 ## 3. Why a direct BTE calculation can become expensive
 
+Following one peak along a line took only one position coordinate. In a bulk sample, two electrons at the same point can be moving in different directions and at different speeds. A solver that tabulates occupations needs a separate entry for each wavevector **at each position**. This is why the counts multiply.
+
 For a three-dimensional bulk model, the distribution is $f_b(\mathbf r,\mathbf k,t)$: three position coordinates, three wavevector coordinates, time, and a discrete band label $b$. A **band** labels a distinct branch of the material's allowed energy-momentum relation. These are six phase-space variables, plus time, for a **one-particle distribution**, not the $3N$ positions of every electron. For one band, the corresponding equation has the structure
 
 $$
@@ -169,7 +175,9 @@ $$
 
 Putting 100 points on each axis gives $10^{12}$ values, or $8\,\mathrm{TB}$ in float64 storage alone, using decimal units. Boundary data, collision coefficients, linear systems, and electrostatics need additional memory and work. This is an illustrative direct-grid count, not a claim that every BTE solver allocates that grid: sampling, symmetry, adaptive resolution, and angular expansions can avoid it. A local collision operator also need not couple every spatial grid point to every other point. [Rupp et al.][bulk]
 
-For a narrow wire, a different state description may be much more efficient. If a few transverse quantum modes contain the transport-relevant states, replace transverse phase-space resolution by their mode labels. A population model then stores approximately $N_xN_kN_s$ occupations. For $N_x=N_k=100$ and $N_s=10$, that is $10^5$ values, or $0.8\,\mathrm{MB}$:
+To see where the storage goes, fix the position along the wire and the longitudinal wavevector. The direct grid still has four axes left: two transverse positions and two transverse wavevector components. At 100 points per axis, that is 100 million entries for just this one choice along the wire.
+
+Now suppose confinement lets us use a model that tracks only the occupations of ten transverse modes. At that same position and longitudinal wavevector, we now store ten numbers. For $N_s$ retained modes, $N_x$ positions and $N_k$ longitudinal wavevectors per mode, the count becomes $N_xN_kN_s$. With $N_x=N_k=100$ and $N_s=10$ we get $10^5$ values, or $0.8\,\mathrm{MB}$:
 
 ```python
 full_values = 100**6
@@ -178,12 +186,14 @@ print(f"Direct tensor-grid storage: {8 * full_values / 1e12:.1f} TB")
 print(f"Ten-mode occupation storage: {8 * subband_values / 1e6:.1f} MB")
 ```
 
-This count compares **representations**, not equal-accuracy simulations or measured speedups. The smaller occupation array is useful when a longitudinal semiclassical description and a population approximation are physically appropriate, and a limited set of transverse modes gives converged density and current. A complete all-mode quantum expansion retains information but does not by itself guarantee a smaller problem.
+The two arrays store different information. This is **not a speedup measured for the same physical problem**. The smaller array assumes that occupations suffice and that ten modes are enough. Why might a real wire need so few? The answer starts with what the walls do to an electron wave.
 
 ## 4. A transverse energy level becomes a subband
 {: id="1-a-transverse-energy-level-becomes-a-subband" }
 
-A bulk semiclassical BTE with continuous transverse momenta and classical wall reflections does not create quantum confinement just because its grid is refined. Classical reflection reverses a velocity component; it does not impose the standing-wave boundary condition of the Schrödinger equation. To capture confinement, the **states and their energies** must already contain that quantum physics.
+A familiar way to model a wall is to reverse the velocity perpendicular to it, like a ball bouncing off a surface. That confines the particle to the wire, but still allows a continuous range of transverse speeds. Using more grid points only resolves that range more finely.
+
+An electron wave has to satisfy the boundary conditions at **both** walls. In a hard-wall box, a whole number of half wavelengths must fit across the width. Each pattern therefore has its own minimum energy. We need those energies to decide which modes an injected electron can travel in.
 
 Take a rectangular wire connected to two large electron reservoirs. The transport direction is $x$, the transverse coordinates are $y,z$, and the contact separation is $L$. In the numerical transport example, its cross-section and prescribed potential energy are constant along $x$. The electrons do not change that potential; their occupations can still vary because of contact injection and scattering.
 
@@ -270,6 +280,8 @@ print(np.round(1000 * edges, 2), "meV")
 assert np.isclose(edge_eV(1, 1, 20, 16), edges[0] / 4)
 ```
 
+At 130 meV the first two edges are below the electron energy, but the third, at 143.5 meV, is above it. The third mode would require negative longitudinal kinetic energy. Only two modes can carry propagating electrons at this energy, even if we used thousands of points to calculate their cross-sectional shapes. This is the two-mode example from the opening, for **one energy**. A contact supplies a range of energies, so the count for the whole current may be larger.
+
 Doubling **both** transverse dimensions divides every confinement energy by four. Doubling only $W$ reduces the $y$ contribution, not the $z$ contribution.
 
 <figure class="msbte-figure">
@@ -286,11 +298,13 @@ Keep Mode 1 selected and narrow the wire from 10 to 6 nm. The energy, position a
 
 ## 5. From quantum modes to MS-BTE: three different operations
 
-Constructing a confined-system BTE starts by choosing states from the quantum Hamiltonian, then deciding which information about those states the transport model retains. It is not an exact rewriting of a bulk classical distribution with different variable names.
+Only two modes can carry electrons along this wire at 130 meV. Does switching from a grid to a mode basis therefore reduce the number of unknowns to two? It depends on what we want to calculate. Representing an arbitrary wave across the wire is a different problem from finding the current at one energy.
 
 ### A complete basis change retains the quantum state
 
-The same vector can have different components in two orthonormal bases. The same idea works for the transverse wavefunction. At each $x$, let $\phi_n(x;y,z)$ form a **complete** orthonormal basis of the transverse problem. A wavefunction $\Psi(x,y,z,t)$ can be expanded as
+Suppose we represent a wave on a cross section by 100 independent complex amplitudes. A complete basis of transverse modes for that discretization has 100 members. Specifying a general wave still takes 100 complex coefficients. What changes is that, for a particular wave, nearly all its weight might now be in the first two coefficients.
+
+At each $x$, let $\phi_n(x;y,z)$ form a **complete** orthonormal basis of the transverse problem. A wavefunction $\Psi(x,y,z,t)$ can be expanded as
 
 $$
 \Psi=\sum_{n=1}^{\infty}\chi_n(x,t)\phi_n(x;y,z).
@@ -302,6 +316,8 @@ The functions $\chi_n$ retain the longitudinal quantum amplitudes, including the
 Symmetry can simplify the transverse eigenproblem, but an asymmetric or irregular cross-section still has transverse eigenstates. What makes a small-mode description promising is strong confinement and a limited energy range, not symmetry alone. A partial semiclassical limit can leave transverse motion quantum mechanical while making longitudinal motion kinetic; a rigorous collisionless derivation of this type is given by [Ben Abdallah and Méhats][limit]. It does not, by itself, derive every scattering approximation used in a device model.
 
 ### Keeping populations but dropping coherence is a physical approximation
+
+For the current, we want to know how many electrons occupy each mode. That makes it tempting to square each amplitude and keep just the probabilities. But if two components later mix, changing their relative phase can change how they interfere without changing either probability. A matrix lets us see exactly what would be lost.
 
 For a three-state, **one-electron** example, write the normalized amplitude vector $c$. Its **density matrix** is $\rho=cc^\dagger$: the diagonal entries are occupation probabilities in the chosen basis, and off-diagonal entries retain relative-phase information between different states. The dagger denotes complex-conjugate transpose. A basis change described by a unitary matrix $U$, with $U^\dagger U=I$, gives
 
@@ -566,7 +582,9 @@ f_n(L,k<0)&=f_R(E_n(L,k)).
 \tag{21}
 $$
 
-The outgoing halves are **unknowns determined by transport**, not additional equilibrium boundary values. Fixing both directions at both ends generally overconstrains a transport problem and overwrites information about backscattering. Incoming thermal-bath boundary conditions are used explicitly by [Noei et al.][noei].
+Trace a right-moving electron back to where it entered a uniform, collisionless wire with no reflecting barrier. At the right end it has just crossed the device from the left. Forcing it to have the right reservoir's occupation there would erase precisely the difference that drives the current. With scattering, some electrons turn back, so we have to solve for the outgoing occupations to find out how many make it across.
+
+The outgoing halves are **unknowns determined by transport**, not additional equilibrium boundary values. Incoming thermal-bath boundary conditions are used explicitly by [Noei et al.][noei].
 
 For a uniform, collisionless wire with no reflecting barrier, each incoming occupation stays constant along its trajectory:
 
@@ -608,7 +626,7 @@ Return to the $10\times8\,\mathrm{nm}^2$ wire. At $130\,\mathrm{meV}$ there is e
 
 Choose **Equal reservoirs**, keeping the probe at 130 meV. Right and left movers both remain present but contribute equally and oppositely. Now reset and **Reverse the contacts**. Which curve supplies the electrons moving to the right? It is still the left reservoir's curve, now the lower of the two.
 
-These values describe incoming occupations at **one energy**, not a current in amperes. Even at that energy the two modes have different speeds. Does the faster one carry more current? We first need to count how many states each mode has in the same energy interval.
+For equal numbers of right movers per unit length, a mode with twice the speed would send twice as many electrons through a cross section each second. That makes the faster mode look like the obvious candidate to carry more current. But the contacts have specified the same **occupation per state** for the two modes, not the same number of electrons. To compare the currents near 130 meV we still have to count the states in the same small energy interval.
 
 <span id="5-the-boltzmann-equation-follows-occupation-along-a-trajectory"></span>
 
@@ -629,7 +647,9 @@ Thus a spatially changing equilibrium occupation is not by itself a current sour
 ## 9. Scattering is gain minus loss, not disappearance
 {: id="6-scattering-is-gain-minus-loss-not-disappearance" }
 
-A collision changes an electron's state. It need not remove the electron from the wire. An **intra-subband** collision keeps $n$ unchanged; an **inter-subband** collision changes it. Either may change the direction of motion.
+Without reflections or collisions, every electron leaving at the right came from the left contact. Now let an electron reverse direction once. It can return to the left contact without ever reaching the right. A right-moving state has lost an electron and a left-moving state has gained one.
+
+An **intra-subband** collision keeps $n$ unchanged; an **inter-subband** collision changes it. Either may change the direction of motion.
 
 To write an unambiguous counting equation, first use discrete, box-normalized states $a=(n,k_j)$ for one spin. The position and time labels are suppressed in this local collision calculation. Let $W_{a\to b}$ be the **unblocked transition-rate coefficient** to a particular final state $b$. Over a sufficiently short $dt$, the transition probability before checking final-state occupation is approximately $W_{a\to b}dt$. A rate has units $\mathrm{s}^{-1}$ and need not be less than one. Denote the mean number of transitions per unit time from $a$ to $b$ by $G_{a\to b}$. The change at $a$ is total gain minus total loss:
 
@@ -678,6 +698,10 @@ If the perturbation is constant across the cross-section, $V(x,y,z)=V(x)$, ortho
 For scattering by a lattice vibration, a **phonon** carries energy $\hbar\omega$. Absorption gives $E_b=E_a+\hbar\omega$; emission gives $E_b=E_a-\hbar\omega$. The corresponding rates also contain phonon occupation factors. The lattice can act as a **thermal bath**, a large environment maintained at a temperature while exchanging energy with the electrons. The electron's energy need not be conserved, although the combined electron-plus-bath energy is. Contact reservoirs set incoming electron occupations; a phonon bath sets absorption and emission rates. They play different roles. A full material model distinguishes these mechanisms rather than assigning every event the same rate.
 
 ### Why equilibrium is a stronger check than zero current
+
+Equal reservoirs in the example in Section 8 gave zero current. It is tempting to run that test in reverse and take a zero reading as evidence of equilibrium. Imagine instead that at each energy the right and left movers are equally populated, but a group of high-energy states is full and lower ones are empty. The two directions cancel. If the electrons can release energy to the lattice and fall into the empty states, the occupations will nevertheless change.
+
+Zero current tests a balance of **directions**. For the thermal transitions considered here we can check a different balance: do just as many electrons go from state $a$ to $b$ as return from $b$ to $a$?
 
 The Fermi function satisfies $f_a/(1-f_a)=\exp[-(E_a-\mu)/(k_BT)]$. For an allowed pair with nonzero forward and reverse rates, pairwise cancellation in Eq. (24) therefore follows when
 
@@ -740,6 +764,8 @@ Purely elastic scattering redistributes direction and subband at fixed total ene
 ## 11. Elastic scattering conserves total energy, not necessarily longitudinal kinetic energy
 {: id="8-elastic-inter-subband-scattering-changes-longitudinal-kinetic-energy" }
 
+In one parabolic subband there are only two directions at a given energy. An elastic collision can reverse the electron's velocity, but the speed stays the same. It is natural to expect the same result when the electron changes subband. Now, however, some of the total energy may be needed to reach a higher transverse level. How much is left for motion along the wire?
+
 For a fixed total energy $E$, an open subband has
 
 $$
@@ -764,6 +790,8 @@ Take $E=130\,\mathrm{meV}$ in the $10\times8\,\mathrm{nm}^2$ wire. The first two
 </figure>
 
 ### The one-dimensional density of states
+
+Think of the equally spaced wavevectors used to count states in Section 7. Where the dispersion curve is steep, a small energy interval spans only a short range of wavevectors. Where it is flat, the same interval contains many more states. The slope is proportional to velocity, so this is exactly the distinction we need for the two speeds in Section 8.
 
 At fixed $x$, write $f_{n,s}(x,E)=f_n(x,k_{n,s}(E))$. This changes the label used for the same occupation; it does not introduce a new distribution normalized over energy. For either direction, $\lvert dE/dk\rvert=\hbar v_n$, hence $\lvert dk/dE\rvert=1/(\hbar v_n)$. The mean number of electrons per unit length in a narrow energy interval is therefore
 
@@ -800,7 +828,9 @@ This answers the question from Section 8. With the same incoming occupations in 
 
 An elastic, uniform wire can be solved independently at each total energy. A **branch** here means one subband together with one direction of motion. At $130\,\mathrm{meV}$, the four open branches are ordered as $a=(1,+),(1,-),(2,+),(2,-)$. Let $f_a(x)$ be their occupations.
 
-Use a **phenomenological** collision model: its coefficients obey specified physical constraints rather than being derived from a particular material's microscopic scattering mechanism. Take symmetric nonnegative coefficients $\kappa_{ab}=\kappa_{ba}$, with units of inverse length and $\kappa_{aa}=0$. Set
+In Section 9 a loss of occupation in one state was matched by an equal gain in another. It is tempting to do the same for two branches. But near 130 meV the slower branch contains roughly twice as many states as the faster one in the same energy interval. To transfer the same number of electrons between branches, the change in occupation on the slower branch must therefore be about half as large, with opposite sign.
+
+One way to achieve this is to make the rate of change of occupation proportional to speed, cancelling the inverse speed in the count of states. This is a **phenomenological** model: we choose coefficients to satisfy a conservation law rather than derive them from a particular material. Take symmetric nonnegative coefficients $\kappa_{ab}=\kappa_{ba}$, with units of inverse length and $\kappa_{aa}=0$. Set
 
 $$
 \begin{aligned}
@@ -812,7 +842,7 @@ $$
 
 The second line is the stationary BTE $s_av_a\partial_xf_a=C_a$ after division by speed. A coefficient $\kappa_{ab}$ is **not itself a rate in inverse seconds**: the loss-rate coefficient is $v_a\kappa_{ab}$. This particular velocity dependence defines the example. Real microscopic scattering generally has more complicated energy and subband dependence.
 
-Why choose symmetry in $\kappa$ rather than equal branch-to-branch rates? Because equal energy intervals contain different numbers of states when speeds differ. Multiplying $C_a$ by its density weight gives
+We can now check the cancellation directly. Multiply each $C_a$ by its density weight:
 
 $$
 \begin{aligned}
@@ -999,6 +1029,8 @@ Summing Eq. (38) over branches cancels the collision terms and gives equal net f
 
 ### Why a conserved flux can still have the wrong value
 
+The same flux crosses every face, so the calculation conserves particle number. Is that flux also accurate? Return to the one-mode wire in Section 13 with incoming occupations 0.9 and 0.2 and $\beta L=2$. Its exact dimensionless flux is $0.7/3\simeq0.233$. Now represent the whole wire by one cell. The discrete equations give 0.42 at the left face **and** 0.42 at the right face. No electrons are lost, yet the current is too large.
+
 First-order upwinding introduces discretization error, often called **numerical diffusion** because it smears spatial variation. For one subband, the scheme above gives the exact discrete contact transmission
 
 $$
@@ -1074,6 +1106,8 @@ The lab compares the **transmission coefficients** even when $D=0$. In that case
 
 ## 15. Integrating energy gives a current - and a ballistic benchmark
 {: id="12-integrating-energy-gives-a-currentand-a-ballistic-benchmark" }
+
+The two-mode result at 130 meV tells us how much current to assign to a small interval around that energy. An ammeter counts contributions from all energies. Between the first and second edges only the first mode contributes. Above the third edge at least three modes are available. To isolate this counting effect, switch off scattering again.
 
 For the uniform ballistic wire, Eq. (22) specifies the two directions and Eq. (31) converts their difference to flux. Let $J_n$ be the integral of that occupation difference above the edge of mode $n$. It has units of energy. Multiplying each $J_n$ by $g_se/h$ gives that mode's electron-flow current:
 
@@ -1250,6 +1284,8 @@ A **valley** is a distinct minimum of the crystal's conduction-band dispersion. 
 {: id="15-what-ms-bte-capturesand-what-requires-another-description" }
 
 ### When does mode reduction actually save work?
+
+At 130 meV we needed two modes to describe propagation. Yet our three-mode ballistic calculation would have missed 1.31 μA by keeping only those two modes at all energies. This gives us a practical test for the storage estimate in Section 3: add the next mode and see how much the result changes.
 
 The $N_xN_kN_s$ occupation count is attractive only if a modest $N_s$ resolves the observables of interest. When temperature, injection energy, or bias opens many modes, that advantage can shrink. More modes may also be needed to describe sharp geometric variations or coupling through modes that are not themselves strongly occupied. A high subband edge is not a universal license to delete that mode.
 

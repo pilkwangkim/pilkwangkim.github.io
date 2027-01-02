@@ -76,7 +76,7 @@ Three pairs are correctly ordered and one is tied, giving an AUC of (3 + 0.5) / 
 
 This has two practical consequences. First, a strictly increasing transformation preserves one predictor's AUC when ordering and ties remain unchanged. A high AUC therefore does not establish that an output of 0.8 is a clinically calibrated 80% probability. Second, the twelve findings receive equal weight regardless of prevalence. Common findings provide more positive training examples, but do not receive a larger coefficient in the final average. I need to inspect changes across all twelve targets, especially when a representation favors some anatomical structures over others.
 
-Score scale becomes relevant again in an ensemble. Averaging model probabilities retains the distances between their scores; averaging ranks replaces those distances with relative positions. Transforming separate predictors before combining them can change the final order even when each predictor's own AUC stays fixed. The aggregation operator is consequently part of the prediction model, not a neutral formatting choice.
+If a transformation leaves every model’s AUC intact, it might seem safe to apply it before averaging. Consider a pair of studies on which two models disagree. With equal weights, the model that puts a larger gap between the studies decides their order; equal gaps produce a tie. Stretching one scale can flip that decision without changing either model’s own ranking. Averaging probabilities uses the original gaps; averaging ranks uses the gaps in relative position instead.
 
 {% include interactive/article-lab.html id="rsna-ranking" %}
 

@@ -273,7 +273,11 @@ v80의 local 이득 $$+0.0007$$은 단독 변경에 요구한 $$+0.001$$에 못 
 ### 3.1 Public과 local 차이에 대한 두 가지 해석
 {: id="31-public과-로컬-차이에-대한-두-가지-해석" }
 
-단계 전체의 효과를 비교해도 Public 쪽이 컸습니다. v79 − v81은 $$+0.032$$였고, comparator replay에서는 반올림한 점수로 계산해 약 $$0.6067-0.6005=+0.0062$$였습니다. 이 차이를 hidden test 집단의 특성으로 설명하기 전에, local이 실제 제출 pipeline을 재고 있는지 직접 확인할 수 있었습니다.
+Division verifier를 썼을 때와 뺐을 때의 점수 차이는 local보다 Public에서 더 컸습니다. Public에서 v79 − v81은 $$+0.032$$였고, local의 comparator replay에서는 반올림한 점수로 계산해 약 $$0.6067-0.6005=+0.0062$$였습니다.
+
+영상이 달라서 이런 차이가 났을 수도 있습니다. 숨겨진 영상에 복원할 수 있는 분열이 더 많다면 같은 verifier라도 점수를 더 많이 올릴 수 있습니다. 다만 영상 차이로 설명하려면 verifier가 받아 보는 graph를 양쪽에서 비슷한 방식으로 만들었다는 전제가 필요합니다.
+
+그렇다면 영상은 그대로 두고 graph를 만드는 과정만 바꿔 보면 어떨까요? 숨겨진 영상은 볼 수 없지만, 같은 학습 영상에 local 검증용 pipeline과 실제 제출용 pipeline을 각각 돌려 어떤 graph가 나오는지는 비교할 수 있습니다.
 
 여기서 다루는 division verifier와 순위 모델은 어떤 pipeline을 학습 영상에 돌려 만든 후보 테이블로 학습한 선택 모델입니다. 한 pipeline이 만드는 후보 graph 전체를 그 pipeline의 *환경*(universe)이라고 부르겠습니다.
 문제가 되는 경우는 선택 모델 $$\phi^{*}$$를 local 검증이 replay하는 pipeline의 후보 $$\mathcal{C}(\mathcal{U}_{\mathrm{fit}})$$로 튜닝하고, notebook이 실제로 돌리는 pipeline의 후보 $$\mathcal{C}(\mathcal{U}_{\mathrm{run}})$$에 적용하는데, $$\mathcal{U}_{\mathrm{fit}} \ne \mathcal{U}_{\mathrm{run}}$$인 경우입니다.

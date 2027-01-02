@@ -31,7 +31,7 @@ A camera can finish a pixel every 400 ps on a nominal timing report. How many of
 
 Start with just one path. A **die** is an individual chip cut from a wafer. Reserve 290 ps of the cycle for everything outside a chain of eight gates, leaving 110 ps for the chain. Assume the rest of the timing is fixed. Call a die a pass for this test if the signal gets through the chain in time.
 
-Two factories make the same design. Over all the gates in each factory the delay has a mean of 12.5 ps and a standard deviation of 2 ps. That 2 ps describes the spread of gate delays, not a guarantee that every delay is within 2 ps of the mean. The eight delays add to 100 ps on average in either factory. Yet one factory could pass about 96% of dies on this test and the other only 80%. The clue is something we might throw away when combining the measurements: **which gates shared a die**.
+Two factories make the same design. Over all the gates in each factory the delay has a mean of 12.5 ps and a standard deviation of 2 ps. That 2 ps describes the spread of gate delays, not a guarantee that every delay is within 2 ps of the mean. The eight delays add to 100 ps on average in either factory. If the faster and slower gates mixed in the same way on each die, we would expect similar fractions of chains to beat the deadline. Yet one factory could pass about 96% of dies on this test and the other only 80%. The clue is something we might throw away when combining the measurements: **which gates shared a die**.
 
 {% include dtco/notebook.html %}
 
@@ -310,6 +310,8 @@ At $r=0.1$ we get $k=3$ and $s=0.275$. At 0.8 V, read SNM is 220 mV versus 280 m
 
 ### Why the same static margin can give different read times
 
+The divider tells us how high the low storage node rises under a given bitline voltage. Two cells with the same divider ratio can therefore look equally safe to read. But the sense amplifier watches the bitlines, not the storage node. To make the difference visible in time, a cell must remove enough charge from one bitline before the amplifier samples it.
+
 Release BL after charging it to 0.8 V. Keep BLB at its initial voltage in the model. Ignore the small storage-node capacitance so that $Q$ follows the divider as BL falls. Take the two conductances as constants. From BL to ground they act in series, with effective conductance
 
 $$
@@ -446,7 +448,7 @@ One alternative is to use separate banks for the old and new rows and swap their
 
 ### Will the whole array work?
 
-Suppose each bit independently fails a given test with probability $p$, with no repair or correction. A bit passes with probability $1-p$. All $N$ bits must pass, so the array yield is $(1-p)^N$. What if one bit in a million fails on average?
+Suppose each bit independently fails a given test with probability $p$, with no repair or correction. A bit passes with probability $1-p$. All $N$ bits must pass, so the array yield is $(1-p)^N$. Suppose one bit in a million fails on average. That leaves almost all the bits working. But the camera needs an array with **no failed bits**, not just a high fraction of working bits. Take an array of $2^{20}=1{,}048{,}576$ bits. How often will the entire array pass?
 
 We can also work backwards from a required yield $Y$. Start with $(1-p)^N\ge Y$ and take the $N$th root of both sides to get $p\le 1-Y^{1/N}$. The code computes both directions. When a probability is tiny, subtracting nearly equal numbers can discard most of its significant digits. For $x$ close to 0, the functions `log1p` and `expm1` evaluate $\ln(1+x)$ and $e^x-1$ accurately.
 
@@ -463,7 +465,7 @@ assert 9.5e-9 < p_max < 9.7e-9
 
 Only about 35% of these arrays pass. A 99% target requires a per-bit failure probability below about $9.6\times10^{-9}$. Shared variations, spares and error correction all change that calculation. [Large-array measurements](https://people.eecs.berkeley.edu/~bora/Journals/2009/JSSC2009-Nov.pdf) help test assumptions about cell variability.
 
-Here the array contains $2^{20}=1{,}048{,}576$ bits. The expected failure count is a little over one; it is not a guarantee of exactly one failure per array. Some arrays see none, others several. For small $p$, $\ln(1-p)\approx-p$, so the chance of no failures is near $e^{-Np}$. That is where the surprisingly low yield comes from.
+The expected failure count is a little over one; it is not a guarantee of exactly one failure per array. Some arrays see none, others several. For small $p$, $\ln(1-p)\approx-p$, so the chance of no failures is near $e^{-Np}$. That is where the surprisingly low yield comes from.
 
 ### Passing at manufacture and working over time
 
@@ -557,7 +559,7 @@ An unexpectedly low observation would shift the mean in the other direction, but
 
 </details>
 
-After each observation we update the mean $m$ and standard deviation $\sigma$. We can now use them to decide which simulation to run next. This is **Bayesian optimization**. One rule is to choose the untried setting with the smallest score
+After each observation we update the mean $m$ and standard deviation $\sigma$. We can now use them to decide which simulation to run next. This is **Bayesian optimization**. Choosing the lowest predicted delay would make sense if we had to ship a design immediately and cared only about its expected delay. We still have time for another simulation, though. We can try a less promising setting and keep our current best if the new one is slower. One rule that allows for this possibility is to choose the untried setting with the smallest score
 
 $$
 a(x)=m(x)-w\sigma(x).
